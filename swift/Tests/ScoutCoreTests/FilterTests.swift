@@ -123,4 +123,18 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(InterviewPrep.questions(category: "Unknown").count, InterviewPrep.general.count)
         XCTAssertFalse(InterviewPrep.checklist.isEmpty)
     }
+
+    func testBrokenFeeds() {
+        // A bare "&" and an HTML entity: strict XML stops, the cleanup recovers every item.
+        let bad = """
+        <rss><channel><item><title>Support Rep &nbsp;at Acme & Co</title><link>https://a.com/1</link></item>
+        <item><title>Data Entry Clerk</title><link>https://a.com/2?x=1&y=2</link><job_listing:company>Beta</job_listing:company></item></channel></rss>
+        """
+        let items = parseRSS(Data(bad.utf8))
+        XCTAssertEqual(items.count, 2)
+        XCTAssertEqual(str(items[1]["company"]), "Beta")
+        // Unclosed HTML inside a description: read item by item.
+        let worse = "<rss><channel><item><title>Chat Agent</title><description><p>Great job<br></description><link>https://b.com/1</link></item><item><title>Call Center Rep</title><link>https://b.com/2</link></item></channel></rss>"
+        XCTAssertEqual(parseRSS(Data(worse.utf8)).count, 2)
+    }
 }

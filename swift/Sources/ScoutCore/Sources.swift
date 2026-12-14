@@ -191,11 +191,83 @@ func parseRSS(_ data: Data) -> [J] {
             text = ""
         }
     }
-    let p = P()
-    let x = XMLParser(data: data)
-    x.delegate = p
-    x.parse()
-    return p.items.map { J($0) }
+    func run(_ d: Data) -> (items: [[String: String]], ok: Bool) {
+        let p = P()
+        let x = XMLParser(data: d)
+        x.delegate = p
+        let ok = x.parse()
+        return (p.items, ok)
+    }
+    // Many job feeds have small XML mistakes (a bare "&", an HTML entity like &nbsp;, a stray control character),
+    // which make a strict parser stop partway. Clean those up and try again, then fall back to reading item by item.
+    var best = run(data)
+    if !best.ok {
+        let cleaned = cleanXML(String(decoding: data, as: UTF8.self))
+        let second = run(Data(cleaned.utf8))
+        if second.items.count > best.items.count { best = second }
+        if !second.ok {
+            let loose = looseRSSItems(cleaned)
+            if loose.count > best.items.count { best = (loose, false) }
+        }
+    }
+    return best.items.map { J($0) }
+}
+
+private let reBareAmp = Rx(#"&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)"#)
+private let reControl = Rx("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]")
+private let htmlEntities: [String: String] = [
+    "nbsp": "#160", "rsquo": "#8217", "lsquo": "#8216", "rdquo": "#8221", "ldquo": "#8220", "ndash": "#8211", "mdash": "#8212",
+    "hellip": "#8230", "bull": "#8226", "middot": "#183", "copy": "#169", "reg": "#174", "trade": "#8482", "eacute": "#233",
+    "egrave": "#232", "aacute": "#225", "oacute": "#243", "iacute": "#237", "uacute": "#250", "ntilde": "#241", "uuml": "#252",
+    "ouml": "#246", "auml": "#228", "ccedil": "#231", "deg": "#176", "euro": "#8364", "pound": "#163", "cent": "#162", "times": "#215",
+]
+private let reNamedEntity = Rx(#"&([A-Za-z][A-Za-z0-9]*);"#)
+
+/// Fixes the XML mistakes job feeds most often make.
+func cleanXML(_ s0: String) -> String {
+    var s = reControl.replace(s0, with: "")
+    // Turn HTML-only entities into numbers XML understands.
+    var out = ""; var last = s.startIndex
+    for m in reNamedEntity.re.matches(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)) {
+        guard let r = Range(m.range, in: s), let nr = Range(m.range(at: 1), in: s) else { continue }
+        let name = String(s[nr])
+        out += s[last..<r.lowerBound]
+        if let num = htmlEntities[name.lowercased()] { out += "&" + num + ";" } else { out += String(s[r]) }
+        last = r.upperBound
+    }
+    out += s[last...]
+    s = out
+    return reBareAmp.replace(s, with: "&amp;")
+}
+
+private let reItemBlock = Rx(#"(?is)<(item|entry)\b[^>]*>(.*?)</\1\s*>"#)
+private let reTag = Rx(#"(?is)<([A-Za-z][\w:.\-]*)\b([^>]*?)(?:/>|>(.*?)</\1\s*>)"#)
+private let reHrefAttr = Rx(#"(?i)href\s*=\s*["']([^"']+)["']"#)
+private let reCDATA = Rx(#"(?s)<!\[CDATA\[(.*?)\]\]>"#)
+
+/// Reads items from a feed too broken for an XML parser: each <item> or <entry>, tag by tag.
+func looseRSSItems(_ s: String) -> [[String: String]] {
+    var items: [[String: String]] = []
+    for g in reItemBlock.allGroups(s) {
+        var cur: [String: String] = [:]
+        for t in reTag.allGroups(g[2]) {
+            let tag = t[1]
+            var text = t[3]
+            if let c = reCDATA.groups(text) { text = c[1] }
+            text = text.replacingOccurrences(of: "&lt;", with: "<").replacingOccurrences(of: "&gt;", with: ">")
+                .replacingOccurrences(of: "&quot;", with: "\"").replacingOccurrences(of: "&#39;", with: "'")
+                .replacingOccurrences(of: "&amp;", with: "&").trimmed
+            if tag.lowercased() == "link", text.isEmpty, let h = reHrefAttr.groups(t[2]) { text = h[1] }
+            guard !text.isEmpty else { continue }
+            if (cur[tag] ?? "").isEmpty { cur[tag] = text }
+            if let colon = tag.lastIndex(of: ":") {
+                let local = String(tag[tag.index(after: colon)...])
+                if (cur[local] ?? "").isEmpty { cur[local] = text }
+            }
+        }
+        if !cur.isEmpty { items.append(cur) }
+    }
+    return items
 }
 
 /// The job boards built into the app (the shared list can add more and switch these off).

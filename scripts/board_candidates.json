@@ -382,5 +382,144 @@
    "posted": "pubDate",
    "url": "link"
   }
+ },
+ {
+  "name": "Jobicy USA all",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Jobicy USA customer success",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=customer-success&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Jobicy USA healthcare",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=healthcare&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Jobicy USA accounting",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=accounting-finance&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Remotive customer support feed",
+  "kind": "rss",
+  "url": "https://remotive.com/remote-jobs/feed/customer-support",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Remotive all feed",
+  "kind": "rss",
+  "url": "https://remotive.com/remote-jobs/feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Himalayas customer service",
+  "kind": "rss",
+  "url": "https://himalayas.app/jobs/customer-service/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "RemoteYeah",
+  "kind": "rss",
+  "url": "https://remoteyeah.com/remote-jobs.xml",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "WWR customer support",
+  "kind": "rss",
+  "url": "https://weworkremotely.com/categories/remote-customer-support-jobs.rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Remote Jobs Club",
+  "kind": "rss",
+  "url": "https://remotejobs.club/feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
  }
 ]
