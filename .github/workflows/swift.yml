@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   build:
+    # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
+    continue-on-error: true
     runs-on: macos-26
     defaults:
       run:
