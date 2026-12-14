@@ -156,7 +156,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     if model.searching {
-                        Button { model.stop() } label: { Label("Stop", systemImage: "stop.circle") }
+                        SearchingToolbarButton()
                     } else {
                         Button { model.search(); section = .jobs } label: { Label("Find Remote Jobs", systemImage: "magnifyingglass") }
                             .buttonStyle(.borderedProminent)
@@ -266,5 +266,22 @@ struct AppLook: ViewModifier {
             .preferredColorScheme(s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
             .environment(\.solidCards, s.reduceGlass)
             .tint(appAccent(s.accent))
+    }
+}
+
+/// While searching, the toolbar shows a spinner and progress; clicking it stops the search.
+struct SearchingToolbarButton: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let p = model.progress
+        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
+        Button { model.stop() } label: {
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("Searching… \(pct)% · \(p.found) found").monospacedDigit()
+                Image(systemName: "stop.fill")
+            }
+        }
+        .help("Searching for remote jobs. Click to stop.")
     }
 }

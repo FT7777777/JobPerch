@@ -10,7 +10,7 @@ struct JobsView: View {
         let jobs = filtered(model.shownJobs, s)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                if model.hasStatus { ProgressCard() }
+                ProgressCard()
                 if let h = model.viewingHistory {
                     HStack {
                         Label("Viewing the search from \(h.started.formatted(date: .abbreviated, time: .shortened)) — \(h.found) jobs", systemImage: "clock.arrow.circlepath")
@@ -157,25 +157,55 @@ struct JobsView: View {
     }
 }
 
+/// The big search button at the top of Jobs, which becomes a live progress panel while searching.
 struct ProgressCard: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         let p = model.progress
-        VStack(alignment: .leading, spacing: 8) {
+        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
+        VStack(alignment: .leading, spacing: 12) {
             if p.running {
-                HStack {
-                    Text(p.current.isEmpty ? p.message : "Checking " + p.current).lineLimit(1).truncationMode(.tail)
+                HStack(spacing: 14) {
+                    ProgressView().controlSize(.large)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Searching for remote jobs… \(pct)%").font(.title2.bold())
+                        Text(p.current.isEmpty ? p.message : "Checking " + p.current)
+                            .foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                    }
                     Spacer()
-                    Text("\(p.found) jobs found").bold()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("\(p.found)").font(.largeTitle.bold().monospacedDigit()).contentTransition(.numericText())
+                        Text("jobs found so far").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button(role: .destructive) { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }
+                        .controlSize(.large)
                 }
-                ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
-                Text("\(p.done) of \(p.total) companies and job boards checked — you can keep working while this runs")
-                    .font(.caption).foregroundStyle(.secondary)
+                ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).controlSize(.large)
+                Text("\(p.done) of \(p.total) companies and job boards checked. New jobs appear below as they're found, and you can keep working.")
+                    .font(.callout).foregroundStyle(.secondary)
             } else {
-                Label(p.message, systemImage: "checkmark.circle").font(.callout)
+                HStack(spacing: 14) {
+                    Button { model.search() } label: {
+                        Label("Find Remote Jobs", systemImage: "magnifyingglass")
+                            .font(.title3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.borderedProminent).controlSize(.extraLarge)
+                    .help("Search every company and job board for new remote jobs (⌘R)")
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let last = model.state.lastScan {
+                            Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.headline)
+                        } else {
+                            Text("You haven't searched yet").font(.headline)
+                        }
+                        Text(p.message.isEmpty ? "Checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes." : p.message)
+                            .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer()
+                }
             }
         }
-        .padding(14).glassCard()
+        .padding(16).glassCard()
+        .animation(.default, value: p.running)
     }
 }
 
