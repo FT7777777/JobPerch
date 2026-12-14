@@ -6,6 +6,14 @@ typealias ScoutSettings = ScoutCore.Settings
 @main
 enum Entry {
     static func main() {
+        if CommandLine.arguments.contains("--self-test") {
+            // Used by the build: loads the built-in companies and job boards from inside the .app, then exits.
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wfh-selftest-\(getpid())")
+            let store = Store(dir: dir)
+            let boards = builtInSources().count
+            print("self-test: \(store.companies.count) companies, \(boards) job boards, version \(AppInfo.version)")
+            exit(store.companies.count > 400 && boards >= 11 ? 0 : 1)
+        }
         if CommandLine.arguments.contains("--auto-search") {
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
             exit(0)

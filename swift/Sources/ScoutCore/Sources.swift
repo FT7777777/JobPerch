@@ -195,7 +195,7 @@ func parseRSS(_ data: Data) -> [J] {
 
 /// The job boards built into the app (the shared list can add more and switch these off).
 public func builtInSources() -> [SourceSpec] {
-    guard let url = Bundle.module.url(forResource: "sources", withExtension: "json", subdirectory: "Resources"),
+    guard let url = ResourceFiles.url("sources", "json"),
           let d = try? Data(contentsOf: url), let list = try? JSONDecoder().decode([SourceSpec].self, from: d) else { return [] }
     return list
 }

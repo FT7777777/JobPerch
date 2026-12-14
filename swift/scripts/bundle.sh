@@ -35,6 +35,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --deep --sign - "$APP"
+"$APP/Contents/MacOS/WFHScout" --self-test
 codesign --verify --deep --strict "$APP" && echo "signature ok"
 # Update zip (what in-app updates download)
 (cd dist && ditto -c -k --keepParent "WFH Scout.app" WFHScout.zip)
