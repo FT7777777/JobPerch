@@ -289,6 +289,16 @@ public struct Settings: Codable, Hashable, Sendable {
     public var dockBadge: Bool = true
     /// Play a sound when a search finishes.
     public var searchDoneSound: Bool = false
+    /// Sound when a search finishes ("off" for none).
+    public var searchSound: String = "Glass"
+    /// Sound when you earn an achievement ("off" for none).
+    public var unlockSound: String = "Hero"
+    /// Notify about new achievements when the app is in the background.
+    public var notifyAchievements: Bool = true
+    /// Notify when a search finishes even without new jobs.
+    public var notifySearchDone: Bool = false
+    /// Volume for WFH Scout's sounds.
+    public var soundVolume: Double = 0.8
     /// Keep the Mac from sleeping during a search.
     public var keepAwake: Bool = true
     /// Skip automatic searches in Low Power Mode.
@@ -312,7 +322,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -378,6 +388,11 @@ public struct Settings: Codable, Hashable, Sendable {
         filterCategories = v(.filterCategories, base.filterCategories)
         dockBadge = v(.dockBadge, base.dockBadge)
         searchDoneSound = v(.searchDoneSound, base.searchDoneSound)
+        searchSound = v(.searchSound, base.searchSound)
+        unlockSound = v(.unlockSound, base.unlockSound)
+        notifyAchievements = v(.notifyAchievements, base.notifyAchievements)
+        notifySearchDone = v(.notifySearchDone, base.notifySearchDone)
+        soundVolume = v(.soundVolume, base.soundVolume)
         keepAwake = v(.keepAwake, base.keepAwake)
         skipAutoOnLowPower = v(.skipAutoOnLowPower, base.skipAutoOnLowPower)
         if let t: String = try? c.decodeIfPresent(String.self, forKey: .dailySearchTime) { dailySearchTime = t }
@@ -450,6 +465,11 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(filterCategories, forKey: .filterCategories)
         try c.encode(dockBadge, forKey: .dockBadge)
         try c.encode(searchDoneSound, forKey: .searchDoneSound)
+        try c.encode(searchSound, forKey: .searchSound)
+        try c.encode(unlockSound, forKey: .unlockSound)
+        try c.encode(notifyAchievements, forKey: .notifyAchievements)
+        try c.encode(notifySearchDone, forKey: .notifySearchDone)
+        try c.encode(soundVolume, forKey: .soundVolume)
         try c.encode(keepAwake, forKey: .keepAwake)
         try c.encode(skipAutoOnLowPower, forKey: .skipAutoOnLowPower)
     }

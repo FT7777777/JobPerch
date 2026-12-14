@@ -7,6 +7,10 @@ Every version installs itself automatically. To install fresh, download the late
 - Your sorting, grouping, filters, list toggles (Only new, Only my companies, Show applied) and filter text are remembered when WFH Scout reopens. Turn that off in Settings › Jobs to start fresh each time, or click Reset view above the job list.
 - A big Find Remote Jobs button at the top of Jobs. While it runs, it turns into a "Searching for remote jobs… 45%" panel with a spinner, the company being checked, a live count of jobs found and a Stop button, and the toolbar shows the progress too.
 - A Platinum Trophy for earning every other achievement, shown at the top of Achievements with your progress toward it.
+- About 40 more achievements: search habits (days searched, morning, late-night and weekend searches), saving jobs, favorite companies, applying to favorites and low-competition jobs.
+- Sounds: pick one for finished searches and one for new achievements (or none), with a volume slider and a preview button.
+- More notifications: when you earn an achievement in the background, and optionally when a search finishes with no new jobs.
+- A brighter celebration with confetti when you earn an achievement, and a special one for the Platinum Trophy.
 - Settings live in one place again: WFH Scout › Settings (⌘,). The duplicate Settings page in the sidebar is gone.
 
 ## 2.0.2 — Dec 14, 2026

@@ -294,6 +294,15 @@ struct ComfortSettings: View {
             Section("Achievements") {
                 ResetAchievementsButton()
             }
+            Section("Sounds") {
+                SoundPicker(title: "When a search finishes", key: \.searchSound)
+                SoundPicker(title: "When you earn an achievement", key: \.unlockSound)
+                LabeledContent("Volume") { Slider(value: model.binding(\.soundVolume), in: 0...1) }
+            }
+            Section("More notifications") {
+                Toggle("Notify me when I earn an achievement", isOn: model.binding(\.notifyAchievements))
+                Toggle("Notify me when a search finishes, even with no new jobs", isOn: model.binding(\.notifySearchDone))
+            }
             Section("Hidden jobs") {
                 LabeledContent("Jobs you've hidden", value: "\(model.state.hidden.count)")
                 Button("Show all hidden jobs again") { model.unhideAll() }.disabled(model.state.hidden.isEmpty)
@@ -359,5 +368,22 @@ struct ResetAchievementsButton: View {
             } message: {
                 Text("Earned badges and progress are cleared, and only new searches and applications count. Your applications themselves are kept.")
             }
+    }
+}
+
+/// Picks one of the Mac's built-in sounds, with a preview.
+struct SoundPicker: View {
+    @Environment(AppModel.self) private var model
+    let title: String
+    let key: WritableKeyPath<ScoutSettings, String>
+    static let sounds = ["off", "Glass", "Hero", "Purr", "Ping", "Pop", "Tink", "Funk", "Blow", "Bottle", "Frog", "Morse", "Submarine", "Sosumi", "Basso"]
+    var body: some View {
+        HStack {
+            Picker(title, selection: model.binding(key)) {
+                ForEach(Self.sounds, id: \.self) { Text($0 == "off" ? "No sound" : $0).tag($0) }
+            }
+            Button { model.play(model.settings[keyPath: key]) } label: { Image(systemName: "play.circle") }
+                .buttonStyle(.borderless).help("Play").disabled(model.settings[keyPath: key] == "off")
+        }
     }
 }

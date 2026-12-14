@@ -307,6 +307,15 @@ public final class Scanner: @unchecked Sendable {
             if final.count >= 100 { state.bump(Counter.bigSearch) }
             if !stopped && !problemsOnly && Date().timeIntervalSince(started) < 120 { state.bump(Counter.fastSearch) }
             if stopped { state.bump(Counter.stopped) }
+            if !problemsOnly {
+                let cal = Calendar.current
+                let c = cal.dateComponents([.year, .month, .day, .hour], from: started)
+                let day = (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
+                if state.counters[Counter.lastSearchDay] != day { state.counters[Counter.lastSearchDay] = day; state.bump(Counter.searchDays) }
+                if (c.hour ?? 12) < 8 { state.bump(Counter.earlySearch) }
+                if (c.hour ?? 12) >= 22 { state.bump(Counter.lateSearch) }
+                if cal.isDateInWeekend(started) { state.bump(Counter.weekendSearch) }
+            }
             _ = achievements(&state)
         }
         store.persist()

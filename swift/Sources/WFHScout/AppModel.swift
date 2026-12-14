@@ -71,8 +71,13 @@ final class AppModel {
             store.write { _, s, _ in s.unlocked = st.unlocked }
             store.persist()
             state.unlocked = st.unlocked
+            play(settings.unlockSound)
+            if settings.notify && settings.notifyAchievements && NSApp?.isActive == false {
+                notify(title: a.fresh.count == 1 ? "Achievement unlocked: \(a.fresh[0].name)" : "\(a.fresh.count) achievements unlocked",
+                       body: a.fresh.count == 1 ? a.fresh[0].desc : a.fresh.prefix(3).map(\.name).joined(separator: ", "))
+            }
             if !settings.showCelebrations { }
-            else if a.fresh.count == 1 { celebrate = a.fresh.first }
+            else if a.fresh.count == 1 || a.fresh.contains(where: { $0.id == platinumID }) { celebrate = a.fresh.first { $0.id == platinumID } ?? a.fresh.first }
             else { show("🏆 \(a.fresh.count) achievements unlocked — see Achievements") }
         }
     }
@@ -155,7 +160,10 @@ final class AppModel {
     private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
         reload()
-        if settings.searchDoneSound { NSSound(named: "Glass")?.play() }
+        if settings.searchDoneSound { play(settings.searchSound) }
+        if settings.notify && settings.notifySearchDone && newCount == 0 && !NSApp.isActive {
+            notify(title: "Search finished", body: "\(total) jobs in WFH Scout, no new ones this time.")
+        }
         if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
         let fresh = results.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
         guard settings.notify, fresh.count >= max(settings.notifyMinNew, 1), !NSApp.isActive else { return }
@@ -248,7 +256,7 @@ final class AppModel {
 
     func toggleSaved(_ j: Job) {
         let was = isSaved(j)
-        store.write { _, s, _ in if was { s.savedJobs[j.id] = nil } else { s.savedJobs[j.id] = SavedJob(job: j) } }
+        store.write { _, s, _ in if was { s.savedJobs[j.id] = nil } else { s.savedJobs[j.id] = SavedJob(job: j); s.bump(Counter.saved) } }
         store.persistSoon(); reload()
         show(was ? "Removed from Saved" : "Saved for later — see Saved")
     }
@@ -256,7 +264,7 @@ final class AppModel {
         let key = company.trimmingCharacters(in: .whitespaces).lowercased()
         guard !key.isEmpty else { return }
         let was = isFavorite(company)
-        store.write { _, s, _ in if was { s.favoriteCompanies.removeAll { $0 == key } } else { s.favoriteCompanies.append(key) } }
+        store.write { _, s, _ in if was { s.favoriteCompanies.removeAll { $0 == key } } else { s.favoriteCompanies.append(key); s.bump(Counter.favorited) } }
         store.persistSoon(); reload()
         show(was ? "\(company) is no longer a favorite" : "\(company) added to favorites")
     }
@@ -264,6 +272,20 @@ final class AppModel {
         store.write { _, s, _ in s.resetAchievements() }
         store.persist(); reload()
         show("Achievements reset — a fresh start")
+    }
+
+    /// Plays one of the Mac's built-in sounds (or nothing for "off").
+    func play(_ name: String) {
+        guard name != "off", let snd = NSSound(named: NSSound.Name(name)) else { return }
+        snd.volume = Float(settings.soundVolume)
+        snd.play()
+    }
+
+    func notify(title: String, body: String) {
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = body
+        if settings.notifySound { c.sound = .default }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
 
     /// Sorting, grouping and filters back to how they start.

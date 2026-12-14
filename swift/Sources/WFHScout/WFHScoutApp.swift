@@ -221,14 +221,19 @@ struct CelebrateView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 14) {
-            Image(systemName: a.icon).font(.system(size: 54)).foregroundStyle(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing))
-                .symbolEffect(.bounce, value: a.id)
-            Text("Achievement unlocked").font(.caption).foregroundStyle(.secondary)
-            Text(a.name).font(.title2.bold())
-            Text(a.desc).foregroundStyle(.secondary)
-            Button("Nice!") { dismiss() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            ZStack {
+                Circle().fill(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 96, height: 96).shadow(color: .black.opacity(0.2), radius: 10, y: 4)
+                Image(systemName: a.icon).font(.system(size: 44, weight: .semibold)).foregroundStyle(.white)
+                    .symbolEffect(.bounce, value: a.id)
+            }
+            Text(a.id == platinumID ? "You did it all!" : "Achievement unlocked").font(.caption.bold()).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(a.name).font(.title.bold())
+            Text(a.desc).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Button(a.id == platinumID ? "Legendary!" : "Nice!") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
         }
-        .padding(32).frame(width: 320)
+        .padding(36).frame(width: 360)
+        .overlay { ConfettiView().allowsHitTesting(false) }
     }
 }
 
@@ -283,5 +288,32 @@ struct SearchingToolbarButton: View {
             }
         }
         .help("Searching for remote jobs. Click to stop.")
+    }
+}
+
+/// A short burst of falling confetti in blues and greens.
+struct ConfettiView: View {
+    @State private var start = Date()
+    private let pieces: [(x: Double, speed: Double, drift: Double, size: Double, hue: Double, spin: Double)] = (0..<70).map { _ in
+        (Double.random(in: 0...1), Double.random(in: 0.35...0.8), Double.random(in: -0.15...0.15), Double.random(in: 5...10),
+         Double.random(in: 0.28...0.62), Double.random(in: -6...6))
+    }
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let t = tl.date.timeIntervalSince(start)
+            Canvas { ctx, size in
+                guard t < 3.5 else { return }
+                for p in pieces {
+                    let y = -20 + t * p.speed * size.height
+                    let x = p.x * size.width + sin(t * 3 + p.spin) * 14 + p.drift * t * size.width
+                    var c = ctx
+                    c.translateBy(x: x, y: y)
+                    c.rotate(by: .radians(t * p.spin))
+                    c.opacity = max(0, 1 - t / 3.5)
+                    c.fill(Path(roundedRect: CGRect(x: -p.size / 2, y: -p.size / 4, width: p.size, height: p.size / 2), cornerRadius: 1.5),
+                           with: .color(Color(hue: p.hue, saturation: 0.75, brightness: 0.9)))
+                }
+            }
+        }
     }
 }

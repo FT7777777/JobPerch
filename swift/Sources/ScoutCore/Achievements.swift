@@ -24,6 +24,8 @@ public enum Counter {
     public static let jobsFound = "jobsFound", newJobs = "newJobs", autoAdded = "autoAdded", catalogAdded = "catalogAdded"
     public static let myAdded = "myAdded", hidden = "hidden", trusted = "trusted", exports = "exports", stopped = "stopped"
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
+    public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
+    public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
 }
 
 public struct Stats: Sendable {
@@ -31,7 +33,7 @@ public struct Stats: Sendable {
     public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
-    public var callCenter = 0, bestWeek = 0, months = 0
+    public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0
     public var perType: [String: Int] = [:]
     public var payAtLeast: [Int: Int] = [:]
     public var counters: [String: Int] = [:]
@@ -76,6 +78,8 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if j.scope != "US-wide" && !j.scope.isEmpty { s.stateOnly += 1 }
         if j.degree != "Degree required" { s.noDegree += 1 }
         for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
+        if competition(j, now: t.applied).level == "Low" { s.lowCompetition += 1 }
+        if st.isFavorite(j.company) { s.favApplied += 1 }
     }
     s.types = s.perType.count
     s.companies = companies.count
@@ -250,6 +254,23 @@ private let allDefs: [Def] = {
                 { "Get \(plural($0, "offer"))" }, { $0.offers })
     d += family("resilience", "Interviews & offers", "arrow.uturn.up", [1, 5, 10, 25, 50, 100],
                 names: ["Shake It Off", "Thick Skin", "Bounce Back", "Unshakeable", "Iron Will", "Never Give Up"], { "Keep going after \(plural($0, "rejection"))" }, { $0.rejections })
+
+    // Searching habits
+    d += family("searchdays", "Searching", "calendar.badge.clock", [3, 7, 14, 30, 60, 100, 200, 365],
+                names: ["Three Days In", "Week of Searching", "Two-Week Habit", "Monthly Regular", "Two-Month Habit", "Hundred Days", "Two Hundred Days", "Every Day for a Year"],
+                { "Search on \($0) different days" }, { $0.counters[Counter.searchDays] ?? 0 })
+    d += family("earlysearch", "Timing", "sun.horizon", [1, 10, 50], names: ["Morning Scout", "Coffee and Jobs", "Sunrise Searcher"], { "Search before 8 a.m. \(plural($0, "time"))" }, { $0.counters[Counter.earlySearch] ?? 0 })
+    d += family("latesearch", "Timing", "moon.zzz", [1, 10, 50], names: ["Late-Night Scout", "Night Shift", "Moonlight Searcher"], { "Search after 10 p.m. \(plural($0, "time"))" }, { $0.counters[Counter.lateSearch] ?? 0 })
+    d += family("weekendsearch", "Timing", "sofa", [1, 10, 25], names: ["Weekend Scout", "Saturday Hustle", "Seven-Day Searcher"], { "Search on a weekend \(plural($0, "time"))" }, { $0.counters[Counter.weekendSearch] ?? 0 })
+    // Saving and favorites
+    d += family("saved", "Your setup", "bookmark", [1, 5, 10, 25, 50, 100], names: ["Bookmarked", "Short List", "Wish List", "Long List", "Collector", "Archivist of Jobs"],
+                { "Save \(plural($0, "job")) to apply to later" }, { $0.counters[Counter.saved] ?? 0 })
+    d += family("favorites", "Your setup", "heart", [1, 3, 5, 10, 25], names: ["First Crush", "Top Three", "High Five Favorites", "Dream Team", "Fan Club"],
+                { "Favorite \(plural($0, "company", "companies"))" }, { $0.counters[Counter.favorited] ?? 0 })
+    d += family("favapplied", "Applying", "heart.circle", [1, 5, 10, 25], names: ["Shot at a Favorite", "Loyal Applicant", "Dream Chaser", "Devoted"],
+                { "Apply to \(plural($0, "job")) at favorite companies" }, { $0.favApplied })
+    d += family("lowcomp", "Top jobs", "person.crop.circle.badge.checkmark", [1, 5, 10, 25, 50], names: ["Hidden Gem", "Gem Hunter", "Smart Picker", "Strategist", "Quiet Pro"],
+                { "Apply to \(plural($0, "job")) with low estimated competition" }, { $0.lowCompetition })
 
     // Your setup
     d += family("myadded", "Your setup", "plus.circle", [1, 5, 10, 25, 50, 100], base: "Curator", { "Add \(plural($0, "company", "companies")) yourself" }, { $0.counters[Counter.myAdded] ?? 0 })
