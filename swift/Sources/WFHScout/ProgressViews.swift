@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct AppliedView: View {
     @Environment(AppModel.self) private var model
     @State private var exporting = false
+    @State private var exportKind = ExportKind.applications
+    enum ExportKind { case applications, workSearch }
     @State private var statusFilter = "All"
 
     var body: some View {
@@ -20,7 +22,13 @@ struct AppliedView: View {
                 StatTile(value: model.stats.interviews, label: "interviews", color: .indigo)
                 StatTile(value: model.stats.streak, label: "day streak", color: .orange)
                 Spacer()
-                Button { exporting = true } label: { Label("Export spreadsheet", systemImage: "tablecells") }.disabled(rows.isEmpty)
+                Menu {
+                    Button("Applications spreadsheet") { exportKind = .applications; exporting = true }
+                    Button("Work-search log (for unemployment)") { exportKind = .workSearch; exporting = true }
+                } label: { Label("Export", systemImage: "tablecells") }
+                .fixedSize()
+                .disabled(rows.isEmpty)
+                .help("Save your applications as a spreadsheet, or as a dated work-search log with employer, position, method, website and result, which most state unemployment offices ask for")
             }
             .padding(16)
             if !all.isEmpty {
@@ -76,6 +84,8 @@ struct AppliedView: View {
                             Text(t.applied.formatted(date: .abbreviated, time: .omitted))
                             if t.needsFollowUp() {
                                 Menu {
+                                    Button("Copy a follow-up email") { copyText(followUpNote(t, model)); model.show("Follow-up email copied. Paste it into your email") }
+                                    Divider()
                                     Button("I followed up") { model.markFollowedUp(t.job.id) }
                                     Button("Remind me in 3 days") { model.snoozeFollowUp(t.job.id, days: 3) }
                                     Button("Remind me in a week") { model.snoozeFollowUp(t.job.id, days: 7) }
@@ -87,10 +97,19 @@ struct AppliedView: View {
                         }
                     }.width(130)
                     TableColumn("Status") { t in
-                        Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
-                            ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
-                        }.labelsHidden()
-                    }.width(120)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
+                                ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
+                            }.labelsHidden()
+                            if t.status == "Interview" {
+                                Button { copyText(thankYouNote(t, model)); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
+                                    Label("Thank-you note", systemImage: "envelope").font(.caption)
+                                }
+                                .buttonStyle(.link)
+                                .help("Copy a short thank-you email to send after your interview")
+                            }
+                        }
+                    }.width(130)
                     TableColumn("Notes") { t in
                         TextField("Notes", text: Binding(get: { t.notes }, set: { model.updateTracked(t.job.id, notes: $0) }))
                     }
@@ -100,9 +119,31 @@ struct AppliedView: View {
                 }
             }
         }
-        .fileExporter(isPresented: $exporting, document: CSVDoc(text: csv(rows)), contentType: .commaSeparatedText, defaultFilename: "WFH Scout applications") { r in
+        .fileExporter(isPresented: $exporting, document: CSVDoc(text: exportKind == .workSearch ? workSearchCSV(rows) : csv(rows)), contentType: .commaSeparatedText,
+                      defaultFilename: exportKind == .workSearch ? "Work search log" : "WFH Scout applications") { r in
             if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
         }
+    }
+
+    /// Oldest first, one row per contact, with the week it counts toward.
+    private func workSearchCSV(_ rows: [Tracked]) -> String {
+        func q(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        var cal = Calendar(identifier: .gregorian); cal.firstWeekday = 1
+        var out = "Week of,Date,Employer,Position,Method,Website,Result\n"
+        for t in rows.sorted(by: { $0.applied < $1.applied }) {
+            let week = cal.dateInterval(of: .weekOfYear, for: t.applied)?.start ?? t.applied
+            let result: String
+            switch t.status {
+            case "Interview": result = "Interview"
+            case "Offer": result = "Offer received"
+            case "Rejected": result = "Not hired"
+            case "Withdrew": result = "Withdrew"
+            default: result = t.followedUp ? "Applied, followed up, awaiting reply" : "Applied, awaiting reply"
+            }
+            out += [week.formatted(date: .numeric, time: .omitted), t.applied.formatted(date: .numeric, time: .omitted),
+                    t.job.company, t.job.title, "Online application", t.job.applyURL, result].map(q).joined(separator: ",") + "\n"
+        }
+        return out
     }
 
     private func csv(_ rows: [Tracked]) -> String {

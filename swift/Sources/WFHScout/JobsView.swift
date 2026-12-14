@@ -904,6 +904,38 @@ struct ApplyModeView: View {
     return lines.joined(separator: "\n")
 }
 
+/// Your name and contact lines for the bottom of an email.
+@MainActor private func signature(_ model: AppModel) -> [String] {
+    let d = model.settings.myDetails
+    let name = (d["name"] ?? "").trimmingCharacters(in: .whitespaces)
+    var lines = [name.isEmpty ? "[Your name]" : name]
+    for k in ["email", "phone"] { if let v = d[k], !v.isEmpty { lines.append(v) } }
+    return lines
+}
+
+/// A short, polite follow-up for an application with no reply yet.
+@MainActor func followUpNote(_ t: Tracked, _ model: AppModel) -> String {
+    let when = t.applied.formatted(.dateTime.month(.wide).day())
+    var lines = ["Subject: Following up on my application for \(t.job.title)", "",
+                 "Hello \(t.job.company) Hiring Team,", "",
+                 "I applied for the \(t.job.title) position on \(when) and wanted to follow up. I'm still very interested in the role and would be glad to share anything else that would help.", "",
+                 "Thank you for your time, and I look forward to hearing from you.", "",
+                 "Best regards,"]
+    lines += signature(model)
+    return lines.joined(separator: "\n")
+}
+
+/// A thank-you note to send the same day as an interview.
+@MainActor func thankYouNote(_ t: Tracked, _ model: AppModel) -> String {
+    var lines = ["Subject: Thank you, \(t.job.title) interview", "",
+                 "Hello,", "",
+                 "Thank you for taking the time to talk with me about the \(t.job.title) position at \(t.job.company). I enjoyed learning more about the team, and our conversation made me even more excited about the role.", "",
+                 "Please let me know if there's anything else I can provide. I look forward to the next steps.", "",
+                 "Best regards,"]
+    lines += signature(model)
+    return lines.joined(separator: "\n")
+}
+
 /// The best few jobs right now, picked from the current list.
 struct TopPicks: View {
     @Environment(AppModel.self) private var model

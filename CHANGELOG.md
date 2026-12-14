@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.1 — Dec 14, 2026
+- Follow-up emails: on Applied, an application that needs a follow-up has **Copy a follow-up email** in its Follow up menu, a short, polite note with the job, company and the date you applied, signed with your saved details.
+- Thank-you notes: applications marked Interview have a **Thank-you note** button that copies a ready-to-send thank-you email for after the interview.
+- Work-search log: Export on Applied can now also save a dated work-search log (week, date, employer, position, method, website and result, oldest first), the format most state unemployment offices ask for.
+
 ## 2.1.0 — Dec 14, 2026
 - Pay compared with similar jobs: a job's details say how its pay compares with the typical pay for that job type in your results (for example, 12% above the typical $18.75/hr).
 - Your data is always kept through updates (it lives separately from the app), and now a full backup of your settings, filters, saved and applied jobs, alerts and history is also saved automatically before every update. The last 5 are kept (Settings › Comfort & data › Open automatic backups).
