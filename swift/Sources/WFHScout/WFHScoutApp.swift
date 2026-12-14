@@ -360,15 +360,29 @@ struct ConfettiView: View {
 
 /// A soft blue-green wash behind every page, so the glass cards have color to pick up.
 struct AppBackdrop: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
     @Environment(\.solidCards) private var solid
     var body: some View {
-        if solid { Color.clear } else {
+        if solid { Color.clear } else if model.settings.backdrop == "soft" {
             let o = scheme == .dark ? 0.22 : 0.14
+            LinearGradient(colors: [Color.blue.opacity(o), Color.teal.opacity(o * 0.6), Color.green.opacity(o)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .ignoresSafeArea()
+        } else if scheme == .dark {
+            // Deep ocean: dark navy to dark teal, with faint glows so the glass has something to catch.
             ZStack {
-                LinearGradient(colors: [Color.blue.opacity(o), Color.teal.opacity(o * 0.6), Color.green.opacity(o)],
+                LinearGradient(colors: [Color(red: 0.03, green: 0.06, blue: 0.13), Color(red: 0.02, green: 0.10, blue: 0.14), Color(red: 0.02, green: 0.12, blue: 0.11)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [Color.cyan.opacity(o), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
+                RadialGradient(colors: [Color.blue.opacity(0.28), .clear], center: .topTrailing, startRadius: 0, endRadius: 560)
+                RadialGradient(colors: [Color.green.opacity(0.16), .clear], center: .bottomLeading, startRadius: 0, endRadius: 520)
+            }
+            .ignoresSafeArea()
+        } else {
+            ZStack {
+                LinearGradient(colors: [Color.blue.opacity(0.26), Color.teal.opacity(0.18), Color.green.opacity(0.22)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(colors: [Color.cyan.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
             }
             .ignoresSafeArea()
         }

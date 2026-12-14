@@ -234,6 +234,9 @@ struct AppearanceSettings: View {
             Picker("Text size", selection: model.binding(\.textSize)) {
                 Text("Small").tag("small"); Text("Normal").tag("normal"); Text("Large").tag("large"); Text("Extra large").tag("xlarge")
             }.pickerStyle(.segmented)
+            Picker("Background", selection: model.binding(\.backdrop)) {
+                Text("Deep ocean (darker)").tag("deep"); Text("Soft tint (lighter)").tag("soft")
+            }.pickerStyle(.segmented)
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
             Picker("Open the app to", selection: model.binding(\.startPage)) {
                 Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")

@@ -6,7 +6,12 @@ struct JobsView: View {
 
     var body: some View {
         let s = model.settings
-        let jobs = filtered(model.shownJobs, s)
+        let shown = model.shownJobs
+        // Rebuilt only when the jobs, your filters, or what you've applied to, hidden, saved or favorited change.
+        let key = [shown.count, shown.first?.id.hashValue ?? 0, shown.last?.id.hashValue ?? 0, model.state.hidden.count,
+                   model.state.tracker.count, model.state.savedJobs.count, model.favoriteSet.count, model.results.count, model.live.count,
+                   model.reloads, model.viewingHistory == nil ? 0 : 1]
+        let jobs = model.listCache.get(settings: s, key: key) { filtered(shown, s) }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
                 ProgressCard()

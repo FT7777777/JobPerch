@@ -14,6 +14,10 @@ final class AppModel {
     var state = AppState()
     var results: [Job] = []
     var progress = ScanProgress()
+    /// Remembers the last filtered and sorted job list, so it's only rebuilt when something it depends on changes.
+    @ObservationIgnored let listCache = ListCache()
+    /// Goes up every time saved data is reloaded (so cached views know to refresh).
+    @ObservationIgnored var reloads = 0
     /// The page showing in the window.
     var page: SidebarItem = .jobs
     /// Set only when they actually change, so the job list doesn't redraw on every progress tick.
@@ -62,6 +66,7 @@ final class AppModel {
         var ind: [String: String] = [:]
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
+        reloads += 1
         favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
         history = store.history()
@@ -441,5 +446,17 @@ final class AppModel {
         let u = await updater.check()
         update = u
         if u.available && !searching { await installUpdate() }
+    }
+}
+
+/// Keeps the last filtered job list and what it was built from.
+final class ListCache {
+    private var settings: ScoutSettings?
+    private var key: [Int] = []
+    private var value: [Job] = []
+    func get(settings s: ScoutSettings, key k: [Int], build: () -> [Job]) -> [Job] {
+        if let old = settings, old == s, k == key { return value }
+        value = build(); settings = s; key = k
+        return value
     }
 }

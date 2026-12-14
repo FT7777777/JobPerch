@@ -3,12 +3,12 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.0.8 — Dec 14, 2026
+- Darker look: a deep ocean background (dark navy to teal) with dark mode as the default. Switch to light, or to the softer background, in Settings › Appearance.
+- Faster: the job list is only rebuilt when your jobs or filters change, not every time something else in the window updates (toasts, search progress), so scrolling and typing stay smooth with long lists.
 - Easier to read: each job shows its key facts in one plain line (pay, full or part time, who can apply, degree, time to apply, when it was posted), with just three colored badges underneath (job type, verified employer, competition).
 - A welcome card before your first search explains WFH Scout in three steps.
 - Simpler sidebar: Jobs, Saved, More Job Sites · My Companies · Applied, Achievements. Add Companies is now a button on My Companies, and past searches are a Past searches button on the Jobs page, each with a Back link.
 - The Quick searches list in the sidebar starts folded so the sidebar is shorter, and remembers whether you opened it.
-
-## 2.0.7 — Dec 14, 2026
 - Quick searches in the sidebar: Remote, Call center, Customer service, Chat support, Data entry, Virtual assistant, Medical billing, Insurance, Bank and Work from home. Each opens LinkedIn, Indeed and the other sites WFH Scout can't read in your browser, already searched for remote jobs, either all at once or one site at a time. Change the topics on More Job Sites.
 - Finds more on its own: discovery now runs after every search (at most every 3 hours) instead of once a day, checks twice as many employers and job sites each time, and also recognizes companies hiring through Workable and SmartRecruiters.
 - A Discovery panel on My Companies shows what WFH Scout found by itself and when it last looked, with a Look now button.

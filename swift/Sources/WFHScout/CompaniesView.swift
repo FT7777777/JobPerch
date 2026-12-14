@@ -280,12 +280,11 @@ private extension String { var trimmed: String { trimmingCharacters(in: .whitesp
 struct DiscoveryPanel: View {
     @Environment(AppModel.self) private var model
     @State private var running = false
-    @State private var refresh = 0
+    @State private var summary: Discovery.Summary?
     var body: some View {
-        let sum = Discovery.summary(model.store)
+        let sum = summary ?? Discovery.summary(model.store)
         let auto = model.companies.filter { $0.origin == "auto" }.count
         let shared = model.companies.filter { $0.origin == "catalog" }.count
-        let _ = refresh
         HStack(spacing: 14) {
             Image(systemName: "binoculars.fill").font(.title2).foregroundStyle(.white)
                 .frame(width: 44, height: 44)
@@ -302,7 +301,7 @@ struct DiscoveryPanel: View {
                 running = true
                 Task {
                     let r = await Discovery.run(model.store, force: true)
-                    model.reload(); running = false; refresh += 1
+                    model.reload(); running = false; summary = Discovery.summary(model.store)
                     model.show(r.companies.isEmpty && r.boards.isEmpty ? "Nothing new this time — it'll keep looking" : "Found \(r.companies.count) companies and \(r.boards.count) job boards")
                 }
             } label: {
@@ -312,5 +311,6 @@ struct DiscoveryPanel: View {
             .help(model.settings.discoverOnDevice ? "Look for new companies and job boards now" : "Turned off in Settings › Companies & sources")
         }
         .padding(14).glassCard()
+        .task { if summary == nil { summary = Discovery.summary(model.store) } }
     }
 }
