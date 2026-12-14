@@ -1,7 +1,7 @@
 {
- "version": "1.4.0",
- "notes": "Renamed to WFH Scout. Installs from a DMG; updates install with one click.",
+ "version": "1.4.1",
+ "notes": "Installs itself into Applications when opened from the installer, and cleans up old installers and the old Remote Job Finder app.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "18ed21b826848133af745a20a71d9314c9108e50294ac2e9895a4ea71ab7daa0",
+ "sha256": "b44261616328c992dcea8904132c92d89678951984fb93baac53fae7b5db162f",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

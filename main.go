@@ -47,6 +47,10 @@ func main() {
 	addr := fmt.Sprintf("127.0.0.1:%d", port)
 	home := "http://" + addr + "/"
 	auto := len(os.Args) > 1 && os.Args[1] == "--auto-search"
+	// Opened from the disk image or Downloads: install into Applications and reopen from there.
+	if !auto && SelfInstall() {
+		return
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		if auto {
@@ -65,6 +69,7 @@ func main() {
 	}
 	store := LoadStore(dir)
 	MigrateSchedule(store.State.Settings.AutoSearch, store.State.Settings.AutoTime)
+	go Cleanup()
 	scanner := NewScanner(store)
 	updater := &Updater{}
 	settingsNow := func() Settings { store.mu.Lock(); defer store.mu.Unlock(); return store.State.Settings }

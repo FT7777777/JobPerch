@@ -41,3 +41,16 @@ func TestLiveShapes(t *testing.T) {
 		t.Fatalf("jobicy: %v %+v", err, jc)
 	}
 }
+
+func TestOldDownloadNames(t *testing.T) {
+	for _, n := range []string{"WFHScout.dmg", "WFH Scout 1.4.0.dmg", "WFH Scout 1.4.0 (1).dmg", "Remote Job Finder 1.3.zip", "Remote Job Finder.zip", "Remote Job Finder 1.1.zip", "Remote Job Finder.app", "WFH Scout 2.app"} {
+		if !reOldDownloads.MatchString(n) {
+			t.Errorf("should clean %q", n)
+		}
+	}
+	for _, n := range []string{"Resume.pdf", "Scout report.dmg", "WFH notes.txt", "remote jobs.csv"} {
+		if reOldDownloads.MatchString(n) {
+			t.Errorf("should keep %q", n)
+		}
+	}
+}
