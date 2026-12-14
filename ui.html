@@ -147,6 +147,12 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
   background:rgba(30,30,40,.72);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(245,179,1,.5);
   box-shadow:0 12px 40px rgba(0,0,0,.4);transform:translateY(30px);opacity:0;transition:all .35s}
 .achtoast.show{transform:none;opacity:1}.achtoast .bi{font-size:30px}
+#pull{position:fixed;left:50%;top:78px;z-index:20;transform:translate(-50%,-60px);opacity:0;transition:transform .12s, opacity .12s, background .2s;
+  padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--glass-edge);
+  backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--glass-shadow);pointer-events:none}
+#pull .pa{display:inline-block;transition:transform .2s}
+#pull.ready{background:linear-gradient(135deg,#ff7a59,#ec4899 50%,#8b5cf6);color:#fff;border-color:transparent}
+#pull.ready .pa{transform:rotate(180deg)}
 .fbar{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .fbar .small{color:var(--muted)}
 #fArrow{display:inline-block;transition:transform .15s;font-size:15px;line-height:1;margin-right:2px}
@@ -226,6 +232,9 @@ header{background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:b
   </div>
   <div id="filterPanel">
   <div class="card controls">
+    <div class="ctl">I live in
+      <select id="homeState" title="Jobs are checked to make sure people in this state can apply"><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select>
+    </div>
     <div class="ctl">Posted within
       <select id="days">
         <option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option>
@@ -384,7 +393,7 @@ header{background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:b
       <span>While WFH Scout is open, search automatically</span>
       <select id="openSearch"><option value="0">Off</option><option value="1">every hour</option><option value="2">every 2 hours</option><option value="4">every 4 hours</option><option value="8">every 8 hours</option><option value="24">once a day</option></select>
     </div>
-    <p class="small">It also searches right when you open the app if your results are older than that.</p>
+    <p class="small">It also searches right when you open the app if your results are older than that. To search anytime: two-finger scroll down past the top of the job list (pull to search), or press ⌘R.</p>
     <div class="setrow"><label class="toggle"><input type="checkbox" id="notifyOn"> Notify me on this Mac when new jobs are found</label></div>
 
     <h3>Job titles</h3>
@@ -419,7 +428,7 @@ header{background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:b
       <li>It keeps only jobs that:
         <ul>
           <li>fit your job types</li>
-          <li>are <b>fully remote</b> and open <b>anywhere in the US</b> or in <b>Georgia</b></li>
+          <li>are <b>fully remote</b> and open <b>anywhere in the US</b> or in <b class="homeName">your state</b></li>
           <li>list pay (you can turn this off)</li>
           <li>were posted within the time you chose</li>
         </ul>
@@ -610,7 +619,7 @@ function jobHTML(j, showCat){
   if(j.jobType) tags.push(`<span class="tag ${j.jobType === "Full-time" ? "" : "jt"}">${esc(j.jobType)}</span>`);
   if(j.applyMins) tags.push(`<span class="tag" title="${esc("Applications go through " + j.applyVia + ". " + (j.applyMins >= 20 ? "This usually means creating an account and retyping your work history." : "Usually a short form plus your resume."))}">⏱ ~${j.applyMins} min to apply</span>`);
   if(j.pay) tags.push(`<span class="tag pay">${esc(j.pay)}</span>`);
-  tags.push(`<span class="tag">${esc(j.scope === "Georgia" ? "Remote · Georgia" : "Remote · " + j.scope)}</span>`);
+  tags.push(`<span class="tag">${esc("Remote · " + j.scope)}</span>`);
   tags.push(`<span class="tag ${j.degree==="Degree required"?"deg":""}">${esc(j.degree)}</span>`);
   const a = ago(j.posted); if(a) tags.push(`<span class="tag">Posted ${a}</span>`);
   if(j.note) tags.push(`<span class="tag warn">${esc(j.note)}</span>`);
@@ -694,7 +703,7 @@ async function refresh(){
   $("#ver").textContent = "v" + (S.version || "");
   S.tracker = S.tracker || {};
   setTimeout(renderStats, 0);
-  renderSettings(); setCollapsed(!!S.settings.collapseFilters, false); fillSiteTypes();
+  renderSettings(); renderHome(); setCollapsed(!!S.settings.collapseFilters, false); fillSiteTypes();
   renderResults(); renderProgress(S.progress || {}); renderBanner(S.update || {}); renderTrkCount();
 }
 
@@ -806,7 +815,7 @@ $("#oneTest").onclick = async () => {
   const r = await api("/api/test-link", {method:"POST", body:JSON.stringify({URL:url})});
   if(!$("#oneName").value && r.name) $("#oneName").value = r.name;
   if(r.problem){ showResult(el, "bad", `<b>${esc(r.problem)}</b><br>You can still add it, but searches will show it as “Can’t read”. Try the link of one of its job listings instead.`); return; }
-  showResult(el, "good", `<b>Works: uses ${esc(r.ats)}.</b> It has ${r.matching} job(s) in your job types right now (last 30 days), and ${r.good} fully remote for Georgia with pay listed.` + (r.examples||[]).map(e => `<div>• ${esc(e)}</div>`).join(""));
+  showResult(el, "good", `<b>Works: uses ${esc(r.ats)}.</b> It has ${r.matching} job(s) in your job types right now (last 30 days), and ${r.good} fully remote for ${esc(homeName())} with pay listed.` + (r.examples||[]).map(e => `<div>• ${esc(e)}</div>`).join(""));
 };
 $("#oneAdd").onclick = async () => {
   const url = $("#oneUrl").value.trim();
@@ -1028,12 +1037,55 @@ document.querySelectorAll("[data-site]").forEach(b => b.onclick = () => {
   api("/api/open", {method:"POST", body: JSON.stringify({url: siteURL(b.dataset.site, q)})});
 });
 
+// ---------- pull down to search (two-finger scroll past the top), and ⌘R ----------
+(function(){
+  const ind = document.createElement("div"); ind.id = "pull"; ind.innerHTML = `<span class="pa">↓</span> <span class="pt">Pull to search</span>`;
+  document.body.appendChild(ind);
+  let acc = 0, idle = null, armed = false, cool = 0;
+  const NEED = 150;
+  const onJobs = () => !document.getElementById("tab-jobs").classList.contains("hidden");
+  function show(){
+    const p = Math.min(acc / NEED, 1);
+    ind.style.transform = `translate(-50%, ${-60 + p * 90}px)`; ind.style.opacity = String(Math.min(1, p * 1.4));
+    ind.classList.toggle("ready", p >= 1);
+    ind.querySelector(".pt").textContent = running ? "Already searching…" : p >= 1 ? "Release to search" : "Pull to search";
+  }
+  function reset(){ acc = 0; armed = false; ind.style.transform = "translate(-50%,-60px)"; ind.style.opacity = "0"; ind.classList.remove("ready"); }
+  window.addEventListener("wheel", e => {
+    if(!onJobs() || Date.now() < cool) return;
+    if(window.scrollY > 0 || e.deltaY > 0){ if(acc) reset(); return; }
+    acc += -e.deltaY; armed = acc >= NEED; show();
+    clearTimeout(idle);
+    idle = setTimeout(() => {          // fingers lifted / scrolling stopped
+      if(armed && !running){ cool = Date.now() + 4000; ind.querySelector(".pt").textContent = "Searching…"; setTimeout(reset, 900); $("#go").click(); }
+      else reset();
+    }, 220);
+  }, {passive: true});
+  window.addEventListener("keydown", e => {
+    if((e.metaKey || e.ctrlKey) && (e.key === "r" || e.key === "R")){ e.preventDefault(); if(!running){ showTab("jobs"); $("#go").click(); } }
+  });
+})();
+
+// ---------- your state ----------
+function homeName(){ const o = $("#homeState").selectedOptions[0]; return o ? o.text : "Georgia"; }
+function renderHome(){
+  $("#homeState").value = S.settings.homeState || "GA";
+  document.querySelectorAll(".homeName").forEach(e => e.textContent = homeName());
+}
+$("#homeState").onchange = async () => {
+  S.settings.homeState = $("#homeState").value;
+  await api("/api/settings", {method:"POST", body: JSON.stringify(S.settings)});
+  renderHome(); filterSummary();
+  toast(`Checking jobs for ${homeName()} — searching again`);
+  if(!running) $("#go").click();
+};
+
 // ---------- collapsible filters & sort ----------
 function filterSummary(){
   const st = S.settings || {}, n = (st.categories || []).length, all = (S.categories || []).length;
   const where = [st.useSaved && "my companies", st.useFeeds && "job boards"].filter(Boolean).join(" + ") || "nothing selected";
   const days = +$("#days").value;
-  const bits = [days >= 365 ? "any time" : "last " + days + (days === 1 ? " day" : " days"), `${n} of ${all} job types`, where];
+  const bits = [homeName(), days >= 365 ? "any time" : "last " + days + (days === 1 ? " day" : " days"), `${n} of ${all} job types`, where];
   if(st.requirePay) bits.push("pay listed");
   if(+$("#minPay").value) bits.push("$" + $("#minPay").value + "/hr+");
   if($("#onlyNew").checked) bits.push("only new");

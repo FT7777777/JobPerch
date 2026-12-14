@@ -84,7 +84,7 @@ func buildMenus(app objc.ID) {
 	redo.Send(sel("setKeyEquivalentModifierMask:"), uint(1<<17|1<<20)) // shift+command
 	add("Edit", menuItem("Undo", "undo:", "z"), redo, sep(),
 		menuItem("Cut", "cut:", "x"), menuItem("Copy", "copy:", "c"), menuItem("Paste", "paste:", "v"), menuItem("Select All", "selectAll:", "a"))
-	add("View", menuItem("Reload", "reload:", "r"))
+	add("View", menuItem("Search for Jobs", "searchNow:", "r"), sep(), menuItem("Reload Window", "reload:", ""))
 	add("Window", menuItem("Minimize", "performMiniaturize:", "m"), menuItem("Zoom", "performZoom:", ""), sep(), menuItem("Close", "performClose:", "w"))
 	app.Send(sel("setMainMenu:"), mainMenu)
 }
@@ -113,6 +113,12 @@ func registerDelegates() (objc.ID, objc.ID) {
 	appDelegate, err := objc.RegisterClass("WFHAppDelegate", nsObject, protos("NSApplicationDelegate"), nil, []objc.MethodDef{
 		{Cmd: sel("applicationShouldTerminateAfterLastWindowClosed:"), Fn: func(self objc.ID, cmd objc.SEL, app objc.ID) bool { return true }},
 		{Cmd: sel("applicationWillTerminate:"), Fn: func(self objc.ID, cmd objc.SEL, n objc.ID) { onNativeQuit() }},
+		// View › Search for Jobs (⌘R)
+		{Cmd: sel("searchNow:"), Fn: func(self objc.ID, cmd objc.SEL, sender objc.ID) {
+			if nativeSearch != nil {
+				go nativeSearch()
+			}
+		}},
 	})
 	if err != nil {
 		panic(err)

@@ -46,7 +46,7 @@ func (sc *Scanner) countReason(why string) {
 		group = "closed or expired"
 	case why == "older than your date range":
 		group = "too old"
-	case why == "not fully remote for Georgia", why == "hybrid":
+	case why == "not open to your state", why == "hybrid":
 		group = "not fully remote for you"
 	case why == "no pay listed":
 		group = "no pay listed"
@@ -153,10 +153,10 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 		scope, ok = "US-wide", true
 	}
 	if !ok {
-		return Job{}, "not fully remote for Georgia"
+		return Job{}, "not open to your state"
 	}
-	if TitleExcludesGeorgia(r.Title) {
-		return Job{}, "not fully remote for Georgia"
+	if TitleExcludesHome(r.Title) {
+		return Job{}, "not open to your state"
 	}
 	if reHybridDesc.MatchString(r.Desc) {
 		return Job{}, "hybrid"

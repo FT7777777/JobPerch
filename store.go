@@ -123,6 +123,7 @@ type Settings struct {
 	V16             bool     `json:"v16"`
 	TrustCompanies  []string `json:"trustCompanies"`
 	CollapseFilters bool     `json:"collapseFilters"`
+	HomeState       string   `json:"homeState"`       // two-letter code of the state you live in (default GA)
 	OpenSearchHours int      `json:"openSearchHours"` // while the app is open: search when results are older than this (0 = off)
 	V18             bool     `json:"v18"`
 	V15Types        bool     `json:"v15"`
@@ -136,6 +137,7 @@ type State struct {
 	LastScan     time.Time            `json:"lastScan"`
 	SeedVersion  int                  `json:"seedVersion"`
 	Searches     int                  `json:"searches"`
+	StarsVersion int                  `json:"starsVersion"`
 	Unlocked     map[string]time.Time `json:"unlocked"`
 	QuickLinks   []QuickLink          `json:"quickLinks"`
 	Suggestions  []Suggestion         `json:"suggestions"`
@@ -271,6 +273,7 @@ func LoadStore(dir string) *Store {
 	if b, err := os.ReadFile(filepath.Join(dir, "results.json")); err == nil {
 		json.Unmarshal(b, &s.Results)
 	}
+	SetHomeState(s.State.Settings.HomeState)
 	// Rate jobs saved before stars existed.
 	for i := range s.Results {
 		j := &s.Results[i]
@@ -285,11 +288,12 @@ func LoadStore(dir string) *Store {
 				j.ApplyVia, j.ApplyMins = j.Source, ApplyMinutes(j.Source)
 			}
 		}
-		if s.Results[i].Stars == 0 {
+		if s.Results[i].Stars == 0 || s.State.StarsVersion < starsVersion {
 			_, direct := readers[s.Results[i].Source]
 			RateJob(&s.Results[i], direct)
 		}
 	}
+	s.State.StarsVersion = starsVersion
 	return s
 }
 

@@ -64,6 +64,7 @@ func wordsRegexp(words []string) *regexp.Regexp {
 }
 
 func newScanCtx(st Settings, now time.Time) *scanCtx {
+	SetHomeState(st.HomeState)
 	sc := &scanCtx{now: now, cats: map[string]bool{}, cutoff: now.AddDate(0, 0, -st.Days),
 		extra: wordsRegexp(st.ExtraKeywords), exclude: wordsRegexp(st.ExcludeWords), senior: st.IncludeSenior}
 	if st.Days >= 365 || st.Days <= 0 {

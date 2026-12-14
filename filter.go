@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -235,8 +236,8 @@ func statesIn(loc string) map[string]bool {
 	return found
 }
 
-// LocationCheck decides whether a job is fully remote and open to someone in Georgia.
-// Returns scope ("US-wide" / "Georgia") and ok.
+// LocationCheck decides whether a job is fully remote and open to someone in your state (Georgia by default).
+// Returns scope ("US-wide" / your state's name / "N states (incl. XX)") and ok.
 func LocationCheck(location string, remoteFlag bool, workplace string) (string, bool) {
 	loc := strings.TrimSpace(location)
 	wp := strings.ToLower(workplace)
@@ -252,13 +253,14 @@ func LocationCheck(location string, remoteFlag bool, workplace string) (string, 
 	}
 	st := statesIn(loc)
 	if len(st) > 0 {
-		if st["GA"] {
+		h := HomeState()
+		if st[h] {
 			if len(st) == 1 {
-				return "Georgia", true
+				return HomeStateName(), true
 			}
-			return fmt.Sprintf("%d states (incl. GA)", len(st)), true
+			return fmt.Sprintf("%d states (incl. %s)", len(st), h), true
 		}
-		// A list of several states without Georgia means Georgia can't apply, even with a generic "US-Remote" tag.
+		// A list of several states without yours means you can't apply, even with a generic "US-Remote" tag.
 		if len(st) >= 2 {
 			return "", false
 		}
@@ -274,7 +276,7 @@ func LocationCheck(location string, remoteFlag bool, workplace string) (string, 
 	return "US-wide", true
 }
 
-// StateNote warns when the description restricts which states can apply and Georgia isn't mentioned.
+// StateNote warns when the description restricts which states can apply and your state isn't mentioned.
 func StateNote(desc string) string {
 	loc := reStateLimit.FindStringIndex(desc)
 	if loc == nil {
@@ -285,10 +287,10 @@ func StateNote(desc string) string {
 		end = len(desc)
 	}
 	window := desc[loc[0]:end]
-	if regexp.MustCompile(`(?i)\bgeorgia\b|\bGA\b`).MatchString(window) {
+	if homeRe().MatchString(window) {
 		return ""
 	}
-	return "Only some states can apply — check that Georgia is eligible"
+	return "Only some states can apply — check that " + HomeStateName() + " is eligible"
 }
 
 // ---------- pay ----------
@@ -668,31 +670,56 @@ func CleanTitle(t string) string {
 	return strings.Join(strings.Fields(t), " ")
 }
 
-// Regions that don't include Georgia; a sales territory named after one usually means living there.
-var reNonGARegion = regexp.MustCompile(`(?i)\b(mid[- ]?atlantic|northeast(ern)?|north east|new england|tri[- ]state|pacific northwest|pnw|west coast|east coast north|northwest|midwest(ern)?|great lakes|great plains|mountain west|rocky mountains?|southwest(ern)?|south central|north central|upper midwest|tristate|new york metro|bay area|socal|norcal|dmv area)\b`)
+// Regions named in job titles, and the states each covers. A sales territory named after one usually means living there.
+var titleRegions = []struct {
+	re     *regexp.Regexp
+	states string
+}{
+	{regexp.MustCompile(`(?i)\b(southeast(ern)?|south east|southern|the south)\b`), "AL AR FL GA KY LA MS NC SC TN VA WV"},
+	{regexp.MustCompile(`(?i)\b(east coast|eastern)\b`), "ME NH VT MA RI CT NY NJ PA DE MD DC VA NC SC GA FL WV"},
+	{regexp.MustCompile(`(?i)\b(mid[- ]?atlantic|dmv area)\b`), "NY NJ PA DE MD DC VA WV"},
+	{regexp.MustCompile(`(?i)\b(new england)\b`), "CT ME MA NH RI VT"},
+	{regexp.MustCompile(`(?i)\b(northeast(ern)?|north east)\b`), "CT ME MA NH RI VT NY NJ PA"},
+	{regexp.MustCompile(`(?i)\b(tri[- ]?state|new york metro)\b`), "NY NJ CT"},
+	{regexp.MustCompile(`(?i)\b(midwest(ern)?|great lakes|upper midwest|north central|great plains)\b`), "IL IN IA KS MI MN MO NE ND OH SD WI"},
+	{regexp.MustCompile(`(?i)\b(southwest(ern)?)\b`), "AZ NM TX OK NV"},
+	{regexp.MustCompile(`(?i)\b(south central)\b`), "TX OK AR LA"},
+	{regexp.MustCompile(`(?i)\b(pacific northwest|pnw|northwest)\b`), "WA OR ID"},
+	{regexp.MustCompile(`(?i)\b(west coast)\b`), "WA OR CA"},
+	{regexp.MustCompile(`(?i)\b(bay area|socal|norcal)\b`), "CA"},
+	{regexp.MustCompile(`(?i)\b(mountain west|rocky mountains?)\b`), "CO UT WY MT ID NV AZ NM"},
+}
 
-// Regions that include Georgia.
-var reGARegion = regexp.MustCompile(`(?i)\b(southeast(ern)?|south east|southern|the south|east coast|eastern|atlanta|georgia)\b`)
-
-// TitleExcludesGeorgia reports a title that limits the job to places without Georgia:
+// TitleExcludesHome reports a title that limits the job to places that don't include your state:
 // "… – TX, TN, PA, MI, FL Only", "Account Executive - Florida", "Mid-Atlantic Account Executive".
-func TitleExcludesGeorgia(title string) bool {
-	if reGARegion.MatchString(title) {
+func TitleExcludesHome(title string) bool {
+	h := HomeState()
+	inRegion, outRegion := false, false
+	for _, r := range titleRegions {
+		if r.re.MatchString(title) {
+			if strings.Contains(" "+r.states+" ", " "+h+" ") {
+				inRegion = true
+			} else {
+				outRegion = true
+			}
+		}
+	}
+	if inRegion {
 		return false
 	}
 	for _, m := range reTitleOnly.FindAllStringSubmatch(title, -1) {
 		st := statesIn(m[1])
-		if len(st) > 0 && !st["GA"] {
+		if len(st) > 0 && !st[h] {
 			return true
 		}
 	}
-	if reNonGARegion.MatchString(title) {
+	if outRegion {
 		return true
 	}
 	// A title segment that is just a state's name, e.g. "FACTS Account Executive- Florida" or "(Texas)".
 	segs := regexp.MustCompile(`\s*(?:-|–|—|\||\(|\)|,|:|/)\s*`).Split(title, -1)
 	for _, seg := range segs {
-		if strings.TrimSpace(seg) == "GA" || strings.Contains(strings.ToLower(seg), "georgia") {
+		if strings.TrimSpace(seg) == h || homeNameRe().MatchString(seg) {
 			return false
 		}
 	}
@@ -703,15 +730,18 @@ func TitleExcludesGeorgia(title string) bool {
 			continue
 		}
 		low := strings.ToLower(seg)
-		if code, ok := states[low]; ok && code != "GA" {
+		if code, ok := states[low]; ok && code != h {
 			return true
 		}
-		if len(seg) == 2 && stateAbbr[seg] && seg != "GA" && seg != "US" && seg != "IT" {
+		if len(seg) == 2 && stateAbbr[seg] && seg != h && seg != "US" && seg != "IT" {
 			return true
 		}
 	}
 	return false
 }
+
+// TitleExcludesGeorgia is kept for older tests; it checks against your chosen state.
+func TitleExcludesGeorgia(title string) bool { return TitleExcludesHome(title) }
 
 // UnrealisticPay spots made-up ranges like "$75,000–$950,000/yr".
 func UnrealisticPay(pay string) bool {
@@ -726,7 +756,7 @@ func UnrealisticPay(pay string) bool {
 	return hi/lo > 4 || hi > 600000
 }
 
-// ShortLocation turns long lists like "US-Remote | US-AZ | US-AR | …" into "Remote · 24 states (incl. GA)".
+// ShortLocation turns long lists like "US-Remote | US-AZ | US-AR | …" into "Remote · 24 states (incl. GA)" (your state).
 func ShortLocation(loc string) string {
 	codes := map[string]bool{}
 	for _, m := range reLocUSCodes.FindAllStringSubmatch(loc, -1) {
@@ -738,8 +768,52 @@ func ShortLocation(loc string) string {
 		return loc
 	}
 	out := fmt.Sprintf("Remote · %d states", len(codes))
-	if codes["GA"] {
-		out += " (incl. GA)"
+	if h := HomeState(); codes[h] {
+		out += " (incl. " + h + ")"
 	}
 	return out
+}
+
+// ---------- your state (1.8) ----------
+
+var (
+	homeMu    sync.RWMutex
+	homeState = "GA"
+)
+
+// SetHomeState chooses the state whose residents must be able to apply (two-letter code).
+func SetHomeState(code string) {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if !stateAbbr[code] || code == "US" {
+		code = "GA"
+	}
+	homeMu.Lock()
+	homeState = code
+	homeMu.Unlock()
+}
+
+func HomeState() string {
+	homeMu.RLock()
+	defer homeMu.RUnlock()
+	return homeState
+}
+
+// HomeStateName is the full name, e.g. "Georgia".
+func HomeStateName() string {
+	h := HomeState()
+	for name, code := range states {
+		if code == h {
+			return strings.Title(name)
+		}
+	}
+	return h
+}
+
+func homeNameRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(strings.ToLower(HomeStateName())) + `\b`)
+}
+
+// homeRe matches your state's name or its two-letter code.
+func homeRe() *regexp.Regexp {
+	return regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(strings.ToLower(HomeStateName())) + `\b|\b` + HomeState() + `\b`)
 }

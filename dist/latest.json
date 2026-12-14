@@ -1,7 +1,7 @@
 {
- "version": "1.8.0",
- "notes": "Glass design. Applied counts and 17 achievements. Job type, short description and time-to-apply on every job. Auto search while the app is open. About 110 more employers. Quick search on LinkedIn, Indeed, ZipRecruiter and Glassdoor.",
+ "version": "1.9.0",
+ "notes": "Pick your state: every job is checked for whether people in your state can apply. Pull down to search, or press Command-R. Fairer star ratings. Updated README.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "b28c1c8ac066b71108d9e862bb940df743e1cf890dc9aa58cf7f1ae922ffdb60",
+ "sha256": "f85b9186968fe5e6b012fd68f39bd89fea68e19905a59ea60e1d0ef82e6bd494",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

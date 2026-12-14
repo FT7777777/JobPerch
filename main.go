@@ -227,10 +227,20 @@ func main() {
 			st.Days = 3
 		}
 		store.mu.Lock()
+		changedState := store.State.Settings.HomeState != st.HomeState
 		store.State.Settings = st
+		SetHomeState(st.HomeState)
+		if changedState {
+			// Re-rate and re-label saved results for the new state where possible.
+			for i := range store.Results {
+				j := &store.Results[i]
+				_, direct := readers[j.Source]
+				RateJob(j, direct)
+			}
+		}
 		store.Save()
 		store.mu.Unlock()
-		writeJ(w, map[string]bool{"ok": true})
+		writeJ(w, map[string]bool{"ok": true, "stateChanged": changedState})
 	})
 	mux.HandleFunc("/api/job", func(w http.ResponseWriter, r *http.Request) {
 		var req struct{ ID, Action string }
@@ -589,6 +599,11 @@ func main() {
 		os.WriteFile(marker, []byte(time.Now().String()), 0o644)
 		// Its own Mac window. Closing the window quits the app.
 		go http.Serve(ln, mux)
+		nativeSearch = func() {
+			if !scanner.Progress().Running {
+				scanner.StartOpts(false, false)
+			}
+		}
 		RunNativeApp(home, func() {
 			scanner.Stop()
 			store.mu.Lock()
@@ -602,3 +617,6 @@ func main() {
 	}
 	http.Serve(ln, mux)
 }
+
+// nativeSearch is called by the Mac menu's View › Search for Jobs (⌘R).
+var nativeSearch func()
