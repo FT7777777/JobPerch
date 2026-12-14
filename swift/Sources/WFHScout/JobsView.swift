@@ -219,8 +219,8 @@ struct Chip: View {
             if let icon { Image(systemName: icon) }
             Text(text)
         }
-        .font(.caption)
-        .padding(.horizontal, 7).padding(.vertical, 3)
+        .font(.footnote)
+        .padding(.horizontal, 8).padding(.vertical, 3)
         .foregroundStyle(color == .secondary ? Color.primary.opacity(0.8) : color)
         .background(color.opacity(color == .secondary ? 0.12 : 0.15), in: Capsule())
     }
@@ -237,29 +237,44 @@ struct JobRow: View {
         let applied = model.isApplied(j)
         let s = model.settings
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if s.showCompanyBadges { CompanyBadge(name: j.company) }
-                if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.caption).help("A favorite company") }
-                if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
-                Text(j.title).font(.headline).lineLimit(2)
-                if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(.red, in: Capsule()).foregroundStyle(.white) }
-                if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")) }
-                Spacer()
-                Button(applied ? "Apply again" : "Apply") { model.apply(j) }
-                    .buttonStyle(.borderedProminent)
-                    .help(j.followUrl.isEmpty ? "Opens the listing" : "Opens the job on \(j.company)'s own careers site")
-                if applied {
-                    Button { model.unmarkApplied(j) } label: { Label("Applied", systemImage: "checkmark") }
-                } else {
-                    Button("Mark applied") { model.markApplied(j) }
+            HStack(alignment: .top, spacing: 10) {
+                if s.showCompanyBadges { CompanyBadge(name: j.company, size: 30).padding(.top, 2) }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(j.title).font(.title3.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
+                        if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(.green) }
+                    }
+                    HStack(spacing: 6) {
+                        Text(j.company).font(.body.weight(.medium))
+                        if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.caption).help("A favorite company") }
+                        if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
+                        if s.showLocation { Text("· " + j.location).foregroundStyle(.secondary).lineLimit(1) }
+                        if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
+                    }
+                    .font(.callout)
                 }
-                Button { model.toggleSaved(j) } label: {
-                    Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
+                Spacer(minLength: 12)
+                HStack(spacing: 8) {
+                    Button(applied ? "Apply again" : "Apply") { model.apply(j) }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .help(j.followUrl.isEmpty ? "Opens the listing" : "Opens the job on \(j.company)'s own careers site")
+                    Button { model.toggleSaved(j) } label: {
+                        Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
+                    }
+                    .controlSize(.large)
+                    .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
+                    Menu {
+                        Button(applied ? "Mark as not applied" : "Mark as applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
+                        Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
+                        Button("Hide this job") { model.hide(j) }
+                        Divider()
+                        Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                    .help("More")
                 }
-                .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
-                Button("Hide") { model.hide(j) }
             }
-            Text(([j.company] + (s.showLocation ? [j.location] : []) + [j.source]).joined(separator: " · ")).font(.callout).foregroundStyle(.secondary).lineLimit(1)
             if s.showSummaries && !j.summary.isEmpty && !s.compactRows {
                 Text(j.summary).font(.callout).foregroundStyle(.secondary).lineLimit(2)
             }
@@ -270,7 +285,7 @@ struct JobRow: View {
                 .buttonStyle(.link).font(.caption)
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
-        .opacity(applied ? 0.7 : 1)
+        .opacity(applied ? 0.85 : 1)
         .contentShape(Rectangle())
         .contextMenu {
             Button("Apply") { model.apply(j) }
@@ -291,7 +306,7 @@ struct FlowChips: View {
     var body: some View {
         let j = job
         let s = model.settings
-        HStack(spacing: 6) {
+        FlowLayout(spacing: 6) {
             if showCategory { Chip(text: j.category, icon: "tag") }
             if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
             if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .teal) }
@@ -300,7 +315,6 @@ struct FlowChips: View {
             Chip(text: j.degree, color: j.degree == "Degree required" ? .orange : .secondary)
             if let p = j.posted { Chip(text: "Posted " + p.formatted(.relative(presentation: .named))) }
         }
-        .lineLimit(1)
     }
 }
 
@@ -515,6 +529,30 @@ struct SavedView: View {
                 }
             }
             .padding(20)
+        }
+    }
+}
+
+/// Lays out views left to right, wrapping onto new lines when they don't fit.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
+        for v in subviews {
+            let sz = v.sizeThatFits(.unspecified)
+            if x > 0 && x + sz.width > width { y += line + spacing; x = 0; line = 0 }
+            x += sz.width + spacing; line = max(line, sz.height); widest = max(widest, x - spacing)
+        }
+        return CGSize(width: proposal.width ?? widest, height: y + line)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
+        for v in subviews {
+            let sz = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + sz.width > bounds.maxX { y += line + spacing; x = bounds.minX; line = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
+            x += sz.width + spacing; line = max(line, sz.height)
         }
     }
 }

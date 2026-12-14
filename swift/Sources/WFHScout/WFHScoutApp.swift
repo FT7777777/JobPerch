@@ -82,6 +82,24 @@ func appAccent(_ name: String) -> Color {
 enum SidebarItem: String, CaseIterable, Identifiable {
     case jobs = "Jobs", saved = "Saved", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", settings = "Settings"
     var id: String { rawValue }
+    /// Sidebar sections.
+    static let groups: [(title: String, items: [SidebarItem])] = [
+        ("Find jobs", [.jobs, .saved]), ("Companies", [.companies, .add]),
+        ("Your progress", [.applied, .achievements, .history]), ("App", [.settings]),
+    ]
+    /// One line under the page title saying what the page is for.
+    var subtitle: String {
+        switch self {
+        case .jobs: return "Remote jobs open to you, best first"
+        case .saved: return "Jobs to apply to later and favorite companies"
+        case .companies: return "Employers checked on every search"
+        case .add: return "Add employers by link, list or bookmarks"
+        case .applied: return "Track where you applied"
+        case .achievements: return "Badges for searching and applying"
+        case .history: return "Your last 30 searches"
+        case .settings: return "Make WFH Scout work your way"
+        }
+    }
     /// Name saved in settings for the start page.
     var key: String { String(describing: self) }
     var icon: String {
@@ -105,10 +123,16 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(SidebarItem.allCases, selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) { s in
-                Label(s.rawValue, systemImage: s.icon)
-                    .badge(badge(s))
-                    .tag(s)
+            List(selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) {
+                ForEach(SidebarItem.groups, id: \.title) { g in
+                    Section(g.title) {
+                        ForEach(g.items) { s in
+                            Label(s.rawValue, systemImage: s.icon)
+                                .badge(badge(s))
+                                .tag(s)
+                        }
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .bottom) { SidebarFooter() }
@@ -130,6 +154,8 @@ struct ContentView: View {
                 case .settings: SettingsView(embedded: true)
                 }
             }
+            .navigationTitle(section.rawValue)
+            .navigationSubtitle(section.subtitle)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     if model.searching {

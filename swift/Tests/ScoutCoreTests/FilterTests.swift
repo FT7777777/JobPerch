@@ -21,7 +21,7 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(categorize("Senior Customer Service Manager"))
         XCTAssertEqual(categorize("Account Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Intern"))
-        XCTAssertEqual(Categories.all.count, 22)
+        XCTAssertEqual(Categories.all.count, 23)
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 
