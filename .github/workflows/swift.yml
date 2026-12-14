@@ -1,10 +1,9 @@
 # Builds the native Swift version of WFH Scout on a GitHub-hosted Mac.
 name: Swift app
 
+# Runs only when started by hand: GitHub's Mac machines are sometimes all busy, and a run that can't get one
+# is marked failed (and emailed) before any step starts, so builds aren't started automatically on every change.
 on:
-  push:
-    branches: [main]
-    paths: ["swift/**", ".github/workflows/swift.yml"]
   workflow_dispatch:
     inputs:
       publish:
