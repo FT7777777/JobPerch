@@ -1,0 +1,35 @@
+# Builds the native Swift version of WFH Scout on a GitHub-hosted Mac.
+name: Swift app
+
+on:
+  push:
+    branches: [main]
+    paths: ["swift/**", ".github/workflows/swift.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: swift
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          swift --version; xcodebuild -version
+      - name: Test
+        run: swift test
+      - name: Build universal app
+        run: swift build -c release --arch arm64 --arch x86_64
+      - name: Make app bundle, DMG and zip
+        run: bash scripts/bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WFHScout-swift
+          path: |
+            swift/dist/WFHScout.dmg
+            swift/dist/WFHScout.zip

@@ -1,2 +1,4 @@
 /rjf
 *.tmp
+swift/.build/
+swift/dist/

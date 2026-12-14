@@ -1,0 +1,562 @@
+[
+ {
+  "name": "Cambia Health Solutions",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.cambiahealth.com/"
+ },
+ {
+  "name": "Blue Shield of California",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.blueshieldca.com/"
+ },
+ {
+  "name": "CareFirst BlueCross BlueShield",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.carefirst.com/"
+ },
+ {
+  "name": "Horizon Blue Cross Blue Shield of NJ",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.horizonblue.com/"
+ },
+ {
+  "name": "Wellmark Blue Cross Blue Shield",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.wellmark.com/about/careers"
+ },
+ {
+  "name": "Point32Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.point32health.org/careers/"
+ },
+ {
+  "name": "Medica",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.medica.com/careers"
+ },
+ {
+  "name": "Healthfirst",
+  "group": "Health insurance & healthcare",
+  "url": "https://healthfirst.org/careers"
+ },
+ {
+  "name": "Blue Cross Blue Shield of Arizona",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.azblue.com/careers"
+ },
+ {
+  "name": "Premier Inc.",
+  "group": "Health insurance & healthcare",
+  "url": "https://premierinc.com/careers"
+ },
+ {
+  "name": "Vizient",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.vizientinc.com/about-us/careers"
+ },
+ {
+  "name": "Zelis",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.zelis.com/careers/"
+ },
+ {
+  "name": "Inovalon",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.inovalon.com/careers/"
+ },
+ {
+  "name": "CorVel",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.corvel.com/careers"
+ },
+ {
+  "name": "Enlyte (Genex / Mitchell / Coventry)",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.enlyte.com/careers"
+ },
+ {
+  "name": "Tebra",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.tebra.com/careers/"
+ },
+ {
+  "name": "ModMed",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.modmed.com/company/careers/"
+ },
+ {
+  "name": "NextGen Healthcare",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.nextgen.com/company/careers"
+ },
+ {
+  "name": "Veradigm",
+  "group": "Health insurance & healthcare",
+  "url": "https://veradigm.com/careers/"
+ },
+ {
+  "name": "Cedar",
+  "group": "Health insurance & healthcare",
+  "url": "https://boards.greenhouse.io/cedar"
+ },
+ {
+  "name": "Cityblock Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.cityblock.com/careers"
+ },
+ {
+  "name": "Sword Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://swordhealth.com/careers"
+ },
+ {
+  "name": "Talkiatry",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.talkiatry.com/careers"
+ },
+ {
+  "name": "Rula Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.rula.com/careers/"
+ },
+ {
+  "name": "Grow Therapy",
+  "group": "Health insurance & healthcare",
+  "url": "https://growtherapy.com/careers/"
+ },
+ {
+  "name": "Alma",
+  "group": "Health insurance & healthcare",
+  "url": "https://helloalma.com/careers/"
+ },
+ {
+  "name": "Two Chairs",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.twochairs.com/careers"
+ },
+ {
+  "name": "Tempus",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.tempus.com/careers/"
+ },
+ {
+  "name": "Wheel",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.wheel.com/careers"
+ },
+ {
+  "name": "Nomad Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://nomadhealth.com/careers/"
+ },
+ {
+  "name": "Sun Life US",
+  "group": "Insurance & financial services",
+  "url": "https://www.sunlife.com/us/en/careers/"
+ },
+ {
+  "name": "Thrivent",
+  "group": "Insurance & financial services",
+  "url": "https://www.thrivent.com/about-us/careers"
+ },
+ {
+  "name": "Penn Mutual",
+  "group": "Insurance & financial services",
+  "url": "https://www.pennmutual.com/about-us/careers"
+ },
+ {
+  "name": "Globe Life",
+  "group": "Insurance & financial services",
+  "url": "https://careers.globelifeinsurance.com/"
+ },
+ {
+  "name": "Brighthouse Financial",
+  "group": "Insurance & financial services",
+  "url": "https://www.brighthousefinancial.com/about-us/careers/"
+ },
+ {
+  "name": "Corebridge Financial",
+  "group": "Insurance & financial services",
+  "url": "https://www.corebridgefinancial.com/careers"
+ },
+ {
+  "name": "Jackson Financial",
+  "group": "Insurance & financial services",
+  "url": "https://careers.jackson.com/"
+ },
+ {
+  "name": "T. Rowe Price",
+  "group": "Insurance & financial services",
+  "url": "https://www.troweprice.com/corporate/us/en/careers.html"
+ },
+ {
+  "name": "Raymond James",
+  "group": "Insurance & financial services",
+  "url": "https://www.raymondjames.com/careers"
+ },
+ {
+  "name": "Stifel",
+  "group": "Insurance & financial services",
+  "url": "https://www.stifel.com/careers"
+ },
+ {
+  "name": "LPL Financial",
+  "group": "Insurance & financial services",
+  "url": "https://www.lpl.com/careers.html"
+ },
+ {
+  "name": "Northern Trust",
+  "group": "Insurance & financial services",
+  "url": "https://www.northerntrust.com/united-states/about-us/careers"
+ },
+ {
+  "name": "State Street",
+  "group": "Insurance & financial services",
+  "url": "https://careers.statestreet.com/"
+ },
+ {
+  "name": "Synchrony",
+  "group": "Insurance & financial services",
+  "url": "https://www.synchronycareers.com/"
+ },
+ {
+  "name": "Barclays US",
+  "group": "Insurance & financial services",
+  "url": "https://search.jobs.barclays/"
+ },
+ {
+  "name": "Morgan Stanley",
+  "group": "Insurance & financial services",
+  "url": "https://www.morganstanley.com/people/careers"
+ },
+ {
+  "name": "KeyBank",
+  "group": "Insurance & financial services",
+  "url": "https://www.key.com/about/careers/careers.html"
+ },
+ {
+  "name": "Huntington Bank",
+  "group": "Insurance & financial services",
+  "url": "https://www.huntington.com/careers"
+ },
+ {
+  "name": "M&T Bank",
+  "group": "Insurance & financial services",
+  "url": "https://www.mtb.com/careers"
+ },
+ {
+  "name": "Santander US",
+  "group": "Insurance & financial services",
+  "url": "https://www.santanderbank.com/us/about/careers"
+ },
+ {
+  "name": "Upgrade",
+  "group": "Insurance & financial services",
+  "url": "https://www.upgrade.com/careers/"
+ },
+ {
+  "name": "Marqeta",
+  "group": "Insurance & financial services",
+  "url": "https://boards.greenhouse.io/marqeta"
+ },
+ {
+  "name": "Varo Bank",
+  "group": "Insurance & financial services",
+  "url": "https://www.varomoney.com/careers/"
+ },
+ {
+  "name": "Dave",
+  "group": "Insurance & financial services",
+  "url": "https://dave.com/careers"
+ },
+ {
+  "name": "Greenlight",
+  "group": "Insurance & financial services",
+  "url": "https://greenlight.com/careers"
+ },
+ {
+  "name": "Acorns",
+  "group": "Insurance & financial services",
+  "url": "https://www.acorns.com/careers/"
+ },
+ {
+  "name": "Betterment",
+  "group": "Insurance & financial services",
+  "url": "https://boards.greenhouse.io/betterment"
+ },
+ {
+  "name": "Wealthfront",
+  "group": "Insurance & financial services",
+  "url": "https://www.wealthfront.com/careers"
+ },
+ {
+  "name": "Jackson Hewitt",
+  "group": "Insurance & financial services",
+  "url": "https://www.jacksonhewitt.com/careers/"
+ },
+ {
+  "name": "Avalara",
+  "group": "Insurance & financial services",
+  "url": "https://www.avalara.com/us/en/about/careers.html"
+ },
+ {
+  "name": "Navan",
+  "group": "Insurance & financial services",
+  "url": "https://navan.com/careers"
+ },
+ {
+  "name": "Google",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.google.com/about/careers/applications/jobs/results/?location=United%20States&has_remote=true"
+ },
+ {
+  "name": "Oracle",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.oracle.com/"
+ },
+ {
+  "name": "ServiceNow",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.servicenow.com/"
+ },
+ {
+  "name": "Workday",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.workday.com/en-us/company/careers/overview.html"
+ },
+ {
+  "name": "SAP",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.sap.com/"
+ },
+ {
+  "name": "Cisco",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.cisco.com/"
+ },
+ {
+  "name": "Dell Technologies",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.dell.com/"
+ },
+ {
+  "name": "HP Inc.",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.hp.com/"
+ },
+ {
+  "name": "Lenovo",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.lenovo.com/"
+ },
+ {
+  "name": "Red Hat",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.redhat.com/en/jobs"
+ },
+ {
+  "name": "Datadog",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/datadog"
+ },
+ {
+  "name": "Databricks",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/databricks"
+ },
+ {
+  "name": "Figma",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/figma"
+ },
+ {
+  "name": "Airtable",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/airtable"
+ },
+ {
+  "name": "MongoDB",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/mongodb"
+ },
+ {
+  "name": "Samsara",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/samsara"
+ },
+ {
+  "name": "PagerDuty",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/pagerduty"
+ },
+ {
+  "name": "Elastic",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.elastic.co/"
+ },
+ {
+  "name": "Snowflake",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.snowflake.com/"
+ },
+ {
+  "name": "Carta",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/carta"
+ },
+ {
+  "name": "Vercel",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/vercel"
+ },
+ {
+  "name": "Grafana Labs",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/grafanalabs"
+ },
+ {
+  "name": "Twitch",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/twitch"
+ },
+ {
+  "name": "Miro",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://miro.com/careers/"
+ },
+ {
+  "name": "Notion",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.notion.so/careers"
+ },
+ {
+  "name": "Doist",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://doist.com/careers"
+ },
+ {
+  "name": "Buffer",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://buffer.com/journey"
+ },
+ {
+  "name": "Help Scout",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.helpscout.com/company/careers/"
+ },
+ {
+  "name": "Wikimedia Foundation",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://wikimediafoundation.org/about/jobs/"
+ },
+ {
+  "name": "Mozilla",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.mozilla.org/en-US/careers/"
+ },
+ {
+  "name": "DuckDuckGo",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://duckduckgo.com/hiring"
+ },
+ {
+  "name": "Canonical",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://canonical.com/careers"
+ },
+ {
+  "name": "Electronic Arts",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.ea.com/careers"
+ },
+ {
+  "name": "Lowe's (corporate)",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://talent.lowes.com/"
+ },
+ {
+  "name": "Hopper",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://hopper.com/careers"
+ },
+ {
+  "name": "Kajabi",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://kajabi.com/careers"
+ },
+ {
+  "name": "Teachable",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://teachable.com/careers"
+ },
+ {
+  "name": "ClassDojo",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.classdojo.com/jobs/"
+ },
+ {
+  "name": "Course Hero (Learneo)",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.learneo.com/careers"
+ },
+ {
+  "name": "Surge AI",
+  "group": "AI training & language",
+  "url": "https://www.surgehq.ai/careers"
+ },
+ {
+  "name": "Handshake AI",
+  "group": "AI training & language",
+  "url": "https://joinhandshake.com/careers/"
+ },
+ {
+  "name": "Prolific",
+  "group": "AI training & language",
+  "url": "https://www.prolific.com/careers"
+ },
+ {
+  "name": "LanguageLine Solutions",
+  "group": "AI training & language",
+  "url": "https://www.languageline.com/careers"
+ },
+ {
+  "name": "Lilt",
+  "group": "AI training & language",
+  "url": "https://lilt.com/careers"
+ },
+ {
+  "name": "U.S. Department of Veterans Affairs",
+  "group": "Government & education",
+  "url": "https://www.vacareers.va.gov/"
+ },
+ {
+  "name": "Kennesaw State University",
+  "group": "Government & education",
+  "url": "https://www.kennesaw.edu/hr/careers/"
+ },
+ {
+  "name": "University System of Georgia",
+  "group": "Government & education",
+  "url": "https://www.usg.edu/hr/careers"
+ },
+ {
+  "name": "Georgia Department of Labor",
+  "group": "Government & education",
+  "url": "https://dol.georgia.gov/careers"
+ },
+ {
+  "name": "Arizona State University (EdPlus)",
+  "group": "Government & education",
+  "url": "https://cfo.asu.edu/applicants"
+ },
+ {
+  "name": "Purdue University",
+  "group": "Government & education",
+  "url": "https://careers.purdue.edu/"
+ },
+ {
+  "name": "Liberty University",
+  "group": "Government & education",
+  "url": "https://www.liberty.edu/human-resources/employment/"
+ }
+]
