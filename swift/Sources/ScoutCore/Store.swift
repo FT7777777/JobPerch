@@ -173,6 +173,8 @@ public final class Store: @unchecked Sendable {
         Home.set(_state.settings.homeState)
         mergeSeeds()
         if _state.quickLinks.isEmpty { _state.quickLinks = defaultQuickLinks }
+        // Drop saved jobs that turn out to be only for people outside the US.
+        _results.removeAll { foreignOnly(location: $0.location + " " + $0.title, desc: $0.snippet, pay: $0.pay) || locationCheck($0.location, remoteFlag: true) == nil && !$0.location.isEmpty && $0.location != "Remote" && reForeignPlace.matches($0.location) }
         // Fill in details for jobs saved by older versions.
         for i in _results.indices {
             var j = _results[i]

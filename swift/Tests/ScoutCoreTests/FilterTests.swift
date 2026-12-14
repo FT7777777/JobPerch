@@ -85,4 +85,19 @@ final class FilterTests: XCTestCase {
         XCTAssertNotNil(parseAnyTime("1765353600"))
         XCTAssertNotNil(parseWorkdayPosted("Posted 3 Days Ago"))
     }
+
+    func testOutsideUS() {
+        XCTAssertTrue(foreignOnly(location: "Toronto, ON", desc: "", pay: ""))
+        XCTAssertTrue(foreignOnly(location: "Remote - British Columbia", desc: "", pay: ""))
+        XCTAssertTrue(foreignOnly(location: "Remote", desc: "You must reside in Canada to be considered.", pay: ""))
+        XCTAssertTrue(foreignOnly(location: "Remote", desc: "This is a remote role open to candidates across Canada.", pay: ""))
+        XCTAssertTrue(foreignOnly(location: "Remote", desc: "", pay: "CA$55,000 - CA$65,000"))
+        XCTAssertFalse(foreignOnly(location: "Remote", desc: "Open to candidates anywhere in the US or Canada.", pay: "$20/hr"))
+        XCTAssertFalse(foreignOnly(location: "Remote - US", desc: "We serve customers across Canada and the US.", pay: ""))
+        XCTAssertFalse(foreignOnly(location: "Remote", desc: "Join us! Great benefits.", pay: "$18 - $20 per hour"))
+        XCTAssertFalse(foreignOnly(location: "Customer Service Agent, on-call", desc: "", pay: ""))
+        XCTAssertNil(locationCheck("Remote - Anywhere in Canada", remoteFlag: true))
+        XCTAssertNil(locationCheck("Remote, Toronto", remoteFlag: true))
+        XCTAssertEqual(locationCheck("Remote - United States", remoteFlag: true), "US-wide")
+    }
 }

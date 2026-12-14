@@ -24,7 +24,24 @@ public let usStates: [(code: String, name: String)] = stateNames
 let reRemote = Rx(#"(?i)\b(remote|virtual|work[- ]from[- ]home|wfh|telecommut|telework|anywhere in the (us|u\.s\.|united states)|home[- ]based|work at home)"#)
 let reHybrid = Rx(#"(?i)\bhybrid\b|\bon[- ]?site\b|\bin[- ]office\b"#)
 let reForeign = Rx(#"(?i)\b(canada|mexico|india|philippines|united kingdom|\buk\b|ireland|germany|poland|brazil|colombia|costa rica|argentina|south africa|australia|singapore|japan|china|spain|portugal|netherlands|france|romania|egypt|kenya|nigeria|jamaica|honduras|guatemala|el salvador|dominican|latam|emea|apac|europe)\b"#)
-let reUS = Rx(#"(?i)\b(united states|usa|u\.s\.a?\.?|\bus\b|nationwide|anywhere)"#)
+let reUS = Rx(#"(?i)\b(united states|usa|u\.s\.a?\.?|\bus\b|nationwide|anywhere in the (us|u\.s\.|united states))"#)
+/// Canadian provinces and big foreign cities that show up in locations without the country name.
+let reForeignPlace = Rx(#"(?i)\b(ontario|british columbia|alberta|qu[eé]bec|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland|prince edward island|yukon|nunavut|northwest territories|toronto|vancouver|montr[eé]al|calgary|ottawa|edmonton|winnipeg|halifax|mississauga|brampton|hamilton, on|kitchener|waterloo, on|victoria, bc|surrey, bc|burnaby|mexico city|ciudad de m[eé]xico|guadalajara|monterrey|tijuana|bogot[aá]|medell[ií]n|manila|cebu|makati|quezon city|bangalore|bengaluru|hyderabad|pune|chennai|mumbai|noida|gurgaon|gurugram|london, uk|dublin|berlin|warsaw|krak[oó]w|lisbon|madrid|barcelona|s[aã]o paulo|buenos aires|lima, peru|santiago, chile|cairo|nairobi|lagos|johannesburg|cape town)\b|(?-i:,\s*(ON|BC|AB|QC|MB|SK|NS|NB|NL|PE)\b(?![\w-]))|\bcanadian\b"#)
+/// Descriptions that say only people in another country can apply.
+let reForeignOnlyDesc = Rx(#"(?i)((must|required to|need to|should) (currently )?(reside|live|be located|be based|be a resident) (in|within) (canada|mexico|the uk|the united kingdom|india|the philippines|latin america|europe|the eu|colombia|brazil|argentina)|(canadian|mexican|uk|indian|filipino|philippine|eu) (residents?|citizens?|applicants?|candidates?) (only|are eligible)|eligible to work in (canada|mexico|the uk|the united kingdom|india|the philippines)|(open|available) (only )?to (candidates|applicants|residents|people) (in|from|across|based in|located in) (canada|mexico|the uk|india|the philippines|latin america|europe|latam)|(anywhere|based|located|residing|living|work(ing)? remotely) (in|within|across|from) canada\b|remote[- ,(]+canada|canada[- ,(]+remote|this (role|position) is based in (canada|mexico|the uk|india|the philippines))"#)
+/// Clear signs US residents can apply.
+let reUSOK = Rx(#"(?-i:\bUS\b|\bUSA\b)|(?i)(united states|\bu\.s\.(a\.)?|\busa\b|\bus[- ]based|\bus residents?|in the us\b|anywhere in the us|us or canada|canada or (the )?us|north america)"#)
+/// Pay in another currency.
+let reForeignPay = Rx(#"(?i)\b(CAD|C\$|CA\$|MXN|INR|PHP|GBP|EUR|BRL|COP|ARS)\b|[£€₹₱]|CA\$"#)
+
+/// True when the posting is only open to people outside the US (from the location, description or pay).
+public func foreignOnly(location: String, desc: String, pay: String) -> Bool {
+    if !pay.isEmpty && reForeignPay.matches(pay) { return true }
+    if reForeignPlace.matches(location) && !reUSOK.matches(location) && statesIn(location).isEmpty { return true }
+    let d = String(desc.prefix(6000))
+    if reForeignOnlyDesc.matches(d) && !reUSOK.matches(d) { return true }
+    return false
+}
 let reStateLimit = Rx(#"(?i)(eligible states|following states|must (reside|live) in|residents? of|approved states|hiring in the following|states? (we|where we) (can )?hire|not able to hire in|cannot hire in)"#)
 private let reNationwide = Rx(#"(?i)(any|all|anywhere in the) (us|u\.s\.|united states|states)|nationwide|us[- ]remote|remote[- ,(]+(us|usa|united states)\b"#)
 
@@ -64,7 +81,7 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
         if st.count >= 2 { return nil }
         return reNationwide.matches(loc) ? "US-wide" : nil
     }
-    if reForeign.matches(loc) && !reUS.matches(loc) { return nil }
+    if (reForeign.matches(loc) || reForeignPlace.matches(loc)) && !reUS.matches(loc) { return nil }
     return "US-wide"
 }
 

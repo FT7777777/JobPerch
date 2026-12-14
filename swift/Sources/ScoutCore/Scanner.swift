@@ -13,6 +13,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if scope == nil && loc.isEmpty && r.remote { scope = "US-wide" }
     guard let scope else { return (nil, "not open to your state") }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
+    if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
     if reHybridDesc.matches(r.desc) { return (nil, "hybrid") }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
@@ -106,6 +107,7 @@ public final class Scanner: @unchecked Sendable {
         else if why.hasPrefix("closed") { group = "closed or expired" }
         else if why == "older than your date range" { group = "too old" }
         else if why == "not open to your state" || why == "hybrid" { group = "not fully remote for you" }
+        else if why == "not open to US residents" { group = "outside the US" }
         else if why == "no pay listed" { group = "no pay listed" }
         else if why == "no direct company link" { group = "no link to the company's own application" }
         else { return }
@@ -312,7 +314,7 @@ public final class Scanner: @unchecked Sendable {
         store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
                                       boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
                                       stopped: stopped, jobs: final, leftOut: leftOut))
-        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "no pay listed", "no link to the company's own application"]
+        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "no link to the company's own application"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
         let secs = Int(finished.timeIntervalSince(started))
         update {

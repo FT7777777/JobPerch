@@ -269,6 +269,14 @@ public struct Settings: Codable, Hashable, Sendable {
     public var filterIndustries: [String] = []
     /// Only show these job types in the list; empty = all.
     public var filterCategories: [String] = []
+    /// Show the number of new jobs on the Dock icon.
+    public var dockBadge: Bool = true
+    /// Play a sound when a search finishes.
+    public var searchDoneSound: Bool = false
+    /// Keep the Mac from sleeping during a search.
+    public var keepAwake: Bool = true
+    /// Skip automatic searches in Low Power Mode.
+    public var skipAutoOnLowPower: Bool = true
 
     public init() {}
 
@@ -277,7 +285,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, groupBy, filterIndustries, filterCategories
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -335,6 +343,10 @@ public struct Settings: Codable, Hashable, Sendable {
         groupBy = v(.groupBy, base.groupBy)
         filterIndustries = v(.filterIndustries, base.filterIndustries)
         filterCategories = v(.filterCategories, base.filterCategories)
+        dockBadge = v(.dockBadge, base.dockBadge)
+        searchDoneSound = v(.searchDoneSound, base.searchDoneSound)
+        keepAwake = v(.keepAwake, base.keepAwake)
+        skipAutoOnLowPower = v(.skipAutoOnLowPower, base.skipAutoOnLowPower)
         if let t: String = try? c.decodeIfPresent(String.self, forKey: .dailySearchTime) { dailySearchTime = t }
         else {
             // Carry over the earlier version's morning search.
@@ -395,6 +407,10 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(groupBy, forKey: .groupBy)
         try c.encode(filterIndustries, forKey: .filterIndustries)
         try c.encode(filterCategories, forKey: .filterCategories)
+        try c.encode(dockBadge, forKey: .dockBadge)
+        try c.encode(searchDoneSound, forKey: .searchDoneSound)
+        try c.encode(keepAwake, forKey: .keepAwake)
+        try c.encode(skipAutoOnLowPower, forKey: .skipAutoOnLowPower)
     }
 }
 

@@ -4,8 +4,10 @@ import PDFKit
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    /// Shown inside the main window (sidebar) instead of its own window.
+    var embedded = false
     var body: some View {
-        TabView {
+        let tabs = TabView {
             GeneralSettings().tabItem { Label("Jobs", systemImage: "briefcase") }
             SearchSettings().tabItem { Label("Searching", systemImage: "clock") }
             SourcesSettings().tabItem { Label("Companies & sources", systemImage: "building.2") }
@@ -14,8 +16,9 @@ struct SettingsView: View {
             AppearanceSettings().tabItem { Label("Appearance", systemImage: "paintpalette") }
             BehaviorSettings().tabItem { Label("Apply & links", systemImage: "cursorarrow.click") }
             ResumeSettings().tabItem { Label("Resume", systemImage: "doc.text") }
+            ComfortSettings().tabItem { Label("Comfort & data", systemImage: "sparkles") }
         }
-        .frame(width: 700, height: 600)
+        if embedded { tabs.padding(16) } else { tabs.frame(width: 760, height: 620) }
     }
 }
 
@@ -264,6 +267,38 @@ struct BehaviorSettings: View {
                 model.show("Settings reset")
             }
         }
+    }
+}
+
+/// Quality-of-life options and your data.
+struct ComfortSettings: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Form {
+            Section("While searching") {
+                Toggle("Keep my Mac awake during a search", isOn: model.binding(\.keepAwake))
+                Toggle("Skip automatic searches in Low Power Mode", isOn: model.binding(\.skipAutoOnLowPower))
+                Toggle("Play a sound when a search finishes", isOn: model.binding(\.searchDoneSound))
+                Toggle("Show the number of new jobs on the Dock icon", isOn: model.binding(\.dockBadge))
+            }
+            Section("Hidden jobs") {
+                LabeledContent("Jobs you've hidden", value: "\(model.state.hidden.count)")
+                Button("Show all hidden jobs again") { model.unhideAll() }.disabled(model.state.hidden.isEmpty)
+            }
+            Section("Your data") {
+                LabeledContent("Companies", value: "\(model.companies.count)")
+                LabeledContent("Applications", value: "\(model.state.tracker.count)")
+                Button("Open the data folder in Finder") { NSWorkspace.shared.open(model.store.dir) }
+                Button("Clear saved web pages (cache)") { model.clearCache() }
+                Button("Open the log") { NSWorkspace.shared.open(model.store.dir.appendingPathComponent("log.txt")) }
+            }
+            Section("Keyboard shortcuts") {
+                LabeledContent("Find remote jobs", value: "⌘R")
+                LabeledContent("Stop a search", value: "⌘.")
+                LabeledContent("Go to Jobs, Companies, Add, Applied, Achievements, History, Settings", value: "⌘1 – ⌘7")
+                LabeledContent("Settings window", value: "⌘,")
+            }
+        }.formStyle(.grouped)
     }
 }
 

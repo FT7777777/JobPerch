@@ -58,6 +58,7 @@ final class AppModel {
         var ind: [String: String] = [:]
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
+        updateDockBadge()
         history = store.history()
         var st = state
         let a = ScoutCore.achievements(&st)
@@ -116,9 +117,16 @@ final class AppModel {
 
     // MARK: searching
 
+    private var awake: NSObjectProtocol?
+
     func search(problemsOnly: Bool = false) {
         viewingHistory = nil
-        if scanner.start(problemsOnly: problemsOnly) { pullProgress() }
+        if scanner.start(problemsOnly: problemsOnly) {
+            if settings.keepAwake && awake == nil {
+                awake = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated], reason: "Searching for jobs")
+            }
+            pullProgress()
+        }
     }
     func stop() { scanner.stop() }
 
@@ -136,12 +144,15 @@ final class AppModel {
     private func maybeAutoSearch() {
         let h = settings.openSearchHours
         guard h > 0, !searching else { return }
+        if settings.skipAutoOnLowPower && ProcessInfo.processInfo.isLowPowerModeEnabled { return }
         let last = state.lastScan ?? .distantPast
         if Date().timeIntervalSince(last) >= Double(h) * 3600 { search() }
     }
 
     private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
+        if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
         reload()
+        if settings.searchDoneSound { NSSound(named: "Glass")?.play() }
         if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
         let fresh = results.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
         guard settings.notify, fresh.count >= max(settings.notifyMinNew, 1), !NSApp.isActive else { return }
@@ -165,6 +176,7 @@ final class AppModel {
         let weightsChanged = [old.weightCompany, old.weightPay, old.weightDegree, old.weightReal, old.weightFit] != [s.weightCompany, s.weightPay, s.weightDegree, s.weightReal, s.weightFit]
         if weightsChanged { store.rerateAll(); results = store.results }
         if old.openSearchHours != s.openSearchHours { startAutoSearchTimer() }
+        if old.dockBadge != s.dockBadge { updateDockBadge() }
         if old.dailySearchTime != s.dailySearchTime { MorningSearch.set(s.dailySearchTime) }
     }
 
@@ -217,6 +229,23 @@ final class AppModel {
         settings = s
         store.write { _, st, _ in st.bump(Counter.trusted) }; store.persistSoon(); reload()
         show("\(company) won't be flagged as a scam again")
+    }
+
+    func updateDockBadge() {
+        let n = results.filter { $0.isNew && state.hidden[$0.id] == nil }.count
+        NSApp?.dockTile.badgeLabel = (settings.dockBadge && n > 0) ? "\(n)" : nil
+    }
+
+    /// Brings back every job you hid.
+    func unhideAll() {
+        store.write { _, s, _ in s.hidden = [:] }
+        store.persistSoon(); reload(); show("Hidden jobs are back")
+    }
+
+    /// Clears saved web pages (they're downloaded again when needed).
+    func clearCache() {
+        if let d = Net.cacheDir { try? FileManager.default.removeItem(at: d); try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true) }
+        show("Cache cleared")
     }
 
     /// Industry of each company (by lowercased name), refreshed on reload.

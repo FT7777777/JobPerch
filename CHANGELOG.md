@@ -5,6 +5,7 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 <!-- new versions are added below this line by scripts/build.sh -->
 
 ## 2.0.2 — Dec 14, 2026
+- Only jobs US residents can apply for: jobs limited to Canada (or other countries) are now left out, whether that shows in the location (Toronto, ON or British Columbia), the description ("must reside in Canada") or the pay (CA$, £, €). Ones already in your list are removed.
 - New blue-and-green look: new icon, a blue-green "ocean" accent by default, and no more pink.
 - 283 more employers: big banks and credit unions (Citi, U.S. Bank, TD, Huntington, M&T, Ally, BECU, Delta Community, Georgia's Own…), mortgage and student-loan servicers, car, home and pet insurers, health plans (Elevance, HCSC, Blue Cross plans, Oscar, Devoted…), life insurance and retirement companies, claims administrators like Sedgwick, and third-party contact centers (Concentrix, TELUS Digital, Datamark, NexRep, Genpact, Everise, ACD Direct, Boldr and more).
 - Filter the job list by industry and job type, group it by job type, industry, company or full/part-time, and sort by job type, industry or quickest to apply.
@@ -12,6 +13,7 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 - About 25 new settings: companies to never show, words a title must have, only US-wide jobs, maximum time to apply, hide applied jobs after a few days, call center jobs first, search speed, notification rules and sound, which browser opens Apply, mark applied when you click Apply, start page, light or dark, text size, solid cards, pay per hour or per year, and what each job shows. Plus Reset all settings.
 - Colored company initials next to each job (no logos).
 - Smoother: settings and sliders save in the background.
+- A Settings page in the sidebar (⌘7), with a new Comfort & data tab: keep the Mac awake while searching, skip automatic searches in Low Power Mode, a sound when a search finishes, new-job count on the Dock icon, bring back hidden jobs, open your data folder, clear the cache. ⌘1–⌘7 switch pages.
 - More reliable updates: checks two places for new versions, tests the new version before installing it, keeps the previous version as a backup, waits for the old copy to quit before reopening, looks for updates every 6 hours while open, and tells you if an update couldn't install.
 
 ## 2.0.1 — Dec 14, 2026

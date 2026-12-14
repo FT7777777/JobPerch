@@ -80,7 +80,7 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
+    case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", settings = "Settings"
     var id: String { rawValue }
     /// Name saved in settings for the start page.
     var key: String { String(describing: self) }
@@ -92,6 +92,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "checkmark.seal"
         case .achievements: return "trophy"
         case .history: return "clock.arrow.circlepath"
+        case .settings: return "gearshape"
         }
     }
 }
@@ -124,6 +125,7 @@ struct ContentView: View {
                 case .applied: AppliedView()
                 case .achievements: AchievementsView()
                 case .history: HistoryView(openJobs: { section = .jobs })
+                case .settings: SettingsView(embedded: true)
                 }
             }
             .toolbar {
@@ -138,6 +140,12 @@ struct ContentView: View {
             }
         }
         .overlay(alignment: .bottom) { ToastView() }
+        .background {
+            // ⌘1…⌘7 jump between pages.
+            ForEach(Array(SidebarItem.allCases.enumerated()), id: \.offset) { i, item in
+                Button("") { section = item }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command).hidden()
+            }
+        }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
     }
 
