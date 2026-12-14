@@ -309,6 +309,11 @@ struct JobRow: View {
                         if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
                     }
                     .font(.callout)
+                    if !applied, let prior = model.recentApplication(at: j.company) {
+                        Label("You applied here \(prior.applied.formatted(.relative(presentation: .named))) (\(prior.job.title))", systemImage: "arrow.uturn.backward.circle")
+                            .font(.caption).foregroundStyle(.orange).lineLimit(1)
+                            .help("Many employers review one application per person at a time. Applying to several of their jobs at once can look less focused, so pick the best fit.")
+                    }
                 }
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {

@@ -233,6 +233,23 @@ final class AppModel {
     func isApplied(_ j: Job) -> Bool { state.applied[j.id] != nil || state.tracker[j.id] != nil }
     func isHidden(_ j: Job) -> Bool { state.hidden[j.id] != nil }
 
+    @ObservationIgnored private var companyApps: (key: Int, map: [String: Tracked]) = (-1, [:])
+    /// Your latest application at this company in the last 30 days, if any (to avoid applying to one employer over and over).
+    func recentApplication(at company: String) -> Tracked? {
+        let tracker = state.tracker
+        if companyApps.key != tracker.count {
+            var map: [String: Tracked] = [:]
+            for t in tracker.values {
+                let k = t.job.company.lowercased()
+                if let old = map[k], old.applied >= t.applied { continue }
+                map[k] = t
+            }
+            companyApps = (tracker.count, map)
+        }
+        guard let t = companyApps.map[company.lowercased()], t.applied > Date().addingTimeInterval(-30 * 86400) else { return nil }
+        return t
+    }
+
     func markApplied(_ j: Job) {
         store.write { _, s, _ in
             s.applied[j.id] = Date()
