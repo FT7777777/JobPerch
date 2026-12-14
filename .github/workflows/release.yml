@@ -1,0 +1,40 @@
+# Publishes a GitHub Release for every new WFH Scout version.
+# Runs only when dist/latest.json changes (a new version) and takes a few seconds.
+# GitHub doesn't charge Actions minutes on public repositories.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - dist/latest.json
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release for this version (if it doesn't exist yet)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(jq -r .version dist/latest.json)
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already released"; exit 0
+          fi
+          # Notes: this version's section of CHANGELOG.md, or the short notes from latest.json.
+          awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md || true
+          if [ ! -s notes.md ]; then jq -r .notes dist/latest.json > notes.md; fi
+          {
+            echo
+            echo "**Install:** download **WFHScout-$VERSION.dmg** below, open it and double-click WFH Scout. If you already have WFH Scout, it updates itself the next time it opens."
+          } >> notes.md
+          cp dist/WFHScout.dmg "WFHScout-$VERSION.dmg"
+          gh release create "$TAG" "WFHScout-$VERSION.dmg" dist/WFHScout.zip \
+            --title "WFH Scout $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
