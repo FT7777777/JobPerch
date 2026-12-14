@@ -21,11 +21,18 @@ public struct AppState: Codable, Sendable {
     public var catalogUpdated: Date?
     /// Lifetime counts used by achievements (jobs found, new jobs, companies added…).
     public var counters: [String: Int] = [:]
+    /// Companies you starred (lowercased names).
+    public var favoriteCompanies: [String] = []
+    /// Jobs you saved to apply to later, by job id.
+    public var savedJobs: [String: SavedJob] = [:]
+    /// After "Reset achievements": only applications from this date and searches above this count count.
+    public var achievementsSince: Date?
+    public var achievementsSearchBase = 0
 
     public init() {}
     enum CodingKeys: String, CodingKey {
         case seen, applied, hidden, settings, lastScan, seedVersion, searches, removed, starsVersion, unlocked, quickLinks,
-             suggestions, tracker, resumeName, resumeSkills, catalogUpdated, counters
+             suggestions, tracker, resumeName, resumeSkills, catalogUpdated, counters, favoriteCompanies, savedJobs, achievementsSince, achievementsSearchBase
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -46,6 +53,10 @@ public struct AppState: Codable, Sendable {
         resumeSkills = (try? c.decodeIfPresent([String].self, forKey: .resumeSkills)) ?? nil ?? []
         catalogUpdated = (try? c.decodeIfPresent(GoDate.self, forKey: .catalogUpdated))??.date
         counters = (try? c.decodeIfPresent([String: Int].self, forKey: .counters)) ?? nil ?? [:]
+        favoriteCompanies = (try? c.decodeIfPresent([String].self, forKey: .favoriteCompanies)) ?? nil ?? []
+        savedJobs = (try? c.decodeIfPresent([String: SavedJob].self, forKey: .savedJobs)) ?? nil ?? [:]
+        achievementsSince = (try? c.decodeIfPresent(GoDate.self, forKey: .achievementsSince))??.date
+        achievementsSearchBase = (try? c.decodeIfPresent(Int.self, forKey: .achievementsSearchBase)) ?? nil ?? 0
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -60,6 +71,35 @@ public struct AppState: Codable, Sendable {
         try c.encode(tracker, forKey: .tracker); try c.encode(resumeName, forKey: .resumeName)
         try c.encode(resumeSkills, forKey: .resumeSkills); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
         try c.encode(counters, forKey: .counters)
+        try c.encode(favoriteCompanies, forKey: .favoriteCompanies); try c.encode(savedJobs, forKey: .savedJobs)
+        try c.encode(GoDate(achievementsSince), forKey: .achievementsSince); try c.encode(achievementsSearchBase, forKey: .achievementsSearchBase)
+    }
+}
+
+/// A job saved to apply to later.
+public struct SavedJob: Codable, Hashable, Sendable, Identifiable {
+    public var job: Job
+    public var saved: Date
+    public var id: String { job.id }
+    enum CodingKeys: String, CodingKey { case job, saved }
+    public init(job: Job, saved: Date = Date()) { self.job = job; self.saved = saved }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        job = try c.decode(Job.self, forKey: .job)
+        saved = (try? c.decodeIfPresent(GoDate.self, forKey: .saved))??.date ?? Date()
+    }
+    public func encode(to e: Encoder) throws {
+        var c = e.container(keyedBy: CodingKeys.self)
+        try c.encode(job, forKey: .job); try c.encode(GoDate(saved), forKey: .saved)
+    }
+}
+
+extension AppState {
+    public func isFavorite(_ company: String) -> Bool { favoriteCompanies.contains(company.trimmingCharacters(in: .whitespaces).lowercased()) }
+    /// Starts achievements over: earned badges and counters are cleared, and only new applications and searches count.
+    public mutating func resetAchievements(now: Date = Date()) {
+        unlocked = [:]; counters = [:]
+        achievementsSince = now; achievementsSearchBase = searches
     }
 }
 

@@ -5,6 +5,7 @@ public enum Cat {
     public static let data = "Data entry & admin"
     public static let service = "Customer service & support"
     public static let callCenter = "Call & contact center"
+    public static let chat = "Chat & email support"
     public static let health = "Healthcare admin & billing"
     public static let insClaim = "Insurance claims & benefits"
     public static let it = "IT & tech support"
@@ -87,16 +88,20 @@ let catDefs: [CatDef] = [
 		["dispatcher", "logistics", "procurement"], true),
 	CatDef(name: Cat.realEstate, kw(#"leasing"#, #"property (manager|administrator|coordinator|accountant|management)"#, #"real estate"#, #"realtor"#, #"transaction coordinator"#, #"hoa"#, #"tenant"#),
 		["leasing", "property", "real estate"], true),
+	CatDef(name: Cat.chat, kw(#"\bchat\b"#, #"live chat"#, #"e-?mail (support|agent|specialist|representative|associate|response)"#, #"non[- ]?(phone|voice)"#,
+		#"text(ing)? (support|agent|specialist)"#, #"messaging (support|agent|specialist)"#, #"social (media )?(support|care) (agent|specialist|associate|representative)"#,
+		#"(written|digital|asynchronous) (support|customer support|care)"#, #"ticket(ing)? (support|specialist|agent)"#, #"help ?center (agent|specialist)"#),
+		["chat support", "live chat", "email support", "chat agent", "non-phone customer service"], true),
 	CatDef(name: Cat.callCenter, kw(#"call cent(er|re)"#, #"contact cent(er|re)"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
 		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
 		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist)"#, #"service center (representative|agent)"#,
 		#"(work[- ]at[- ]home|work[- ]from[- ]home|wah|home[- ]based|virtual|remote) (call )?(agent|advisor|representative|rep|associate)"#,
-		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(chat|voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
+		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
 		#"(order|booking) (taker|agent)"#, #"inside sales (agent|representative)"#),
 		["call center", "contact center", "inbound", "phone", "work from home agent", "customer care", "reservations", "chat agent", "virtual agent", "inbound sales"], true),
 	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions)"#, #"member (service|support|advocate|experience)"#,
 		#"client (service|support|care)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
-		#"chat (support|agent)"#, #"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
+		#"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
 		#"care (advocate|representative)"#, #"consumer (advocate|care)"#, #"cx (associate|specialist|agent)"#, #"account (representative|specialist)"#, #"collections? (specialist|representative|agent)"#, #"concierge"#),
 		["customer service", "call center", "member services", "support specialist"], true),
 	CatDef(name: Cat.project, kw(#"project (coordinator|manager|assistant|associate|analyst|specialist)"#, #"program (coordinator|assistant|associate|specialist|manager)"#, #"implementation (specialist|consultant|coordinator)"#,
@@ -105,13 +110,15 @@ let catDefs: [CatDef] = [
 	CatDef(name: Cat.data, kw(#"data entry"#, #"administrative"#, #"admin(istrator)? assistant"#, #"office (assistant|coordinator|clerk|administrator|manager)"#, #"clerk"#, #"receptionist"#,
 		#"virtual assistant"#, #"executive assistant"#, #"personal assistant"#, #"transcription"#, #"transcriptionist"#, #"typist"#, #"captioner"#, #"records (specialist|clerk|coordinator)"#,
 		#"document(ation)? (specialist|processor|clerk|control)"#, #"back office"#, #"operations (assistant|associate|specialist|coordinator)"#, #"assistant"#,
-		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#),
-		["data entry", "administrative", "assistant", "transcription"], true),
+		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#,
+		#"data (input|keyer|keying|capture|verification|validation|collection|cleanup|clean[- ]up|integrity|quality)"#, #"keyer"#, #"order (entry|processing|processor)"#, #"(claims|invoice|payment|application|enrollment|intake|loan|mortgage) (processor|processing)"#,
+		#"(intake|enrollment|registration|scheduling|admissions) (coordinator|specialist|clerk|representative)"#, #"(medical|legal|general) transcription"#, #"(catalog|product data|listing|content) (specialist|coordinator|associate)"#, #"\bentry level (admin|office)"#),
+		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing"], true),
 ]
 
 public enum Categories {
     /// Display order: the original four first, then the rest.
-    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical]
+    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical]
 
     /// Switched on for new users.
     public static var defaults: [String] {

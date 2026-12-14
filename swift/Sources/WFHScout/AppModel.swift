@@ -236,6 +236,31 @@ final class AppModel {
         NSApp?.dockTile.badgeLabel = (settings.dockBadge && n > 0) ? "\(n)" : nil
     }
 
+    // MARK: saved jobs and favorite companies
+
+    func isSaved(_ j: Job) -> Bool { state.savedJobs[j.id] != nil }
+    func isFavorite(_ company: String) -> Bool { state.isFavorite(company) }
+
+    func toggleSaved(_ j: Job) {
+        let was = isSaved(j)
+        store.write { _, s, _ in if was { s.savedJobs[j.id] = nil } else { s.savedJobs[j.id] = SavedJob(job: j) } }
+        store.persistSoon(); reload()
+        show(was ? "Removed from Saved" : "Saved for later — see Saved")
+    }
+    func toggleFavorite(_ company: String) {
+        let key = company.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !key.isEmpty else { return }
+        let was = isFavorite(company)
+        store.write { _, s, _ in if was { s.favoriteCompanies.removeAll { $0 == key } } else { s.favoriteCompanies.append(key) } }
+        store.persistSoon(); reload()
+        show(was ? "\(company) is no longer a favorite" : "\(company) added to favorites")
+    }
+    func resetAchievements() {
+        store.write { _, s, _ in s.resetAchievements() }
+        store.persist(); reload()
+        show("Achievements reset — a fresh start")
+    }
+
     /// Brings back every job you hid.
     func unhideAll() {
         store.write { _, s, _ in s.hidden = [:] }
@@ -255,7 +280,7 @@ final class AppModel {
     func industry(of j: Job) -> String {
         if let i = industryByCompany[j.company.lowercased()], i != "Other" { return i }
         switch j.category {
-        case Cat.callCenter, Cat.service: return "Call centers & outsourcing"
+        case Cat.callCenter, Cat.service, Cat.chat: return "Call centers & outsourcing"
         case Cat.finance, Cat.accounting: return "Banking & finance"
         case Cat.insClaim: return "Insurance"
         case Cat.health, Cat.clinical: return "Healthcare"

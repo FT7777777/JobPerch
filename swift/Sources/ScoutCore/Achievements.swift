@@ -38,12 +38,13 @@ public struct Stats: Sendable {
 }
 
 public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
-    var s = Stats(); s.searches = st.searches; s.counters = st.counters
+    var s = Stats(); s.searches = max(0, st.searches - st.achievementsSearchBase); s.counters = st.counters
+    let since = st.achievementsSince ?? .distantPast
     let cal = Calendar.current
     let today = cal.startOfDay(for: now)
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
     var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>()
-    for t in st.tracker.values {
+    for t in st.tracker.values where t.applied >= since {
         let j = t.job
         s.total += 1
         let day = cal.startOfDay(for: t.applied)
@@ -55,7 +56,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if t.applied >= today { s.today += 1 }
         if t.applied >= monday { s.week += 1 }
         if !j.category.isEmpty { s.perType[j.category, default: 0] += 1 }
-        if j.category == Cat.callCenter || j.category == Cat.service { s.callCenter += 1 }
+        if j.category == Cat.callCenter || j.category == Cat.service || j.category == Cat.chat { s.callCenter += 1 }
         switch t.status {
         case "Interview": s.interviews += 1
         case "Offer": s.interviews += 1; s.offers += 1
@@ -120,7 +121,7 @@ private func plural(_ n: Int, _ one: String, _ many: String? = nil) -> String { 
 
 /// Short names and symbols for each job type's badges.
 private let typeBadges: [(cat: String, short: String, icon: String)] = [
-    (Cat.data, "Data Entry", "keyboard"), (Cat.service, "Customer Service", "person.2"), (Cat.callCenter, "Call Center", "headphones"),
+    (Cat.data, "Data Entry", "keyboard"), (Cat.service, "Customer Service", "person.2"), (Cat.callCenter, "Call Center", "headphones"), (Cat.chat, "Chat Support", "bubble.left.and.bubble.right"),
     (Cat.health, "Healthcare Admin", "cross.case"), (Cat.insClaim, "Claims", "doc.text.magnifyingglass"), (Cat.it, "IT Support", "desktopcomputer"),
     (Cat.sales, "Sales", "chart.line.uptrend.xyaxis"), (Cat.accounting, "Bookkeeping", "dollarsign.circle"), (Cat.finance, "Banking", "building.columns"),
     (Cat.hr, "HR", "person.crop.rectangle.stack"), (Cat.marketing, "Marketing", "megaphone"), (Cat.writing, "Writing", "pencil.line"),

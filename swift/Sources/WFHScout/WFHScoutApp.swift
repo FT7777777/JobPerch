@@ -80,13 +80,14 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", settings = "Settings"
+    case jobs = "Jobs", saved = "Saved", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", settings = "Settings"
     var id: String { rawValue }
     /// Name saved in settings for the start page.
     var key: String { String(describing: self) }
     var icon: String {
         switch self {
         case .jobs: return "briefcase"
+        case .saved: return "bookmark"
         case .companies: return "building.2"
         case .add: return "plus.rectangle.on.rectangle"
         case .applied: return "checkmark.seal"
@@ -124,6 +125,7 @@ struct ContentView: View {
                 case .add: AddCompaniesView()
                 case .applied: AppliedView()
                 case .achievements: AchievementsView()
+                case .saved: SavedView()
                 case .history: HistoryView(openJobs: { section = .jobs })
                 case .settings: SettingsView(embedded: true)
                 }
@@ -153,6 +155,7 @@ struct ContentView: View {
         switch s {
         case .jobs: return model.results.filter(\.isNew).count
         case .applied: return model.state.tracker.count
+        case .saved: return model.state.savedJobs.count
         default: return 0
         }
     }

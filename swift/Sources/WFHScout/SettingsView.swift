@@ -281,6 +281,14 @@ struct ComfortSettings: View {
                 Toggle("Play a sound when a search finishes", isOn: model.binding(\.searchDoneSound))
                 Toggle("Show the number of new jobs on the Dock icon", isOn: model.binding(\.dockBadge))
             }
+            Section("Favorites and saved jobs") {
+                Toggle("Jobs at favorite companies go first", isOn: model.binding(\.favoritesFirst))
+                LabeledContent("Saved jobs", value: "\(model.state.savedJobs.count)")
+                LabeledContent("Favorite companies", value: "\(model.state.favoriteCompanies.count)")
+            }
+            Section("Achievements") {
+                ResetAchievementsButton()
+            }
             Section("Hidden jobs") {
                 LabeledContent("Jobs you've hidden", value: "\(model.state.hidden.count)")
                 Button("Show all hidden jobs again") { model.unhideAll() }.disabled(model.state.hidden.isEmpty)
@@ -295,7 +303,7 @@ struct ComfortSettings: View {
             Section("Keyboard shortcuts") {
                 LabeledContent("Find remote jobs", value: "⌘R")
                 LabeledContent("Stop a search", value: "⌘.")
-                LabeledContent("Go to Jobs, Companies, Add, Applied, Achievements, History, Settings", value: "⌘1 – ⌘7")
+                LabeledContent("Go to Jobs, Saved, Companies, Add, Applied, Achievements, History, Settings", value: "⌘1 – ⌘8")
                 LabeledContent("Settings window", value: "⌘,")
             }
         }.formStyle(.grouped)
@@ -334,4 +342,17 @@ func resumeText(_ u: URL) -> String {
     if u.pathExtension.lowercased() == "pdf" { return PDFDocument(url: u)?.string ?? "" }
     if let a = try? NSAttributedString(url: u, options: [:], documentAttributes: nil) { return a.string }
     return (try? String(contentsOf: u, encoding: .utf8)) ?? ""
+}
+
+struct ResetAchievementsButton: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirm = false
+    var body: some View {
+        Button("Reset achievements…", role: .destructive) { confirm = true }
+            .confirmationDialog("Start your achievements over?", isPresented: $confirm) {
+                Button("Reset achievements", role: .destructive) { model.resetAchievements() }
+            } message: {
+                Text("Earned badges and progress are cleared, and only new searches and applications count. Your applications themselves are kept.")
+            }
+    }
 }

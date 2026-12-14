@@ -112,6 +112,7 @@ struct JobsView: View {
             if s.hideUnknownType && j.jobType.isEmpty { return false }
             if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(model.industry(of: j)) { return false }
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
+            if s.onlyFavorites && !model.isFavorite(j.company) { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !showApplied && model.isApplied(j) { return false }
@@ -144,6 +145,10 @@ struct JobsView: View {
             return x != y ? x < y : moreStars(a, b)
         }
         default: list.sort(by: moreStars)
+        }
+        if s.favoritesFirst && !model.state.favoriteCompanies.isEmpty {
+            let fav = list.filter { model.isFavorite($0.company) }
+            if !fav.isEmpty { list = fav + list.filter { !model.isFavorite($0.company) } }
         }
         return list
     }
@@ -234,6 +239,7 @@ struct JobRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if s.showCompanyBadges { CompanyBadge(name: j.company) }
+                if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.caption).help("A favorite company") }
                 if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
                 Text(j.title).font(.headline).lineLimit(2)
                 if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(.red, in: Capsule()).foregroundStyle(.white) }
@@ -247,6 +253,10 @@ struct JobRow: View {
                 } else {
                     Button("Mark applied") { model.markApplied(j) }
                 }
+                Button { model.toggleSaved(j) } label: {
+                    Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
+                }
+                .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
                 Button("Hide") { model.hide(j) }
             }
             Text(([j.company] + (s.showLocation ? [j.location] : []) + [j.source]).joined(separator: " · ")).font(.callout).foregroundStyle(.secondary).lineLimit(1)
@@ -261,6 +271,16 @@ struct JobRow: View {
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.7 : 1)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Apply") { model.apply(j) }
+            Button(model.isSaved(j) ? "Remove from Saved" : "Save to apply later") { model.toggleSaved(j) }
+            Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
+            Divider()
+            Button(applied ? "Not applied" : "Mark applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
+            Button("Hide") { model.hide(j) }
+            Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string) }
+        }
     }
 }
 
@@ -433,6 +453,9 @@ struct ListControls: View {
                 Text("Group by full/part-time").tag("employment")
             } label: { Image(systemName: "square.grid.2x2") }
             .fixedSize()
+            Toggle(isOn: model.binding(\.onlyFavorites)) { Label("Favorites", systemImage: "heart") }
+                .toggleStyle(.button)
+                .help("Only jobs at your favorite companies")
             if !s.filterIndustries.isEmpty || !s.filterCategories.isEmpty {
                 Button("Clear") { update { $0.filterIndustries = []; $0.filterCategories = [] } }.buttonStyle(.link)
             }
@@ -445,4 +468,53 @@ struct ListControls: View {
         list.isEmpty ? all : list.count == 1 ? list[0] : "\(list.count) selected"
     }
     private func update(_ f: (inout ScoutSettings) -> Void) { var x = model.settings; f(&x); model.settings = x }
+}
+
+/// Jobs saved to apply to later, and favorite companies.
+struct SavedView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let saved = model.state.savedJobs.values.sorted { $0.saved > $1.saved }
+        let favs = model.state.favoriteCompanies.sorted()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                Text("Saved to apply later").font(.title2.bold())
+                if saved.isEmpty {
+                    Text("Click the bookmark on any job to save it here. Saved jobs stay even after new searches.")
+                        .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(saved) { sj in
+                            JobRow(job: sj.job, showCategory: true)
+                            Text("Saved " + sj.saved.formatted(.relative(presentation: .named))).font(.caption2).foregroundStyle(.secondary)
+                                .padding(.horizontal, 14).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+                            if sj.id != saved.last?.id { Divider() }
+                        }
+                    }.glassCard()
+                }
+                Text("Favorite companies").font(.title2.bold()).padding(.top, 8)
+                if favs.isEmpty {
+                    Text("Right-click a job (or use the heart on My Companies) to favorite a company. Their jobs show first and can be filtered with Favorites.")
+                        .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(favs, id: \.self) { f in
+                            let name = model.companies.first { $0.name.lowercased() == f }?.name ?? f.capitalized
+                            let open = model.results.filter { $0.company.lowercased() == f }.count
+                            HStack {
+                                CompanyBadge(name: name)
+                                Text(name).font(.headline)
+                                Text(open == 0 ? "no open jobs right now" : "\(open) open job\(open == 1 ? "" : "s")").foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Unfavorite") { model.toggleFavorite(name) }
+                            }
+                            .padding(12)
+                            if f != favs.last { Divider() }
+                        }
+                    }.glassCard()
+                }
+            }
+            .padding(20)
+        }
+    }
 }

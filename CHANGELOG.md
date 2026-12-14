@@ -5,6 +5,9 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 <!-- new versions are added below this line by scripts/build.sh -->
 
 ## 2.0.2 — Dec 14, 2026
+- Save jobs to apply to later (bookmark button or right-click) and favorite companies (heart). A new Saved page lists both; favorite companies' jobs show first, and a Favorites button shows only theirs.
+- New Chat & email support job type (live chat, email and other non-phone support), switched on for you; more data-entry titles (order entry, data verification, processors, intake and enrollment clerks…) and more search words for data entry and call center jobs.
+- Reset achievements (on the Achievements page or in Settings) to start fresh; your applications are kept.
 - Only jobs US residents can apply for: jobs limited to Canada (or other countries) are now left out, whether that shows in the location (Toronto, ON or British Columbia), the description ("must reside in Canada") or the pay (CA$, £, €). Ones already in your list are removed.
 - New blue-and-green look: new icon, a blue-green "ocean" accent by default, and no more pink.
 - 283 more employers: big banks and credit unions (Citi, U.S. Bank, TD, Huntington, M&T, Ally, BECU, Delta Community, Georgia's Own…), mortgage and student-loan servicers, car, home and pet insurers, health plans (Elevance, HCSC, Blue Cross plans, Oscar, Devoted…), life insurance and retirement companies, claims administrators like Sedgwick, and third-party contact centers (Concentrix, TELUS Digital, Datamark, NexRep, Genpact, Everise, ACD Direct, Boldr and more).

@@ -140,6 +140,7 @@ struct AchievementsHeader: View {
                 Text("\(got) of \(all) achievements").font(.title2.bold())
                 Spacer()
                 Text("\(pct)%").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
+                ResetAchievementsButton().buttonStyle(.borderless).padding(.leading, 8)
             }
             ProgressView(value: Double(got), total: Double(max(all, 1)))
             Text("\(st.total) applications · best day \(st.bestDay) · longest streak \(st.longestStreak) days · \(st.searches) searches")

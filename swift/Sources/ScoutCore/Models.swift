@@ -263,6 +263,10 @@ public struct Settings: Codable, Hashable, Sendable {
     public var highlightNewHours: Int = 24
     /// Show call & contact center jobs first within the same star rating.
     public var callCenterFirst: Bool = true
+    /// Jobs at your favorite companies go first.
+    public var favoritesFirst: Bool = true
+    /// Only show jobs at favorite companies.
+    public var onlyFavorites: Bool = false
     /// Group the job list: none, type, industry, company or employment.
     public var groupBy: String = "none"
     /// Only show these industries; empty = all.
@@ -283,9 +287,9 @@ public struct Settings: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
-             autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
+             autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -340,6 +344,7 @@ public struct Settings: Codable, Hashable, Sendable {
         showCelebrations = v(.showCelebrations, base.showCelebrations)
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
+        favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false)
         groupBy = v(.groupBy, base.groupBy)
         filterIndustries = v(.filterIndustries, base.filterIndustries)
         filterCategories = v(.filterCategories, base.filterCategories)
@@ -355,6 +360,8 @@ public struct Settings: Codable, Hashable, Sendable {
         }
         // 2.0 adds Call & contact center: switch it on once.
         if !v(.v20, false) && !categories.contains(Cat.callCenter) { categories.append(Cat.callCenter) }
+        // 2.0.2 adds Chat & email support: switch it on once.
+        if !v(.v202, false) && !categories.contains(Cat.chat) { categories.append(Cat.chat) }
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -369,7 +376,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(trustCompanies, forKey: .trustCompanies); try c.encode(homeState, forKey: .homeState)
         try c.encode(openSearchHours, forKey: .openSearchHours); try c.encode(autoAddCompanies, forKey: .autoAddCompanies)
         try c.encode(useCatalog, forKey: .useCatalog); try c.encode(dailySearchTime, forKey: .dailySearchTime)
-        try c.encode(sortBy, forKey: .sortBy); try c.encode(true, forKey: .v20)
+        try c.encode(sortBy, forKey: .sortBy); try c.encode(true, forKey: .v20); try c.encode(true, forKey: .v202)
         try c.encode(scamLevel, forKey: .scamLevel); try c.encode(requireDirectLink, forKey: .requireDirectLink)
         try c.encode(autoAddMinJobs, forKey: .autoAddMinJobs); try c.encode(minReputation, forKey: .minReputation)
         try c.encode(weightCompany, forKey: .weightCompany); try c.encode(weightPay, forKey: .weightPay)
@@ -404,6 +411,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(showCelebrations, forKey: .showCelebrations)
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
+        try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites)
         try c.encode(groupBy, forKey: .groupBy)
         try c.encode(filterIndustries, forKey: .filterIndustries)
         try c.encode(filterCategories, forKey: .filterCategories)

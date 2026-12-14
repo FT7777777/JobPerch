@@ -26,6 +26,12 @@ struct CompaniesView: View {
                 TableColumn("On") { c in
                     Toggle("", isOn: Binding(get: { c.enabled }, set: { v in model.setCompany(c.id) { $0.enabled = v } })).labelsHidden()
                 }.width(34)
+                TableColumn("♥") { c in
+                    Button { model.toggleFavorite(c.name) } label: {
+                        Image(systemName: model.isFavorite(c.name) ? "heart.fill" : "heart").foregroundStyle(model.isFavorite(c.name) ? Color.green : Color.secondary)
+                    }
+                    .buttonStyle(.borderless).help(model.isFavorite(c.name) ? "Favorite — click to remove" : "Add to favorites")
+                }.width(30)
                 TableColumn("Company") { c in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
