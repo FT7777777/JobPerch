@@ -277,11 +277,24 @@ struct GlassCard: ViewModifier {
         if solid {
             content.background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Color.primary.opacity(0.08)))
-        } else if #available(macOS 26.0, *) {
+        } else {
+            glass(content)
+        }
+    }
+
+    /// Liquid Glass when built with Xcode 26 and running on macOS 26; a frosted material otherwise.
+    /// (The check lets older Xcode versions build the app too, so any free GitHub Mac can make a release.)
+    @ViewBuilder
+    private func glass(_ content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
             content.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
         } else {
             content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
         }
+        #else
+        content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
+        #endif
     }
 }
 
