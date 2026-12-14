@@ -1041,8 +1041,10 @@ document.querySelectorAll("[data-site]").forEach(b => b.onclick = () => {
 (function(){
   const ind = document.createElement("div"); ind.id = "pull"; ind.innerHTML = `<span class="pa">↓</span> <span class="pt">Pull to search</span>`;
   document.body.appendChild(ind);
-  let acc = 0, idle = null, armed = false, cool = 0;
-  const NEED = 150;
+  let acc = 0, idle = null, armed = false, cool = 0, topSince = window.scrollY <= 0 ? 0 : Infinity, lastWheel = 0;
+  const NEED = 520;          // how far you have to pull (bigger = less sensitive)
+  const SETTLE = 700;        // ms the list must rest at the top before a pull counts (ignores scroll momentum)
+  window.addEventListener("scroll", () => { if(window.scrollY <= 0){ if(topSince === Infinity) topSince = Date.now(); } else topSince = Infinity; }, {passive: true});
   const onJobs = () => !document.getElementById("tab-jobs").classList.contains("hidden");
   function show(){
     const p = Math.min(acc / NEED, 1);
@@ -1053,7 +1055,11 @@ document.querySelectorAll("[data-site]").forEach(b => b.onclick = () => {
   function reset(){ acc = 0; armed = false; ind.style.transform = "translate(-50%,-60px)"; ind.style.opacity = "0"; ind.classList.remove("ready"); }
   window.addEventListener("wheel", e => {
     if(!onJobs() || Date.now() < cool) return;
-    if(window.scrollY > 0 || e.deltaY > 0){ if(acc) reset(); return; }
+    const now = Date.now();
+    if(window.scrollY > 0 || e.deltaY > 0){ if(acc) reset(); lastWheel = now; return; }
+    // Momentum from scrolling up the list: wait until it has rested at the top, with a pause between gestures.
+    if(now - topSince < SETTLE || (acc === 0 && now - lastWheel < 250)){ lastWheel = now; return; }
+    lastWheel = now;
     acc += -e.deltaY; armed = acc >= NEED; show();
     clearTimeout(idle);
     idle = setTimeout(() => {          // fingers lifted / scrolling stopped

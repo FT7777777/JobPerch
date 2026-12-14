@@ -4,6 +4,9 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 
 <!-- new versions are added below this line by scripts/build.sh -->
 
+## 1.9.1 — Dec 13, 2026
+- Pull to search is less sensitive: pull further, and scrolling momentum no longer starts a search.
+
 ## 1.9.0 — Dec 13, 2026
 - Pick your state: every job is checked for whether people in your state can apply (Georgia stays the default)
 - Pull down past the top of the job list to search, or press ⌘R (View › Search for Jobs)
