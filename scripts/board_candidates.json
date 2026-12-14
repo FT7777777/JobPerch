@@ -1,0 +1,386 @@
+[
+ {
+  "name": "Jobspresso",
+  "kind": "rss",
+  "url": "https://jobspresso.co/?feed=job_feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Remote.co",
+  "kind": "rss",
+  "url": "https://remote.co/remote-jobs/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "NoDesk",
+  "kind": "rss",
+  "url": "https://nodesk.co/remote-jobs/index.xml",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Real Work From Anywhere",
+  "kind": "rss",
+  "url": "https://www.realworkfromanywhere.com/rss.xml",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Remote First Jobs",
+  "kind": "rss",
+  "url": "https://remotefirstjobs.com/rss/jobs.rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Dynamite Jobs",
+  "kind": "rss",
+  "url": "https://dynamitejobs.com/feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Authentic Jobs",
+  "kind": "rss",
+  "url": "https://authenticjobs.com/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "SkipTheDrive",
+  "kind": "rss",
+  "url": "https://www.skipthedrive.com/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Remote Leaf",
+  "kind": "rss",
+  "url": "https://remoteleaf.com/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "JustRemote",
+  "kind": "rss",
+  "url": "https://justremote.co/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Virtual Vocations",
+  "kind": "rss",
+  "url": "https://www.virtualvocations.com/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "titleFormat": "title at company"
+ },
+ {
+  "name": "4 Day Week",
+  "kind": "rss",
+  "url": "https://4dayweek.io/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "titleFormat": "title at company"
+ },
+ {
+  "name": "Workew",
+  "kind": "rss",
+  "url": "https://workew.com/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Remote.io",
+  "kind": "rss",
+  "url": "https://www.remote.io/remote-jobs/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Himalayas (RSS)",
+  "kind": "rss",
+  "url": "https://himalayas.app/jobs/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "titleFormat": "title at company"
+ },
+ {
+  "name": "Remotive (RSS)",
+  "kind": "rss",
+  "url": "https://remotive.com/remote-jobs/feed/customer-support",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "RemoteOK support",
+  "url": "https://remoteok.com/api?tag=customer-support",
+  "items": "",
+  "skip": 1,
+  "fields": {
+   "id": "id",
+   "title": "position",
+   "company": "company"
+  }
+ },
+ {
+  "name": "RemoteOK non-tech",
+  "url": "https://remoteok.com/api?tag=non-tech",
+  "items": "",
+  "skip": 1,
+  "fields": {
+   "id": "id",
+   "title": "position",
+   "company": "company"
+  }
+ },
+ {
+  "name": "Jobicy support RSS",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=supporting&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Jobicy admin RSS",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=admin&search_region=usa",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "WWR all",
+  "kind": "rss",
+  "url": "https://weworkremotely.com/remote-jobs.rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Working Nomads RSS",
+  "kind": "rss",
+  "url": "https://www.workingnomads.com/jobsapi/feed/xml",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "PowerToFly",
+  "kind": "rss",
+  "url": "https://powertofly.com/jobs/feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Hire Remote",
+  "kind": "rss",
+  "url": "https://www.hireremote.io/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Remote Rocketship",
+  "kind": "rss",
+  "url": "https://www.remoterocketship.com/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Wellfound",
+  "kind": "rss",
+  "url": "https://wellfound.com/jobs/feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Idealist",
+  "kind": "rss",
+  "url": "https://www.idealist.org/en/rss/jobs?remote=true",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Landing.jobs",
+  "url": "https://landing.jobs/api/v1/jobs?limit=50",
+  "items": "",
+  "fields": {
+   "id": "id",
+   "title": "title"
+  }
+ },
+ {
+  "name": "Arc.dev",
+  "kind": "rss",
+  "url": "https://arc.dev/remote-jobs/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description|content:encoded",
+   "posted": "pubDate|published|updated",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Remote Woman",
+  "kind": "rss",
+  "url": "https://remotewoman.com/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "job_listing:company",
+   "location": "job_listing:location",
+   "desc": "description|content:encoded",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ }
+]

@@ -248,7 +248,19 @@ SEED_BOARDS = ["https://jobspresso.co", "https://remote.co", "https://nodesk.co"
     "https://remotefirstjobs.com", "https://dynamitejobs.com", "https://authenticjobs.com", "https://www.virtualvocations.com",
     "https://remoteleaf.com", "https://www.workingnomads.com", "https://justremote.co", "https://remotive.com", "https://www.remotehub.com",
     "https://jobgether.com", "https://www.flexjobs.com", "https://remoteyeah.com", "https://www.skipthedrive.com", "https://www.remotejobs.org",
-    "https://4dayweek.io", "https://remotebase.com", "https://workew.com", "https://www.powertofly.com", "https://www.hireremote.io"]
+    "https://4dayweek.io", "https://remotebase.com", "https://workew.com", "https://www.powertofly.com", "https://www.hireremote.io",
+    "https://remote.io", "https://www.remotewoman.com", "https://jobsforher.com", "https://www.remoterocketship.com", "https://www.workremotely.io",
+    "https://remotejobs.io", "https://www.remotecrew.io", "https://www.remotesource.com", "https://remoteafrica.io", "https://www.wfh.io",
+    "https://www.hiringcafe.com", "https://hiring.cafe", "https://www.builtin.com", "https://www.themuse.com", "https://www.idealist.org",
+    "https://www.workforgood.org", "https://www.higheredjobs.com", "https://www.schoolspring.com", "https://www.govtjobs.com",
+    "https://www.governmentjobs.com", "https://www.healthecareers.com", "https://www.healthjobsnationwide.com", "https://www.insurancejobs.com",
+    "https://www.greatinsurancejobs.com", "https://www.bankjobs.com", "https://www.efinancialcareers.com", "https://www.callcenterjobs.com",
+    "https://www.customerservicejobs.com", "https://www.dataentryjobs.org", "https://www.ratracerebellion.com", "https://www.thepennyhoarder.com/jobs",
+    "https://www.workathomewoman.com", "https://www.remotejobs.com", "https://www.jobspresso.co", "https://www.jobbatical.com",
+    "https://www.wellfound.com", "https://www.ycombinator.com/jobs", "https://www.dice.com", "https://www.techjobsforgood.com",
+    "https://www.otta.com", "https://welcometothejungle.com", "https://www.outerjoin.us", "https://www.remotive.io", "https://landing.jobs",
+    "https://www.whoishiring.io", "https://www.remotepython.com", "https://larajobs.com", "https://vuejobs.com", "https://www.golangprojects.com",
+    "https://www.flexhired.com", "https://www.virtualassistantjobs.com", "https://www.chatsupportjobs.com", "https://www.remoteok.io"]
 JOBBY = re.compile(r"(?i)(job|remote|career|work|hire|hiring|talent)")
 NOT_BOARDS = re.compile(r"(?i)(greenhouse|lever\.co|ashbyhq|workable|smartrecruiters|recruitee|breezy|myworkday|icims|linkedin|indeed|glassdoor|facebook|twitter|google|apple|youtube|medium|github)")
 
