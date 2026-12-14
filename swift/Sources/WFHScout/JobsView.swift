@@ -671,11 +671,11 @@ struct SavedView: View {
                     VStack(spacing: 0) {
                         ForEach(saved) { sj in
                             JobRow(job: sj.job, showCategory: true)
-                            let open = model.results.contains { $0.id == sj.id }
+                            let stillOpen = model.results.contains { $0.id == sj.id }
                             HStack(spacing: 8) {
                                 Text("Saved " + sj.saved.formatted(.relative(presentation: .named))).font(.caption2).foregroundStyle(.secondary)
                                 if model.state.lastScan != nil {
-                                    if open { Label("Still open", systemImage: "checkmark.circle").font(.caption2).foregroundStyle(.green) }
+                                    if stillOpen { Label("Still open", systemImage: "checkmark.circle").font(.caption2).foregroundStyle(.green) }
                                     else { Label("May have closed (not in your latest search)", systemImage: "exclamationmark.triangle").font(.caption2).foregroundStyle(.orange) }
                                 }
                                 if model.isApplied(sj.job) { Label("Applied", systemImage: "checkmark.seal.fill").font(.caption2).foregroundStyle(.green) }
