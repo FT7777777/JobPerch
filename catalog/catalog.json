@@ -1,7 +1,593 @@
 {
  "version": 1,
- "updated": "2026-12-14T05:12:14Z",
+ "updated": "2026-12-14T05:21:33Z",
  "companies": [
+  {
+   "name": "1Password",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/1password",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/1password",
+   "token": "1password",
+   "openings": 64,
+   "usRemote": 54,
+   "reputation": 65,
+   "signals": [
+    "64 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "66degrees",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/66degrees",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/66degrees",
+   "token": "66degrees",
+   "openings": 16,
+   "usRemote": 2,
+   "reputation": 70,
+   "signals": [
+    "16 openings",
+    "website 66degrees.com registered 11+ years ago"
+   ],
+   "website": "66degrees.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "6sense",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/6sense",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/6sense",
+   "token": "6sense",
+   "openings": 38,
+   "usRemote": 18,
+   "reputation": 80,
+   "signals": [
+    "posts on 3 job boards",
+    "38 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "8am",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/affinipay1",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/affinipay1",
+   "token": "affinipay1",
+   "openings": 34,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "34 openings"
+   ],
+   "website": "404-tpa-276.mktoweb.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AbbVie",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/AbbVie",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/AbbVie",
+   "token": "AbbVie",
+   "openings": 2107,
+   "usRemote": 35,
+   "reputation": 55,
+   "signals": [
+    "2107 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AbbVie",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/abbvie",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/abbvie",
+   "token": "abbvie",
+   "openings": 2107,
+   "usRemote": 35,
+   "reputation": 55,
+   "signals": [
+    "2107 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Acadia Pharmaceuticals Inc.",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/acadiapharmaceuticals",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/acadiapharmaceuticals",
+   "token": "acadiapharmaceuticals",
+   "openings": 33,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": "ir.acadia.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ACCEL Schools",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/accelschools",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/accelschools",
+   "token": "accelschools",
+   "openings": 241,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "241 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AccuWeather Careers",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/accuweather",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/accuweather",
+   "token": "accuweather",
+   "openings": 19,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AcuityMD",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/acuitymd",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/acuitymd",
+   "token": "acuitymd",
+   "openings": 13,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "acuitymd.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Adaptive Biotechnologies",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/adaptivebiotechnologies",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/adaptivebiotechnologies",
+   "token": "adaptivebiotechnologies",
+   "openings": 24,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": "investors.adaptivebiotech.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Addepar",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/addepar1",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/addepar1",
+   "token": "addepar1",
+   "openings": 110,
+   "usRemote": 15,
+   "reputation": 70,
+   "signals": [
+    "110 openings",
+    "website addepar.com registered 17+ years ago"
+   ],
+   "website": "addepar.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Afresh",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/Afresh",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/Afresh",
+   "token": "Afresh",
+   "openings": 12,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": "afresh.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Afresh",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/afresh",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/afresh",
+   "token": "afresh",
+   "openings": 12,
+   "usRemote": 8,
+   "reputation": 70,
+   "signals": [
+    "12 openings",
+    "website afresh.com registered 29+ years ago"
+   ],
+   "website": "afresh.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Agility Robotics",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/agilityrobotics",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/agilityrobotics",
+   "token": "agilityrobotics",
+   "openings": 58,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "58 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Air",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/air",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/air",
+   "token": "air",
+   "openings": 42,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "42 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Airspace",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/airspace",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/airspace",
+   "token": "airspace",
+   "openings": 21,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Akido",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/akidolabs",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/akidolabs",
+   "token": "akidolabs",
+   "openings": 32,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "32 openings"
+   ],
+   "website": "akidolabs.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Alarm.com",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/alarmcom",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/alarmcom",
+   "token": "alarmcom",
+   "openings": 93,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "93 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Albedo",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/albedo",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/albedo",
+   "token": "albedo",
+   "openings": 12,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AlertMedia",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/alertmedia",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/alertmedia",
+   "token": "alertmedia",
+   "openings": 27,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": "alertmedia.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Algolia",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/algolia",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/algolia",
+   "token": "algolia",
+   "openings": 24,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Allego",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/allego",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/allego",
+   "token": "allego",
+   "openings": 17,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Alloy",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/alloy",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/alloy",
+   "token": "alloy",
+   "openings": 31,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": "use.alloy.co",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ALO",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/aloyoga",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/aloyoga",
+   "token": "aloyoga",
+   "openings": 434,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "434 openings"
+   ],
+   "website": "cdn.builder.io",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Alpaca",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/alpaca",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/alpaca",
+   "token": "alpaca",
+   "openings": 68,
+   "usRemote": 37,
+   "reputation": 55,
+   "signals": [
+    "68 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AlphaSense",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/alphasense",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/alphasense",
+   "token": "alphasense",
+   "openings": 166,
+   "usRemote": 41,
+   "reputation": 65,
+   "signals": [
+    "166 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Altruist",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/altruist",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/altruist",
+   "token": "altruist",
+   "openings": 51,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "51 openings"
+   ],
+   "website": "cdn-ilekjee.nitrocdn.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Amperity",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/amperity",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/amperity",
+   "token": "amperity",
+   "openings": 14,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": "per.amperity.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Amylyx Pharmaceuticals",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/amylyx",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/amylyx",
+   "token": "amylyx",
+   "openings": 44,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "44 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Anaplan",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/anaplan",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/anaplan",
+   "token": "anaplan",
+   "openings": 120,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "120 openings"
+   ],
+   "website": "anaplan.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Anduril Industries",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/andurilindustries",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/andurilindustries",
+   "token": "andurilindustries",
+   "openings": 2634,
+   "usRemote": 23,
+   "reputation": 55,
+   "signals": [
+    "2634 openings"
+   ],
+   "website": "cdn.sanity.io",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Dun & Bradstreet",
+   "group": "Shared list",
+   "url": "https://jobs.lever.co/dnb",
+   "ats": "Lever",
+   "atsUrl": "https://jobs.lever.co/dnb",
+   "token": "dnb",
+   "openings": 78,
+   "usRemote": 3,
+   "reputation": 70,
+   "signals": [
+    "78 openings",
+    "website dnb.com registered 32+ years ago"
+   ],
+   "website": "dnb.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Meridial",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/agency",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/agency",
+   "token": "agency",
+   "openings": 820,
+   "usRemote": 203,
+   "reputation": 55,
+   "signals": [
+    "820 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
   {
    "name": "Plan Left",
    "group": "Shared list",
@@ -11,11 +597,12 @@
    "token": "plan-left-llc",
    "openings": 9,
    "usRemote": 5,
-   "reputation": 73,
+   "reputation": 78,
    "signals": [
     "9 openings",
     "lists pay",
-    "website planleft.com registered 16+ years ago"
+    "website planleft.com registered 16+ years ago",
+    "seen on earlier days"
    ],
    "website": "planleft.com",
    "firstSeen": "2026-12-14",
@@ -30,10 +617,11 @@
    "token": "thinkahead",
    "openings": 114,
    "usRemote": 53,
-   "reputation": 70,
+   "reputation": 75,
    "signals": [
     "114 openings",
-    "website ahead.com registered 27+ years ago"
+    "website ahead.com registered 27+ years ago",
+    "seen on earlier days"
    ],
    "website": "ahead.com",
    "firstSeen": "2026-12-14",
@@ -48,14 +636,33 @@
    "token": "toptal",
    "openings": 22,
    "usRemote": 10,
-   "reputation": 95,
+   "reputation": 100,
    "signals": [
     "posts on 2 job boards",
     "22 openings",
     "lists pay",
-    "website toptal.com registered 16+ years ago"
+    "website toptal.com registered 16+ years ago",
+    "seen on earlier days"
    ],
    "website": "toptal.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Unio Digital",
+   "group": "Shared list",
+   "url": "https://unio-digital.breezy.hr",
+   "ats": "Breezy",
+   "atsUrl": "https://unio-digital.breezy.hr",
+   "token": "unio-digital",
+   "openings": 5,
+   "usRemote": 1,
+   "reputation": 63,
+   "signals": [
+    "5 openings",
+    "website unio.digital registered 10+ years ago"
+   ],
+   "website": "unio.digital",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   }
@@ -113,6 +720,66 @@
     "posted": "pubDate",
     "url": "link"
    }
+  },
+  {
+   "name": "Remotefirstjobs",
+   "kind": "rss",
+   "url": "https://remotefirstjobs.com/feed/",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description|content:encoded",
+    "posted": "pubDate|published|updated",
+    "url": "link"
+   },
+   "remote": false,
+   "note": "found automatically",
+   "titleFormat": "title at company"
+  },
+  {
+   "name": "Authenticjobs",
+   "kind": "rss",
+   "url": "https://authenticjobs.com/job-feed.xml",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description|content:encoded",
+    "posted": "pubDate|published|updated",
+    "url": "link"
+   },
+   "remote": false,
+   "note": "found automatically",
+   "titleFormat": "title at company"
+  },
+  {
+   "name": "4Dayweek",
+   "kind": "rss",
+   "url": "https://4dayweek.io/feed",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description|content:encoded",
+    "posted": "pubDate|published|updated",
+    "url": "link"
+   },
+   "remote": false,
+   "note": "found automatically",
+   "titleFormat": "title at company"
+  },
+  {
+   "name": "Weworkremotely",
+   "kind": "rss",
+   "url": "https://weworkremotely.com/remote-jobs.rss",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description|content:encoded",
+    "posted": "pubDate|published|updated",
+    "url": "link"
+   },
+   "remote": false,
+   "note": "found automatically",
+   "companyFromTitle": true
   }
  ],
  "disabledSources": []
