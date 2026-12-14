@@ -18,7 +18,9 @@ struct JobsView: View {
                     }.padding(12).glassCard()
                 }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count)
-                if jobs.isEmpty {
+                if model.results.isEmpty && model.state.lastScan == nil {
+                    WelcomeCard()
+                } else if jobs.isEmpty {
                     ContentUnavailableView(model.results.isEmpty ? "No jobs yet" : "No jobs match",
                                            systemImage: "magnifyingglass",
                                            description: Text(model.results.isEmpty ? "Click Find Remote Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Your filters hide every job. Remove a filter chip above, or click Reset view."))
@@ -315,6 +317,25 @@ struct JobRow: View {
     }
 }
 
+struct JobFact: Identifiable {
+    let icon: String, text: String, color: Color
+    var id: String { icon + text }
+}
+
+/// A job's key facts in plain words.
+func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
+    var f: [JobFact] = []
+    let plain = Color.primary.opacity(0.8)
+    if s.showPay && !j.pay.isEmpty { f.append(JobFact(icon: "dollarsign.circle", text: payText(j, s.payDisplay), color: .green)) }
+    if !j.jobType.isEmpty { f.append(JobFact(icon: "briefcase", text: j.jobType, color: plain)) }
+    if s.showLocation { f.append(JobFact(icon: "house", text: "Remote · " + j.scope, color: plain)) }
+    if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
+    if s.showApplyTime && j.applyMins > 0 { f.append(JobFact(icon: "timer", text: "~\(j.applyMins) min to apply", color: plain)) }
+    if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    return f
+}
+
+/// A job's details in two calm lines: the key facts in plain words, then a few colored badges that matter.
 struct FlowChips: View {
     @Environment(AppModel.self) private var model
     let job: Job
@@ -322,22 +343,26 @@ struct FlowChips: View {
     var body: some View {
         let j = job
         let s = model.settings
-        FlowLayout(spacing: 6) {
-            if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
-            if s.showVerified {
-                if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
-                else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFH Scout couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+        VStack(alignment: .leading, spacing: 6) {
+            // Plain facts: pay · full/part-time · who can apply · degree · time to apply · posted.
+            FlowLayout(spacing: 14) {
+                ForEach(facts(j, s)) { f in
+                    Label(f.text, systemImage: f.icon)
+                        .font(.callout)
+                        .foregroundStyle(f.color)
+                }
             }
-            if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
-            if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .teal) }
-            if s.showApplyTime && j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }
-            if s.showLocation { Chip(text: "Remote · " + j.scope) }
-            Chip(text: j.degree, color: j.degree == "Degree required" ? .orange : .secondary)
-            if let p = j.posted { Chip(text: "Posted " + p.formatted(.relative(presentation: .named))) }
-            if s.showCompetition {
-                let c = competition(j)
-                Chip(text: "\(c.level) competition (est.)", color: c.level == "Low" ? .green : c.level == "High" ? .orange : .secondary, icon: "person.3")
-                    .help("Estimated from the posting. Hiring sites don't share applicant counts.\n• " + c.why.joined(separator: "\n• "))
+            FlowLayout(spacing: 6) {
+                if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
+                if s.showVerified {
+                    if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
+                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFH Scout couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+                }
+                if s.showCompetition {
+                    let c = competition(j)
+                    Chip(text: "\(c.level) competition", color: c.level == "Low" ? .green : c.level == "High" ? .orange : .secondary, icon: "person.3")
+                        .help("An estimate: hiring sites don't share applicant counts.\n• " + c.why.joined(separator: "\n• "))
+                }
             }
         }
     }
@@ -653,6 +678,34 @@ struct FlowLayout: Layout {
             if x > bounds.minX && x + sz.width > bounds.maxX { y += line + spacing; x = bounds.minX; line = 0 }
             v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
             x += sz.width + spacing; line = max(line, sz.height)
+        }
+    }
+}
+
+/// Shown before the first search: what WFH Scout does, in three steps.
+struct WelcomeCard: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Welcome to WFH Scout").font(.largeTitle.bold())
+            Text("Real remote jobs you can apply for from \(Home.name), straight from employers' own career sites.")
+                .font(.title3).foregroundStyle(.secondary)
+            step(1, "magnifyingglass", "Click Find Remote Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
+            step(2, "star", "Pick the best ones", "Jobs are rated up to 6 stars. Use Filters to narrow the list, and the bookmark to save jobs for later.")
+            step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
+            Text("Tip: in Settings (⌘,) choose your state, job types and how strict the scam filter is.").font(.callout).foregroundStyle(.secondary)
+        }
+        .padding(24).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+    }
+    private func step(_ n: Int, _ icon: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text("\(n)").font(.title2.bold()).foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(LinearGradient(colors: [.teal, .blue], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Label(title, systemImage: icon).font(.title3.bold())
+                Text(text).foregroundStyle(.secondary)
+            }
         }
     }
 }

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.0.8 — Dec 14, 2026
+- Easier to read: each job shows its key facts in one plain line (pay, full or part time, who can apply, degree, time to apply, when it was posted), with just three colored badges underneath (job type, verified employer, competition).
+- A welcome card before your first search explains WFH Scout in three steps.
+- The Quick searches list in the sidebar starts folded so the sidebar is shorter, and remembers whether you opened it.
+
 ## 2.0.7 — Dec 14, 2026
 - Quick searches in the sidebar: Remote, Call center, Customer service, Chat support, Data entry, Virtual assistant, Medical billing, Insurance, Bank and Work from home. Each opens LinkedIn, Indeed and the other sites WFH Scout can't read in your browser, already searched for remote jobs, either all at once or one site at a time. Change the topics on More Job Sites.
 - Finds more on its own: discovery now runs after every search (at most every 3 hours) instead of once a day, checks twice as many employers and job sites each time, and also recognizes companies hiring through Workable and SmartRecruiters.

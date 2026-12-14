@@ -388,7 +388,7 @@ func categoryColor(_ c: String) -> Color {
 /// Sidebar topics that open outside job sites (LinkedIn, Indeed…) in your browser, already searched.
 struct QuickSearchesSection: View {
     @Environment(AppModel.self) private var model
-    @State private var expanded = true
+    @AppStorage("quickSearchesExpanded") private var expanded = false   // folded by default so the sidebar stays short
     var body: some View {
         Section(isExpanded: $expanded) {
             ForEach(model.settings.quickTopics, id: \.self) { topic in
