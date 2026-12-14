@@ -142,7 +142,16 @@ public struct Tracked: Codable, Hashable, Sendable {
     public var notes: String
     public var applied: Date
     public var updated: Date
-    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated }
+    /// When to follow up (nil = the default, a week after applying); `followedUp` once you've done it.
+    public var followUp: Date?
+    public var followedUp: Bool = false
+    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated, followUp, followedUp }
+
+    /// Still waiting to hear back and it's time to follow up.
+    public func needsFollowUp(now: Date = Date()) -> Bool {
+        guard status == "Applied", !followedUp else { return false }
+        return now >= (followUp ?? applied.addingTimeInterval(7 * 86400))
+    }
     public init(job: Job, status: String = "Applied", notes: String = "", applied: Date = Date()) {
         self.job = job; self.status = status; self.notes = notes; self.applied = applied; self.updated = applied
     }
@@ -153,11 +162,14 @@ public struct Tracked: Codable, Hashable, Sendable {
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
         applied = try c.decodeIfPresent(GoDate.self, forKey: .applied)?.date ?? Date()
         updated = try c.decodeIfPresent(GoDate.self, forKey: .updated)?.date ?? applied
+        followUp = (try? c.decodeIfPresent(GoDate.self, forKey: .followUp))??.date
+        followedUp = (try? c.decodeIfPresent(Bool.self, forKey: .followedUp)) ?? nil ?? false
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
         try c.encode(job, forKey: .job); try c.encode(status, forKey: .status); try c.encode(notes, forKey: .notes)
         try c.encode(GoDate(applied), forKey: .applied); try c.encode(GoDate(updated), forKey: .updated)
+        try c.encode(GoDate(followUp), forKey: .followUp); try c.encode(followedUp, forKey: .followedUp)
     }
 }
 

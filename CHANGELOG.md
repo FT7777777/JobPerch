@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.0.9 — Dec 14, 2026
+- Applied page: a status overview (Applied, Interview, Offer, Rejected) you can click to filter, and follow-up reminders. Applications with no reply after a week are flagged Follow up, with "I followed up" or "Remind me later". The sidebar badge on Applied shows how many are waiting for a follow-up.
 - Job alerts: save searches (title words, job types, minimum stars and pay, verified employers only) and get told about new matches after every search, even when WFH Scout is in the background. Three starter alerts are included (call center, chat support and data entry, 4+ stars). Manage them on the Saved page, and click Show to see an alert's jobs.
 - Company pages: click a company's name on any job to see all its open jobs, whether it's verified, how it hires and when it was last checked, with buttons to favorite it, open its careers site, add it to your companies or never show it again.
 

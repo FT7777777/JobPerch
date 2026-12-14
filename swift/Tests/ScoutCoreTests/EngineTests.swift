@@ -146,4 +146,18 @@ final class EngineTests: XCTestCase {
         let st = try! JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
         XCTAssertEqual(st.alerts.count, 3)
     }
+
+    func testFollowUps() {
+        let j = Job(id: "f1", title: "Agent", company: "A")
+        var t = Tracked(job: j, applied: Date().addingTimeInterval(-8 * 86400))
+        XCTAssertTrue(t.needsFollowUp())
+        t.followedUp = true
+        XCTAssertFalse(t.needsFollowUp())
+        var u = Tracked(job: j, applied: Date().addingTimeInterval(-8 * 86400)); u.status = "Interview"
+        XCTAssertFalse(u.needsFollowUp())
+        let fresh = Tracked(job: j, applied: Date())
+        XCTAssertFalse(fresh.needsFollowUp())
+        let back = try! JSONDecoder().decode(Tracked.self, from: JSONEncoder().encode(t))
+        XCTAssertTrue(back.followedUp)
+    }
 }

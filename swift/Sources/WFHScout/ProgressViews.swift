@@ -5,9 +5,12 @@ import UniformTypeIdentifiers
 struct AppliedView: View {
     @Environment(AppModel.self) private var model
     @State private var exporting = false
+    @State private var statusFilter = "All"
 
     var body: some View {
-        let rows = model.state.tracker.values.sorted { $0.applied > $1.applied }
+        let all = model.state.tracker.values.sorted { $0.applied > $1.applied }
+        let rows = statusFilter == "All" ? all : statusFilter == "Follow up" ? all.filter { $0.needsFollowUp() } : all.filter { $0.status == statusFilter }
+        let count = { (st: String) in all.filter { $0.status == st }.count }
         VStack(spacing: 0) {
             HStack(spacing: 18) {
                 StatTile(value: model.stats.today, label: "today", color: .blue)
@@ -19,9 +22,40 @@ struct AppliedView: View {
                 Button { exporting = true } label: { Label("Export spreadsheet", systemImage: "tablecells") }.disabled(rows.isEmpty)
             }
             .padding(16)
+            if !all.isEmpty {
+                // Pipeline: where your applications stand, and quick filters.
+                HStack(spacing: 8) {
+                    ForEach([("All", all.count, Color.accentColor, "tray.full"), ("Applied", count("Applied"), .blue, "paperplane"),
+                             ("Interview", count("Interview"), .indigo, "person.wave.2"), ("Offer", count("Offer"), .green, "gift"),
+                             ("Rejected", count("Rejected"), .gray, "xmark.circle"), ("Follow up", model.followUps.count, .orange, "bell")], id: \.0) { item in
+                        Button { statusFilter = item.0 } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: item.3)
+                                Text(item.0)
+                                Text("\(item.1)").bold().monospacedDigit()
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(statusFilter == item.0 ? item.2.opacity(0.3) : item.2.opacity(0.1), in: Capsule())
+                            .overlay(Capsule().strokeBorder(statusFilter == item.0 ? item.2 : .clear, lineWidth: 1.5))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 16).padding(.bottom, 10)
+                if !model.followUps.isEmpty && statusFilter != "Follow up" {
+                    HStack(spacing: 10) {
+                        Image(systemName: "bell.badge.fill").foregroundStyle(.orange)
+                        Text("\(model.followUps.count) application\(model.followUps.count == 1 ? " has" : "s have") had no reply for a week or more. A short, polite follow-up email can help.")
+                        Spacer()
+                        Button("Show them") { statusFilter = "Follow up" }
+                    }
+                    .padding(12).glassCard().padding(.horizontal, 16).padding(.bottom, 10)
+                }
+            }
             if rows.isEmpty {
-                ContentUnavailableView("No applications yet", systemImage: "checkmark.seal",
-                                       description: Text("Click Mark applied on a job and it shows up here, even after it drops out of search results."))
+                ContentUnavailableView(all.isEmpty ? "No applications yet" : "None here", systemImage: "checkmark.seal",
+                                       description: Text(all.isEmpty ? "Click Mark applied on a job and it shows up here, even after it drops out of search results." : "No applications with this status."))
             } else {
                 Table(rows) {
                     TableColumn("Job") { t in
@@ -31,7 +65,21 @@ struct AppliedView: View {
                         }
                     }.width(min: 220, ideal: 320)
                     TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green) }.width(130)
-                    TableColumn("Applied") { t in Text(t.applied.formatted(date: .abbreviated, time: .omitted)) }.width(100)
+                    TableColumn("Applied") { t in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(t.applied.formatted(date: .abbreviated, time: .omitted))
+                            if t.needsFollowUp() {
+                                Menu {
+                                    Button("I followed up") { model.markFollowedUp(t.job.id) }
+                                    Button("Remind me in 3 days") { model.snoozeFollowUp(t.job.id, days: 3) }
+                                    Button("Remind me in a week") { model.snoozeFollowUp(t.job.id, days: 7) }
+                                } label: { Label("Follow up", systemImage: "bell.fill").font(.caption.bold()).foregroundStyle(.orange) }
+                                .menuStyle(.borderlessButton).fixedSize()
+                            } else if t.followedUp {
+                                Label("Followed up", systemImage: "checkmark").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }.width(130)
                     TableColumn("Status") { t in
                         Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
                             ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }

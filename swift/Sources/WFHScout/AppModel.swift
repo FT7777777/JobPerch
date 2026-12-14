@@ -313,6 +313,18 @@ final class AppModel {
         show("Achievements reset — a fresh start")
     }
 
+    /// Applications waiting for a follow-up.
+    var followUps: [Tracked] { state.tracker.values.filter { $0.needsFollowUp() }.sorted { $0.applied < $1.applied } }
+
+    func markFollowedUp(_ id: String) {
+        store.write { _, s, _ in s.tracker[id]?.followedUp = true; s.tracker[id]?.updated = Date() }
+        store.persistSoon(); reload(); show("Nice — follow-up noted")
+    }
+    func snoozeFollowUp(_ id: String, days: Int = 3) {
+        store.write { _, s, _ in s.tracker[id]?.followUp = Date().addingTimeInterval(Double(days) * 86400) }
+        store.persistSoon(); reload(); show("Reminder moved \(days) days later")
+    }
+
     /// After a search: tell you about new jobs that match your alerts.
     private func checkAlerts() {
         let fresh = results.filter { $0.isNew && !isHidden($0) && !isApplied($0) }

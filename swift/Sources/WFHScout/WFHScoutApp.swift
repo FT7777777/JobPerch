@@ -200,7 +200,7 @@ struct ContentView: View {
     private func badge(_ s: SidebarItem) -> Int {
         switch s {
         case .jobs: return model.results.filter(\.isNew).count
-        case .applied: return model.state.tracker.count
+        case .applied: return model.followUps.count   // applications waiting for a follow-up
         case .saved: return model.state.savedJobs.count
         default: return 0
         }
