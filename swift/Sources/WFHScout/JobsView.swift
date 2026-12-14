@@ -3,7 +3,7 @@ import ScoutCore
 
 struct JobsView: View {
     @Environment(AppModel.self) private var model
-    @State private var applyQueue: [Job]?
+    @State private var applyQueue: ApplyQueue?
 
     var body: some View {
         let s = model.settings
@@ -24,7 +24,7 @@ struct JobsView: View {
                     }.padding(12).glassCard()
                 }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
-                          startApplying: { applyQueue = jobs.filter { !model.isApplied($0) } })
+                          startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {
@@ -41,7 +41,7 @@ struct JobsView: View {
             .padding(20)
         }
         .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
-        .sheet(item: Binding(get: { applyQueue.map { ApplyQueue(jobs: $0) } }, set: { if $0 == nil { applyQueue = nil } })) { q in
+        .sheet(item: $applyQueue) { q in
             ApplyModeView(queue: q.jobs).environment(model).modifier(AppLook(s: model.settings))
         }
     }
@@ -747,11 +747,14 @@ struct WelcomeCard: View {
 }
 
 /// Fields you can save once and copy into application forms.
-let myDetailFields: [(key: String, label: String, prompt: String)] = [
-    ("name", "Full name", "Jane Smith"), ("email", "Email", "jane@example.com"), ("phone", "Phone", "(555) 123-4567"),
-    ("city", "City and state", "Atlanta, GA"), ("linkedin", "LinkedIn", "https://www.linkedin.com/in/…"),
-    ("portfolio", "Website or portfolio", "https://…"), ("pitch", "Short pitch", "2–3 sentences about you"),
-    ("why", "Why remote work", "Why you're a good fit for remote work"),
+struct DetailField { let key: String, label: String, prompt: String }
+let myDetailFields: [DetailField] = [
+    DetailField(key: "name", label: "Full name", prompt: "Jane Smith"), DetailField(key: "email", label: "Email", prompt: "jane@example.com"),
+    DetailField(key: "phone", label: "Phone", prompt: "(555) 123-4567"), DetailField(key: "city", label: "City and state", prompt: "Atlanta, GA"),
+    DetailField(key: "linkedin", label: "LinkedIn", prompt: "https://www.linkedin.com/in/…"),
+    DetailField(key: "portfolio", label: "Website or portfolio", prompt: "https://…"),
+    DetailField(key: "pitch", label: "Short pitch", prompt: "2–3 sentences about you"),
+    DetailField(key: "why", label: "Why remote work", prompt: "Why you're a good fit for remote work"),
 ]
 
 func copyText(_ text: String) {
