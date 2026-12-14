@@ -1,0 +1,942 @@
+[
+ {
+  "name": "Qualfon",
+  "domain": "qualfon.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Arise",
+  "domain": "arise.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "LiveOps",
+  "domain": "liveops.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Support.com",
+  "domain": "support.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "ACD Direct",
+  "domain": "acddirect.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Genpact",
+  "domain": "genpact.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "WNS",
+  "domain": "wns.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "EXL",
+  "domain": "exlservice.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Firstsource",
+  "domain": "firstsource.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "iQor",
+  "domain": "iqor.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "VXI Global Solutions",
+  "domain": "vxi.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Everise",
+  "domain": "weareeverise.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Etech Global Services",
+  "domain": "etechgs.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Ubiquity Global Services",
+  "domain": "ubiquity.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "IntouchCX",
+  "domain": "intouchcx.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Faneuil",
+  "domain": "faneuil.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Serco",
+  "domain": "serco.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Maximus Federal",
+  "domain": "maximus.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "GDIT",
+  "domain": "gdit.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Pearl Interactive Network",
+  "domain": "pearlinc.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Premier BPO",
+  "domain": "premierbpo.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Sagility",
+  "domain": "sagilityhealth.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Results CX",
+  "domain": "resultscx.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Itel International",
+  "domain": "itelinternational.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "SupportNinja",
+  "domain": "supportninja.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "PartnerHero",
+  "domain": "partnerhero.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Peak Support",
+  "domain": "peaksupport.io",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Hugo",
+  "domain": "hireshugo.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Influx",
+  "domain": "influx.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Boldr",
+  "domain": "boldrimpact.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Go Atlantic",
+  "domain": "goatlantic.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Expivia",
+  "domain": "expivia.net",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Hollister Staffing",
+  "domain": "hollisterstaffing.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Blue Ocean Contact Centers",
+  "domain": "blueoceancontactcenters.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Nexus Contact Center",
+  "domain": "nexuscontactcenter.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Working Solutions",
+  "domain": "workingsolutions.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Transcosmos",
+  "domain": "transcosmos.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Alpine Access",
+  "domain": "alpineaccess.com",
+  "group": "Call & contact centers"
+ },
+ {
+  "name": "Five9",
+  "domain": "five9.com",
+  "group": "Contact-center software"
+ },
+ {
+  "name": "RingCentral",
+  "domain": "ringcentral.com",
+  "group": "Contact-center software"
+ },
+ {
+  "name": "Talkdesk",
+  "domain": "talkdesk.com",
+  "group": "Contact-center software"
+ },
+ {
+  "name": "Dialpad",
+  "domain": "dialpad.com",
+  "group": "Contact-center software"
+ },
+ {
+  "name": "Aircall",
+  "domain": "aircall.io",
+  "group": "Contact-center software"
+ },
+ {
+  "name": "Frontier Communications",
+  "domain": "frontier.com",
+  "group": "Telecom & utilities"
+ },
+ {
+  "name": "U-Haul",
+  "domain": "uhaul.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Lululemon",
+  "domain": "lululemon.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Shipt",
+  "domain": "shipt.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "HelloFresh",
+  "domain": "hellofresh.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Gopuff",
+  "domain": "gopuff.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Bombas",
+  "domain": "bombas.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Warby Parker",
+  "domain": "warbyparker.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Glossier",
+  "domain": "glossier.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Stitch Fix",
+  "domain": "stitchfix.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Rent the Runway",
+  "domain": "renttherunway.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "ThredUp",
+  "domain": "thredup.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Poshmark",
+  "domain": "poshmark.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Etsy",
+  "domain": "etsy.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "eBay",
+  "domain": "ebay.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Express Scripts",
+  "domain": "express-scripts.com",
+  "group": "Healthcare & pharmacy"
+ },
+ {
+  "name": "CenterWell",
+  "domain": "centerwell.com",
+  "group": "Healthcare & pharmacy"
+ },
+ {
+  "name": "Rite Aid",
+  "domain": "riteaid.com",
+  "group": "Healthcare & pharmacy"
+ },
+ {
+  "name": "Regence",
+  "domain": "regence.com",
+  "group": "Health insurance & healthcare"
+ },
+ {
+  "name": "Priority Health",
+  "domain": "priorityhealth.com",
+  "group": "Health insurance & healthcare"
+ },
+ {
+  "name": "Benefitfocus",
+  "domain": "benefitfocus.com",
+  "group": "Health insurance & healthcare"
+ },
+ {
+  "name": "Brightway Insurance",
+  "domain": "brightway.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Hilton Grand Vacations",
+  "domain": "hiltongrandvacations.com",
+  "group": "Travel & hospitality"
+ },
+ {
+  "name": "Bluegreen Vacations",
+  "domain": "bluegreenvacations.com",
+  "group": "Travel & hospitality"
+ },
+ {
+  "name": "Marriott Vacations Worldwide",
+  "domain": "marriottvacationsworldwide.com",
+  "group": "Travel & hospitality"
+ },
+ {
+  "name": "Travel + Leisure Co.",
+  "domain": "travelandleisureco.com",
+  "group": "Travel & hospitality"
+ },
+ {
+  "name": "Allied Universal",
+  "domain": "aus.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Securitas",
+  "domain": "securitasinc.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Vivint",
+  "domain": "vivint.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "SimpliSafe",
+  "domain": "simplisafe.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Brinks Home",
+  "domain": "brinkshome.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Frontdoor",
+  "domain": "frontdoorhome.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "American Home Shield",
+  "domain": "ahs.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Terminix",
+  "domain": "terminix.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Rollins",
+  "domain": "rollins.com",
+  "group": "Security & home services"
+ },
+ {
+  "name": "Sunrun",
+  "domain": "sunrun.com",
+  "group": "Energy & solar"
+ },
+ {
+  "name": "Sunnova",
+  "domain": "sunnova.com",
+  "group": "Energy & solar"
+ },
+ {
+  "name": "Tesla",
+  "domain": "tesla.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Rivian",
+  "domain": "rivian.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Lucid Motors",
+  "domain": "lucidmotors.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "AutoNation",
+  "domain": "autonation.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Lithia & Driveway",
+  "domain": "lithia.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Turo",
+  "domain": "turo.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Getaround",
+  "domain": "getaround.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Zipcar",
+  "domain": "zipcar.com",
+  "group": "Auto & mobility"
+ },
+ {
+  "name": "Angi",
+  "domain": "angi.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Redfin",
+  "domain": "redfin.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Zillow",
+  "domain": "zillow.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Opendoor",
+  "domain": "opendoor.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Compass",
+  "domain": "compass.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Offerpad",
+  "domain": "offerpad.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Keller Williams",
+  "domain": "kw.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "EverQuote",
+  "domain": "everquote.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "MediaAlpha",
+  "domain": "mediaalpha.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "SmartFinancial",
+  "domain": "smartfinancial.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "HealthMarkets",
+  "domain": "healthmarkets.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "TruStage",
+  "domain": "trustage.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Bankers Life",
+  "domain": "bankerslife.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Colonial Life",
+  "domain": "coloniallife.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Amica",
+  "domain": "amica.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "The General",
+  "domain": "thegeneral.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Bristol West",
+  "domain": "bristolwest.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Kemper",
+  "domain": "kemper.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Shelter Insurance",
+  "domain": "shelterinsurance.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "COUNTRY Financial",
+  "domain": "countryfinancial.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Sentry Insurance",
+  "domain": "sentry.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Acuity Insurance",
+  "domain": "acuity.com",
+  "group": "Insurance"
+ },
+ {
+  "name": "Jackson National",
+  "domain": "jackson.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Athene",
+  "domain": "athene.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Empower",
+  "domain": "empower.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "TIAA",
+  "domain": "tiaa.org",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Gemini",
+  "domain": "gemini.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Crypto.com",
+  "domain": "crypto.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Current",
+  "domain": "current.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "MoneyLion",
+  "domain": "moneylion.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Brigit",
+  "domain": "hellobrigit.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "EarnIn",
+  "domain": "earnin.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "LendingTree",
+  "domain": "lendingtree.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Oportun",
+  "domain": "oportun.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "OneMain Financial",
+  "domain": "onemainfinancial.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Mariner Finance",
+  "domain": "marinerfinance.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Lendmark Financial",
+  "domain": "lendmarkfinancial.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Regional Finance",
+  "domain": "regionalfinance.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Enova",
+  "domain": "enova.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "OppFi",
+  "domain": "oppfi.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Klarna",
+  "domain": "klarna.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Afterpay",
+  "domain": "afterpay.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Sezzle",
+  "domain": "sezzle.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Bread Financial",
+  "domain": "breadfinancial.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Credit One Bank",
+  "domain": "creditonebank.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Mission Lane",
+  "domain": "missionlane.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Bluevine",
+  "domain": "bluevine.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Relay Financial",
+  "domain": "relayfi.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "NorthOne",
+  "domain": "northone.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Lightspeed Commerce",
+  "domain": "lightspeedhq.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "TouchBistro",
+  "domain": "touchbistro.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "SpotOn",
+  "domain": "spoton.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Heartland Payment Systems",
+  "domain": "heartland.us",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Worldpay",
+  "domain": "worldpay.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Paysafe",
+  "domain": "paysafe.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Nuvei",
+  "domain": "nuvei.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Shift4",
+  "domain": "shift4.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Payoneer",
+  "domain": "payoneer.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Western Union",
+  "domain": "westernunion.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "MoneyGram",
+  "domain": "moneygram.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "WorldRemit",
+  "domain": "worldremit.com",
+  "group": "Finance & banking"
+ },
+ {
+  "name": "Grubhub",
+  "domain": "grubhub.com",
+  "group": "Retail & e-commerce"
+ },
+ {
+  "name": "Thumbtack",
+  "domain": "thumbtack.com",
+  "group": "Home & real estate"
+ },
+ {
+  "name": "Nextdoor",
+  "domain": "nextdoor.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Calendly",
+  "domain": "calendly.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Gusto",
+  "domain": "gusto.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Rippling",
+  "domain": "rippling.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Justworks",
+  "domain": "justworks.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "TriNet",
+  "domain": "trinet.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Insperity",
+  "domain": "insperity.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Paycor",
+  "domain": "paycor.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Toast",
+  "domain": "toasttab.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Square",
+  "domain": "squareup.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Wix",
+  "domain": "wix.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Constant Contact",
+  "domain": "constantcontact.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Mailchimp",
+  "domain": "mailchimp.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Grammarly",
+  "domain": "grammarly.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Duolingo",
+  "domain": "duolingo.com",
+  "group": "Tech & SaaS (support, sales, ops)"
+ },
+ {
+  "name": "Chegg",
+  "domain": "chegg.com",
+  "group": "Education"
+ },
+ {
+  "name": "Coursera",
+  "domain": "coursera.org",
+  "group": "Education"
+ },
+ {
+  "name": "2U",
+  "domain": "2u.com",
+  "group": "Education"
+ },
+ {
+  "name": "Grand Canyon Education",
+  "domain": "gce.com",
+  "group": "Education"
+ },
+ {
+  "name": "Southern New Hampshire University",
+  "domain": "snhu.edu",
+  "group": "Education"
+ },
+ {
+  "name": "Western Governors University",
+  "domain": "wgu.edu",
+  "group": "Education"
+ },
+ {
+  "name": "Purdue Global",
+  "domain": "purdueglobal.edu",
+  "group": "Education"
+ },
+ {
+  "name": "University of Phoenix",
+  "domain": "phoenix.edu",
+  "group": "Education"
+ },
+ {
+  "name": "Strategic Education",
+  "domain": "strategiceducation.com",
+  "group": "Education"
+ },
+ {
+  "name": "Liberty University",
+  "domain": "liberty.edu",
+  "group": "Education"
+ },
+ {
+  "name": "LanguageLine Solutions",
+  "domain": "languageline.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "CyraCom",
+  "domain": "cyracom.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Propio Language Services",
+  "domain": "propio-ls.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Boostlingo",
+  "domain": "boostlingo.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Stratus Video",
+  "domain": "stratusvideo.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "AMN Language Services",
+  "domain": "amnhealthcare.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Akorbi",
+  "domain": "akorbi.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Certified Languages International",
+  "domain": "certifiedlanguages.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "GLOBO Language Solutions",
+  "domain": "globo.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Lionbridge",
+  "domain": "lionbridge.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "TransPerfect",
+  "domain": "transperfect.com",
+  "group": "Translation & interpreting"
+ },
+ {
+  "name": "Welocalize",
+  "domain": "welocalize.com",
+  "group": "Translation & interpreting"
+ }
+]
