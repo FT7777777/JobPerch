@@ -199,23 +199,51 @@ def board_listings():
 
 CANDIDATES = ROOT / "catalog" / "candidates.json"
 
-def commoncrawl_tokens(limit_per=4000):
-    """Careers sites on hiring systems, from the public Common Crawl web index (free, no key)."""
-    info = jget("https://index.commoncrawl.org/collinfo.json") or []
+def commoncrawl_tokens(state=None, pages_per_pattern=4):
+    """Careers sites on hiring systems, from the public Common Crawl web index (free, no key).
+    Big wildcard queries time out, so this asks one result page at a time, works through different pages
+    each run (remembered in `state`), retries, and falls back to older crawls."""
+    import random, time
+    info = jget("https://index.commoncrawl.org/collinfo.json", timeout=60) or []
     if not info: return []
-    api = info[0]["cdx-api"]          # newest crawl
+    state = state if state is not None else {}
+    offsets = state.setdefault("ccPages", {})
     out = []
-    for pattern in ["boards.greenhouse.io/*", "job-boards.greenhouse.io/*", "jobs.lever.co/*", "jobs.ashbyhq.com/*",
-                    "apply.workable.com/*", "jobs.smartrecruiters.com/*", "*.myworkdayjobs.com"]:
-        q = urllib.parse.urlencode({"url": pattern, "output": "json", "fl": "url", "limit": str(limit_per)})
-        if pattern.startswith("*."): q = urllib.parse.urlencode({"url": pattern[2:], "matchType": "domain", "output": "json", "fl": "url", "limit": str(limit_per)})
-        try: text = get(api + "?" + q, timeout=120)
-        except Exception as e:
-            print("common crawl:", pattern, e, file=sys.stderr); continue
-        for line in text.splitlines():
-            try: u = json.loads(line)["url"]
-            except Exception: continue
-            out.extend(detect(u)[:1])
+    patterns = [("boards.greenhouse.io/*", None), ("job-boards.greenhouse.io/*", None), ("jobs.lever.co/*", None), ("jobs.ashbyhq.com/*", None),
+                ("apply.workable.com/*", None), ("jobs.smartrecruiters.com/*", None), ("myworkdayjobs.com", "domain"),
+                ("recruitee.com", "domain"), ("breezy.hr", "domain")]
+    def fetch(url):
+        for attempt in range(3):
+            try: return get(url, timeout=90)
+            except Exception as e:
+                last = e; time.sleep(4 * (attempt + 1))
+        raise last
+    for pattern, match in patterns:
+        got = False
+        for crawl in info[:3]:                      # newest crawl first, then older ones
+            api = crawl["cdx-api"]
+            base = {"url": pattern, "output": "json", "fl": "url", "collapse": "urlkey"}
+            if match: base["matchType"] = match
+            try:
+                n = int(json.loads(fetch(api + "?" + urllib.parse.urlencode(dict(base, showNumPages="true")))).get("pages", 0))
+            except Exception as e:
+                print("common crawl pages:", pattern, crawl.get("id"), e, file=sys.stderr); continue
+            if n <= 0: continue
+            key = crawl.get("id", "") + "|" + pattern
+            start = offsets.get(key, random.randrange(n))
+            for i in range(min(pages_per_pattern, n)):
+                page = (start + i) % n
+                try: text = fetch(api + "?" + urllib.parse.urlencode(dict(base, page=str(page))))
+                except Exception as e:
+                    print("common crawl:", pattern, "page", page, e, file=sys.stderr); continue
+                got = True
+                for line in text.splitlines():
+                    try: u = json.loads(line)["url"]
+                    except Exception: continue
+                    out.extend(detect(u)[:1])
+            offsets[key] = (start + pages_per_pattern) % n
+            if got: break
+        print(f"common crawl: {pattern} -> {len(out)} so far", file=sys.stderr)
     return list(dict.fromkeys(out))
 
 def trace(link):
@@ -352,7 +380,7 @@ def main():
 
     # Careers sites from the web index: check a fresh batch each run (thousands over a few days).
     cands = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else {"checked": {}}
-    pool = [t for t in commoncrawl_tokens() if "|".join(t) not in cands["checked"]]
+    pool = [t for t in commoncrawl_tokens(cands) if "|".join(t) not in cands["checked"]]
     print(f"{len(pool)} unchecked careers sites from the web index", file=sys.stderr)
     for ats, tok in pool[:3000]:
         found.setdefault((ats, tok), "")
