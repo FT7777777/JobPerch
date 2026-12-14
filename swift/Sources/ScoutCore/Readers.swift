@@ -1,0 +1,257 @@
+import Foundation
+
+/// One posting as read from a hiring system or job board, before filtering.
+public struct Raw: Sendable {
+    public var id: String
+    public var title: String
+    public var location = ""
+    public var workplace = ""
+    public var remote = false
+    public var desc = ""
+    public var posted: Date?
+    public var url = ""
+    public var pay = ""
+    public init(id: String, title: String) { self.id = id; self.title = title }
+}
+
+/// What one search is looking for.
+public final class ScanContext: @unchecked Sendable {
+    public let cutoff: Date?
+    public let cats: Set<String>
+    public let now: Date
+    let extra: Rx?
+    let exclude: Rx?
+    let senior: Bool
+    let words: [String]
+
+    public init(settings st: Settings, now: Date = Date()) {
+        Home.set(st.homeState)
+        self.now = now
+        cats = Set(st.categories)
+        cutoff = (st.days >= 365 || st.days <= 0) ? nil : Calendar.current.date(byAdding: .day, value: -st.days, to: now)
+        extra = wordsRegex(st.extraKeywords)
+        exclude = wordsRegex(st.excludeWords)
+        senior = st.includeSenior
+        // One search word per job type first, then the rest, so short lists still cover every type.
+        var firsts: [String] = [], rest: [String] = []
+        for d in catDefs where cats.contains(d.name) {
+            firsts.append(d.terms[0]); rest.append(contentsOf: d.terms.dropFirst())
+        }
+        words = firsts + st.extraKeywords + rest
+    }
+
+    /// Search words: "remote" first, then call/contact center (so every company is asked), then each job type's words.
+    func terms(_ max: Int) -> [String] {
+        var out = ["remote"]
+        var seen: Set<String> = ["remote"]
+        let priority = ["work from home"] + words.filter { $0 == "call center" || $0 == "contact center" }
+        for w in priority + words where out.count < max && !seen.contains(w.lowercased()) {
+            seen.insert(w.lowercased()); out.append(w)
+        }
+        return out
+    }
+
+    /// A title's job type using the built-in rules plus your own words.
+    func category(_ t: String) -> String? {
+        if let ex = exclude, ex.matches(t) { return nil }
+        if let c = categorize(t, includeSenior: senior) { return c }
+        if let x = extra, x.matches(t), !reSenior.matches(t) { return Cat.extra }
+        return nil
+    }
+
+    /// Cheap check before fetching a job's details.
+    func wantTitle(_ t: String) -> Bool {
+        guard let c = category(t) else { return false }
+        return cats.contains(c) || c == Cat.extra
+    }
+
+    func recent(_ d: Date?) -> Bool {
+        guard let d, let cutoff else { return true }
+        return d >= cutoff
+    }
+}
+
+func wordsRegex(_ words: [String]) -> Rx? {
+    let parts = words.map { $0.trimmed }.filter { !$0.isEmpty }.map { NSRegularExpression.escapedPattern(for: $0) }
+    return parts.isEmpty ? nil : Rx("(?i)\\b(" + parts.joined(separator: "|") + ")\\b")
+}
+
+let reStrongRemote = Rx(#"(?i)(fully remote|100% remote|remote position|remote role|remote opportunity|work remotely from anywhere|this (role|position|job) is (a )?(fully )?remote|work[- ]from[- ]home (position|role|opportunity)|remote work from home|position is remote|telecommute)"#)
+
+public typealias Progress = @Sendable (String) -> Void
+public typealias Reader = @Sendable (ScanContext, String, @escaping Progress) async throws -> [Raw]
+
+/// Every hiring system WFH Scout can read.
+public let readers: [String: Reader] = [
+    "Workday": readWorkday, "Greenhouse": readGreenhouse, "Lever": readLever, "Ashby": readAshby,
+    "SmartRecruiters": readSmartRecruiters, "Oracle": readOracle, "Eightfold": readEightfold, "UKG": readUKG,
+    "Paylocity": readPaylocity, "Rippling": readRippling, "iCIMS": readICIMS, "Phenom": readPhenom, "Radancy": readRadancy,
+    "Workable": readWorkable, "Jobvite": readJobvite, "BambooHR": readBambooHR, "Breezy": readBreezy, "Recruitee": readRecruitee,
+]
+
+/// Runs `body` for 0..<n with at most `limit` at a time.
+func parallel(_ limit: Int, _ n: Int, _ body: @escaping @Sendable (Int) async -> Void) async {
+    await withTaskGroup(of: Void.self) { g in
+        var next = 0
+        for _ in 0..<min(limit, n) { let i = next; next += 1; g.addTask { await body(i) } }
+        while await g.next() != nil {
+            if next < n && !Task.isCancelled { let i = next; next += 1; g.addTask { await body(i) } }
+        }
+    }
+}
+
+/// A small thread-safe box for collecting results from parallel tasks.
+final class Locked<T>: @unchecked Sendable {
+    private var value: T
+    private let lock = NSLock()
+    init(_ v: T) { value = v }
+    func with<R>(_ f: (inout T) -> R) -> R { lock.lock(); defer { lock.unlock() }; return f(&value) }
+    var get: T { with { $0 } }
+}
+
+// MARK: - Detection
+
+let detectPatterns: [(ats: String, re: Rx)] = [
+    ("Workday", Rx(#"https?://[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com/[A-Za-z0-9_\-/]+|https?://wd\d+\.myworkdaysite\.com/[a-z]{2}-[A-Z]{2}/recruiting/[A-Za-z0-9_\-]+/[A-Za-z0-9_\-]+"#)),
+    ("Greenhouse", Rx(#"https?://(?:job-)?boards(?:-api)?\.greenhouse\.io/(?:v1/boards/|embed/job_board\?for=)?[A-Za-z0-9_\-]+"#)),
+    ("Lever", Rx(#"https?://jobs\.lever\.co/[A-Za-z0-9_\-.]+"#)),
+    ("Ashby", Rx(#"https?://jobs\.ashbyhq\.com/[A-Za-z0-9_\-.%]+"#)),
+    ("SmartRecruiters", Rx(#"https?://(?:jobs|careers)\.smartrecruiters\.com/[A-Za-z0-9_\-]+"#)),
+    ("Oracle", Rx(#"https?://[a-z0-9.\-]+\.oraclecloud\.com/hcmUI/CandidateExperience/[a-z]{2}/sites/[A-Za-z0-9_]+"#)),
+    ("Eightfold", Rx(#"https?://[a-z0-9.\-]+\.eightfold\.ai/careers\?[^"' ]*domain=[a-z0-9.\-]+"#)),
+    ("UKG", Rx(#"https?://(?:recruiting\d*\.ultipro\.com|[a-z0-9\-]+\.rec\.pro\.ukg\.net)/[A-Z0-9]+/JobBoard/[a-f0-9\-]{36}"#)),
+    ("Paylocity", Rx(#"https?://(?:[a-z0-9]+)?recruiting\.paylocity\.com/recruiting/jobs/All/[a-f0-9\-]{36}"#)),
+    ("Rippling", Rx(#"https?://ats\.rippling\.com/[A-Za-z0-9_\-]+"#)),
+    ("iCIMS", Rx(#"https?://[a-z0-9\-]+\.icims\.com"#)),
+] + moreDetectPatterns
+
+/// Which hiring system a careers link uses: (system, link to read, problem).
+public func detectATS(_ link: String) async -> (ats: String, url: String, problem: String) {
+    for p in detectPatterns { if let m = p.re.first(link) { return (p.ats, m, "") } }
+    guard let u = URL(string: link), let host = u.host else { return ("", "", "link isn't a web address") }
+    let q = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    if host.contains("eightfold") || (q.contains { $0.name == "domain" && !($0.value ?? "").isEmpty } && u.path.contains("/careers")) {
+        return ("Eightfold", link, "")
+    }
+    let page: String
+    do { page = try await Net.text(link) } catch { return ("", "", "careers page didn't load (\(error.localizedDescription))") }
+    if page.contains("phApp.ddo") || page.contains("phenompeople") { return ("Phenom", phenomBase(link), "") }
+    if u.path.contains("search-jobs") || page.contains("/search-jobs/results") || page.contains("tmpwebeng") || page.contains("radancy") {
+        return ("Radancy", "\(u.scheme ?? "https")://\(host)", "")
+    }
+    if let a = scanPageForATS(page) { return (a.0, a.1, "") }
+    // One level deeper: careers home pages often link to a "search jobs" page or embed the list in a frame.
+    for next in jobPageLinks(page, base: u) {
+        guard let sub = try? await Net.text(next) else { continue }
+        if sub.contains("phApp.ddo") { return ("Phenom", phenomBase(next), "") }
+        if let a = scanPageForATS(sub) { return (a.0, a.1, "") }
+    }
+    return ("", "", "uses a careers system this app can't read yet")
+}
+
+func scanPageForATS(_ page: String) -> (String, String)? {
+    for p in detectPatterns { if let m = p.re.first(page) { return (p.ats, m) } }
+    return nil
+}
+
+private let reHref = Rx(#"(?i)(?:href|src)\s*=\s*["']([^"'#]+)["']"#)
+private let reJobWords = Rx(#"(?i)(search[-_]?jobs|job[-_]?search|jobs?/search|open[-_]?(positions|roles|jobs)|current[-_]?openings|all[-_]?jobs|view[-_]?jobs|/jobs/?$|/careers/?(jobs|search|openings)|join[-_]?us|opportunities)"#)
+
+/// Up to 4 links on a careers page that probably lead to the job list.
+func jobPageLinks(_ page: String, base: URL) -> [String] {
+    var out: [String] = [], seen = Set<String>()
+    for g in reHref.allGroups(page) {
+        guard let abs = URL(string: unescapeHTML(g[1].trimmed), relativeTo: base)?.absoluteURL,
+              let scheme = abs.scheme, scheme == "https" || scheme == "http" else { continue }
+        if !reJobWords.matches(abs.path) && !(abs.host ?? "").lowercased().contains("jobs") { continue }
+        let s = abs.absoluteString
+        if seen.contains(s) || s == base.absoluteString || [".css", ".js", ".png"].contains(where: { abs.path.hasSuffix($0) }) { continue }
+        seen.insert(s); out.append(s)
+        if out.count == 4 { break }
+    }
+    return out
+}
+
+func pathParts(_ link: String) -> [String] {
+    (URL(string: link)?.path ?? "").split(separator: "/").map(String.init)
+}
+
+func queryValue(_ link: String, _ name: String) -> String {
+    URLComponents(string: link)?.queryItems?.first { $0.name == name }?.value ?? ""
+}
+
+/// The part of a link's path after `after` (or the first part), or a ?for= value.
+func lastPathPart(_ link: String, after: String = "") -> String {
+    let f = queryValue(link, "for")
+    if !f.isEmpty { return f }
+    let parts = pathParts(link)
+    if !after.isEmpty, let i = parts.firstIndex(of: after), i + 1 < parts.count { return parts[i + 1] }
+    return parts.first ?? ""
+}
+
+// MARK: - Workday
+
+struct WorkdaySite { let host, tenant, site, publicBase: String }
+
+func parseWorkday(_ link: String) throws -> WorkdaySite {
+    guard let u = URL(string: link), let host = u.host else { throw ReplyError() }
+    let parts = pathParts(link)
+    if host.contains("myworkdaysite.com") {
+        if let i = parts.firstIndex(of: "recruiting"), i + 2 < parts.count {
+            return WorkdaySite(host: host, tenant: parts[i + 1], site: parts[i + 2], publicBase: "https://\(host)/en-US/recruiting/\(parts[i + 1])/\(parts[i + 2])")
+        }
+        throw ReplyError()
+    }
+    let tenant = String(host.split(separator: ".").first ?? "")
+    let isLang = Rx(#"^[a-z]{2}-[A-Z]{2}$"#)
+    guard let site = parts.first(where: { !isLang.matches($0) }) else { throw ReplyError() }
+    return WorkdaySite(host: host, tenant: tenant, site: site, publicBase: "https://\(host)/en-US/\(site)")
+}
+
+@Sendable func readWorkday(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
+    let w = try parseWorkday(link)
+    let api = "https://\(w.host)/wday/cxs/\(w.tenant)/\(w.site)"
+    let seen = Locked([String: J]())
+    @Sendable func search(_ q: String, _ pg: Int) async throws -> Int {
+        let body: [String: Any] = ["appliedFacets": [String: Any](), "limit": 20, "offset": pg * 20, "searchText": q]
+        let res = try await Net.postJSON(api + "/jobs", body: body, headers: ["Accept": "application/json"])
+        let posts = res["jobPostings"].array
+        seen.with { s in for p in posts where !p["externalPath"].string.isEmpty { s[p["externalPath"].string] = p } }
+        return posts.count
+    }
+    // The first call checks that the site answers at all.
+    let n = try await search("remote", 0)
+    var plan: [(String, Int)] = []
+    if n == 20 { for pg in 1..<8 { plan.append(("remote", pg)) } }
+    for q in sc.terms(24) where q != "remote" { plan.append((q, 0)) }
+    let fixedPlan = plan
+    await parallel(4, fixedPlan.count) { i in _ = try? await search(fixedPlan[i].0, fixedPlan[i].1) }
+
+    var cands: [(String, J, Date?)] = []
+    for (path, p) in seen.get where sc.wantTitle(p["title"].string) {
+        let posted = parseWorkdayPosted(p["postedOn"].string, now: sc.now)
+        if sc.recent(posted) { cands.append((path, p, posted)) }
+    }
+    let out = Locked([Raw]())
+    let fixedCands = cands
+    await parallel(4, fixedCands.count) { i in
+        let (path, p, postedOn) = fixedCands[i]
+        progress(p["title"].string)
+        guard let d = try? await Net.cachedJSON(api + path, headers: ["Accept": "application/json"]) else { return }
+        let info = d["jobPostingInfo"]
+        var loc = (info["location"].string + "; " + info["additionalLocations"].array.map { $0.string }.joined(separator: "; ")).trimmed
+        if loc == ";" || loc.isEmpty { loc = p["locationsText"].string }
+        let desc = stripHTML(info["jobDescription"].string)
+        var posted = postedOn
+        if posted == nil { posted = parseAnyTime(info["startDate"].string) }
+        let ext = info["externalUrl"].string
+        var r = Raw(id: "wd:\(w.tenant):\(path)", title: p["title"].string)
+        r.location = loc
+        r.workplace = info["remoteType"].string.isEmpty ? p["remoteType"].string : info["remoteType"].string
+        r.remote = reStrongRemote.matches(desc) || info["remoteType"].string.lowercased().contains("remote")
+        r.desc = desc; r.posted = posted
+        r.url = ext.isEmpty ? w.publicBase + path : ext
+        out.with { $0.append(r) }
+    }
+    return out.get
+}

@@ -1,0 +1,106 @@
+import Foundation
+
+func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#?/"))) ?? s }
+
+// MARK: - Greenhouse
+
+@Sendable func readGreenhouse(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
+    let token = lastPathPart(link, after: "boards")
+    let res = try await Net.json("https://boards-api.greenhouse.io/v1/boards/\(token)/jobs?content=true")
+    return res["jobs"].array.compactMap { j in
+        guard sc.wantTitle(j["title"].string) else { return nil }
+        let desc = stripHTML(j["content"].string)
+        var r = Raw(id: "gh:" + j["id"].string, title: j["title"].string)
+        r.location = j["location"]["name"].string
+        r.remote = reStrongRemote.matches(desc); r.desc = desc
+        r.posted = parseAnyTime(j.first("first_published", "updated_at"))
+        r.url = j["absolute_url"].string
+        return r
+    }
+}
+
+// MARK: - Lever
+
+@Sendable func readLever(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
+    let co = lastPathPart(link)
+    let res = try await Net.json("https://api.lever.co/v0/postings/\(co)?mode=json")
+    return res.array.compactMap { j in
+        guard sc.wantTitle(j["text"].string) else { return nil }
+        var desc = j["descriptionPlain"].string + " " + j["additionalPlain"].string
+        for l in j["lists"].array { desc += " " + l["text"].string + " " + stripHTML(l["content"].string) }
+        var pay = ""
+        if j["salaryRange"].exists { pay = formatRange(j["salaryRange"]["min"].double, j["salaryRange"]["max"].double, interval: j["salaryRange"]["interval"].string) }
+        let all = j["categories"]["allLocations"].array.map { $0.string }
+        var r = Raw(id: "lv:" + j["id"].string, title: j["text"].string)
+        r.location = all.count > 1 ? all.joined(separator: "; ") : j["categories"]["location"].string
+        r.workplace = j["workplaceType"].string
+        r.remote = r.workplace == "remote"
+        r.desc = desc
+        let ms = j["createdAt"].double
+        r.posted = ms > 0 ? Date(timeIntervalSince1970: ms / 1000) : nil
+        r.url = j["hostedUrl"].string; r.pay = pay
+        return r
+    }
+}
+
+// MARK: - Ashby
+
+@Sendable func readAshby(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
+    let org = lastPathPart(link).removingPercentEncoding ?? lastPathPart(link)
+    let enc = org.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? org
+    let res = try await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(enc)?includeCompensation=true")
+    return res["jobs"].array.compactMap { j in
+        guard sc.wantTitle(j["title"].string) else { return nil }
+        var loc = j["location"].string
+        for s in j["secondaryLocations"].array { loc += "; " + s["location"].string }
+        var pay = ""
+        let comp = j["compensation"]
+        if comp.exists {
+            for c in comp["summaryComponents"].array where c["compensationType"].string == "Salary" && c["minValue"].exists {
+                let cur = c["currencyCode"].string
+                if !cur.isEmpty && cur != "USD" { continue }
+                pay = formatRange(c["minValue"].double, c["maxValue"].double, interval: c["interval"].string.contains("HOUR") ? "hour" : "year")
+            }
+            if pay.isEmpty { pay = parsePay(comp["compensationTierSummary"].string) }
+        }
+        var r = Raw(id: "ab:" + j["id"].string, title: j["title"].string)
+        r.location = loc; r.workplace = j["workplaceType"].string; r.remote = j["isRemote"].bool
+        r.desc = j["descriptionPlain"].string; r.posted = parseAnyTime(j["publishedAt"].string)
+        r.url = j["jobUrl"].string; r.pay = pay
+        return r
+    }
+}
+
+// MARK: - SmartRecruiters
+
+@Sendable func readSmartRecruiters(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
+    let co = lastPathPart(link)
+    var seen: [String: J] = [:]
+    for q in sc.terms(16) {
+        do {
+            let res = try await Net.json("https://api.smartrecruiters.com/v1/companies/\(co)/postings?limit=100&q=\(esc(q))")
+            for c in res["content"].array { seen[c["id"].string] = c }
+        } catch {
+            if seen.isEmpty { throw error }
+        }
+    }
+    let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["releasedDate"].string)) }
+    let out = Locked([Raw]())
+    await parallel(4, cands.count) { i in
+        let j = cands[i]
+        progress(j["name"].string)
+        var desc = ""
+        let d = try? await Net.cachedJSON(j["ref"].string)
+        if let d { for (_, s) in d["jobAd"]["sections"].dict { desc += " " + stripHTML(s["text"].string) } }
+        let l = j["location"]
+        var loc = l["fullLocation"].string
+        if loc.isEmpty { loc = [l["city"].string, l["region"].string, l["country"].string.uppercased()].joined(separator: ", ") }
+        var r = Raw(id: "sr:" + j["id"].string, title: j["name"].string)
+        r.location = loc; r.remote = l["remote"].bool; r.desc = desc
+        r.posted = parseAnyTime(j["releasedDate"].string)
+        let pu = d?["postingUrl"].string ?? ""
+        r.url = pu.isEmpty ? "https://jobs.smartrecruiters.com/\(co)/\(j["id"].string)" : pu
+        out.with { $0.append(r) }
+    }
+    return out.get
+}
