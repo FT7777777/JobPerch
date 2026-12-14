@@ -569,13 +569,13 @@ var scamSignals = []struct {
 	weight int
 	why    string
 }{
-	{regexp.MustCompile(`(?i)\b(telegram|whatsapp|signal app|google hangouts|wire app|skype interview|interview (via|over|by) (text|chat|im|instant message))`), 3, "interviews over chat apps"},
+	{regexp.MustCompile(`(?i)(interview|recruiter|hiring manager|contact|reach out|message)[^.]{0,60}\b(telegram|whatsapp|signal app|google hangouts|wire app)\b|\b(telegram|whatsapp|google hangouts|wire app)\b[^.]{0,40}(interview|recruiter|hiring manager)|interview (will be )?(conducted )?(via|over|by) (text|chat|im|instant message)`), 3, "interviews over chat apps"},
 	{regexp.MustCompile(`(?i)(send (you )?a check|deposit (the|a|your) check|cashier'?s check|mobile deposit|reimburse(d)? (you )?for (your )?equipment)`), 3, "check-deposit scheme"},
 	{regexp.MustCompile(`(?i)(purchase|buy) (your own |the |necessary )?(equipment|software|laptop|supplies|gift cards?)`), 3, "asks you to buy equipment"},
 	{regexp.MustCompile(`(?i)(starter kit|training fee|registration fee|application fee|pay (a|the|for) (training|certification|background check|onboarding)|processing fee)`), 3, "asks you to pay fees"},
 	{regexp.MustCompile(`(?i)(reship|package (handler|forwarding|inspector)|parcel forwarding|receive packages)`), 3, "package reshipping"},
-	{regexp.MustCompile(`(?i)(western union|moneygram|zelle|cash ?app|bitcoin|crypto(currency)? (payment|wallet)|gift cards?)`), 2, "unusual payment methods"},
-	{regexp.MustCompile(`(?i)(social security number|\bssn\b|bank (account|routing) (number|details|information)|driver'?s license (number|photo)).{0,60}(before|to (apply|start|be considered)|immediately|required to apply)`), 3, "asks for ID or bank info up front"},
+	{regexp.MustCompile(`(?i)(paid|pay you|payment|salary|wages|compensation|receive|send)[^.]{0,40}\b(western union|moneygram|zelle|cash ?app|bitcoin|gift cards?)\b`), 2, "unusual payment methods"},
+	{regexp.MustCompile(`(?i)(send|provide|submit|share|email|text)( us| me)? (your|a copy of your|a photo of your) (social security number|ssn|bank (account|routing)( number| details| information)?|driver'?s license|credit card)`), 3, "asks for ID or bank info up front"},
 	{regexp.MustCompile(`(?i)\b[\w.+-]+@(gmail|yahoo|outlook|hotmail|aol|icloud|proton(mail)?)\.(com|me)\b`), 2, "recruiter uses a personal email"},
 	{regexp.MustCompile(`(?i)(no interview( required| needed)?|hired (on the spot|immediately)|start (today|immediately) and (earn|get paid))`), 2, "no real hiring process"},
 	{regexp.MustCompile(`(?i)(commission[- ]only|unlimited (earning|income)|be your own boss|financial freedom|network marketing|\bmlm\b|residual income|recruit (others|your friends))`), 2, "commission-only or MLM"},

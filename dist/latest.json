@@ -1,7 +1,7 @@
 {
- "version": "1.6.3",
- "notes": "Check what was left out: History shows the jobs dropped as scams or closed, with a Not a scam button. Slow companies no longer hold up the end of a search.",
+ "version": "1.6.4",
+ "notes": "Fewer false scam flags: real companies that mention ID checks or chat apps in their own business are no longer hidden.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "7836c68bdd97b4ca8d84f07272f3da78675f69291852f571f9506a9ec526bc19",
+ "sha256": "fce73550df2a850f9467cf1d51715f5f6ae998dd3ebdc1cd8e8e81db2ecf6e59",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

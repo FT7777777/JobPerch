@@ -59,3 +59,27 @@ func TestTrustedAndLeftOut(t *testing.T) {
 		t.Fatal(l)
 	}
 }
+
+func TestRealCompaniesNotScams(t *testing.T) {
+	real := []struct{ title, desc, company string }{
+		{"Fraud Intelligence Analyst, Healthcare", "SentiLink stops synthetic identity fraud. You'll investigate applications where a Social Security Number, driver's license or bank account details were misused, before accounts are opened.", "SentiLink"},
+		{"Account Executive, Gig Economy", "Sell identity verification that checks SSN and bank account information required to open accounts at fintechs.", "SentiLink"},
+		{"Benefits Coordinator", "Our team collaborates over Slack and Zoom. We integrate with WhatsApp, Telegram and Signal app data for customers. Benefits include gift cards for wellness milestones.", "Quantum Metric"},
+	}
+	for _, r := range real {
+		if why := ScamCheck(r.title, r.desc, r.company, "$70,000/yr", CatService); why != "" {
+			t.Errorf("%s flagged: %s", r.title, why)
+		}
+	}
+	scam := []string{
+		"Please send your Social Security Number and bank account details to start.",
+		"Interview will be over Telegram with our hiring manager.",
+		"Contact our recruiter on WhatsApp to schedule.",
+		"You will be paid via Zelle or gift cards weekly. No interview needed.",
+	}
+	for _, d := range scam {
+		if ScamCheck("Data Entry Clerk", d, "Acme", "$25/hr", CatData) == "" {
+			t.Errorf("missed: %s", d)
+		}
+	}
+}
