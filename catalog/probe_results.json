@@ -1,69 +1,280 @@
 [
  {
-  "name": "Qualfon",
+  "name": "Movate",
   "group": "Call & contact centers",
-  "url": "https://jobs.qualfon.com",
+  "url": "https://www.movate.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Arise",
-  "group": "Call & contact centers",
-  "url": "https://www.arise.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "LiveOps",
-  "group": "Call & contact centers",
-  "url": "https://ats.rippling.com/liveops",
-  "ats": "Rippling",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Support.com",
+  "name": "Hinduja Global Solutions",
   "group": "Call & contact centers",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "ACD Direct",
+  "name": "Atento",
   "group": "Call & contact centers",
-  "url": "https://jobs.smartrecruiters.com/acddirect",
-  "ats": "SmartRecruiters",
-  "openings": 431,
-  "remote": 0
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
  },
  {
-  "name": "Genpact",
+  "name": "Telvista",
   "group": "Call & contact centers",
-  "url": "https://genpact.wd108.myworkdayjobs.com/External_Careers",
-  "ats": "Workday",
-  "openings": 1921,
-  "remote": 1
- },
- {
-  "name": "WNS",
-  "group": "Call & contact centers",
-  "url": "https://www.wns.com/careers",
+  "url": "https://www.telvista.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "EXL",
+  "name": "ModSquad",
   "group": "Call & contact centers",
-  "url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2",
-  "ats": "Oracle",
+  "url": "https://www.modsquad.com/careers",
+  "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Firstsource",
+  "name": "Fusion CX",
+  "group": "Call & contact centers",
+  "url": "https://careers.fusioncx.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "AnswerNet",
+  "group": "Call & contact centers",
+  "url": "https://www.answernet.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Ambs Call Center",
+  "group": "Call & contact centers",
+  "url": "https://www.ambscallcenter.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "NexRep",
+  "group": "Call & contact centers",
+  "url": "https://recruiting.paylocity.com/recruiting/jobs/All/73b38a10-35d0-4c94-a004-b534bb49e176",
+  "ats": "Paylocity",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Telerx",
+  "group": "Call & contact centers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "MCI",
+  "group": "Call & contact centers",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Datamark",
+  "group": "Call & contact centers",
+  "url": "https://apply.workable.com/datamark-inc",
+  "ats": "Workable",
+  "openings": 95,
+  "remote": 0
+ },
+ {
+  "name": "Alta Resources",
+  "group": "Call & contact centers",
+  "url": "https://boards.greenhouse.io/alta",
+  "ats": "Greenhouse",
+  "openings": 7,
+  "remote": 1
+ },
+ {
+  "name": "Kelly Services",
+  "group": "Call & contact centers",
+  "url": "https://careers.kellyservices.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Allied Global",
+  "group": "Call & contact centers",
+  "url": "https://jobs.alliedglobal.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Harte Hanks",
+  "group": "Call & contact centers",
+  "url": "https://www.hartehanks.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "KM2 Solutions",
+  "group": "Call & contact centers",
+  "url": "https://www.km2solutions.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Senture",
+  "group": "Call & contact centers",
+  "url": "https://www.senture.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Global Response",
+  "group": "Call & contact centers",
+  "url": "https://www.globalresponse.com/about/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Telus Digital",
+  "group": "Call & contact centers",
+  "url": "https://jobs.ashbyhq.com/telus-digital",
+  "ats": "Ashby",
+  "openings": 46,
+  "remote": 41
+ },
+ {
+  "name": "Concentrix Catalyst",
+  "group": "Call & contact centers",
+  "url": "https://cnx.wd1.myworkdayjobs.com/external_global",
+  "ats": "Workday",
+  "openings": 1306,
+  "remote": 0
+ },
+ {
+  "name": "Teleperformance USA",
+  "group": "Call & contact centers",
+  "url": "https://www.tp.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Hire Quest Direct",
+  "group": "Call & contact centers",
+  "url": "https://jobs.hirequestdirect.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Ruby Receptionists",
+  "group": "Call & contact centers",
+  "url": "https://www.ruby.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Smith.ai",
+  "group": "Call & contact centers",
+  "url": "https://www.smith.ai/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Abby Connect",
+  "group": "Call & contact centers",
+  "url": "https://careers.abby.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "PATLive",
+  "group": "Call & contact centers",
+  "url": "https://www.patlive.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "AnswerConnect",
+  "group": "Call & contact centers",
+  "url": "https://anywhereworks.recruitee.com",
+  "ats": "Recruitee",
+  "openings": 2,
+  "remote": 2
+ },
+ {
+  "name": "VoiceNation",
+  "group": "Call & contact centers",
+  "url": "https://www.voicenation.com/about-us/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Specialty Answering Service",
+  "group": "Call & contact centers",
+  "url": "https://www.specialtyansweringservice.net/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Sound Telecom",
+  "group": "Call & contact centers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Continental Message Solution",
+  "group": "Call & contact centers",
+  "url": "https://jobs.smartrecruiters.com/continental",
+  "ats": "SmartRecruiters",
+  "openings": 538,
+  "remote": 7
+ },
+ {
+  "name": "CCI Contact Center International",
+  "group": "Call & contact centers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Convergent Outsourcing",
+  "group": "Call & contact centers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Performant Financial",
+  "group": "Call & contact centers",
+  "url": "https://www.performantcorp.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Firstsource Solutions USA",
   "group": "Call & contact centers",
   "url": "https://careers.firstsource.com",
   "ats": "",
@@ -71,1407 +282,2503 @@
   "remote": null
  },
  {
-  "name": "iQor",
+  "name": "iSupport Worldwide",
+  "group": "Call & contact centers",
+  "url": "https://www.isupportworldwide.com/careers/",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Pro Talent Center",
   "group": "Call & contact centers",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "VXI Global Solutions",
-  "group": "Call & contact centers",
-  "url": "https://jobs.vxi.com",
+  "name": "JPMorgan Chase",
+  "group": "Banks & credit unions",
+  "url": "https://careers.jpmorganchase.com",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Everise",
-  "group": "Call & contact centers",
-  "url": "https://weareeverise.wd1.myworkdayjobs.com/everiseCareers",
-  "ats": "Workday",
-  "openings": 36,
-  "remote": 0
- },
- {
-  "name": "Etech Global Services",
-  "group": "Call & contact centers",
-  "url": "https://www.etechgs.com/careers",
+  "name": "Bank of America",
+  "group": "Banks & credit unions",
+  "url": "https://careers.bankofamerica.com",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Ubiquity Global Services",
-  "group": "Call & contact centers",
-  "url": "https://www.ubiquity.com/careers",
+  "name": "Wells Fargo",
+  "group": "Banks & credit unions",
+  "url": "https://www.wellsfargo.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "IntouchCX",
-  "group": "Call & contact centers",
-  "url": "https://www.intouchcx.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Faneuil",
-  "group": "Call & contact centers",
-  "url": "https://www.faneuil.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Serco",
-  "group": "Call & contact centers",
-  "url": "https://careers.serco.com",
-  "ats": "Phenom",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Maximus Federal",
-  "group": "Call & contact centers",
-  "url": "https://www.maximus.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "GDIT",
-  "group": "Call & contact centers",
-  "url": "https://gdit.wd5.myworkdayjobs.com/en-US/External_Career_Site",
-  "ats": "Workday",
-  "openings": 1329,
-  "remote": 0
- },
- {
-  "name": "Pearl Interactive Network",
-  "group": "Call & contact centers",
-  "url": "https://jobs.ashbyhq.com/pearl",
-  "ats": "Ashby",
-  "openings": 6,
-  "remote": 6
- },
- {
-  "name": "Premier BPO",
-  "group": "Call & contact centers",
-  "url": "https://www.premierbpo.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Sagility",
-  "group": "Call & contact centers",
-  "url": "https://www.sagilityhealth.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Results CX",
-  "group": "Call & contact centers",
-  "url": "https://careers.resultscx.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Itel International",
-  "group": "Call & contact centers",
-  "url": "https://www.itelinternational.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "SupportNinja",
-  "group": "Call & contact centers",
-  "url": "https://www.supportninja.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "PartnerHero",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Peak Support",
-  "group": "Call & contact centers",
-  "url": "https://recruiting.paylocity.com/recruiting/jobs/All/67c76e24-da8b-4733-a8b3-9c1fe859c5b9",
-  "ats": "Paylocity",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Hugo",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Influx",
-  "group": "Call & contact centers",
-  "url": "https://www.influx.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Boldr",
-  "group": "Call & contact centers",
-  "url": "https://apply.workable.com/boldr-1",
-  "ats": "Workable",
-  "openings": 25,
-  "remote": 1
- },
- {
-  "name": "Go Atlantic",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Expivia",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Hollister Staffing",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Blue Ocean Contact Centers",
-  "group": "Call & contact centers",
-  "url": "https://jobs.lever.co/blue",
-  "ats": "Lever",
-  "openings": 12,
-  "remote": 7
- },
- {
-  "name": "Nexus Contact Center",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Working Solutions",
-  "group": "Call & contact centers",
-  "url": "https://jobs.workingsolutions.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Transcosmos",
-  "group": "Call & contact centers",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Alpine Access",
-  "group": "Call & contact centers",
-  "url": "https://www.alpineaccess.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Five9",
-  "group": "Contact-center software",
-  "url": "https://boards.greenhouse.io/five9",
-  "ats": "Greenhouse",
-  "openings": 93,
-  "remote": 25
- },
- {
-  "name": "RingCentral",
-  "group": "Contact-center software",
-  "url": "https://ringcentral.wd1.myworkdayjobs.com/RingCentral_Careers",
-  "ats": "Workday",
-  "openings": 95,
-  "remote": 0
- },
- {
-  "name": "Talkdesk",
-  "group": "Contact-center software",
-  "url": "https://boards.greenhouse.io/talkdesk2",
-  "ats": "Greenhouse",
-  "openings": 39,
-  "remote": 11
- },
- {
-  "name": "Dialpad",
-  "group": "Contact-center software",
-  "url": "https://boards.greenhouse.io/dialpad",
-  "ats": "Greenhouse",
-  "openings": 22,
-  "remote": 1
- },
- {
-  "name": "Aircall",
-  "group": "Contact-center software",
-  "url": "https://boards.greenhouse.io/aircallioinc",
-  "ats": "Greenhouse",
-  "openings": 100,
-  "remote": 0
- },
- {
-  "name": "Frontier Communications",
-  "group": "Telecom & utilities",
-  "url": "https://jobs.ashbyhq.com/frontier",
-  "ats": "Ashby",
-  "openings": 10,
-  "remote": 0
- },
- {
-  "name": "U-Haul",
-  "group": "Retail & e-commerce",
-  "url": "https://uhaul.wd1.myworkdayjobs.com/fr-CA/UhaulJobs",
+  "name": "Citi",
+  "group": "Banks & credit unions",
+  "url": "https://citi.wd5.myworkdayjobs.com/en-US/2",
   "ats": "Workday",
   "openings": 2000,
   "remote": 0
  },
  {
-  "name": "Lululemon",
-  "group": "Retail & e-commerce",
-  "url": "https://careers.lululemon.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Shipt",
-  "group": "Retail & e-commerce",
-  "url": "https://shipt.wd1.myworkdayjobs.com/Shipt_External",
+  "name": "U.S. Bank",
+  "group": "Banks & credit unions",
+  "url": "https://usbank.wd1.myworkdayjobs.com/US_Bank_Careers",
   "ats": "Workday",
-  "openings": 15,
+  "openings": 1173,
   "remote": 0
  },
  {
-  "name": "HelloFresh",
-  "group": "Retail & e-commerce",
-  "url": "https://careers.hellofresh.com",
+  "name": "PNC",
+  "group": "Banks & credit unions",
+  "url": "https://careers.pnc.com",
   "ats": "Phenom",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Gopuff",
-  "group": "Retail & e-commerce",
-  "url": "https://jobs.lever.co/gopuff",
-  "ats": "Lever",
-  "openings": 758,
-  "remote": 0
- },
- {
-  "name": "Bombas",
-  "group": "Retail & e-commerce",
-  "url": "https://boards.greenhouse.io/bombas",
-  "ats": "Greenhouse",
-  "openings": 7,
-  "remote": 0
- },
- {
-  "name": "Warby Parker",
-  "group": "Retail & e-commerce",
-  "url": "https://jobs.warbyparker.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Glossier",
-  "group": "Retail & e-commerce",
-  "url": "https://boards.greenhouse.io/glossier",
-  "ats": "Greenhouse",
-  "openings": 9,
-  "remote": 2
- },
- {
-  "name": "Stitch Fix",
-  "group": "Retail & e-commerce",
-  "url": "https://boards.greenhouse.io/stitchfix",
-  "ats": "Greenhouse",
-  "openings": 12,
-  "remote": 9
- },
- {
-  "name": "Rent the Runway",
-  "group": "Retail & e-commerce",
-  "url": "https://boards.greenhouse.io/renttherunway",
-  "ats": "Greenhouse",
-  "openings": 21,
-  "remote": 0
- },
- {
-  "name": "ThredUp",
-  "group": "Retail & e-commerce",
-  "url": "https://careers.thredup.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Poshmark",
-  "group": "Retail & e-commerce",
-  "url": "https://jobs.ashbyhq.com/poshmark",
-  "ats": "Ashby",
-  "openings": 27,
-  "remote": 12
- },
- {
-  "name": "Etsy",
-  "group": "Retail & e-commerce",
-  "url": "https://careers.etsy.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "eBay",
-  "group": "Retail & e-commerce",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Express Scripts",
-  "group": "Healthcare & pharmacy",
-  "url": "https://cigna.wd5.myworkdayjobs.com/cignacareers",
-  "ats": "Workday",
-  "openings": 539,
-  "remote": 0
- },
- {
-  "name": "CenterWell",
-  "group": "Healthcare & pharmacy",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Rite Aid",
-  "group": "Healthcare & pharmacy",
-  "url": "https://careers.riteaid.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Regence",
-  "group": "Health insurance & healthcare",
-  "url": "https://www.regence.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Priority Health",
-  "group": "Health insurance & healthcare",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Benefitfocus",
-  "group": "Health insurance & healthcare",
-  "url": "https://jobs.smartrecruiters.com/benefitfocus",
-  "ats": "SmartRecruiters",
-  "openings": 5,
-  "remote": 0
- },
- {
-  "name": "Brightway Insurance",
-  "group": "Insurance",
-  "url": "https://www.brightway.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Hilton Grand Vacations",
-  "group": "Travel & hospitality",
-  "url": "https://efuq.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/HiltonGrandVacations",
-  "ats": "Oracle",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Bluegreen Vacations",
-  "group": "Travel & hospitality",
-  "url": "https://www.bluegreenvacations.com/about/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Marriott Vacations Worldwide",
-  "group": "Travel & hospitality",
-  "url": "https://careers.marriottvacationsworldwide.com",
+  "name": "Truist",
+  "group": "Banks & credit unions",
+  "url": "https://careers.truist.com",
   "ats": "Phenom",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Travel + Leisure Co.",
-  "group": "Travel & hospitality",
-  "url": "https://careers.travelandleisureco.com",
+  "name": "TD Bank",
+  "group": "Banks & credit unions",
+  "url": "https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers",
+  "ats": "Workday",
+  "openings": 1705,
+  "remote": 10
+ },
+ {
+  "name": "Fifth Third Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.53.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Allied Universal",
-  "group": "Security & home services",
-  "url": "https://securitycareers-aus.icims.com",
-  "ats": "iCIMS",
+  "name": "KeyBank",
+  "group": "Banks & credit unions",
+  "url": "https://www.key.com/careers",
+  "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Securitas",
-  "group": "Security & home services",
-  "url": "https://ekaw.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX",
-  "ats": "Oracle",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Vivint",
-  "group": "Security & home services",
-  "url": "https://jobs.smartrecruiters.com/vivint",
-  "ats": "SmartRecruiters",
-  "openings": 4,
-  "remote": 0
- },
- {
-  "name": "SimpliSafe",
-  "group": "Security & home services",
-  "url": "https://boards.greenhouse.io/simplisafe",
-  "ats": "Greenhouse",
-  "openings": 44,
+  "name": "Huntington Bank",
+  "group": "Banks & credit unions",
+  "url": "https://huntington.wd12.myworkdayjobs.com/HNBcareers",
+  "ats": "Workday",
+  "openings": 733,
   "remote": 1
  },
  {
-  "name": "Brinks Home",
-  "group": "Security & home services",
-  "url": "https://jobs.jobvite.com/brinkshome",
-  "ats": "Jobvite",
+  "name": "Regions Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers.regions.com",
+  "ats": "Phenom",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Frontdoor",
-  "group": "Security & home services",
-  "url": "https://frontdoorhome.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "American Home Shield",
-  "group": "Security & home services",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Terminix",
-  "group": "Security & home services",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Rollins",
-  "group": "Security & home services",
-  "url": "https://bughouse-rollins.icims.com",
-  "ats": "iCIMS",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Sunrun",
-  "group": "Energy & solar",
-  "url": "https://sunrun.wd5.myworkdayjobs.com/en-US/Sunrun_Careers",
+  "name": "M&T Bank",
+  "group": "Banks & credit unions",
+  "url": "https://mtb.wd5.myworkdayjobs.com/MTB",
   "ats": "Workday",
-  "openings": 240,
+  "openings": 712,
   "remote": 0
  },
  {
-  "name": "Sunnova",
-  "group": "Energy & solar",
-  "url": "https://www.sunnova.com/careers",
-  "ats": "",
+  "name": "Citizens Bank",
+  "group": "Banks & credit unions",
+  "url": "https://hcgn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+  "ats": "Oracle",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Tesla",
-  "group": "Auto & mobility",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Rivian",
-  "group": "Auto & mobility",
-  "url": "https://us-careers-rivian.icims.com",
+  "name": "First Citizens Bank",
+  "group": "Banks & credit unions",
+  "url": "https://firstcitizens.icims.com",
   "ats": "iCIMS",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Lucid Motors",
-  "group": "Auto & mobility",
-  "url": "https://boards.greenhouse.io/lucidmotors",
-  "ats": "Greenhouse",
-  "openings": 562,
-  "remote": 0
- },
- {
-  "name": "AutoNation",
-  "group": "Auto & mobility",
-  "url": "https://careers.autonation.com",
+  "name": "BMO",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.bmo.com",
   "ats": "Phenom",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Lithia & Driveway",
-  "group": "Auto & mobility",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Turo",
-  "group": "Auto & mobility",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Getaround",
-  "group": "Auto & mobility",
-  "url": "https://www.getaround.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Zipcar",
-  "group": "Auto & mobility",
-  "url": "https://www.zipcar.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Angi",
-  "group": "Home & real estate",
-  "url": "https://jobs.ashbyhq.com/angi",
-  "ats": "Ashby",
-  "openings": 24,
-  "remote": 23
- },
- {
-  "name": "Redfin",
-  "group": "Home & real estate",
-  "url": "https://careers.redfin.com",
-  "ats": "Phenom",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Zillow",
-  "group": "Home & real estate",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Opendoor",
-  "group": "Home & real estate",
-  "url": "https://www.opendoor.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Compass",
-  "group": "Home & real estate",
-  "url": "https://www.compass.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Offerpad",
-  "group": "Home & real estate",
-  "url": "https://www.offerpad.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Keller Williams",
-  "group": "Home & real estate",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "EverQuote",
-  "group": "Insurance",
-  "url": "https://boards.greenhouse.io/everquote",
-  "ats": "Greenhouse",
-  "openings": 13,
-  "remote": 2
- },
- {
-  "name": "MediaAlpha",
-  "group": "Insurance",
-  "url": "https://boards.greenhouse.io/mediaalpha",
-  "ats": "Greenhouse",
-  "openings": 9,
-  "remote": 0
- },
- {
-  "name": "SmartFinancial",
-  "group": "Insurance",
-  "url": "https://www.smartfinancial.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "HealthMarkets",
-  "group": "Insurance",
-  "url": "https://careers.healthmarkets.com",
+  "name": "Santander US",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.santanderbank.com",
   "ats": "Radancy",
   "openings": null,
   "remote": null
  },
  {
-  "name": "TruStage",
-  "group": "Insurance",
-  "url": "https://trustage.wd1.myworkdayjobs.com/TruStage",
+  "name": "Ally",
+  "group": "Banks & credit unions",
+  "url": "https://ally.wd1.myworkdayjobs.com/Ally",
   "ats": "Workday",
-  "openings": 29,
-  "remote": 0
+  "openings": 68,
+  "remote": 7
  },
  {
-  "name": "Bankers Life",
-  "group": "Insurance",
-  "url": "https://www.bankerslife.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Colonial Life",
-  "group": "Insurance",
-  "url": "https://www.coloniallife.com/about/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Amica",
-  "group": "Insurance",
+  "name": "Synchrony",
+  "group": "Banks & credit unions",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "The General",
-  "group": "Insurance",
-  "url": "https://www.thegeneral.com/careers",
+  "name": "Navy Federal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.navyfederal.org",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Bristol West",
-  "group": "Insurance",
-  "url": "https://www.bristolwest.com/careers",
-  "ats": "",
+  "name": "PenFed Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-penfed.icims.com",
+  "ats": "iCIMS",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Kemper",
-  "group": "Insurance",
-  "url": "https://kemper.wd5.myworkdayjobs.com/en-US/Kemper_Careers",
+  "name": "BECU",
+  "group": "Banks & credit unions",
+  "url": "https://becu.wd1.myworkdayjobs.com/en-US/External",
   "ats": "Workday",
-  "openings": 377,
+  "openings": 17,
   "remote": 0
  },
  {
-  "name": "Shelter Insurance",
-  "group": "Insurance",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "COUNTRY Financial",
-  "group": "Insurance",
-  "url": "https://countryfinancial.wd5.myworkdayjobs.com/COUNTRYCorporateExternal",
+  "name": "SchoolsFirst FCU",
+  "group": "Banks & credit unions",
+  "url": "https://schoolsfirstfcu.wd115.myworkdayjobs.com/Careers",
   "ats": "Workday",
-  "openings": 26,
-  "remote": 0
+  "openings": 55,
+  "remote": 1
  },
  {
-  "name": "Sentry Insurance",
-  "group": "Insurance",
-  "url": "https://sentryinsurance.wd1.myworkdayjobs.com/en-US/SentryCareers",
-  "ats": "Workday",
-  "openings": 33,
-  "remote": 0
- },
- {
-  "name": "Acuity Insurance",
-  "group": "Insurance",
-  "url": "https://recruiting2.ultipro.com/HER1001ACFIN/JobBoard/ab33798a-3521-417b-8db8-a8e435c475fa",
+  "name": "Alliant Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://recruiting2.ultipro.com/ALL1033ALLIA/JobBoard/dc90e825-a948-4516-8a12-125bf49ecf03",
   "ats": "UKG",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Jackson National",
-  "group": "Finance & banking",
-  "url": "https://jackson.wd1.myworkdayjobs.com/Jackson_Careers",
-  "ats": "Workday",
-  "openings": 30,
-  "remote": 0
- },
- {
-  "name": "Athene",
-  "group": "Finance & banking",
-  "url": "https://athene.wd5.myworkdayjobs.com/athene_careers",
-  "ats": "Workday",
-  "openings": 25,
-  "remote": 0
- },
- {
-  "name": "Empower",
-  "group": "Finance & banking",
-  "url": "https://empower.wd12.myworkdayjobs.com/empower",
-  "ats": "Workday",
-  "openings": 105,
-  "remote": 19
- },
- {
-  "name": "TIAA",
-  "group": "Finance & banking",
-  "url": "https://careers.tiaa.org",
-  "ats": "Phenom",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Gemini",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/gemini",
-  "ats": "Greenhouse",
-  "openings": 5,
-  "remote": 4
- },
- {
-  "name": "Crypto.com",
-  "group": "Finance & banking",
-  "url": "https://www.crypto.com/careers",
+  "name": "Golden 1 Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.golden1.com",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Current",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/current",
-  "ats": "Greenhouse",
-  "openings": 3,
-  "remote": 3
- },
- {
-  "name": "MoneyLion",
-  "group": "Finance & banking",
-  "url": "https://jobs.ashbyhq.com/gen-digital",
-  "ats": "Ashby",
-  "openings": 76,
-  "remote": 58
- },
- {
-  "name": "Brigit",
-  "group": "Finance & banking",
-  "url": "https://jobs.ashbyhq.com/brigit",
-  "ats": "Ashby",
-  "openings": 11,
-  "remote": 10
- },
- {
-  "name": "EarnIn",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/earnin",
-  "ats": "Greenhouse",
-  "openings": 31,
-  "remote": 3
- },
- {
-  "name": "LendingTree",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/lendingtree",
-  "ats": "Greenhouse",
-  "openings": 22,
-  "remote": 1
- },
- {
-  "name": "Oportun",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/oportun",
-  "ats": "Greenhouse",
-  "openings": 37,
-  "remote": 8
- },
- {
-  "name": "OneMain Financial",
-  "group": "Finance & banking",
-  "url": "https://jobs.onemainfinancial.com",
-  "ats": "Radancy",
+  "name": "Suncoast Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-suncoastcreditunion.icims.com",
+  "ats": "iCIMS",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Mariner Finance",
-  "group": "Finance & banking",
+  "name": "Mountain America Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.macu.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "America First Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-americafirst.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Randolph-Brooks FCU",
+  "group": "Banks & credit unions",
+  "url": "https://rbfcu.wd503.myworkdayjobs.com/RBFCUCareers",
+  "ats": "Workday",
+  "openings": 45,
+  "remote": 1
+ },
+ {
+  "name": "Digital Federal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.dcu.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "VyStar Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.vystarcu.org",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Delta Community Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.deltacommunitycu.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Georgia's Own Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.georgiasown.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "LGE Community Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.lgeccu.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Atlanta Postal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.apcu.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Synovus",
+  "group": "Banks & credit unions",
+  "url": "https://careers.synovus.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Ameris Bank",
+  "group": "Banks & credit unions",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Comerica",
+  "group": "Banks & credit unions",
+  "url": "https://www.comerica.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Zions Bancorporation",
+  "group": "Banks & credit unions",
+  "url": "https://careers.zionsbancorporation.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Webster Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.websterbank.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "East West Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers-eastwestbank.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Valley Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.valley.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Western Alliance Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.westernalliancebancorporation.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "First Horizon",
+  "group": "Banks & credit unions",
+  "url": "https://ibpwjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Associated Bank",
+  "group": "Banks & credit unions",
+  "url": "https://associatedbank.wd1.myworkdayjobs.com/en-US/external_careers",
+  "ats": "Workday",
+  "openings": 147,
+  "remote": 0
+ },
+ {
+  "name": "BOK Financial",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.bokf.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Cadence Bank",
+  "group": "Banks & credit unions",
+  "url": "https://huntington.wd12.myworkdayjobs.com/HNBcareers",
+  "ats": "Workday",
+  "openings": 733,
+  "remote": 1
+ },
+ {
+  "name": "Old National Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers-oldnational.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "UMB Bank",
+  "group": "Banks & credit unions",
+  "url": "https://umb.wd1.myworkdayjobs.com/UMBExternal",
+  "ats": "Workday",
+  "openings": 142,
+  "remote": 0
+ },
+ {
+  "name": "Frost Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers.frostbank.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Wintrust",
+  "group": "Banks & credit unions",
+  "url": "https://wintrust.wd1.myworkdayjobs.com/Search",
+  "ats": "Workday",
+  "openings": 192,
+  "remote": 0
+ },
+ {
+  "name": "F.N.B. Corporation",
+  "group": "Banks & credit unions",
+  "url": "https://fnbcorp.wd501.myworkdayjobs.com/FNBCORP",
+  "ats": "Workday",
+  "openings": 278,
+  "remote": 1
+ },
+ {
+  "name": "Pinnacle Financial Partners",
+  "group": "Banks & credit unions",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Hancock Whitney",
+  "group": "Banks & credit unions",
+  "url": "https://hancockwhitney.wd5.myworkdayjobs.com/Careers",
+  "ats": "Workday",
+  "openings": 155,
+  "remote": 0
+ },
+ {
+  "name": "BankUnited",
+  "group": "Banks & credit unions",
+  "url": "https://www.bankunited.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Flagstar Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers.flagstar.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Axos Bank",
+  "group": "Banks & credit unions",
+  "url": "https://axos.wd5.myworkdayjobs.com/Axos",
+  "ats": "Workday",
+  "openings": 283,
+  "remote": 0
+ },
+ {
+  "name": "Varo Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.varomoney.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Chime",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/chime",
+  "ats": "Greenhouse",
+  "openings": 75,
+  "remote": 2
+ },
+ {
+  "name": "Marcus by Goldman Sachs",
+  "group": "Banks & credit unions",
+  "url": "https://www.goldmansachs.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Barclays US",
+  "group": "Banks & credit unions",
+  "url": "https://www.barclays.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "HSBC US",
+  "group": "Banks & credit unions",
+  "url": "https://www.hsbc.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Discover Financial",
+  "group": "Banks & credit unions",
+  "url": "https://www.discover.com/about-us/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Capital One",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.lever.co/capital",
+  "ats": "Lever",
+  "openings": 32,
+  "remote": 0
+ },
+ {
+  "name": "American Express",
+  "group": "Banks & credit unions",
+  "url": "https://aexp.eightfold.ai/careers",
+  "ats": "Eightfold",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Northern Trust",
+  "group": "Banks & credit unions",
+  "url": "https://ntrs.wd1.myworkdayjobs.com/en-US/northerntrust",
+  "ats": "Workday",
+  "openings": 618,
+  "remote": 0
+ },
+ {
+  "name": "State Street",
+  "group": "Banks & credit unions",
+  "url": "https://careers.statestreet.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "BNY",
+  "group": "Banks & credit unions",
+  "url": "https://eofe.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BNY",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Green Dot",
+  "group": "Banks & credit unions",
+  "url": "https://careers.greendot.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Pathward",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/pathward",
+  "ats": "Greenhouse",
+  "openings": 38,
+  "remote": 35
+ },
+ {
+  "name": "The Bancorp",
+  "group": "Banks & credit unions",
   "url": "https://www.icims.com",
   "ats": "iCIMS",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Lendmark Financial",
-  "group": "Finance & banking",
-  "url": "https://lendmarkfinancial.wd1.myworkdayjobs.com/Search",
-  "ats": "Workday",
-  "openings": 182,
-  "remote": 0
- },
- {
-  "name": "Regional Finance",
-  "group": "Finance & banking",
-  "url": "https://regionalfinance.wd1.myworkdayjobs.com/RMC",
-  "ats": "Workday",
-  "openings": 90,
-  "remote": 0
- },
- {
-  "name": "Enova",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/enova",
-  "ats": "Greenhouse",
-  "openings": 30,
-  "remote": 0
- },
- {
-  "name": "OppFi",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/opploans",
-  "ats": "Greenhouse",
-  "openings": 3,
-  "remote": 1
- },
- {
-  "name": "Klarna",
-  "group": "Finance & banking",
-  "url": "https://www.klarna.com/careers",
+  "name": "Live Oak Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.liveoakbank.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Afterpay",
-  "group": "Finance & banking",
-  "url": "https://careers.afterpay.com",
+  "name": "Sallie Mae Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.salliemae.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Sezzle",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/sezzle",
+  "name": "Mercury",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/mercury",
   "ats": "Greenhouse",
-  "openings": 159,
-  "remote": 23
+  "openings": 65,
+  "remote": 57
  },
  {
-  "name": "Bread Financial",
-  "group": "Finance & banking",
-  "url": "https://careers.breadfinancial.com",
+  "name": "Navy Army Community Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.navyarmyccu.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Security Service FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.ssfcu.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Teachers Federal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.teachersfcu.org/about/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "First Tech FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.firsttechfed.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Patelco Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-patelco.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "OneAZ Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/oneazcreditunion",
+  "ats": "Greenhouse",
+  "openings": 25,
+  "remote": 0
+ },
+ {
+  "name": "Desert Financial Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.desertfinancial.com",
   "ats": "Phenom",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Credit One Bank",
-  "group": "Finance & banking",
+  "name": "GreenState Credit Union",
+  "group": "Banks & credit unions",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "Mission Lane",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/missionlane",
-  "ats": "Greenhouse",
-  "openings": 13,
-  "remote": 12
- },
- {
-  "name": "Bluevine",
-  "group": "Finance & banking",
-  "url": "https://www.bluevine.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Relay Financial",
-  "group": "Finance & banking",
-  "url": "https://jobs.ashbyhq.com/relayfi",
-  "ats": "Ashby",
-  "openings": 36,
-  "remote": 33
- },
- {
-  "name": "NorthOne",
-  "group": "Finance & banking",
-  "url": "https://jobs.ashbyhq.com/relayfi",
-  "ats": "Ashby",
-  "openings": 36,
-  "remote": 33
- },
- {
-  "name": "Lightspeed Commerce",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://jobs.ashbyhq.com/lightspeed",
-  "ats": "Ashby",
-  "openings": 10,
-  "remote": 0
- },
- {
-  "name": "TouchBistro",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://www.touchbistro.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "SpotOn",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://jobs.ashbyhq.com/spoton",
-  "ats": "Ashby",
-  "openings": 64,
-  "remote": 4
- },
- {
-  "name": "Heartland Payment Systems",
-  "group": "Finance & banking",
+  "name": "Lake Michigan Credit Union",
+  "group": "Banks & credit unions",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "Worldpay",
-  "group": "Finance & banking",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
+  "name": "Members 1st FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
  },
  {
-  "name": "Paysafe",
-  "group": "Finance & banking",
-  "url": "https://careers.paysafe.com",
+  "name": "Pentagon Federal",
+  "group": "Banks & credit unions",
+  "url": "https://careers-penfed.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Rocket Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://www.rocketmortgage.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Nuvei",
-  "group": "Finance & banking",
-  "url": "https://www.nuvei.com/careers",
-  "ats": "",
+  "name": "United Wholesale Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://careers-uwmcareers.icims.com",
+  "ats": "iCIMS",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Shift4",
-  "group": "Finance & banking",
+  "name": "loanDepot",
+  "group": "Mortgage & student loans",
   "url": "",
   "ats": "",
   "error": "no careers page found"
  },
  {
-  "name": "Payoneer",
-  "group": "Finance & banking",
-  "url": "https://boards.greenhouse.io/payoneer",
-  "ats": "Greenhouse",
-  "openings": 92,
-  "remote": 2
+  "name": "Guild Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://recruiting.ultipro.com/GUI1001/JobBoard/634382fd-6424-ec1b-8e37-2aa4ce4c10de",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
  },
  {
-  "name": "Western Union",
-  "group": "Finance & banking",
-  "url": "https://westernunion.wd5.myworkdayjobs.com/WesternUnionJobs",
+  "name": "PennyMac",
+  "group": "Mortgage & student loans",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Freedom Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.freedommortgage.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Newrez",
+  "group": "Mortgage & student loans",
+  "url": "https://newrez.wd1.myworkdayjobs.com/en-US/NRZ",
   "ats": "Workday",
-  "openings": 77,
+  "openings": 81,
   "remote": 1
  },
  {
-  "name": "MoneyGram",
-  "group": "Finance & banking",
-  "url": "https://careers.moneygram.com",
+  "name": "Cenlar",
+  "group": "Mortgage & student loans",
+  "url": "https://www.cenlar.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "WorldRemit",
-  "group": "Finance & banking",
-  "url": "https://www.worldremit.com/careers",
+  "name": "Carrington Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Planet Home Lending",
+  "group": "Mortgage & student loans",
+  "url": "https://www.planethomelending.com/careers",
   "ats": "",
   "openings": null,
   "remote": null
  },
  {
-  "name": "Grubhub",
-  "group": "Retail & e-commerce",
-  "url": "https://wonder.wd1.myworkdayjobs.com/en-US/Grubhub_Careers",
+  "name": "Lakeview Loan Servicing",
+  "group": "Mortgage & student loans",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Mr. Cooper",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.mrcooper.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Fannie Mae",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.fanniemae.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Freddie Mac",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.freddiemac.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Nelnet",
+  "group": "Mortgage & student loans",
+  "url": "https://nelnet.wd1.myworkdayjobs.com/MyNelnet",
   "ats": "Workday",
+  "openings": 59,
+  "remote": 0
+ },
+ {
+  "name": "MOHELA",
+  "group": "Mortgage & student loans",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "EdFinancial",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.edfinancial.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Navient",
+  "group": "Mortgage & student loans",
+  "url": "https://navient.wd1.myworkdayjobs.com/Navient_Jobs",
+  "ats": "Workday",
+  "openings": 1,
+  "remote": 0
+ },
+ {
+  "name": "Aidvantage",
+  "group": "Mortgage & student loans",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "CrossCountry Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://www.crosscountrymortgage.com/about-us/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Movement Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://www.movement.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Fairway Independent Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://fimc.wd1.myworkdayjobs.com/Fairway_Careers",
+  "ats": "Workday",
+  "openings": 3,
+  "remote": 0
+ },
+ {
+  "name": "Better Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://jobs.ashbyhq.com/better-mortgage",
+  "ats": "Ashby",
+  "openings": 1,
+  "remote": 0
+ },
+ {
+  "name": "Figure",
+  "group": "Mortgage & student loans",
+  "url": "https://boards.greenhouse.io/figure",
+  "ats": "Greenhouse",
+  "openings": 29,
+  "remote": 16
+ },
+ {
+  "name": "State Farm",
+  "group": "Insurance",
+  "url": "https://events-statefarm.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "GEICO",
+  "group": "Insurance",
+  "url": "https://careers.geico.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Progressive",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Allstate",
+  "group": "Insurance",
+  "url": "https://www.allstate.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "USAA",
+  "group": "Insurance",
+  "url": "https://www.usaa.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Liberty Mutual",
+  "group": "Insurance",
+  "url": "https://www.libertymutual.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Farmers Insurance",
+  "group": "Insurance",
+  "url": "https://www.farmers.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Nationwide",
+  "group": "Insurance",
+  "url": "https://nationwide.wd1.myworkdayjobs.com/Nationwide_Career",
+  "ats": "Workday",
+  "openings": 132,
+  "remote": 0
+ },
+ {
+  "name": "Travelers",
+  "group": "Insurance",
+  "url": "https://travelers.wd5.myworkdayjobs.com/External",
+  "ats": "Workday",
+  "openings": 371,
+  "remote": 16
+ },
+ {
+  "name": "American Family Insurance",
+  "group": "Insurance",
+  "url": "https://careers.amfam.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Erie Insurance",
+  "group": "Insurance",
+  "url": "https://jobs.erieinsurance.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Auto-Owners Insurance",
+  "group": "Insurance",
+  "url": "https://aoins.wd5.myworkdayjobs.com/AutoOwners",
+  "ats": "Workday",
+  "openings": 240,
+  "remote": 0
+ },
+ {
+  "name": "The Hartford",
+  "group": "Insurance",
+  "url": "https://thehartford.wd5.myworkdayjobs.com/Careers_External",
+  "ats": "Workday",
+  "openings": 193,
+  "remote": 0
+ },
+ {
+  "name": "Chubb",
+  "group": "Insurance",
+  "url": "https://careers.chubb.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "AIG",
+  "group": "Insurance",
+  "url": "https://aig.wd1.myworkdayjobs.com/aig",
+  "ats": "Workday",
+  "openings": 378,
+  "remote": 0
+ },
+ {
+  "name": "Zurich North America",
+  "group": "Insurance",
+  "url": "https://www.zurichna.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "CNA",
+  "group": "Insurance",
+  "url": "https://www.cna.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Markel",
+  "group": "Insurance",
+  "url": "https://www.markel.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "W. R. Berkley",
+  "group": "Insurance",
+  "url": "https://careers-berkley.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Cincinnati Financial",
+  "group": "Insurance",
+  "url": "https://www.cinfin.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Selective Insurance",
+  "group": "Insurance",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "The Hanover",
+  "group": "Insurance",
+  "url": "https://jobs.hanover.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Mercury Insurance",
+  "group": "Insurance",
+  "url": "https://careers-mercuryinsurance.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Lemonade",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/lemonade",
+  "ats": "Ashby",
+  "openings": 46,
+  "remote": 13
+ },
+ {
+  "name": "Root Insurance",
+  "group": "Insurance",
+  "url": "https://ats.rippling.com/joinroot",
+  "ats": "Rippling",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Hippo",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/hippo70",
+  "ats": "Greenhouse",
+  "openings": 17,
+  "remote": 0
+ },
+ {
+  "name": "Kin Insurance",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/kin",
+  "ats": "Ashby",
+  "openings": 19,
+  "remote": 19
+ },
+ {
+  "name": "Clearcover",
+  "group": "Insurance",
+  "url": "https://clearcover.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Branch Insurance",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/branch",
+  "ats": "Greenhouse",
+  "openings": 12,
+  "remote": 12
+ },
+ {
+  "name": "Openly",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/openly",
+  "ats": "Ashby",
+  "openings": 12,
+  "remote": 12
+ },
+ {
+  "name": "Next Insurance",
+  "group": "Insurance",
+  "url": "https://www.nextinsurance.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Pie Insurance",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/pieinsurance",
+  "ats": "Greenhouse",
+  "openings": 21,
+  "remote": 0
+ },
+ {
+  "name": "Coalition",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/coalition",
+  "ats": "Greenhouse",
+  "openings": 34,
+  "remote": 0
+ },
+ {
+  "name": "Embroker",
+  "group": "Insurance",
+  "url": "https://www.embroker.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Vouch",
+  "group": "Insurance",
+  "url": "https://ats.rippling.com/en-",
+  "ats": "Rippling",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Newfront",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Policygenius",
+  "group": "Insurance",
+  "url": "https://www.policygenius.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "SelectQuote",
+  "group": "Insurance",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "eHealth",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "GoHealth",
+  "group": "Insurance",
+  "url": "https://www.gohealth.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Assurance IQ",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Ethos",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/ethoslife",
+  "ats": "Greenhouse",
+  "openings": 73,
+  "remote": 37
+ },
+ {
+  "name": "Ladder Life",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/ladder33",
+  "ats": "Greenhouse",
+  "openings": 3,
+  "remote": 3
+ },
+ {
+  "name": "Bestow",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/bestow",
+  "ats": "Ashby",
+  "openings": 5,
+  "remote": 5
+ },
+ {
+  "name": "Haven Life",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Plymouth Rock",
+  "group": "Insurance",
+  "url": "https://www.plymouthrock.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Grange Insurance",
+  "group": "Insurance",
+  "url": "https://www.grangeinsurance.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Westfield Insurance",
+  "group": "Insurance",
+  "url": "https://fa-exdv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Careers",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Donegal Insurance",
+  "group": "Insurance",
+  "url": "https://www.donegalgroup.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Germania Insurance",
+  "group": "Insurance",
+  "url": "https://germaniainsurance.wd5.myworkdayjobs.com/germaniaexternalsite",
+  "ats": "Workday",
+  "openings": 3,
+  "remote": 0
+ },
+ {
+  "name": "Texas Farm Bureau Insurance",
+  "group": "Insurance",
+  "url": "https://www.txfb-ins.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Georgia Farm Bureau",
+  "group": "Insurance",
+  "url": "https://recruiting.ultipro.com/GEO1002GFB/JobBoard/8cf4d4e2-8ea8-484d-8328-e43d6b5be6db",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Tennessee Farmers",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Alfa Insurance",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Southern Farm Bureau",
+  "group": "Insurance",
+  "url": "https://recruiting2.ultipro.com/SOU1016SFBLI/JobBoard/2fa912ad-5582-4f66-b72f-04d33db21efe",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Universal Property",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Heritage Insurance",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Citizens Property Insurance",
+  "group": "Insurance",
+  "url": "https://eeab.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CItizensCareers",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Openly Insurance",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/openly",
+  "ats": "Ashby",
+  "openings": 12,
+  "remote": 12
+ },
+ {
+  "name": "Assurant",
+  "group": "Insurance",
+  "url": "https://assurant.wd1.myworkdayjobs.com/Assurant_Careers",
+  "ats": "Workday",
+  "openings": 132,
+  "remote": 0
+ },
+ {
+  "name": "Asurion",
+  "group": "Insurance",
+  "url": "https://careers.asurion.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "AmTrust Financial",
+  "group": "Insurance",
+  "url": "https://careers-amtrustgroup.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Allianz Partners",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Pet Assure",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Trupanion",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Nationwide Pet",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Embrace Pet Insurance",
+  "group": "Insurance",
+  "url": "https://independencepetgroup.wd12.myworkdayjobs.com/Embrace",
+  "ats": "Workday",
+  "openings": 9,
+  "remote": 5
+ },
+ {
+  "name": "Healthy Paws",
+  "group": "Insurance",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "UnitedHealth Group",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.unitedhealthgroup.com",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Elevance Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://elevancehealth.wd1.myworkdayjobs.com/ANT",
+  "ats": "Workday",
+  "openings": 238,
+  "remote": 0
+ },
+ {
+  "name": "Cigna",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.thecignagroup.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Aetna",
+  "group": "Health insurance & healthcare",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Centene",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.centene.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Molina Healthcare",
+  "group": "Health insurance & healthcare",
+  "url": "https://hckd.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Kaiser Permanente",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.kaiserpermanente.org/careers",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "HCSC",
+  "group": "Health insurance & healthcare",
+  "url": "https://hcsc.wd1.myworkdayjobs.com/HCSC_External",
+  "ats": "Workday",
+  "openings": 209,
+  "remote": 0
+ },
+ {
+  "name": "Florida Blue",
+  "group": "Health insurance & healthcare",
+  "url": "https://fa-etum-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/floridablue",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Blue Cross Blue Shield of Michigan",
+  "group": "Health insurance & healthcare",
+  "url": "https://ejko.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Blue Cross NC",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsnc.wd5.myworkdayjobs.com/en-US/BCBSNC",
+  "ats": "Workday",
+  "openings": 26,
+  "remote": 9
+ },
+ {
+  "name": "BlueCross BlueShield of Tennessee",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.bcbst.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Blue Cross Blue Shield of Arizona",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsaz.wd1.myworkdayjobs.com/BCBSAZCareers",
+  "ats": "Workday",
+  "openings": 37,
+  "remote": 0
+ },
+ {
+  "name": "Blue Cross Blue Shield of Kansas City",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.lever.co/blue",
+  "ats": "Lever",
+  "openings": 12,
+  "remote": 7
+ },
+ {
+  "name": "Blue Cross Blue Shield of Minnesota",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsmn.wd5.myworkdayjobs.com/bluecrossmn",
+  "ats": "Workday",
+  "openings": 28,
+  "remote": 1
+ },
+ {
+  "name": "CareFirst",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.carefirst.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Highmark Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://highmarkhealth.wd1.myworkdayjobs.com/highmark",
+  "ats": "Workday",
+  "openings": 1819,
+  "remote": 0
+ },
+ {
+  "name": "Independence Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.ibx.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Premera Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.premera.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Excellus BCBS",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.excellusbcbs.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Horizon BCBS NJ",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsnj.wd5.myworkdayjobs.com/hc",
+  "ats": "Workday",
+  "openings": 43,
+  "remote": 0
+ },
+ {
+  "name": "Wellmark",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.smartrecruiters.com/WellmarkInc",
+  "ats": "SmartRecruiters",
+  "openings": 48,
+  "remote": 0
+ },
+ {
+  "name": "Arkansas Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.arkansasbluecross.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Blue Cross Louisiana",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsla.wd1.myworkdayjobs.com/en-US/External",
+  "ats": "Workday",
+  "openings": 19,
+  "remote": 5
+ },
+ {
+  "name": "Blue Shield of California",
+  "group": "Health insurance & healthcare",
+  "url": "https://ecge.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1003",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Capital Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.lever.co/capital",
+  "ats": "Lever",
+  "openings": 32,
+  "remote": 0
+ },
+ {
+  "name": "BCBS of Alabama",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.bcbsal.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "BCBS of South Carolina",
+  "group": "Health insurance & healthcare",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Oscar Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://boards.greenhouse.io/oscar",
+  "ats": "Greenhouse",
+  "openings": 168,
+  "remote": 37
+ },
+ {
+  "name": "Clover Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://boards.greenhouse.io/cloverhealth",
+  "ats": "Greenhouse",
+  "openings": 58,
+  "remote": 37
+ },
+ {
+  "name": "Alignment Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://alignmenthealthcare.wd12.myworkdayjobs.com/ahc_external",
+  "ats": "Workday",
+  "openings": 50,
+  "remote": 13
+ },
+ {
+  "name": "Devoted Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://devoted.wd1.myworkdayjobs.com/Devoted",
+  "ats": "Workday",
+  "openings": 77,
+  "remote": 18
+ },
+ {
+  "name": "SCAN Health Plan",
+  "group": "Health insurance & healthcare",
+  "url": "https://scanhealthplan.wd108.myworkdayjobs.com/scancareers",
+  "ats": "Workday",
+  "openings": 95,
+  "remote": 3
+ },
+ {
+  "name": "CareSource",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.caresource.com",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Medica",
+  "group": "Health insurance & healthcare",
+  "url": "https://recruiting2.ultipro.com/MED1007MHP/JobBoard/ffa5492f-9175-4dab-891d-a6a5d6dced2f",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "HealthPartners",
+  "group": "Health insurance & healthcare",
+  "url": "https://fa-etnv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/healthpartners",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Priority Health Plan",
+  "group": "Health insurance & healthcare",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Point32Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://point32health.wd5.myworkdayjobs.com/THP",
+  "ats": "Workday",
+  "openings": 31,
+  "remote": 0
+ },
+ {
+  "name": "EmblemHealth",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.emblemhealth.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Fidelis Care",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.fideliscare.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "UPMC Health Plan",
+  "group": "Health insurance & healthcare",
+  "url": "https://gohealthuc.wd12.myworkdayjobs.com/External",
+  "ats": "Workday",
+  "openings": 428,
+  "remote": 5
+ },
+ {
+  "name": "Geisinger",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.geisinger.org",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Sentara Health Plans",
+  "group": "Health insurance & healthcare",
+  "url": "https://sentara.wd1.myworkdayjobs.com/SCS",
+  "ats": "Workday",
+  "openings": 2000,
+  "remote": 4
+ },
+ {
+  "name": "AmeriHealth Caritas",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.amerihealthcaritas.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "WellCare",
+  "group": "Health insurance & healthcare",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Magellan Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.magellanhealth.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Evernorth",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.evernorth.com/careers",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Optum",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.optum.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Prime Therapeutics",
+  "group": "Health insurance & healthcare",
+  "url": "https://primetherapeutics.wd1.myworkdayjobs.com/PrimeTherapeuticsCareers",
+  "ats": "Workday",
+  "openings": 36,
+  "remote": 1
+ },
+ {
+  "name": "MedImpact",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.medimpact.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Navitus",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers-navitus.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "CVS Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.cvshealth.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Walgreens",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.walgreens.com",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Healthcare Bluebook",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.lever.co/healthcare",
+  "ats": "Lever",
+  "openings": 5,
+  "remote": 1
+ },
+ {
+  "name": "Accolade",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.accolade.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Quantum Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.lever.co/quantum-health",
+  "ats": "Lever",
+  "openings": 25,
+  "remote": 16
+ },
+ {
+  "name": "Included Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.lever.co/includedhealth",
+  "ats": "Lever",
+  "openings": 29,
+  "remote": 29
+ },
+ {
+  "name": "HealthEquity",
+  "group": "Health insurance & healthcare",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "MetLife",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.metlife.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Prudential",
+  "group": "Life insurance & retirement",
+  "url": "https://pru.wd5.myworkdayjobs.com/en-US/Careers",
+  "ats": "Workday",
+  "openings": 175,
+  "remote": 0
+ },
+ {
+  "name": "New York Life",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.newyorklife.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Northwestern Mutual",
+  "group": "Life insurance & retirement",
+  "url": "https://opportunities-northwesternmutual.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "MassMutual",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.massmutual.com",
+  "ats": "Radancy",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Lincoln Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/lincoln",
+  "ats": "Greenhouse",
+  "openings": 17,
+  "remote": 0
+ },
+ {
+  "name": "Principal Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://internalspanish-principal.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Pacific Life",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.pacificlife.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Transamerica",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.transamerica.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Brighthouse Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.brighthousefinancial.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Equitable",
+  "group": "Life insurance & retirement",
+  "url": "https://www.equitable.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Corebridge Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://corebridgefinancial.wd1.myworkdayjobs.com/CorebridgeFinancial",
+  "ats": "Workday",
+  "openings": 133,
+  "remote": 0
+ },
+ {
+  "name": "Voya Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://godirect.wd5.myworkdayjobs.com/voya_jobs",
+  "ats": "Workday",
+  "openings": 129,
+  "remote": 0
+ },
+ {
+  "name": "Unum",
+  "group": "Life insurance & retirement",
+  "url": "https://unum.wd1.myworkdayjobs.com/en-US/External",
+  "ats": "Workday",
+  "openings": 64,
+  "remote": 0
+ },
+ {
+  "name": "Aflac",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.aflac.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Guardian Life",
+  "group": "Life insurance & retirement",
+  "url": "https://guardianlife.wd5.myworkdayjobs.com/Guardian-Life-Careers",
+  "ats": "Workday",
+  "openings": 96,
+  "remote": 0
+ },
+ {
+  "name": "Mutual of Omaha",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.mutualofomaha.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Globe Life",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.globelifeinsurance.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Primerica",
+  "group": "Life insurance & retirement",
+  "url": "https://www.primerica.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Securian Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://hq.wd12.myworkdayjobs.com/Securian_External",
+  "ats": "Workday",
+  "openings": 36,
+  "remote": 1
+ },
+ {
+  "name": "Protective Life",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.lever.co/protective",
+  "ats": "Lever",
+  "openings": 44,
+  "remote": 34
+ },
+ {
+  "name": "Sammons Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "American National",
+  "group": "Life insurance & retirement",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Penn Mutual",
+  "group": "Life insurance & retirement",
+  "url": "https://pennmutual.wd1.myworkdayjobs.com/_penn-careers",
+  "ats": "Workday",
+  "openings": 15,
+  "remote": 0
+ },
+ {
+  "name": "OneAmerica",
+  "group": "Life insurance & retirement",
+  "url": "https://recruiting.ultipro.com/ONE1003ONEA/JobBoard/02f5e999-587f-441c-83e0-b6effa8094b2",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Western & Southern",
+  "group": "Life insurance & retirement",
+  "url": "https://careers-westernsouthern.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Ohio National",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/ohio",
+  "ats": "Greenhouse",
+  "openings": 5,
+  "remote": 0
+ },
+ {
+  "name": "Thrivent",
+  "group": "Life insurance & retirement",
+  "url": "https://thrivent.wd5.myworkdayjobs.com/en-US/external",
+  "ats": "Workday",
+  "openings": 308,
+  "remote": 0
+ },
+ {
+  "name": "Knights of Columbus",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.kofc.org",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Modern Woodmen",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.modernwoodmen.org",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Woodmen Life",
+  "group": "Life insurance & retirement",
+  "url": "https://www.woodmenlife.org/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Fidelity Investments",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.fidelity.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Vanguard",
+  "group": "Life insurance & retirement",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Charles Schwab",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/charles",
+  "ats": "Greenhouse",
+  "openings": 3,
+  "remote": 0
+ },
+ {
+  "name": "Edward Jones",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.edwardjones.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Raymond James",
+  "group": "Life insurance & retirement",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Ameriprise Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://ameriprise.wd5.myworkdayjobs.com/Ameriprise",
+  "ats": "Workday",
+  "openings": 187,
+  "remote": 0
+ },
+ {
+  "name": "LPL Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.lpl.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Robinhood",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/robinhood",
+  "ats": "Greenhouse",
+  "openings": 181,
+  "remote": 0
+ },
+ {
+  "name": "Betterment",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/betterment",
+  "ats": "Greenhouse",
   "openings": 19,
   "remote": 0
  },
  {
-  "name": "Thumbtack",
-  "group": "Home & real estate",
-  "url": "https://jobs.ashbyhq.com/thumbtack",
-  "ats": "Ashby",
-  "openings": 42,
-  "remote": 32
- },
- {
-  "name": "Nextdoor",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/nextdoor",
-  "ats": "Greenhouse",
-  "openings": 26,
-  "remote": 11
- },
- {
-  "name": "Calendly",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://careers.calendly.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Gusto",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/gusto",
-  "ats": "Greenhouse",
-  "openings": 84,
-  "remote": 17
- },
- {
-  "name": "Rippling",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://careers.rippling.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Justworks",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/justworks",
-  "ats": "Greenhouse",
-  "openings": 93,
-  "remote": 11
- },
- {
-  "name": "TriNet",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://jobs.trinet.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Insperity",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://careers.insperity.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Paycor",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://www.paycor.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Toast",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/toast",
-  "ats": "Greenhouse",
-  "openings": 267,
-  "remote": 38
- },
- {
-  "name": "Square",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://careers.squareup.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Wix",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://careers.wix.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Constant Contact",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/constantcontact",
-  "ats": "Greenhouse",
-  "openings": 12,
-  "remote": 9
- },
- {
-  "name": "Mailchimp",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://www.mailchimp.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Grammarly",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://www.grammarly.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Duolingo",
-  "group": "Tech & SaaS (support, sales, ops)",
-  "url": "https://boards.greenhouse.io/duolingo",
-  "ats": "Greenhouse",
-  "openings": 61,
-  "remote": 0
- },
- {
-  "name": "Chegg",
-  "group": "Education",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Coursera",
-  "group": "Education",
-  "url": "https://boards.greenhouse.io/coursera",
-  "ats": "Greenhouse",
-  "openings": 45,
-  "remote": 0
- },
- {
-  "name": "2U",
-  "group": "Education",
-  "url": "https://www.2u.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Grand Canyon Education",
-  "group": "Education",
-  "url": "https://gcu.wd1.myworkdayjobs.com/GCE",
-  "ats": "Workday",
-  "openings": 134,
-  "remote": 0
- },
- {
-  "name": "Southern New Hampshire University",
-  "group": "Education",
-  "url": "https://jobs.snhu.edu",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Western Governors University",
-  "group": "Education",
-  "url": "https://wgu.wd5.myworkdayjobs.com/External",
-  "ats": "Workday",
-  "openings": 67,
-  "remote": 1
- },
- {
-  "name": "Purdue Global",
-  "group": "Education",
-  "url": "https://www.purdueglobal.edu/about/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "University of Phoenix",
-  "group": "Education",
-  "url": "https://careers.phoenix.edu",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "Strategic Education",
-  "group": "Education",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Liberty University",
-  "group": "Education",
-  "url": "https://liberty.wd5.myworkdayjobs.com/lu_job_board_faculty",
-  "ats": "Workday",
-  "openings": 57,
-  "remote": 0
- },
- {
-  "name": "LanguageLine Solutions",
-  "group": "Translation & interpreting",
-  "url": "https://www.languageline.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "CyraCom",
-  "group": "Translation & interpreting",
-  "url": "https://boards.greenhouse.io/propiolanguageservices",
-  "ats": "Greenhouse",
-  "openings": 79,
-  "remote": 0
- },
- {
-  "name": "Propio Language Services",
-  "group": "Translation & interpreting",
-  "url": "https://boards.greenhouse.io/propiolanguageservices",
-  "ats": "Greenhouse",
-  "openings": 79,
-  "remote": 0
- },
- {
-  "name": "Boostlingo",
-  "group": "Translation & interpreting",
-  "url": "https://boards.greenhouse.io/boostlingo",
-  "ats": "Greenhouse",
-  "openings": 10,
-  "remote": 1
- },
- {
-  "name": "Stratus Video",
-  "group": "Translation & interpreting",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "AMN Language Services",
-  "group": "Translation & interpreting",
-  "url": "https://boards.greenhouse.io/amn",
-  "ats": "Greenhouse",
-  "openings": 107,
-  "remote": 0
- },
- {
-  "name": "Akorbi",
-  "group": "Translation & interpreting",
-  "url": "",
-  "ats": "",
-  "error": "no careers page found"
- },
- {
-  "name": "Certified Languages International",
-  "group": "Translation & interpreting",
-  "url": "https://www.certifiedlanguages.com/careers",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "GLOBO Language Solutions",
-  "group": "Translation & interpreting",
-  "url": "https://jobs.ashbyhq.com/globo",
-  "ats": "Ashby",
-  "openings": 11,
-  "remote": 10
- },
- {
-  "name": "Lionbridge",
-  "group": "Translation & interpreting",
-  "url": "https://careers.lionbridge.com",
-  "ats": "",
-  "openings": null,
-  "remote": null
- },
- {
-  "name": "TransPerfect",
-  "group": "Translation & interpreting",
-  "url": "https://jobs.smartrecruiters.com/transperfect",
-  "ats": "SmartRecruiters",
-  "openings": 18,
-  "remote": 0
- },
- {
-  "name": "Welocalize",
-  "group": "Translation & interpreting",
-  "url": "https://jobs.lever.co/weloglobal",
+  "name": "Wealthfront",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.lever.co/wealthfront",
   "ats": "Lever",
-  "openings": 460,
-  "remote": 217
+  "openings": 14,
+  "remote": 7
+ },
+ {
+  "name": "Acorns",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.ashbyhq.com/acorns",
+  "ats": "Ashby",
+  "openings": 7,
+  "remote": 7
+ },
+ {
+  "name": "Stash",
+  "group": "Life insurance & retirement",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Public",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/public",
+  "ats": "Greenhouse",
+  "openings": 7,
+  "remote": 0
+ },
+ {
+  "name": "Principal Retirement",
+  "group": "Life insurance & retirement",
+  "url": "https://internalspanish-principal.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Alight Solutions",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.alight.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Ascensus",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.ascensus.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Paychex Retirement",
+  "group": "Life insurance & retirement",
+  "url": "https://internal-paychex.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Guideline",
+  "group": "Life insurance & retirement",
+  "url": "https://www.guideline.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Human Interest",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/humaninterest",
+  "ats": "Greenhouse",
+  "openings": 56,
+  "remote": 36
+ },
+ {
+  "name": "Sedgwick",
+  "group": "Claims administrators & brokers",
+  "url": "https://sedgwick.wd1.myworkdayjobs.com/Sedgwick",
+  "ats": "Workday",
+  "openings": 595,
+  "remote": 0
+ },
+ {
+  "name": "Crawford & Company",
+  "group": "Claims administrators & brokers",
+  "url": "https://fa-esau-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/crawco",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Gallagher Bassett",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "CorVel",
+  "group": "Claims administrators & brokers",
+  "url": "https://recruiting2.ultipro.com/COR1025CVEL/JobBoard/661856a2-40b3-49f9-ab1e-9845cfac508d",
+  "ats": "UKG",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Broadspire",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.broadspire.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Arthur J. Gallagher",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Marsh McLennan",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.marshmclennan.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Aon",
+  "group": "Claims administrators & brokers",
+  "url": "https://cookie-policy-scripts.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "WTW",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.wtwco.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Brown & Brown",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.bbinsurance.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Lockton",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.lockton.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "HUB International",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.hubinternational.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "USI Insurance Services",
+  "group": "Claims administrators & brokers",
+  "url": "https://jobs.usi.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Alliant Insurance Services",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.alliant.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "AssuredPartners",
+  "group": "Claims administrators & brokers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "Acrisure",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.acrisure.com",
+  "ats": "Phenom",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Goosehead Insurance",
+  "group": "Claims administrators & brokers",
+  "url": "https://goosehead.wd503.myworkdayjobs.com/en-US/Careers",
+  "ats": "Workday",
+  "openings": 140,
+  "remote": 1
+ },
+ {
+  "name": "Patra",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "ExamWorks",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.examworks.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Genex Services",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers-mitchell.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Enlyte",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers-mitchell.icims.com",
+  "ats": "iCIMS",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Hagerty",
+  "group": "Claims administrators & brokers",
+  "url": "https://hagerty.wd5.myworkdayjobs.com/hagerty",
+  "ats": "Workday",
+  "openings": 15,
+  "remote": 0
+ },
+ {
+  "name": "CCC Intelligent Solutions",
+  "group": "Claims administrators & brokers",
+  "url": "https://cccis.wd1.myworkdayjobs.com/broadbean_external",
+  "ats": "Workday",
+  "openings": 53,
+  "remote": 19
+ },
+ {
+  "name": "Verisk",
+  "group": "Claims administrators & brokers",
+  "url": "https://fa-ewmy-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Majesco",
+  "group": "Claims administrators & brokers",
+  "url": "https://fa-emad-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_6001",
+  "ats": "Oracle",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Insurity",
+  "group": "Claims administrators & brokers",
+  "url": "https://boards.greenhouse.io/insurityllc",
+  "ats": "Greenhouse",
+  "openings": 6,
+  "remote": 3
+ },
+ {
+  "name": "Duck Creek",
+  "group": "Claims administrators & brokers",
+  "url": "https://duckcreek.wd1.myworkdayjobs.com/en-US/duckcreekcareers",
+  "ats": "Workday",
+  "openings": 54,
+  "remote": 0
+ },
+ {
+  "name": "Guidewire",
+  "group": "Claims administrators & brokers",
+  "url": "",
+  "ats": "",
+  "error": "no careers page found"
+ },
+ {
+  "name": "EIS Group",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.eisgroup.com",
+  "ats": "",
+  "openings": null,
+  "remote": null
+ },
+ {
+  "name": "Cover Whale",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.coverwhale.com/careers",
+  "ats": "",
+  "openings": null,
+  "remote": null
  }
 ]
