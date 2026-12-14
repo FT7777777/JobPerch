@@ -119,6 +119,7 @@ struct JobsView: View {
             if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(model.industry(of: j)) { return false }
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if s.onlyFavorites && !model.isFavorite(j.company) { return false }
+            if s.onlyVerified && verification(j) == nil { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -316,6 +317,7 @@ struct JobRow: View {
                         Button(applied ? "Mark as not applied" : "Mark as applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
                         Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
                         Button("Hide this job") { model.hide(j) }
+                        Button("Report as a scam…", role: .destructive) { model.reportScam(j) }
                         Divider()
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
@@ -356,6 +358,10 @@ struct FlowChips: View {
         let s = model.settings
         FlowLayout(spacing: 6) {
             if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
+            if s.showVerified {
+                if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
+                else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFH Scout couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+            }
             if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
             if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .teal) }
             if s.showApplyTime && j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }
@@ -386,6 +392,11 @@ struct JobDetails: View {
                         Chip(text: (mine.contains(sk) ? "✓ " : "") + sk, color: mine.contains(sk) ? .green : .secondary)
                     }
                 }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Is it real?").font(.caption.bold())
+                Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.caption).foregroundStyle(.secondary)
+                Text("• Passed WFH Scout's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.caption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 let c = competition(j)
@@ -526,6 +537,9 @@ struct ListControls: View {
                 Text("Group by full/part-time").tag("employment")
             } label: { Image(systemName: "square.grid.2x2") }
             .fixedSize()
+            Toggle(isOn: model.binding(\.onlyVerified)) { Label("Verified", systemImage: "checkmark.seal") }
+                .toggleStyle(.button)
+                .help("Only jobs whose employer WFH Scout could verify")
             Toggle(isOn: model.binding(\.onlyFavorites)) { Label("Favorites", systemImage: "heart") }
                 .toggleStyle(.button)
                 .help("Only jobs at your favorite companies")

@@ -24,6 +24,10 @@ private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
     (Rx(#"(?i)(commission[- ]only|unlimited (earning|income)|be your own boss|financial freedom|network marketing|\bmlm\b|residual income|recruit (others|your friends))"#), 2, "commission-only or MLM"),
     (Rx(#"(?i)(mystery shopper|envelope stuffing|assembl(e|ing) products at home|typing captchas?|paid to (like|watch|click))"#), 3, "classic work-from-home scam"),
     (Rx(#"(?i)(onlyfans|fansly|fan chat|chatter for (creators|models)|adult (content|entertainment)|\(18\+\))"#), 3, "adult content work"),
+    (Rx(#"(?i)(forms\.gle|docs\.google\.com/forms|bit\.ly/|tinyurl\.com|t\.me/|wa\.me/|chat\.whatsapp\.com|jotform\.com|linktr\.ee)"#), 3, "applications go through a form or chat link instead of a hiring site"),
+    (Rx(#"(?i)(interview (will be )?(held |conducted )?(via|over|through) (text|chat|instant message|im\b)|text[- ]based interview|chat interview)"#), 3, "interview by text or chat"),
+    (Rx(#"(?i)(we (will )?(send|mail) you a (laptop|computer|check)|equipment (will be )?(purchased|paid) (by you|upfront)|vendor (we|you) (will )?use to purchase)"#), 3, "equipment payment setup"),
+    (Rx(#"(?i)(urgent(ly)? hiring|immediate start).{0,80}(no experience|no interview)|(\$\d{3,}|\d{3,} dollars) (per|a) (day|week) (for|doing) (data entry|typing|chat)"#), 2, "too-good-to-be-true pitch"),
     (Rx(#"(?i)(text (us|me|our (recruiter|hiring manager)) (at|on)|contact (us|me) (on|via) (whatsapp|telegram))"#), 3, "asks you to text a number"),
 ]
 private let reNotEntry = Rx(#"(?i)senior|lead|engineer|manager|bilingual|licensed|certified|nurse|coder"#)
@@ -137,4 +141,48 @@ public func shortLocation(_ loc: String) -> String {
     var out = "Remote · \(codes.count) states"
     if codes.contains(Home.state) { out += " (incl. \(Home.state))" }
     return out
+}
+
+
+// MARK: - Verified employers
+
+/// Big brands that scammers like to pretend to be. Jobs using these names must link to the brand's own hiring site.
+let impersonatedBrands = ["amazon", "apple", "google", "microsoft", "meta", "facebook", "walmart", "target", "costco", "netflix", "disney", "pfizer",
+    "unitedhealth", "cvs", "walgreens", "fedex", "ups", "usps", "coca-cola", "pepsico", "nike", "paypal", "chase", "wells fargo", "bank of america",
+    "citi", "capital one", "american express", "verizon", "at&t", "t-mobile", "comcast", "humana", "aetna", "cigna", "kaiser", "deloitte", "ibm", "oracle",
+    "tesla", "spacex", "airbnb", "uber", "lyft", "doordash", "instacart", "home depot", "lowe's", "best buy", "kroger", "geico", "state farm", "progressive",
+    "allstate", "usaa", "american red cross", "salvation army", "unicef", "world health organization", "united nations"]
+
+/// Letters-only lowercase, for comparing a company name with a link.
+func squash(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
+
+/// Does this link look like it belongs to this company (its name appears in the host or the hiring-site path)?
+public func linkMatchesCompany(_ link: String, _ company: String) -> Bool {
+    guard let u = URL(string: link) else { return false }
+    let words = company.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count >= 3 && !["inc", "llc", "corp", "the", "and", "group", "company", "holdings", "services"].contains($0) }
+    guard !words.isEmpty else { return false }
+    let hay = squash((u.host ?? "") + u.path)
+    let full = squash(words.joined())
+    if hay.contains(full.prefix(12)) { return true }
+    return words.contains { $0.count >= 4 && hay.contains($0) } || hay.contains(squash(String(words[0].prefix(5))))
+}
+
+/// A brand name used by a listing that doesn't link to the brand's own hiring site.
+public func impersonation(company: String, applyLink: String) -> String? {
+    let c = company.lowercased()
+    guard let brand = impersonatedBrands.first(where: { c == $0 || c.hasPrefix($0 + " ") || c.hasPrefix($0 + ",") }) else { return nil }
+    return linkMatchesCompany(applyLink, brand) ? nil : "claims to be \(company) but doesn't link to its hiring site"
+}
+
+/// Why a job's employer counts as verified, or nil if it can't be verified.
+public func verification(_ j: Job) -> String? {
+    let via = j.applyVia.isEmpty ? j.source : j.applyVia
+    if readers[j.source] != nil { return "Posted on \(j.company)'s own hiring site (\(j.source))" }
+    if !j.followUrl.isEmpty, companyBoardLink(j.followUrl) != nil, linkMatchesCompany(j.followUrl, j.company) {
+        return "Links to \(j.company)'s own hiring site (\(via))"
+    }
+    if !j.followUrl.isEmpty, !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company) {
+        return "Links to \(j.company)'s own website"
+    }
+    return nil
 }

@@ -105,4 +105,15 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(locationCheck("Remote, Toronto", remoteFlag: true))
         XCTAssertEqual(locationCheck("Remote - United States", remoteFlag: true), "US-wide")
     }
+
+    func testRealEmployers() {
+        XCTAssertNotNil(impersonation(company: "Amazon", applyLink: "https://forms.gle/abc"))
+        XCTAssertNil(impersonation(company: "Amazon", applyLink: "https://www.amazon.jobs/en/jobs/123"))
+        XCTAssertNil(impersonation(company: "Small Biz LLC", applyLink: "https://example.com/apply"))
+        XCTAssertTrue(linkMatchesCompany("https://boards.greenhouse.io/teleperformance/jobs/1", "Teleperformance"))
+        XCTAssertTrue(linkMatchesCompany("https://concentrix.wd1.myworkdayjobs.com/External", "Concentrix"))
+        XCTAssertFalse(linkMatchesCompany("https://jobs.lever.co/acme/1", "Teleperformance"))
+        XCTAssertGreaterThan(scamScore(title: "Data Entry", desc: "Apply here: https://forms.gle/xyz", company: "X Co", pay: "", category: Cat.data).score, 2)
+        XCTAssertGreaterThan(scamScore(title: "Chat Agent", desc: "The interview will be held via text with our hiring manager.", company: "X Co", pay: "", category: Cat.chat).score, 2)
+    }
 }

@@ -274,6 +274,23 @@ final class AppModel {
         store.persistSoon(); reload()
         show(was ? "Removed from Saved" : "Saved for later — see Saved")
     }
+    /// Report a job as a scam: it's hidden, and the company is never shown again.
+    func reportScam(_ j: Job) {
+        let name = j.company.trimmingCharacters(in: .whitespaces)
+        var x = settings
+        if !name.isEmpty && !x.blockedCompanies.contains(where: { $0.lowercased() == name.lowercased() }) { x.blockedCompanies.append(name) }
+        x.trustCompanies.removeAll { $0.lowercased() == name.lowercased() }
+        settings = x
+        store.write { cs, s, _ in
+            s.hidden[j.id] = Date(); s.bump(Counter.reported)
+            if let i = cs.firstIndex(where: { $0.name.lowercased() == name.lowercased() && $0.origin != "" }) {
+                s.removed.append(name.lowercased()); cs.remove(at: i)
+            }
+        }
+        store.persistSoon(); reload()
+        show("Reported. You won't see jobs from \(name) again (undo under Settings › Jobs › Never show these companies).")
+    }
+
     func toggleFavorite(_ company: String) {
         let key = company.trimmingCharacters(in: .whitespaces).lowercased()
         guard !key.isEmpty else { return }

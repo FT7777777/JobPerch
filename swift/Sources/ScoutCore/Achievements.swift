@@ -25,6 +25,7 @@ public enum Counter {
     public static let myAdded = "myAdded", hidden = "hidden", trusted = "trusted", exports = "exports", stopped = "stopped"
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
+    public static let reported = "reported"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
 }
@@ -189,6 +190,8 @@ private let allDefs: [Def] = {
     d += family("scams", "Staying safe", "shield.lefthalf.filled", [1, 10, 50, 100, 250, 500, 1000, 2500],
                 names: ["Scam Spotter", "Scam Dodger", "Shield Up", "Fraud Fighter", "Watchdog", "Guardian", "Fortress", "Untouchable"],
                 { "Have \($0) likely scams filtered out for you" }, { $0.counters[Counter.scamsAvoided] ?? 0 })
+    d += family("reported", "Staying safe", "exclamationmark.shield", [1, 5, 10], names: ["Whistleblower", "Scam Buster", "Neighborhood Watch"],
+                { "Report \(plural($0, "scam"))" }, { $0.counters[Counter.reported] ?? 0 })
     d += family("trust", "Staying safe", "checkmark.shield", [1, 5, 10], names: ["Second Opinion", "Fact Checker", "Fair Judge"],
                 { "Mark \(plural($0, "company", "companies")) as Not a scam after checking" }, { $0.counters[Counter.trusted] ?? 0 })
 

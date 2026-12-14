@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.0.6 — Dec 14, 2026
+- Know what's real: each job now shows **Verified employer** (it's on the company's own hiring site, or links straight to it; hover to see why) or **Not verified**. A Verified button above the list, and a setting, show only verified employers.
+- Look-alike scams are left out: job-board listings using a big brand's name (Amazon, Walmart, CVS, banks and others) that don't go to that brand's own hiring site.
+- New scam checks: applications through Google Forms, short links or chat links; interviews by text or chat; equipment-payment setups; too-good-to-be-true pitches.
+- Companies are only added automatically when the hiring site really belongs to them (not a staffing agency or look-alike).
+- Report as a scam (in each job's … menu) hides the job and never shows that company again.
+
 ## 2.0.5 — Dec 14, 2026
 - One click for remote jobs on every site WFH Scout can't read: "Remote jobs on all 18 sites" on More Job Sites opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and the rest in your browser, each already searched for US remote jobs. The same is in a new Other Sites menu on the Jobs page, along with each site on its own. You can also search all sites for your own keywords, or just the top 5.
 

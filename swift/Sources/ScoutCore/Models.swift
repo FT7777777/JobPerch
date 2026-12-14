@@ -267,6 +267,10 @@ public struct Settings: Codable, Hashable, Sendable {
     public var favoritesFirst: Bool = true
     /// Show the estimated competition on each job.
     public var showCompetition: Bool = true
+    /// Only show jobs whose employer could be verified.
+    public var onlyVerified: Bool = false
+    /// Show the Verified employer tag.
+    public var showVerified: Bool = true
     /// Keep sorting, grouping and filters between launches.
     public var rememberView: Bool = true
     /// Job list: only new jobs.
@@ -328,7 +332,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -384,6 +388,7 @@ public struct Settings: Codable, Hashable, Sendable {
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
         favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false); showCompetition = v(.showCompetition, true)
+        onlyVerified = v(.onlyVerified, false); showVerified = v(.showVerified, true)
         rememberView = v(.rememberView, base.rememberView)
         viewOnlyNew = v(.viewOnlyNew, base.viewOnlyNew)
         viewOnlyMine = v(.viewOnlyMine, base.viewOnlyMine)
@@ -464,6 +469,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
         try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites); try c.encode(showCompetition, forKey: .showCompetition)
+        try c.encode(onlyVerified, forKey: .onlyVerified); try c.encode(showVerified, forKey: .showVerified)
         try c.encode(rememberView, forKey: .rememberView)
         try c.encode(viewOnlyNew, forKey: .viewOnlyNew)
         try c.encode(viewOnlyMine, forKey: .viewOnlyMine)

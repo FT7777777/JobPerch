@@ -162,6 +162,11 @@ struct SafetySettings: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Form {
+            Section("Real employers") {
+                Toggle("Only show jobs from verified employers", isOn: model.binding(\.onlyVerified))
+                Text("Verified means the job is on the company's own hiring site, or the listing links straight to it. Job-board listings that use a big brand's name (Amazon, Walmart, CVS…) without going to that brand's own site are always left out.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Scam filter") {
                 Picker("How strict", selection: model.binding(\.scamLevel)) {
                     Text("Relaxed — only clear scams").tag("relaxed")
@@ -243,6 +248,7 @@ struct AppearanceSettings: View {
                 Toggle("Location and who can apply", isOn: model.binding(\.showLocation))
                 Toggle("Time to apply", isOn: model.binding(\.showApplyTime))
                 Toggle("Estimated competition", isOn: model.binding(\.showCompetition))
+                Toggle("Verified employer tag", isOn: model.binding(\.showVerified))
                 Toggle("Matching resume skills", isOn: model.binding(\.showSkills))
                 Toggle("One-line description", isOn: model.binding(\.showSummaries))
                 Toggle("Compact rows", isOn: model.binding(\.compactRows))

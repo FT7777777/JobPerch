@@ -225,9 +225,12 @@ public final class Scanner: @unchecked Sendable {
             if spec.isEmployerSite == true {
                 j.followUrl = j.url
             } else if let d = await directApplyLink(j.url) {
+                // A big brand's name on a listing that doesn't go to that brand's own hiring site is a classic scam.
+                if let why = impersonation(company: j.company, applyLink: d.url) { countReason("possible scam: " + why); return }
                 j.followUrl = d.url
                 if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
-                if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil {
+                // Only add the employer when the hiring site really is theirs (not a staffing agency or look-alike).
+                if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil, linkMatchesCompany(d.url, j.company) {
                     noteFound(j, board)
                 }
             } else if st.requireDirectLink {
