@@ -144,6 +144,18 @@ struct JobsView: View {
             let fav = list.filter { model.isFavorite($0.company) }
             if !fav.isEmpty { list = fav + list.filter { !model.isFavorite($0.company) } }
         }
+        // Repeat postings (same title at the same company): keep the first (best-sorted) one and count the rest.
+        var repeats: [String: Int] = [:]
+        if s.collapseRepeats {
+            var seen: [String: String] = [:]   // key -> id of the kept job
+            var kept: [Job] = []
+            for j in list {
+                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " }
+                if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }
+            }
+            list = kept
+        }
+        model.listCache.repeats = repeats
         return list
     }
 }
@@ -279,6 +291,11 @@ struct JobRow: View {
                         Text(j.title).font(.title3.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
                         if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(.green) }
+                        if let more = model.listCache.repeats[j.id], more > 0 {
+                            Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.caption.bold())
+                                .padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.15), in: Capsule())
+                                .help("\(j.company) posted this same job \(more + 1) times (for example in different states or teams). Shown once to keep the list tidy.")
+                        }
                     }
                     HStack(spacing: 6) {
                         Button { model.companySheet = CompanyRef(name: j.company) } label: {

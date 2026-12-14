@@ -506,6 +506,8 @@ final class AppModel {
 
 /// Keeps the last filtered job list and what it was built from.
 final class ListCache {
+    /// For each job shown, how many repeat postings were folded into it.
+    var repeats: [String: Int] = [:]
     private var settings: ScoutSettings?
     private var key: [Int] = []
     private var value: [Job] = []

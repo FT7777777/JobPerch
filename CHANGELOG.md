@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.1.0 — Dec 14, 2026
+- Tidier list: when a company posts the same job many times (for example once per state), it shows as one row with "+12 similar postings". Turn this off in Settings › Appearance.
 - Top picks for you: the 3 best jobs right now (new, verified, high stars, lower competition, your favorites and resume skills) in a card above the list, with Apply and Save buttons.
 - Saved jobs show whether they're still open, or may have closed because they weren't in your latest search, and whether you've applied.
 - A two-week activity chart on Applied: applications per day, with your daily goal marked and goal days in green.
