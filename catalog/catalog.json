@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-14T14:39:38Z",
+ "updated": "2026-12-14T19:01:05Z",
  "companies": [
   {
    "name": "66degrees",
@@ -11,10 +11,9 @@
    "token": "66degrees",
    "openings": 16,
    "usRemote": 2,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "16 openings",
-    "website 66degrees.com registered 11+ years ago",
     "seen on earlier days"
    ],
    "website": "66degrees.com",
@@ -50,10 +49,9 @@
    "token": "affinipay1",
    "openings": 34,
    "usRemote": 21,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "34 openings",
-    "website 404-tpa-276.mktoweb.com registered 18+ years ago",
     "seen on earlier days"
    ],
    "website": "404-tpa-276.mktoweb.com",
@@ -67,11 +65,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AbbVie",
    "token": "AbbVie",
-   "openings": 2108,
-   "usRemote": 39,
+   "openings": 2090,
+   "usRemote": 32,
    "reputation": 60,
    "signals": [
-    "2108 openings",
+    "2090 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -85,11 +83,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/abbvie",
    "token": "abbvie",
-   "openings": 2108,
-   "usRemote": 39,
+   "openings": 2090,
+   "usRemote": 32,
    "reputation": 60,
    "signals": [
-    "2108 openings",
+    "2090 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -103,12 +101,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/acadiapharmaceuticals",
    "token": "acadiapharmaceuticals",
-   "openings": 33,
+   "openings": 32,
    "usRemote": 13,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
-    "33 openings",
-    "website ir.acadia.com registered 29+ years ago",
+    "32 openings",
     "seen on earlier days"
    ],
    "website": "ir.acadia.com",
@@ -158,12 +155,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/acuitymd",
    "token": "acuitymd",
-   "openings": 13,
-   "usRemote": 11,
-   "reputation": 75,
+   "openings": 12,
+   "usRemote": 10,
+   "reputation": 60,
    "signals": [
-    "13 openings",
-    "website acuitymd.com registered 8+ years ago",
+    "12 openings",
     "seen on earlier days"
    ],
    "website": "acuitymd.com",
@@ -179,10 +175,9 @@
    "token": "adaptivebiotechnologies",
    "openings": 24,
    "usRemote": 19,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "24 openings",
-    "website investors.adaptivebiotech.com registered 20+ years ago",
     "seen on earlier days"
    ],
    "website": "investors.adaptivebiotech.com",
@@ -198,10 +193,9 @@
    "token": "addepar1",
    "openings": 108,
    "usRemote": 15,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "108 openings",
-    "website addepar.com registered 17+ years ago",
     "seen on earlier days"
    ],
    "website": "addepar.com",
@@ -217,10 +211,10 @@
    "token": "Afresh",
    "openings": 12,
    "usRemote": 8,
-   "reputation": 75,
+   "reputation": 70,
    "signals": [
     "12 openings",
-    "website afresh.com registered 29+ years ago",
+    "lists pay",
     "seen on earlier days"
    ],
    "website": "afresh.com",
@@ -236,10 +230,10 @@
    "token": "afresh",
    "openings": 12,
    "usRemote": 8,
-   "reputation": 75,
+   "reputation": 70,
    "signals": [
     "12 openings",
-    "website afresh.com registered 29+ years ago",
+    "lists pay",
     "seen on earlier days"
    ],
    "website": "afresh.com",
@@ -255,13 +249,32 @@
    "token": "agilityrobotics",
    "openings": 59,
    "usRemote": 13,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "59 openings",
-    "website cdn.prod.website-files.com registered 7+ years ago",
     "seen on earlier days"
    ],
    "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AHEAD",
+   "group": "Shared list",
+   "url": "https://jobs.lever.co/thinkahead",
+   "ats": "Lever",
+   "atsUrl": "https://jobs.lever.co/thinkahead",
+   "token": "thinkahead",
+   "openings": 115,
+   "usRemote": 54,
+   "reputation": 85,
+   "signals": [
+    "115 openings",
+    "lists pay",
+    "website ahead.com registered 27+ years ago",
+    "seen on earlier days"
+   ],
+   "website": "ahead.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -272,11 +285,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/air",
    "token": "air",
-   "openings": 42,
+   "openings": 43,
    "usRemote": 10,
    "reputation": 60,
    "signals": [
-    "42 openings",
+    "43 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -290,11 +303,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/airspace",
    "token": "airspace",
-   "openings": 21,
+   "openings": 22,
    "usRemote": 11,
    "reputation": 60,
    "signals": [
-    "21 openings",
+    "22 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -310,10 +323,9 @@
    "token": "akidolabs",
    "openings": 32,
    "usRemote": 2,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "32 openings",
-    "website akidolabs.com registered 12+ years ago",
     "seen on earlier days"
    ],
    "website": "akidolabs.com",
@@ -327,11 +339,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/alarmcom",
    "token": "alarmcom",
-   "openings": 95,
+   "openings": 96,
    "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "95 openings",
+    "96 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -400,11 +412,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/allego",
    "token": "allego",
-   "openings": 17,
-   "usRemote": 5,
+   "openings": 16,
+   "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "17 openings",
+    "16 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -436,11 +448,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/aloyoga",
    "token": "aloyoga",
-   "openings": 434,
+   "openings": 433,
    "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "434 openings",
+    "433 openings",
     "seen on earlier days"
    ],
    "website": "cdn.builder.io",
@@ -472,11 +484,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/alphasense",
    "token": "alphasense",
-   "openings": 166,
-   "usRemote": 41,
+   "openings": 165,
+   "usRemote": 40,
    "reputation": 70,
    "signals": [
-    "166 openings",
+    "165 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -511,9 +523,10 @@
    "token": "amperity",
    "openings": 14,
    "usRemote": 1,
-   "reputation": 60,
+   "reputation": 75,
    "signals": [
     "14 openings",
+    "website per.amperity.com registered 11+ years ago",
     "seen on earlier days"
    ],
    "website": "per.amperity.com",
@@ -545,11 +558,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/anaplan",
    "token": "anaplan",
-   "openings": 121,
+   "openings": 124,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "121 openings",
+    "124 openings",
     "seen on earlier days"
    ],
    "website": "anaplan.com",
@@ -563,11 +576,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/andurilindustries",
    "token": "andurilindustries",
-   "openings": 2635,
-   "usRemote": 23,
+   "openings": 2629,
+   "usRemote": 22,
    "reputation": 60,
    "signals": [
-    "2635 openings",
+    "2629 openings",
     "seen on earlier days"
    ],
    "website": "cdn.sanity.io",
@@ -581,11 +594,11 @@
    "ats": "Lever",
    "atsUrl": "https://jobs.lever.co/dnb",
    "token": "dnb",
-   "openings": 79,
+   "openings": 80,
    "usRemote": 3,
    "reputation": 75,
    "signals": [
-    "79 openings",
+    "80 openings",
     "website dnb.com registered 32+ years ago",
     "seen on earlier days"
    ],
@@ -620,11 +633,10 @@
    "token": "plan-left-llc",
    "openings": 9,
    "usRemote": 5,
-   "reputation": 78,
+   "reputation": 63,
    "signals": [
     "9 openings",
     "lists pay",
-    "website planleft.com registered 16+ years ago",
     "seen on earlier days"
    ],
    "website": "planleft.com",
@@ -640,31 +652,12 @@
    "token": "questanalytics",
    "openings": 4,
    "usRemote": 2,
-   "reputation": 63,
+   "reputation": 53,
    "signals": [
     "4 openings",
-    "website questanalytics.com registered 23+ years ago"
-   ],
-   "website": "questanalytics.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "Think Ahead",
-   "group": "Shared list",
-   "url": "https://jobs.lever.co/thinkahead",
-   "ats": "Lever",
-   "atsUrl": "https://jobs.lever.co/thinkahead",
-   "token": "thinkahead",
-   "openings": 114,
-   "usRemote": 53,
-   "reputation": 75,
-   "signals": [
-    "114 openings",
-    "website ahead.com registered 27+ years ago",
     "seen on earlier days"
    ],
-   "website": "ahead.com",
+   "website": "questanalytics.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -677,12 +670,11 @@
    "token": "toptal",
    "openings": 22,
    "usRemote": 10,
-   "reputation": 100,
+   "reputation": 85,
    "signals": [
     "posts on 2 job boards",
     "22 openings",
     "lists pay",
-    "website toptal.com registered 16+ years ago",
     "seen on earlier days"
    ],
    "website": "toptal.com",
@@ -710,20 +702,6 @@
   }
  ],
  "sources": [
-  {
-   "name": "Jobspresso",
-   "kind": "rss",
-   "url": "https://jobspresso.co/?feed=job_feed",
-   "fields": {
-    "id": "guid|link",
-    "title": "title",
-    "company": "job_listing:company",
-    "location": "job_listing:location",
-    "desc": "description",
-    "posted": "pubDate",
-    "url": "link"
-   }
-  },
   {
    "name": "NoDesk",
    "kind": "rss",
