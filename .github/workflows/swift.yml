@@ -17,8 +17,8 @@ jobs:
   build:
     # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
     continue-on-error: true
-    # Standard macOS 15 machines (the largest pool); the Toolchain step switches to Xcode 26.
-    runs-on: macos-15
+    # Intel Macs (these got our builds through when the others were backed up); the Toolchain step switches to Xcode 26.
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: swift
