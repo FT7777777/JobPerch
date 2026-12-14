@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.0.4 — Dec 14, 2026
+- More Job Sites: a new sidebar page that opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and 13 more in your browser, already searched for your keywords and date range (quick keyword buttons for call center, chat support, data entry and more).
+- Finds new companies and job boards on its own, right on your Mac, with no GitHub needed: after searches it checks employers it sees on job boards for real US-remote openings and looks for job feeds on job sites. Turn it off or run it now in Settings › Companies & sources.
+- About 30 more achievements: job-site searches, companies and boards found on their own, different hiring systems, weekly streaks, chat and data entry jobs.
+- More color: colored sidebar icons, a soft blue-green backdrop behind the glass, colored job-type tags, section headers with counts, and colored stats on Applied.
+
 ## 2.0.3 — Dec 14, 2026
 - 143 more remote-friendly employers (telehealth and health-tech, remote-first tech companies, online education, AI data work, travel and retail, staffing and virtual-assistant firms, credit bureaus, tax and mortgage companies), for over 1,000 in all.
 - 6 more job boards built in (Jobspresso, NoDesk, Remote First Jobs, Authentic Jobs, Himalayas newest jobs and RemoteOK's support jobs), for 17 in all, and the discovery robot now explores about 60 more job sites.

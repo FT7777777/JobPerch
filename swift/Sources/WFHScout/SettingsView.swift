@@ -115,6 +115,18 @@ struct SourcesSettings: View {
     var body: some View {
         let s = model.settings
         Form {
+            Section("Finding new companies and job boards") {
+                Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
+                Text("Works without GitHub: WFH Scout checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Look now") {
+                    Task {
+                        let r = await Discovery.run(model.store, force: true)
+                        model.reload()
+                        model.show("Found \(r.companies.count) companies and \(r.boards.count) job boards")
+                    }
+                }
+            }
             Section("Adding companies automatically") {
                 Toggle("Use the shared company list (updates every day)", isOn: model.binding(\.useCatalog))
                 LabeledContent("Minimum reputation for shared-list companies") {
@@ -317,7 +329,7 @@ struct ComfortSettings: View {
             Section("Keyboard shortcuts") {
                 LabeledContent("Find remote jobs", value: "⌘R")
                 LabeledContent("Stop a search", value: "⌘.")
-                LabeledContent("Go to Jobs, Saved, Companies, Add, Applied, Achievements, History", value: "⌘1 – ⌘7")
+                LabeledContent("Go to Jobs, Saved, More Job Sites, Companies, Add, Applied, Achievements, History", value: "⌘1 – ⌘8")
                 LabeledContent("Settings window", value: "⌘,")
             }
         }.formStyle(.grouped)

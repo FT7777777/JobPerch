@@ -80,11 +80,11 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", saved = "Saved", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
+    case jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
     var id: String { rawValue }
     /// Sidebar sections.
     static let groups: [(title: String, items: [SidebarItem])] = [
-        ("Find jobs", [.jobs, .saved]), ("Companies", [.companies, .add]),
+        ("Find jobs", [.jobs, .saved, .sites]), ("Companies", [.companies, .add]),
         ("Your progress", [.applied, .achievements, .history]),
     ]
     /// One line under the page title saying what the page is for.
@@ -92,11 +92,25 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .jobs: return "Remote jobs open to you, best first"
         case .saved: return "Jobs to apply to later and favorite companies"
+        case .sites: return "LinkedIn, Indeed and more, opened in your browser"
         case .companies: return "Employers checked on every search"
         case .add: return "Add employers by link, list or bookmarks"
         case .applied: return "Track where you applied"
         case .achievements: return "Badges for searching and applying"
         case .history: return "Your last 30 searches"
+        }
+    }
+    /// Each page's color in the sidebar.
+    var color: Color {
+        switch self {
+        case .jobs: return .blue
+        case .saved: return .teal
+        case .sites: return .cyan
+        case .companies: return .indigo
+        case .add: return .mint
+        case .applied: return .green
+        case .achievements: return .yellow
+        case .history: return .orange
         }
     }
     /// Name saved in settings for the start page.
@@ -105,6 +119,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .jobs: return "briefcase"
         case .saved: return "bookmark"
+        case .sites: return "safari"
         case .companies: return "building.2"
         case .add: return "plus.rectangle.on.rectangle"
         case .applied: return "checkmark.seal"
@@ -125,9 +140,13 @@ struct ContentView: View {
                 ForEach(SidebarItem.groups, id: \.title) { g in
                     Section(g.title) {
                         ForEach(g.items) { s in
-                            Label(s.rawValue, systemImage: s.icon)
-                                .badge(badge(s))
-                                .tag(s)
+                            Label {
+                                Text(s.rawValue)
+                            } icon: {
+                                Image(systemName: s.icon).foregroundStyle(s.color)
+                            }
+                            .badge(badge(s))
+                            .tag(s)
                         }
                     }
                 }
@@ -148,9 +167,12 @@ struct ContentView: View {
                 case .applied: AppliedView()
                 case .achievements: AchievementsView()
                 case .saved: SavedView()
+                case .sites: JobSitesView()
                 case .history: HistoryView(openJobs: { section = .jobs })
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { AppBackdrop() }
             .navigationTitle(section.rawValue)
             .navigationSubtitle(section.subtitle)
             .toolbar {
@@ -315,5 +337,39 @@ struct ConfettiView: View {
                 }
             }
         }
+    }
+}
+
+/// A soft blue-green wash behind every page, so the glass cards have color to pick up.
+struct AppBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.solidCards) private var solid
+    var body: some View {
+        if solid { Color.clear } else {
+            let o = scheme == .dark ? 0.22 : 0.14
+            ZStack {
+                LinearGradient(colors: [Color.blue.opacity(o), Color.teal.opacity(o * 0.6), Color.green.opacity(o)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(colors: [Color.cyan.opacity(o), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+/// A color for each job type, used on tags and section headers.
+func categoryColor(_ c: String) -> Color {
+    switch c {
+    case Cat.callCenter: return .blue
+    case Cat.chat: return .cyan
+    case Cat.service: return .teal
+    case Cat.data: return .indigo
+    case Cat.health, Cat.clinical: return .green
+    case Cat.insClaim: return .mint
+    case Cat.finance, Cat.accounting: return Color(red: 0.1, green: 0.55, blue: 0.4)
+    case Cat.sales, Cat.marketing: return .orange
+    case Cat.it, Cat.tech, Cat.ai: return Color(red: 0.25, green: 0.4, blue: 0.85)
+    case Cat.education, Cat.translation, Cat.writing: return Color(red: 0.75, green: 0.55, blue: 0.1)
+    default: return .gray
     }
 }

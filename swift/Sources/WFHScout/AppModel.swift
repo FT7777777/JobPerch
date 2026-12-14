@@ -165,6 +165,20 @@ final class AppModel {
             notify(title: "Search finished", body: "\(total) jobs in WFH Scout, no new ones this time.")
         }
         if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
+        // Look for new employers and job boards in the background (at most once a day).
+        let st = store
+        Task.detached(priority: .utility) {
+            let r = await Discovery.run(st, log: { st.log($0) })
+            if !r.companies.isEmpty || !r.boards.isEmpty {
+                await MainActor.run {
+                    self.reload()
+                    var parts: [String] = []
+                    if !r.companies.isEmpty { parts.append("\(r.companies.count) new compan\(r.companies.count == 1 ? "y" : "ies")") }
+                    if !r.boards.isEmpty { parts.append("\(r.boards.count) new job board\(r.boards.count == 1 ? "" : "s")") }
+                    self.show("Found " + parts.joined(separator: " and ") + " on its own")
+                }
+            }
+        }
         let fresh = results.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
         guard settings.notify, fresh.count >= max(settings.notifyMinNew, 1), !NSApp.isActive else { return }
         let top = fresh.max { $0.stars < $1.stars } ?? first

@@ -1,0 +1,124 @@
+import SwiftUI
+import ScoutCore
+
+/// A job site the app can't read itself, opened in your browser with your keywords.
+struct JobSite: Identifiable {
+    let name: String
+    let icon: String
+    let color: Color
+    let note: String
+    let url: (_ q: String, _ days: Int) -> String
+    var id: String { name }
+}
+
+private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
+
+let jobSites: [JobSite] = [
+    JobSite(name: "LinkedIn", icon: "person.2.wave.2", color: .blue, note: "Remote, United States") { q, d in
+        "https://www.linkedin.com/jobs/search/?keywords=\(enc(q))&f_WT=2&geoId=103644278&f_TPR=r\(d * 86400)" },
+    JobSite(name: "Indeed", icon: "magnifyingglass.circle", color: .indigo, note: "Remote") { q, d in
+        "https://www.indeed.com/jobs?q=\(enc(q))&l=Remote&fromage=\(min(d, 14))" },
+    JobSite(name: "ZipRecruiter", icon: "bolt.circle", color: .green, note: "Remote (USA)") { q, d in
+        "https://www.ziprecruiter.com/jobs-search?search=\(enc(q))&location=Remote+%28USA%29&days=\(d)" },
+    JobSite(name: "Glassdoor", icon: "building.2", color: .mint, note: "Remote") { q, _ in
+        "https://www.glassdoor.com/Job/jobs.htm?sc.keyword=\(enc(q))&locKeyword=Remote" },
+    JobSite(name: "Google Jobs", icon: "globe", color: .cyan, note: "Jobs from across the web") { q, _ in
+        "https://www.google.com/search?q=\(enc(q + " remote jobs"))&ibp=htl;jobs" },
+    JobSite(name: "Monster", icon: "m.circle", color: .teal, note: "Remote") { q, _ in
+        "https://www.monster.com/jobs/search?q=\(enc(q))&where=remote" },
+    JobSite(name: "SimplyHired", icon: "s.circle", color: .blue, note: "Remote") { q, _ in
+        "https://www.simplyhired.com/search?q=\(enc(q))&l=remote" },
+    JobSite(name: "CareerBuilder", icon: "hammer.circle", color: .orange, note: "Remote") { q, _ in
+        "https://www.careerbuilder.com/jobs?keywords=\(enc(q))&location=remote" },
+    JobSite(name: "Snagajob", icon: "clock.badge.checkmark", color: .yellow, note: "Hourly and part-time") { q, _ in
+        "https://www.snagajob.com/search?q=\(enc(q))&w=remote" },
+    JobSite(name: "FlexJobs", icon: "checkmark.seal", color: .green, note: "Hand-screened (paid site)") { q, _ in
+        "https://www.flexjobs.com/search?search=\(enc(q))" },
+    JobSite(name: "Virtual Vocations", icon: "laptopcomputer", color: .teal, note: "Telecommute jobs") { q, _ in
+        "https://www.virtualvocations.com/jobs/q-\(enc(q))" },
+    JobSite(name: "Remote.co", icon: "house.and.flag", color: .mint, note: "Remote-only") { q, _ in
+        "https://remote.co/remote-jobs/search/?search_keywords=\(enc(q))" },
+    JobSite(name: "We Work Remotely", icon: "network", color: .indigo, note: "Remote-only") { q, _ in
+        "https://weworkremotely.com/remote-jobs/search?term=\(enc(q))" },
+    JobSite(name: "Remotive", icon: "airplane.circle", color: .cyan, note: "Remote-only") { q, _ in
+        "https://remotive.com/remote-jobs?query=\(enc(q))" },
+    JobSite(name: "USAJOBS", icon: "flag", color: .blue, note: "Federal government, remote") { q, _ in
+        "https://www.usajobs.gov/search/results/?k=\(enc(q))&wfh=true" },
+    JobSite(name: "Dice", icon: "die.face.5", color: .orange, note: "Tech, remote") { q, _ in
+        "https://www.dice.com/jobs?q=\(enc(q))&filters.workplaceTypes=Remote" },
+    JobSite(name: "Built In", icon: "square.stack.3d.up", color: .teal, note: "Tech companies, remote") { q, _ in
+        "https://builtin.com/jobs/remote?search=\(enc(q))" },
+    JobSite(name: "Idealist", icon: "leaf", color: .green, note: "Nonprofits") { q, _ in
+        "https://www.idealist.org/en/jobs?q=\(enc(q))&locationType=REMOTE" },
+]
+
+/// Opens job sites WFH Scout can't read, already searched for your keywords.
+struct JobSitesView: View {
+    @Environment(AppModel.self) private var model
+    private let quick = ["call center", "customer service", "chat support", "data entry", "contact center", "virtual assistant",
+                         "medical billing", "claims", "insurance", "bank", "work from home"]
+
+    var body: some View {
+        let s = model.settings
+        let q = s.siteKeywords.trimmingCharacters(in: .whitespaces)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("These sites don't let apps read their listings, so WFH Scout opens them in your browser, already searched for you.")
+                        .foregroundStyle(.secondary)
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Keywords, e.g. call center", text: model.binding(\.siteKeywords))
+                            .textFieldStyle(.roundedBorder).font(.title3)
+                        Picker("Posted within", selection: model.binding(\.siteDays)) {
+                            Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("1 month").tag(30)
+                        }.frame(width: 190)
+                    }
+                    FlowLayout(spacing: 6) {
+                        ForEach(quick, id: \.self) { k in
+                            Button(k) { var x = model.settings; x.siteKeywords = k; model.settings = x }
+                                .buttonStyle(.bordered).controlSize(.small)
+                                .tint(k == q ? .accentColor : .secondary)
+                        }
+                    }
+                    Button { openAll(q, s.siteDays) } label: { Label("Open the top 5 in my browser", systemImage: "rectangle.stack.badge.plus") }
+                        .buttonStyle(.borderedProminent).disabled(q.isEmpty)
+                }
+                .padding(16).glassCard()
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 14)], spacing: 14) {
+                    ForEach(jobSites) { site in
+                        Button { open(site, q, s.siteDays) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: site.icon).font(.title2).foregroundStyle(.white)
+                                    .frame(width: 44, height: 44)
+                                    .background(LinearGradient(colors: [site.color, site.color.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(site.name).font(.headline).foregroundStyle(.primary)
+                                    Text(site.note).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "arrow.up.right.square").foregroundStyle(.secondary)
+                            }
+                            .padding(12).frame(maxWidth: .infinity).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).glassCard(cornerRadius: 14)
+                        .disabled(q.isEmpty)
+                        .help(q.isEmpty ? "Type keywords first" : "Search \(site.name) for “\(q)”")
+                    }
+                }
+                Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFH Scout will check it on every search.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(20)
+        }
+    }
+
+    private func open(_ site: JobSite, _ q: String, _ days: Int) {
+        guard !q.isEmpty else { return }
+        model.open(site.url(q, days))
+        model.store.write { _, s, _ in s.bump(Counter.sitesOpened) }
+        model.store.persistSoon()
+    }
+    private func openAll(_ q: String, _ days: Int) { for site in jobSites.prefix(5) { open(site, q, days) } ; model.reload() }
+}

@@ -215,7 +215,13 @@ struct JobSection: View {
     let showCategory: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack { Text(title).font(.title3.bold()); Text("\(jobs.count)").foregroundStyle(.secondary) }
+            HStack(spacing: 8) {
+                Circle().fill(categoryColor(title) == .gray ? Color.accentColor : categoryColor(title)).frame(width: 10, height: 10)
+                Text(title).font(.title2.bold())
+                Text("\(jobs.count)").font(.callout.bold().monospacedDigit()).padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(Color.accentColor.opacity(0.15), in: Capsule())
+            }
+            .padding(.top, 6)
             LazyVStack(spacing: 0) {   // only rows on screen are built, so long lists stay fast
                 ForEach(jobs) { j in
                     JobRow(job: j, showCategory: showCategory)
@@ -340,7 +346,7 @@ struct FlowChips: View {
         let j = job
         let s = model.settings
         FlowLayout(spacing: 6) {
-            if showCategory { Chip(text: j.category, icon: "tag") }
+            if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
             if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
             if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .teal) }
             if s.showApplyTime && j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }

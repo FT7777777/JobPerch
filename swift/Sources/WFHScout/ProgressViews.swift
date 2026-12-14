@@ -10,11 +10,11 @@ struct AppliedView: View {
         let rows = model.state.tracker.values.sorted { $0.applied > $1.applied }
         VStack(spacing: 0) {
             HStack(spacing: 18) {
-                StatTile(value: model.stats.today, label: "today")
-                StatTile(value: model.stats.week, label: "this week")
-                StatTile(value: model.stats.total, label: "applied")
-                StatTile(value: model.stats.interviews, label: "interviews")
-                StatTile(value: model.stats.streak, label: "day streak")
+                StatTile(value: model.stats.today, label: "today", color: .blue)
+                StatTile(value: model.stats.week, label: "this week", color: .teal)
+                StatTile(value: model.stats.total, label: "applied", color: .green)
+                StatTile(value: model.stats.interviews, label: "interviews", color: .indigo)
+                StatTile(value: model.stats.streak, label: "day streak", color: .orange)
                 Spacer()
                 Button { exporting = true } label: { Label("Export spreadsheet", systemImage: "tablecells") }.disabled(rows.isEmpty)
             }
@@ -72,12 +72,14 @@ struct CSVDoc: FileDocument {
 struct StatTile: View {
     let value: Int
     let label: String
+    var color: Color = .accentColor
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(value)").font(.system(.title, design: .rounded).bold()).contentTransition(.numericText())
+            Text("\(value)").font(.system(.title, design: .rounded).bold()).foregroundStyle(color).contentTransition(.numericText())
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
         .glassCard(cornerRadius: 12)
     }
 }

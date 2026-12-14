@@ -25,6 +25,7 @@ public enum Counter {
     public static let myAdded = "myAdded", hidden = "hidden", trusted = "trusted", exports = "exports", stopped = "stopped"
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
+    public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
 }
 
@@ -33,7 +34,7 @@ public struct Stats: Sendable {
     public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
-    public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0
+    public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0
     public var perType: [String: Int] = [:]
     public var payAtLeast: [Int: Int] = [:]
     public var counters: [String: Int] = [:]
@@ -45,7 +46,8 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     let cal = Calendar.current
     let today = cal.startOfDay(for: now)
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
-    var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>()
+    var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>(), systemsSeen = Set<String>()
+    var weekStarts = Set<Date>()
     for t in st.tracker.values where t.applied >= since {
         let j = t.job
         s.total += 1
@@ -53,6 +55,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         perDay[day, default: 0] += 1
         let wk = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: t.applied)
         perWeek["\(wk.yearForWeekOfYear ?? 0)-\(wk.weekOfYear ?? 0)", default: 0] += 1
+        if let ws = cal.dateInterval(of: .weekOfYear, for: t.applied)?.start { weekStarts.insert(ws) }
         let ym = cal.dateComponents([.year, .month], from: t.applied)
         months.insert("\(ym.year ?? 0)-\(ym.month ?? 0)")
         if t.applied >= today { s.today += 1 }
@@ -80,8 +83,19 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
         if competition(j, now: t.applied).level == "Low" { s.lowCompetition += 1 }
         if st.isFavorite(j.company) { s.favApplied += 1 }
+        if j.category == Cat.chat { s.chatApplied += 1 }
+        if j.category == Cat.data { s.dataApplied += 1 }
+        let sys = j.applyVia.isEmpty ? j.source : j.applyVia
+        if !sys.isEmpty { systemsSeen.insert(sys) }
     }
     s.types = s.perType.count
+    s.systems = systemsSeen.count
+    // Longest run of weeks in a row with at least one application.
+    var wrun = 0, wprev: Date?
+    for w in weekStarts.sorted() {
+        if let p = wprev, let next = cal.date(byAdding: .weekOfYear, value: 1, to: p), cal.isDate(next, inSameDayAs: w) { wrun += 1 } else { wrun = 1 }
+        s.weekStreak = max(s.weekStreak, wrun); wprev = w
+    }
     s.companies = companies.count
     s.months = months.count
     s.activeDays = perDay.count
@@ -262,6 +276,22 @@ private let allDefs: [Def] = {
     d += family("earlysearch", "Timing", "sun.horizon", [1, 10, 50], names: ["Morning Scout", "Coffee and Jobs", "Sunrise Searcher"], { "Search before 8 a.m. \(plural($0, "time"))" }, { $0.counters[Counter.earlySearch] ?? 0 })
     d += family("latesearch", "Timing", "moon.zzz", [1, 10, 50], names: ["Late-Night Scout", "Night Shift", "Moonlight Searcher"], { "Search after 10 p.m. \(plural($0, "time"))" }, { $0.counters[Counter.lateSearch] ?? 0 })
     d += family("weekendsearch", "Timing", "sofa", [1, 10, 25], names: ["Weekend Scout", "Saturday Hustle", "Seven-Day Searcher"], { "Search on a weekend \(plural($0, "time"))" }, { $0.counters[Counter.weekendSearch] ?? 0 })
+    // More job sites, discovery and variety
+    d += family("sites", "Searching", "safari", [1, 10, 25, 50, 100, 250], names: ["Explorer of the Web", "Site Hopper", "Browser Pro", "Net Caster", "Everywhere at Once", "Omnipresent"],
+                { "Open \(plural($0, "job site search", "job site searches")) from More Job Sites" }, { $0.counters[Counter.sitesOpened] ?? 0 })
+    d += family("discovered", "Your setup", "binoculars", [1, 10, 50, 100, 500], names: ["Trailfinder", "Scout's Honor", "Cartographer", "Pioneer", "Discoverer"],
+                { "Have WFH Scout find \(plural($0, "new company", "new companies")) on its own" }, { $0.counters[Counter.discovered] ?? 0 })
+    d += family("boardsfound", "Your setup", "list.bullet.rectangle.portrait", [1, 3, 10], names: ["New Board", "Board Collector", "Board Baron"],
+                { "Have WFH Scout find \(plural($0, "new job board")) on its own" }, { $0.counters[Counter.boardsFound] ?? 0 })
+    d += family("systems", "Applying", "square.grid.3x3", [2, 3, 5, 8, 12], names: ["Two Systems", "System Savvy", "Portal Pro", "Platform Master", "Seen Them All"],
+                { "Apply through \($0) different hiring systems or job boards" }, { $0.systems })
+    d += family("weekstreak", "Streaks", "calendar.badge.plus", [2, 4, 8, 12, 26, 52], names: ["Two Good Weeks", "Month of Effort", "Two-Month Run", "Quarter Strong", "Half-Year Habit", "Year-Round Hustle"],
+                { "Apply in \($0) weeks in a row" }, { $0.weekStreak })
+    d += family("chatpro", "Job types", "bubble.left.and.text.bubble.right", [3, 15, 40], names: ["Chatterbox", "Typing Pro", "Inbox Hero"],
+                { "Apply to \($0) chat or email support jobs" }, { $0.chatApplied })
+    d += family("datapro", "Job types", "tablecells", [3, 15, 40], names: ["Spreadsheet Starter", "Keystroke King", "Data Dynamo"],
+                { "Apply to \($0) data entry or admin jobs" }, { $0.dataApplied })
+
     // Saving and favorites
     d += family("saved", "Your setup", "bookmark", [1, 5, 10, 25, 50, 100], names: ["Bookmarked", "Short List", "Wish List", "Long List", "Collector", "Archivist of Jobs"],
                 { "Save \(plural($0, "job")) to apply to later" }, { $0.counters[Counter.saved] ?? 0 })

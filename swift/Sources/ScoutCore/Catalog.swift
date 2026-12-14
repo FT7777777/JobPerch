@@ -59,6 +59,8 @@ public enum Catalog {
     }
 
     /// Built-in job boards plus any the shared list adds, minus any it switches off.
+    static func cachedSources(_ store: Store) -> [SourceSpec] { cached(store)?.sources ?? [] }
+
     public static func activeSources(_ store: Store) -> [SourceSpec] {
         var byName: [String: SourceSpec] = [:]
         var order: [String] = []
@@ -70,6 +72,8 @@ public enum Catalog {
             }
             for n in cat.disabledSources ?? [] { byName[n] = nil }
         }
+        // Boards this Mac found by itself.
+        for s in Discovery.sources(store) where byName[s.name] == nil { byName[s.name] = s; order.append(s.name) }
         return order.compactMap { byName[$0] }.filter { $0.enabled ?? true }
     }
 }

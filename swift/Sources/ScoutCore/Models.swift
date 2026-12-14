@@ -289,6 +289,12 @@ public struct Settings: Codable, Hashable, Sendable {
     public var dockBadge: Bool = true
     /// Play a sound when a search finishes.
     public var searchDoneSound: Bool = false
+    /// Keywords for the job sites opened in your browser.
+    public var siteKeywords: String = "call center"
+    /// Posted within (days) for those sites.
+    public var siteDays: Int = 3
+    /// Find new companies and job boards on this Mac after searches.
+    public var discoverOnDevice: Bool = true
     /// Sound when a search finishes ("off" for none).
     public var searchSound: String = "Glass"
     /// Sound when you earn an achievement ("off" for none).
@@ -322,7 +328,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -388,6 +394,9 @@ public struct Settings: Codable, Hashable, Sendable {
         filterCategories = v(.filterCategories, base.filterCategories)
         dockBadge = v(.dockBadge, base.dockBadge)
         searchDoneSound = v(.searchDoneSound, base.searchDoneSound)
+        siteKeywords = v(.siteKeywords, base.siteKeywords)
+        siteDays = v(.siteDays, base.siteDays)
+        discoverOnDevice = v(.discoverOnDevice, base.discoverOnDevice)
         searchSound = v(.searchSound, base.searchSound)
         unlockSound = v(.unlockSound, base.unlockSound)
         notifyAchievements = v(.notifyAchievements, base.notifyAchievements)
@@ -465,6 +474,9 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(filterCategories, forKey: .filterCategories)
         try c.encode(dockBadge, forKey: .dockBadge)
         try c.encode(searchDoneSound, forKey: .searchDoneSound)
+        try c.encode(siteKeywords, forKey: .siteKeywords)
+        try c.encode(siteDays, forKey: .siteDays)
+        try c.encode(discoverOnDevice, forKey: .discoverOnDevice)
         try c.encode(searchSound, forKey: .searchSound)
         try c.encode(unlockSound, forKey: .unlockSound)
         try c.encode(notifyAchievements, forKey: .notifyAchievements)
