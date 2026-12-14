@@ -139,7 +139,8 @@ public final class Scanner: @unchecked Sendable {
         // Companies that found jobs last time go before the rest so results show up sooner.
         let ordered = comps.sorted { ($0.lastFound > 0 ? 0 : 1, $0.lastStatus == "error" ? 1 : 0) < ($1.lastFound > 0 ? 0 : 1, $1.lastStatus == "error" ? 1 : 0) }
         let work: [Either] = boards.map { .board($0) } + ordered.map { .company($0) }
-        await parallel(32, work.count) { [self] i in
+        let limit = st.searchSpeed == "gentle" ? 16 : st.searchSpeed == "fast" ? 48 : 32
+        await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {
             case .company(let c): await checkCompany(c, sc: sc, st: st, problemsOnly: problemsOnly, add: add)

@@ -64,7 +64,8 @@ final class AppModel {
             store.write { _, s, _ in s.unlocked = st.unlocked }
             store.persist()
             state.unlocked = st.unlocked
-            if a.fresh.count == 1 { celebrate = a.fresh.first }
+            if !settings.showCelebrations { }
+            else if a.fresh.count == 1 { celebrate = a.fresh.first }
             else { show("🏆 \(a.fresh.count) achievements unlocked — see Achievements") }
         }
     }
@@ -135,11 +136,13 @@ final class AppModel {
     private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
         reload()
         if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
-        guard settings.notify, newCount > 0, !NSApp.isActive else { return }
+        let fresh = results.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
+        guard settings.notify, fresh.count >= max(settings.notifyMinNew, 1), !NSApp.isActive else { return }
+        let top = fresh.max { $0.stars < $1.stars } ?? first
         let c = UNMutableNotificationContent()
-        c.title = "\(newCount) new remote job\(newCount == 1 ? "" : "s")"
-        c.body = first.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in WFH Scout"
-        c.sound = .default
+        c.title = "\(fresh.count) new remote job\(fresh.count == 1 ? "" : "s")"
+        c.body = top.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in WFH Scout"
+        if settings.notifySound { c.sound = .default }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
 
@@ -208,7 +211,25 @@ final class AppModel {
         show("\(company) won't be flagged as a scam again")
     }
 
-    func open(_ url: String) { if let u = URL(string: url) { NSWorkspace.shared.open(u) } }
+    func appliedDate(_ j: Job) -> Date? { state.tracker[j.id]?.applied ?? state.applied[j.id] }
+
+    /// Opens a link in the browser chosen in Settings (or the default one).
+    func open(_ url: String) {
+        guard let u = URL(string: url) else { return }
+        let ids = ["safari": "com.apple.Safari", "chrome": "com.google.Chrome", "firefox": "org.mozilla.firefox",
+                   "edge": "com.microsoft.edgemac", "brave": "com.brave.Browser", "arc": "company.thebrowser.Browser"]
+        if let id = ids[settings.openLinksWith], let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+            NSWorkspace.shared.open([u], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            NSWorkspace.shared.open(u)
+        }
+    }
+
+    /// Apply: opens the employer's page, and marks the job applied if you turned that on.
+    func apply(_ j: Job) {
+        open(j.applyURL)
+        if settings.markAppliedOnApply && !isApplied(j) { markApplied(j) }
+    }
 
     // MARK: companies
 

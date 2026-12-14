@@ -67,12 +67,27 @@ struct JobsView: View {
     }
     private func moreStars(_ a: Job, _ b: Job) -> Bool {
         if a.stars != b.stars { return a.stars > b.stars }
+        if model.settings.callCenterFirst {
+            let x = a.category == Cat.callCenter, y = b.category == Cat.callCenter
+            if x != y { return x }
+        }
         return a.payHourly > b.payHourly
     }
 
     private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
         let q = query.lowercased()
+        let blocked = Set(s.blockedCompanies.map { $0.trimmed.lowercased() }.filter { !$0.isEmpty })
+        let must = s.mustIncludeWords.map { $0.trimmed.lowercased() }.filter { !$0.isEmpty }
+        let types = Set(s.jobTypesShown)
+        let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
         var list = all.filter { j in
+            if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
+            if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
+            if s.onlyUSWide && j.scope != "US-wide" { return false }
+            if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
+            if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
+            if s.hideUnknownType && j.jobType.isEmpty { return false }
+            if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !showApplied && model.isApplied(j) { return false }
             if onlyNew && !j.isNew { return false }
@@ -177,12 +192,13 @@ struct JobRow: View {
         let s = model.settings
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if s.showCompanyBadges { CompanyBadge(name: j.company) }
                 if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
                 Text(j.title).font(.headline).lineLimit(2)
                 if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(.red, in: Capsule()).foregroundStyle(.white) }
-                StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n"))
+                if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")) }
                 Spacer()
-                Button(applied ? "Apply again" : "Apply") { model.open(j.applyURL) }
+                Button(applied ? "Apply again" : "Apply") { model.apply(j) }
                     .buttonStyle(.borderedProminent)
                     .help(j.followUrl.isEmpty ? "Opens the listing" : "Opens the job on \(j.company)'s own careers site")
                 if applied {
@@ -192,7 +208,7 @@ struct JobRow: View {
                 }
                 Button("Hide") { model.hide(j) }
             }
-            Text("\(j.company) · \(j.location) · \(j.source)").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            Text(([j.company] + (s.showLocation ? [j.location] : []) + [j.source]).joined(separator: " · ")).font(.callout).foregroundStyle(.secondary).lineLimit(1)
             if s.showSummaries && !j.summary.isEmpty && !s.compactRows {
                 Text(j.summary).font(.callout).foregroundStyle(.secondary).lineLimit(2)
             }
@@ -208,16 +224,18 @@ struct JobRow: View {
 }
 
 struct FlowChips: View {
+    @Environment(AppModel.self) private var model
     let job: Job
     let showCategory: Bool
     var body: some View {
         let j = job
+        let s = model.settings
         HStack(spacing: 6) {
             if showCategory { Chip(text: j.category, icon: "tag") }
-            if !j.pay.isEmpty { Chip(text: j.pay, color: .green, icon: "dollarsign.circle") }
+            if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
             if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .purple) }
-            if j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }
-            Chip(text: "Remote · " + j.scope)
+            if s.showApplyTime && j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }
+            if s.showLocation { Chip(text: "Remote · " + j.scope) }
             Chip(text: j.degree, color: j.degree == "Degree required" ? .orange : .secondary)
             if let p = j.posted { Chip(text: "Posted " + p.formatted(.relative(presentation: .named))) }
         }
@@ -232,7 +250,7 @@ struct JobDetails: View {
         let j = job
         VStack(alignment: .leading, spacing: 8) {
             if !j.snippet.isEmpty { Text(j.snippet).font(.callout).textSelection(.enabled) }
-            if !j.skills.isEmpty {
+            if model.settings.showSkills && !j.skills.isEmpty {
                 let mine = Set(model.state.resumeSkills)
                 HStack(spacing: 6) {
                     Text("Skills:").font(.caption.bold())
@@ -309,5 +327,33 @@ struct FiltersPanel: View {
         }
         .formStyle(.grouped)
         .frame(width: 560, height: 640)
+    }
+}
+
+/// Pay as listed, or converted to per hour / per year (2,080 work hours a year).
+func payText(_ j: Job, _ mode: String) -> String {
+    guard j.payHourly > 0 else { return j.pay }
+    switch mode {
+    case "hourly": return "$" + j.payHourly.formatted(.number.precision(.fractionLength(0...2))) + "/hr"
+    case "yearly": return "$" + (j.payHourly * 2080).formatted(.number.precision(.fractionLength(0))) + "/yr"
+    default: return j.pay
+    }
+}
+
+/// A colored circle with the company's initials (no logos, so no trademark issues).
+struct CompanyBadge: View {
+    let name: String
+    var size: CGFloat = 22
+    var body: some View {
+        let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).prefix(2)
+        let initials = words.map { String($0.prefix(1)).uppercased() }.joined()
+        let hue = Double(abs(name.lowercased().unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 360 })) / 360
+        Text(initials.isEmpty ? "?" : initials)
+            .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(LinearGradient(colors: [Color(hue: hue, saturation: 0.6, brightness: 0.85), Color(hue: hue, saturation: 0.75, brightness: 0.6)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+            .help(name)
     }
 }

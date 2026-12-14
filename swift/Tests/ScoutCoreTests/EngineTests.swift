@@ -97,4 +97,14 @@ final class EngineTests: XCTestCase {
         let ids = Set(achievements(&s).fresh.map(\.id))
         XCTAssertTrue(ids.isSuperset(of: ["streak7", "streak-10", "found-100", "type-call-center-10", "pay20-10", "perfect-10", "contact-10"]), "\(ids.sorted())")
     }
+
+    func testOldSettingsGetNewDefaults() throws {
+        let old = #"{"days": 7, "homeState": "TX", "sortBy": "pay"}"#
+        let st = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
+        XCTAssertEqual(st.days, 7); XCTAssertEqual(st.homeState, "TX")
+        XCTAssertEqual(st.searchSpeed, "normal"); XCTAssertEqual(st.notifyMinNew, 1); XCTAssertTrue(st.showStars)
+        XCTAssertEqual(st.openLinksWith, "default"); XCTAssertTrue(st.jobTypesShown.isEmpty)
+        let again = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(st))
+        XCTAssertEqual(again, st)
+    }
 }

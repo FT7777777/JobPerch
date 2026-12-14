@@ -12,7 +12,7 @@ enum Entry {
             let store = Store(dir: dir)
             let boards = builtInSources().count
             print("self-test: \(store.companies.count) companies, \(boards) job boards, version \(AppInfo.version)")
-            exit(store.companies.count > 400 && boards >= 11 ? 0 : 1)
+            exit(store.companies.count > 650 && boards >= 11 ? 0 : 1)
         }
         if CommandLine.arguments.contains("--auto-search") {
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
@@ -45,7 +45,7 @@ struct WFHScoutApp: App {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 980, minHeight: 640)
-                .tint(appAccent(model.settings.accent))
+                .modifier(AppLook(s: model.settings))
         }
         .defaultSize(width: 1240, height: 860)
         .commands {
@@ -62,7 +62,7 @@ struct WFHScoutApp: App {
             }
         }
         SwiftUI.Settings {
-            SettingsView().environment(model).tint(appAccent(model.settings.accent))
+            SettingsView().environment(model).modifier(AppLook(s: model.settings))
         }
     }
 }
@@ -82,6 +82,8 @@ func appAccent(_ name: String) -> Color {
 enum SidebarItem: String, CaseIterable, Identifiable {
     case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
     var id: String { rawValue }
+    /// Name saved in settings for the start page.
+    var key: String { String(describing: self) }
     var icon: String {
         switch self {
         case .jobs: return "briefcase"
@@ -97,6 +99,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var section: SidebarItem = .jobs
+    @State private var startApplied = false
 
     var body: some View {
         NavigationSplitView {
@@ -107,6 +110,11 @@ struct ContentView: View {
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .bottom) { SidebarFooter() }
+            .onAppear {
+                guard !startApplied else { return }
+                startApplied = true
+                if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { section = s }
+            }
         } detail: {
             Group {
                 switch section {
@@ -192,12 +200,37 @@ struct CelebrateView: View {
 
 extension View {
     /// Liquid Glass on macOS 26, a frosted material before that.
+    func glassCard(cornerRadius: CGFloat = 16) -> some View { modifier(GlassCard(cornerRadius: cornerRadius)) }
+}
+
+struct GlassCard: ViewModifier {
+    let cornerRadius: CGFloat
+    @Environment(\.solidCards) private var solid
     @ViewBuilder
-    func glassCard(cornerRadius: CGFloat = 16) -> some View {
-        if #available(macOS 26.0, *) {
-            self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+    func body(content: Content) -> some View {
+        if solid {
+            content.background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Color.primary.opacity(0.08)))
+        } else if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
         } else {
-            self.background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
+            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
         }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var solidCards: Bool = false
+}
+
+/// Text size, light/dark and solid cards from Settings.
+struct AppLook: ViewModifier {
+    let s: ScoutSettings
+    func body(content: Content) -> some View {
+        content
+            .dynamicTypeSize(s.textSize == "small" ? .small : s.textSize == "large" ? .xLarge : s.textSize == "xlarge" ? .xxxLarge : .large)
+            .preferredColorScheme(s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
+            .environment(\.solidCards, s.reduceGlass)
+            .tint(appAccent(s.accent))
     }
 }

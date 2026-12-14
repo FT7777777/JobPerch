@@ -12,9 +12,10 @@ struct SettingsView: View {
             SafetySettings().tabItem { Label("Safety", systemImage: "shield.lefthalf.filled") }
             StarSettings().tabItem { Label("Stars", systemImage: "star") }
             AppearanceSettings().tabItem { Label("Appearance", systemImage: "paintpalette") }
+            BehaviorSettings().tabItem { Label("Apply & links", systemImage: "cursorarrow.click") }
             ResumeSettings().tabItem { Label("Resume", systemImage: "doc.text") }
         }
-        .frame(width: 620, height: 560)
+        .frame(width: 700, height: 600)
     }
 }
 
@@ -32,6 +33,32 @@ struct GeneralSettings: View {
             Section("Your own words") {
                 TextField("Extra job titles to include (comma-separated)", text: wordsBinding(model.binding(\.extraKeywords)))
                 TextField("Words to never show in a title", text: wordsBinding(model.binding(\.excludeWords)))
+                TextField("Only show titles with one of these words (optional)", text: wordsBinding(model.binding(\.mustIncludeWords)))
+                TextField("Never show these companies", text: wordsBinding(model.binding(\.blockedCompanies)))
+            }
+            Section("Narrow the list (instant, no new search)") {
+                LabeledContent("Job types to show") {
+                    HStack {
+                        ForEach(["Full-time", "Part-time", "Contract", "Temporary", "Seasonal"], id: \.self) { t in
+                            Toggle(t, isOn: Binding(get: { model.settings.jobTypesShown.isEmpty || model.settings.jobTypesShown.contains(t) }, set: { on in
+                                var x = model.settings
+                                var set = x.jobTypesShown.isEmpty ? ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship"] : x.jobTypesShown
+                                if on { if !set.contains(t) { set.append(t) } } else { set.removeAll { $0 == t } }
+                                x.jobTypesShown = set.count >= 6 ? [] : set
+                                model.settings = x
+                            })).toggleStyle(.checkbox)
+                        }
+                    }
+                }
+                Toggle("Hide jobs that don't say full-time, part-time…", isOn: model.binding(\.hideUnknownType))
+                Toggle("Only jobs open to the whole US", isOn: model.binding(\.onlyUSWide))
+                Picker("Hide jobs that take longer to apply than", selection: model.binding(\.maxApplyMinutes)) {
+                    Text("Any length").tag(0); Text("10 minutes").tag(10); Text("15 minutes").tag(15); Text("20 minutes").tag(20); Text("30 minutes").tag(30)
+                }
+                Picker("Hide jobs I applied to", selection: model.binding(\.autoHideAppliedDays)) {
+                    Text("Never").tag(0); Text("After 1 day").tag(1); Text("After 3 days").tag(3); Text("After a week").tag(7); Text("After 2 weeks").tag(14)
+                }
+                Toggle("Call & contact center jobs first when stars are tied", isOn: model.binding(\.callCenterFirst))
             }
         }.formStyle(.grouped)
     }
@@ -51,6 +78,16 @@ struct SearchSettings: View {
                     ForEach(["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "17:00"], id: \.self) { Text($0).tag($0) }
                 }
                 Toggle("Notify me about new jobs", isOn: model.binding(\.notify))
+                Stepper("…when at least \(model.settings.notifyMinNew) new job\(model.settings.notifyMinNew == 1 ? " is" : "s are") found", value: model.binding(\.notifyMinNew), in: 1...50)
+                Picker("…rated at least", selection: model.binding(\.notifyMinStars)) {
+                    Text("Any stars").tag(0.0); Text("3 stars").tag(3.0); Text("4 stars").tag(4.0); Text("5 stars").tag(5.0)
+                }
+                Toggle("Play a sound", isOn: model.binding(\.notifySound))
+            }
+            Section("Search speed") {
+                Picker("Checks at once", selection: model.binding(\.searchSpeed)) {
+                    Text("Gentle (16) — slower Wi-Fi").tag("gentle"); Text("Normal (32)").tag("normal"); Text("Fast (48)").tag("fast")
+                }.pickerStyle(.radioGroup)
             }
             Section("Updates") {
                 Toggle("Install updates automatically when WFH Scout opens", isOn: model.binding(\.autoUpdate))
@@ -167,12 +204,66 @@ struct AppearanceSettings: View {
                     Label(c.capitalized, systemImage: "circle.fill").foregroundStyle(appAccent(c)).tag(c)
                 }
             }
-            Toggle("Show a one-line description on each job", isOn: model.binding(\.showSummaries))
-            Toggle("Compact rows", isOn: model.binding(\.compactRows))
+            Picker("Appearance", selection: model.binding(\.appearance)) {
+                Text("Match my Mac").tag("system"); Text("Light").tag("light"); Text("Dark").tag("dark")
+            }.pickerStyle(.segmented)
+            Picker("Text size", selection: model.binding(\.textSize)) {
+                Text("Small").tag("small"); Text("Normal").tag("normal"); Text("Large").tag("large"); Text("Extra large").tag("xlarge")
+            }.pickerStyle(.segmented)
+            Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
+            Picker("Open the app to", selection: model.binding(\.startPage)) {
+                Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
+            }
+            Section("On each job") {
+                Toggle("Company initials badge", isOn: model.binding(\.showCompanyBadges))
+                Toggle("Star rating", isOn: model.binding(\.showStars))
+                Toggle("Pay", isOn: model.binding(\.showPay))
+                Picker("Show pay", selection: model.binding(\.payDisplay)) {
+                    Text("As listed").tag("listed"); Text("Per hour").tag("hourly"); Text("Per year").tag("yearly")
+                }.disabled(!model.settings.showPay)
+                Toggle("Location and who can apply", isOn: model.binding(\.showLocation))
+                Toggle("Time to apply", isOn: model.binding(\.showApplyTime))
+                Toggle("Matching resume skills", isOn: model.binding(\.showSkills))
+                Toggle("One-line description", isOn: model.binding(\.showSummaries))
+                Toggle("Compact rows", isOn: model.binding(\.compactRows))
+            }
+            Toggle("Celebrate new achievements", isOn: model.binding(\.showCelebrations))
             Picker("Sort jobs by", selection: model.binding(\.sortBy)) {
                 Text("Most stars (all types together)").tag("stars"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Company A–Z").tag("company")
             }
         }.formStyle(.grouped)
+    }
+}
+
+struct BehaviorSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirmReset = false
+    var body: some View {
+        Form {
+            Section("Applying") {
+                Picker("Open Apply links in", selection: model.binding(\.openLinksWith)) {
+                    Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")
+                    Text("Firefox").tag("firefox"); Text("Microsoft Edge").tag("edge"); Text("Brave").tag("brave"); Text("Arc").tag("arc")
+                }
+                Toggle("Mark a job as applied when I click Apply", isOn: model.binding(\.markAppliedOnApply))
+            }
+            Section {
+                Button("Reset all settings…", role: .destructive) { confirmReset = true }
+                Text("Keeps your state, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .confirmationDialog("Reset all settings to how they started?", isPresented: $confirmReset) {
+            Button("Reset settings", role: .destructive) {
+                let old = model.settings
+                var x = ScoutSettings()
+                x.homeState = old.homeState; x.trustCompanies = old.trustCompanies
+                x.usajobsKey = old.usajobsKey; x.usajobsEmail = old.usajobsEmail
+                x.adzunaId = old.adzunaId; x.adzunaKey = old.adzunaKey; x.joobleKey = old.joobleKey
+                model.settings = x
+                model.show("Settings reset")
+            }
+        }
     }
 }
 

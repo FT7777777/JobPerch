@@ -1,0 +1,666 @@
+[
+ {
+  "name": "Qualfon",
+  "group": "Call & contact centers",
+  "url": "https://jobs.qualfon.com"
+ },
+ {
+  "name": "Arise",
+  "group": "Call & contact centers",
+  "url": "https://www.arise.com/careers"
+ },
+ {
+  "name": "LiveOps",
+  "group": "Call & contact centers",
+  "url": "https://ats.rippling.com/liveops"
+ },
+ {
+  "name": "ACD Direct",
+  "group": "Call & contact centers",
+  "url": "https://jobs.smartrecruiters.com/acddirect",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/acddirect"
+ },
+ {
+  "name": "Genpact",
+  "group": "Call & contact centers",
+  "url": "https://genpact.wd108.myworkdayjobs.com/External_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://genpact.wd108.myworkdayjobs.com/External_Careers"
+ },
+ {
+  "name": "WNS",
+  "group": "Call & contact centers",
+  "url": "https://www.wns.com/careers"
+ },
+ {
+  "name": "EXL",
+  "group": "Call & contact centers",
+  "url": "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2"
+ },
+ {
+  "name": "Firstsource",
+  "group": "Call & contact centers",
+  "url": "https://careers.firstsource.com"
+ },
+ {
+  "name": "VXI Global Solutions",
+  "group": "Call & contact centers",
+  "url": "https://jobs.vxi.com"
+ },
+ {
+  "name": "Everise",
+  "group": "Call & contact centers",
+  "url": "https://weareeverise.wd1.myworkdayjobs.com/everiseCareers",
+  "ats": "Workday",
+  "atsUrl": "https://weareeverise.wd1.myworkdayjobs.com/everiseCareers"
+ },
+ {
+  "name": "Etech Global Services",
+  "group": "Call & contact centers",
+  "url": "https://www.etechgs.com/careers"
+ },
+ {
+  "name": "Ubiquity Global Services",
+  "group": "Call & contact centers",
+  "url": "https://www.ubiquity.com/careers"
+ },
+ {
+  "name": "IntouchCX",
+  "group": "Call & contact centers",
+  "url": "https://www.intouchcx.com/careers"
+ },
+ {
+  "name": "Faneuil",
+  "group": "Call & contact centers",
+  "url": "https://www.faneuil.com/careers"
+ },
+ {
+  "name": "Serco",
+  "group": "Call & contact centers",
+  "url": "https://careers.serco.com"
+ },
+ {
+  "name": "Maximus Federal",
+  "group": "Call & contact centers",
+  "url": "https://www.maximus.com/careers"
+ },
+ {
+  "name": "GDIT",
+  "group": "Call & contact centers",
+  "url": "https://gdit.wd5.myworkdayjobs.com/en-US/External_Career_Site",
+  "ats": "Workday",
+  "atsUrl": "https://gdit.wd5.myworkdayjobs.com/en-US/External_Career_Site"
+ },
+ {
+  "name": "Premier BPO",
+  "group": "Call & contact centers",
+  "url": "https://www.premierbpo.com/careers"
+ },
+ {
+  "name": "Sagility",
+  "group": "Call & contact centers",
+  "url": "https://www.sagilityhealth.com/careers"
+ },
+ {
+  "name": "Results CX",
+  "group": "Call & contact centers",
+  "url": "https://careers.resultscx.com"
+ },
+ {
+  "name": "Itel International",
+  "group": "Call & contact centers",
+  "url": "https://www.itelinternational.com/careers"
+ },
+ {
+  "name": "SupportNinja",
+  "group": "Call & contact centers",
+  "url": "https://www.supportninja.com/careers"
+ },
+ {
+  "name": "Peak Support",
+  "group": "Call & contact centers",
+  "url": "https://recruiting.paylocity.com/recruiting/jobs/All/67c76e24-da8b-4733-a8b3-9c1fe859c5b9"
+ },
+ {
+  "name": "Influx",
+  "group": "Call & contact centers",
+  "url": "https://www.influx.com/careers"
+ },
+ {
+  "name": "Boldr",
+  "group": "Call & contact centers",
+  "url": "https://apply.workable.com/boldr-1",
+  "ats": "Workable",
+  "atsUrl": "https://apply.workable.com/boldr-1"
+ },
+ {
+  "name": "Alpine Access",
+  "group": "Call & contact centers",
+  "url": "https://www.alpineaccess.com/careers"
+ },
+ {
+  "name": "Five9",
+  "group": "Contact-center software",
+  "url": "https://boards.greenhouse.io/five9",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/five9"
+ },
+ {
+  "name": "RingCentral",
+  "group": "Contact-center software",
+  "url": "https://ringcentral.wd1.myworkdayjobs.com/RingCentral_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://ringcentral.wd1.myworkdayjobs.com/RingCentral_Careers"
+ },
+ {
+  "name": "Talkdesk",
+  "group": "Contact-center software",
+  "url": "https://boards.greenhouse.io/talkdesk2",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/talkdesk2"
+ },
+ {
+  "name": "Dialpad",
+  "group": "Contact-center software",
+  "url": "https://boards.greenhouse.io/dialpad",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/dialpad"
+ },
+ {
+  "name": "Aircall",
+  "group": "Contact-center software",
+  "url": "https://boards.greenhouse.io/aircallioinc",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/aircallioinc"
+ },
+ {
+  "name": "U-Haul",
+  "group": "Retail & e-commerce",
+  "url": "https://uhaul.wd1.myworkdayjobs.com/UhaulJobs",
+  "ats": "Workday",
+  "atsUrl": "https://uhaul.wd1.myworkdayjobs.com/UhaulJobs"
+ },
+ {
+  "name": "Lululemon",
+  "group": "Retail & e-commerce",
+  "url": "https://careers.lululemon.com"
+ },
+ {
+  "name": "Shipt",
+  "group": "Retail & e-commerce",
+  "url": "https://shipt.wd1.myworkdayjobs.com/Shipt_External",
+  "ats": "Workday",
+  "atsUrl": "https://shipt.wd1.myworkdayjobs.com/Shipt_External"
+ },
+ {
+  "name": "HelloFresh",
+  "group": "Retail & e-commerce",
+  "url": "https://careers.hellofresh.com"
+ },
+ {
+  "name": "Gopuff",
+  "group": "Retail & e-commerce",
+  "url": "https://jobs.lever.co/gopuff",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/gopuff"
+ },
+ {
+  "name": "Bombas",
+  "group": "Retail & e-commerce",
+  "url": "https://boards.greenhouse.io/bombas",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/bombas"
+ },
+ {
+  "name": "Glossier",
+  "group": "Retail & e-commerce",
+  "url": "https://boards.greenhouse.io/glossier",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/glossier"
+ },
+ {
+  "name": "ThredUp",
+  "group": "Retail & e-commerce",
+  "url": "https://careers.thredup.com"
+ },
+ {
+  "name": "Poshmark",
+  "group": "Retail & e-commerce",
+  "url": "https://jobs.ashbyhq.com/poshmark",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/poshmark"
+ },
+ {
+  "name": "Rite Aid",
+  "group": "Healthcare & pharmacy",
+  "url": "https://careers.riteaid.com"
+ },
+ {
+  "name": "Regence",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.regence.com/careers"
+ },
+ {
+  "name": "Benefitfocus",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.smartrecruiters.com/benefitfocus",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/benefitfocus"
+ },
+ {
+  "name": "Brightway Insurance",
+  "group": "Insurance",
+  "url": "https://www.brightway.com/careers"
+ },
+ {
+  "name": "Hilton Grand Vacations",
+  "group": "Travel & hospitality",
+  "url": "https://efuq.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/HiltonGrandVacations"
+ },
+ {
+  "name": "Bluegreen Vacations",
+  "group": "Travel & hospitality",
+  "url": "https://www.bluegreenvacations.com/about/careers"
+ },
+ {
+  "name": "Marriott Vacations Worldwide",
+  "group": "Travel & hospitality",
+  "url": "https://careers.marriottvacationsworldwide.com"
+ },
+ {
+  "name": "Travel + Leisure Co.",
+  "group": "Travel & hospitality",
+  "url": "https://careers.travelandleisureco.com"
+ },
+ {
+  "name": "Allied Universal",
+  "group": "Security & home services",
+  "url": "https://securitycareers-aus.icims.com"
+ },
+ {
+  "name": "Securitas",
+  "group": "Security & home services",
+  "url": "https://ekaw.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX"
+ },
+ {
+  "name": "Vivint",
+  "group": "Security & home services",
+  "url": "https://jobs.smartrecruiters.com/vivint",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/vivint"
+ },
+ {
+  "name": "SimpliSafe",
+  "group": "Security & home services",
+  "url": "https://boards.greenhouse.io/simplisafe",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/simplisafe"
+ },
+ {
+  "name": "Brinks Home",
+  "group": "Security & home services",
+  "url": "https://jobs.jobvite.com/brinkshome"
+ },
+ {
+  "name": "Frontdoor",
+  "group": "Security & home services",
+  "url": "https://frontdoorhome.com/careers"
+ },
+ {
+  "name": "Rollins",
+  "group": "Security & home services",
+  "url": "https://bughouse-rollins.icims.com"
+ },
+ {
+  "name": "Sunrun",
+  "group": "Energy & solar",
+  "url": "https://sunrun.wd5.myworkdayjobs.com/en-US/Sunrun_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://sunrun.wd5.myworkdayjobs.com/en-US/Sunrun_Careers"
+ },
+ {
+  "name": "Sunnova",
+  "group": "Energy & solar",
+  "url": "https://www.sunnova.com/careers"
+ },
+ {
+  "name": "Rivian",
+  "group": "Auto & mobility",
+  "url": "https://us-careers-rivian.icims.com"
+ },
+ {
+  "name": "Lucid Motors",
+  "group": "Auto & mobility",
+  "url": "https://boards.greenhouse.io/lucidmotors",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/lucidmotors"
+ },
+ {
+  "name": "AutoNation",
+  "group": "Auto & mobility",
+  "url": "https://careers.autonation.com"
+ },
+ {
+  "name": "Getaround",
+  "group": "Auto & mobility",
+  "url": "https://www.getaround.com/careers"
+ },
+ {
+  "name": "Zipcar",
+  "group": "Auto & mobility",
+  "url": "https://www.zipcar.com/careers"
+ },
+ {
+  "name": "Angi",
+  "group": "Home & real estate",
+  "url": "https://jobs.ashbyhq.com/angi",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/angi"
+ },
+ {
+  "name": "Redfin",
+  "group": "Home & real estate",
+  "url": "https://careers.redfin.com"
+ },
+ {
+  "name": "Opendoor",
+  "group": "Home & real estate",
+  "url": "https://www.opendoor.com/careers"
+ },
+ {
+  "name": "Compass",
+  "group": "Home & real estate",
+  "url": "https://www.compass.com/careers"
+ },
+ {
+  "name": "Offerpad",
+  "group": "Home & real estate",
+  "url": "https://www.offerpad.com/careers"
+ },
+ {
+  "name": "EverQuote",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/everquote",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/everquote"
+ },
+ {
+  "name": "MediaAlpha",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/mediaalpha",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/mediaalpha"
+ },
+ {
+  "name": "SmartFinancial",
+  "group": "Insurance",
+  "url": "https://www.smartfinancial.com/careers"
+ },
+ {
+  "name": "TruStage",
+  "group": "Insurance",
+  "url": "https://trustage.wd1.myworkdayjobs.com/TruStage",
+  "ats": "Workday",
+  "atsUrl": "https://trustage.wd1.myworkdayjobs.com/TruStage"
+ },
+ {
+  "name": "Bankers Life",
+  "group": "Insurance",
+  "url": "https://www.bankerslife.com/careers"
+ },
+ {
+  "name": "Colonial Life",
+  "group": "Insurance",
+  "url": "https://www.coloniallife.com/about/careers"
+ },
+ {
+  "name": "The General",
+  "group": "Insurance",
+  "url": "https://www.thegeneral.com/careers"
+ },
+ {
+  "name": "Bristol West",
+  "group": "Insurance",
+  "url": "https://www.bristolwest.com/careers"
+ },
+ {
+  "name": "COUNTRY Financial",
+  "group": "Insurance",
+  "url": "https://countryfinancial.wd5.myworkdayjobs.com/COUNTRYCorporateExternal",
+  "ats": "Workday",
+  "atsUrl": "https://countryfinancial.wd5.myworkdayjobs.com/COUNTRYCorporateExternal"
+ },
+ {
+  "name": "Sentry Insurance",
+  "group": "Insurance",
+  "url": "https://sentryinsurance.wd1.myworkdayjobs.com/en-US/SentryCareers",
+  "ats": "Workday",
+  "atsUrl": "https://sentryinsurance.wd1.myworkdayjobs.com/en-US/SentryCareers"
+ },
+ {
+  "name": "Acuity Insurance",
+  "group": "Insurance",
+  "url": "https://recruiting2.ultipro.com/HER1001ACFIN/JobBoard/ab33798a-3521-417b-8db8-a8e435c475fa"
+ },
+ {
+  "name": "Jackson National",
+  "group": "Finance & banking",
+  "url": "https://jackson.wd1.myworkdayjobs.com/Jackson_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://jackson.wd1.myworkdayjobs.com/Jackson_Careers"
+ },
+ {
+  "name": "Athene",
+  "group": "Finance & banking",
+  "url": "https://athene.wd5.myworkdayjobs.com/athene_careers",
+  "ats": "Workday",
+  "atsUrl": "https://athene.wd5.myworkdayjobs.com/athene_careers"
+ },
+ {
+  "name": "Empower",
+  "group": "Finance & banking",
+  "url": "https://empower.wd12.myworkdayjobs.com/empower",
+  "ats": "Workday",
+  "atsUrl": "https://empower.wd12.myworkdayjobs.com/empower"
+ },
+ {
+  "name": "TIAA",
+  "group": "Finance & banking",
+  "url": "https://careers.tiaa.org"
+ },
+ {
+  "name": "Gemini",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/gemini",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/gemini"
+ },
+ {
+  "name": "Crypto.com",
+  "group": "Finance & banking",
+  "url": "https://www.crypto.com/careers"
+ },
+ {
+  "name": "Current",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/current",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/current"
+ },
+ {
+  "name": "Brigit",
+  "group": "Finance & banking",
+  "url": "https://jobs.ashbyhq.com/brigit",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/brigit"
+ },
+ {
+  "name": "EarnIn",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/earnin",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/earnin"
+ },
+ {
+  "name": "LendingTree",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/lendingtree",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/lendingtree"
+ },
+ {
+  "name": "Oportun",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/oportun",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/oportun"
+ },
+ {
+  "name": "OneMain Financial",
+  "group": "Finance & banking",
+  "url": "https://jobs.onemainfinancial.com"
+ },
+ {
+  "name": "Mariner Finance",
+  "group": "Finance & banking",
+  "url": "https://www.marinerfinance.com/careers"
+ },
+ {
+  "name": "Lendmark Financial",
+  "group": "Finance & banking",
+  "url": "https://lendmarkfinancial.wd1.myworkdayjobs.com/Search",
+  "ats": "Workday",
+  "atsUrl": "https://lendmarkfinancial.wd1.myworkdayjobs.com/Search"
+ },
+ {
+  "name": "Regional Finance",
+  "group": "Finance & banking",
+  "url": "https://regionalfinance.wd1.myworkdayjobs.com/RMC",
+  "ats": "Workday",
+  "atsUrl": "https://regionalfinance.wd1.myworkdayjobs.com/RMC"
+ },
+ {
+  "name": "Enova",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/enova",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/enova"
+ },
+ {
+  "name": "OppFi",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/opploans",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/opploans"
+ },
+ {
+  "name": "Klarna",
+  "group": "Finance & banking",
+  "url": "https://www.klarna.com/careers"
+ },
+ {
+  "name": "Afterpay",
+  "group": "Finance & banking",
+  "url": "https://careers.afterpay.com"
+ },
+ {
+  "name": "Sezzle",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/sezzle",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/sezzle"
+ },
+ {
+  "name": "Bread Financial",
+  "group": "Finance & banking",
+  "url": "https://careers.breadfinancial.com"
+ },
+ {
+  "name": "Mission Lane",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/missionlane",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/missionlane"
+ },
+ {
+  "name": "Bluevine",
+  "group": "Finance & banking",
+  "url": "https://www.bluevine.com/careers"
+ },
+ {
+  "name": "Relay Financial",
+  "group": "Finance & banking",
+  "url": "https://jobs.ashbyhq.com/relayfi",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/relayfi"
+ },
+ {
+  "name": "Lightspeed Commerce",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/lightspeed",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/lightspeed"
+ },
+ {
+  "name": "TouchBistro",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.touchbistro.com/careers"
+ },
+ {
+  "name": "SpotOn",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/spoton",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/spoton"
+ },
+ {
+  "name": "Paysafe",
+  "group": "Finance & banking",
+  "url": "https://careers.paysafe.com"
+ },
+ {
+  "name": "Nuvei",
+  "group": "Finance & banking",
+  "url": "https://www.nuvei.com/careers"
+ },
+ {
+  "name": "Payoneer",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/payoneer",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/payoneer"
+ },
+ {
+  "name": "Western Union",
+  "group": "Finance & banking",
+  "url": "https://westernunion.wd5.myworkdayjobs.com/WesternUnionJobs",
+  "ats": "Workday",
+  "atsUrl": "https://westernunion.wd5.myworkdayjobs.com/WesternUnionJobs"
+ },
+ {
+  "name": "MoneyGram",
+  "group": "Finance & banking",
+  "url": "https://careers.moneygram.com"
+ },
+ {
+  "name": "WorldRemit",
+  "group": "Finance & banking",
+  "url": "https://www.worldremit.com/careers"
+ },
+ {
+  "name": "Insperity",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.insperity.com"
+ },
+ {
+  "name": "Square",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.squareup.com"
+ },
+ {
+  "name": "Mailchimp",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.mailchimp.com/careers"
+ }
+]

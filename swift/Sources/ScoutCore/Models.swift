@@ -209,6 +209,60 @@ public struct Settings: Codable, Hashable, Sendable {
     public var accent = "pink"
     /// Job boards you switched off.
     public var disabledBoards: [String] = []
+    /// Only show these job types (Full-time, Part-time…); empty = all.
+    public var jobTypesShown: [String] = []
+    /// Never show jobs from these companies.
+    public var blockedCompanies: [String] = []
+    /// Only show jobs whose title has one of these words; empty = all.
+    public var mustIncludeWords: [String] = []
+    /// Hide jobs limited to certain states, even if yours is included.
+    public var onlyUSWide: Bool = false
+    /// Hide jobs that take longer than this to apply for (0 = any).
+    public var maxApplyMinutes: Int = 0
+    /// Hide jobs whose type (full-time, part-time…) isn't stated.
+    public var hideUnknownType: Bool = false
+    /// Show pay as listed, per hour, or per year.
+    public var payDisplay: String = "listed"
+    /// How many checks run at once: gentle, normal or fast.
+    public var searchSpeed: String = "normal"
+    /// Only notify when at least this many new jobs are found.
+    public var notifyMinNew: Int = 1
+    /// Only notify about new jobs with at least this many stars.
+    public var notifyMinStars: Double = 0.0
+    /// Play a sound with notifications.
+    public var notifySound: Bool = true
+    /// Mark a job as applied when you click Apply.
+    public var markAppliedOnApply: Bool = false
+    /// Browser for Apply links: default, Safari, Chrome, Firefox, Edge, Brave or Arc.
+    public var openLinksWith: String = "default"
+    /// Page shown when the app opens.
+    public var startPage: String = "jobs"
+    /// Hide jobs you applied to this many days ago from the job list (0 = never).
+    public var autoHideAppliedDays: Int = 0
+    /// Text size: small, normal, large or extra large.
+    public var textSize: String = "normal"
+    /// Light, dark or follow the system.
+    public var appearance: String = "system"
+    /// Solid cards instead of glass.
+    public var reduceGlass: Bool = false
+    /// Colored initials badge next to each company.
+    public var showCompanyBadges: Bool = true
+    /// Show star ratings on each job.
+    public var showStars: Bool = true
+    /// Show pay on each job.
+    public var showPay: Bool = true
+    /// Show location and who can apply.
+    public var showLocation: Bool = true
+    /// Show how long applying takes.
+    public var showApplyTime: Bool = true
+    /// Show matching skills from your resume.
+    public var showSkills: Bool = true
+    /// Celebrate new achievements.
+    public var showCelebrations: Bool = true
+    /// Treat jobs first seen within this many hours as new in the counts.
+    public var highlightNewHours: Int = 24
+    /// Show call & contact center jobs first within the same star rating.
+    public var callCenterFirst: Bool = true
 
     public init() {}
 
@@ -217,6 +271,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -243,6 +298,33 @@ public struct Settings: Codable, Hashable, Sendable {
         minStars = v(.minStars, 0.0); hideDegreeRequired = v(.hideDegreeRequired, false)
         showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "pink")
         disabledBoards = v(.disabledBoards, [])
+        jobTypesShown = v(.jobTypesShown, base.jobTypesShown)
+        blockedCompanies = v(.blockedCompanies, base.blockedCompanies)
+        mustIncludeWords = v(.mustIncludeWords, base.mustIncludeWords)
+        onlyUSWide = v(.onlyUSWide, base.onlyUSWide)
+        maxApplyMinutes = v(.maxApplyMinutes, base.maxApplyMinutes)
+        hideUnknownType = v(.hideUnknownType, base.hideUnknownType)
+        payDisplay = v(.payDisplay, base.payDisplay)
+        searchSpeed = v(.searchSpeed, base.searchSpeed)
+        notifyMinNew = v(.notifyMinNew, base.notifyMinNew)
+        notifyMinStars = v(.notifyMinStars, base.notifyMinStars)
+        notifySound = v(.notifySound, base.notifySound)
+        markAppliedOnApply = v(.markAppliedOnApply, base.markAppliedOnApply)
+        openLinksWith = v(.openLinksWith, base.openLinksWith)
+        startPage = v(.startPage, base.startPage)
+        autoHideAppliedDays = v(.autoHideAppliedDays, base.autoHideAppliedDays)
+        textSize = v(.textSize, base.textSize)
+        appearance = v(.appearance, base.appearance)
+        reduceGlass = v(.reduceGlass, base.reduceGlass)
+        showCompanyBadges = v(.showCompanyBadges, base.showCompanyBadges)
+        showStars = v(.showStars, base.showStars)
+        showPay = v(.showPay, base.showPay)
+        showLocation = v(.showLocation, base.showLocation)
+        showApplyTime = v(.showApplyTime, base.showApplyTime)
+        showSkills = v(.showSkills, base.showSkills)
+        showCelebrations = v(.showCelebrations, base.showCelebrations)
+        highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
+        callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
         if let t: String = try? c.decodeIfPresent(String.self, forKey: .dailySearchTime) { dailySearchTime = t }
         else {
             // Carry over the earlier version's morning search.
@@ -273,6 +355,33 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(minStars, forKey: .minStars); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
         try c.encode(showSummaries, forKey: .showSummaries); try c.encode(compactRows, forKey: .compactRows); try c.encode(accent, forKey: .accent)
         try c.encode(disabledBoards, forKey: .disabledBoards)
+        try c.encode(jobTypesShown, forKey: .jobTypesShown)
+        try c.encode(blockedCompanies, forKey: .blockedCompanies)
+        try c.encode(mustIncludeWords, forKey: .mustIncludeWords)
+        try c.encode(onlyUSWide, forKey: .onlyUSWide)
+        try c.encode(maxApplyMinutes, forKey: .maxApplyMinutes)
+        try c.encode(hideUnknownType, forKey: .hideUnknownType)
+        try c.encode(payDisplay, forKey: .payDisplay)
+        try c.encode(searchSpeed, forKey: .searchSpeed)
+        try c.encode(notifyMinNew, forKey: .notifyMinNew)
+        try c.encode(notifyMinStars, forKey: .notifyMinStars)
+        try c.encode(notifySound, forKey: .notifySound)
+        try c.encode(markAppliedOnApply, forKey: .markAppliedOnApply)
+        try c.encode(openLinksWith, forKey: .openLinksWith)
+        try c.encode(startPage, forKey: .startPage)
+        try c.encode(autoHideAppliedDays, forKey: .autoHideAppliedDays)
+        try c.encode(textSize, forKey: .textSize)
+        try c.encode(appearance, forKey: .appearance)
+        try c.encode(reduceGlass, forKey: .reduceGlass)
+        try c.encode(showCompanyBadges, forKey: .showCompanyBadges)
+        try c.encode(showStars, forKey: .showStars)
+        try c.encode(showPay, forKey: .showPay)
+        try c.encode(showLocation, forKey: .showLocation)
+        try c.encode(showApplyTime, forKey: .showApplyTime)
+        try c.encode(showSkills, forKey: .showSkills)
+        try c.encode(showCelebrations, forKey: .showCelebrations)
+        try c.encode(highlightNewHours, forKey: .highlightNewHours)
+        try c.encode(callCenterFirst, forKey: .callCenterFirst)
     }
 }
 
