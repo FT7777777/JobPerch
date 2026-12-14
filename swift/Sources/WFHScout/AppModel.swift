@@ -97,11 +97,14 @@ final class AppModel {
 
     private func startup() async {
         // Update first (it may restart the app), then the shared list, then a search if results are old.
-        if settings.autoUpdate {
-            update = await updater.check()
-            if update.available { await installUpdate(); return }
-        } else {
-            update = await updater.check()
+        if let v = UserDefaults.standard.string(forKey: "justUpdatedTo") {
+            UserDefaults.standard.removeObject(forKey: "justUpdatedTo")
+            if v == AppInfo.version { show("Updated to WFH Scout \(v) ✓") }
+        }
+        lastUpdateCheck = Date()
+        update = await updater.check()
+        if settings.autoUpdate && update.available {
+            await installUpdate()   // on success the app reopens as the new version; on failure startup carries on
         }
         let added = await Catalog.refresh(store)
         if !added.isEmpty { reload(); show("Added \(added.count) companies from the shared list") }
@@ -123,6 +126,7 @@ final class AppModel {
         autoTimer?.invalidate()
         autoTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in
+                await self?.periodicUpdateCheck()
                 self?.maybeAutoSearch()
                 if let self { _ = await Catalog.refresh(self.store) }
             }
@@ -295,8 +299,27 @@ final class AppModel {
         Task { try? await Task.sleep(nanoseconds: 3_000_000_000); if toast == text { toast = nil } }
     }
 
+    private var installing = false
+    private var lastUpdateCheck = Date()
+
     func installUpdate() async {
+        guard !installing else { return }
+        installing = true; defer { installing = false }
+        if searching { scanner.stop() }
+        store.persist()   // nothing is lost when the app reopens
         show("Updating WFH Scout to \(update.latest)…")
-        await updater.install(update)
+        let st = store
+        if let why = await updater.install(update, log: { st.log($0) }) {
+            show("Couldn't update right now: \(why). It'll try again later.")
+        }
+    }
+
+    /// While the app stays open, look for updates every 6 hours (and install between searches).
+    private func periodicUpdateCheck() async {
+        guard settings.autoUpdate, !installing, Date().timeIntervalSince(lastUpdateCheck) > 6 * 3600 else { return }
+        lastUpdateCheck = Date()
+        let u = await updater.check()
+        update = u
+        if u.available && !searching { await installUpdate() }
     }
 }

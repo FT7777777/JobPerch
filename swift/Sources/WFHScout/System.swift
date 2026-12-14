@@ -12,21 +12,36 @@ struct UpdateInfo: Sendable {
     var dmg = ""
 }
 
-/// Checks the repo for a newer version and installs it in place, then reopens the app.
+/// Checks for a newer version and installs it in place, then reopens the app.
 /// Downloads made by the app itself aren't quarantined, so no "Open Anyway" after the first install.
+///
+/// Safety steps: two places to look for updates (the repo's latest.json, then the GitHub release),
+/// up to 3 download tries, a checksum check, a check that the new copy really is the new version,
+/// a test run of the new copy before anything is replaced, the previous version kept as a backup,
+/// a fallback to ~/Applications if /Applications can't be written, and reopening only after this copy has quit.
 struct Updater: Sendable {
     var manifestURL: String { "https://raw.githubusercontent.com/\(AppInfo.repo)/main/dist/latest.json" }
+    var releaseAPI: String { "https://api.github.com/repos/\(AppInfo.repo)/releases/latest" }
 
     func check() async -> UpdateInfo {
-        guard let j = try? await Net.json(manifestURL + "?t=\(Int(Date().timeIntervalSince1970))") else { return UpdateInfo() }
-        var u = UpdateInfo()
-        u.latest = j["version"].string
-        u.notes = j["notes"].string
-        u.zip = j["url"].string
-        u.sha256 = j["sha256"].string
-        u.dmg = j["dmg"].string
-        u.available = isNewer(u.latest, than: AppInfo.version) && !u.zip.isEmpty
-        return u
+        var best = UpdateInfo()
+        if let j = try? await Net.json(manifestURL + "?t=\(Int(Date().timeIntervalSince1970))") {
+            best.latest = j["version"].string; best.notes = j["notes"].string
+            best.zip = j["url"].string; best.sha256 = j["sha256"].string; best.dmg = j["dmg"].string
+        }
+        // The release page is a second source (and can be newer if the first is cached).
+        if let r = try? await Net.json(releaseAPI, headers: ["Accept": "application/vnd.github+json"]) {
+            let v = r["tag_name"].string.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+            if !v.isEmpty, !v.contains("-"), isNewer(v, than: best.latest.isEmpty ? "0" : best.latest) {
+                for a in r["assets"].array where a["name"].string == "WFHScout.zip" {
+                    best.latest = v; best.zip = a["browser_download_url"].string
+                    best.sha256 = a["digest"].string.replacingOccurrences(of: "sha256:", with: "")
+                    best.notes = r["body"].string
+                }
+            }
+        }
+        best.available = !best.latest.isEmpty && isNewer(best.latest, than: AppInfo.version) && !best.zip.isEmpty
+        return best
     }
 
     func isNewer(_ a: String, than b: String) -> Bool {
@@ -38,48 +53,85 @@ struct Updater: Sendable {
         return false
     }
 
-    func install(_ u: UpdateInfo) async {
-        // Its own session: no size cap and plenty of time on slow connections, tried up to 3 times.
+    /// Installs the update. Returns nil on success (the app then reopens), or why it didn't install.
+    @discardableResult
+    func install(_ u: UpdateInfo, log: (@Sendable (String) -> Void)? = nil) async -> String? {
+        func fail(_ why: String) -> String { log?("update to \(u.latest) failed: \(why)"); return why }
+        // 1. Download (own session: no size cap, long timeout, 3 tries).
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 60; cfg.timeoutIntervalForResource = 600
         let session = URLSession(configuration: cfg)
         var got: Data?
         for attempt in 0..<3 where got == nil {
-            if attempt > 0 { try? await Task.sleep(nanoseconds: 2_000_000_000) }
-            if let url = URL(string: u.zip), let res = try? await session.data(from: url), ((res.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400 { got = res.0 }
+            if attempt > 0 { try? await Task.sleep(nanoseconds: 3_000_000_000) }
+            if let url = URL(string: u.zip), let res = try? await session.data(from: url), ((res.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400, res.0.count > 100_000 { got = res.0 }
         }
-        guard let data = got else { return }
+        guard let data = got else { return fail("couldn't download it") }
+        // 2. Checksum.
         if !u.sha256.isEmpty {
             let h = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            guard h == u.sha256.lowercased() else { return }
+            guard h == u.sha256.lowercased() else { return fail("the download was damaged (checksum didn't match)") }
         }
+        // 3. Unpack.
         let fm = FileManager.default
         let tmp = fm.temporaryDirectory.appendingPathComponent("wfh-update-\(UUID().uuidString)")
         try? fm.createDirectory(at: tmp, withIntermediateDirectories: true)
         let zip = tmp.appendingPathComponent("WFHScout.zip")
-        guard (try? data.write(to: zip)) != nil else { return }
-        _ = run("/usr/bin/ditto", ["-x", "-k", zip.path, tmp.path])
-        guard let newApp = (try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil))?.first(where: { $0.pathExtension == "app" }) else { return }
+        guard (try? data.write(to: zip)) != nil else { return fail("couldn't save the download") }
+        guard run("/usr/bin/ditto", ["-x", "-k", zip.path, tmp.path]) == 0,
+              let newApp = (try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil))?.first(where: { $0.pathExtension == "app" })
+        else { return fail("couldn't unpack it") }
+        // 4. Is it really the new version, and does it start?
+        let info = NSDictionary(contentsOf: newApp.appendingPathComponent("Contents/Info.plist"))
+        let v = info?["CFBundleShortVersionString"] as? String ?? ""
+        guard !v.isEmpty, isNewer(v, than: AppInfo.version) else { return fail("the download isn't a newer version (\(v))") }
+        let exe = newApp.appendingPathComponent("Contents/MacOS/WFHScout")
+        run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", newApp.path])
+        guard run(exe.path, ["--self-test"], timeout: 60) == 0 else { return fail("the new version didn't pass its start-up test") }
+        // 5. Swap, keeping the old copy as a backup.
         let current = URL(fileURLWithPath: Bundle.main.bundlePath)
-        let target = current.path.hasPrefix("/Applications/") ? current : URL(fileURLWithPath: "/Applications/WFH Scout.app")
-        let old = tmp.appendingPathComponent("old.app")
-        if fm.fileExists(atPath: target.path) { try? fm.moveItem(at: target, to: old) }
-        do { try fm.moveItem(at: newApp, to: target) } catch {
-            if fm.fileExists(atPath: old.path) { try? fm.moveItem(at: old, to: target) }
-            return
+        var target = current.path.hasPrefix("/Applications/") ? current : URL(fileURLWithPath: "/Applications/WFH Scout.app")
+        let backupDir = Store.defaultDir().appendingPathComponent("previous-version")
+        try? fm.removeItem(at: backupDir)
+        try? fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
+        let backup = backupDir.appendingPathComponent("WFH Scout.app")
+        if !fm.isWritableFile(atPath: target.deletingLastPathComponent().path) {
+            let mine = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
+            try? fm.createDirectory(at: mine, withIntermediateDirectories: true)
+            target = mine.appendingPathComponent("WFH Scout.app")
         }
-        _ = run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", target.path])
+        if fm.fileExists(atPath: target.path) {
+            do { try fm.moveItem(at: target, to: backup) } catch { return fail("couldn't move the current version aside") }
+        }
+        do { try fm.moveItem(at: newApp, to: target) } catch {
+            if fm.fileExists(atPath: backup.path) { try? fm.moveItem(at: backup, to: target) }   // put the old one back
+            return fail("couldn't put the new version in place")
+        }
+        run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", target.path])
+        try? fm.removeItem(at: tmp)
+        log?("updated from \(AppInfo.version) to \(v)")
+        UserDefaults.standard.set(v, forKey: "justUpdatedTo")
         await MainActor.run { relaunch(target) }
+        return nil
     }
 }
 
+/// Runs a tool and waits for it (optionally giving up after `timeout` seconds).
 @discardableResult
-func run(_ tool: String, _ args: [String]) -> Int32 {
+func run(_ tool: String, _ args: [String], timeout: Double? = nil) -> Int32 {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: tool)
     p.arguments = args
     p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-    do { try p.run(); p.waitUntilExit(); return p.terminationStatus } catch { return -1 }
+    do { try p.run() } catch { return -1 }
+    if let t = timeout {
+        let end = Date().addingTimeInterval(t)
+        while p.isRunning && Date() < end { usleep(100_000) }
+        if p.isRunning { p.terminate(); return -2 }
+    } else {
+        p.waitUntilExit()
+    }
+    return p.terminationStatus
 }
 
 /// Opens the app at `url` a moment after this copy quits.
@@ -87,7 +139,9 @@ func run(_ tool: String, _ args: [String]) -> Int32 {
 func relaunch(_ url: URL) {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/bin/sh")
-    p.arguments = ["-c", "sleep 0.7; /usr/bin/open \"$0\"", url.path]
+    // Wait until this copy has really quit (up to 30 s), then open the new one.
+    p.arguments = ["-c", "i=0; while kill -0 $1 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; sleep 0.3; /usr/bin/open -n \"$0\"",
+                   url.path, String(ProcessInfo.processInfo.processIdentifier)]
     try? p.run()
     NSApp.terminate(nil)
 }

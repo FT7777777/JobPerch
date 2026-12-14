@@ -12,6 +12,7 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 - About 25 new settings: companies to never show, words a title must have, only US-wide jobs, maximum time to apply, hide applied jobs after a few days, call center jobs first, search speed, notification rules and sound, which browser opens Apply, mark applied when you click Apply, start page, light or dark, text size, solid cards, pay per hour or per year, and what each job shows. Plus Reset all settings.
 - Colored company initials next to each job (no logos).
 - Smoother: settings and sliders save in the background.
+- More reliable updates: checks two places for new versions, tests the new version before installing it, keeps the previous version as a backup, waits for the old copy to quit before reopening, looks for updates every 6 hours while open, and tells you if an update couldn't install.
 
 ## 2.0.1 — Dec 14, 2026
 - About 400 achievements in 11 groups (searching, applying, big days, streaks, timing, every job type, pay, top jobs, interviews and offers, staying safe, your setup), with bronze-to-diamond tiers, an "Almost there" row and filters.
