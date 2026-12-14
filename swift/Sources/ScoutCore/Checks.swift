@@ -1,0 +1,139 @@
+import Foundation
+
+// MARK: - Closed postings
+
+private let reClosed = Rx(#"(?i)(no longer accepting applications|no longer accepting applicants|position has been filled|this (job|position|posting|requisition) (has )?(expired|closed|been closed|is closed|is no longer available)|job (posting )?is no longer available|posting has expired|applications? (are|is) (now )?closed|this job has been filled)"#)
+
+/// A posting that says it's no longer open.
+public func closedReason(_ desc: String) -> String {
+    reClosed.first(desc).map { "says “\($0)”" } ?? ""
+}
+
+// MARK: - Scams
+
+private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
+    (Rx(#"(?i)(interview|recruiter|hiring manager|contact|reach out|message)[^.]{0,60}\b(telegram|whatsapp|signal app|google hangouts|wire app)\b|\b(telegram|whatsapp|google hangouts|wire app)\b[^.]{0,40}(interview|recruiter|hiring manager)|interview (will be )?(conducted )?(via|over|by) (text|chat|im|instant message)"#), 3, "interviews over chat apps"),
+    (Rx(#"(?i)(send (you )?a check|deposit (the|a|your) check|cashier'?s check|mobile deposit|reimburse(d)? (you )?for (your )?equipment)"#), 3, "check-deposit scheme"),
+    (Rx(#"(?i)(purchase|buy) (your own |the |necessary )?(equipment|software|laptop|supplies|gift cards?)"#), 3, "asks you to buy equipment"),
+    (Rx(#"(?i)(starter kit|training fee|registration fee|application fee|pay (a|the|for) (training|certification|background check|onboarding)|processing fee)"#), 3, "asks you to pay fees"),
+    (Rx(#"(?i)(reship|package (handler|forwarding|inspector)|parcel forwarding|receive packages)"#), 3, "package reshipping"),
+    (Rx(#"(?i)(paid|pay you|payment|salary|wages|compensation|receive|send)[^.]{0,40}\b(western union|moneygram|zelle|cash ?app|bitcoin|gift cards?)\b"#), 2, "unusual payment methods"),
+    (Rx(#"(?i)(send|provide|submit|share|email|text)( us| me)? (your|a copy of your|a photo of your) (social security number|ssn|bank (account|routing)( number| details| information)?|driver'?s license|credit card)"#), 3, "asks for ID or bank info up front"),
+    (Rx(#"(?i)\b[\w.+-]+@(gmail|yahoo|outlook|hotmail|aol|icloud|proton(mail)?)\.(com|me)\b"#), 2, "recruiter uses a personal email"),
+    (Rx(#"(?i)(no interview( required| needed)?|hired (on the spot|immediately)|start (today|immediately) and (earn|get paid))"#), 2, "no real hiring process"),
+    (Rx(#"(?i)(commission[- ]only|unlimited (earning|income)|be your own boss|financial freedom|network marketing|\bmlm\b|residual income|recruit (others|your friends))"#), 2, "commission-only or MLM"),
+    (Rx(#"(?i)(mystery shopper|envelope stuffing|assembl(e|ing) products at home|typing captchas?|paid to (like|watch|click))"#), 3, "classic work-from-home scam"),
+    (Rx(#"(?i)(onlyfans|fansly|fan chat|chatter for (creators|models)|adult (content|entertainment)|\(18\+\))"#), 3, "adult content work"),
+    (Rx(#"(?i)(text (us|me|our (recruiter|hiring manager)) (at|on)|contact (us|me) (on|via) (whatsapp|telegram))"#), 3, "asks you to text a number"),
+]
+private let reNotEntry = Rx(#"(?i)senior|lead|engineer|manager|bilingual|licensed|certified|nurse|coder"#)
+private let reEntry = Rx(#"(?i)entry[- ]level|no experience|data entry|typist|clerk"#)
+private let rePayInTitle = Rx(#"\$\s?\d"#)
+private let reNoName = Rx(#"(?i)^(remote|work from home|wfh|online|data entry|hiring|jobs?|careers?|staffing)( (jobs?|work|hiring|now|inc|llc|company|solutions|team))*\.?$"#)
+private let reMoneyRange = Rx(#"(?i)\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?(k)?(?:\s*(?:-|–|—|to|and)\s*(?:usd\s*)?\$?\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?(k)?)?"#)
+
+/// The scam score (0 = no warning signs) and reasons. 3 or more drops a job-board listing.
+public func scamScore(title: String, desc: String, company: String, pay: String, category: String) -> (score: Int, why: [String]) {
+    let text = title + " \n " + desc
+    var score = 0
+    var why: [String] = []
+    for s in scamSignals where s.re.matches(text) {
+        score += s.weight
+        why.append(s.why)
+    }
+    if unrealisticPay(pay) { score += 3; why.append("made-up pay range") }
+    let h = payHourly(pay)
+    if !reNotEntry.matches(title) {
+        let entry = category == Cat.data || reEntry.matches(title)
+        if entry && h >= 40 { score += 3; why.append("unrealistic pay for entry-level work") }
+        else if h >= 40 && (category == Cat.service || category == Cat.ai) { score += 2; why.append("unrealistic pay for entry-level work") }
+    }
+    // Pay advertised in the title ("Data Entry Clerk $45 per Hour") is a common bait pattern.
+    if rePayInTitle.matches(title) { score += 1; why.append("pay in the job title") }
+    if reNoName.matches(company.trimmed) { score += 2; why.append("no real company name") }
+    return (score, why)
+}
+
+/// Reasons to drop a listing as a likely scam, or "".
+public func scamCheck(title: String, desc: String, company: String, pay: String, category: String) -> String {
+    let r = scamScore(title: title, desc: desc, company: company, pay: pay, category: category)
+    return r.score >= 3 ? r.why.joined(separator: ", ") : ""
+}
+
+/// Made-up ranges like "$75,000–$950,000/yr".
+public func unrealisticPay(_ pay: String) -> Bool {
+    guard let g = reMoneyRange.groups(pay), !g[4].isEmpty else { return false }
+    let lo = toNum(g[1], g[2], g[3]), hi = toNum(g[4], g[5], g[6])
+    if lo <= 0 || hi <= lo { return false }
+    return hi / lo > 4 || hi > 600_000
+}
+
+// MARK: - Titles
+
+private let reTitleJunk = Rx(#"(?i)^\s*(job posting title|job title|position title|title)\s*[:\-–]*\s*"#)
+private let reTitleDash = Rx(#"\s*-{2,}\s*"#)
+private let reTitleOnly = Rx(#"(?i)([A-Za-z ,/&]+?)\s+(only|residents( only)?)\b"#)
+private let reLocUSCodes = Rx(#"\bUS-([A-Z]{2})\b"#)
+private let reTitleSeg = Rx(#"\s*(?:-|–|—|\||\(|\)|,|:|/)\s*"#)
+
+/// Removes hiring-system clutter like "Job Posting Title" and "---".
+public func cleanTitle(_ t: String) -> String {
+    var t = reTitleJunk.replace(t.trimmed, with: "")
+    t = reTitleDash.replace(t, with: " – ")
+    t = t.trimmingCharacters(in: CharacterSet(charactersIn: "–- ")).trimmed
+    if t.lowercased().hasPrefix("remote – ") { t = String(t.dropFirst("remote – ".count)) + " (Remote)" }
+    return t.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+}
+
+/// Regions named in job titles and the states each covers. A sales territory named after one usually means living there.
+private let titleRegions: [(re: Rx, states: String)] = [
+    (Rx(#"(?i)\b(southeast(ern)?|south east|southern|the south)\b"#), "AL AR FL GA KY LA MS NC SC TN VA WV"),
+    (Rx(#"(?i)\b(east coast|eastern)\b"#), "ME NH VT MA RI CT NY NJ PA DE MD DC VA NC SC GA FL WV"),
+    (Rx(#"(?i)\b(mid[- ]?atlantic|dmv area)\b"#), "NY NJ PA DE MD DC VA WV"),
+    (Rx(#"(?i)\b(new england)\b"#), "CT ME MA NH RI VT"),
+    (Rx(#"(?i)\b(northeast(ern)?|north east)\b"#), "CT ME MA NH RI VT NY NJ PA"),
+    (Rx(#"(?i)\b(tri[- ]?state|new york metro)\b"#), "NY NJ CT"),
+    (Rx(#"(?i)\b(midwest(ern)?|great lakes|upper midwest|north central|great plains)\b"#), "IL IN IA KS MI MN MO NE ND OH SD WI"),
+    (Rx(#"(?i)\b(southwest(ern)?)\b"#), "AZ NM TX OK NV"),
+    (Rx(#"(?i)\b(south central)\b"#), "TX OK AR LA"),
+    (Rx(#"(?i)\b(pacific northwest|pnw|northwest)\b"#), "WA OR ID"),
+    (Rx(#"(?i)\b(west coast)\b"#), "WA OR CA"),
+    (Rx(#"(?i)\b(bay area|socal|norcal)\b"#), "CA"),
+    (Rx(#"(?i)\b(mountain west|rocky mountains?)\b"#), "CO UT WY MT ID NV AZ NM"),
+]
+
+/// A title that limits the job to places without your state: "… – TX, FL Only", "Account Executive - Florida", "Mid-Atlantic Rep".
+public func titleExcludesHome(_ title: String) -> Bool {
+    let h = Home.state
+    var inRegion = false, outRegion = false
+    for r in titleRegions where r.re.matches(title) {
+        if (" " + r.states + " ").contains(" \(h) ") { inRegion = true } else { outRegion = true }
+    }
+    if inRegion { return false }
+    for g in reTitleOnly.allGroups(title) {
+        let st = statesIn(g[1])
+        if !st.isEmpty && !st.contains(h) { return true }
+    }
+    if outRegion { return true }
+    let segs = reTitleSeg.split(title)
+    for seg in segs where seg.trimmed == h || Home.nameMatcher.matches(seg) { return false }
+    for raw in segs {
+        var seg = raw.trimmed
+        for suffix in [" Only", " only"] where seg.hasSuffix(suffix) { seg = String(seg.dropLast(suffix.count)) }
+        seg = seg.trimmed
+        if seg.isEmpty { continue }
+        if let code = stateNames[seg.lowercased()], code != h { return true }
+        if seg.count == 2 && stateCodes.contains(seg) && seg != h && seg != "US" && seg != "IT" { return true }
+    }
+    return false
+}
+
+/// "US-Remote | US-AZ | US-AR | …" → "Remote · 24 states (incl. GA)".
+public func shortLocation(_ loc: String) -> String {
+    var codes = Set<String>()
+    for g in reLocUSCodes.allGroups(loc) where stateCodes.contains(g[1]) && g[1] != "US" { codes.insert(g[1]) }
+    if codes.count < 4 { return loc }
+    var out = "Remote · \(codes.count) states"
+    if codes.contains(Home.state) { out += " (incl. \(Home.state))" }
+    return out
+}

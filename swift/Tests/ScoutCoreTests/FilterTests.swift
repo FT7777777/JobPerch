@@ -1,0 +1,84 @@
+import XCTest
+@testable import ScoutCore
+
+final class FilterTests: XCTestCase {
+    override func setUp() { Home.set("GA") }
+
+    func testCategories() {
+        XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
+        XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
+        XCTAssertEqual(categorize("Medical Billing Specialist"), Cat.health)
+        XCTAssertEqual(categorize("Data Entry Clerk"), Cat.data)
+        XCTAssertNil(categorize("Senior Customer Service Manager"))
+        XCTAssertEqual(categorize("Account Manager"), Cat.sales)
+        XCTAssertNil(categorize("Customer Service Intern"))
+        XCTAssertEqual(Categories.all.count, 22)
+        XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
+    }
+
+    func testLocation() {
+        XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
+        XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")
+        XCTAssertNil(locationCheck("Remote - Texas", remoteFlag: false))
+        XCTAssertNil(locationCheck("Hybrid - Atlanta, GA", remoteFlag: true))
+        XCTAssertNil(locationCheck("Remote - Canada", remoteFlag: false))
+        XCTAssertNil(locationCheck("US-Remote | US-FL | US-MI | US-PA | US-TN | US-TX", remoteFlag: true))
+        XCTAssertEqual(locationCheck("US-Remote | US-AZ | US-AR | US-GA | US-FL", remoteFlag: true), "4 states (incl. GA)")
+        XCTAssertEqual(locationCheck("Remote - Florida; Remote - Georgia; Remote - Texas", remoteFlag: false), "3 states (incl. GA)")
+        XCTAssertEqual(shortLocation("US-Remote | US-AZ | US-AR | US-CT | US-DE | US-FL | US-GA | US-IN"), "Remote · 7 states (incl. GA)")
+    }
+
+    func testOtherState() {
+        Home.set("TX")
+        defer { Home.set("GA") }
+        XCTAssertEqual(locationCheck("Remote - Texas", remoteFlag: false), "Texas")
+        XCTAssertFalse(titleExcludesHome("Customer Service Representative - Remote - TX, TN, PA, MI, FL Only"))
+        XCTAssertTrue(titleExcludesHome("Account Executive - Southeast"))
+        XCTAssertEqual(stateNote("Only residents of the following states may apply: Georgia, Ohio."), "Only some states can apply — check that Texas is eligible")
+        Home.set("zz")
+        XCTAssertEqual(Home.state, "GA")
+    }
+
+    func testTitles() {
+        XCTAssertEqual(cleanTitle("Job Posting Title Remote --- Automotive Customer Service Representative"), "Automotive Customer Service Representative (Remote)")
+        XCTAssertTrue(titleExcludesHome("Healthcare Customer Service Representative - Remote - TX, TN, PA, MI, FL Only"))
+        XCTAssertTrue(titleExcludesHome("FACTS Account Executive- Florida"))
+        XCTAssertTrue(titleExcludesHome("Mid-Atlantic Account Executive"))
+        for ok in ["Southeast Account Executive", "Customer Service Representative - Remote", "Account Executive - Georgia", "IT Support Specialist - Remote", "Customer Service Rep - GA, FL, TX Only"] {
+            XCTAssertFalse(titleExcludesHome(ok), ok)
+        }
+    }
+
+    func testPay() {
+        XCTAssertEqual(parsePay("The pay range is $18.50 - $21 per hour."), "$18.50–$21/hr")
+        XCTAssertEqual(parsePay("Salary: $45,000 to $55,000 annually"), "$45,000–$55,000/yr")
+        XCTAssertEqual(parsePay("Eligible for a $500 sign-on bonus"), "")
+        XCTAssertEqual(payHourly("$45,000–$55,000/yr"), 21.63)
+        XCTAssertEqual(formatPeriodRange(4000, 5000, period: "monthly"), "$48,000–$60,000/yr")
+        XCTAssertTrue(unrealisticPay("$75,000–$950,000/yr"))
+        XCTAssertFalse(unrealisticPay("$80,000–$140,000/yr"))
+    }
+
+    func testDegreeAndClosed() {
+        XCTAssertEqual(degreeStatus("Bachelor's degree required."), "Degree required")
+        XCTAssertEqual(degreeStatus("Bachelor's degree or equivalent experience."), "Degree preferred / or experience")
+        XCTAssertEqual(degreeStatus("High school diploma or GED."), "No degree required")
+        XCTAssertFalse(closedReason("Sorry, this job is no longer accepting applications.").isEmpty)
+        XCTAssertTrue(closedReason("We are accepting applications on a rolling basis").isEmpty)
+    }
+
+    func testScams() {
+        XCTAssertFalse(scamCheck(title: "Data Entry Clerk", desc: "Interview will be over Telegram with our hiring manager.", company: "Acme", pay: "$25/hr", category: Cat.data).isEmpty)
+        XCTAssertFalse(scamCheck(title: "Entry-Level Data Entry Clerk$45 per Hour", desc: "Type data.", company: "Victory Staffing", pay: "$45–$55/hr", category: Cat.data).isEmpty)
+        XCTAssertFalse(scamCheck(title: "Remote Data Entry Assistant", desc: "Data entry.", company: "Copperhead Grille", pay: "$75,000–$950,000/yr", category: Cat.data).isEmpty)
+        XCTAssertTrue(scamCheck(title: "Fraud Intelligence Analyst", desc: "Investigate where a Social Security Number or bank account details were misused.", company: "SentiLink", pay: "$70,000/yr", category: Cat.finance).isEmpty)
+        XCTAssertTrue(scamCheck(title: "Customer Service Representative", desc: "Answer calls. Pay $18-$21 per hour.", company: "Humana", pay: "$18–$21/hr", category: Cat.service).isEmpty)
+    }
+
+    func testText() {
+        XCTAssertEqual(stripHTML("<p>Hello&nbsp;<b>world</b> &amp; you</p>"), "Hello world & you")
+        XCTAssertNotNil(parseAnyTime("2026-12-10T08:00:00Z"))
+        XCTAssertNotNil(parseAnyTime("1765353600"))
+        XCTAssertNotNil(parseWorkdayPosted("Posted 3 Days Ago"))
+    }
+}

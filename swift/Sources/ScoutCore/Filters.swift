@@ -1,0 +1,294 @@
+import Foundation
+
+// MARK: - States
+
+let stateNames: [String: String] = [
+    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO", "connecticut": "CT",
+    "delaware": "DE", "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID", "illinois": "IL", "indiana": "IN", "iowa": "IA",
+    "kansas": "KS", "kentucky": "KY", "louisiana": "LA", "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI",
+    "minnesota": "MN", "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV", "new hampshire": "NH",
+    "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC", "north dakota": "ND", "ohio": "OH", "oklahoma": "OK",
+    "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX",
+    "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY",
+    "district of columbia": "DC", "puerto rico": "PR",
+]
+let stateCodes: Set<String> = Set(stateNames.values)
+private let stateRes: [(String, Rx)] = stateNames.keys.map { ($0, Rx("\\b" + $0 + "\\b")) }
+
+/// The 50 states plus DC, sorted by name, for pickers.
+public let usStates: [(code: String, name: String)] = stateNames
+    .filter { $0.value != "PR" }
+    .map { (code: $0.value, name: $0.key.capitalized) }
+    .sorted { $0.name < $1.name }
+
+let reRemote = Rx(#"(?i)\b(remote|virtual|work[- ]from[- ]home|wfh|telecommut|telework|anywhere in the (us|u\.s\.|united states)|home[- ]based|work at home)"#)
+let reHybrid = Rx(#"(?i)\bhybrid\b|\bon[- ]?site\b|\bin[- ]office\b"#)
+let reForeign = Rx(#"(?i)\b(canada|mexico|india|philippines|united kingdom|\buk\b|ireland|germany|poland|brazil|colombia|costa rica|argentina|south africa|australia|singapore|japan|china|spain|portugal|netherlands|france|romania|egypt|kenya|nigeria|jamaica|honduras|guatemala|el salvador|dominican|latam|emea|apac|europe)\b"#)
+let reUS = Rx(#"(?i)\b(united states|usa|u\.s\.a?\.?|\bus\b|nationwide|anywhere)"#)
+let reStateLimit = Rx(#"(?i)(eligible states|following states|must (reside|live) in|residents? of|approved states|hiring in the following|states? (we|where we) (can )?hire|not able to hire in|cannot hire in)"#)
+private let reNationwide = Rx(#"(?i)(any|all|anywhere in the) (us|u\.s\.|united states|states)|nationwide|us[- ]remote|remote[- ,(]+(us|usa|united states)\b"#)
+
+/// US state codes mentioned in a location string.
+func statesIn(_ loc: String) -> Set<String> {
+    var found = Set<String>()
+    let low = loc.lowercased()
+    for (name, re) in stateRes {
+        var text = low
+        if name == "virginia" { text = text.replacingOccurrences(of: "west virginia", with: "") }
+        if name == "washington" {
+            text = text.replacingOccurrences(of: "washington, d.c", with: "").replacingOccurrences(of: "washington dc", with: "")
+        }
+        if re.matches(text), let code = stateNames[name] { found.insert(code) }
+    }
+    // Split on separators so back-to-back codes like "US-FL | US-MI" are all read.
+    let seps = CharacterSet(charactersIn: " ,-/()|;:.")
+    for tok in loc.components(separatedBy: seps) where tok.count == 2 && tok == tok.uppercased() && stateCodes.contains(tok) && tok != "US" {
+        found.insert(tok)
+    }
+    return found
+}
+
+/// Whether a job is fully remote and open to someone in your state.
+/// Returns the scope ("US-wide", your state's name, or "N states (incl. XX)") or nil.
+public func locationCheck(_ location: String, remoteFlag: Bool, workplace: String = "") -> String? {
+    let loc = location.trimmed
+    let wp = workplace.lowercased()
+    if ["hybrid", "onsite", "on-site", "on site"].contains(where: { wp.contains($0) }) { return nil }
+    let isRemote = remoteFlag || wp.contains("remote") || reRemote.matches(loc)
+    if !isRemote || reHybrid.matches(loc) { return nil }
+    let st = statesIn(loc)
+    if !st.isEmpty {
+        let h = Home.state
+        if st.contains(h) { return st.count == 1 ? Home.name : "\(st.count) states (incl. \(h))" }
+        // A list of several states without yours means you can't apply, even with a generic "US-Remote" tag.
+        if st.count >= 2 { return nil }
+        return reNationwide.matches(loc) ? "US-wide" : nil
+    }
+    if reForeign.matches(loc) && !reUS.matches(loc) { return nil }
+    return "US-wide"
+}
+
+/// A warning when the description limits which states can apply and yours isn't mentioned.
+public func stateNote(_ desc: String) -> String {
+    guard let r = reStateLimit.firstRange(desc) else { return "" }
+    let end = desc.index(r.upperBound, offsetBy: 900, limitedBy: desc.endIndex) ?? desc.endIndex
+    let window = String(desc[r.lowerBound..<end])
+    if Home.matcher.matches(window) { return "" }
+    return "Only some states can apply — check that \(Home.name) is eligible"
+}
+
+// MARK: - Your state
+
+/// The state whose residents must be able to apply (Georgia by default).
+public enum Home {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var code = "GA"
+    nonisolated(unsafe) private static var cachedMatcher = Rx(#"(?i)\bgeorgia\b|\bGA\b"#)
+    nonisolated(unsafe) private static var cachedNameMatcher = Rx(#"(?i)\bgeorgia\b"#)
+
+    public static func set(_ c: String) {
+        var c = c.trimmed.uppercased()
+        if !stateCodes.contains(c) || c == "US" { c = "GA" }
+        lock.lock(); defer { lock.unlock() }
+        code = c
+        let name = NSRegularExpression.escapedPattern(for: nameOf(c).lowercased())
+        cachedMatcher = Rx("(?i)\\b\(name)\\b|\\b\(c)\\b")
+        cachedNameMatcher = Rx("(?i)\\b\(name)\\b")
+    }
+    public static var state: String { lock.lock(); defer { lock.unlock() }; return code }
+    public static var name: String { nameOf(state) }
+    static var matcher: Rx { lock.lock(); defer { lock.unlock() }; return cachedMatcher }
+    static var nameMatcher: Rx { lock.lock(); defer { lock.unlock() }; return cachedNameMatcher }
+    static func nameOf(_ c: String) -> String {
+        if c == "DC" { return "District of Columbia" }
+        return stateNames.first { $0.value == c }?.key.capitalized ?? c
+    }
+}
+
+// MARK: - Pay
+
+private let reMoney = Rx(#"(?i)\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?(k)?(?:\s*(?:-|–|—|to|and)\s*(?:usd\s*)?\$?\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?(k)?)?"#)
+private let reHour = Rx(#"(?i)^.{0,40}?(per hour|an hour|/\s?hr|/\s?hour|hourly|\bhr\b|p/h)"#)
+private let reYear = Rx(#"(?i)^.{0,40}?(per year|a year|annual|/\s?yr|/\s?year|yearly|salary|per annum)"#)
+private let rePayCx = Rx(#"(?i)(pay|salary|compensation|wage|rate|range|earn|hourly|base|starting|\bhr\b)"#)
+private let reSalaryBefore = Rx(#"(?i)(salary|annual)"#)
+private let reBonusBefore = Rx(#"(?i)(bonus|stipend|reimburse|referral|tuition|allowance|401|match|fee)\W*$"#)
+
+func toNum(_ s: String, _ dec: String, _ k: String) -> Double {
+    var f = Double(s.replacingOccurrences(of: ",", with: "") + dec) ?? 0
+    if !k.isEmpty { f *= 1000 }
+    return f
+}
+
+func fmtMoney(_ f: Double, hourly: Bool) -> String {
+    if hourly {
+        return f == f.rounded(.towardZero) ? "$\(Int(f))" : String(format: "$%.2f", f)
+    }
+    let nf = NumberFormatter()
+    nf.numberStyle = .decimal
+    nf.locale = Locale(identifier: "en_US")
+    nf.maximumFractionDigits = 0
+    return "$" + (nf.string(from: NSNumber(value: Int(f + 0.5))) ?? "\(Int(f))")
+}
+
+/// A believable pay figure or range found in text, like "$18–$21/hr", or "".
+public func parsePay(_ text: String) -> String {
+    let ns = text as NSString
+    var best: (s: String, score: Int)?
+    for m in reMoney.re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+        func g(_ i: Int) -> String { m.range(at: i).location == NSNotFound ? "" : ns.substring(with: m.range(at: i)) }
+        let lo = toNum(g(1), g(2), g(3))
+        var hi = 0.0
+        if !g(4).isEmpty {
+            hi = toNum(g(4), g(5), g(6))
+            if !g(3).isEmpty && g(6).isEmpty && hi < 1000 { hi *= 1000 }
+        }
+        let end = m.range.location + m.range.length
+        let after = ns.substring(with: NSRange(location: end, length: min(45, ns.length - end)))
+        let bStart = max(0, m.range.location - 60)
+        let before = ns.substring(with: NSRange(location: bStart, length: m.range.location - bStart))
+        var hourly = reHour.matches(after)
+        var yearly = reYear.matches(after) || reSalaryBefore.matches(before)
+        if !hourly && !yearly {
+            if lo >= 8 && lo <= 150 { hourly = true } else if lo >= 18000 { yearly = true }
+        }
+        func ok(_ v: Double) -> Bool { v == 0 || (hourly ? (v >= 7.25 && v <= 150) : (v >= 15000 && v <= 400000)) }
+        if !(hourly || yearly) || !ok(lo) || !ok(hi) || (hi != 0 && hi < lo) { continue }
+        if after.prefix(15).lowercased().contains("bonus") || reBonusBefore.matches(before) { continue }
+        var s = fmtMoney(lo, hourly: hourly)
+        if hi != 0 && hi != lo { s += "–" + fmtMoney(hi, hourly: hourly) }
+        s += hourly ? "/hr" : "/yr"
+        var score = 1
+        if rePayCx.matches(before) { score += 2 }
+        if hi != 0 { score += 1 }
+        if best == nil || score > best!.score { best = (s, score) }
+    }
+    return best?.s ?? ""
+}
+
+/// Formats min/max numbers given by a job feed.
+public func formatRange(_ lo: Double, _ hi: Double, interval: String) -> String {
+    var lo = lo
+    if lo <= 0 && hi <= 0 { return "" }
+    let iv = interval.lowercased()
+    let hourly = iv.contains("hour") || (iv.isEmpty && lo > 0 && lo < 200)
+    if lo <= 0 { lo = hi }
+    var s = fmtMoney(lo, hourly: hourly)
+    if hi > 0 && hi != lo { s += "–" + fmtMoney(hi, hourly: hourly) }
+    return s + (hourly ? "/hr" : "/yr")
+}
+
+/// Formats a range with a period such as "hourly" or "monthly", converting monthly/weekly/daily to yearly.
+public func formatPeriodRange(_ lo: Double, _ hi: Double, period: String) -> String {
+    let p = period.lowercased()
+    if p.contains("hour") { return formatRange(lo, hi, interval: "hour") }
+    if p.contains("month") { return formatRange(lo * 12, hi * 12, interval: "year") }
+    if p.contains("week") { return formatRange(lo * 52, hi * 52, interval: "year") }
+    if p.contains("day") { return formatRange(lo * 260, hi * 260, interval: "year") }
+    if p.isEmpty { return formatRange(lo, hi, interval: "") }
+    return formatRange(lo, hi, interval: "year")
+}
+
+private let reFirstNum = Rx(#"\$([\d,]+(?:\.\d+)?)"#)
+
+/// "$45,000–$55,000/yr" → hourly figure for the low end (21.63).
+public func payHourly(_ pay: String) -> Double {
+    guard let g = reFirstNum.groups(pay) else { return 0 }
+    var v = Double(g[1].replacingOccurrences(of: ",", with: "")) ?? 0
+    if pay.hasSuffix("/yr") { v /= 2080 }
+    return (v * 100).rounded() / 100
+}
+
+// MARK: - Degree
+
+private let reDegreeReq = Rx(#"(?i)(bachelor'?s?|associate'?s? degree|b\.?a\.?/b\.?s\.?|4[- ]year degree|college degree|degree (is )?required|degree in)"#)
+private let reDegreeAlt = Rx(#"(?i)(or equivalent (work )?experience|or equivalent combination|degree (is )?preferred|preferred:? .{0,40}degree|in lieu of (a )?degree|degree or equivalent)"#)
+private let reHighSchool = Rx(#"(?i)(high school diploma|\bged\b|high school education|hs diploma|no degree)"#)
+
+public func degreeStatus(_ desc: String) -> String {
+    if reDegreeReq.matches(desc) && !reDegreeAlt.matches(desc) { return "Degree required" }
+    if reDegreeReq.matches(desc) { return "Degree preferred / or experience" }
+    if reHighSchool.matches(desc) { return "No degree required" }
+    return "Degree not stated"
+}
+
+// MARK: - Text helpers
+
+private let reBreaks = Rx(#"(?i)<\s*(br|/p|/li|/div|/h\d)[^>]*>"#)
+private let reTags = Rx(#"(?s)<[^>]*>"#)
+private let reSpace = Rx(#"\s+"#)
+
+/// Decodes HTML entities like &amp; and &#39;.
+public func unescapeHTML(_ s: String) -> String {
+    guard s.contains("&") else { return s }
+    var out = s
+    let named = ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&apos;": "'",
+                 "&rsquo;": "’", "&lsquo;": "‘", "&ldquo;": "“", "&rdquo;": "”", "&mdash;": "—", "&ndash;": "–", "&hellip;": "…", "&bull;": "•"]
+    for (k, v) in named where k != "&amp;" { out = out.replacingOccurrences(of: k, with: v) }
+    let num = Rx(#"&#(x?[0-9a-fA-F]+);"#)
+    for g in num.allGroups(out) {
+        let code = g[1].hasPrefix("x") ? UInt32(g[1].dropFirst(), radix: 16) : UInt32(g[1])
+        if let c = code, let u = Unicode.Scalar(c) { out = out.replacingOccurrences(of: g[0], with: String(Character(u))) }
+    }
+    return out.replacingOccurrences(of: "&amp;", with: "&")
+}
+
+public func stripHTML(_ s: String) -> String {
+    var s = unescapeHTML(s) // feeds sometimes double-escape
+    s = reBreaks.replace(s, with: "\n")
+    s = reTags.replace(s, with: " ")
+    s = unescapeHTML(s)
+    return reSpace.replace(s, with: " ").trimmed
+}
+
+private let reDaysAgo = Rx(#"(\d+)\+?\s*day"#)
+
+/// "Posted 3 Days Ago" → a date.
+public func parseWorkdayPosted(_ s: String, now: Date = Date()) -> Date? {
+    let l = s.lowercased()
+    let cal = Calendar.current
+    if l.contains("today") { return now }
+    if l.contains("yesterday") { return cal.date(byAdding: .day, value: -1, to: now) }
+    if l.contains("30+") { return cal.date(byAdding: .day, value: -31, to: now) }
+    if let g = reDaysAgo.groups(l), let n = Int(g[1]) { return cal.date(byAdding: .day, value: -n, to: now) }
+    return nil
+}
+
+/// Reads the many date formats job sites use.
+public func parseAnyTime(_ raw: String) -> Date? {
+    let s = raw.trimmed
+    if s.isEmpty { return nil }
+    if let n = Int64(s) { return n > 1_000_000_000_000 ? Date(timeIntervalSince1970: Double(n) / 1000) : Date(timeIntervalSince1970: Double(n)) }
+    let iso = ISO8601DateFormatter()
+    iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    if let d = iso.date(from: s) { return d }
+    iso.formatOptions = [.withInternetDateTime]
+    if let d = iso.date(from: s) { return d }
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = TimeZone(identifier: "UTC")
+    for fmt in ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.SSSZ", "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd",
+                "EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "MM/dd/yyyy", "MMMM d, yyyy", "MMM d, yyyy"] {
+        f.dateFormat = fmt
+        if let d = f.date(from: s) { return d }
+    }
+    if s.count >= 10 {
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: String(s.prefix(10)))
+    }
+    return nil
+}
+
+private let reSnippetStart = Rx(#"(?i)(job summary|position summary|position overview|role overview|job overview|about the (role|job|position|opportunity)|overview|what you('|’)?ll do|what you will do|responsibilities|job description|the role|primary duties)"#)
+
+/// A short, readable piece of the description.
+public func snippet(_ desc: String) -> String {
+    var d = desc.trimmed
+    if let r = reSnippetStart.firstRange(d), d.distance(from: r.lowerBound, to: d.endIndex) > 200 { d = String(d[r.lowerBound...]) }
+    guard d.count > 650 else { return d }
+    var cut = String(d.prefix(650))
+    if let r = cut.range(of: ". ", options: .backwards), cut.distance(from: cut.startIndex, to: r.lowerBound) > 300 {
+        cut = String(cut[..<r.upperBound]).trimmed
+    }
+    return cut + " …"
+}

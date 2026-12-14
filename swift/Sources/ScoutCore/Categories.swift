@@ -1,0 +1,134 @@
+import Foundation
+
+/// Job type names shown in the app (same text as the Go version so saved settings carry over).
+public enum Cat {
+    public static let data = "Data entry & admin"
+    public static let service = "Customer service & support"
+    public static let callCenter = "Call & contact center"
+    public static let health = "Healthcare admin & billing"
+    public static let insClaim = "Insurance claims & benefits"
+    public static let it = "IT & tech support"
+    public static let sales = "Sales & account management"
+    public static let accounting = "Accounting, bookkeeping & payroll"
+    public static let finance = "Banking, lending & fraud"
+    public static let hr = "HR & recruiting"
+    public static let marketing = "Marketing & social media"
+    public static let writing = "Writing & editing"
+    public static let design = "Design & creative"
+    public static let project = "Project & operations coordination"
+    public static let education = "Education, tutoring & admissions"
+    public static let translation = "Translation & interpreting"
+    public static let legal = "Legal & compliance"
+    public static let logistics = "Logistics, dispatch & purchasing"
+    public static let ai = "AI training, data labeling & moderation"
+    public static let tech = "Software, data & engineering"
+    public static let clinical = "Clinical & telehealth (licensed)"
+    public static let realEstate = "Real estate & property"
+    public static let extra = "My extra keywords"
+}
+
+struct CatDef {
+    let name: String
+    let re: Rx
+    let terms: [String]      // words sent to job sites that support keyword search
+    let isDefault: Bool      // switched on for new users
+    init(name: String, _ re: Rx, _ terms: [String], _ isDefault: Bool) {
+        self.name = name; self.re = re; self.terms = terms; self.isDefault = isDefault
+    }
+}
+
+/// Checked in order; the first match wins, so specific types come before general ones.
+let catDefs: [CatDef] = [
+	CatDef(name: Cat.clinical, kw(#"nurse"#, #"\brn\b"#, #"\blpn\b"#, #"\blvn\b"#, #"\bnp\b"#, #"physician"#, #"pharmacist"#, #"therapist"#, #"psycholog"#, #"(mental health|licensed|professional|clinical|substance( abuse)?|addiction|behavioral health|genetic) counselor"#, #"social worker"#, #"\blcsw\b"#, #"\blpc\b"#,
+		#"clinician"#, #"clinical (reviewer|documentation|pharmacist|educator)"#, #"dietitian"#, #"nutritionist"#, #"case manager"#, #"care manager"#, #"telehealth"#, #"medical director"#, #"psychiatr"#, #"optometr"#, #"dentist"#, #"audiolog"#),
+		["nurse", "telehealth", "case manager"], false),
+	CatDef(name: Cat.ai, kw(#"ai (trainer|training|tutor|writer|data|rater|evaluator|annotator)"#, #"data annotat"#, #"annotator"#, #"annotation"#, #"data label"#, #"labeler"#, #"search (engine )?evaluator"#,
+		#"rater"#, #"content moderat"#, #"moderator"#, #"trust (and|&) safety"#, #"prompt (writer|engineer)"#, #"rlhf"#, #"model evaluat"#),
+		["AI trainer", "annotation", "content moderator"], true),
+	CatDef(name: Cat.education, kw(#"tutor"#, #"teacher"#, #"instructor"#, #"instructional design"#, #"curriculum"#, #"academic (advisor|coach|success)"#, #"admissions? (counselor|advisor|representative|coordinator|specialist)"#,
+		#"enrollment (counselor|advisor|coach)"#, #"faculty"#, #"adjunct"#, #"professor"#, #"teaching"#, #"learning (specialist|designer|experience)"#, #"trainer"#, #"training (specialist|coordinator|facilitator)"#, #"education"#, #"student (success|services|support)"#),
+		["tutor", "admissions", "instructional"], true),
+	CatDef(name: Cat.health, kw(#"medical bill"#, #"billing (specialist|representative|rep|coordinator|associate|analyst)"#, #"medical cod"#, #"coding specialist"#, #"coder"#,
+		#"medical records?"#, #"health information"#, #"insurance verification"#, #"benefits? verification"#, #"prior auth"#, #"authorization"#,
+		#"patient (access|registration|service|engagement|account|financial|intake|care coordinator|scheduler|experience|advocate|navigator)"#, #"scheduler"#, #"scheduling"#,
+		#"intake"#, #"referral"#, #"revenue cycle"#, #"reimbursement"#, #"eligibility"#, #"enrollment"#, #"pharmacy tech"#, #"care coordinator"#, #"medical (receptionist|secretary|assistant|scribe)"#,
+		#"denials?"#, #"cash posting"#, #"payment posting"#, #"medical claims?"#, #"health ?care (claims|admin)"#, #"utilization"#, #"credentialing"#, #"release of information"#, #"\bhim\b"#, #"cdi specialist"#),
+		["billing", "patient", "medical records", "prior authorization", "coder"], true),
+	CatDef(name: Cat.insClaim, kw(#"claims?"#, #"adjuster"#, #"examiner"#, #"benefits? (specialist|analyst|administrator|coordinator|associate|representative|advisor)"#,
+		#"\bpip\b"#, #"policy ?(service|holder)"#, #"underwriting (assistant|technician|associate)"#, #"subrogation"#, #"fnol"#, #"first notice of loss"#,
+		#"loss (specialist|representative)"#, #"retirement plan"#, #"401\(?k\)?"#, #"insurance (specialist|representative|associate|coordinator|processor|service|verification)"#, #"licensed insurance"#, #"leave (specialist|administrator)"#, #"disability (specialist|examiner)"#),
+		["claims", "benefits", "insurance", "adjuster"], true),
+	CatDef(name: Cat.it, kw(#"help ?desk"#, #"service desk"#, #"desktop support"#, #"it support"#, #"it (specialist|technician|analyst|associate)"#, #"technical support"#, #"tech support"#, #"\bnoc\b"#,
+		#"system administrator"#, #"sysadmin"#, #"network (technician|administrator|specialist)"#, #"support engineer"#, #"application support"#, #"product support"#, #"software support"#, #"technical (specialist|analyst)"#),
+		["help desk", "technical support", "IT support"], true),
+	CatDef(name: Cat.tech, kw(#"engineer"#, #"developer"#, #"software"#, #"programmer"#, #"devops"#, #"data (analyst|scientist|engineer)"#, #"analytics"#, #"\bbi\b"#, #"business intelligence"#, #"\bqa\b"#,
+		#"quality assurance"#, #"test(er|ing) (analyst|engineer|specialist)"#, #"cyber"#, #"security analyst"#, #"cloud"#, #"database"#, #"web (developer|designer)"#, #"salesforce (admin|developer)"#, #"sql"#, #"python"#),
+		["developer", "data analyst", "QA", "engineer"], true),
+	CatDef(name: Cat.translation, kw(#"interpret"#, #"translat"#, #"locali[sz]ation"#, #"sign language"#, #"\basl\b"#, #"linguist"#), ["interpreter", "translator"], true),
+	CatDef(name: Cat.legal, kw(#"paralegal"#, #"legal (assistant|secretary|specialist|analyst|coordinator)"#, #"compliance"#, #"contract (specialist|administrator|analyst|manager)"#, #"attorney"#, #"lawyer"#,
+		#"litigation"#, #"docket"#, #"title (examiner|processor|officer)"#, #"regulatory"#, #"privacy (analyst|specialist)"#, #"\bkyc\b"#, #"\baml\b"#), ["paralegal", "compliance"], true),
+	CatDef(name: Cat.finance, kw(#"loan"#, #"mortgage"#, #"underwrit"#, #"credit (analyst|specialist)"#, #"fraud"#, #"anti-money"#, #"banking"#, #"bank (specialist|representative)"#, #"escrow"#, #"closing (coordinator|specialist)"#,
+		#"financial (analyst|advisor|representative|specialist|services)"#, #"wealth"#, #"investment"#, #"brokerage"#, #"teller"#, #"deposit"#, #"dispute"#, #"chargeback"#), ["loan", "underwriter", "fraud", "mortgage"], true),
+	CatDef(name: Cat.accounting, kw(#"accountant"#, #"accounting"#, #"bookkeep"#, #"accounts? (payable|receivable)"#, #"\bap\b"#, #"\bar\b"#, #"payroll"#, #"tax (preparer|associate|specialist|professional|analyst)"#,
+		#"auditor"#, #"audit (associate|analyst)"#, #"reconcil"#, #"treasury"#, #"billing"#, #"invoic"#, #"general ledger"#, #"cpa"#, #"finance (assistant|associate|specialist|coordinator)"#),
+		["accounting", "bookkeeper", "payroll", "accounts payable"], true),
+	CatDef(name: Cat.hr, kw(#"recruit"#, #"talent acquisition"#, #"sourcer"#, #"\bhr\b"#, #"human resources"#, #"people (operations|partner|coordinator|ops)"#, #"onboarding (specialist|coordinator)"#,
+		#"employee (relations|experience)"#, #"benefits"#, #"hris"#, #"compensation analyst"#, #"workforce"#), ["recruiter", "HR", "talent"], true),
+	CatDef(name: Cat.sales, kw(#"sales"#, #"\bsdr\b"#, #"\bbdr\b"#, #"business development"#, #"account (manager|executive|coordinator)"#, #"inside sales"#, #"lead generation"#, #"appointment setter"#,
+		#"insurance (agent|producer)"#, #"customer success"#, #"client success"#, #"partnerships?"#, #"renewals?"#, #"upsell"#, #"closer"#), ["sales", "account manager", "customer success"], true),
+	CatDef(name: Cat.marketing, kw(#"marketing"#, #"social media"#, #"\bseo\b"#, #"\bsem\b"#, #"\bppc\b"#, #"paid (search|social|media)"#, #"content (strategist|specialist|creator|marketing|coordinator)"#,
+		#"community (manager|specialist|coordinator)"#, #"email (marketing|specialist)"#, #"brand"#, #"influencer"#, #"growth"#, #"public relations"#, #"\bpr\b"#, #"communications"#, #"campaign"#, #"ecommerce"#, #"e-commerce"#),
+		["marketing", "social media", "content"], true),
+	CatDef(name: Cat.writing, kw(#"writer"#, #"copywrit"#, #"editor"#, #"editorial"#, #"proofread"#, #"copy ?edit"#, #"technical writ"#, #"journalist"#, #"reporter"#, #"grant writ"#, #"blogger"#, #"content writ"#),
+		["writer", "editor", "copywriter"], true),
+	CatDef(name: Cat.design, kw(#"designer"#, #"design"#, #"\bux\b"#, #"\bui\b"#, #"illustrat"#, #"video (editor|producer)"#, #"animat"#, #"photograph"#, #"creative"#, #"motion graphics"#, #"art director"#),
+		["designer", "video editor"], true),
+	CatDef(name: Cat.logistics, kw(#"dispatch"#, #"logistics"#, #"freight"#, #"supply chain"#, #"procurement"#, #"purchasing"#, #"buyer"#, #"inventory"#, #"shipping"#, #"transportation"#, #"fleet"#, #"order (management|processing|specialist)"#, #"vendor (management|coordinator)"#, #"sourcing"#),
+		["dispatcher", "logistics", "procurement"], true),
+	CatDef(name: Cat.realEstate, kw(#"leasing"#, #"property (manager|administrator|coordinator|accountant|management)"#, #"real estate"#, #"realtor"#, #"transaction coordinator"#, #"hoa"#, #"tenant"#),
+		["leasing", "property", "real estate"], true),
+	CatDef(name: Cat.callCenter, kw(#"call cent(er|re)"#, #"contact cent(er|re)"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
+		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
+		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist)"#, #"service center (representative|agent)"#),
+		["call center", "contact center", "inbound", "phone"], true),
+	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions)"#, #"member (service|support|advocate|experience)"#,
+		#"client (service|support|care)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
+		#"chat (support|agent)"#, #"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
+		#"care (advocate|representative)"#, #"consumer (advocate|care)"#, #"cx (associate|specialist|agent)"#, #"account (representative|specialist)"#, #"collections? (specialist|representative|agent)"#, #"concierge"#),
+		["customer service", "call center", "member services", "support specialist"], true),
+	CatDef(name: Cat.project, kw(#"project (coordinator|manager|assistant|associate|analyst|specialist)"#, #"program (coordinator|assistant|associate|specialist|manager)"#, #"implementation (specialist|consultant|coordinator)"#,
+		#"scrum"#, #"business analyst"#, #"event (coordinator|planner|specialist)"#, #"operations (analyst|manager)"#, #"strategy (&|and) operations"#, #"bizops"#, #"business operations"#, #"product (manager|owner|specialist)"#),
+		["project coordinator", "program coordinator", "coordinator"], true),
+	CatDef(name: Cat.data, kw(#"data entry"#, #"administrative"#, #"admin(istrator)? assistant"#, #"office (assistant|coordinator|clerk|administrator|manager)"#, #"clerk"#, #"receptionist"#,
+		#"virtual assistant"#, #"executive assistant"#, #"personal assistant"#, #"transcription"#, #"transcriptionist"#, #"typist"#, #"captioner"#, #"records (specialist|clerk|coordinator)"#,
+		#"document(ation)? (specialist|processor|clerk|control)"#, #"back office"#, #"operations (assistant|associate|specialist|coordinator)"#, #"assistant"#,
+		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#),
+		["data entry", "administrative", "assistant", "transcription"], true),
+]
+
+public enum Categories {
+    /// Display order: the original four first, then the rest.
+    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical]
+
+    /// Switched on for new users.
+    public static var defaults: [String] {
+        let on = Dictionary(uniqueKeysWithValues: catDefs.map { ($0.name, $0.isDefault) })
+        return all.filter { on[$0] == true }
+    }
+
+    /// The search words for the given job types.
+    public static func terms(_ cats: Set<String>) -> [String] {
+        catDefs.filter { cats.contains($0.name) }.flatMap { $0.terms }
+    }
+}
+
+let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice president"#, #"\bvp\b"#, #"head of"#, #"principal"#, #"chief"#, #"supervisor"#, #"lead\b"#, #"staff (engineer|accountant)"#, #"executive director"#)
+let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
+let reIntern = kw(#"intern\b"#, #"internship"#, #"co-?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
+
+/// A job type for a title, or nil if it doesn't fit any (senior roles excluded unless asked).
+public func categorize(_ title: String, includeSenior: Bool = false) -> String? {
+    if reIntern.matches(title) { return nil }
+    if !includeSenior && reSenior.matches(reNotSenior.replace(title, with: "")) { return nil }
+    return catDefs.first { $0.re.matches(title) }?.name
+}
