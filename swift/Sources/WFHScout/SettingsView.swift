@@ -350,6 +350,12 @@ struct ComfortSettings: View {
                 }
                 .help("Saves your companies, applications, saved jobs, alerts, settings and history in one file")
                 Button("Restore from a backup…") { importing = true }
+                Button("Open automatic backups") {
+                    let f = model.store.dir.appendingPathComponent("Backups", isDirectory: true)
+                    try? FileManager.default.createDirectory(at: f, withIntermediateDirectories: true)
+                    NSWorkspace.shared.open(f)
+                }
+                .help("A full backup is saved automatically before every update (the last 5 are kept)")
                 Button("Open the data folder in Finder") { NSWorkspace.shared.open(model.store.dir) }
                 Button("Clear saved web pages (cache)") { model.clearCache() }
                 Button("Open the log") { NSWorkspace.shared.open(model.store.dir.appendingPathComponent("log.txt")) }

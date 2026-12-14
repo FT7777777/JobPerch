@@ -487,6 +487,7 @@ final class AppModel {
         installing = true; defer { installing = false }
         if searching { scanner.stop() }
         store.persist()   // nothing is lost when the app reopens
+        store.autoBackup("Before update to \(update.latest)")   // and a full backup, just in case
         show("Updating WFH Scout to \(update.latest)…")
         let st = store
         if let why = await updater.install(update, log: { st.log($0) }) {

@@ -160,4 +160,19 @@ final class EngineTests: XCTestCase {
         let back = try! JSONDecoder().decode(Tracked.self, from: JSONEncoder().encode(t))
         XCTAssertTrue(back.followedUp)
     }
+
+    func testBackupRestore() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wfh-backup-\(UUID().uuidString)")
+        let store = Store(dir: dir)
+        store.write { _, s, _ in s.settings.dailyGoal = 9; s.settings.viewQuery = "chat" }
+        store.persist()
+        let data = try XCTUnwrap(store.backup())
+        store.write { _, s, _ in s.settings.dailyGoal = 1 }
+        store.persist()
+        try store.restore(data)
+        XCTAssertEqual(store.state.settings.dailyGoal, 9)
+        XCTAssertEqual(store.state.settings.viewQuery, "chat")
+        XCTAssertThrowsError(try store.restore(Data("{}".utf8)))
+        XCTAssertNotNil(store.autoBackup("Test"))
+    }
 }

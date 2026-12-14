@@ -241,6 +241,26 @@ public final class Store: @unchecked Sendable {
         return try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])
     }
 
+    /// Saves a backup in the data folder's Backups folder (keeps the 5 newest). Used before every update.
+    @discardableResult
+    public func autoBackup(_ label: String) -> URL? {
+        guard let d = backup() else { return nil }
+        let folder = dir.appendingPathComponent("Backups", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let url = folder.appendingPathComponent("\(label) \(stamp).json")
+        guard (try? d.write(to: url, options: .atomic)) != nil else { return nil }
+        let all = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
+            .filter { $0.pathExtension == "json" }
+            .sorted { a, b in
+                let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+                let db = (try? b.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+                return da > db
+            }
+        for old in all.dropFirst(5) { try? FileManager.default.removeItem(at: old) }
+        return url
+    }
+
     public enum RestoreError: Error { case notABackup, unreadable }
 
     /// Replaces your data with a backup (the current data is kept as a backup file in the data folder first).
