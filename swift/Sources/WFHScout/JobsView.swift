@@ -316,6 +316,7 @@ struct JobRow: View {
                                 Text("Add them in Settings › My details")
                             }
                         }
+                        Button("Copy a cover note") { copyText(coverNote(j, model)); model.show("Cover note copied. Paste it and make it yours") }
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
@@ -406,10 +407,17 @@ struct JobDetails: View {
             if !j.snippet.isEmpty { Text(j.snippet).font(.callout).textSelection(.enabled) }
             if model.settings.showSkills && !j.skills.isEmpty {
                 let mine = Set(model.state.resumeSkills)
-                HStack(spacing: 6) {
-                    Text("Skills:").font(.caption.bold())
-                    ForEach(j.skills.prefix(10), id: \.self) { sk in
-                        Chip(text: (mine.contains(sk) ? "✓ " : "") + sk, color: mine.contains(sk) ? .green : .secondary)
+                let have = j.skills.filter { mine.contains($0) }, missing = j.skills.filter { !mine.contains($0) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(mine.isEmpty ? "Skills this job asks for" : "Resume fit: \(have.count) of \(j.skills.count) skills").font(.caption.bold())
+                    FlowLayout(spacing: 6) {
+                        ForEach(have.prefix(12), id: \.self) { Chip(text: "✓ " + $0, color: .green) }
+                        ForEach(missing.prefix(12), id: \.self) { Chip(text: $0, color: mine.isEmpty ? .secondary : .orange) }
+                    }
+                    if !mine.isEmpty && !missing.isEmpty {
+                        Text("Orange skills aren't on your resume. If you have them, mention them in your application.").font(.caption2).foregroundStyle(.secondary)
+                    } else if mine.isEmpty {
+                        Text("Add your resume in Settings › Resume to see which of these you already have.").font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -431,6 +439,8 @@ struct JobDetails: View {
             HStack {
                 if !j.followUrl.isEmpty && j.followUrl != j.url { Button("Open the original listing") { model.open(j.url) }.buttonStyle(.link) }
                 Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }.buttonStyle(.link)
+                Button("Copy a cover note") { copyText(coverNote(j, model)); model.show("Cover note copied. Paste it and make it yours") }.buttonStyle(.link)
+                    .help("A short, ready-to-edit note for this job, using your details and matching skills")
             }.font(.caption)
         }
         .padding(10)
@@ -835,4 +845,26 @@ struct ApplyModeView: View {
     }
 
     private func next() { opened = false; withAnimation { index += 1 } }
+}
+
+/// A short, editable cover note for a job, built from the job, your matching skills and your saved details.
+@MainActor func coverNote(_ j: Job, _ model: AppModel) -> String {
+    let d = model.settings.myDetails
+    let mine = Set(model.state.resumeSkills)
+    let skills = j.skills.filter { mine.contains($0) }.prefix(3)
+    let name = (d["name"] ?? "").trimmingCharacters(in: .whitespaces)
+    var lines: [String] = ["Dear \(j.company) Hiring Team,", ""]
+    lines.append("I'm excited to apply for the \(j.title) position. I work well remotely and take pride in clear, friendly communication and reliable follow-through.")
+    if !skills.isEmpty {
+        lines.append("My experience with \(skills.joined(separator: ", ")) lines up well with what you're looking for.")
+    }
+    if let pitch = d["pitch"], !pitch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(pitch) }
+    if let why = d["why"], !why.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(why) }
+    lines.append("")
+    lines.append("Thank you for your time. I'd welcome the chance to talk about how I can help your team.")
+    lines.append("")
+    lines.append("Sincerely,")
+    lines.append(name.isEmpty ? "[Your name]" : name)
+    for k in ["email", "phone"] { if let v = d[k], !v.isEmpty { lines.append(v) } }
+    return lines.joined(separator: "\n")
 }
