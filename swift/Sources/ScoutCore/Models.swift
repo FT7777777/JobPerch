@@ -189,13 +189,34 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Morning search when the app isn't open: "off" or "HH:mm".
     public var dailySearchTime = "off"
     public var sortBy = "stars"
+    /// How strict the scam filter is: "relaxed" (score 5+), "normal" (3+), "strict" (2+).
+    public var scamLevel = "normal"
+    /// Job-board listings must lead to the employer's own application page.
+    public var requireDirectLink = true
+    /// Employers found on job boards need at least this many matching listings to be added automatically.
+    public var autoAddMinJobs = 1
+    /// Shared-list companies need at least this reputation (0–100) to be added.
+    public var minReputation = 50
+    /// How much each part counts in the star rating (1 = normal).
+    public var weightCompany = 1.0, weightPay = 1.0, weightDegree = 1.0, weightReal = 1.0, weightFit = 1.0
+    /// Hide jobs below this many stars.
+    public var minStars = 0.0
+    /// Hide jobs that need a degree.
+    public var hideDegreeRequired = false
+    /// Interface: show one-line summaries, compact rows, group by job type.
+    public var showSummaries = true
+    public var compactRows = false
+    public var accent = "pink"
+    /// Job boards you switched off.
+    public var disabledBoards: [String] = []
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
-             autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20
+             autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
+             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -215,6 +236,13 @@ public struct Settings: Codable, Hashable, Sendable {
         openSearchHours = v(.openSearchHours, base.openSearchHours)
         autoAddCompanies = v(.autoAddCompanies, true); useCatalog = v(.useCatalog, true)
         sortBy = v(.sortBy, "stars")
+        scamLevel = v(.scamLevel, "normal"); requireDirectLink = v(.requireDirectLink, true)
+        autoAddMinJobs = v(.autoAddMinJobs, 1); minReputation = v(.minReputation, 50)
+        weightCompany = v(.weightCompany, 1.0); weightPay = v(.weightPay, 1.0); weightDegree = v(.weightDegree, 1.0)
+        weightReal = v(.weightReal, 1.0); weightFit = v(.weightFit, 1.0)
+        minStars = v(.minStars, 0.0); hideDegreeRequired = v(.hideDegreeRequired, false)
+        showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "pink")
+        disabledBoards = v(.disabledBoards, [])
         if let t: String = try? c.decodeIfPresent(String.self, forKey: .dailySearchTime) { dailySearchTime = t }
         else {
             // Carry over the earlier version's morning search.
@@ -238,6 +266,13 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(openSearchHours, forKey: .openSearchHours); try c.encode(autoAddCompanies, forKey: .autoAddCompanies)
         try c.encode(useCatalog, forKey: .useCatalog); try c.encode(dailySearchTime, forKey: .dailySearchTime)
         try c.encode(sortBy, forKey: .sortBy); try c.encode(true, forKey: .v20)
+        try c.encode(scamLevel, forKey: .scamLevel); try c.encode(requireDirectLink, forKey: .requireDirectLink)
+        try c.encode(autoAddMinJobs, forKey: .autoAddMinJobs); try c.encode(minReputation, forKey: .minReputation)
+        try c.encode(weightCompany, forKey: .weightCompany); try c.encode(weightPay, forKey: .weightPay)
+        try c.encode(weightDegree, forKey: .weightDegree); try c.encode(weightReal, forKey: .weightReal); try c.encode(weightFit, forKey: .weightFit)
+        try c.encode(minStars, forKey: .minStars); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
+        try c.encode(showSummaries, forKey: .showSummaries); try c.encode(compactRows, forKey: .compactRows); try c.encode(accent, forKey: .accent)
+        try c.encode(disabledBoards, forKey: .disabledBoards)
     }
 }
 
@@ -295,3 +330,5 @@ public func normURL(_ u: String) -> String {
     while u.hasSuffix("/") { u.removeLast() }
     return u
 }
+
+extension Tracked: Identifiable { public var id: String { job.id } }

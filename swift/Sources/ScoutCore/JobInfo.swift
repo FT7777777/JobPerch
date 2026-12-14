@@ -61,7 +61,7 @@ public let starsVersion = 2
 
 /// 0–6 stars from five things that matter when picking where to apply:
 /// Company (≤1.25), Pay (≤2), Degree (≤1), Real (≤1), Fit (≤0.75).
-public func rate(_ j: inout Job, direct: Bool) {
+public func rate(_ j: inout Job, direct: Bool, weights w: Settings? = nil) {
     var why: [String] = []
     func add(_ pts: Double, _ max: Double, _ label: String) -> Double {
         why.append("\(label): \(fmtPts(pts)) of \(fmtPts(max))"); return pts
@@ -90,6 +90,13 @@ public func rate(_ j: inout Job, direct: Bool) {
     if j.scope == "US-wide" || j.scope == Home.name { fit += 0.25 }
     total += add(fit, 0.75, "Fit")
 
+    if let w {
+        // Your weights: each part counts more or less, then the total is scaled back to 6.
+        let parts = [comp, pay, deg, real, fit], maxes = [1.25, 2, 1, 1, 0.75]
+        let ws = [w.weightCompany, w.weightPay, w.weightDegree, w.weightReal, w.weightFit].map { max(0, $0) }
+        let top = zip(maxes, ws).map(*).reduce(0, +)
+        if top > 0 { total = zip(parts, ws).map(*).reduce(0, +) / top * 6 }
+    }
     j.stars = min(6, (total * 2).rounded() / 2)
     j.starWhy = why
 }

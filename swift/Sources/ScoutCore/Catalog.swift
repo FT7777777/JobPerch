@@ -45,7 +45,7 @@ public enum Catalog {
         var added: [String] = []
         store.write { cs, state, _ in
             var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
-            for c in cat.companies where !have.contains(c.name.lowercased()) && !have.contains(normURL(c.url)) {
+            for c in cat.companies where (c.reputation ?? 100) >= state.settings.minReputation && !have.contains(c.name.lowercased()) && !have.contains(normURL(c.url)) {
                 var n = Company(id: slug(c.name) + "-c", name: c.name, group: c.group ?? "Shared list", url: c.url, enabled: true, origin: "catalog")
                 if let a = c.ats, readers[a] != nil { n.ats = a; n.atsUrl = c.atsUrl ?? c.url }
                 cs.append(n); added.append(c.name)

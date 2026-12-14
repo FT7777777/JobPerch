@@ -2,10 +2,185 @@ import SwiftUI
 import ScoutCore
 
 @main
+enum Entry {
+    static func main() {
+        if CommandLine.arguments.contains("--auto-search") {
+            MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
+            exit(0)
+        }
+        WFHScoutApp.main()
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        MainActor.assumeIsolated { _ = SelfInstall.runIfNeeded() }
+    }
+}
+
 struct WFHScoutApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @State private var model = AppModel()
+
     var body: some Scene {
-        WindowGroup("WFH Scout") {
-            Text("WFH Scout \(AppInfo.version)").padding(40)
+        Window("WFH Scout", id: "main") {
+            ContentView()
+                .environment(model)
+                .frame(minWidth: 980, minHeight: 640)
+                .tint(accentColor(model.settings.accent))
+        }
+        .defaultSize(width: 1240, height: 860)
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandMenu("Search") {
+                Button("Find Remote Jobs") { model.search() }.keyboardShortcut("r").disabled(model.progress.running)
+                Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.progress.running)
+                Divider()
+                Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.progress.running)
+                Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
+            }
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFH Scout is up to date (\(AppInfo.version))") } } }
+            }
+        }
+        Settings {
+            SettingsView().environment(model).tint(accentColor(model.settings.accent))
+        }
+    }
+}
+
+func accentColor(_ name: String) -> Color {
+    switch name {
+    case "blue": return .blue
+    case "purple": return .purple
+    case "green": return .green
+    case "orange": return .orange
+    case "teal": return .teal
+    case "indigo": return .indigo
+    default: return .pink
+    }
+}
+
+enum Section: String, CaseIterable, Identifiable {
+    case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .jobs: return "briefcase"
+        case .companies: return "building.2"
+        case .add: return "plus.rectangle.on.rectangle"
+        case .applied: return "checkmark.seal"
+        case .achievements: return "trophy"
+        case .history: return "clock.arrow.circlepath"
+        }
+    }
+}
+
+struct ContentView: View {
+    @Environment(AppModel.self) private var model
+    @State private var section: Section = .jobs
+
+    var body: some View {
+        NavigationSplitView {
+            List(Section.allCases, selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) { s in
+                Label(s.rawValue, systemImage: s.icon)
+                    .badge(badge(s))
+                    .tag(s)
+            }
+            .navigationSplitViewColumnWidth(min: 190, ideal: 210)
+            .safeAreaInset(edge: .bottom) { SidebarFooter() }
+        } detail: {
+            Group {
+                switch section {
+                case .jobs: JobsView()
+                case .companies: CompaniesView()
+                case .add: AddCompaniesView()
+                case .applied: AppliedView()
+                case .achievements: AchievementsView()
+                case .history: HistoryView(openJobs: { section = .jobs })
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    if model.progress.running {
+                        Button { model.stop() } label: { Label("Stop", systemImage: "stop.circle") }
+                    } else {
+                        Button { model.search(); section = .jobs } label: { Label("Find Remote Jobs", systemImage: "magnifyingglass") }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+        }
+        .overlay(alignment: .bottom) { ToastView() }
+        .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
+    }
+
+    private func badge(_ s: Section) -> Int {
+        switch s {
+        case .jobs: return model.results.filter(\.isNew).count
+        case .applied: return model.state.tracker.count
+        default: return 0
+        }
+    }
+}
+
+struct SidebarFooter: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text("\(model.stats.today)").bold(); Text("today").foregroundStyle(.secondary)
+                Text("\(model.stats.week)").bold(); Text("this week").foregroundStyle(.secondary)
+            }.font(.caption)
+            if model.stats.streak > 1 { Label("\(model.stats.streak)-day streak", systemImage: "flame.fill").font(.caption).foregroundStyle(.orange) }
+            Text(model.state.lastScan.map { "Last search " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never searched yet")
+                .font(.caption2).foregroundStyle(.secondary)
+            Text("Version \(AppInfo.version)").font(.caption2).foregroundStyle(.tertiary)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct ToastView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let t = model.toast {
+            Text(t)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .glassCard(cornerRadius: 14)
+                .padding(.bottom, 18)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .animation(.spring, value: model.toast)
+        }
+    }
+}
+
+struct CelebrateView: View {
+    let a: Achievement
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: a.icon + ".fill").font(.system(size: 54)).foregroundStyle(.yellow)
+                .symbolEffect(.bounce, value: a.id)
+            Text("Achievement unlocked").font(.caption).foregroundStyle(.secondary)
+            Text(a.name).font(.title2.bold())
+            Text(a.desc).foregroundStyle(.secondary)
+            Button("Nice!") { dismiss() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+        }
+        .padding(32).frame(width: 320)
+    }
+}
+
+extension View {
+    /// Liquid Glass on macOS 26, a frosted material before that.
+    @ViewBuilder
+    func glassCard(cornerRadius: CGFloat = 16) -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        } else {
+            self.background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
         }
     }
 }

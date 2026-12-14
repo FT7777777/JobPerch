@@ -175,7 +175,7 @@ public final class Store: @unchecked Sendable {
             if j.summary.isEmpty && !j.snippet.isEmpty { j.summary = summaryOf(j.snippet) }
             if j.jobType.isEmpty { j.jobType = jobTypeOf(j.title, j.snippet) }
             if j.applyMins == 0, readers[j.source] != nil { j.applyVia = j.source; j.applyMins = applyMinutes(j.source) }
-            if j.stars == 0 || _state.starsVersion < starsVersion { rate(&j, direct: readers[j.source] != nil) }
+            if j.stars == 0 || _state.starsVersion < starsVersion { rate(&j, direct: readers[j.source] != nil, weights: _state.settings) }
             _results[i] = j
         }
         _state.starsVersion = starsVersion
@@ -314,4 +314,14 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         all.append(a)
     }
     return (all.sorted { ($0.unlocked != nil) && ($1.unlocked == nil) }, fresh)
+}
+
+extension Store {
+    /// Re-rates saved results (after you change the star weights).
+    public func rerateAll() {
+        write { _, state, results in
+            for i in results.indices { rate(&results[i], direct: readers[results[i].source] != nil, weights: state.settings) }
+        }
+        persist()
+    }
 }

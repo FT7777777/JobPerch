@@ -54,10 +54,11 @@ public func scamScore(title: String, desc: String, company: String, pay: String,
     return (score, why)
 }
 
-/// Reasons to drop a listing as a likely scam, or "".
-public func scamCheck(title: String, desc: String, company: String, pay: String, category: String) -> String {
+/// Reasons to drop a listing as a likely scam, or "". `level`: relaxed (5+), normal (3+), strict (2+).
+public func scamCheck(title: String, desc: String, company: String, pay: String, category: String, level: String = "normal") -> String {
     let r = scamScore(title: title, desc: desc, company: company, pay: pay, category: category)
-    return r.score >= 3 ? r.why.joined(separator: ", ") : ""
+    let limit = level == "relaxed" ? 5 : level == "strict" ? 2 : 3
+    return r.score >= limit ? r.why.joined(separator: ", ") : ""
 }
 
 /// Made-up ranges like "$75,000–$950,000/yr".

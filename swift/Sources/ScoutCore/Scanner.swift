@@ -19,7 +19,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
     let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
     if isBoard && !trusted {
-        let why = scamCheck(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
+        let why = scamCheck(title: r.title, desc: r.desc, company: company, pay: pay, category: cat, level: st.scamLevel)
         if !why.isEmpty { return (nil, "possible scam: " + why) }
         if company.isEmpty || !r.url.hasPrefix("https://") { return (nil, "possible scam: no real company or link") }
     }
@@ -118,7 +118,7 @@ public final class Scanner: @unchecked Sendable {
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
             return st.useSaved
         }
-        let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store) : []
+        let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) } : []
         update { $0.total = comps.count + boards.count; $0.message = "Checking companies…" }
 
         let jobs = Locked([Job]())
@@ -188,7 +188,7 @@ public final class Scanner: @unchecked Sendable {
             let (j0, why) = evaluate(r, company: name, saved: true, sc: sc, settings: st, isBoard: false)
             guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
             j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
-            rate(&j, direct: true)
+            rate(&j, direct: true, weights: st)
             add(j); n += 1
         }
         status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching remote jobs right now", n)
@@ -217,13 +217,13 @@ public final class Scanner: @unchecked Sendable {
                 if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil {
                     noteFound(j, board)
                 }
-            } else {
+            } else if st.requireDirectLink {
                 // Apply has to go straight to the employer, so listings that can't be traced are left out.
                 countReason("no direct company link")
                 return
             }
             _ = it
-            rate(&j, direct: false)
+            rate(&j, direct: false, weights: st)
             add(j)
         }
     }
@@ -276,7 +276,7 @@ public final class Scanner: @unchecked Sendable {
             // Real employers found on job boards (their own hiring site, clean listings) join your companies.
             if st.autoAddCompanies {
                 var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
-                for s in suggestions where !have.contains(s.company.lowercased()) && !have.contains(normURL(s.url)) {
+                for s in suggestions where s.jobs >= st.autoAddMinJobs && !have.contains(s.company.lowercased()) && !have.contains(normURL(s.url)) {
                     var c = Company(id: slug(s.company) + "-auto", name: s.company, group: "Found automatically", url: s.url, enabled: true, origin: "auto")
                     c.ats = s.ats; c.atsUrl = s.url
                     cs.append(c); added.append(s.company)
