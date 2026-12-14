@@ -28,18 +28,21 @@ struct AppliedView: View {
                     .padding(.horizontal, 16).padding(.bottom, 10)
                 // Pipeline: where your applications stand, and quick filters.
                 HStack(spacing: 8) {
-                    ForEach([("All", all.count, Color.accentColor, "tray.full"), ("Applied", count("Applied"), .blue, "paperplane"),
-                             ("Interview", count("Interview"), .indigo, "person.wave.2"), ("Offer", count("Offer"), .green, "gift"),
-                             ("Rejected", count("Rejected"), .gray, "xmark.circle"), ("Follow up", model.followUps.count, .orange, "bell")], id: \.0) { item in
-                        Button { statusFilter = item.0 } label: {
+                    ForEach([StatusPill(name: "All", count: all.count, color: .accentColor, icon: "tray.full"),
+                             StatusPill(name: "Applied", count: count("Applied"), color: .blue, icon: "paperplane"),
+                             StatusPill(name: "Interview", count: count("Interview"), color: .indigo, icon: "person.wave.2"),
+                             StatusPill(name: "Offer", count: count("Offer"), color: .green, icon: "gift"),
+                             StatusPill(name: "Rejected", count: count("Rejected"), color: .gray, icon: "xmark.circle"),
+                             StatusPill(name: "Follow up", count: model.followUps.count, color: .orange, icon: "bell")]) { item in
+                        Button { statusFilter = item.name } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: item.3)
-                                Text(item.0)
-                                Text("\(item.1)").bold().monospacedDigit()
+                                Image(systemName: item.icon)
+                                Text(item.name)
+                                Text("\(item.count)").bold().monospacedDigit()
                             }
                             .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(statusFilter == item.0 ? item.2.opacity(0.3) : item.2.opacity(0.1), in: Capsule())
-                            .overlay(Capsule().strokeBorder(statusFilter == item.0 ? item.2 : .clear, lineWidth: 1.5))
+                            .background(statusFilter == item.name ? item.color.opacity(0.3) : item.color.opacity(0.1), in: Capsule())
+                            .overlay(Capsule().strokeBorder(statusFilter == item.name ? item.color : .clear, lineWidth: 1.5))
                         }
                         .buttonStyle(.plain)
                     }
@@ -423,4 +426,9 @@ struct ActivityChart: View {
         }
         .padding(14).glassCard()
     }
+}
+
+struct StatusPill: Identifiable {
+    let name: String, count: Int, color: Color, icon: String
+    var id: String { name }
 }
