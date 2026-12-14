@@ -1,0 +1,437 @@
+[
+ {
+  "name": "Jobspresso",
+  "url": "https://jobspresso.co/?feed=job_feed",
+  "ok": true,
+  "items": 10,
+  "focus": 2,
+  "sample": [
+   "Customer Experience Specialist \u2013 French Bilingual",
+   "AI Content Creator",
+   "Field Account Executive",
+   "Corporate Sales Development Representative"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title",
+   "{com-wordpress:feed-additions:1}post-id",
+   "{http://purl.org/dc/elements/1.1/}creator",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobspresso.co}company",
+   "{https://jobspresso.co}job_category",
+   "{https://jobspresso.co}job_type",
+   "{https://jobspresso.co}location",
+   "{https://jobspresso.co}salary"
+  ]
+ },
+ {
+  "name": "Remote.co",
+  "url": "https://remote.co/remote-jobs/feed/",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 403: Forbidden"
+ },
+ {
+  "name": "NoDesk",
+  "url": "https://nodesk.co/remote-jobs/index.xml",
+  "ok": true,
+  "items": 10,
+  "focus": 2,
+  "sample": [
+   "Staff People Analytics Engineer at Reddit",
+   "Senior Service Account Manager at Everpure",
+   "Senior Backend Engineer at GitLab",
+   "Staff Backend Engineer, Trusted Agentic Development at GitLab"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title"
+  ]
+ },
+ {
+  "name": "Real Work From Anywhere",
+  "url": "https://www.realworkfromanywhere.com/rss.xml",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "not well-formed (invalid token): line 106, column 82"
+ },
+ {
+  "name": "Remote First Jobs",
+  "url": "https://remotefirstjobs.com/rss/jobs.rss",
+  "ok": true,
+  "items": 100,
+  "focus": 19,
+  "sample": [
+   "Sales Division Leader at First Circle",
+   "Inbound Sales Specialist (Part Time Internship) at Storage Scholars LLC",
+   "Software Engineer - Intern (Frontend) at Merkle Science",
+   "Sales Development Representative at Merkle Science"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title"
+  ]
+ },
+ {
+  "name": "Dynamite Jobs",
+  "url": "https://dynamitejobs.com/feed",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "not well-formed (invalid token): line 41, column 16"
+ },
+ {
+  "name": "Authentic Jobs",
+  "url": "https://authenticjobs.com/feed/",
+  "ok": true,
+  "items": 30,
+  "focus": 1,
+  "sample": [
+   "The First 5 Things to Do After You\u2019ve Been Laid Off in Tech",
+   "Hiring Developers and Designers in the Age of AI: What Actually Works in 2026",
+   "If You Want a Real Remote Job Right Now, Stop Applying to Big Companies",
+   "How to Talk About Your AI Skills in a Job Interview"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title"
+  ]
+ },
+ {
+  "name": "SkipTheDrive",
+  "url": "https://www.skipthedrive.com/feed/",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "not well-formed (invalid token): line 14, column 36"
+ },
+ {
+  "name": "Remote Leaf",
+  "url": "https://remoteleaf.com/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "JustRemote",
+  "url": "https://justremote.co/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "mismatched tag: line 112, column 8"
+ },
+ {
+  "name": "Virtual Vocations",
+  "url": "https://www.virtualvocations.com/rss",
+  "ok": true,
+  "items": 50,
+  "focus": 6,
+  "sample": [
+   "Senior Marketing Operations Specialist",
+   "Digital Marketing Strategist",
+   "North Dakota Eligibility Lead Worker",
+   "Outage Manager"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "link",
+   "title"
+  ]
+ },
+ {
+  "name": "4 Day Week",
+  "url": "https://4dayweek.io/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Workew",
+  "url": "https://workew.com/feed/",
+  "ok": true,
+  "items": 6,
+  "focus": 1,
+  "sample": [
+   "40 Well-Known Companies Hiring Remotely Right Now",
+   "Digital Nomad Cities: Can You Live on $2,000 a Month?",
+   "What Remote Jobs Really Pay in 2026",
+   "Remote Work 2026 Trends"
+  ],
+  "tags": [
+   "category",
+   "comments",
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/dc/elements/1.1/}creator",
+   "{http://purl.org/rss/1.0/modules/slash/}comments",
+   "{http://wellformedweb.org/CommentAPI/}commentRss"
+  ]
+ },
+ {
+  "name": "Remote.io",
+  "url": "https://www.remote.io/remote-jobs/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "not well-formed (invalid token): line 83, column 71"
+ },
+ {
+  "name": "Himalayas (RSS)",
+  "url": "https://himalayas.app/jobs/rss",
+  "ok": true,
+  "items": 100,
+  "focus": 17,
+  "sample": [
+   "Wireline-Business Development Director",
+   "Consultant - Capital Medical Equipment",
+   "Chief Engineer \u2013 Artificial Intelligence (AI) Applications",
+   "Business Analyst/BSA/Process Analyst"
+  ],
+  "tags": [
+   "category",
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://himalayas.app/ns/jobs}companyLogo",
+   "{https://himalayas.app/ns/jobs}companyName",
+   "{https://himalayas.app/ns/jobs}expiryDate",
+   "{https://himalayas.app/ns/jobs}locationRestriction",
+   "{https://himalayas.app/ns/jobs}timezoneRestriction"
+  ]
+ },
+ {
+  "name": "Remotive (RSS)",
+  "url": "https://remotive.com/remote-jobs/feed/customer-support",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "RemoteOK support",
+  "url": "https://remoteok.com/api?tag=customer-support",
+  "ok": true,
+  "items": 98,
+  "focus": 33,
+  "sample": [
+   "Member Support Specialist",
+   "Director, Customer Services",
+   "Business Operations & Admin Coordinator",
+   "Financial Analyst"
+  ]
+ },
+ {
+  "name": "RemoteOK non-tech",
+  "url": "https://remoteok.com/api?tag=non-tech",
+  "ok": true,
+  "items": 10,
+  "focus": 2,
+  "sample": [
+   "Real Estate & Property Law Specialist",
+   "Burmese speaking Interpreter",
+   "Appointment Setter",
+   "Freelance Question Reviewers"
+  ]
+ },
+ {
+  "name": "Jobicy support RSS",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=supporting&search_region=usa",
+  "ok": true,
+  "items": 200,
+  "focus": 100,
+  "sample": [
+   "Senior Mission Success Manager \u2014 Navy Accounts",
+   "Mission Success Manager \u2014 Navy Accounts",
+   "Senior Customer Success Manager, Americas",
+   "Senior Customer Success Manager"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "id",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobicy.com}category",
+   "{https://jobicy.com}company",
+   "{https://jobicy.com}job_type",
+   "{https://jobicy.com}location",
+   "{https://jobicy.com}salary_currency",
+   "{https://jobicy.com}salary_max",
+   "{https://jobicy.com}salary_min",
+   "{https://jobicy.com}salary_period"
+  ]
+ },
+ {
+  "name": "Jobicy admin RSS",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=admin&search_region=usa",
+  "ok": true,
+  "items": 118,
+  "focus": 12,
+  "sample": [
+   "Staff DevSecOps Engineer",
+   "Federal IT Enterprise Services Administrator",
+   "Lead DevOps Engineer",
+   "Director of Platform Engineering [gn] Data Intelligence Platform"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "id",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobicy.com}category",
+   "{https://jobicy.com}company",
+   "{https://jobicy.com}job_type",
+   "{https://jobicy.com}location",
+   "{https://jobicy.com}salary_currency",
+   "{https://jobicy.com}salary_max",
+   "{https://jobicy.com}salary_min",
+   "{https://jobicy.com}salary_period"
+  ]
+ },
+ {
+  "name": "WWR all",
+  "url": "https://weworkremotely.com/remote-jobs.rss",
+  "ok": true,
+  "items": 100,
+  "focus": 17,
+  "sample": [
+   "Formidable: General Counsel",
+   "Acera: DeFi Trader",
+   "Contra: Copy Writer",
+   "Contra: Content writer "
+  ],
+  "tags": [
+   "category",
+   "country",
+   "description",
+   "expires_at",
+   "guid",
+   "link",
+   "pubDate",
+   "region",
+   "skills",
+   "state",
+   "title",
+   "type",
+   "{http://search.yahoo.com/mrss}content"
+  ]
+ },
+ {
+  "name": "Working Nomads RSS",
+  "url": "https://www.workingnomads.com/jobsapi/feed/xml",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 403: Forbidden"
+ },
+ {
+  "name": "PowerToFly",
+  "url": "https://powertofly.com/jobs/feed",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Hire Remote",
+  "url": "https://www.hireremote.io/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+ },
+ {
+  "name": "Remote Rocketship",
+  "url": "https://www.remoterocketship.com/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Wellfound",
+  "url": "https://wellfound.com/jobs/feed",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Idealist",
+  "url": "https://www.idealist.org/en/rss/jobs?remote=true",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Landing.jobs",
+  "url": "https://landing.jobs/api/v1/jobs?limit=50",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "sample": []
+ },
+ {
+  "name": "Arc.dev",
+  "url": "https://arc.dev/remote-jobs/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "sample": [],
+  "tags": []
+ },
+ {
+  "name": "Remote Woman",
+  "url": "https://remotewoman.com/feed/",
+  "ok": false,
+  "items": 2,
+  "focus": 0,
+  "sample": [
+   "3 Best Ways to Travel the World + Work Remotely",
+   "Why did we start RemoteWoman?"
+  ],
+  "tags": [
+   "category",
+   "description",
+   "guid",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/dc/elements/1.1/}creator",
+   "{http://purl.org/rss/1.0/modules/content/}encoded"
+  ]
+ }
+]
