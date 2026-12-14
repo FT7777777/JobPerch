@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 import ScoutCore
 import UniformTypeIdentifiers
 
@@ -23,6 +24,8 @@ struct AppliedView: View {
             }
             .padding(16)
             if !all.isEmpty {
+                ActivityChart(tracked: all, goal: model.settings.dailyGoal)
+                    .padding(.horizontal, 16).padding(.bottom, 10)
                 // Pipeline: where your applications stand, and quick filters.
                 HStack(spacing: 8) {
                     ForEach([("All", all.count, Color.accentColor, "tray.full"), ("Applied", count("Applied"), .blue, "paperplane"),
@@ -375,5 +378,49 @@ struct LeftOutText: View {
             }
             Text(x.reason).font(.caption).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// Applications per day over the last two weeks; green bars meet your daily goal.
+struct ActivityChart: View {
+    let tracked: [Tracked]
+    let goal: Int
+    private struct Day: Identifiable { let date: Date; let count: Int; var id: Date { date } }
+    private var days: [Day] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        var counts: [Date: Int] = [:]
+        for t in tracked { counts[cal.startOfDay(for: t.applied), default: 0] += 1 }
+        return (0..<14).reversed().compactMap { back in
+            cal.date(byAdding: .day, value: -back, to: today).map { Day(date: $0, count: counts[$0] ?? 0) }
+        }
+    }
+    var body: some View {
+        let d = days
+        let total = d.reduce(0) { $0 + $1.count }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Last two weeks").font(.headline)
+                Text("\(total) application\(total == 1 ? "" : "s") · \(d.filter { goal > 0 && $0.count >= goal }.count) goal day\(d.filter { goal > 0 && $0.count >= goal }.count == 1 ? "" : "s")")
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            Chart {
+                ForEach(d) { day in
+                    BarMark(x: .value("Day", day.date, unit: .day), y: .value("Applications", day.count))
+                        .foregroundStyle(goal > 0 && day.count >= goal ? Color.green.gradient : Color.teal.gradient)
+                        .cornerRadius(4)
+                }
+                if goal > 0 {
+                    RuleMark(y: .value("Goal", goal))
+                        .foregroundStyle(.orange.opacity(0.8))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        .annotation(position: .top, alignment: .leading) { Text("Goal \(goal)").font(.caption2).foregroundStyle(.orange) }
+                }
+            }
+            .chartXAxis { AxisMarks(values: .stride(by: .day, count: 2)) { _ in AxisValueLabel(format: .dateTime.month(.abbreviated).day()) } }
+            .frame(height: 120)
+        }
+        .padding(14).glassCard()
     }
 }
