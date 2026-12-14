@@ -257,6 +257,7 @@ struct AppearanceSettings: View {
                 Toggle("One-line description", isOn: model.binding(\.showSummaries))
                 Toggle("Compact rows", isOn: model.binding(\.compactRows))
             }
+            Toggle("Top picks above the job list", isOn: model.binding(\.showTopPicks))
             Toggle("Celebrate new achievements", isOn: model.binding(\.showCelebrations))
             Picker("Sort jobs by", selection: model.binding(\.sortBy)) {
                 Text("Most stars (all types together)").tag("stars"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Company A–Z").tag("company")

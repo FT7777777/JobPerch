@@ -23,6 +23,7 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
+                if s.showTopPicks && model.viewingHistory == nil && !model.searching { TopPicks(jobs: jobs) }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 if model.results.isEmpty && model.state.lastScan == nil {
@@ -875,4 +876,57 @@ struct ApplyModeView: View {
     lines.append(name.isEmpty ? "[Your name]" : name)
     for k in ["email", "phone"] { if let v = d[k], !v.isEmpty { lines.append(v) } }
     return lines.joined(separator: "\n")
+}
+
+/// The best few jobs right now, picked from the current list.
+struct TopPicks: View {
+    @Environment(AppModel.self) private var model
+    let jobs: [Job]
+    private func score(_ j: Job) -> Double {
+        var x = j.stars * 2
+        if j.isNew { x += 2 }
+        if verification(j) != nil { x += 2 }
+        switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
+        if model.isFavorite(j.company) { x += 2 }
+        let mine = Set(model.state.resumeSkills)
+        if !mine.isEmpty { x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5 }
+        return x
+    }
+    var body: some View {
+        let picks = Array(jobs.filter { !model.isApplied($0) && !model.isSaved($0) }.sorted { score($0) > score($1) }.prefix(3))
+        if !picks.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("Top picks for you", systemImage: "sparkles").font(.title3.bold()).foregroundStyle(.yellow)
+                    Spacer()
+                    Button { var x = model.settings; x.showTopPicks = false; model.settings = x } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless).help("Hide Top picks (turn back on in Settings › Appearance)")
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(picks) { j in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) {
+                                CompanyBadge(name: j.company, size: 26)
+                                Text(j.company).font(.callout.weight(.medium)).lineLimit(1)
+                            }
+                            Text(j.title).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            HStack(spacing: 6) {
+                                StarsView(stars: j.stars)
+                                if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.caption.bold()).foregroundStyle(.green).lineLimit(1) }
+                            }
+                            Spacer(minLength: 0)
+                            HStack {
+                                Button("Apply") { model.apply(j) }.buttonStyle(.borderedProminent)
+                                Button { model.toggleSaved(j) } label: { Image(systemName: "bookmark") }.help("Save for later")
+                            }
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+                        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+            }
+            .padding(14).glassCard()
+        }
+    }
 }
