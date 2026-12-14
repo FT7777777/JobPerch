@@ -4,6 +4,12 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 
 <!-- new versions are added below this line by scripts/build.sh -->
 
+## 2.0.0 — Dec 14, 2026
+- Rebuilt from scratch as a native Mac app in Swift, with a new glass design and icon. Your companies, applied jobs, history and settings carry over.
+- Grows by itself: a shared list of employers and job boards is updated every 6 hours, and only companies that pass a reputation check (real website at least a year old, several open jobs, no scam signs) are added.
+- Jobs found on job boards link straight to the employer's own application page; listings without one are left out.
+- More settings: how strict scam checks are, minimum reputation, star weights, minimum stars, hide jobs needing a degree, accent color, compact rows, and turning individual job boards on or off.
+
 ## 1.9.3 — Dec 13, 2026
 - New Call & contact center job type, searched at every company.
 - Remove button no longer cut off on My Companies.
