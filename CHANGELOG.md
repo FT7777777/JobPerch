@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.4 — Dec 14, 2026
+- More remote jobs: 3 new job boards, 20 in all. Jobicy's US feeds bring up to 200 jobs per job type (support, admin, healthcare, accounting, insurance), four times what its API gave. Real Work From Anywhere and RemoteYeah are also added.
+- Reads broken job feeds: many job sites publish feeds with small mistakes (a stray "&", web-only symbols, unclosed tags) that used to make WFH Scout stop reading partway or skip the site. It now repairs them, or reads them job by job, so you get every listing.
+- Fewer "remote" jobs that aren't: listings that say you must live within a set distance of an office, within commuting distance, that are only temporarily remote, or that move on-site after training are now left out.
+- A heads-up on jobs that are remote but need some in-person time (on-site training or orientation, occasional office visits): "Some in-person time: check the location before applying."
+
 ## 2.1.3 — Dec 14, 2026
 - Interview prep: when an application is marked Interview, a **Prepare** button on Applied opens one page to get ready, with practice questions for that kind of job (call center, chat support, data entry, healthcare billing, claims, IT support, sales, banking) plus the classics, a checklist for video and phone interviews from home, buttons to reread the listing and see the company, and your notes, saved with the application.
 

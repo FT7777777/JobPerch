@@ -137,4 +137,10 @@ final class FilterTests: XCTestCase {
         let worse = "<rss><channel><item><title>Chat Agent</title><description><p>Great job<br></description><link>https://b.com/1</link></item><item><title>Call Center Rep</title><link>https://b.com/2</link></item></channel></rss>"
         XCTAssertEqual(parseRSS(Data(worse.utf8)).count, 2)
     }
+
+    func testNotReallyRemote() {
+        XCTAssertFalse(inPersonNote("Paid on-site training for the first two weeks, then fully remote.").isEmpty)
+        XCTAssertFalse(inPersonNote("Occasional visits to the office in Atlanta.").isEmpty)
+        XCTAssertTrue(inPersonNote("This is a fully remote role.").isEmpty)
+    }
 }

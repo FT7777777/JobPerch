@@ -364,5 +364,61 @@
    "support",
    "non-tech"
   ]
+ },
+ {
+  "name": "Jobicy (US feeds)",
+  "kind": "rss",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories={q}&search_region=usa",
+  "queries": [
+   "supporting",
+   "admin",
+   "healthcare",
+   "accounting-finance",
+   "insurance"
+  ],
+  "locationPrefix": "Remote - ",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "company",
+   "location": "location",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link",
+   "payMin": "salary_min",
+   "payMax": "salary_max",
+   "payPeriod": "salary_period",
+   "currency": "salary_currency"
+  },
+  "note": "up to 200 US remote jobs per job type, more than Jobicy's API returns"
+ },
+ {
+  "name": "Real Work From Anywhere",
+  "kind": "rss",
+  "url": "https://www.realworkfromanywhere.com/rss.xml",
+  "titleFormat": "title at company",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "description",
+   "posted": "pubDate",
+   "url": "link"
+  },
+  "note": "remote jobs, hand-checked"
+ },
+ {
+  "name": "RemoteYeah",
+  "kind": "rss",
+  "url": "https://remoteyeah.com/remote-jobs.xml",
+  "titleFormat": "title at company",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "company": "company",
+   "location": "location",
+   "desc": "description",
+   "posted": "pubDate",
+   "url": "link"
+  }
  }
 ]
