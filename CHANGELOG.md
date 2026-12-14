@@ -4,6 +4,11 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 
 <!-- new versions are added below this line by scripts/build.sh -->
 
+## 1.9.2 — Dec 13, 2026
+- Fixed the Remove button on My Companies, with Undo; removed companies stay removed after updates.
+- Confirmations now appear inside the app.
+- Pull to search is removed (use Find Remote Jobs or Command-R).
+
 ## 1.9.1 — Dec 13, 2026
 - Pull to search is less sensitive: pull further, and scrolling momentum no longer starts a search.
 

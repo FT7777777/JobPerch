@@ -321,17 +321,52 @@ func main() {
 		case "DELETE":
 			id := r.URL.Query().Get("id")
 			store.mu.Lock()
-			out := store.Companies[:0]
+			var removed *Company
+			out := make([]*Company, 0, len(store.Companies))
 			for _, x := range store.Companies {
-				if x.ID != id {
-					out = append(out, x)
+				if x.ID == id {
+					removed = x
+					continue
 				}
+				out = append(out, x)
 			}
 			store.Companies = out
+			if removed != nil {
+				// Remember it so built-in companies don't come back with a future update.
+				store.State.Removed = append(store.State.Removed, strings.ToLower(removed.Name), normURL(removed.URL))
+			}
 			store.Save()
 			store.mu.Unlock()
-			writeJ(w, map[string]bool{"ok": true})
+			writeJ(w, map[string]any{"ok": removed != nil, "removed": removed})
 		}
+	})
+	// Undo for Remove: put a company back exactly as it was.
+	mux.HandleFunc("/api/companies/restore", func(w http.ResponseWriter, r *http.Request) {
+		var c Company
+		if json.NewDecoder(r.Body).Decode(&c) != nil || c.ID == "" {
+			http.Error(w, "bad company", 400)
+			return
+		}
+		store.mu.Lock()
+		exists := false
+		for _, x := range store.Companies {
+			if x.ID == c.ID {
+				exists = true
+			}
+		}
+		if !exists {
+			store.Companies = append(store.Companies, &c)
+		}
+		keep := store.State.Removed[:0]
+		for _, k := range store.State.Removed {
+			if k != strings.ToLower(c.Name) && k != normURL(c.URL) {
+				keep = append(keep, k)
+			}
+		}
+		store.State.Removed = keep
+		store.Save()
+		store.mu.Unlock()
+		writeJ(w, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("/api/test-link", func(w http.ResponseWriter, r *http.Request) {
 		var req struct{ URL string }

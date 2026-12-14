@@ -1,7 +1,7 @@
 {
- "version": "1.9.1",
- "notes": "Pull to search is less sensitive: pull further, and scrolling momentum no longer starts a search.",
+ "version": "1.9.2",
+ "notes": "Fixed the Remove button on My Companies, with Undo; removed companies stay removed after updates. Confirmations now appear inside the app. Pull to search is removed (use Find Remote Jobs or Command-R).",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "8184889d591d3feca9a7ba5964ca9b7ffa40efcf29a6904f697ab92c7cc9992f",
+ "sha256": "3d6eab98c71a41e31a2695fad48d83d1d615a6a077fc81a9a3a224aa37d2dd9a",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

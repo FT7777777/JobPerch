@@ -137,6 +137,7 @@ type State struct {
 	LastScan     time.Time            `json:"lastScan"`
 	SeedVersion  int                  `json:"seedVersion"`
 	Searches     int                  `json:"searches"`
+	Removed      []string             `json:"removed,omitempty"` // companies you removed (names and links), never re-added
 	StarsVersion int                  `json:"starsVersion"`
 	Unlocked     map[string]time.Time `json:"unlocked"`
 	QuickLinks   []QuickLink          `json:"quickLinks"`
@@ -207,6 +208,9 @@ func LoadStore(dir string) *Store {
 		for _, c := range s.Companies {
 			have[strings.ToLower(c.Name)] = true
 			have[normURL(c.URL)] = true
+		}
+		for _, k := range s.State.Removed {
+			have[k] = true
 		}
 		var seed, more, v15, v18 []Company
 		json.Unmarshal(seedCompanies, &seed)

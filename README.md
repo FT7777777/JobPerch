@@ -13,7 +13,7 @@ WFH Scout is a native Mac app that checks about 600 employers' own hiring system
 
 - **A 6-star rating on every job** for the company, pay, degree needed, how real the listing is, and fit. Sort by **Most stars** to rank every job type in one list. Hover over the stars to see the breakdown.
 - **Job details at a glance:** job type (full-time, part-time, contract…), a one-line description, and roughly how long the application takes (e.g. about 25 minutes on Workday, 6 on Lever).
-- **Search your way:** click **Find Remote Jobs**, pull down past the top of the list with two fingers, or press **⌘R**. WFH Scout can also search by itself while it's open, and in the morning with a Mac notification.
+- **Search your way:** click **Find Remote Jobs** or press **⌘R**. WFH Scout can also search by itself while it's open, and in the morning with a Mac notification.
 - **Quick links to LinkedIn, Indeed, ZipRecruiter and Glassdoor**, already filtered to remote US jobs in your date range. These sites don't allow apps to read their listings, so they open in your browser.
 - **Applied tracker:** counts for today, this week and total, a streak, statuses (Interview, Offer…), notes and a spreadsheet export.
 - **17 achievements** for searching and applying, such as First Scout, Ten Down, Power Hour, Week Warrior and Got the Call.
