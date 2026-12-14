@@ -1,7 +1,7 @@
 {
- "version": "1.9.3",
- "notes": "New Call & contact center job type, searched at every company. Remove button no longer cut off on My Companies. Apply opens the company's own careers page when one is found.",
+ "version": "2.0.1",
+ "notes": "About 400 achievements in 11 groups (searching, applying, big days, streaks, timing, every job type, pay, top jobs, interviews and offers, staying safe, your setup), with bronze-to-diamond tiers, an \"Almost there\" row and filters. Faster searches: job boards start right away, 32 checks run at once, and companies that had jobs last time are checked first so results appear sooner. Smoother while searching: the job list no longer redraws on every progress tick, and saving happens in the background. More reliable updates (longer download time, retries) and everything is saved when you quit.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "2b543cd07e566912aae5aee6647008c2089b3de32ef9bb69cd2e0bf77ec8ce37",
+ "sha256": "a391203095977f53b150a28af5c04562ff8ea90e6e4dbd05a615e79c4a05b463",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
