@@ -185,6 +185,9 @@ struct ContentView: View {
             .navigationSubtitle(model.page.subtitle)
         }
         .overlay(alignment: .bottom) { ToastView() }
+        .sheet(item: Binding(get: { model.companySheet }, set: { model.companySheet = $0 })) { ref in
+            CompanySheet(name: ref.name).environment(model).modifier(AppLook(s: model.settings))
+        }
         .background {
             // ⌘1…⌘7 jump between pages.
             ForEach(Array(SidebarItem.allCases.enumerated()), id: \.offset) { i, item in

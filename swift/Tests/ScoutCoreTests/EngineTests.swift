@@ -135,4 +135,15 @@ final class EngineTests: XCTestCase {
         XCTAssertNil(r.all.first?.unlocked)
         XCTAssertEqual(r.all.first?.goal, r.all.count - 1)
     }
+
+    func testAlerts() {
+        var j = Job(id: "a1", title: "Live Chat Support Agent", company: "Acme"); j.category = Cat.chat; j.stars = 4.5; j.payHourly = 19
+        XCTAssertTrue(JobAlert(name: "Chat", words: ["chat"], minStars: 4).matches(j))
+        XCTAssertFalse(JobAlert(name: "Pay", minPayHourly: 20).matches(j))
+        XCTAssertFalse(JobAlert(name: "Data", categories: [Cat.data]).matches(j))
+        XCTAssertTrue(JobAlert(name: "Any").matches(j))
+        XCTAssertEqual(JobAlert(name: "x", words: ["chat"], minStars: 4, minPayHourly: 18).summary, "“chat” · 4+ stars · $18+/hr")
+        let st = try! JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertEqual(st.alerts.count, 3)
+    }
 }

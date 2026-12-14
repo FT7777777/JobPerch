@@ -78,6 +78,7 @@ struct JobsView: View {
 
     private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
         let q = s.viewQuery.trimmingCharacters(in: .whitespaces).lowercased()
+        let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
@@ -93,6 +94,7 @@ struct JobsView: View {
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if s.onlyFavorites && !model.isFavorite(j.company) { return false }
             if s.onlyVerified && verification(j) == nil { return false }
+            if let a = activeAlert, !a.matches(j) { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -273,7 +275,11 @@ struct JobRow: View {
                         if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(.green) }
                     }
                     HStack(spacing: 6) {
-                        Text(j.company).font(.body.weight(.medium))
+                        Button { model.companySheet = CompanyRef(name: j.company) } label: {
+                            Text(j.company).font(.body.weight(.medium)).underline(false)
+                        }
+                        .buttonStyle(.plain).help("See everything about \(j.company)")
+                        .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
                         if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.caption).help("A favorite company") }
                         if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
                         if s.showLocation { Text("· " + j.location).foregroundStyle(.secondary).lineLimit(1) }
@@ -557,6 +563,7 @@ struct FilterBar: View {
     private var chips: [FilterChip] {
         let s = model.settings
         var c: [FilterChip] = []
+        if let a = s.alerts.first(where: { $0.id == s.activeAlert }) { c.append(FilterChip(label: "🔔 " + a.name) { $0.activeAlert = "" }) }
         if s.viewOnlyNew { c.append(FilterChip(label: "Only new") { $0.viewOnlyNew = false }) }
         if s.viewOnlyMine { c.append(FilterChip(label: "Only my companies") { $0.viewOnlyMine = false }) }
         if s.onlyFavorites { c.append(FilterChip(label: "Favorites") { $0.onlyFavorites = false }) }
@@ -627,7 +634,8 @@ struct SavedView: View {
         let favs = model.state.favoriteCompanies.sorted()
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                Text("Saved to apply later").font(.title2.bold())
+                AlertsSection()
+                Text("Saved to apply later").font(.title2.bold()).padding(.top, 8)
                 if saved.isEmpty {
                     Text("Click the bookmark on any job to save it here. Saved jobs stay even after new searches.")
                         .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()

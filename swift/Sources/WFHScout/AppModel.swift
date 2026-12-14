@@ -168,6 +168,7 @@ final class AppModel {
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
         reload()
         if settings.searchDoneSound { play(settings.searchSound) }
+        checkAlerts()
         if settings.notify && settings.notifySearchDone && newCount == 0 && !NSApp.isActive {
             notify(title: "Search finished", body: "\(total) jobs in WFH Scout, no new ones this time.")
         }
@@ -311,6 +312,30 @@ final class AppModel {
         store.persist(); reload()
         show("Achievements reset — a fresh start")
     }
+
+    /// After a search: tell you about new jobs that match your alerts.
+    private func checkAlerts() {
+        let fresh = results.filter { $0.isNew && !isHidden($0) && !isApplied($0) }
+        var lines: [String] = []
+        for a in settings.alerts where a.enabled {
+            let n = fresh.filter { a.matches($0) }.count
+            if n > 0 { lines.append("\(a.name): \(n) new") }
+        }
+        guard !lines.isEmpty else { return }
+        show("🔔 " + lines.joined(separator: " · "))
+        if settings.notify && NSApp?.isActive == false {
+            notify(title: "Job alerts", body: lines.joined(separator: "\n"))
+        }
+    }
+
+    /// How many current jobs match an alert (new ones first in the count).
+    func alertCounts(_ a: JobAlert) -> (all: Int, new: Int) {
+        let m = results.filter { !isHidden($0) && a.matches($0) }
+        return (m.count, m.filter(\.isNew).count)
+    }
+
+    /// Company shown in the company sheet.
+    var companySheet: CompanyRef?
 
     /// Plays one of the Mac's built-in sounds (or nothing for "off").
     func play(_ name: String) {
@@ -460,3 +485,5 @@ final class ListCache {
         return value
     }
 }
+
+struct CompanyRef: Identifiable { let name: String; var id: String { name } }
