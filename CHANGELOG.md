@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.1.0 — Dec 14, 2026
+- Companies from the shared list now have a real industry (call centers, healthcare, insurance, banking, education and more), worked out from the jobs they hire for, so industry filters and groups include them.
 - 8 more outside job sites for quick searches (Talent.com, Jooble, Careerjet, Jobgether, Remote Rocketship, Himalayas, Working Nomads and RemoteOK), 26 in all.
 - Apply mode: go through your job list one job at a time, shown big and clear, with Apply, Mark applied & next, Skip, Save for later and Hide, plus keyboard shortcuts (Return, A, →, S, H). It ends with how many you applied to.
 - My details: save your name, email, phone, city, LinkedIn, website and a short pitch once (Settings › My details), then copy any of them into an application form from the job's … menu. They stay on your Mac.

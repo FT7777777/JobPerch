@@ -66,9 +66,18 @@ def us_remote(loc, remote_flag=False):
     if FOREIGN.search(loc) and not US.search(loc): return False
     return True
 
+TITLES = {}   # (ats, token) -> sample job titles, used to work out the company's industry
+
 def verify(ats, tok):
     """Returns (company name or None, total jobs, US-remote jobs)."""
     try:
+        return _verify(ats, tok)
+    except Exception:
+        return None, 0, 0
+
+def _verify(ats, tok):
+    def keep(titles): TITLES[(ats, tok)] = [t for t in titles if t][:200]
+    if True:
         if ats == "Workday":
             host, _, rest = tok.partition("/")
             site = [p for p in rest.split("/") if p and not re.fullmatch(r"[a-z]{2}-[A-Z]{2}", p)][0]
@@ -77,40 +86,67 @@ def verify(ats, tok):
             allj = jget(api, data={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""}) or {}
             rem = jget(api, data={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": "remote"}) or {}
             posts = rem.get("jobPostings", [])
+            keep([j.get("title", "") for j in (allj.get("jobPostings", []) + posts)])
             usr = sum(1 for j in posts if us_remote(j.get("locationsText", "") + " " + j.get("remoteType", ""), "remote" in (j.get("remoteType") or "").lower()))
             return None, allj.get("total", 0), max(usr, 1 if rem.get("total", 0) and posts else 0)
         if ats == "Greenhouse":
             d = jget(f"https://boards-api.greenhouse.io/v1/boards/{tok}/jobs")
             meta = jget(f"https://boards-api.greenhouse.io/v1/boards/{tok}") or {}
             jobs = (d or {}).get("jobs", [])
+            keep([j.get("title", "") for j in jobs])
             return meta.get("name"), len(jobs), sum(us_remote(j.get("location", {}).get("name", "")) for j in jobs)
         if ats == "Lever":
             jobs = jget(f"https://api.lever.co/v0/postings/{tok}?mode=json") or []
+            keep([j.get("text", "") for j in jobs])
             return None, len(jobs), sum(us_remote((j.get("categories") or {}).get("location", ""), j.get("workplaceType") == "remote") for j in jobs)
         if ats == "Ashby":
             d = jget(f"https://api.ashbyhq.com/posting-api/job-board/{tok}") or {}
             jobs = d.get("jobs", [])
+            keep([j.get("title", "") for j in jobs])
             return None, len(jobs), sum(us_remote(j.get("location", ""), j.get("isRemote")) for j in jobs)
         if ats == "Workable":
             d = jget(f"https://apply.workable.com/api/v3/accounts/{tok}/jobs", data={"query": "", "location": [], "department": [], "worktype": [], "remote": []}) or {}
             jobs = d.get("results", [])
+            keep([j.get("title", "") for j in jobs])
             return None, d.get("total", len(jobs)), sum(us_remote((j.get("location") or {}).get("country", ""), j.get("remote")) for j in jobs)
         if ats == "SmartRecruiters":
             d = jget(f"https://api.smartrecruiters.com/v1/companies/{tok}/postings?limit=100") or {}
             jobs = d.get("content", [])
+            keep([j.get("name", "") for j in jobs])
             name = jobs[0].get("company", {}).get("name") if jobs else None
             return name, d.get("totalFound", len(jobs)), sum(us_remote((j.get("location") or {}).get("fullLocation", ""), (j.get("location") or {}).get("remote")) for j in jobs)
         if ats == "Recruitee":
             d = jget(f"https://{tok}.recruitee.com/api/offers/") or {}
             jobs = d.get("offers", [])
+            keep([j.get("title", "") for j in jobs])
             name = jobs[0].get("company_name") if jobs else None
             return name, len(jobs), sum(us_remote(j.get("location", ""), j.get("remote")) for j in jobs)
         if ats == "Breezy":
             jobs = jget(f"https://{tok}.breezy.hr/json") or []
+            keep([j.get("name", "") for j in jobs])
             return None, len(jobs), sum(us_remote((j.get("location") or {}).get("name", ""), (j.get("location") or {}).get("is_remote")) for j in jobs)
-    except Exception:
-        pass
     return None, 0, 0
+
+# Industry from what a company hires for (group names match the app's industry filters).
+INDUSTRY_WORDS = [
+    ("Call & contact centers", r"call cent|contact cent|customer service rep|customer care|chat (agent|support)|inbound|csr\b|bpo"),
+    ("Health insurance & healthcare", r"nurse|\brn\b|lpn|clinical|patient|medical|health|pharm|therap|care coordinator|physician|dental"),
+    ("Insurance", r"insurance|claims|underwrit|actuar|adjuster|policy (service|holder)|agency"),
+    ("Finance & banking", r"bank|teller|loan|mortgage|credit|lending|financial|collections|accountant|payroll|tax"),
+    ("Education", r"teacher|tutor|instructor|curriculum|academic|admissions|student|faculty"),
+    ("Retail & e-commerce", r"store|merchandis|retail|e-?commerce|fulfillment|warehouse"),
+    ("Travel & hospitality", r"travel|hotel|reservation|hospitality|airline|guest"),
+    ("Tech & SaaS (support, sales, ops)", r"engineer|developer|software|devops|data scien|product manager|saas|it support|technical support"),
+]
+
+def industry_group(titles):
+    titles = [t.lower() for t in titles]
+    if not titles: return "Shared list"
+    best, hits = "Shared list", 0
+    for group, pat in INDUSTRY_WORDS:
+        n = sum(1 for t in titles if re.search(pat, t))
+        if n > hits: best, hits = group, n
+    return best if hits >= 3 and hits >= 0.15 * len(titles) else "Shared list"
 
 def website(board):
     """The employer's own website, from the logo/home link on its job board page."""
@@ -417,7 +453,7 @@ def main():
     with cf.ThreadPoolExecutor(24) as ex:
         for (ats, tok, url, name, total, usr, sig, prev), (rep, why, host) in ex.map(score, eligible):
             if rep < 50: continue
-            keep[url] = {"name": name, "group": "Shared list", "url": url, "ats": ats, "atsUrl": url, "token": tok,
+            keep[url] = {"name": name, "group": industry_group(TITLES.get((ats, tok), [])), "url": url, "ats": ats, "atsUrl": url, "token": tok,
                          "openings": total, "usRemote": usr, "reputation": rep, "signals": why, "website": host,
                          "firstSeen": prev.get("firstSeen") or datetime.date.today().isoformat(),
                          "checked": datetime.date.today().isoformat()}

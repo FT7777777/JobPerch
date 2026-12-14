@@ -45,6 +45,11 @@ public enum Catalog {
         var added: [String] = []
         store.write { cs, state, _ in
             var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
+            // Keep shared-list companies' industry up to date (the robot works it out from what they hire for).
+            let groups = Dictionary(cat.companies.compactMap { c in c.group.map { (normURL(c.url), $0) } }, uniquingKeysWith: { a, _ in a })
+            for i in cs.indices where cs[i].origin == "catalog" {
+                if let g = groups[normURL(cs[i].url)], g != cs[i].group { cs[i].group = g }
+            }
             for c in cat.companies where (c.reputation ?? 100) >= state.settings.minReputation && !have.contains(c.name.lowercased()) && !have.contains(normURL(c.url)) {
                 var n = Company(id: slug(c.name) + "-c", name: c.name, group: c.group ?? "Shared list", url: c.url, enabled: true, origin: "catalog")
                 if let a = c.ats, readers[a] != nil { n.ats = a; n.atsUrl = c.atsUrl ?? c.url }
