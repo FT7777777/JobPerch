@@ -1,7 +1,7 @@
 {
- "version": "1.6.0",
- "notes": "Colorful new icon; faster searches with live results; search history; stronger scam, closed and old-posting filters; checks and installs updates right at launch.",
+ "version": "1.6.1",
+ "notes": "Fixes the app closing when a search starts. One bad company or job board can no longer close the app.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "f2d29651f5465bed8ab36c5c42e928b070ecec1d15d2d5cbaff0f5a54d382644",
+ "sha256": "6beb0ce5e3c79d7179d07107d12c120c68785ff1034fc6d24e852cbd6959d0f3",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

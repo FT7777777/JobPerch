@@ -35,3 +35,13 @@ func TestClosed(t *testing.T) {
 		t.Error("false alarm")
 	}
 }
+
+func TestCountReasonFresh(t *testing.T) {
+	sc := &Scanner{}
+	sc.countReason("possible scam: x")
+	sc.countReason("closed: y")
+	sc.countReason("older than your date range")
+	if c := sc.Counts(); c["possible scams"] != 1 || c["closed or expired"] != 1 || c["too old"] != 1 {
+		t.Fatal(c)
+	}
+}

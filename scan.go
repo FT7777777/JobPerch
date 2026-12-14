@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -51,6 +53,9 @@ func (sc *Scanner) countReason(why string) {
 		return
 	}
 	sc.mu.Lock()
+	if sc.counts == nil {
+		sc.counts = map[string]int{}
+	}
 	sc.counts[group]++
 	sc.mu.Unlock()
 }
@@ -77,8 +82,6 @@ func (sc *Scanner) suggest(x Suggestion) {
 	defer sc.mu.Unlock()
 	if sc.sugg == nil {
 		sc.sugg = map[string]*Suggestion{}
-		sc.live = nil
-		sc.counts = map[string]int{}
 	}
 	k := strings.ToLower(x.Company)
 	if e, ok := sc.sugg[k]; ok {
@@ -199,8 +202,20 @@ func (sc *Scanner) StartOpts(auto, problemsOnly bool) error {
 	sc.cancel = cancel
 	sc.prog = Progress{Running: true, Started: time.Now(), Message: "Starting…"}
 	sc.sugg = map[string]*Suggestion{}
+	sc.live = nil
+	sc.counts = map[string]int{}
 	sc.mu.Unlock()
 	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				logf("search stopped by an error: %v", r)
+				sc.update(func(p *Progress) {
+					p.Running = false
+					p.Finished = time.Now()
+					p.Message = "The search hit a problem and stopped. Earlier results are kept — try again."
+				})
+			}
+		}()
 		sc.run(ctx, cancel, problemsOnly)
 		sc.afterRun(auto)
 	}()
@@ -265,11 +280,25 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 				if ctx.Err() != nil {
 					continue
 				}
-				if t.comp != nil {
-					sc.checkCompany(ctx, sctx, st, t.comp, add)
-				} else {
-					sc.checkFeed(ctx, sctx, st, t.feed, add)
-				}
+				func() {
+					// A problem with one company or job board must never close the app.
+					defer func() {
+						if r := recover(); r != nil {
+							name := "job board"
+							if t.comp != nil {
+								name = t.comp.Name
+							} else if t.feed != nil {
+								name = t.feed.Name
+							}
+							logf("recovered while checking %s: %v", name, r)
+						}
+					}()
+					if t.comp != nil {
+						sc.checkCompany(ctx, sctx, st, t.comp, add)
+					} else {
+						sc.checkFeed(ctx, sctx, st, t.feed, add)
+					}
+				}()
 				sc.update(func(p *Progress) { p.Done++ })
 			}
 		}()
@@ -528,4 +557,15 @@ func (sc *Scanner) afterRun(auto bool) {
 	default:
 		notify("Search finished", fmt.Sprintf("No new jobs this time (%d total).", total))
 	}
+}
+
+// logf appends a line to the app's log file (WFH Scout/log.txt) for troubleshooting.
+func logf(format string, a ...any) {
+	dir := appDir()
+	f, err := os.OpenFile(filepath.Join(dir, "log.txt"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s  %s\n", time.Now().Format("2006-01-02 15:04:05"), fmt.Sprintf(format, a...))
 }
