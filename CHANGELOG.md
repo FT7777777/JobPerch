@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.0.8 — Dec 14, 2026
+- New icon: a bold glass magnifying lens over a house with a warm lit window, on a deep navy-to-emerald background that matches the darker app.
 - Darker look: a deep ocean background (dark navy to teal) with dark mode as the default. Switch to light, or to the softer background, in Settings › Appearance.
 - Faster: the job list is only rebuilt when your jobs or filters change, not every time something else in the window updates (toasts, search progress), so scrolling and typing stay smooth with long lists.
 - Easier to read: each job shows its key facts in one plain line (pay, full or part time, who can apply, degree, time to apply, when it was posted), with just three colored badges underneath (job type, verified employer, competition).
