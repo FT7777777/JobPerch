@@ -4,12 +4,12 @@
   "url": "https://jobspresso.co/?feed=job_feed",
   "ok": true,
   "items": 10,
-  "focus": 2,
+  "focus": 5,
   "sample": [
-   "Customer Experience Specialist \u2013 French Bilingual",
-   "AI Content Creator",
-   "Field Account Executive",
-   "Corporate Sales Development Representative"
+   "Intern \u2013 HPC Engineer, Services",
+   "Client Engagement Specialist",
+   "Technical Support Specialist I (Spanish Speaker)",
+   "Software Support Analyst I"
   ],
   "tags": [
    "description",
@@ -26,7 +26,8 @@
    "{https://jobspresso.co}job_type",
    "{https://jobspresso.co}location",
    "{https://jobspresso.co}salary"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Remote.co",
@@ -43,10 +44,10 @@
   "items": 10,
   "focus": 2,
   "sample": [
-   "Staff People Analytics Engineer at Reddit",
-   "Senior Service Account Manager at Everpure",
-   "Senior Backend Engineer at GitLab",
-   "Staff Backend Engineer, Trusted Agentic Development at GitLab"
+   "Pega developer (Remote Opportunity) at VetsEZ",
+   "Enterprise Account Executive, Indonesia at Zoom",
+   "English (speaking) Senior Customer Service Specialist - Remote (based in the Philippines) - Permanent at Alphanumeric Systems",
+   "Sales Executive, Tax Workflow at Thomson Reuters"
   ],
   "tags": [
    "description",
@@ -54,27 +55,43 @@
    "link",
    "pubDate",
    "title"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Real Work From Anywhere",
   "url": "https://www.realworkfromanywhere.com/rss.xml",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "not well-formed (invalid token): line 106, column 82"
+  "ok": true,
+  "items": 118,
+  "focus": 11,
+  "sample": [
+   "Junior Market Analyst (Remote) at MEYA HOLDINGS LTD",
+   "Senior Institutional Sales - Southeast Asia at OpenZeppelin",
+   "Senior Institutional Sales, Regulatory &amp; Banking - US at OpenZeppelin",
+   "ABM Manager, New Verticals  at Fingerprint"
+  ],
+  "tags": [
+   "author",
+   "description",
+   "enclosure",
+   "guid",
+   "link",
+   "pubDate",
+   "title"
+  ],
+  "read": "cleaned"
  },
  {
   "name": "Remote First Jobs",
   "url": "https://remotefirstjobs.com/rss/jobs.rss",
   "ok": true,
   "items": 100,
-  "focus": 19,
+  "focus": 14,
   "sample": [
-   "Sales Division Leader at First Circle",
-   "Inbound Sales Specialist (Part Time Internship) at Storage Scholars LLC",
-   "Software Engineer - Intern (Frontend) at Merkle Science",
-   "Sales Development Representative at Merkle Science"
+   "Senior Fullstack Developer at Bosch",
+   "Sr. Product Manager AI at Mitratech",
+   "Customer Success Specialist at Fastly",
+   "Regional Sales Executive, Indianapolis at DISCO"
   ],
   "tags": [
    "description",
@@ -82,7 +99,8 @@
    "link",
    "pubDate",
    "title"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Dynamite Jobs",
@@ -90,7 +108,9 @@
   "ok": false,
   "items": 0,
   "focus": 0,
-  "error": "not well-formed (invalid token): line 41, column 16"
+  "sample": [],
+  "tags": [],
+  "read": "loose"
  },
  {
   "name": "Authentic Jobs",
@@ -110,7 +130,8 @@
    "link",
    "pubDate",
    "title"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "SkipTheDrive",
@@ -118,7 +139,9 @@
   "ok": false,
   "items": 0,
   "focus": 0,
-  "error": "not well-formed (invalid token): line 14, column 36"
+  "sample": [],
+  "tags": [],
+  "read": "loose"
  },
  {
   "name": "Remote Leaf",
@@ -134,26 +157,29 @@
   "ok": false,
   "items": 0,
   "focus": 0,
-  "error": "mismatched tag: line 112, column 8"
+  "sample": [],
+  "tags": [],
+  "read": "loose"
  },
  {
   "name": "Virtual Vocations",
   "url": "https://www.virtualvocations.com/rss",
   "ok": true,
   "items": 50,
-  "focus": 6,
+  "focus": 3,
   "sample": [
-   "Senior Marketing Operations Specialist",
-   "Digital Marketing Strategist",
-   "North Dakota Eligibility Lead Worker",
-   "Outage Manager"
+   "Product Owner",
+   "Scaled Customer Success Manager",
+   "Associate Color Developer",
+   "Collection Specialist"
   ],
   "tags": [
    "description",
    "guid",
    "link",
    "title"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "4 Day Week",
@@ -186,7 +212,8 @@
    "{http://purl.org/dc/elements/1.1/}creator",
    "{http://purl.org/rss/1.0/modules/slash/}comments",
    "{http://wellformedweb.org/CommentAPI/}commentRss"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Remote.io",
@@ -194,19 +221,21 @@
   "ok": false,
   "items": 0,
   "focus": 0,
-  "error": "not well-formed (invalid token): line 83, column 71"
+  "sample": [],
+  "tags": [],
+  "read": "loose"
  },
  {
   "name": "Himalayas (RSS)",
   "url": "https://himalayas.app/jobs/rss",
   "ok": true,
   "items": 100,
-  "focus": 17,
+  "focus": 8,
   "sample": [
-   "Wireline-Business Development Director",
-   "Consultant - Capital Medical Equipment",
-   "Chief Engineer \u2013 Artificial Intelligence (AI) Applications",
-   "Business Analyst/BSA/Process Analyst"
+   "Per Diem Benefit Counselor - Remote",
+   "Senior DevOps Engineer",
+   "Greek Language Project Contributor",
+   "Lead Supplier Quality Engineer \u2013 Generator"
   ],
   "tags": [
    "category",
@@ -222,7 +251,8 @@
    "{https://himalayas.app/ns/jobs}expiryDate",
    "{https://himalayas.app/ns/jobs}locationRestriction",
    "{https://himalayas.app/ns/jobs}timezoneRestriction"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Remotive (RSS)",
@@ -237,12 +267,12 @@
   "url": "https://remoteok.com/api?tag=customer-support",
   "ok": true,
   "items": 98,
-  "focus": 33,
+  "focus": 29,
   "sample": [
-   "Member Support Specialist",
    "Director, Customer Services",
    "Business Operations & Admin Coordinator",
-   "Financial Analyst"
+   "Financial Analyst",
+   "Technical Support Engineer Contract"
   ]
  },
  {
@@ -263,12 +293,12 @@
   "url": "https://jobicy.com/?feed=job_feed&job_categories=supporting&search_region=usa",
   "ok": true,
   "items": 200,
-  "focus": 100,
+  "focus": 102,
   "sample": [
-   "Senior Mission Success Manager \u2014 Navy Accounts",
-   "Mission Success Manager \u2014 Navy Accounts",
-   "Senior Customer Success Manager, Americas",
-   "Senior Customer Success Manager"
+   "Senior Support Engineer I",
+   "Application Support Engineer (Remote) \u2013 US",
+   "Customer Success Manager",
+   "Customer Support Operations Analyst"
   ],
   "tags": [
    "description",
@@ -287,19 +317,20 @@
    "{https://jobicy.com}salary_max",
    "{https://jobicy.com}salary_min",
    "{https://jobicy.com}salary_period"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Jobicy admin RSS",
   "url": "https://jobicy.com/?feed=job_feed&job_categories=admin&search_region=usa",
   "ok": true,
-  "items": 118,
+  "items": 122,
   "focus": 12,
   "sample": [
-   "Staff DevSecOps Engineer",
-   "Federal IT Enterprise Services Administrator",
-   "Lead DevOps Engineer",
-   "Director of Platform Engineering [gn] Data Intelligence Platform"
+   "Engineering Manager \u2013 Grafana Infrastructure | USA | Remote",
+   "Engineering Manager \u2013 Grafana Infrastructure | Canada | Remote",
+   "Software Engineer \u2013 AI Tooling Infrastructure",
+   "Senior Software Engineer"
   ],
   "tags": [
    "description",
@@ -318,14 +349,15 @@
    "{https://jobicy.com}salary_max",
    "{https://jobicy.com}salary_min",
    "{https://jobicy.com}salary_period"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "WWR all",
   "url": "https://weworkremotely.com/remote-jobs.rss",
   "ok": true,
   "items": 100,
-  "focus": 17,
+  "focus": 13,
   "sample": [
    "Formidable: General Counsel",
    "Acera: DeFi Trader",
@@ -346,7 +378,8 @@
    "title",
    "type",
    "{http://search.yahoo.com/mrss}content"
-  ]
+  ],
+  "read": "strict"
  },
  {
   "name": "Working Nomads RSS",
@@ -378,7 +411,7 @@
   "ok": false,
   "items": 0,
   "focus": 0,
-  "error": "HTTP Error 404: Not Found"
+  "error": "HTTP Error 403: Forbidden"
  },
  {
   "name": "Wellfound",
@@ -411,7 +444,8 @@
   "items": 0,
   "focus": 0,
   "sample": [],
-  "tags": []
+  "tags": [],
+  "read": "strict"
  },
  {
   "name": "Remote Woman",
@@ -432,6 +466,219 @@
    "title",
    "{http://purl.org/dc/elements/1.1/}creator",
    "{http://purl.org/rss/1.0/modules/content/}encoded"
-  ]
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Jobicy USA all",
+  "url": "https://jobicy.com/?feed=job_feed&search_region=usa",
+  "ok": true,
+  "items": 200,
+  "focus": 24,
+  "sample": [
+   "HRIS Manager",
+   "VP, Strategic Pursuit \u2013 USA",
+   "Field Marketing Manager, West",
+   "Sr. Staff Product Manager-Cloud"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "id",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobicy.com}category",
+   "{https://jobicy.com}company",
+   "{https://jobicy.com}job_type",
+   "{https://jobicy.com}location",
+   "{https://jobicy.com}salary_currency",
+   "{https://jobicy.com}salary_max",
+   "{https://jobicy.com}salary_min",
+   "{https://jobicy.com}salary_period"
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Jobicy USA customer success",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=customer-success&search_region=usa",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "sample": [],
+  "tags": [],
+  "read": "strict"
+ },
+ {
+  "name": "Jobicy USA healthcare",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=healthcare&search_region=usa",
+  "ok": true,
+  "items": 133,
+  "focus": 7,
+  "sample": [
+   "Clinical Manager (LCSW/LMFT)",
+   "Clinical Manager (RN)",
+   "Registered Nurse, Triage",
+   "Occupational Therapist"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "id",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobicy.com}category",
+   "{https://jobicy.com}company",
+   "{https://jobicy.com}job_type",
+   "{https://jobicy.com}location",
+   "{https://jobicy.com}salary_currency",
+   "{https://jobicy.com}salary_max",
+   "{https://jobicy.com}salary_min",
+   "{https://jobicy.com}salary_period"
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Jobicy USA accounting",
+  "url": "https://jobicy.com/?feed=job_feed&job_categories=accounting-finance&search_region=usa",
+  "ok": true,
+  "items": 115,
+  "focus": 10,
+  "sample": [
+   "Controller",
+   "Accounts Receivable Specialist",
+   "Electrical Cost Estimator \u2013 FOS",
+   "Technical Oversight \u2013 Underwriting"
+  ],
+  "tags": [
+   "description",
+   "guid",
+   "id",
+   "link",
+   "pubDate",
+   "title",
+   "{http://purl.org/rss/1.0/modules/content/}encoded",
+   "{http://search.yahoo.com/mrss/}content",
+   "{https://jobicy.com}category",
+   "{https://jobicy.com}company",
+   "{https://jobicy.com}job_type",
+   "{https://jobicy.com}location",
+   "{https://jobicy.com}salary_currency",
+   "{https://jobicy.com}salary_max",
+   "{https://jobicy.com}salary_min",
+   "{https://jobicy.com}salary_period"
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Remotive customer support feed",
+  "url": "https://remotive.com/remote-jobs/feed/customer-support",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "name": "Remotive all feed",
+  "url": "https://remotive.com/remote-jobs/feed",
+  "ok": true,
+  "items": 12,
+  "focus": 4,
+  "sample": [
+   "Tech Lead Full-Stack Rails Engineer",
+   "Remote Office Assistant",
+   "Customer Service Representative",
+   "Inside Sales Contractor"
+  ],
+  "tags": [
+   "category",
+   "company",
+   "description",
+   "guid",
+   "jobId",
+   "link",
+   "location",
+   "pubDate",
+   "title",
+   "type",
+   "{http://purl.org/dc/elements/1.1/}creator"
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Himalayas customer service",
+  "url": "https://himalayas.app/jobs/customer-service/rss",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "HTTP Error 403: Forbidden"
+ },
+ {
+  "name": "RemoteYeah",
+  "url": "https://remoteyeah.com/remote-jobs.xml",
+  "ok": true,
+  "items": 173,
+  "focus": 8,
+  "sample": [
+   " Remote Java Full-Stack Engineer (Applied AI/ML) at LatamCent ",
+   " Remote AI Content Engineer at LatamCent ",
+   " Remote Solutions Engineer - India at Echodyne Corp ",
+   " Remote Staff ML Engineer at Machinify "
+  ],
+  "tags": [
+   "category",
+   "company",
+   "description",
+   "guid",
+   "image",
+   "link",
+   "location",
+   "pubDate",
+   "tags",
+   "title"
+  ],
+  "read": "cleaned"
+ },
+ {
+  "name": "WWR customer support",
+  "url": "https://weworkremotely.com/categories/remote-customer-support-jobs.rss",
+  "ok": true,
+  "items": 183,
+  "focus": 114,
+  "sample": [
+   "Flag Theory: Customer Onboarding Specialist for Company Incorporations (Full Time)",
+   "NoGigiddy:  Entry-Level Account Manager",
+   "Meowtel: Community Specialist (Support & Social Media) - Remote ",
+   "Expensify: Customer Success Manager"
+  ],
+  "tags": [
+   "category",
+   "country",
+   "description",
+   "expires_at",
+   "guid",
+   "link",
+   "pubDate",
+   "region",
+   "skills",
+   "state",
+   "title",
+   "type",
+   "{http://search.yahoo.com/mrss}content"
+  ],
+  "read": "strict"
+ },
+ {
+  "name": "Remote Jobs Club",
+  "url": "https://remotejobs.club/feed",
+  "ok": false,
+  "items": 0,
+  "focus": 0,
+  "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1081)>"
  }
 ]
