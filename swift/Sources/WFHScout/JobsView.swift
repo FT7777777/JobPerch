@@ -439,6 +439,15 @@ struct JobDetails: View {
                     }
                 }
             }
+            if j.payHourly > 0, let typical = model.typicalPay[j.category], typical > 0 {
+                let diff = (j.payHourly - typical) / typical * 100
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Pay compared with similar jobs").font(.caption.bold())
+                    Text(abs(diff) < 3 ? "About typical for \(j.category) jobs ($\(typical.formatted(.number.precision(.fractionLength(2))))/hr)."
+                         : "\(Int(abs(diff).rounded()))% \(diff > 0 ? "above" : "below") the typical $\(typical.formatted(.number.precision(.fractionLength(2))))/hr for \(j.category) jobs.")
+                        .font(.caption).foregroundStyle(diff >= 3 ? Color.green : diff <= -3 ? Color.orange : Color.secondary)
+                }
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Is it real?").font(.caption.bold())
                 Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.caption).foregroundStyle(.secondary)

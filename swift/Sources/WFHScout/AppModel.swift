@@ -66,6 +66,9 @@ final class AppModel {
         var ind: [String: String] = [:]
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
+        var byType: [String: [Double]] = [:]
+        for j in r where j.payHourly > 0 { byType[j.category, default: []].append(j.payHourly) }
+        typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
         reloads += 1
         scheduleGoalReminder()
         favoriteSet = Set(s.favoriteCompanies)
@@ -330,6 +333,9 @@ final class AppModel {
         if settings.notifySound { c.sound = .default }
         center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }
+
+    /// Typical (median) hourly pay per job type in the current results, rebuilt on reload.
+    var typicalPay: [String: Double] = [:]
 
     /// Applications waiting for a follow-up.
     var followUps: [Tracked] { state.tracker.values.filter { $0.needsFollowUp() }.sorted { $0.applied < $1.applied } }

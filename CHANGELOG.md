@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.1.0 — Dec 14, 2026
+- Pay compared with similar jobs: a job's details say how its pay compares with the typical pay for that job type in your results (for example, 12% above the typical $18.75/hr).
 - Your data is always kept through updates (it lives separately from the app), and now a full backup of your settings, filters, saved and applied jobs, alerts and history is also saved automatically before every update. The last 5 are kept (Settings › Comfort & data › Open automatic backups).
 - Back up and restore: save all your data (companies, applications, saved jobs, alerts, settings, history) to one file, and restore it on this or another Mac (Settings › Comfort & data). Before restoring, your current data is kept as a backup in case you change your mind.
 - Tidier list: when a company posts the same job many times (for example once per state), it shows as one row with "+12 similar postings". Turn this off in Settings › Appearance.
