@@ -5,8 +5,6 @@ Every version installs itself automatically. To install fresh, download the late
 ## 2.1.0 — Dec 14, 2026
 - My details: save your name, email, phone, city, LinkedIn, website and a short pitch once (Settings › My details), then copy any of them into an application form from the job's … menu. They stay on your Mac.
 - Daily goal: set how many jobs to apply to each day (5 to start). A ring in the sidebar shows today's progress, and if you're short, a reminder arrives in the evening (you choose the time). New achievements for days you meet your goal and streaks of them. Change it in Settings › Comfort & data.
-
-## 2.0.9 — Dec 14, 2026
 - Applied page: a status overview (Applied, Interview, Offer, Rejected) you can click to filter, and follow-up reminders. Applications with no reply after a week are flagged Follow up, with "I followed up" or "Remind me later". The sidebar badge on Applied shows how many are waiting for a follow-up.
 - Job alerts: save searches (title words, job types, minimum stars and pay, verified employers only) and get told about new matches after every search, even when WFH Scout is in the background. Three starter alerts are included (call center, chat support and data entry, 4+ stars). Manage them on the Saved page, and click Show to see an alert's jobs.
 - Company pages: click a company's name on any job to see all its open jobs, whether it's verified, how it hires and when it was last checked, with buttons to favorite it, open its careers site, add it to your companies or never show it again.
