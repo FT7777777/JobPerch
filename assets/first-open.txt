@@ -1,0 +1,23 @@
+INSTALLING WFH SCOUT
+
+1. Drag "WFH Scout" onto the "Applications" folder in this window.
+2. Open your Applications folder and double-click WFH Scout.
+
+
+THE FIRST TIME ONLY: if macOS says it can't open WFH Scout
+
+WFH Scout is a free app that isn't registered with Apple, so the first time you
+open it macOS shows a warning such as "WFH Scout Not Opened" or "Apple could not
+verify WFH Scout is free of malware". That's expected. To allow it:
+
+1. Click "Done" (or "OK") on the warning.
+2. Open the Apple menu  > System Settings > Privacy & Security.
+3. Scroll down to the "Security" section. Next to "WFH Scout was blocked to
+   protect your Mac", click "Open Anyway".
+4. Enter your Mac password if asked, then click "Open Anyway" again.
+
+You only do this once. After that WFH Scout opens normally, and updates install
+from inside the app with the "Update now" button (no warning again).
+
+After installing, you can eject this disk (drag it to the Trash or click the
+eject button next to "WFH Scout" in Finder's sidebar) and delete the .dmg file.

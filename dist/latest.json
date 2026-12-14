@@ -1,0 +1,7 @@
+{
+ "version": "1.4.0",
+ "notes": "Renamed to WFH Scout. Installs from a DMG; updates install with one click.",
+ "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
+ "sha256": "18ed21b826848133af745a20a71d9314c9108e50294ac2e9895a4ea71ab7daa0",
+ "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
+}

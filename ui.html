@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WFH Scout</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f6ff0%22/%3E%3Crect x=%227%22 y=%2212%22 width=%2218%22 height=%2213%22 rx=%222%22 fill=%22white%22/%3E%3Crect x=%2212%22 y=%228%22 width=%228%22 height=%226%22 rx=%222%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f5f7; --panel:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --line:#e3e3e8; --accent:#0a66ff; --accent-ink:#fff;
+  --green:#1f8a4c; --green-bg:#e6f5ec; --amber:#a15c00; --amber-bg:#fff2dc; --red:#c62828; --red-bg:#fdeaea; --chip:#f0f0f3; --star:#e0a100;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#161618; --panel:#222225; --ink:#f2f2f4; --muted:#a1a1a8; --line:#34343a; --accent:#3b82ff; --chip:#2e2e33;
+    --green:#5fd18f; --green-bg:#173525; --amber:#ffbe5c; --amber-bg:#3a2a10; --red:#ff8a80; --red-bg:#3b1a1a; --shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto;padding:14px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.01em}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#3b82ff,#0a4fd6);display:grid;place-items:center;color:#fff;font-size:16px}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+.tabs{display:flex;gap:4px;margin-left:12px;background:var(--chip);padding:3px;border-radius:9px}
+.tabs button{border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:7px;font-size:13px}
+.tabs button.on{background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;font-size:13px}
+.btn:hover{border-color:var(--muted)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;padding:9px 18px;border-radius:10px;font-size:14px}
+.primary:hover{filter:brightness(1.07)}
+.danger{color:var(--red)}
+main{max-width:1100px;margin:0 auto;padding:18px 22px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.controls{padding:14px 16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.ctl{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}
+select,input[type=text],input[type=search],input[type=url],input[type=email]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+input[type=search]{min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:12.5px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.toggle{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:12.5px;cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--accent)}
+.progress{margin-top:14px;padding:14px 16px;display:none}
+.progress.show{display:block}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.ptext{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12.5px}
+.ptext b{color:var(--ink);font-weight:600}
+.cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin:16px 2px 6px;color:var(--muted);font-size:12.5px;align-items:center}
+.summary b{color:var(--ink)}
+section.cat{margin-top:18px}
+section.cat h2{font-size:15px;margin:0 2px 8px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+section.cat h2 .n{font-size:12px;color:var(--muted);font-weight:500;background:var(--chip);padding:1px 8px;border-radius:99px}
+.job{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:12px 16px;border-top:1px solid var(--line)}
+.job:first-child{border-top:0}
+.job.applied{opacity:.55}
+.title{font-weight:600;font-size:14.5px}
+.title a{color:var(--ink)} .title a:hover{color:var(--accent)}
+.meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--ink)}
+.tag.pay{background:var(--green-bg);color:var(--green);font-weight:600}
+.tag.deg{background:var(--amber-bg);color:var(--amber)}
+.tag.warn{background:var(--red-bg);color:var(--red)}
+.star{color:var(--star)}
+.new{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#e5484d;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.acts{display:flex;gap:6px;align-items:flex-start}
+.acts .btn{padding:4px 10px;font-size:12px}
+.applybtn{background:var(--accent);color:#fff;border-color:var(--accent)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);margin:0 0 6px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:13px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-top:0}
+.pill{font-size:11.5px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--green-bg);color:var(--green)} .pill.nomatch{background:var(--chip);color:var(--muted)}
+.pill.error{background:var(--red-bg);color:var(--red)} .pill.unsupported{background:var(--amber-bg);color:var(--amber)} .pill.new{background:var(--chip);color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.help{padding:20px 24px;max-width:820px}
+.help h3{margin:22px 0 6px} .help h3:first-child{margin-top:0}
+.help li{margin:4px 0}
+.hidden{display:none!important}
+.grouph td{background:var(--chip);font-weight:600;font-size:12px}
+.linkedit{width:100%;min-width:260px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:.95}
+.ver{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
+.banner{display:none;max-width:1100px;margin:12px auto 0;padding:0 22px}
+.banner .card{display:flex;align-items:center;gap:14px;padding:12px 16px;border-color:var(--accent)}
+.banner.show{display:block}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 2px 0;color:var(--muted);font-size:12.5px}
+.quick a.chip{color:var(--ink)} .quick a.chip:hover{border-color:var(--accent);text-decoration:none}
+.follow{color:var(--accent);border-color:var(--accent)}
+.addgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.addgrid{grid-template-columns:1fr}}
+.addcard{padding:16px 18px}
+.addcard h3{margin:0 0 4px;font-size:15px}
+.addcard p.small{margin:0 0 12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%}
+textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:120px;resize:vertical}
+.result{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;display:none}
+.result.show{display:block}
+.result.good{background:var(--green-bg);color:var(--green)} .result.bad{background:var(--red-bg);color:var(--red)}
+.cands{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.cands table td,.cands table th{padding:6px 10px}
+.cands .fold td{background:var(--chip);font-weight:600;font-size:12px}
+.full{grid-column:1/-1}
+.drop{display:block;margin-top:8px;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.inline-edit input{margin:2px 0;width:100%}
+.snip{grid-column:1/-1;font-size:12.5px;color:var(--muted);background:var(--chip);border-radius:8px;padding:10px 12px;display:none;line-height:1.5}
+.snip.show{display:block}
+.linkbtn{border:0;background:none;color:var(--accent);padding:0;font-size:12px;cursor:pointer;margin-left:8px}
+.trk td{vertical-align:middle}
+.trk select,.trk input{font-size:12.5px}
+.tag.match{background:var(--green-bg);color:var(--green);font-weight:600}
+.tag.match.mid{background:var(--amber-bg);color:var(--amber)}
+.tag.match.low{background:var(--chip);color:var(--muted);font-weight:500}
+.skillchips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><div class="logo">⌂</div><div>WFH Scout <span class="ver" id="ver"></span><div class="sub" id="lastScan">Never searched yet</div></div></div>
+    <div class="tabs">
+      <button data-tab="jobs" class="on">Jobs</button>
+      <button data-tab="companies">My Companies</button>
+      <button data-tab="add">Add Companies</button>
+      <button data-tab="tracker">Applied <span id="trkCount" class="small"></span></button>
+      <button data-tab="help">Settings &amp; Help</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="primary" id="go">Find Remote Jobs</button>
+    <button class="btn" id="quit" title="Close the app">Quit</button>
+  </div>
+</header>
+<div class="banner" id="banner"><div class="card">
+  <div style="font-size:22px">⬆️</div>
+  <div style="flex:1"><b id="bannerTitle">A new version is ready</b><div class="small" id="bannerNotes"></div></div>
+  <button class="primary" id="doUpdate">Update now</button>
+</div></div>
+
+<main>
+<!-- JOBS -->
+<div id="tab-jobs">
+  <div class="card controls">
+    <div class="ctl">Posted within
+      <select id="days">
+        <option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option>
+        <option value="14">14 days</option><option value="30">30 days</option><option value="365">Any time</option>
+      </select>
+    </div>
+    <div class="ctl">Job types <div class="chips" id="cats"></div></div>
+    <div class="ctl">Search in
+      <label class="toggle"><input type="checkbox" id="useSaved"> My companies</label>
+      <label class="toggle"><input type="checkbox" id="useFeeds"> Remote job boards</label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="requirePay"> Only jobs that list pay</label>
+    <div class="ctl">Minimum pay
+      <select id="minPay"><option value="0">Any</option><option value="15">$15/hr ($31k)</option><option value="17">$17/hr ($35k)</option><option value="18">$18/hr ($37k)</option><option value="20">$20/hr ($42k)</option><option value="22">$22/hr ($46k)</option><option value="25">$25/hr ($52k)</option></select>
+    </div>
+  </div>
+  <div class="quick" id="quick"></div>
+
+  <div class="card progress" id="progress">
+    <div class="ptext"><span class="cur" id="pcur">Starting…</span><span><b id="pfound">0</b> jobs found</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="ptext"><span id="pcount"></span><span id="pmsg"></span></div>
+  </div>
+
+  <div class="summary">
+    <input type="search" id="q" placeholder="Filter by title, company or pay…">
+    <label class="toggle"><input type="checkbox" id="onlyNew"> Only new</label>
+    <label class="toggle"><input type="checkbox" id="onlySaved"> Only ★ my companies</label>
+    <label class="toggle"><input type="checkbox" id="hideDegree"> Hide degree-required</label>
+    <label class="toggle"><input type="checkbox" id="showApplied" checked> Show applied</label>
+    <select id="sortBy" title="Sort jobs"><option value="new">Newest first</option><option value="pay">Highest pay</option><option value="match">Best resume match</option><option value="company">Company A–Z</option></select>
+    <span class="spacer"></span>
+    <span id="counts"></span>
+    <button class="btn hidden" id="unhide">Show hidden jobs</button>
+  </div>
+  <div id="results"></div>
+</div>
+
+<!-- MY COMPANIES -->
+<div id="tab-companies" class="hidden">
+  <div class="summary" style="margin-top:0">
+    <input type="search" id="cq" placeholder="Find a company…">
+    <select id="cstatus"><option value="">All</option><option value="ok">Has jobs</option><option value="nomatch">None right now</option><option value="error">Problem</option><option value="unsupported">Can’t read</option><option value="new">Not checked yet</option><option value="off">Turned off</option></select>
+    <span id="costats"></span>
+    <span class="spacer"></span>
+    <button class="btn" id="recheck" title="Check again only the companies marked Problem or Can’t read">Re-check problems</button>
+    <button class="btn" id="copyReport" title="Copy a list of companies that need fixing">Copy problem report</button>
+    <button class="btn" id="gotoAdd">＋ Add companies</button>
+  </div>
+  <div class="card" style="overflow:auto"><table id="cotable"></table></div>
+  <p class="small" style="margin:12px 4px">“Can’t read” means that company’s careers site uses a system this app can’t read. Fix it with <b>Edit</b>: paste a link from the company’s job listings that contains <i>myworkdayjobs.com</i>, <i>greenhouse.io</i>, <i>lever.co</i>, <i>ashbyhq.com</i>, <i>icims.com</i>, <i>oraclecloud.com</i>, <i>ultipro.com</i>, <i>smartrecruiters.com</i>, <i>workable.com</i>, <i>jobvite.com</i>, <i>bamboohr.com</i>, <i>breezy.hr</i> or <i>recruitee.com</i>. Open any job there, and the link in your browser’s address bar usually works.</p>
+</div>
+
+<!-- ADD COMPANIES -->
+<div id="tab-add" class="hidden">
+  <div class="addgrid">
+    <div class="card addcard">
+      <h3>Add one company</h3>
+      <p class="small">Paste the company’s careers page, or the link to any of its job listings.</p>
+      <div class="field">Careers or job link<input type="url" id="oneUrl" placeholder="https://…"></div>
+      <div class="row">
+        <div class="field" style="flex:1">Name (optional)<input type="text" id="oneName" placeholder="Filled in for you"></div>
+        <div class="field" style="flex:1">Group<input type="text" id="oneGroup" list="groups" placeholder="Added by me"></div>
+      </div>
+      <div class="row"><button class="btn" id="oneTest">Test link</button><button class="primary" id="oneAdd">Add company</button></div>
+      <div class="result" id="oneResult"></div>
+    </div>
+
+    <div class="card addcard">
+      <h3>Paste a list</h3>
+      <p class="small">One company per line, like <i>Humana, https://…</i>. You can also paste just the links, and names are filled in for you.</p>
+      <div class="field"><textarea id="listText" placeholder="Humana, https://humana.wd5.myworkdayjobs.com/Humana_External_Careers&#10;https://jobs.lever.co/modsquad"></textarea></div>
+      <div class="row"><div class="field" style="flex:1;margin:0">Group<input type="text" id="listGroup" list="groups" placeholder="Added by me"></div><button class="btn" id="listPreview" style="align-self:flex-end">Preview</button></div>
+      <div id="listCands"></div>
+    </div>
+
+    <div class="card addcard full">
+      <h3>Import bookmarks</h3>
+      <p class="small">Bring in careers pages you’ve saved. Export your bookmarks first:
+        <b>Raindrop</b>: Settings → Backups → Export (HTML or CSV).
+        <b>Chrome</b>: Bookmarks → Bookmark Manager → ⋮ → Export bookmarks.
+        <b>Safari</b>: File → Export → Bookmarks.
+        Then drop the file here. You choose which ones to add.</p>
+      <label class="drop" id="drop">Drop your bookmarks file here, or click to choose it
+        <input type="file" id="bmFile" accept=".html,.htm,.csv,.txt" class="hidden">
+      </label>
+      <div id="bmCands"></div>
+    </div>
+
+    <div class="card addcard full">
+      <h3>Suggested from your searches</h3>
+      <p class="small">Companies that just posted matching remote jobs on the job boards, whose own job pages this app can read. Add them to check them directly every time.</p>
+      <div id="suggList"></div>
+    </div>
+  </div>
+  <datalist id="groups"></datalist>
+</div>
+
+<!-- TRACKER -->
+<div id="tab-tracker" class="hidden">
+  <div class="summary" style="margin-top:0"><b>Jobs you applied to</b><span class="small">Click “Mark applied” on any job to add it here. It stays here even after it drops out of search results.</span><span class="spacer"></span><span id="trkStats"></span><a class="btn" href="/api/export/applied.csv" download>Export to spreadsheet (CSV)</a></div>
+  <div class="card" style="overflow:auto"><table class="trk" id="trkTable"></table></div>
+</div>
+
+<!-- SETTINGS & HELP -->
+<div id="tab-help" class="hidden">
+  <div class="card help">
+    <h3>My resume</h3>
+    <p class="small">Add your resume and each job shows how well it matches your skills, plus which skills the job asks for that your resume doesn’t mention. Only the list of skills is saved, on your Mac.</p>
+    <div class="setrow"><input type="file" id="resumeFile" accept=".docx,.txt,.rtf,.html,.pdf"><span class="small">or paste the text:</span></div>
+    <textarea id="resumeText" style="width:100%;min-height:90px" placeholder="Paste your resume text here"></textarea>
+    <div class="setrow"><button class="btn" id="saveResume">Use this resume</button><button class="btn danger" id="clearResume">Remove</button><span class="small" id="resumeName"></span></div>
+    <div class="skillchips" id="resumeSkills"></div>
+
+    <h3>Automatic searches</h3>
+    <p class="small">The app can search by itself and send a Mac notification when there are new jobs. It runs even when the app window is closed. Your Mac needs to be on and awake.</p>
+    <div class="setrow">
+      <select id="autoMode"><option value="off">Off</option><option value="daily">Every morning</option><option value="twice">Morning and evening</option><option value="every4">Every 4 hours</option></select>
+      <span class="small">at</span><input type="time" id="autoTime" value="08:00">
+      <button class="btn" id="saveAuto">Save</button>
+    </div>
+    <div class="setrow"><label class="toggle"><input type="checkbox" id="notifyOn"> Notify me on this Mac when new jobs are found</label></div>
+    <div class="setrow"><label class="toggle"><input type="checkbox" id="ownWindow"> Open in its own window (uses Chrome, Edge or Brave if you have one; otherwise your normal browser)</label></div>
+
+    <h3>Job titles</h3>
+    <p class="small"><b>Extra keywords:</b> other job titles you want, separated by commas, like <i>recruiting coordinator, bookkeeper, dispatcher</i>. They show up under “My extra keywords”.</p>
+    <input type="text" id="extraKw" style="width:100%" placeholder="recruiting coordinator, bookkeeper">
+    <p class="small" style="margin-top:10px"><b>Never show titles containing:</b> separated by commas, like <i>bilingual, spanish, sales, overnight</i>.</p>
+    <input type="text" id="excludeKw" style="width:100%" placeholder="bilingual, sales">
+    <div class="setrow"><button class="btn" id="saveKw">Save job titles</button><span class="small">Changes apply to your next search.</span></div>
+
+    <h3>Updates</h3>
+    <p class="small" id="updStatus">Checking…</p>
+    <div class="row">
+      <span class="small">Updates come from GitHub:</span>
+      <input type="text" id="repo" placeholder="your-github-name/remote-job-finder" style="min-width:300px">
+      <button class="btn" id="saveRepo">Save</button>
+      <button class="btn" id="checkUpd">Check for updates</button>
+    </div>
+
+    <h3>Quick links</h3>
+    <p class="small">Your own saved searches on LinkedIn, Indeed and other sites. They show as buttons on the Jobs tab. One per line: <i>Name | link</i>.</p>
+    <textarea id="qlText" style="width:100%;min-height:150px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="saveQL">Save quick links</button></div>
+
+    <h3>How it works</h3>
+    <ol>
+      <li>Click <b>Find Remote Jobs</b>. The app checks every company on <b>My Companies</b>, plus 9 free remote job boards: Remotive, Himalayas, RemoteOK, Jobicy, The Muse, We Work Remotely, Working Nomads, Arbeitnow and USAJOBS. It doesn’t use Claude, so it doesn’t count toward any plan limit.</li>
+      <li>It reads each company’s own job system (Workday, Greenhouse, Lever, iCIMS, Oracle, UKG, Workable and others) directly, so <b>Apply</b> links go straight to the employer.</li>
+      <li>It keeps only jobs that:
+        <ul>
+          <li>fit your job types</li>
+          <li>are <b>fully remote</b> and open <b>anywhere in the US</b> or in <b>Georgia</b></li>
+          <li>list pay (you can turn this off)</li>
+          <li>were posted within the time you chose</li>
+        </ul>
+      </li>
+      <li>Senior, manager, nursing and engineering roles are skipped. Each job is marked <b>Degree required</b>, <b>No degree required</b> or <b>not stated</b>.</li>
+      <li><b>★</b> means the job is from one of your companies. <b>NEW</b> means you haven’t seen it before. <b>＋ Follow</b> adds a job-board company to your list.</li>
+    </ol>
+    <h3>Scam protection</h3>
+    <ul>
+      <li>Jobs from your companies come straight from the employer’s own system.</li>
+      <li>Job-board listings are dropped if they mention Telegram or WhatsApp interviews, buying equipment, depositing checks, reshipping, “starter kits”, commission-only pay, fees or crypto.</li>
+      <li>A real employer never asks you to pay to apply or train. Check that a recruiter’s email ends in the company’s own domain.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Add your resume in Settings to see a <b>% resume match</b> on each job and sort by best match.</li>
+      <li>The <b>Applied</b> tab counts applications this week and exports a spreadsheet you can use as a work-search log.</li>
+      <li><b>Details ▾</b> on a job shows part of its description. The <b>Applied</b> tab keeps every job you mark as applied, with a status and notes.</li>
+      <li>A search takes about 2–6 minutes. You can keep using your Mac while it runs.</li>
+      <li>Closing this tab doesn’t stop the app. Click <b>Quit</b>, or it closes itself after 20 minutes with no window open.</li>
+    </ul>
+    <h3>Optional: federal jobs (USAJOBS)</h3>
+    <p class="small">USAJOBS needs a free key from developer.usajobs.gov. Paste it here to include remote federal jobs.</p>
+    <div class="row">
+      <input type="email" id="usaEmail" placeholder="Email you registered with" style="min-width:240px">
+      <input type="text" id="usaKey" placeholder="USAJOBS API key" style="min-width:300px">
+      <button class="btn" id="saveUsa">Save</button>
+    </div>
+    <h3>Where your data lives</h3>
+    <p class="small">Everything stays on your Mac, in ~/Library/Application Support/WFH Scout.</p>
+  </div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+let S = {settings:{}, results:[], applied:{}, hidden:{}, categories:[], quickLinks:[], suggestions:[], followed:{}};
+let companies = [];
+let editing = null;
+
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2600); }
+async function api(path, opts={}){ const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts}); return r.json().catch(()=>({})); }
+function ago(t){ if(!t || t.startsWith("0001")) return ""; const d=(Date.now()-new Date(t).getTime())/86400000; if(d<1) return "today"; if(d<2) return "yesterday"; return Math.floor(d)+" days ago"; }
+function when(t){ if(!t || t.startsWith("0001")) return "Never searched yet"; return "Last search: "+new Date(t).toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"}); }
+
+// ---------- tabs ----------
+function showTab(name){
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab===name));
+  ["jobs","companies","add","tracker","help"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==name));
+  if(name==="companies") loadCompanies();
+  if(name==="add"){ loadCompanies(); renderSuggestions(); }
+  if(name==="help") renderHelp();
+  if(name==="tracker") renderTracker();
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("#gotoAdd").onclick = () => showTab("add");
+
+// ---------- settings ----------
+function renderSettings(){
+  const st = S.settings;
+  $("#days").value = String(st.days || 3);
+  $("#minPay").value = String(st.minPayHourly || 0);
+  $("#useSaved").checked = !!st.useSaved; $("#useFeeds").checked = !!st.useFeeds; $("#requirePay").checked = !!st.requirePay;
+  const on = new Set(st.categories || []);
+  $("#cats").innerHTML = S.categories.map(c => `<button class="chip ${on.has(c)?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#cats").querySelectorAll(".chip").forEach(ch => ch.onclick = () => { ch.classList.toggle("on"); saveSettings(); renderResults(); });
+  $("#quick").innerHTML = (S.quickLinks||[]).length ? `<span>Also check:</span>` + S.quickLinks.map(l => `<a class="chip" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join("") + ` <a href="#" id="editQL" class="small">Edit</a>` : "";
+  const e = $("#editQL"); if(e) e.onclick = ev => { ev.preventDefault(); showTab("help"); };
+}
+async function saveSettings(){
+  const st = S.settings;
+  st.days = +$("#days").value; st.useSaved = $("#useSaved").checked; st.useFeeds = $("#useFeeds").checked; st.requirePay = $("#requirePay").checked;
+  st.categories = [...document.querySelectorAll("#cats .chip.on")].map(x => x.dataset.c);
+  st.minPayHourly = +$("#minPay").value;
+  await api("/api/settings", {method:"POST", body:JSON.stringify(st)});
+}
+["#days","#useSaved","#useFeeds","#requirePay","#minPay"].forEach(s => $(s).onchange = () => { saveSettings(); renderResults(); });
+
+// ---------- results ----------
+["#q","#onlyNew","#onlySaved","#hideDegree","#showApplied","#sortBy"].forEach(s => $(s).oninput = renderResults);
+function matchOf(j){
+  const rs = S.resumeSkills || [], js = j.skills || [];
+  if(!rs.length || js.length < 2) return null;
+  const have = js.filter(x => rs.includes(x)), missing = js.filter(x => !rs.includes(x));
+  return {pct: Math.round(100 * have.length / js.length), have, missing};
+}
+function sortJobs(list){
+  const by = $("#sortBy").value, t = j => (j.posted && !j.posted.startsWith("0001")) ? new Date(j.posted).getTime() : 0;
+  const cmp = {
+    new: (a,b) => (b.saved - a.saved) || (b.new - a.new) || t(b) - t(a),
+    pay: (a,b) => (b.payHourly||0) - (a.payHourly||0),
+    match: (a,b) => ((matchOf(b)||{pct:-1}).pct - (matchOf(a)||{pct:-1}).pct) || t(b) - t(a),
+    company: (a,b) => a.company.localeCompare(b.company),
+  }[by];
+  return list.slice().sort(cmp);
+}
+function renderResults(){
+  const q = $("#q").value.trim().toLowerCase();
+  const cats = new Set([...document.querySelectorAll("#cats .chip.on")].map(x => x.dataset.c));
+  const days = +$("#days").value, cutoff = Date.now() - days*86400000;
+  const rows = S.results.filter(j => {
+    if(S.hidden[j.id] || !cats.has(j.category)) return false;
+    if(days < 365 && j.posted && !j.posted.startsWith("0001") && new Date(j.posted).getTime() < cutoff - 43200000) return false;
+    if($("#onlyNew").checked && !j.new) return false;
+    if($("#onlySaved").checked && !j.saved) return false;
+    if($("#hideDegree").checked && j.degree === "Degree required") return false;
+    if(!$("#showApplied").checked && S.applied[j.id]) return false;
+    if($("#requirePay").checked && !j.pay) return false;
+    const mp = +$("#minPay").value; if(mp && (!j.payHourly || j.payHourly < mp)) return false;
+    if(q && !(j.title+" "+j.company+" "+j.pay+" "+j.location).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const hiddenN = Object.keys(S.hidden).length;
+  $("#unhide").classList.toggle("hidden", hiddenN === 0); $("#unhide").textContent = `Show ${hiddenN} hidden`;
+  const comps = new Set(rows.map(j => j.company)).size, newN = rows.filter(j => j.new).length;
+  $("#counts").innerHTML = rows.length ? `<b>${rows.length}</b> jobs · <b>${comps}</b> companies · <b>${newN}</b> new` : "";
+  if(!S.results.length){ $("#results").innerHTML = `<div class="card empty" style="text-align:left;max-width:640px;margin:20px auto"><h3>Welcome! Three steps to get started</h3>
+    <ol style="line-height:1.9">
+      <li>Click <b>Find Remote Jobs</b> at the top right. The first search checks ${S.companyCount||"all your"} companies and 9 job boards, and takes a few minutes.</li>
+      <li>In <b>Settings &amp; Help</b>, add your resume to see how well each job matches you.</li>
+      <li>Also in <b>Settings &amp; Help</b>, turn on <b>Automatic searches</b> to get a Mac notification each morning when new jobs appear.</li>
+    </ol></div>`; return; }
+  if(!rows.length){ $("#results").innerHTML = `<div class="card empty"><h3>Nothing matches these filters</h3>Try a longer “Posted within” or turn off some filters.</div>`; return; }
+  let html = "";
+  for(const c of S.categories){
+    const list = sortJobs(rows.filter(j => j.category === c));
+    if(list.length) html += `<section class="cat"><h2>${esc(c)} <span class="n">${list.length}</span></h2><div class="card">` + list.map(jobHTML).join("") + `</div></section>`;
+  }
+  $("#results").innerHTML = html;
+  $("#results").querySelectorAll("[data-act]").forEach(b => b.onclick = () => jobAction(b.dataset.id, b.dataset.act));
+  $("#results").querySelectorAll("[data-snip]").forEach(b => b.onclick = () => { const el = document.getElementById("snip-"+b.dataset.snip); el.classList.toggle("show"); b.textContent = el.classList.contains("show") ? "Details ▴" : "Details ▾"; });
+  $("#results").querySelectorAll("[data-follow]").forEach(b => b.onclick = () => follow(b.dataset.name, b.dataset.follow, b));
+}
+function isFollowed(j){ return j.saved || (S.followed||{})[j.company.toLowerCase()]; }
+function jobHTML(j){
+  const applied = !!S.applied[j.id];
+  const tags = [];
+  if(j.pay) tags.push(`<span class="tag pay">${esc(j.pay)}</span>`);
+  tags.push(`<span class="tag">${esc(j.scope === "Georgia" ? "Remote · Georgia" : "Remote · " + j.scope)}</span>`);
+  tags.push(`<span class="tag ${j.degree==="Degree required"?"deg":""}">${esc(j.degree)}</span>`);
+  const a = ago(j.posted); if(a) tags.push(`<span class="tag">Posted ${a}</span>`);
+  if(j.note) tags.push(`<span class="tag warn">${esc(j.note)}</span>`);
+  const m = matchOf(j);
+  if(m) tags.unshift(`<span class="tag match ${m.pct>=70?"":m.pct>=40?"mid":"low"}" title="${esc("You have: "+(m.have.join(", ")||"none")+"\nMissing: "+(m.missing.join(", ")||"nothing"))}">${m.pct}% resume match</span>`);
+  const followBtn = (j.followUrl && !isFollowed(j)) ? `<button class="btn follow" data-follow="${esc(j.followUrl)}" data-name="${esc(j.company)}" title="Check this company directly in every search">＋ Follow</button>` : "";
+  return `<div class="job ${applied?"applied":""}">
+    <div>
+      <div class="title">${j.saved?'<span class="star" title="One of your companies">★</span> ':""}<a href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.new?'<span class="new">NEW</span>':""}</div>
+      <div class="meta">${esc(j.company)} · ${esc(j.location)} · <span title="Where this listing came from">${esc(j.source)}</span></div>
+      <div class="tags">${tags.join("")}${j.snippet ? `<button class="linkbtn" data-snip="${esc(j.id)}">Details ▾</button>` : ""}</div>
+    </div>
+    <div class="acts">
+      ${followBtn}
+      <a class="btn applybtn" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">Apply ↗</a>
+      <button class="btn" data-act="${applied?"unapplied":"applied"}" data-id="${esc(j.id)}">${applied?"✓ Applied":"Mark applied"}</button>
+      <button class="btn" data-act="hide" data-id="${esc(j.id)}">Hide</button>
+    </div>
+    ${j.snippet ? `<div class="snip" id="snip-${esc(j.id)}">${esc(j.snippet)}${m ? `<div style="margin-top:8px"><b>Skills this job mentions:</b> ${m.have.map(x=>"✓ "+esc(x)).join(" · ")}${m.missing.length ? " · " + m.missing.map(x=>"✗ "+esc(x)).join(" · ") : ""}</div>` : ""}</div>` : ""}
+  </div>`;
+}
+async function follow(name, url, btn){
+  const r = await api("/api/companies/add", {method:"POST", body:JSON.stringify({items:[{name, url}], group:"Followed from job boards"})});
+  if(r.added){ S.followed[name.toLowerCase()] = true; toast(`${name} added to My Companies`); renderResults(); }
+  else toast(`${name} is already on your list`);
+}
+async function jobAction(id, act){
+  await api("/api/job", {method:"POST", body:JSON.stringify({ID:id, Action:act})});
+  if(act==="applied" || act==="unapplied"){ const st = await api("/api/state"); S.tracker = st.tracker || {}; S.applied = st.applied || {}; renderTrkCount(); if(act==="applied") toast("Added to your Applied list"); }
+  if(act==="hide"){ S.hidden[id] = new Date().toISOString(); toast("Hidden. Use “Show hidden” to bring it back."); }
+  renderResults();
+}
+$("#unhide").onclick = async () => { await api("/api/job",{method:"POST", body:JSON.stringify({Action:"unhideall"})}); S.hidden={}; renderResults(); };
+
+// ---------- scanning ----------
+let running = false;
+function renderProgress(p){
+  running = p.running;
+  $("#go").textContent = running ? "Stop" : "Find Remote Jobs";
+  const box = $("#progress");
+  box.classList.toggle("show", running || (p.finished && Date.now() - new Date(p.finished).getTime() < 15000));
+  $("#pcur").textContent = running ? ("Checking " + (p.current || "…")) : (p.message || "");
+  $("#pfound").textContent = p.found || 0;
+  $("#pcount").textContent = p.total ? `${p.done} of ${p.total} companies and job boards checked` : "";
+  $("#pmsg").textContent = running ? "You can keep working while this runs" : "";
+  $("#pbar").style.width = p.total ? Math.round(100 * p.done / p.total) + "%" : "4%";
+}
+$("#go").onclick = async () => {
+  if(running){ await api("/api/stop",{method:"POST"}); return; }
+  await saveSettings();
+  const r = await api("/api/scan", {method:"POST"}); if(r.error) toast(r.error);
+  showTab("jobs");
+};
+function listen(){
+  const es = new EventSource("/api/events"); let wasRunning = false;
+  es.onmessage = ev => { const p = JSON.parse(ev.data); renderProgress(p); if(wasRunning && !p.running){ refresh(); toast(p.message || "Done"); } wasRunning = p.running; };
+  es.onerror = () => { es.close(); setTimeout(listen, 3000); };
+}
+async function refresh(){
+  S = await api("/api/state");
+  S.applied = S.applied || {}; S.hidden = S.hidden || {}; S.results = S.results || []; S.followed = S.followed || {};
+  $("#lastScan").textContent = when(S.lastScan);
+  $("#ver").textContent = "v" + (S.version || "");
+  S.tracker = S.tracker || {};
+  renderSettings(); renderResults(); renderProgress(S.progress || {}); renderBanner(S.update || {}); renderTrkCount();
+}
+
+// ---------- updates ----------
+function renderBanner(u){
+  $("#banner").classList.toggle("show", !!u.available);
+  $("#bannerTitle").textContent = `Version ${u.latest} is ready (you have ${u.current})`;
+  $("#bannerNotes").textContent = u.notes || "";
+}
+$("#doUpdate").onclick = async () => {
+  $("#doUpdate").textContent = "Updating…"; $("#doUpdate").disabled = true;
+  const r = await api("/api/update/install", {method:"POST"});
+  if(r.error){ toast(r.error); $("#doUpdate").textContent = "Update now"; $("#doUpdate").disabled = false; return; }
+  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>Updating WFH Scout…</h3>The new version opens in a new tab in a few seconds. You can close this tab.</div>';
+};
+function renderHelp(){
+  const u = S.update || {};
+  $("#repo").value = S.settings.updateRepo || "";
+  renderResumeSkills();
+  $("#autoMode").value = S.settings.autoSearch || "off"; $("#autoTime").value = S.settings.autoTime || "08:00";
+  $("#notifyOn").checked = !!S.settings.notify; $("#ownWindow").checked = !!S.settings.ownWindow;
+  $("#extraKw").value = (S.settings.extraKeywords || []).join(", "); $("#excludeKw").value = (S.settings.excludeWords || []).join(", ");
+  $("#usaEmail").value = S.settings.usajobsEmail || ""; $("#usaKey").value = S.settings.usajobsKey || "";
+  $("#qlText").value = (S.quickLinks||[]).map(l => l.name + " | " + l.url).join("\n");
+  let msg = `You have version ${S.version}. `;
+  if(!u.configured) msg += "Updates aren’t set up yet. Enter the GitHub location below.";
+  else if(u.error) msg += u.error;
+  else if(u.available) msg += `Version ${u.latest} is available. Use the blue banner at the top to install it.`;
+  else if(u.checked && !u.checked.startsWith("0001")) msg += "It’s up to date.";
+  $("#updStatus").textContent = msg;
+}
+$("#saveRepo").onclick = async () => { S.settings.updateRepo = $("#repo").value.trim(); await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); $("#checkUpd").click(); };
+$("#checkUpd").onclick = async () => { $("#updStatus").textContent = "Checking…"; S.update = await api("/api/update/check"); renderBanner(S.update); renderHelp(); };
+$("#saveUsa").onclick = async () => { S.settings.usajobsEmail = $("#usaEmail").value.trim(); S.settings.usajobsKey = $("#usaKey").value.trim(); await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); toast("USAJOBS key saved"); };
+$("#saveQL").onclick = async () => {
+  const links = $("#qlText").value.split("\n").map(l => { const i = l.lastIndexOf("|"); return i < 0 ? null : {name:l.slice(0,i).trim(), url:l.slice(i+1).trim()}; }).filter(Boolean);
+  await api("/api/quicklinks",{method:"POST", body:JSON.stringify(links)}); S.quickLinks = links.filter(l => /^https?:/.test(l.url)); renderSettings(); toast("Quick links saved");
+};
+
+// ---------- my companies ----------
+const statusLabel = {ok:"Has jobs", nomatch:"Checked, none right now", error:"Problem", unsupported:"Can’t read"};
+async function loadCompanies(){
+  companies = await api("/api/companies");
+  const groups = [...new Set(companies.map(c => c.group))].sort();
+  $("#groups").innerHTML = groups.map(g => `<option value="${esc(g)}">`).join("");
+  renderCompanies();
+}
+$("#cq").oninput = renderCompanies; $("#cstatus").onchange = renderCompanies;
+function renderCompanies(){
+  const q = $("#cq").value.trim().toLowerCase(), fs = $("#cstatus").value;
+  const cnt = {ok:0,nomatch:0,error:0,unsupported:0};
+  companies.forEach(c => { if(cnt[c.lastStatus] !== undefined) cnt[c.lastStatus]++; });
+  $("#costats").innerHTML = `<b>${companies.length}</b> companies · <span class="pill ok">${cnt.ok} with jobs</span> <span class="pill nomatch">${cnt.nomatch} none now</span> <span class="pill error">${cnt.error} problem</span> <span class="pill unsupported">${cnt.unsupported} can’t read</span>`;
+  let html = `<tr><th style="width:36px">On</th><th>Company</th><th>Job system</th><th>Last check</th><th style="width:200px"></th></tr>`;
+  let group = null;
+  for(const c of companies){
+    if(q && !(c.name+" "+c.group+" "+c.url).toLowerCase().includes(q)) continue;
+    const st = c.lastStatus || "new";
+    if(fs === "off" ? c.enabled : (fs && fs !== st)) continue;
+    if(c.group !== group){ group = c.group; html += `<tr class="grouph"><td colspan="5">${esc(group)}</td></tr>`; }
+    const pill = `<span class="pill ${esc(st)}">${esc(statusLabel[c.lastStatus] || "Not checked yet")}</span>`;
+    const isEdit = editing === c.id;
+    const nameCell = isEdit
+      ? `<div class="inline-edit"><input type="text" id="en-${esc(c.id)}" value="${esc(c.name)}" placeholder="Name"><input type="url" id="eu-${esc(c.id)}" value="${esc(c.url)}" placeholder="Link"><input type="text" id="eg-${esc(c.id)}" value="${esc(c.group)}" list="groups" placeholder="Group"></div>`
+      : `<b>${esc(c.name)}</b><div class="small"><a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open careers page ↗</a></div>`;
+    html += `<tr>
+      <td><input type="checkbox" data-en="${esc(c.id)}" ${c.enabled?"checked":""}></td>
+      <td>${nameCell}</td>
+      <td>${esc(c.ats || "—")}</td>
+      <td>${pill}<div class="small">${esc(c.lastNote||"")}</div></td>
+      <td><div class="row">${isEdit ? `<button class="btn" data-save="${esc(c.id)}">Save</button><button class="btn" data-cancel="1">Cancel</button>`
+        : `<button class="btn" data-edit="${esc(c.id)}">Edit</button><button class="btn danger" data-del="${esc(c.id)}">Remove</button>`}</div></td>
+    </tr>`;
+  }
+  $("#cotable").innerHTML = html;
+  const T = $("#cotable");
+  T.querySelectorAll("[data-en]").forEach(x => x.onchange = async () => { const c = companies.find(k => k.id === x.dataset.en); c.enabled = x.checked; await api("/api/companies",{method:"PUT", body:JSON.stringify({id:c.id, enabled:c.enabled})}); });
+  T.querySelectorAll("[data-edit]").forEach(x => x.onclick = () => { editing = x.dataset.edit; renderCompanies(); });
+  T.querySelectorAll("[data-cancel]").forEach(x => x.onclick = () => { editing = null; renderCompanies(); });
+  T.querySelectorAll("[data-save]").forEach(x => x.onclick = async () => {
+    const c = companies.find(k => k.id === x.dataset.save), id = CSS.escape(c.id);
+    const url = $("#eu-"+id).value.trim();
+    if(!/^https?:\/\//.test(url)){ toast("Paste a link starting with https://"); return; }
+    await api("/api/companies",{method:"PUT", body:JSON.stringify({id:c.id, url, name:$("#en-"+id).value.trim(), group:$("#eg-"+id).value.trim(), enabled:c.enabled})});
+    editing = null; toast("Saved — the new link is used next search"); loadCompanies();
+  });
+  T.querySelectorAll("[data-del]").forEach(x => x.onclick = async () => {
+    const c = companies.find(k => k.id === x.dataset.del);
+    if(!confirm(`Remove ${c.name} from your list?`)) return;
+    await api("/api/companies?id="+encodeURIComponent(c.id),{method:"DELETE"}); loadCompanies();
+  });
+}
+
+// ---------- add companies ----------
+function showResult(el, cls, html){ el.className = "result show " + cls; el.innerHTML = html; }
+$("#oneTest").onclick = async () => {
+  const url = $("#oneUrl").value.trim(), el = $("#oneResult");
+  if(!/^https?:\/\//.test(url)){ showResult(el,"bad","Paste a link starting with https://"); return; }
+  showResult(el, "", "Testing… this can take up to a minute.");
+  const r = await api("/api/test-link", {method:"POST", body:JSON.stringify({URL:url})});
+  if(!$("#oneName").value && r.name) $("#oneName").value = r.name;
+  if(r.problem){ showResult(el, "bad", `<b>${esc(r.problem)}</b><br>You can still add it, but searches will show it as “Can’t read”. Try the link of one of its job listings instead.`); return; }
+  showResult(el, "good", `<b>Works: uses ${esc(r.ats)}.</b> It has ${r.matching} job(s) in your job types right now (last 30 days), and ${r.good} fully remote for Georgia with pay listed.` + (r.examples||[]).map(e => `<div>• ${esc(e)}</div>`).join(""));
+};
+$("#oneAdd").onclick = async () => {
+  const url = $("#oneUrl").value.trim();
+  if(!/^https?:\/\//.test(url)){ toast("Paste a link starting with https://"); return; }
+  const r = await api("/api/companies/add", {method:"POST", body:JSON.stringify({items:[{name:$("#oneName").value.trim(), url}], group:$("#oneGroup").value.trim()})});
+  if(r.added){ toast("Company added"); $("#oneUrl").value = ""; $("#oneName").value = ""; $("#oneResult").className = "result"; loadCompanies(); }
+  else toast("That company is already on your list");
+};
+
+function candTable(list, holder, defaultGroupInput){
+  if(!list.length){ holder.innerHTML = `<div class="result show bad">No links found.</div>`; return; }
+  const byFolder = {};
+  list.forEach((c,i) => { c._i = i; (byFolder[c.group || "No folder"] = byFolder[c.group || "No folder"] || []).push(c); });
+  const folders = Object.keys(byFolder).sort((a,b) => byFolder[b].filter(c=>c.jobsLink).length - byFolder[a].filter(c=>c.jobsLink).length);
+  let h = `<div class="row" style="margin-top:10px"><label class="toggle"><input type="checkbox" class="onlyJobs" checked> Only show links that look like job pages</label><span class="spacer"></span><span class="small selcount"></span><button class="primary addSel">Add selected</button></div><div class="cands"><table>`;
+  for(const f of folders){
+    h += `<tr class="fold" data-fold="${esc(f)}"><td style="width:30px"><input type="checkbox" class="foldbox"></td><td colspan="2">${esc(f)} <span class="small">(${byFolder[f].length})</span></td></tr>`;
+    for(const c of byFolder[f]){
+      h += `<tr data-row="${c._i}" data-jobs="${c.jobsLink?1:0}" data-f="${esc(f)}"><td><input type="checkbox" class="pick" ${c.jobsLink && !c.already ? "checked":""} ${c.already?"disabled":""}></td>
+        <td><input type="text" class="nm" value="${esc(c.name)}" style="width:100%"></td>
+        <td class="small" style="max-width:420px;word-break:break-all">${c.already?"<b>Already on your list</b> · ":""}${esc(c.url)}</td></tr>`;
+    }
+  }
+  h += `</table></div>`;
+  holder.innerHTML = h;
+  const upd = () => {
+    const only = holder.querySelector(".onlyJobs").checked;
+    holder.querySelectorAll("tr[data-row]").forEach(tr => tr.classList.toggle("hidden", only && tr.dataset.jobs !== "1"));
+    holder.querySelectorAll("tr[data-fold]").forEach(tr => {
+      const rows = [...holder.querySelectorAll(`tr[data-row][data-f="${CSS.escape(tr.dataset.fold)}"]`)].filter(r => !r.classList.contains("hidden"));
+      tr.classList.toggle("hidden", rows.length === 0);
+    });
+    holder.querySelector(".selcount").textContent = holder.querySelectorAll("tr[data-row]:not(.hidden) .pick:checked").length + " selected";
+  };
+  holder.querySelector(".onlyJobs").onchange = upd;
+  holder.querySelectorAll(".pick").forEach(p => p.onchange = upd);
+  holder.querySelectorAll(".foldbox").forEach(b => b.onchange = () => {
+    const f = b.closest("tr").dataset.fold;
+    holder.querySelectorAll(`tr[data-row][data-f="${CSS.escape(f)}"]:not(.hidden) .pick:not(:disabled)`).forEach(p => p.checked = b.checked); upd();
+  });
+  holder.querySelector(".addSel").onclick = async () => {
+    const items = [...holder.querySelectorAll("tr[data-row]:not(.hidden)")].filter(tr => tr.querySelector(".pick").checked).map(tr => {
+      const c = list[+tr.dataset.row]; return {name: tr.querySelector(".nm").value.trim(), url: c.url, group: c.group};
+    });
+    if(!items.length){ toast("Select at least one"); return; }
+    const r = await api("/api/companies/add", {method:"POST", body:JSON.stringify({items, group: defaultGroupInput ? defaultGroupInput.value.trim() : ""})});
+    toast(`Added ${r.added} compan${r.added===1?"y":"ies"}` + (r.skipped ? ` (${r.skipped} already on your list)` : ""));
+    holder.innerHTML = ""; loadCompanies();
+  };
+  upd();
+}
+$("#listPreview").onclick = async () => {
+  const list = await api("/api/parse-list", {method:"POST", body:JSON.stringify({Text:$("#listText").value, Kind:"list"})});
+  const g = $("#listGroup").value.trim(); list.forEach(c => { c.group = g || "Added by me"; c.jobsLink = true; });
+  candTable(list, $("#listCands"), $("#listGroup"));
+};
+async function readBookmarks(file){
+  const text = await file.text();
+  $("#bmCands").innerHTML = `<div class="result show">Reading ${esc(file.name)}…</div>`;
+  const list = await api("/api/parse-list", {method:"POST", body:JSON.stringify({Text:text, Kind:"bookmarks"})});
+  candTable(list, $("#bmCands"), null);
+  const n = list.filter(c => c.jobsLink && !c.already).length;
+  toast(`Found ${list.length} bookmarks, ${n} look like job pages`);
+}
+$("#bmFile").onchange = e => e.target.files[0] && readBookmarks(e.target.files[0]);
+const drop = $("#drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if(f) readBookmarks(f); });
+
+function renderSuggestions(){
+  const list = S.suggestions || [];
+  if(!list.length){ $("#suggList").innerHTML = `<div class="small">No suggestions yet. They appear after a search finds job-board listings from companies you don’t follow.</div>`; return; }
+  $("#suggList").innerHTML = `<table>` + list.map((s,i) => `<tr><td><b>${esc(s.company)}</b><div class="small">${s.jobs} matching job(s), e.g. ${esc(s.example)} · ${esc(s.ats)}</div></td><td style="width:120px"><button class="btn follow" data-sg="${i}">＋ Add</button></td></tr>`).join("") + `</table>`;
+  $("#suggList").querySelectorAll("[data-sg]").forEach(b => b.onclick = async () => {
+    const s = list[+b.dataset.sg];
+    const r = await api("/api/companies/add", {method:"POST", body:JSON.stringify({items:[{name:s.company, url:s.url}], group:"Followed from job boards"})});
+    toast(r.added ? `${s.company} added` : `${s.company} is already on your list`);
+    S.suggestions = list.filter(x => x !== s); S.followed[s.company.toLowerCase()] = true; renderSuggestions();
+  });
+}
+
+// ---------- settings: automatic searches, window, keywords ----------
+$("#saveAuto").onclick = async () => {
+  const r = await api("/api/schedule", {method:"POST", body:JSON.stringify({Mode:$("#autoMode").value, Time:$("#autoTime").value})});
+  if(r.error){ toast(r.error); return; }
+  S.settings.autoSearch = $("#autoMode").value; S.settings.autoTime = $("#autoTime").value;
+  toast($("#autoMode").value === "off" ? "Automatic searches turned off" : "Automatic searches are on");
+};
+$("#notifyOn").onchange = () => { S.settings.notify = $("#notifyOn").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); };
+$("#ownWindow").onchange = () => { S.settings.ownWindow = $("#ownWindow").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); toast("Used the next time you open the app"); };
+$("#saveKw").onclick = async () => {
+  const split = v => v.split(",").map(x => x.trim()).filter(Boolean);
+  S.settings.extraKeywords = split($("#extraKw").value); S.settings.excludeWords = split($("#excludeKw").value);
+  const extra = "My extra keywords"; S.settings.categories = (S.settings.categories || []).filter(c => c !== extra);
+  if(S.settings.extraKeywords.length) S.settings.categories.push(extra);
+  await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)});
+  await refresh(); showTab("help"); toast("Job titles saved. Run a new search to use them.");
+};
+
+// ---------- resume ----------
+function renderResumeSkills(){
+  const sk = S.resumeSkills || [];
+  $("#resumeName").textContent = S.resumeName ? `Using: ${S.resumeName} (${sk.length} skills)` : "No resume added";
+  $("#resumeSkills").innerHTML = sk.map(x => `<span class="tag">${esc(x)}</span>`).join("");
+}
+async function sendResume(body){
+  const r = await api("/api/resume", {method:"POST", body:JSON.stringify(body)});
+  if(r.error){ toast(r.error); return; }
+  S.resumeSkills = r.skills; S.resumeName = r.name; renderResumeSkills(); renderResults();
+  toast(`Found ${r.skills.length} skills in your resume`);
+}
+$("#resumeFile").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer()); let bin = ""; for(let i=0;i<buf.length;i+=8192) bin += String.fromCharCode(...buf.subarray(i,i+8192));
+  sendResume({name:f.name, data:btoa(bin)});
+};
+$("#saveResume").onclick = () => { const t = $("#resumeText").value.trim(); if(!t){ toast("Paste your resume text or choose a file"); return; } sendResume({name:"Pasted resume", text:t}); };
+$("#clearResume").onclick = async () => { await api("/api/resume",{method:"POST", body:JSON.stringify({clear:true})}); S.resumeSkills=[]; S.resumeName=""; renderResumeSkills(); renderResults(); };
+
+// ---------- problem companies ----------
+$("#recheck").onclick = async () => {
+  const n = companies.filter(c => c.enabled && (c.lastStatus==="error"||c.lastStatus==="unsupported")).length;
+  if(!n){ toast("No problem companies right now"); return; }
+  const r = await api("/api/scan?only=problems", {method:"POST"}); if(r.error){ toast(r.error); return; }
+  toast(`Re-checking ${n} companies…`); showTab("jobs");
+};
+$("#copyReport").onclick = async () => {
+  const bad = companies.filter(c => c.enabled && (c.lastStatus==="error"||c.lastStatus==="unsupported"));
+  const ok = companies.filter(c => c.lastStatus==="ok"||c.lastStatus==="nomatch").length;
+  const text = `WFH Scout ${S.version} problem report (${new Date().toLocaleString()})\n${ok} companies working, ${bad.length} with problems:\n\n` +
+    bad.map(c => `- ${c.name} [${c.lastStatus==="unsupported"?"can't read":"problem"}${c.ats?", "+c.ats:""}]: ${c.lastNote||""}\n  ${c.url}`).join("\n");
+  try { await navigator.clipboard.writeText(text); toast("Problem report copied. Paste it to Claude to get the links fixed."); }
+  catch { prompt("Copy this report:", text); }
+};
+
+// ---------- applied tracker ----------
+const STATUSES = ["Applied","Interview","Offer","Rejected","Withdrew"];
+function renderTrkCount(){ const n = Object.keys(S.tracker||{}).length; $("#trkCount").textContent = n ? "("+n+")" : ""; }
+function renderTracker(){
+  const list = Object.entries(S.tracker||{}).map(([id,t]) => ({id, ...t})).sort((a,b) => new Date(b.applied) - new Date(a.applied));
+  const cnt = {}; list.forEach(t => cnt[t.status] = (cnt[t.status]||0)+1);
+  const monday = new Date(); monday.setHours(0,0,0,0); monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+  const week = list.filter(t => new Date(t.applied) >= monday).length;
+  $("#trkStats").innerHTML = `<span class="pill nomatch" title="Applications since Monday">${week} this week</span> ` + STATUSES.filter(s => cnt[s]).map(s => `<span class="pill ${s==="Offer"||s==="Interview"?"ok":s==="Rejected"?"error":"nomatch"}">${cnt[s]} ${s}</span>`).join(" ");
+  if(!list.length){ $("#trkTable").innerHTML = `<tr><td class="empty">Nothing here yet. Click <b>Mark applied</b> on a job to track it.</td></tr>`; return; }
+  $("#trkTable").innerHTML = `<tr><th>Job</th><th>Pay</th><th>Applied</th><th>Status</th><th>Notes</th><th></th></tr>` + list.map(t => `<tr>
+    <td><a href="${esc(safeUrl(t.job.url))}" target="_blank" rel="noopener"><b>${esc(t.job.title)}</b></a><div class="small">${esc(t.job.company)} · ${esc(t.job.scope)}</div></td>
+    <td class="small">${esc(t.job.pay)}</td>
+    <td class="small">${new Date(t.applied).toLocaleDateString()}</td>
+    <td><select data-st="${esc(t.id)}">${STATUSES.map(s => `<option ${s===t.status?"selected":""}>${s}</option>`).join("")}</select></td>
+    <td><input type="text" data-nt="${esc(t.id)}" value="${esc(t.notes||"")}" placeholder="Recruiter, interview date…" style="width:100%;min-width:200px"></td>
+    <td><button class="btn danger" data-rm="${esc(t.id)}">Remove</button></td></tr>`).join("");
+  const save = async (id) => { const t = S.tracker[id]; await api("/api/tracker",{method:"POST", body:JSON.stringify({id, status:t.status, notes:t.notes})}); };
+  $("#trkTable").querySelectorAll("[data-st]").forEach(x => x.onchange = () => { S.tracker[x.dataset.st].status = x.value; save(x.dataset.st); renderTracker(); });
+  $("#trkTable").querySelectorAll("[data-nt]").forEach(x => x.onchange = () => { S.tracker[x.dataset.nt].notes = x.value; save(x.dataset.nt); toast("Saved"); });
+  $("#trkTable").querySelectorAll("[data-rm]").forEach(x => x.onclick = async () => { if(!confirm("Remove this job from your Applied list?")) return; await api("/api/tracker",{method:"POST", body:JSON.stringify({id:x.dataset.rm, remove:true})}); delete S.tracker[x.dataset.rm]; delete S.applied[x.dataset.rm]; renderTracker(); renderTrkCount(); renderResults(); });
+}
+
+// ---------- quit & keep-alive ----------
+$("#quit").onclick = async () => {
+  if(running && !confirm("A search is running. Quit anyway?")) return;
+  await api("/api/quit",{method:"POST"});
+  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>WFH Scout has quit</h3>You can close this tab. Open the app again from your Applications folder.</div>';
+};
+setInterval(() => fetch("/api/ping").catch(()=>{}), 60000);
+refresh(); listen();
+</script>
+</body>
+</html>
