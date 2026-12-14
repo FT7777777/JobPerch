@@ -302,6 +302,10 @@ struct BehaviorSettings: View {
 /// Quality-of-life options and your data.
 struct ComfortSettings: View {
     @Environment(AppModel.self) private var model
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var backupDoc: BackupDoc?
+    @State private var pendingRestore: Data?
     var body: some View {
         Form {
             Section("While searching") {
@@ -341,6 +345,11 @@ struct ComfortSettings: View {
             Section("Your data") {
                 LabeledContent("Companies", value: "\(model.companies.count)")
                 LabeledContent("Applications", value: "\(model.state.tracker.count)")
+                Button("Back up my data…") {
+                    if let d = model.store.backup() { backupDoc = BackupDoc(data: d); exporting = true }
+                }
+                .help("Saves your companies, applications, saved jobs, alerts, settings and history in one file")
+                Button("Restore from a backup…") { importing = true }
                 Button("Open the data folder in Finder") { NSWorkspace.shared.open(model.store.dir) }
                 Button("Clear saved web pages (cache)") { model.clearCache() }
                 Button("Open the log") { NSWorkspace.shared.open(model.store.dir.appendingPathComponent("log.txt")) }
@@ -352,7 +361,36 @@ struct ComfortSettings: View {
                 LabeledContent("Settings window", value: "⌘,")
             }
         }.formStyle(.grouped)
+        .fileExporter(isPresented: $exporting, document: backupDoc, contentType: .json,
+                      defaultFilename: "WFH Scout backup \(Date().formatted(.iso8601.year().month().day()))") { r in
+            if case .success = r { model.show("Backup saved") }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
+            if case .success(let url) = r {
+                let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                pendingRestore = try? Data(contentsOf: url)
+                if pendingRestore == nil { model.show("Couldn't read that file") }
+            }
+        }
+        .confirmationDialog("Replace your data with this backup?", isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } })) {
+            Button("Restore", role: .destructive) {
+                guard let d = pendingRestore else { return }
+                do { try model.store.restore(d); model.reload(); model.show("Backup restored") }
+                catch { model.show("That file isn't a WFH Scout backup") }
+                pendingRestore = nil
+            }
+        } message: {
+            Text("Your current data is saved first as “before-restore-backup.json” in the data folder, just in case.")
+        }
     }
+}
+
+struct BackupDoc: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
 struct ResumeSettings: View {

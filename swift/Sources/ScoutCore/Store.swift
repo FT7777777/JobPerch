@@ -228,6 +228,40 @@ public final class Store: @unchecked Sendable {
         save()
     }
 
+    // MARK: Backup and restore
+
+    static let backupFiles = ["companies.json", "state.json", "results.json", "history.json", "discovery.json"]
+
+    /// Everything you've saved, as one file: {"wfhScoutBackup": 1, "version": "...", "files": {name: base64}}.
+    public func backup() -> Data? {
+        persist()
+        var files: [String: String] = [:]
+        for f in Store.backupFiles { if let d = try? Data(contentsOf: file(f)) { files[f] = d.base64EncodedString() } }
+        let obj: [String: Any] = ["wfhScoutBackup": 1, "version": AppInfo.version, "made": ISO8601DateFormatter().string(from: Date()), "files": files]
+        return try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])
+    }
+
+    public enum RestoreError: Error { case notABackup, unreadable }
+
+    /// Replaces your data with a backup (the current data is kept as a backup file in the data folder first).
+    public func restore(_ data: Data) throws {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], obj["wfhScoutBackup"] != nil,
+              let files = obj["files"] as? [String: String] else { throw RestoreError.notABackup }
+        // Check every file decodes before touching anything.
+        var decoded: [String: Data] = [:]
+        for (name, b64) in files where Store.backupFiles.contains(name) {
+            guard let d = Data(base64Encoded: b64) else { throw RestoreError.unreadable }
+            decoded[name] = d
+        }
+        guard let st = decoded["state.json"], (try? JSONDecoder().decode(AppState.self, from: st)) != nil else { throw RestoreError.unreadable }
+        if let safety = backup() { try? safety.write(to: file("before-restore-backup.json"), options: .atomic) }
+        lock.lock()
+        for (name, d) in decoded { try? d.write(to: file(name), options: .atomic) }
+        historyLock.lock(); historyCache = nil; historyLock.unlock()
+        load()
+        lock.unlock()
+    }
+
     /// Adds built-in companies you don't have yet (never ones you removed).
     private func mergeSeeds() {
         let seedVersion = 8
