@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.1.0 — Dec 14, 2026
+- Saved jobs show whether they're still open, or may have closed because they weren't in your latest search, and whether you've applied.
 - A two-week activity chart on Applied: applications per day, with your daily goal marked and goal days in green.
 - Resume fit: a job's details show which skills it asks for that your resume covers (green) and which it doesn't mention (orange), so you know what to highlight.
 - Copy a cover note: a short, ready-to-edit note for any job (in Details and the … menu), using the job title, company, your matching skills and your saved pitch.
