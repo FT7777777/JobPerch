@@ -29,7 +29,7 @@ No account and no AI, and your data stays on your Mac.
 
 **First time only:** WFH Scout isn't registered with Apple, so macOS may block the first open. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to WFH Scout, and confirm. You only do this once.
 
-**Updates are automatic:** WFH Scout checks for a new version every time it opens and installs it within seconds, with no download, warning or System Settings. You can turn this off in Settings & Help.
+**Updates are automatic:** WFH Scout checks for a new version every time it opens and installs it within seconds, with no download, warning or System Settings. You can turn this off in Settings & Help. See what changed in each version in the [changelog](CHANGELOG.md).
 
 ## For developers
 

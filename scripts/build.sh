@@ -56,3 +56,17 @@ print(json.dumps({"version": v, "notes": notes, "url": url, "sha256": sha, "dmg"
 PY
 rm -rf "$BUILD"
 echo "Built version $VERSION -> dist/WFHScout.zip ($SHA)"
+
+# Add this version to CHANGELOG.md (once).
+python3 - "$VERSION" "$NOTES" <<'PY'
+import sys, datetime, re
+v, notes = sys.argv[1], sys.argv[2]
+p = "CHANGELOG.md"
+s = open(p).read()
+if f"## {v} " not in s:
+    marker = "<!-- new versions are added below this line by scripts/build.sh -->"
+    items = "\n".join("- " + x.strip() for x in re.split(r"(?<=\.)\s+", notes) if x.strip())
+    entry = f"\n\n## {v} — {datetime.date.today():%b %-d, %Y}\n{items}"
+    s = s.replace(marker, marker + entry, 1)
+    open(p, "w").write(s)
+PY

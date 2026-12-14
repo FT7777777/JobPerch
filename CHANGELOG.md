@@ -1,0 +1,52 @@
+# WFH Scout releases
+
+Every version installs itself automatically when WFH Scout opens. To install fresh, download the latest DMG from the [README](README.md#install).
+
+<!-- new versions are added below this line by scripts/build.sh -->
+
+## 1.9.0 — Dec 13, 2026
+- Pick your state: every job is checked for whether people in your state can apply (Georgia stays the default)
+- Pull down past the top of the job list to search, or press ⌘R (View › Search for Jobs)
+- Fairer star ratings that spread out instead of rating most jobs 5.5
+- New README
+
+## 1.8.0 — Dec 13, 2026
+- Glass design for light and dark mode
+- Applied counts (today, this week, total, streak) and 17 achievements
+- Job type, one-line description and time to apply on every job
+- Searches automatically while the app is open (every 4 hours by default)
+- About 110 more employers; quick search on LinkedIn, Indeed, ZipRecruiter and Glassdoor
+
+## 1.7.0 — Dec 13, 2026
+- 6-star rating on every job; sort by Most stars across all job types
+
+## 1.6.7 — Dec 13, 2026
+- Catches entry-level pay bait like "Data Entry Clerk $45 per Hour"
+
+## 1.6.6 — Dec 13, 2026
+- Collapsible Filters & sort panel
+- Hides territory jobs outside your state (e.g. Florida-only, Mid-Atlantic) and flags made-up pay ranges
+
+## 1.6.5 — Dec 13, 2026
+- Hides jobs whose state list leaves out your state; cleaner titles and short location labels
+
+## 1.6.4 — Dec 13, 2026
+- Fewer false scam flags for real companies
+
+## 1.6.3 — Dec 13, 2026
+- Check what was left out in History, with a Not a scam button; faster finish
+
+## 1.6.2 — Dec 13, 2026
+- Left-out counts stay visible after a search
+
+## 1.6.1 — Dec 13, 2026
+- Fixes the app closing when a search starts
+
+## 1.6.0 — Dec 13, 2026
+- Colorful icon, faster searches with live results, search history, stronger scam/closed/old filters, updates at launch
+
+## 1.5.0
+- Native Mac window, 21 job types, about 500 employers, more job boards
+
+## 1.4.0 – 1.4.2
+- First WFH Scout releases with a DMG installer and in-app updates
