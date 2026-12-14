@@ -8,15 +8,15 @@ import (
 )
 
 func TestExtraAndExclude(t *testing.T) {
-	st := Settings{Days: 3, Categories: append(append([]string{}, AllCategories...), CatExtra), ExtraKeywords: []string{"recruiting coordinator", "bookkeeper"}, ExcludeWords: []string{"bilingual"}}
+	st := Settings{Days: 3, Categories: append(append([]string{}, AllCategories...), CatExtra), ExtraKeywords: []string{"mystery shopper", "notary"}, ExcludeWords: []string{"bilingual"}}
 	sc := newScanCtx(st, time.Now())
-	if sc.category("Recruiting Coordinator") != CatExtra || sc.category("Bookkeeper - Remote") != CatExtra {
+	if sc.category("Mystery Shopper") != CatExtra || sc.category("Notary - Remote") != CatExtra {
 		t.Error("extra keywords")
 	}
 	if sc.category("Bilingual Customer Service Rep") != "" || sc.category("Customer Service Rep") != CatService {
 		t.Error("exclude")
 	}
-	if sc.category("Senior Bookkeeper Manager") != "" {
+	if sc.category("Senior Notary") != "" {
 		t.Error("senior extra should be skipped")
 	}
 }

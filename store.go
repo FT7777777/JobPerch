@@ -17,8 +17,11 @@ var seedCompanies []byte
 //go:embed seed_more.json
 var seedMore []byte
 
+//go:embed seed_v15.json
+var seedV15 []byte
+
 // Bump when new built-in companies are added so existing installs get them.
-const seedVersion = 2
+const seedVersion = 3
 
 type QuickLink struct {
 	Name string `json:"name"`
@@ -103,6 +106,11 @@ type Settings struct {
 	AutoSearch    string   `json:"autoSearch"` // off | daily | twice | every4
 	AutoTime      string   `json:"autoTime"`   // "08:00"
 	V12Defaults   bool     `json:"v12"`
+	IncludeSenior bool     `json:"includeSenior"`
+	AdzunaID      string   `json:"adzunaId"`
+	AdzunaKey     string   `json:"adzunaKey"`
+	JoobleKey     string   `json:"joobleKey"`
+	V15Types      bool     `json:"v15"`
 }
 
 type State struct {
@@ -181,10 +189,11 @@ func LoadStore(dir string) *Store {
 			have[strings.ToLower(c.Name)] = true
 			have[normURL(c.URL)] = true
 		}
-		var seed, more []Company
+		var seed, more, v15 []Company
 		json.Unmarshal(seedCompanies, &seed)
 		json.Unmarshal(seedMore, &more)
-		for _, c := range append(seed, more...) {
+		json.Unmarshal(seedV15, &v15)
+		for _, c := range append(append(seed, more...), v15...) {
 			if have[strings.ToLower(c.Name)] || have[normURL(c.URL)] {
 				continue
 			}
@@ -203,6 +212,20 @@ func LoadStore(dir string) *Store {
 			st.AutoSearch, st.AutoTime = "off", "08:00"
 		}
 	}
+	if !s.State.Settings.V15Types {
+		// 1.5 added many job types: switch the new ones on once, keep the user's other choices.
+		st := &s.State.Settings
+		have := map[string]bool{}
+		for _, c := range st.Categories {
+			have[c] = true
+		}
+		for _, c := range DefaultCategories() {
+			if !have[c] {
+				st.Categories = append(st.Categories, c)
+			}
+		}
+		st.V15Types = true
+	}
 	if s.State.Tracker == nil {
 		s.State.Tracker = map[string]*Tracked{}
 	}
@@ -219,7 +242,7 @@ func LoadStore(dir string) *Store {
 		s.State.Hidden = map[string]time.Time{}
 	}
 	if s.State.Settings.Days == 0 {
-		s.State.Settings = Settings{Days: 3, Categories: AllCategories, UseSaved: true, UseFeeds: true, RequirePay: true, AutoUpdate: true}
+		s.State.Settings = Settings{Days: 3, Categories: DefaultCategories(), UseSaved: true, V15Types: true, UseFeeds: true, RequirePay: true, AutoUpdate: true}
 	}
 	if b, err := os.ReadFile(filepath.Join(dir, "results.json")); err == nil {
 		json.Unmarshal(b, &s.Results)

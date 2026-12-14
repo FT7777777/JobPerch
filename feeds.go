@@ -404,3 +404,133 @@ func readArbeitnow(ctx context.Context, sc *scanCtx, st Settings) ([]FeedJob, er
 	}
 	return out, nil
 }
+
+func init() {
+	feeds = append(feeds, Feed{"Adzuna", readAdzuna}, Feed{"Jooble", readJooble})
+}
+
+// remoteFromListing decides the location label for broad job search engines, which often list a
+// city even for remote jobs.
+func remoteFromListing(title, desc, loc string) (string, bool, string) {
+	remote := reRemote.MatchString(title) || reStrongRemote.MatchString(desc) || reRemote.MatchString(loc)
+	if !remote {
+		return loc, false, ""
+	}
+	note := ""
+	if l := strings.TrimSpace(loc); l != "" && !reRemote.MatchString(l) && !reUS.MatchString(l) {
+		note = "Listed under " + l + " — check that it's open to you"
+	}
+	return "Remote", true, note
+}
+
+// Adzuna: a large job search engine. Needs a free key from developer.adzuna.com (about 1,000 searches a month).
+func readAdzuna(ctx context.Context, sc *scanCtx, st Settings) ([]FeedJob, error) {
+	if st.AdzunaID == "" || st.AdzunaKey == "" {
+		return nil, errSkip
+	}
+	days := int(time.Since(sc.cutoff).Hours()/24) + 1
+	if sc.cutoff.IsZero() || days > 30 {
+		days = 30
+	}
+	var out []FeedJob
+	var firstErr error
+	for _, q := range sc.terms(9) {
+		what := q
+		if q != "remote" && q != "work from home" {
+			what = "remote " + q
+		}
+		var res struct {
+			Results []struct {
+				ID          string  `json:"id"`
+				Title       string  `json:"title"`
+				Description string  `json:"description"`
+				RedirectURL string  `json:"redirect_url"`
+				Created     string  `json:"created"`
+				SalaryMin   float64 `json:"salary_min"`
+				SalaryMax   float64 `json:"salary_max"`
+				Predicted   any     `json:"salary_is_predicted"`
+				Company     struct {
+					Name string `json:"display_name"`
+				} `json:"company"`
+				Location struct {
+					Name string `json:"display_name"`
+				} `json:"location"`
+			} `json:"results"`
+		}
+		u := "https://api.adzuna.com/v1/api/jobs/us/search/1?app_id=" + url.QueryEscape(st.AdzunaID) + "&app_key=" + url.QueryEscape(st.AdzunaKey) +
+			"&results_per_page=50&max_days_old=" + strconv.Itoa(days) + "&what=" + url.QueryEscape(what) + "&content-type=application/json"
+		if err := getJSON(ctx, u, &res, nil); err != nil {
+			firstErr = err
+			if len(out) == 0 {
+				break
+			}
+			continue
+		}
+		for _, j := range res.Results {
+			if !sc.wantTitle(j.Title) {
+				continue
+			}
+			desc := StripHTML(j.Description)
+			loc, remote, note := remoteFromListing(j.Title, desc, j.Location.Name)
+			pay := ""
+			if fmt.Sprint(j.Predicted) != "1" {
+				pay = FormatRange(j.SalaryMin, j.SalaryMax, "")
+			}
+			raw := Raw{ID: "az:" + j.ID, Title: j.Title, Location: loc, Remote: remote, Desc: desc + " " + note, Posted: ParseAnyTime(j.Created), URL: j.RedirectURL, Pay: pay}
+			out = append(out, FeedJob{raw, j.Company.Name})
+		}
+	}
+	if len(out) == 0 && firstErr != nil {
+		return nil, firstErr
+	}
+	return out, nil
+}
+
+// Jooble: a job search engine. Needs a free key from jooble.org/api/about.
+func readJooble(ctx context.Context, sc *scanCtx, st Settings) ([]FeedJob, error) {
+	if st.JoobleKey == "" {
+		return nil, errSkip
+	}
+	var out []FeedJob
+	var firstErr error
+	for _, q := range sc.terms(10) {
+		kw := q
+		if q != "remote" && q != "work from home" {
+			kw = "remote " + q
+		}
+		var res struct {
+			Jobs []struct {
+				ID       any    `json:"id"`
+				Title    string `json:"title"`
+				Location string `json:"location"`
+				Snippet  string `json:"snippet"`
+				Salary   string `json:"salary"`
+				Link     string `json:"link"`
+				Company  string `json:"company"`
+				Updated  string `json:"updated"`
+			} `json:"jobs"`
+		}
+		body := map[string]any{"keywords": kw, "location": "United States", "page": "1"}
+		if err := postJSON(ctx, "https://jooble.org/api/"+url.PathEscape(st.JoobleKey), body, &res, nil); err != nil {
+			firstErr = err
+			if len(out) == 0 {
+				break
+			}
+			continue
+		}
+		for _, j := range res.Jobs {
+			if !sc.wantTitle(j.Title) {
+				continue
+			}
+			desc := StripHTML(j.Snippet)
+			loc, remote, note := remoteFromListing(j.Title, desc, j.Location)
+			raw := Raw{ID: "jb:" + fmt.Sprint(j.ID), Title: j.Title, Location: loc, Remote: remote, Desc: desc + " " + note,
+				Posted: ParseAnyTime(j.Updated), URL: j.Link, Pay: ParsePay(j.Salary)}
+			out = append(out, FeedJob{raw, j.Company})
+		}
+	}
+	if len(out) == 0 && firstErr != nil {
+		return nil, firstErr
+	}
+	return out, nil
+}

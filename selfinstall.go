@@ -69,8 +69,8 @@ func SelfInstall() bool {
 
 var reOldDownloads = regexp.MustCompile(`(?i)^(wfh ?scout|remote job finder|remotejobfinder)([ ._-].*)?\.(dmg|zip)$|^(remote job finder|wfh scout)( \d+)?\.app$`)
 
-// Cleanup removes leftovers: the old "Remote Job Finder" app, the WFH Scout disk image if it's
-// still open, and downloaded installers (.dmg / .zip) in Downloads. Items go to the Trash.
+// Cleanup removes leftovers: the old "Remote Job Finder" app and the WFH Scout installer disk if
+// it's still open. Items go to the Trash.
 func Cleanup() {
 	if runtime.GOOS != "darwin" {
 		return
@@ -93,13 +93,7 @@ func Cleanup() {
 	for _, dir := range []string{"/Applications", filepath.Join(home, "Applications")} {
 		junk = append(junk, filepath.Join(dir, "Remote Job Finder.app"))
 	}
-	if entries, err := os.ReadDir(filepath.Join(home, "Downloads")); err == nil {
-		for _, e := range entries {
-			if reOldDownloads.MatchString(e.Name()) {
-				junk = append(junk, filepath.Join(home, "Downloads", e.Name()))
-			}
-		}
-	}
+	// Downloads is not touched: macOS asks permission for that folder, and the user doesn't want prompts.
 	for _, p := range junk {
 		if p == bundle {
 			continue

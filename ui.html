@@ -160,7 +160,17 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
         <option value="14">14 days</option><option value="30">30 days</option><option value="365">Any time</option>
       </select>
     </div>
-    <div class="ctl">Job types <div class="chips" id="cats"></div></div>
+    <div class="ctl" style="flex-basis:100%;align-items:flex-start">Job types
+      <div style="flex:1">
+        <div class="chips" id="cats"></div>
+        <div class="row" style="margin-top:6px">
+          <button class="linkbtn" id="catAll" style="margin:0">Select all</button>
+          <button class="linkbtn" id="catNone">Clear</button>
+          <button class="linkbtn" id="catCore">Just my original 4</button>
+          <label class="toggle" style="margin-left:10px"><input type="checkbox" id="includeSenior"> Include senior &amp; manager roles</label>
+        </div>
+      </div>
+    </div>
     <div class="ctl">Search in
       <label class="toggle"><input type="checkbox" id="useSaved"> My companies</label>
       <label class="toggle"><input type="checkbox" id="useFeeds"> Remote job boards</label>
@@ -254,7 +264,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 
 <!-- TRACKER -->
 <div id="tab-tracker" class="hidden">
-  <div class="summary" style="margin-top:0"><b>Jobs you applied to</b><span class="small">Click “Mark applied” on any job to add it here. It stays here even after it drops out of search results.</span><span class="spacer"></span><span id="trkStats"></span><a class="btn" href="/api/export/applied.csv" download>Export to spreadsheet (CSV)</a></div>
+  <div class="summary" style="margin-top:0"><b>Jobs you applied to</b><span class="small">Click “Mark applied” on any job to add it here. It stays here even after it drops out of search results.</span><span class="spacer"></span><span id="trkStats"></span><button class="btn" id="exportCsv">Open as spreadsheet</button></div>
   <div class="card" style="overflow:auto"><table class="trk" id="trkTable"></table></div>
 </div>
 
@@ -276,7 +286,6 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <button class="btn" id="saveAuto">Save</button>
     </div>
     <div class="setrow"><label class="toggle"><input type="checkbox" id="notifyOn"> Notify me on this Mac when new jobs are found</label></div>
-    <div class="setrow"><label class="toggle"><input type="checkbox" id="ownWindow"> Open in its own window (uses Chrome, Edge or Brave if you have one; otherwise your normal browser)</label></div>
 
     <h3>Job titles</h3>
     <p class="small"><b>Extra keywords:</b> other job titles you want, separated by commas, like <i>recruiting coordinator, bookkeeper, dispatcher</i>. They show up under “My extra keywords”.</p>
@@ -302,7 +311,8 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 
     <h3>How it works</h3>
     <ol>
-      <li>Click <b>Find Remote Jobs</b>. The app checks every company on <b>My Companies</b>, plus 9 free remote job boards: Remotive, Himalayas, RemoteOK, Jobicy, The Muse, We Work Remotely, Working Nomads, Arbeitnow and USAJOBS. It doesn’t use Claude, so it doesn’t count toward any plan limit.</li>
+      <li>Pick the <b>job types</b> you want on the Jobs tab: 21 types, from customer service and data entry to bookkeeping, recruiting, marketing, tutoring, AI training, IT support and more.</li>
+      <li>Click <b>Find Remote Jobs</b>. The app checks every company on <b>My Companies</b>, plus free remote job boards: Remotive, Himalayas, RemoteOK, Jobicy, The Muse, We Work Remotely, Working Nomads and Arbeitnow (and Adzuna, Jooble and USAJOBS if you add free keys below). It doesn’t use Claude, so it doesn’t count toward any plan limit.</li>
       <li>It reads each company’s own job system (Workday, Greenhouse, Lever, iCIMS, Oracle, UKG, Workable and others) directly, so <b>Apply</b> links go straight to the employer.</li>
       <li>It keeps only jobs that:
         <ul>
@@ -327,8 +337,18 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <li>The <b>Applied</b> tab counts applications this week and exports a spreadsheet you can use as a work-search log.</li>
       <li><b>Details ▾</b> on a job shows part of its description. The <b>Applied</b> tab keeps every job you mark as applied, with a status and notes.</li>
       <li>A search takes about 2–6 minutes. You can keep using your Mac while it runs.</li>
-      <li>Closing this tab doesn’t stop the app. Click <b>Quit</b>, or it closes itself after 20 minutes with no window open.</li>
+      <li>Closing the window quits WFH Scout. Nothing keeps running in the background. Automatic searches (if you turn them on) start the app briefly, search, notify you, and quit.</li>
     </ul>
+    <h3>Optional: more job search engines</h3>
+    <p class="small"><b>Adzuna</b> and <b>Jooble</b> search millions of listings from across the web. Each needs a free key (a few minutes to sign up). Without keys they're skipped.
+      Adzuna: sign up at developer.adzuna.com, then copy your “Application ID” and “Application Key”. Jooble: request a key at jooble.org/api/about.</p>
+    <div class="row">
+      <input type="text" id="azId" placeholder="Adzuna Application ID" style="min-width:200px">
+      <input type="text" id="azKey" placeholder="Adzuna Application Key" style="min-width:280px">
+      <input type="text" id="jbKey" placeholder="Jooble API key" style="min-width:280px">
+      <button class="btn" id="saveEngines">Save</button>
+    </div>
+
     <h3>Optional: federal jobs (USAJOBS)</h3>
     <p class="small">USAJOBS needs a free key from developer.usajobs.gov. Paste it here to include remote federal jobs.</p>
     <div class="row">
@@ -377,6 +397,7 @@ function renderSettings(){
   const on = new Set(st.categories || []);
   $("#cats").innerHTML = S.categories.map(c => `<button class="chip ${on.has(c)?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   $("#cats").querySelectorAll(".chip").forEach(ch => ch.onclick = () => { ch.classList.toggle("on"); saveSettings(); renderResults(); });
+  $("#includeSenior").checked = !!st.includeSenior;
   $("#quick").innerHTML = (S.quickLinks||[]).length ? `<span>Also check:</span>` + S.quickLinks.map(l => `<a class="chip" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join("") + ` <a href="#" id="editQL" class="small">Edit</a>` : "";
   const e = $("#editQL"); if(e) e.onclick = ev => { ev.preventDefault(); showTab("help"); };
 }
@@ -387,6 +408,11 @@ async function saveSettings(){
   st.minPayHourly = +$("#minPay").value;
   await api("/api/settings", {method:"POST", body:JSON.stringify(st)});
 }
+const setCats = f => { document.querySelectorAll("#cats .chip").forEach((ch,i) => ch.classList.toggle("on", f(ch.dataset.c, i))); saveSettings(); renderResults(); };
+$("#catAll").onclick = () => setCats(() => true);
+$("#catNone").onclick = () => setCats(() => false);
+$("#catCore").onclick = () => setCats((c, i) => i < 4);
+$("#includeSenior").onchange = () => { S.settings.includeSenior = $("#includeSenior").checked; saveSettings(); toast("Used in your next search"); };
 ["#days","#useSaved","#useFeeds","#requirePay","#minPay"].forEach(s => $(s).onchange = () => { saveSettings(); renderResults(); });
 
 // ---------- results ----------
@@ -429,7 +455,7 @@ function renderResults(){
   $("#counts").innerHTML = rows.length ? `<b>${rows.length}</b> jobs · <b>${comps}</b> companies · <b>${newN}</b> new` : "";
   if(!S.results.length){ $("#results").innerHTML = `<div class="card empty" style="text-align:left;max-width:640px;margin:20px auto"><h3>Welcome! Three steps to get started</h3>
     <ol style="line-height:1.9">
-      <li>Click <b>Find Remote Jobs</b> at the top right. The first search checks ${S.companyCount||"all your"} companies and 9 job boards, and takes a few minutes.</li>
+      <li>Click <b>Find Remote Jobs</b> at the top right. The first search checks ${S.companyCount||"all your"} companies and the remote job boards, and takes a few minutes.</li>
       <li>In <b>Settings &amp; Help</b>, add your resume to see how well each job matches you.</li>
       <li>Also in <b>Settings &amp; Help</b>, turn on <b>Automatic searches</b> to get a Mac notification each morning when new jobs appear.</li>
     </ol></div>`; return; }
@@ -528,15 +554,16 @@ $("#doUpdate").onclick = async () => {
   $("#doUpdate").textContent = "Updating…"; $("#doUpdate").disabled = true;
   const r = await api("/api/update/install", {method:"POST"});
   if(r.error){ toast(r.error); $("#doUpdate").textContent = "Update now"; $("#doUpdate").disabled = false; return; }
-  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>Updating WFH Scout…</h3>The new version opens in a new tab in a few seconds. You can close this tab.</div>';
+  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>Updating WFH Scout…</h3>The new version opens in a few seconds.</div>';
 };
 function renderHelp(){
   const u = S.update || {};
   $("#repo").value = S.settings.updateRepo || "";
   renderResumeSkills();
   $("#autoMode").value = S.settings.autoSearch || "off"; $("#autoTime").value = S.settings.autoTime || "08:00";
-  $("#notifyOn").checked = !!S.settings.notify; $("#ownWindow").checked = !!S.settings.ownWindow;
+  $("#notifyOn").checked = !!S.settings.notify;
   $("#extraKw").value = (S.settings.extraKeywords || []).join(", "); $("#excludeKw").value = (S.settings.excludeWords || []).join(", ");
+  $("#azId").value = S.settings.adzunaId || ""; $("#azKey").value = S.settings.adzunaKey || ""; $("#jbKey").value = S.settings.joobleKey || "";
   $("#usaEmail").value = S.settings.usajobsEmail || ""; $("#usaKey").value = S.settings.usajobsKey || "";
   $("#qlText").value = (S.quickLinks||[]).map(l => l.name + " | " + l.url).join("\n");
   let msg = `You have version ${S.version}. `;
@@ -548,6 +575,7 @@ function renderHelp(){
 }
 $("#saveRepo").onclick = async () => { S.settings.updateRepo = $("#repo").value.trim(); await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); $("#checkUpd").click(); };
 $("#checkUpd").onclick = async () => { $("#updStatus").textContent = "Checking…"; S.update = await api("/api/update/check"); renderBanner(S.update); renderHelp(); };
+$("#saveEngines").onclick = async () => { S.settings.adzunaId = $("#azId").value.trim(); S.settings.adzunaKey = $("#azKey").value.trim(); S.settings.joobleKey = $("#jbKey").value.trim(); await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); toast("Saved. Used in your next search."); };
 $("#saveUsa").onclick = async () => { S.settings.usajobsEmail = $("#usaEmail").value.trim(); S.settings.usajobsKey = $("#usaKey").value.trim(); await api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); toast("USAJOBS key saved"); };
 $("#saveQL").onclick = async () => {
   const links = $("#qlText").value.split("\n").map(l => { const i = l.lastIndexOf("|"); return i < 0 ? null : {name:l.slice(0,i).trim(), url:l.slice(i+1).trim()}; }).filter(Boolean);
@@ -708,7 +736,7 @@ $("#saveAuto").onclick = async () => {
   toast($("#autoMode").value === "off" ? "Automatic searches turned off" : "Automatic searches are on");
 };
 $("#notifyOn").onchange = () => { S.settings.notify = $("#notifyOn").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); };
-$("#ownWindow").onchange = () => { S.settings.ownWindow = $("#ownWindow").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); toast("Used the next time you open the app"); };
+$("#exportCsv").onclick = async () => { const r = await api("/api/export/open",{method:"POST"}); toast(r.error ? r.error : "Opening your applications in Numbers or Excel…"); };
 $("#saveKw").onclick = async () => {
   const split = v => v.split(",").map(x => x.trim()).filter(Boolean);
   S.settings.extraKeywords = split($("#extraKw").value); S.settings.excludeWords = split($("#excludeKw").value);
@@ -750,8 +778,8 @@ $("#copyReport").onclick = async () => {
   const ok = companies.filter(c => c.lastStatus==="ok"||c.lastStatus==="nomatch").length;
   const text = `WFH Scout ${S.version} problem report (${new Date().toLocaleString()})\n${ok} companies working, ${bad.length} with problems:\n\n` +
     bad.map(c => `- ${c.name} [${c.lastStatus==="unsupported"?"can't read":"problem"}${c.ats?", "+c.ats:""}]: ${c.lastNote||""}\n  ${c.url}`).join("\n");
-  try { await navigator.clipboard.writeText(text); toast("Problem report copied. Paste it to Claude to get the links fixed."); }
-  catch { prompt("Copy this report:", text); }
+  const r = await api("/api/copy", {method:"POST", body:JSON.stringify({Text:text})});
+  toast(r.error ? "Couldn't copy: " + r.error : "Problem report copied. Paste it to Claude to get the links fixed.");
 };
 
 // ---------- applied tracker ----------
@@ -781,9 +809,11 @@ function renderTracker(){
 $("#quit").onclick = async () => {
   if(running && !confirm("A search is running. Quit anyway?")) return;
   await api("/api/quit",{method:"POST"});
-  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>WFH Scout has quit</h3>You can close this tab. Open the app again from your Applications folder.</div>';
+  document.body.innerHTML = '<div class="empty" style="padding:80px"><h3>WFH Scout has quit</h3>Open it again from your Applications folder.</div>';
 };
 setInterval(() => fetch("/api/ping").catch(()=>{}), 60000);
+// In the Mac app window (no browser), hide the Quit button: closing the window or ⌘Q quits.
+if(!/Safari\//.test(navigator.userAgent)) $("#quit").style.display = "none";
 refresh(); listen();
 </script>
 </body>

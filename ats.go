@@ -32,6 +32,21 @@ type scanCtx struct {
 	now     time.Time
 	extra   *regexp.Regexp // user's extra job-title keywords
 	exclude *regexp.Regexp // words the user never wants in a title
+	senior  bool           // include senior and manager roles
+	words   []string       // search words for job sites with keyword search
+}
+
+// terms returns the search words: "remote" first, then words for each chosen job type (at most max).
+func (s *scanCtx) terms(max int) []string {
+	out := []string{"remote"}
+	seen := map[string]bool{"remote": true}
+	for _, w := range append([]string{"work from home"}, s.words...) {
+		if !seen[strings.ToLower(w)] && len(out) < max {
+			seen[strings.ToLower(w)] = true
+			out = append(out, w)
+		}
+	}
+	return out
 }
 
 func wordsRegexp(words []string) *regexp.Regexp {
@@ -50,13 +65,22 @@ func wordsRegexp(words []string) *regexp.Regexp {
 
 func newScanCtx(st Settings, now time.Time) *scanCtx {
 	sc := &scanCtx{now: now, cats: map[string]bool{}, cutoff: now.AddDate(0, 0, -st.Days),
-		extra: wordsRegexp(st.ExtraKeywords), exclude: wordsRegexp(st.ExcludeWords)}
+		extra: wordsRegexp(st.ExtraKeywords), exclude: wordsRegexp(st.ExcludeWords), senior: st.IncludeSenior}
 	if st.Days >= 365 || st.Days <= 0 {
 		sc.cutoff = time.Time{}
 	}
 	for _, c := range st.Categories {
 		sc.cats[c] = true
 	}
+	// one search word per job type first, then the rest, so short lists still cover every type
+	var firsts, rest []string
+	for _, d := range catDefs {
+		if sc.cats[d.Name] {
+			firsts = append(firsts, d.Terms[0])
+			rest = append(rest, d.Terms[1:]...)
+		}
+	}
+	sc.words = append(append(firsts, st.ExtraKeywords...), rest...)
 	return sc
 }
 
@@ -65,7 +89,7 @@ func (s *scanCtx) category(t string) string {
 	if s.exclude != nil && s.exclude.MatchString(t) {
 		return ""
 	}
-	if c := Categorize(t); c != "" {
+	if c := CategorizeWith(t, s.senior); c != "" {
 		return c
 	}
 	if s.extra != nil && s.extra.MatchString(t) && !reExcludeTitle.MatchString(t) {
@@ -85,8 +109,6 @@ func (s *scanCtx) recent(t time.Time) bool { return t.IsZero() || !t.Before(s.cu
 var reStrongRemote = regexp.MustCompile(`(?i)(fully remote|100% remote|remote position|remote role|remote opportunity|work remotely from anywhere|this (role|position|job) is (a )?(fully )?remote|work[- ]from[- ]home (position|role|opportunity)|remote work from home|position is remote|telecommute)`)
 
 // Search words sent to hiring systems that support keyword search.
-var searchWords = []string{"customer service", "data entry", "administrative", "claims", "billing", "call center", "member services",
-	"benefits", "patient", "insurance", "support specialist", "remote"}
 
 type Reader func(ctx context.Context, sc *scanCtx, atsURL string, progress func(string)) ([]Raw, error)
 
@@ -292,9 +314,11 @@ func readWorkday(ctx context.Context, sc *scanCtx, link string, progress func(st
 	}
 	var jobs []job
 	if n == 20 {
-		jobs = append(jobs, job{"remote", 1}, job{"remote", 2})
+		for pg := 1; pg < 8; pg++ {
+			jobs = append(jobs, job{"remote", pg})
+		}
 	}
-	for _, q := range searchWords {
+	for _, q := range sc.terms(24) {
 		if q != "remote" {
 			jobs = append(jobs, job{q, 0})
 		}
@@ -561,7 +585,7 @@ func readSmartRecruiters(ctx context.Context, sc *scanCtx, link string, progress
 		} `json:"location"`
 	}
 	seen := map[string]item{}
-	for _, q := range []string{"remote", "customer", "claims", "data entry", "billing", "administrative"} {
+	for _, q := range sc.terms(16) {
 		var res struct {
 			Content []item `json:"content"`
 		}
@@ -627,7 +651,8 @@ func readOracle(ctx context.Context, sc *scanCtx, link string, progress func(str
 	}
 	seen := map[string]req{}
 	var firstErr error
-	for _, q := range searchWords {
+	words := sc.terms(30)
+	for _, q := range words {
 		var res struct {
 			Items []struct {
 				RequisitionList []req `json:"requisitionList"`
@@ -639,7 +664,7 @@ func readOracle(ctx context.Context, sc *scanCtx, link string, progress func(str
 			if firstErr == nil {
 				firstErr = err
 			}
-			if len(seen) == 0 && q == searchWords[0] {
+			if len(seen) == 0 && q == words[0] {
 				return nil, err
 			}
 			continue
@@ -702,7 +727,7 @@ func readEightfold(ctx context.Context, sc *scanCtx, link string, progress func(
 		WorkOption   string   `json:"work_location_option"`
 	}
 	seen := map[int64]pos{}
-	for _, q := range []string{"remote", "customer service", "claims", "data entry", "billing", "administrative", "benefits"} {
+	for _, q := range sc.terms(16) {
 		var res struct {
 			Positions []pos `json:"positions"`
 		}
@@ -909,7 +934,7 @@ func readICIMS(ctx context.Context, sc *scanCtx, link string, progress func(stri
 	base := "https://" + u.Host
 	type hit struct{ url, title string }
 	seen := map[string]hit{}
-	for _, q := range []string{"remote", "customer service", "claims", "billing", "data entry", "patient", "administrative"} {
+	for _, q := range sc.terms(16) {
 		page, err := getText(ctx, base+"/jobs/search?ss=1&in_iframe=1&searchKeyword="+url.QueryEscape(q))
 		if err != nil {
 			if len(seen) == 0 && q == "remote" {
@@ -1041,7 +1066,7 @@ func readPhenom(ctx context.Context, sc *scanCtx, base string, progress func(str
 	type pj struct{ m map[string]any }
 	seen := map[string]map[string]any{}
 	var firstErr error
-	for _, q := range []string{"remote", "customer service", "claims", "data entry", "billing", "patient", "administrative", "benefits"} {
+	for _, q := range sc.terms(16) {
 		page, err := getText(ctx, base+"/search-results?keywords="+url.QueryEscape(q)+"&sortBy=Most%20recent")
 		if err != nil {
 			if firstErr == nil {
@@ -1106,7 +1131,7 @@ var reRadancyItem = regexp.MustCompile(`(?s)<a[^>]+href="(/job/[^"]+)"[^>]*>(.*?
 func readRadancy(ctx context.Context, sc *scanCtx, base string, progress func(string)) ([]Raw, error) {
 	seen := map[string]string{}
 	var firstErr error
-	for _, q := range []string{"remote", "customer service", "claims", "data entry", "billing", "administrative"} {
+	for _, q := range sc.terms(16) {
 		var res struct {
 			Results string `json:"results"`
 		}

@@ -1,7 +1,7 @@
 {
- "version": "1.4.2",
- "notes": "Download link for the installer in the app, updated install instructions.",
+ "version": "1.5.0",
+ "notes": "Now its own Mac app window (no browser); closing it quits. 21 job types, about 500 employers, Adzuna and Jooble search engines, and no more Downloads permission prompts.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "6d59477c728148b257b9f78b7f55f68747d5e130d0f3f4e4946085e2c8b3706d",
+ "sha256": "0030a0883ea3c5aaf1bff4c3b7a007b3e53c24aae7aaa3ae3b6e507b177a8c94",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

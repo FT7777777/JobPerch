@@ -2,10 +2,10 @@
 
 Find real remote jobs with pay listed — straight from employers' own career sites. Free Mac app.
 
-WFH Scout checks 250+ employers' own hiring systems (Workday, Greenhouse, Lever, iCIMS, Oracle, UKG, Workable and more) plus 9 free remote job boards, and keeps only jobs that are:
+WFH Scout is a native Mac app that checks ~500 employers' own hiring systems (Workday, Greenhouse, Lever, iCIMS, Oracle, UKG, Workable and more) plus free remote job boards (and Adzuna, Jooble and USAJOBS with free keys), and keeps only jobs that are:
 
 - **fully remote** and open anywhere in the US (or in Georgia)
-- in data entry & admin, customer service, healthcare admin & billing, or insurance claims & benefits (plus any job titles you add)
+- in the job types you pick, out of 21: customer service, data entry, healthcare billing, insurance claims, IT support, sales, bookkeeping, banking, HR, marketing, writing, design, project coordination, tutoring, translation, legal, logistics, AI training, real estate, software and clinical (plus any titles you add)
 - **pay listed**, recently posted, and not senior/manager roles
 - free of common scam signs (Telegram/WhatsApp interviews, equipment purchases, check deposits, fees, commission-only)
 
@@ -22,4 +22,4 @@ Also: resume match scores, an Applied tracker with CSV export, automatic morning
 
 ## For developers
 
-Written in Go (no dependencies). `scripts/build.sh <version> "<notes>"` cross-compiles a universal (Apple silicon + Intel) app into `dist/WFHScout.zip` and `dist/WFHScout.dmg` (built by `scripts/mkdmg.py`, no Mac needed) and writes `dist/latest.json`, which the app checks for updates. No GitHub Actions are used.
+Written in Go. The Mac window uses AppKit and WebKit through [purego](https://github.com/ebitengine/purego) (included in `third_party/`, Apache 2.0), so it builds without a Mac. `scripts/build.sh <version> "<notes>"` cross-compiles a universal (Apple silicon + Intel) app into `dist/WFHScout.zip` and `dist/WFHScout.dmg` (built by `scripts/mkdmg.py`, no Mac needed) and writes `dist/latest.json`, which the app checks for updates. No GitHub Actions are used.

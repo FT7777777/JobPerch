@@ -1,0 +1,1187 @@
+[
+{
+"name": "Shopify",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.shopify.com/careers"
+},
+{
+"name": "Squarespace",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/squarespace"
+},
+{
+"name": "Wix",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.wix.com/"
+},
+{
+"name": "Zendesk",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.zendesk.com/us/en"
+},
+{
+"name": "Intercom",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.intercom.com/careers"
+},
+{
+"name": "Freshworks",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.freshworks.com/jobs"
+},
+{
+"name": "Zoom",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.zoom.us/jobs"
+},
+{
+"name": "Dropbox",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.dropbox.com/all-jobs"
+},
+{
+"name": "Box",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.box.com/us/en"
+},
+{
+"name": "Atlassian",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.atlassian.com/company/careers/all-jobs"
+},
+{
+"name": "Salesforce",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.salesforce.com/en/jobs/"
+},
+{
+"name": "Adobe",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.adobe.com/us/en"
+},
+{
+"name": "Autodesk",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://autodesk.wd1.myworkdayjobs.com/Ext"
+},
+{
+"name": "Twilio",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/twilio"
+},
+{
+"name": "DocuSign",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.docusign.com/jobs"
+},
+{
+"name": "Okta",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.okta.com/company/careers/"
+},
+{
+"name": "Cloudflare",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/cloudflare"
+},
+{
+"name": "Grammarly",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.grammarly.com/jobs"
+},
+{
+"name": "Duolingo",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/duolingo"
+},
+{
+"name": "Canva",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.lifeatcanva.com/en/jobs/"
+},
+{
+"name": "Asana",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://asana.com/jobs/all"
+},
+{
+"name": "monday.com",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://monday.com/careers"
+},
+{
+"name": "Calendly",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.calendly.com/"
+},
+{
+"name": "GitLab",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/gitlab"
+},
+{
+"name": "Automattic",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://automattic.com/work-with-us/"
+},
+{
+"name": "Zapier",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://zapier.com/jobs"
+},
+{
+"name": "Webflow",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://webflow.com/careers"
+},
+{
+"name": "HubSpot",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.hubspot.com/careers/jobs"
+},
+{
+"name": "Mailchimp (Intuit)",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.intuit.com/search-jobs"
+},
+{
+"name": "Constant Contact",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.constantcontact.com/about-constant-contact/careers"
+},
+{
+"name": "Gusto",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://gusto.com/about/careers"
+},
+{
+"name": "Rippling",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.rippling.com/careers/open-roles"
+},
+{
+"name": "Deel",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.ashbyhq.com/deel"
+},
+{
+"name": "Remote.com",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://remote.com/careers"
+},
+{
+"name": "Oyster HR",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.oysterhr.com/careers"
+},
+{
+"name": "Justworks",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.justworks.com/careers"
+},
+{
+"name": "TriNet",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.trinet.com/about-us/careers"
+},
+{
+"name": "Paychex",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.paychex.com/careers/jobs"
+},
+{
+"name": "ADP",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.adp.com/en/jobs/"
+},
+{
+"name": "Paycom",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.paycom.com/careers/"
+},
+{
+"name": "Paycor",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.paycor.com/careers/"
+},
+{
+"name": "Dayforce",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.dayforcehcm.com/en-US/mydayforce/DayforceCareers"
+},
+{
+"name": "UKG",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.ukg.com/careers/SearchJobs"
+},
+{
+"name": "Toast",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.toasttab.com/jobs/search"
+},
+{
+"name": "Block (Square)",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://block.xyz/careers/jobs"
+},
+{
+"name": "Bill.com",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.bill.com/about-us/careers"
+},
+{
+"name": "Expensify",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://we.are.expensify.com/"
+},
+{
+"name": "Ramp",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.ashbyhq.com/ramp"
+},
+{
+"name": "Brex",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/brex"
+},
+{
+"name": "Mercury",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.ashbyhq.com/mercury"
+},
+{
+"name": "Coinbase",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.coinbase.com/careers/positions"
+},
+{
+"name": "Kraken",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.lever.co/kraken"
+},
+{
+"name": "Wise",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://wise.jobs/jobs"
+},
+{
+"name": "Remitly",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.remitly.com/"
+},
+{
+"name": "Upstart",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.upstart.com/careers"
+},
+{
+"name": "LendingClub",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.lendingclub.com/company/careers"
+},
+{
+"name": "Credit Karma",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.creditkarma.com/careers/jobs"
+},
+{
+"name": "NerdWallet",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.nerdwallet.com/careers"
+},
+{
+"name": "Thumbtack",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://boards.greenhouse.io/thumbtack"
+},
+{
+"name": "Nextdoor",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://about.nextdoor.com/careers/"
+},
+{
+"name": "Pinterest",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.pinterestcareers.com/jobs/"
+},
+{
+"name": "Etsy",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.etsy.com/jobs"
+},
+{
+"name": "DoorDash",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.doordash.com/"
+},
+{
+"name": "Grubhub",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.grubhub.com/"
+},
+{
+"name": "Peloton",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.onepeloton.com/"
+},
+{
+"name": "Spotify",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.lifeatspotify.com/jobs"
+},
+{
+"name": "Netflix",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://jobs.netflix.com/"
+},
+{
+"name": "Roblox",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://careers.roblox.com/jobs"
+},
+{
+"name": "Discord",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://discord.com/careers"
+},
+{
+"name": "Scale AI",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://scale.com/careers"
+},
+{
+"name": "Outlier (AI training)",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://outlier.ai/experts"
+},
+{
+"name": "DataAnnotation",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.dataannotation.tech/"
+},
+{
+"name": "Appen",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://appen.com/jobs/"
+},
+{
+"name": "TELUS Digital",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.telusdigital.com/careers"
+},
+{
+"name": "RWS (TrainAI)",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.rws.com/careers/"
+},
+{
+"name": "Invisible Technologies",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://invisibletech.ai/join-us"
+},
+{
+"name": "Mercor",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://work.mercor.com/"
+},
+{
+"name": "Turing",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.turing.com/jobs"
+},
+{
+"name": "Alignerr",
+"group": "Tech & SaaS (support, sales, ops)",
+"url": "https://www.alignerr.com/"
+},
+{
+"name": "Teladoc Health",
+"group": "Healthcare & telehealth",
+"url": "https://teladoc.wd1.myworkdayjobs.com/teladochealth_is_hiring"
+},
+{
+"name": "Amwell",
+"group": "Healthcare & telehealth",
+"url": "https://business.amwell.com/careers"
+},
+{
+"name": "Included Health",
+"group": "Healthcare & telehealth",
+"url": "https://includedhealth.com/careers"
+},
+{
+"name": "Omada Health",
+"group": "Healthcare & telehealth",
+"url": "https://www.omadahealth.com/careers"
+},
+{
+"name": "Hinge Health",
+"group": "Healthcare & telehealth",
+"url": "https://www.hingehealth.com/careers/"
+},
+{
+"name": "Lyra Health",
+"group": "Healthcare & telehealth",
+"url": "https://www.lyrahealth.com/careers/"
+},
+{
+"name": "Spring Health",
+"group": "Healthcare & telehealth",
+"url": "https://www.springhealth.com/careers"
+},
+{
+"name": "Headway",
+"group": "Healthcare & telehealth",
+"url": "https://headway.co/careers"
+},
+{
+"name": "Talkspace",
+"group": "Healthcare & telehealth",
+"url": "https://www.talkspace.com/careers"
+},
+{
+"name": "SonderMind",
+"group": "Healthcare & telehealth",
+"url": "https://www.sondermind.com/careers"
+},
+{
+"name": "Brightline",
+"group": "Healthcare & telehealth",
+"url": "https://www.hellobrightline.com/careers"
+},
+{
+"name": "Cerebral",
+"group": "Healthcare & telehealth",
+"url": "https://cerebral.com/careers"
+},
+{
+"name": "Ro",
+"group": "Healthcare & telehealth",
+"url": "https://ro.co/careers/"
+},
+{
+"name": "Hims & Hers",
+"group": "Healthcare & telehealth",
+"url": "https://www.forhims.com/careers"
+},
+{
+"name": "Nurx",
+"group": "Healthcare & telehealth",
+"url": "https://www.nurx.com/careers/"
+},
+{
+"name": "Carbon Health",
+"group": "Healthcare & telehealth",
+"url": "https://carbonhealth.com/careers"
+},
+{
+"name": "Zocdoc",
+"group": "Healthcare & telehealth",
+"url": "https://www.zocdoc.com/about/careers/"
+},
+{
+"name": "Doximity",
+"group": "Healthcare & telehealth",
+"url": "https://www.doximity.com/careers"
+},
+{
+"name": "Evolent",
+"group": "Healthcare & telehealth",
+"url": "https://www.evolent.com/careers"
+},
+{
+"name": "Signify Health",
+"group": "Healthcare & telehealth",
+"url": "https://www.signifyhealth.com/careers"
+},
+{
+"name": "Conifer Health Solutions",
+"group": "Healthcare & telehealth",
+"url": "https://www.coniferhealth.com/careers/"
+},
+{
+"name": "Sharecare",
+"group": "Healthcare & telehealth",
+"url": "https://www.sharecare.com/careers"
+},
+{
+"name": "Accolade",
+"group": "Healthcare & telehealth",
+"url": "https://www.accolade.com/careers/"
+},
+{
+"name": "Quantum Health",
+"group": "Healthcare & telehealth",
+"url": "https://quantum-health.com/careers/"
+},
+{
+"name": "HealthEquity",
+"group": "Healthcare & telehealth",
+"url": "https://careers.healthequity.com/"
+},
+{
+"name": "WEX",
+"group": "Healthcare & telehealth",
+"url": "https://careers.wexinc.com/us/en"
+},
+{
+"name": "Businessolver",
+"group": "Healthcare & telehealth",
+"url": "https://www.businessolver.com/careers"
+},
+{
+"name": "Alight",
+"group": "Healthcare & telehealth",
+"url": "https://careers.alight.com/us/en"
+},
+{
+"name": "Datavant",
+"group": "Healthcare & telehealth",
+"url": "https://www.datavant.com/careers"
+},
+{
+"name": "Ciox / Datavant (release of information)",
+"group": "Healthcare & telehealth",
+"url": "https://www.datavant.com/careers"
+},
+{
+"name": "MedeAnalytics",
+"group": "Healthcare & telehealth",
+"url": "https://medeanalytics.com/careers/"
+},
+{
+"name": "Experian Health",
+"group": "Healthcare & telehealth",
+"url": "https://jobs.experian.com/"
+},
+{
+"name": "Guidehouse",
+"group": "Healthcare & telehealth",
+"url": "https://guidehouse.wd1.myworkdayjobs.com/External"
+},
+{
+"name": "Premera",
+"group": "Healthcare & telehealth",
+"url": "https://www.premera.com/visitor/careers"
+},
+{
+"name": "Highmark",
+"group": "Healthcare & telehealth",
+"url": "https://careers.highmarkhealth.org/"
+},
+{
+"name": "Blue Cross Blue Shield of Michigan",
+"group": "Healthcare & telehealth",
+"url": "https://www.bcbsm.com/careers/"
+},
+{
+"name": "Florida Blue",
+"group": "Healthcare & telehealth",
+"url": "https://careers.floridablue.com/"
+},
+{
+"name": "Independence Blue Cross",
+"group": "Healthcare & telehealth",
+"url": "https://www.ibx.com/careers"
+},
+{
+"name": "Kaiser Permanente",
+"group": "Healthcare & telehealth",
+"url": "https://www.kaiserpermanentejobs.org/search-jobs"
+},
+{
+"name": "Molina Healthcare",
+"group": "Healthcare & telehealth",
+"url": "https://careers.molinahealthcare.com/"
+},
+{
+"name": "WellSky",
+"group": "Healthcare & telehealth",
+"url": "https://wellsky.com/careers/"
+},
+{
+"name": "Netsmart",
+"group": "Healthcare & telehealth",
+"url": "https://www.ntst.com/careers"
+},
+{
+"name": "McGraw Hill",
+"group": "Education & tutoring",
+"url": "https://careers.mheducation.com/"
+},
+{
+"name": "Cengage",
+"group": "Education & tutoring",
+"url": "https://www.cengagegroup.com/careers/"
+},
+{
+"name": "Stride (K12)",
+"group": "Education & tutoring",
+"url": "https://careers.stridelearning.com/"
+},
+{
+"name": "Outschool",
+"group": "Education & tutoring",
+"url": "https://outschool.com/careers"
+},
+{
+"name": "Varsity Tutors",
+"group": "Education & tutoring",
+"url": "https://www.varsitytutors.com/tutoring-jobs"
+},
+{
+"name": "Tutor.com",
+"group": "Education & tutoring",
+"url": "https://www.tutor.com/apply"
+},
+{
+"name": "Coursera",
+"group": "Education & tutoring",
+"url": "https://careers.coursera.com/jobs"
+},
+{
+"name": "2U",
+"group": "Education & tutoring",
+"url": "https://2u.com/careers/"
+},
+{
+"name": "Instructure",
+"group": "Education & tutoring",
+"url": "https://www.instructure.com/careers"
+},
+{
+"name": "PowerSchool",
+"group": "Education & tutoring",
+"url": "https://www.powerschool.com/company/careers/"
+},
+{
+"name": "Kaplan",
+"group": "Education & tutoring",
+"url": "https://www.kaplan.com/careers"
+},
+{
+"name": "Western Governors University",
+"group": "Education & tutoring",
+"url": "https://www.wgu.edu/about/careers.html"
+},
+{
+"name": "Southern New Hampshire University",
+"group": "Education & tutoring",
+"url": "https://www.snhu.edu/about-us/careers"
+},
+{
+"name": "Purdue Global",
+"group": "Education & tutoring",
+"url": "https://www.purdueglobal.edu/about/careers/"
+},
+{
+"name": "Grand Canyon Education",
+"group": "Education & tutoring",
+"url": "https://www.gce.com/careers/"
+},
+{
+"name": "University of Phoenix",
+"group": "Education & tutoring",
+"url": "https://www.phoenix.edu/about_us/employment.html"
+},
+{
+"name": "Strategic Education (Capella/Strayer)",
+"group": "Education & tutoring",
+"url": "https://www.strategiceducation.com/careers.html"
+},
+{
+"name": "Khan Academy",
+"group": "Education & tutoring",
+"url": "https://www.khanacademy.org/careers"
+},
+{
+"name": "Quizlet",
+"group": "Education & tutoring",
+"url": "https://quizlet.com/careers"
+},
+{
+"name": "Udemy",
+"group": "Education & tutoring",
+"url": "https://about.udemy.com/careers/"
+},
+{
+"name": "Root Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.joinroot.com/careers/"
+},
+{
+"name": "Next Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.nextinsurance.com/careers/"
+},
+{
+"name": "Pie Insurance",
+"group": "Insurance & financial services",
+"url": "https://pieinsurance.com/careers"
+},
+{
+"name": "Assurance IQ",
+"group": "Insurance & financial services",
+"url": "https://assurance.com/careers"
+},
+{
+"name": "SelectQuote",
+"group": "Insurance & financial services",
+"url": "https://www.selectquote.com/careers"
+},
+{
+"name": "eHealth",
+"group": "Insurance & financial services",
+"url": "https://www.ehealthinsurance.com/careers"
+},
+{
+"name": "GoHealth",
+"group": "Insurance & financial services",
+"url": "https://www.gohealth.com/careers/"
+},
+{
+"name": "Policygenius",
+"group": "Insurance & financial services",
+"url": "https://www.policygenius.com/careers/"
+},
+{
+"name": "HealthMarkets",
+"group": "Insurance & financial services",
+"url": "https://www.healthmarkets.com/careers/"
+},
+{
+"name": "Erie Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.erieinsurance.com/careers"
+},
+{
+"name": "Allianz",
+"group": "Insurance & financial services",
+"url": "https://careers.allianz.com/"
+},
+{
+"name": "Chubb",
+"group": "Insurance & financial services",
+"url": "https://careers.chubb.com/global/en/search-results"
+},
+{
+"name": "Markel",
+"group": "Insurance & financial services",
+"url": "https://www.markel.com/careers"
+},
+{
+"name": "Selective Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.selective.com/about-selective/careers"
+},
+{
+"name": "Westfield",
+"group": "Insurance & financial services",
+"url": "https://www.westfieldinsurance.com/careers"
+},
+{
+"name": "American Family Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.amfam.com/about/careers"
+},
+{
+"name": "Auto-Owners Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.auto-owners.com/careers"
+},
+{
+"name": "Cincinnati Insurance",
+"group": "Insurance & financial services",
+"url": "https://www.cinfin.com/careers"
+},
+{
+"name": "Principal Financial",
+"group": "Insurance & financial services",
+"url": "https://www.principal.com/about-us/careers"
+},
+{
+"name": "Voya",
+"group": "Insurance & financial services",
+"url": "https://careers.voya.com/"
+},
+{
+"name": "Ameritas",
+"group": "Insurance & financial services",
+"url": "https://www.ameritas.com/about/careers/"
+},
+{
+"name": "Unum",
+"group": "Insurance & financial services",
+"url": "https://careers.unum.com/global/en/search-results"
+},
+{
+"name": "Securian",
+"group": "Insurance & financial services",
+"url": "https://www.securian.com/about-us/careers.html"
+},
+{
+"name": "Pacific Life",
+"group": "Insurance & financial services",
+"url": "https://www.pacificlife.com/home/about/careers.html"
+},
+{
+"name": "Vanguard",
+"group": "Insurance & financial services",
+"url": "https://www.vanguardjobs.com/"
+},
+{
+"name": "Edward Jones",
+"group": "Insurance & financial services",
+"url": "https://careers.edwardjones.com/"
+},
+{
+"name": "Ameriprise",
+"group": "Insurance & financial services",
+"url": "https://www.ameripriseadvisors.com/careers/"
+},
+{
+"name": "Rocket Mortgage",
+"group": "Insurance & financial services",
+"url": "https://www.rocketcareers.com/"
+},
+{
+"name": "loanDepot",
+"group": "Insurance & financial services",
+"url": "https://www.loandepot.com/careers"
+},
+{
+"name": "Guild Mortgage",
+"group": "Insurance & financial services",
+"url": "https://www.guildmortgage.com/careers/"
+},
+{
+"name": "Navy Federal Credit Union",
+"group": "Insurance & financial services",
+"url": "https://www.navyfederal.org/about/careers.html"
+},
+{
+"name": "PenFed",
+"group": "Insurance & financial services",
+"url": "https://www.penfed.org/careers"
+},
+{
+"name": "USAA",
+"group": "Insurance & financial services",
+"url": "https://www.usaajobs.com/search-jobs"
+},
+{
+"name": "Zappos",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.zappos.jobs/"
+},
+{
+"name": "Williams-Sonoma",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.williams-sonomainc.com/"
+},
+{
+"name": "Nordstrom",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.nordstrom.com/"
+},
+{
+"name": "Macy's",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.macysjobs.com/"
+},
+{
+"name": "Kohl's",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.kohls.com/"
+},
+{
+"name": "Ulta Beauty",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.ulta.com/"
+},
+{
+"name": "Sephora",
+"group": "Retail, e-commerce & travel",
+"url": "https://jobs.sephora.com/"
+},
+{
+"name": "Petco",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.petco.com/"
+},
+{
+"name": "PetSmart",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.petsmart.com/"
+},
+{
+"name": "1-800-Flowers",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.1800flowersinc.com/careers"
+},
+{
+"name": "Lands' End",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.landsend.com/careers"
+},
+{
+"name": "QVC / HSN (Qurate)",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.qurateretailgroup.com/careers/"
+},
+{
+"name": "Shutterfly",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.shutterflyinc.com/careers/"
+},
+{
+"name": "Stitch Fix",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.stitchfix.com/careers/jobs"
+},
+{
+"name": "Rent the Runway",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.renttherunway.com/careers"
+},
+{
+"name": "Warby Parker",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.warbyparker.com/"
+},
+{
+"name": "Southwest Airlines",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.southwestair.com/"
+},
+{
+"name": "United Airlines",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.united.com/"
+},
+{
+"name": "American Airlines",
+"group": "Retail, e-commerce & travel",
+"url": "https://jobs.aa.com/"
+},
+{
+"name": "JetBlue",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.jetblue.com/"
+},
+{
+"name": "Alaska Airlines",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.alaskaair.com/"
+},
+{
+"name": "Carnival Cruise Line",
+"group": "Retail, e-commerce & travel",
+"url": "https://jobs.carnival.com/"
+},
+{
+"name": "Royal Caribbean",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.royalcaribbeangroup.com/"
+},
+{
+"name": "Norwegian Cruise Line",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.nclhltd.com/"
+},
+{
+"name": "Vacasa",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.vacasa.com/careers"
+},
+{
+"name": "Evolve Vacation Rental",
+"group": "Retail, e-commerce & travel",
+"url": "https://evolve.com/careers"
+},
+{
+"name": "Sonder",
+"group": "Retail, e-commerce & travel",
+"url": "https://www.sonder.com/careers"
+},
+{
+"name": "Booking Holdings",
+"group": "Retail, e-commerce & travel",
+"url": "https://careers.bookingholdings.com/"
+},
+{
+"name": "Robert Half",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.roberthalf.com/us/en/jobs"
+},
+{
+"name": "Kelly Services",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.kellyservices.us/us/jobs/"
+},
+{
+"name": "Aerotek",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.aerotek.com/en/jobs"
+},
+{
+"name": "TEKsystems",
+"group": "Staffing & recruiting agencies",
+"url": "https://careers.teksystems.com/us/en"
+},
+{
+"name": "Randstad",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.randstadusa.com/jobs/"
+},
+{
+"name": "Adecco",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.adeccousa.com/jobs/"
+},
+{
+"name": "ManpowerGroup",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.manpower.com/en/jobs"
+},
+{
+"name": "Insight Global",
+"group": "Staffing & recruiting agencies",
+"url": "https://jobs.insightglobal.com/"
+},
+{
+"name": "Apex Systems",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.apexsystems.com/jobs"
+},
+{
+"name": "Kforce",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.kforce.com/find-work/search-jobs/"
+},
+{
+"name": "Vaco",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.vaco.com/jobs/"
+},
+{
+"name": "Beacon Hill Staffing",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.beaconhillstaffing.com/Jobs"
+},
+{
+"name": "Express Employment Professionals",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.expresspros.com/Jobseekers/Job-Search.aspx"
+},
+{
+"name": "Spherion",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.spherion.com/jobs/"
+},
+{
+"name": "Volt",
+"group": "Staffing & recruiting agencies",
+"url": "https://www.volt.com/jobs"
+},
+{
+"name": "Lionbridge",
+"group": "Translation & language services",
+"url": "https://www.lionbridge.com/join-our-team/"
+},
+{
+"name": "RWS",
+"group": "Translation & language services",
+"url": "https://www.rws.com/careers/"
+},
+{
+"name": "Propio Language Services",
+"group": "Translation & language services",
+"url": "https://www.propio-ls.com/careers/"
+},
+{
+"name": "Boostlingo",
+"group": "Translation & language services",
+"url": "https://boostlingo.com/careers/"
+},
+{
+"name": "CyraCom",
+"group": "Translation & language services",
+"url": "https://www.cyracom.com/careers/"
+},
+{
+"name": "Globo Language Solutions",
+"group": "Translation & language services",
+"url": "https://www.globo.ai/careers"
+},
+{
+"name": "AMN Language Services",
+"group": "Translation & language services",
+"url": "https://www.amnhealthcare.com/careers/"
+},
+{
+"name": "Akorbi",
+"group": "Translation & language services",
+"url": "https://akorbi.com/careers/"
+},
+{
+"name": "Certified Languages International",
+"group": "Translation & language services",
+"url": "https://certifiedlanguages.com/careers/"
+},
+{
+"name": "Federal Reserve",
+"group": "Government, nonprofit & research",
+"url": "https://www.federalreservecareers.org/"
+},
+{
+"name": "Social Security Administration",
+"group": "Government, nonprofit & research",
+"url": "https://www.ssa.gov/careers/"
+},
+{
+"name": "Internal Revenue Service",
+"group": "Government, nonprofit & research",
+"url": "https://jobs.irs.gov/"
+},
+{
+"name": "Gartner",
+"group": "Government, nonprofit & research",
+"url": "https://jobs.gartner.com/jobs/"
+},
+{
+"name": "Nielsen",
+"group": "Government, nonprofit & research",
+"url": "https://jobs.nielsen.com/"
+},
+{
+"name": "Ipsos",
+"group": "Government, nonprofit & research",
+"url": "https://www.ipsos.com/en-us/careers"
+},
+{
+"name": "Westat",
+"group": "Government, nonprofit & research",
+"url": "https://www.westat.com/careers"
+},
+{
+"name": "RTI International",
+"group": "Government, nonprofit & research",
+"url": "https://www.rti.org/careers"
+},
+{
+"name": "American Red Cross",
+"group": "Government, nonprofit & research",
+"url": "https://www.redcross.org/about-us/careers.html"
+},
+{
+"name": "United Way",
+"group": "Government, nonprofit & research",
+"url": "https://www.unitedway.org/about/jobs"
+},
+{
+"name": "Mathematica",
+"group": "Government, nonprofit & research",
+"url": "https://www.mathematica.org/career-opportunities"
+}
+]

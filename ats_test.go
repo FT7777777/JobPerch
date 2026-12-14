@@ -26,8 +26,7 @@ func withFake(t *testing.T, h func(r *http.Request) (int, string)) {
 }
 
 func newSC() *scanCtx {
-	now := time.Now()
-	return &scanCtx{now: now, cutoff: now.AddDate(0, 0, -3), cats: map[string]bool{CatService: true, CatData: true, CatHealth: true, CatInsClaim: true}}
+	return newScanCtx(Settings{Days: 3, Categories: AllCategories}, time.Now())
 }
 
 func TestParseWorkday(t *testing.T) {

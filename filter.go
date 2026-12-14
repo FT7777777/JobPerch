@@ -8,61 +8,165 @@ import (
 	"time"
 )
 
-// Category names shown in the app, in display order.
+// Category names shown in the app.
 const (
-	CatData     = "Data entry & admin"
-	CatService  = "Customer service & support"
-	CatHealth   = "Healthcare admin & billing"
-	CatInsClaim = "Insurance claims & benefits"
-	CatExtra    = "My extra keywords"
+	CatData        = "Data entry & admin"
+	CatService     = "Customer service & support"
+	CatHealth      = "Healthcare admin & billing"
+	CatInsClaim    = "Insurance claims & benefits"
+	CatIT          = "IT & tech support"
+	CatSales       = "Sales & account management"
+	CatAccounting  = "Accounting, bookkeeping & payroll"
+	CatFinance     = "Banking, lending & fraud"
+	CatHR          = "HR & recruiting"
+	CatMarketing   = "Marketing & social media"
+	CatWriting     = "Writing & editing"
+	CatDesign      = "Design & creative"
+	CatProject     = "Project & operations coordination"
+	CatEducation   = "Education, tutoring & admissions"
+	CatTranslation = "Translation & interpreting"
+	CatLegal       = "Legal & compliance"
+	CatLogistics   = "Logistics, dispatch & purchasing"
+	CatAI          = "AI training, data labeling & moderation"
+	CatTech        = "Software, data & engineering"
+	CatClinical    = "Clinical & telehealth (licensed)"
+	CatRealEstate  = "Real estate & property"
+	CatExtra       = "My extra keywords"
 )
-
-var AllCategories = []string{CatData, CatService, CatHealth, CatInsClaim}
 
 func kw(words ...string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)\b(` + strings.Join(words, "|") + `)`)
 }
 
-var (
-	reHealth = kw(`medical bill`, `billing (specialist|representative|rep|coordinator|associate|analyst)`, `medical cod`, `coding specialist`,
+type catDef struct {
+	Name    string
+	Re      *regexp.Regexp
+	Terms   []string // words sent to job sites that support keyword search
+	Default bool     // switched on for new users
+}
+
+// catDefs is checked in order; the first match wins, so specific types come before general ones.
+var catDefs = []catDef{
+	{CatClinical, kw(`nurse`, `\brn\b`, `\blpn\b`, `\blvn\b`, `\bnp\b`, `physician`, `pharmacist`, `therapist`, `psycholog`, `(mental health|licensed|professional|clinical|substance( abuse)?|addiction|behavioral health|genetic) counselor`, `social worker`, `\blcsw\b`, `\blpc\b`,
+		`clinician`, `clinical (reviewer|documentation|pharmacist|educator)`, `dietitian`, `nutritionist`, `case manager`, `care manager`, `telehealth`, `medical director`, `psychiatr`, `optometr`, `dentist`, `audiolog`),
+		[]string{"nurse", "telehealth", "case manager"}, false},
+	{CatAI, kw(`ai (trainer|training|tutor|writer|data|rater|evaluator|annotator)`, `data annotat`, `annotator`, `annotation`, `data label`, `labeler`, `search (engine )?evaluator`,
+		`rater`, `content moderat`, `moderator`, `trust (and|&) safety`, `prompt (writer|engineer)`, `rlhf`, `model evaluat`),
+		[]string{"AI trainer", "annotation", "content moderator"}, true},
+	{CatEducation, kw(`tutor`, `teacher`, `instructor`, `instructional design`, `curriculum`, `academic (advisor|coach|success)`, `admissions? (counselor|advisor|representative|coordinator|specialist)`,
+		`enrollment (counselor|advisor|coach)`, `faculty`, `adjunct`, `professor`, `teaching`, `learning (specialist|designer|experience)`, `trainer`, `training (specialist|coordinator|facilitator)`, `education`, `student (success|services|support)`),
+		[]string{"tutor", "admissions", "instructional"}, true},
+	{CatHealth, kw(`medical bill`, `billing (specialist|representative|rep|coordinator|associate|analyst)`, `medical cod`, `coding specialist`, `coder`,
 		`medical records?`, `health information`, `insurance verification`, `benefits? verification`, `prior auth`, `authorization`,
-		`patient (access|registration|service|engagement|account|financial|intake|care coordinator|scheduler|experience)`, `scheduler`, `scheduling`,
-		`intake`, `referral`, `revenue cycle`, `reimbursement`, `eligibility`, `enrollment`, `pharmacy tech`, `care coordinator`,
-		`medical receptionist`, `denials?`, `cash posting`, `payment posting`, `medical claims?`, `health ?care (claims|admin)`, `utilization`, `credentialing`)
-	reClaims = kw(`claims?`, `adjuster`, `examiner`, `benefits? (specialist|analyst|administrator|coordinator|associate|representative|advisor)`,
+		`patient (access|registration|service|engagement|account|financial|intake|care coordinator|scheduler|experience|advocate|navigator)`, `scheduler`, `scheduling`,
+		`intake`, `referral`, `revenue cycle`, `reimbursement`, `eligibility`, `enrollment`, `pharmacy tech`, `care coordinator`, `medical (receptionist|secretary|assistant|scribe)`,
+		`denials?`, `cash posting`, `payment posting`, `medical claims?`, `health ?care (claims|admin)`, `utilization`, `credentialing`, `release of information`, `\bhim\b`, `cdi specialist`),
+		[]string{"billing", "patient", "medical records", "prior authorization", "coder"}, true},
+	{CatInsClaim, kw(`claims?`, `adjuster`, `examiner`, `benefits? (specialist|analyst|administrator|coordinator|associate|representative|advisor)`,
 		`\bpip\b`, `policy ?(service|holder)`, `underwriting (assistant|technician|associate)`, `subrogation`, `fnol`, `first notice of loss`,
-		`loss (specialist|representative)`, `retirement plan`, `401\(?k\)?`, `insurance (specialist|representative|associate|coordinator|processor|service)`, `licensed insurance`)
-	reService = kw(`customer (service|support|care|experience|success associate|solutions)`, `call cent`, `contact cent`, `member (service|support|advocate|experience)`,
+		`loss (specialist|representative)`, `retirement plan`, `401\(?k\)?`, `insurance (specialist|representative|associate|coordinator|processor|service|verification)`, `licensed insurance`, `leave (specialist|administrator)`, `disability (specialist|examiner)`),
+		[]string{"claims", "benefits", "insurance", "adjuster"}, true},
+	{CatIT, kw(`help ?desk`, `service desk`, `desktop support`, `it support`, `it (specialist|technician|analyst|associate)`, `technical support`, `tech support`, `\bnoc\b`,
+		`system administrator`, `sysadmin`, `network (technician|administrator|specialist)`, `support engineer`, `application support`, `product support`, `software support`, `technical (specialist|analyst)`),
+		[]string{"help desk", "technical support", "IT support"}, true},
+	{CatTech, kw(`engineer`, `developer`, `software`, `programmer`, `devops`, `data (analyst|scientist|engineer)`, `analytics`, `\bbi\b`, `business intelligence`, `\bqa\b`,
+		`quality assurance`, `test(er|ing) (analyst|engineer|specialist)`, `cyber`, `security analyst`, `cloud`, `database`, `web (developer|designer)`, `salesforce (admin|developer)`, `sql`, `python`),
+		[]string{"developer", "data analyst", "QA", "engineer"}, true},
+	{CatTranslation, kw(`interpret`, `translat`, `locali[sz]ation`, `sign language`, `\basl\b`, `linguist`), []string{"interpreter", "translator"}, true},
+	{CatLegal, kw(`paralegal`, `legal (assistant|secretary|specialist|analyst|coordinator)`, `compliance`, `contract (specialist|administrator|analyst|manager)`, `attorney`, `lawyer`,
+		`litigation`, `docket`, `title (examiner|processor|officer)`, `regulatory`, `privacy (analyst|specialist)`, `\bkyc\b`, `\baml\b`), []string{"paralegal", "compliance"}, true},
+	{CatFinance, kw(`loan`, `mortgage`, `underwrit`, `credit (analyst|specialist)`, `fraud`, `anti-money`, `banking`, `bank (specialist|representative)`, `escrow`, `closing (coordinator|specialist)`,
+		`financial (analyst|advisor|representative|specialist|services)`, `wealth`, `investment`, `brokerage`, `teller`, `deposit`, `dispute`, `chargeback`), []string{"loan", "underwriter", "fraud", "mortgage"}, true},
+	{CatAccounting, kw(`accountant`, `accounting`, `bookkeep`, `accounts? (payable|receivable)`, `\bap\b`, `\bar\b`, `payroll`, `tax (preparer|associate|specialist|professional|analyst)`,
+		`auditor`, `audit (associate|analyst)`, `reconcil`, `treasury`, `billing`, `invoic`, `general ledger`, `cpa`, `finance (assistant|associate|specialist|coordinator)`),
+		[]string{"accounting", "bookkeeper", "payroll", "accounts payable"}, true},
+	{CatHR, kw(`recruit`, `talent acquisition`, `sourcer`, `\bhr\b`, `human resources`, `people (operations|partner|coordinator|ops)`, `onboarding (specialist|coordinator)`,
+		`employee (relations|experience)`, `benefits`, `hris`, `compensation analyst`, `workforce`), []string{"recruiter", "HR", "talent"}, true},
+	{CatSales, kw(`sales`, `\bsdr\b`, `\bbdr\b`, `business development`, `account (manager|executive|coordinator)`, `inside sales`, `lead generation`, `appointment setter`,
+		`insurance (agent|producer)`, `customer success`, `client success`, `partnerships?`, `renewals?`, `upsell`, `closer`), []string{"sales", "account manager", "customer success"}, true},
+	{CatMarketing, kw(`marketing`, `social media`, `\bseo\b`, `\bsem\b`, `\bppc\b`, `paid (search|social|media)`, `content (strategist|specialist|creator|marketing|coordinator)`,
+		`community (manager|specialist|coordinator)`, `email (marketing|specialist)`, `brand`, `influencer`, `growth`, `public relations`, `\bpr\b`, `communications`, `campaign`, `ecommerce`, `e-commerce`),
+		[]string{"marketing", "social media", "content"}, true},
+	{CatWriting, kw(`writer`, `copywrit`, `editor`, `editorial`, `proofread`, `copy ?edit`, `technical writ`, `journalist`, `reporter`, `grant writ`, `blogger`, `content writ`),
+		[]string{"writer", "editor", "copywriter"}, true},
+	{CatDesign, kw(`designer`, `design`, `\bux\b`, `\bui\b`, `illustrat`, `video (editor|producer)`, `animat`, `photograph`, `creative`, `motion graphics`, `art director`),
+		[]string{"designer", "video editor"}, true},
+	{CatLogistics, kw(`dispatch`, `logistics`, `freight`, `supply chain`, `procurement`, `purchasing`, `buyer`, `inventory`, `shipping`, `transportation`, `fleet`, `order (management|processing|specialist)`, `vendor (management|coordinator)`, `sourcing`),
+		[]string{"dispatcher", "logistics", "procurement"}, true},
+	{CatRealEstate, kw(`leasing`, `property (manager|administrator|coordinator|accountant|management)`, `real estate`, `realtor`, `transaction coordinator`, `hoa`, `tenant`),
+		[]string{"leasing", "property", "real estate"}, true},
+	{CatService, kw(`customer (service|support|care|experience|solutions)`, `call cent`, `contact cent`, `member (service|support|advocate|experience)`,
 		`client (service|support|care)`, `service (representative|rep|associate|agent|advisor|specialist)`, `support (specialist|representative|rep|associate|agent|advocate)`,
-		`chat (support|agent)`, `help ?desk`, `service desk`, `technical support`, `tech support`, `retention (specialist|agent)`, `guest (service|relations)`,
-		`care (advocate|representative)`, `consumer (advocate|care)`, `cx (associate|specialist|agent)`, `account (representative|specialist)`, `collections? (specialist|representative|agent)`)
-	reData = kw(`data entry`, `administrative`, `admin(istrator)? assistant`, `office (assistant|coordinator|clerk|administrator)`, `clerk`, `receptionist`,
-		`virtual assistant`, `executive assistant`, `transcription`, `transcriptionist`, `typist`, `records (specialist|clerk|coordinator)`,
-		`document(ation)? (specialist|processor|clerk|control)`, `back office`, `operations (assistant|associate|specialist|coordinator)`,
-		`processing (specialist|associate|clerk)`, `processor`, `data (specialist|coordinator|associate|processor)`, `quality (reviewer|auditor)`, `mail ?room`, `indexing`)
-	reExcludeTitle = kw(`senior`, `sr\.?`, `manager`, `director`, `vice president`, `\bvp\b`, `head of`, `principal`, `engineer`, `developer`, `architect`,
-		`scientist`, `attorney`, `counsel\b`, `nurse`, `\brn\b`, `\blpn\b`, `physician`, `pharmacist`, `therapist`, `clinician`, `dentist`, `supervisor`,
-		`account executive`, `sales executive`, `software`, `intern\b`, `internship`, `chief`, `actuar`)
+		`chat (support|agent)`, `retention (specialist|agent)`, `guest (service|relations)`, `reservations? (agent|specialist|sales)`, `travel (agent|advisor|consultant)`,
+		`care (advocate|representative)`, `consumer (advocate|care)`, `cx (associate|specialist|agent)`, `account (representative|specialist)`, `collections? (specialist|representative|agent)`, `concierge`),
+		[]string{"customer service", "call center", "member services", "support specialist"}, true},
+	{CatProject, kw(`project (coordinator|manager|assistant|associate|analyst|specialist)`, `program (coordinator|assistant|associate|specialist|manager)`, `implementation (specialist|consultant|coordinator)`,
+		`scrum`, `business analyst`, `event (coordinator|planner|specialist)`, `operations (analyst|manager)`, `product (manager|owner|specialist)`),
+		[]string{"project coordinator", "program coordinator", "coordinator"}, true},
+	{CatData, kw(`data entry`, `administrative`, `admin(istrator)? assistant`, `office (assistant|coordinator|clerk|administrator|manager)`, `clerk`, `receptionist`,
+		`virtual assistant`, `executive assistant`, `personal assistant`, `transcription`, `transcriptionist`, `typist`, `captioner`, `records (specialist|clerk|coordinator)`,
+		`document(ation)? (specialist|processor|clerk|control)`, `back office`, `operations (assistant|associate|specialist|coordinator)`, `assistant`,
+		`processing (specialist|associate|clerk)`, `processor`, `data (specialist|coordinator|associate|processor)`, `quality (reviewer|auditor)`, `mail ?room`, `indexing`, `secretary`),
+		[]string{"data entry", "administrative", "assistant", "transcription"}, true},
+}
+
+// AllCategories is the display order: the original four first, then the rest.
+var AllCategories = []string{CatData, CatService, CatHealth, CatInsClaim, CatIT, CatSales, CatAccounting, CatFinance, CatHR, CatMarketing, CatWriting,
+	CatDesign, CatProject, CatEducation, CatTranslation, CatLegal, CatLogistics, CatAI, CatRealEstate, CatTech, CatClinical}
+
+// DefaultCategories are switched on for new users.
+func DefaultCategories() []string {
+	on := map[string]bool{}
+	for _, d := range catDefs {
+		on[d.Name] = d.Default
+	}
+	var out []string
+	for _, c := range AllCategories {
+		if on[c] {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// CategoryTerms returns the search words for the given job types.
+func CategoryTerms(cats map[string]bool) []string {
+	var out []string
+	for _, d := range catDefs {
+		if cats[d.Name] {
+			out = append(out, d.Terms...)
+		}
+	}
+	return out
+}
+
+var (
+	reSenior    = kw(`senior`, `sr\b\.?`, `manager`, `director`, `vice president`, `\bvp\b`, `head of`, `principal`, `chief`, `supervisor`, `lead\b`, `staff (engineer|accountant)`, `executive director`)
+	reNotSenior = kw(`(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager`, `team lead\b`, `lead generation`)
+	reIntern    = kw(`intern\b`, `internship`, `co-?op\b`, `externship`, `volunteer`, `unpaid`)
 )
 
-// Categorize returns a category for a job title or "" if it isn't one of the user's job types.
-func Categorize(title string) string {
-	t := title
-	if reExcludeTitle.MatchString(t) {
+// Categorize returns a job type for a title, or "" if it doesn't fit any (senior roles excluded).
+func Categorize(title string) string { return CategorizeWith(title, false) }
+
+// CategorizeWith is Categorize with the option to keep senior and manager roles.
+func CategorizeWith(title string, includeSenior bool) string {
+	if reIntern.MatchString(title) {
 		return ""
 	}
-	switch {
-	case reHealth.MatchString(t):
-		return CatHealth
-	case reClaims.MatchString(t):
-		return CatInsClaim
-	case reService.MatchString(t):
-		return CatService
-	case reData.MatchString(t):
-		return CatData
+	if !includeSenior && reSenior.MatchString(reNotSenior.ReplaceAllString(title, "")) {
+		return ""
+	}
+	for _, d := range catDefs {
+		if d.Re.MatchString(title) {
+			return d.Name
+		}
 	}
 	return ""
 }
+
+// reExcludeTitle is still used for the user's extra keywords: they skip senior roles.
+var reExcludeTitle = reSenior
 
 // ---------- remote & location ----------
 

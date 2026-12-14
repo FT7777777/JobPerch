@@ -21,7 +21,7 @@ import (
 
 // Set at build time with -ldflags "-X main.Version=1.2.0 -X main.DefaultRepo=FT7777777/WFH-Scout".
 var (
-	Version     = "1.4.2"
+	Version     = "1.5.0"
 	DefaultRepo = "FT7777777/WFH-Scout"
 )
 

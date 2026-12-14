@@ -27,7 +27,11 @@ cat > "$APP/Info.plist" <<PLIST
  <key>CFBundleExecutable</key><string>WFHScout</string>
  <key>CFBundleIconFile</key><string>AppIcon</string>
  <key>LSMinimumSystemVersion</key><string>11.0</string>
- <key>LSUIElement</key><true/>
+ <key>NSHighResolutionCapable</key><true/>
+ <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+ <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+ <key>NSHumanReadableCopyright</key><string>Free and open source. github.com/FT7777777/WFH-Scout</string>
+ <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 PLIST
 mkdir -p dist

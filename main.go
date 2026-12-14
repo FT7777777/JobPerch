@@ -10,8 +10,10 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"sort"
 	"strings"
@@ -58,9 +60,10 @@ func main() {
 			httpClient.Post(home+"api/scan?auto=1", "application/json", nil)
 			return
 		}
-		// Already running: just bring the window back.
-		st := LoadStore(appDir()).State.Settings
-		openWindow(home, st.OwnWindow)
+		// Already running.
+		if !NativeAvailable() {
+			openBrowser(home)
+		}
 		return
 	}
 	dir := appDir()
@@ -99,6 +102,7 @@ func main() {
 		writeJ(w, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
+		os.Remove(filepath.Join(dir, ".window-starting")) // the window loaded fine
 		store.mu.Lock()
 		defer store.mu.Unlock()
 		enabled := 0
@@ -456,25 +460,89 @@ func main() {
 		}
 		cw.Flush()
 	})
+	mux.HandleFunc("/api/export/open", func(w http.ResponseWriter, r *http.Request) {
+		// Write the spreadsheet to a temporary file and open it in Numbers or Excel (no folder permission needed).
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/export/applied.csv", nil))
+		path := filepath.Join(os.TempDir(), "WFH Scout applications "+time.Now().Format("2006-01-02")+".csv")
+		if err := os.WriteFile(path, rec.Body.Bytes(), 0o644); err != nil {
+			writeJ(w, map[string]string{"error": err.Error()})
+			return
+		}
+		exec.Command("/usr/bin/open", path).Start()
+		writeJ(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("/api/copy", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{ Text string }
+		json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req)
+		cmd := exec.Command("/usr/bin/pbcopy")
+		cmd.Stdin = strings.NewReader(req.Text)
+		if err := cmd.Run(); err != nil {
+			writeJ(w, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJ(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("/api/open", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{ URL string }
+		json.NewDecoder(r.Body).Decode(&req)
+		if strings.HasPrefix(req.URL, "https://") || strings.HasPrefix(req.URL, "http://") {
+			openBrowser(req.URL)
+		}
+		writeJ(w, map[string]bool{"ok": true})
+	})
 	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
 		writeJ(w, map[string]bool{"ok": true})
 		go func() { time.Sleep(300 * time.Millisecond); os.Exit(0) }()
 	})
 
-	// Quit by itself if the window has been closed for a while and nothing is running.
-	go func() {
-		for range time.Tick(time.Minute) {
-			idle := time.Since(time.Unix(lastPing.Load(), 0))
-			if idle > 20*time.Minute && !scanner.Progress().Running {
+	// Browser mode (non-Mac only): quit by itself once the window has been closed for a while.
+	if !NativeAvailable() && !auto {
+		go func() {
+			for range time.Tick(time.Minute) {
+				idle := time.Since(time.Unix(lastPing.Load(), 0))
+				if idle > 20*time.Minute && !scanner.Progress().Running {
+					os.Exit(0)
+				}
+			}
+		}()
+	}
+
+	if auto {
+		// Scheduled search: run, notify, and quit. Nothing stays running in the background.
+		go http.Serve(ln, mux)
+		scanner.StartWith(true)
+		for {
+			time.Sleep(2 * time.Second)
+			if p := scanner.Progress(); !p.Running && !p.Finished.IsZero() {
+				time.Sleep(2 * time.Second) // let the notification go out
 				os.Exit(0)
 			}
 		}
-	}()
-
-	if auto {
-		scanner.StartWith(true)
-	} else if os.Getenv("RJF_NO_BROWSER") == "" {
-		go func() { time.Sleep(250 * time.Millisecond); openWindow(home, settingsNow().OwnWindow) }()
+	}
+	// Safety net: if the app window failed to appear last time (marker still there), use the browser
+	// this once so the app stays usable and can still install a fixed update.
+	marker := filepath.Join(dir, ".window-starting")
+	if st, err := os.Stat(marker); err == nil && time.Since(st.ModTime()) < 30*time.Minute {
+		os.Remove(marker)
+		go func() { time.Sleep(250 * time.Millisecond); openBrowser(home) }()
+		http.Serve(ln, mux)
+		return
+	}
+	if NativeAvailable() && os.Getenv("RJF_NO_BROWSER") == "" {
+		os.WriteFile(marker, []byte(time.Now().String()), 0o644)
+		// Its own Mac window. Closing the window quits the app.
+		go http.Serve(ln, mux)
+		RunNativeApp(home, func() {
+			scanner.Stop()
+			store.mu.Lock()
+			store.Save()
+			store.mu.Unlock()
+		})
+		return
+	}
+	if os.Getenv("RJF_NO_BROWSER") == "" {
+		go func() { time.Sleep(250 * time.Millisecond); openBrowser(home) }()
 	}
 	http.Serve(ln, mux)
 }
