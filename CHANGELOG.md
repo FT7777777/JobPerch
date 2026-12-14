@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.0.5 — Dec 14, 2026
+- One click for remote jobs on every site WFH Scout can't read: "Remote jobs on all 18 sites" on More Job Sites opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and the rest in your browser, each already searched for US remote jobs. The same is in a new Other Sites menu on the Jobs page, along with each site on its own. You can also search all sites for your own keywords, or just the top 5.
+
 ## 2.0.4 — Dec 14, 2026
 - More Job Sites: a new sidebar page that opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and 13 more in your browser, already searched for your keywords and date range (quick keyword buttons for call center, chat support, data entry and more).
 - Finds new companies and job boards on its own, right on your Mac, with no GitHub needed: after searches it checks employers it sees on job boards for real US-remote openings and looks for job feeds on job sites. Turn it off or run it now in Settings › Companies & sources.

@@ -55,7 +55,7 @@ let jobSites: [JobSite] = [
 /// Opens job sites WFH Scout can't read, already searched for your keywords.
 struct JobSitesView: View {
     @Environment(AppModel.self) private var model
-    private let quick = ["call center", "customer service", "chat support", "data entry", "contact center", "virtual assistant",
+    private let quick = ["remote", "call center", "customer service", "chat support", "data entry", "contact center", "virtual assistant",
                          "medical billing", "claims", "insurance", "bank", "work from home"]
 
     var body: some View {
@@ -81,8 +81,18 @@ struct JobSitesView: View {
                                 .tint(k == q ? .accentColor : .secondary)
                         }
                     }
-                    Button { openAll(q, s.siteDays) } label: { Label("Open the top 5 in my browser", systemImage: "rectangle.stack.badge.plus") }
-                        .buttonStyle(.borderedProminent).disabled(q.isEmpty)
+                    HStack(spacing: 10) {
+                        Button { openAll("remote", s.siteDays, count: jobSites.count) } label: {
+                            Label("Remote jobs on all \(jobSites.count) sites", systemImage: "globe.americas.fill")
+                                .font(.headline).padding(.horizontal, 6).padding(.vertical, 2)
+                        }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .help("Opens every site below, searched for remote jobs in the US")
+                        Button { openAll(q, s.siteDays, count: jobSites.count) } label: { Label("“\(q.isEmpty ? "remote" : q)” on all sites", systemImage: "rectangle.stack.badge.plus") }
+                            .controlSize(.large)
+                        Button { openAll(q, s.siteDays, count: 5) } label: { Label("Top 5 only", systemImage: "5.circle") }
+                            .controlSize(.large)
+                    }
                 }
                 .padding(16).glassCard()
 
@@ -103,8 +113,7 @@ struct JobSitesView: View {
                             .padding(12).frame(maxWidth: .infinity).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).glassCard(cornerRadius: 14)
-                        .disabled(q.isEmpty)
-                        .help(q.isEmpty ? "Type keywords first" : "Search \(site.name) for “\(q)”")
+                        .help("Search \(site.name) for “\(q.isEmpty ? "remote" : q)”")
                     }
                 }
                 Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFH Scout will check it on every search.")
@@ -115,10 +124,21 @@ struct JobSitesView: View {
     }
 
     private func open(_ site: JobSite, _ q: String, _ days: Int) {
-        guard !q.isEmpty else { return }
+        let q = q.isEmpty ? "remote" : q
         model.open(site.url(q, days))
         model.store.write { _, s, _ in s.bump(Counter.sitesOpened) }
         model.store.persistSoon()
     }
-    private func openAll(_ q: String, _ days: Int) { for site in jobSites.prefix(5) { open(site, q, days) } ; model.reload() }
+    private func openAll(_ q: String, _ days: Int, count: Int) {
+        JobSitesView.openSites(model, q, days, count: count)
+    }
+
+    /// Opens several sites at once (also used by the Jobs toolbar button).
+    @MainActor static func openSites(_ model: AppModel, _ q: String, _ days: Int, count: Int = jobSites.count) {
+        let q = q.trimmingCharacters(in: .whitespaces).isEmpty ? "remote" : q
+        for site in jobSites.prefix(count) { model.open(site.url(q, days)) }
+        model.store.write { _, s, _ in s.bump(Counter.sitesOpened, by: min(count, jobSites.count)) }
+        model.store.persistSoon(); model.reload()
+        model.show("Opened \(min(count, jobSites.count)) job sites in your browser")
+    }
 }

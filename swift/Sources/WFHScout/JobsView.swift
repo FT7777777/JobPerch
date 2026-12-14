@@ -40,6 +40,15 @@ struct JobsView: View {
         .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
         .toolbar {
             ToolbarItemGroup {
+                Menu {
+                    Button("Remote jobs on all \(jobSites.count) other sites") { JobSitesView.openSites(model, "remote", model.settings.siteDays) }
+                    Button("“\(model.settings.siteKeywords)” on all other sites") { JobSitesView.openSites(model, model.settings.siteKeywords, model.settings.siteDays) }
+                    Divider()
+                    ForEach(jobSites) { site in
+                        Button(site.name) { model.open(site.url("remote", model.settings.siteDays)) }
+                    }
+                } label: { Label("Other Sites", systemImage: "globe.americas") }
+                .help("Search LinkedIn, Indeed and other sites WFH Scout can't read, in your browser")
                 Toggle(isOn: model.binding(\.viewOnlyNew)) { Label("Only new", systemImage: "sparkles") }
                 Toggle(isOn: model.binding(\.viewOnlyMine)) { Label("Only my companies", systemImage: "star") }
                 Toggle(isOn: model.binding(\.viewShowApplied)) { Label("Show applied", systemImage: "checkmark.circle") }
