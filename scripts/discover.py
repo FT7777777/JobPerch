@@ -199,13 +199,19 @@ def board_listings():
 
 CANDIDATES = ROOT / "catalog" / "candidates.json"
 
+import random, time
+
 def commoncrawl_tokens(state=None, pages_per_pattern=4):
     """Careers sites on hiring systems, from the public Common Crawl web index (free, no key).
     Big wildcard queries time out, so this asks one result page at a time, works through different pages
     each run (remembered in `state`), retries, and falls back to older crawls."""
-    import random, time
-    info = jget("https://index.commoncrawl.org/collinfo.json", timeout=60) or []
-    if not info: return []
+    info = []
+    for attempt in range(5):                      # the index is often slow to answer; keep trying
+        info = jget("https://index.commoncrawl.org/collinfo.json", timeout=90) or []
+        if info: break
+        time.sleep(15 * (attempt + 1))
+    if not info:
+        print("common crawl: index list unavailable this run", file=sys.stderr); return []
     state = state if state is not None else {}
     offsets = state.setdefault("ccPages", {})
     out = []
