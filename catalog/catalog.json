@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "updated": "2026-12-14T05:12:14Z",
+ "companies": [
+  {
+   "name": "Plan Left",
+   "group": "Shared list",
+   "url": "https://plan-left-llc.breezy.hr",
+   "ats": "Breezy",
+   "atsUrl": "https://plan-left-llc.breezy.hr",
+   "token": "plan-left-llc",
+   "openings": 9,
+   "usRemote": 5,
+   "reputation": 73,
+   "signals": [
+    "9 openings",
+    "lists pay",
+    "website planleft.com registered 16+ years ago"
+   ],
+   "website": "planleft.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Think Ahead",
+   "group": "Shared list",
+   "url": "https://jobs.lever.co/thinkahead",
+   "ats": "Lever",
+   "atsUrl": "https://jobs.lever.co/thinkahead",
+   "token": "thinkahead",
+   "openings": 114,
+   "usRemote": 53,
+   "reputation": 70,
+   "signals": [
+    "114 openings",
+    "website ahead.com registered 27+ years ago"
+   ],
+   "website": "ahead.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Toptal",
+   "group": "Shared list",
+   "url": "https://jobs.lever.co/toptal",
+   "ats": "Lever",
+   "atsUrl": "https://jobs.lever.co/toptal",
+   "token": "toptal",
+   "openings": 22,
+   "usRemote": 10,
+   "reputation": 95,
+   "signals": [
+    "posts on 2 job boards",
+    "22 openings",
+    "lists pay",
+    "website toptal.com registered 16+ years ago"
+   ],
+   "website": "toptal.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Jobspresso",
+   "kind": "rss",
+   "url": "https://jobspresso.co/?feed=job_feed",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "company": "job_listing:company",
+    "location": "job_listing:location",
+    "desc": "description",
+    "posted": "pubDate",
+    "url": "link"
+   }
+  },
+  {
+   "name": "NoDesk",
+   "kind": "rss",
+   "url": "https://nodesk.co/remote-jobs/index.xml",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description",
+    "posted": "pubDate",
+    "url": "link"
+   },
+   "companyFromTitle": true
+  },
+  {
+   "name": "Remote First Jobs",
+   "kind": "rss",
+   "url": "https://remotefirstjobs.com/rss/jobs.rss",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "desc": "description",
+    "posted": "pubDate",
+    "url": "link"
+   },
+   "companyFromTitle": true
+  },
+  {
+   "name": "Authentic Jobs",
+   "kind": "rss",
+   "url": "https://authenticjobs.com/feed/",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "company": "job_listing:company",
+    "desc": "description",
+    "posted": "pubDate",
+    "url": "link"
+   }
+  }
+ ],
+ "disabledSources": []
+}
