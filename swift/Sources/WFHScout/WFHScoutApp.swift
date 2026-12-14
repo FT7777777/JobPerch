@@ -64,7 +64,7 @@ func appAccent(_ name: String) -> Color {
     }
 }
 
-enum Section: String, CaseIterable, Identifiable {
+enum SidebarItem: String, CaseIterable, Identifiable {
     case jobs = "Jobs", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
     var id: String { rawValue }
     var icon: String {
@@ -81,11 +81,11 @@ enum Section: String, CaseIterable, Identifiable {
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
-    @State private var section: Section = .jobs
+    @State private var section: SidebarItem = .jobs
 
     var body: some View {
         NavigationSplitView {
-            List(Section.allCases, selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) { s in
+            List(SidebarItem.allCases, selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) { s in
                 Label(s.rawValue, systemImage: s.icon)
                     .badge(badge(s))
                     .tag(s)
@@ -118,7 +118,7 @@ struct ContentView: View {
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
     }
 
-    private func badge(_ s: Section) -> Int {
+    private func badge(_ s: SidebarItem) -> Int {
         switch s {
         case .jobs: return model.results.filter(\.isNew).count
         case .applied: return model.state.tracker.count
