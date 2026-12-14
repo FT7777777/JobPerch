@@ -1,0 +1,935 @@
+[
+ {
+  "name": "Movate",
+  "group": "Call & contact centers",
+  "url": "https://www.movate.com/careers"
+ },
+ {
+  "name": "Telvista",
+  "group": "Call & contact centers",
+  "url": "https://www.telvista.com/careers"
+ },
+ {
+  "name": "Fusion CX",
+  "group": "Call & contact centers",
+  "url": "https://careers.fusioncx.com"
+ },
+ {
+  "name": "AnswerNet",
+  "group": "Call & contact centers",
+  "url": "https://www.answernet.com/careers"
+ },
+ {
+  "name": "Ambs Call Center",
+  "group": "Call & contact centers",
+  "url": "https://www.ambscallcenter.com/careers"
+ },
+ {
+  "name": "NexRep",
+  "group": "Call & contact centers",
+  "url": "https://recruiting.paylocity.com/recruiting/jobs/All/73b38a10-35d0-4c94-a004-b534bb49e176"
+ },
+ {
+  "name": "MCI",
+  "group": "Call & contact centers",
+  "url": "https://www.mci.world/careers"
+ },
+ {
+  "name": "Datamark",
+  "group": "Call & contact centers",
+  "url": "https://apply.workable.com/datamark-inc",
+  "ats": "Workable",
+  "atsUrl": "https://apply.workable.com/datamark-inc"
+ },
+ {
+  "name": "Allied Global",
+  "group": "Call & contact centers",
+  "url": "https://jobs.alliedglobal.com"
+ },
+ {
+  "name": "Harte Hanks",
+  "group": "Call & contact centers",
+  "url": "https://www.hartehanks.com/careers"
+ },
+ {
+  "name": "KM2 Solutions",
+  "group": "Call & contact centers",
+  "url": "https://www.km2solutions.com/careers"
+ },
+ {
+  "name": "Senture",
+  "group": "Call & contact centers",
+  "url": "https://www.senture.com/careers"
+ },
+ {
+  "name": "Global Response",
+  "group": "Call & contact centers",
+  "url": "https://www.globalresponse.com/about/careers"
+ },
+ {
+  "name": "Hire Quest Direct",
+  "group": "Call & contact centers",
+  "url": "https://jobs.hirequestdirect.com"
+ },
+ {
+  "name": "Ruby Receptionists",
+  "group": "Call & contact centers",
+  "url": "https://www.ruby.com/careers"
+ },
+ {
+  "name": "Abby Connect",
+  "group": "Call & contact centers",
+  "url": "https://careers.abby.com"
+ },
+ {
+  "name": "AnswerConnect",
+  "group": "Call & contact centers",
+  "url": "https://anywhereworks.recruitee.com"
+ },
+ {
+  "name": "VoiceNation",
+  "group": "Call & contact centers",
+  "url": "https://www.voicenation.com/about-us/careers"
+ },
+ {
+  "name": "Specialty Answering Service",
+  "group": "Call & contact centers",
+  "url": "https://www.specialtyansweringservice.net/careers"
+ },
+ {
+  "name": "Continental Message Solution",
+  "group": "Call & contact centers",
+  "url": "https://jobs.smartrecruiters.com/continental",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/continental"
+ },
+ {
+  "name": "Performant Financial",
+  "group": "Call & contact centers",
+  "url": "https://www.performantcorp.com/careers"
+ },
+ {
+  "name": "iSupport Worldwide",
+  "group": "Call & contact centers",
+  "url": "https://www.isupportworldwide.com/careers/"
+ },
+ {
+  "name": "JPMorgan Chase",
+  "group": "Banks & credit unions",
+  "url": "https://careers.jpmorganchase.com"
+ },
+ {
+  "name": "PNC",
+  "group": "Banks & credit unions",
+  "url": "https://careers.pnc.com"
+ },
+ {
+  "name": "Ally",
+  "group": "Banks & credit unions",
+  "url": "https://ally.wd1.myworkdayjobs.com/Ally",
+  "ats": "Workday",
+  "atsUrl": "https://ally.wd1.myworkdayjobs.com/Ally"
+ },
+ {
+  "name": "PenFed Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-penfed.icims.com"
+ },
+ {
+  "name": "BECU",
+  "group": "Banks & credit unions",
+  "url": "https://becu.wd1.myworkdayjobs.com/en-US/External",
+  "ats": "Workday",
+  "atsUrl": "https://becu.wd1.myworkdayjobs.com/en-US/External"
+ },
+ {
+  "name": "SchoolsFirst FCU",
+  "group": "Banks & credit unions",
+  "url": "https://schoolsfirstfcu.wd115.myworkdayjobs.com/Careers",
+  "ats": "Workday",
+  "atsUrl": "https://schoolsfirstfcu.wd115.myworkdayjobs.com/Careers"
+ },
+ {
+  "name": "Alliant Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://recruiting2.ultipro.com/ALL1033ALLIA/JobBoard/dc90e825-a948-4516-8a12-125bf49ecf03"
+ },
+ {
+  "name": "Golden 1 Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.golden1.com"
+ },
+ {
+  "name": "Suncoast Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-suncoastcreditunion.icims.com"
+ },
+ {
+  "name": "Mountain America Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.macu.com"
+ },
+ {
+  "name": "America First Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-americafirst.icims.com"
+ },
+ {
+  "name": "Randolph-Brooks FCU",
+  "group": "Banks & credit unions",
+  "url": "https://rbfcu.wd503.myworkdayjobs.com/RBFCUCareers",
+  "ats": "Workday",
+  "atsUrl": "https://rbfcu.wd503.myworkdayjobs.com/RBFCUCareers"
+ },
+ {
+  "name": "Digital Federal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.dcu.org/careers"
+ },
+ {
+  "name": "VyStar Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.vystarcu.org"
+ },
+ {
+  "name": "LGE Community Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.lgeccu.org/careers"
+ },
+ {
+  "name": "Atlanta Postal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers.apcu.com"
+ },
+ {
+  "name": "Comerica",
+  "group": "Banks & credit unions",
+  "url": "https://www.comerica.com/careers"
+ },
+ {
+  "name": "Zions Bancorporation",
+  "group": "Banks & credit unions",
+  "url": "https://careers.zionsbancorporation.com"
+ },
+ {
+  "name": "Webster Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.websterbank.com/careers"
+ },
+ {
+  "name": "East West Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers-eastwestbank.icims.com"
+ },
+ {
+  "name": "Valley Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.valley.com/careers"
+ },
+ {
+  "name": "Western Alliance Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.westernalliancebancorporation.com/careers"
+ },
+ {
+  "name": "First Horizon",
+  "group": "Banks & credit unions",
+  "url": "https://ibpwjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"
+ },
+ {
+  "name": "Associated Bank",
+  "group": "Banks & credit unions",
+  "url": "https://associatedbank.wd1.myworkdayjobs.com/en-US/external_careers",
+  "ats": "Workday",
+  "atsUrl": "https://associatedbank.wd1.myworkdayjobs.com/en-US/external_careers"
+ },
+ {
+  "name": "BOK Financial",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.bokf.com"
+ },
+ {
+  "name": "Old National Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers-oldnational.icims.com"
+ },
+ {
+  "name": "UMB Bank",
+  "group": "Banks & credit unions",
+  "url": "https://umb.wd1.myworkdayjobs.com/UMBExternal",
+  "ats": "Workday",
+  "atsUrl": "https://umb.wd1.myworkdayjobs.com/UMBExternal"
+ },
+ {
+  "name": "Frost Bank",
+  "group": "Banks & credit unions",
+  "url": "https://careers.frostbank.com"
+ },
+ {
+  "name": "Wintrust",
+  "group": "Banks & credit unions",
+  "url": "https://wintrust.wd1.myworkdayjobs.com/Search",
+  "ats": "Workday",
+  "atsUrl": "https://wintrust.wd1.myworkdayjobs.com/Search"
+ },
+ {
+  "name": "F.N.B. Corporation",
+  "group": "Banks & credit unions",
+  "url": "https://fnbcorp.wd501.myworkdayjobs.com/FNBCORP",
+  "ats": "Workday",
+  "atsUrl": "https://fnbcorp.wd501.myworkdayjobs.com/FNBCORP"
+ },
+ {
+  "name": "Hancock Whitney",
+  "group": "Banks & credit unions",
+  "url": "https://hancockwhitney.wd5.myworkdayjobs.com/Careers",
+  "ats": "Workday",
+  "atsUrl": "https://hancockwhitney.wd5.myworkdayjobs.com/Careers"
+ },
+ {
+  "name": "BankUnited",
+  "group": "Banks & credit unions",
+  "url": "https://www.bankunited.com/careers"
+ },
+ {
+  "name": "Axos Bank",
+  "group": "Banks & credit unions",
+  "url": "https://axos.wd5.myworkdayjobs.com/Axos",
+  "ats": "Workday",
+  "atsUrl": "https://axos.wd5.myworkdayjobs.com/Axos"
+ },
+ {
+  "name": "Marcus by Goldman Sachs",
+  "group": "Banks & credit unions",
+  "url": "https://www.goldmansachs.com/careers"
+ },
+ {
+  "name": "HSBC US",
+  "group": "Banks & credit unions",
+  "url": "https://www.hsbc.com/careers"
+ },
+ {
+  "name": "Discover Financial",
+  "group": "Banks & credit unions",
+  "url": "https://www.discover.com/about-us/careers"
+ },
+ {
+  "name": "Green Dot",
+  "group": "Banks & credit unions",
+  "url": "https://careers.greendot.com"
+ },
+ {
+  "name": "Pathward",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/pathward",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/pathward"
+ },
+ {
+  "name": "The Bancorp",
+  "group": "Banks & credit unions",
+  "url": "https://thebancorp.com/careers"
+ },
+ {
+  "name": "Live Oak Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.liveoakbank.com/careers"
+ },
+ {
+  "name": "Sallie Mae Bank",
+  "group": "Banks & credit unions",
+  "url": "https://www.salliemae.com/careers"
+ },
+ {
+  "name": "Navy Army Community Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.navyarmyccu.com/careers"
+ },
+ {
+  "name": "Security Service FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.ssfcu.org/careers"
+ },
+ {
+  "name": "Teachers Federal Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://www.teachersfcu.org/about/careers"
+ },
+ {
+  "name": "First Tech FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.firsttechfed.com/careers"
+ },
+ {
+  "name": "Patelco Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://careers-patelco.icims.com"
+ },
+ {
+  "name": "OneAZ Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://boards.greenhouse.io/oneazcreditunion",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/oneazcreditunion"
+ },
+ {
+  "name": "Desert Financial Credit Union",
+  "group": "Banks & credit unions",
+  "url": "https://jobs.desertfinancial.com"
+ },
+ {
+  "name": "Members 1st FCU",
+  "group": "Banks & credit unions",
+  "url": "https://www.members1st.org/careers"
+ },
+ {
+  "name": "United Wholesale Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://careers-uwmcareers.icims.com"
+ },
+ {
+  "name": "PennyMac",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.pennymac.com"
+ },
+ {
+  "name": "Freedom Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.freedommortgage.com"
+ },
+ {
+  "name": "Newrez",
+  "group": "Mortgage & student loans",
+  "url": "https://newrez.wd1.myworkdayjobs.com/en-US/NRZ",
+  "ats": "Workday",
+  "atsUrl": "https://newrez.wd1.myworkdayjobs.com/en-US/NRZ"
+ },
+ {
+  "name": "Cenlar",
+  "group": "Mortgage & student loans",
+  "url": "https://www.cenlar.com/careers"
+ },
+ {
+  "name": "Planet Home Lending",
+  "group": "Mortgage & student loans",
+  "url": "https://www.planethomelending.com/careers"
+ },
+ {
+  "name": "Fannie Mae",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.fanniemae.com"
+ },
+ {
+  "name": "Freddie Mac",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.freddiemac.com"
+ },
+ {
+  "name": "EdFinancial",
+  "group": "Mortgage & student loans",
+  "url": "https://careers.edfinancial.com"
+ },
+ {
+  "name": "CrossCountry Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://www.crosscountrymortgage.com/about-us/careers"
+ },
+ {
+  "name": "Movement Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://www.movement.com/careers"
+ },
+ {
+  "name": "Fairway Independent Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://fimc.wd1.myworkdayjobs.com/Fairway_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://fimc.wd1.myworkdayjobs.com/Fairway_Careers"
+ },
+ {
+  "name": "Better Mortgage",
+  "group": "Mortgage & student loans",
+  "url": "https://jobs.ashbyhq.com/better-mortgage",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/better-mortgage"
+ },
+ {
+  "name": "Figure",
+  "group": "Mortgage & student loans",
+  "url": "https://boards.greenhouse.io/figure",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/figure"
+ },
+ {
+  "name": "Zurich North America",
+  "group": "Insurance",
+  "url": "https://www.zurichna.com/careers"
+ },
+ {
+  "name": "CNA",
+  "group": "Insurance",
+  "url": "https://www.cna.com/careers"
+ },
+ {
+  "name": "W. R. Berkley",
+  "group": "Insurance",
+  "url": "https://careers-berkley.icims.com"
+ },
+ {
+  "name": "Mercury Insurance",
+  "group": "Insurance",
+  "url": "https://careers-mercuryinsurance.icims.com"
+ },
+ {
+  "name": "Hippo",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/hippo70",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/hippo70"
+ },
+ {
+  "name": "Coalition",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/coalition",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/coalition"
+ },
+ {
+  "name": "Embroker",
+  "group": "Insurance",
+  "url": "https://www.embroker.com/careers"
+ },
+ {
+  "name": "Ethos",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/ethoslife",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/ethoslife"
+ },
+ {
+  "name": "Ladder Life",
+  "group": "Insurance",
+  "url": "https://boards.greenhouse.io/ladder33",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/ladder33"
+ },
+ {
+  "name": "Bestow",
+  "group": "Insurance",
+  "url": "https://jobs.ashbyhq.com/bestow",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/bestow"
+ },
+ {
+  "name": "Plymouth Rock",
+  "group": "Insurance",
+  "url": "https://www.plymouthrock.com/careers"
+ },
+ {
+  "name": "Grange Insurance",
+  "group": "Insurance",
+  "url": "https://www.grangeinsurance.com/careers"
+ },
+ {
+  "name": "Westfield Insurance",
+  "group": "Insurance",
+  "url": "https://fa-exdv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Careers"
+ },
+ {
+  "name": "Donegal Insurance",
+  "group": "Insurance",
+  "url": "https://www.donegalgroup.com/careers"
+ },
+ {
+  "name": "Germania Insurance",
+  "group": "Insurance",
+  "url": "https://germaniainsurance.wd5.myworkdayjobs.com/germaniaexternalsite",
+  "ats": "Workday",
+  "atsUrl": "https://germaniainsurance.wd5.myworkdayjobs.com/germaniaexternalsite"
+ },
+ {
+  "name": "Texas Farm Bureau Insurance",
+  "group": "Insurance",
+  "url": "https://www.txfb-ins.com/careers"
+ },
+ {
+  "name": "Georgia Farm Bureau",
+  "group": "Insurance",
+  "url": "https://recruiting.ultipro.com/GEO1002GFB/JobBoard/8cf4d4e2-8ea8-484d-8328-e43d6b5be6db"
+ },
+ {
+  "name": "Southern Farm Bureau",
+  "group": "Insurance",
+  "url": "https://recruiting2.ultipro.com/SOU1016SFBLI/JobBoard/2fa912ad-5582-4f66-b72f-04d33db21efe"
+ },
+ {
+  "name": "Citizens Property Insurance",
+  "group": "Insurance",
+  "url": "https://eeab.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CItizensCareers"
+ },
+ {
+  "name": "Asurion",
+  "group": "Insurance",
+  "url": "https://careers.asurion.com"
+ },
+ {
+  "name": "AmTrust Financial",
+  "group": "Insurance",
+  "url": "https://careers-amtrustgroup.icims.com"
+ },
+ {
+  "name": "Embrace Pet Insurance",
+  "group": "Insurance",
+  "url": "https://independencepetgroup.wd12.myworkdayjobs.com/Embrace",
+  "ats": "Workday",
+  "atsUrl": "https://independencepetgroup.wd12.myworkdayjobs.com/Embrace"
+ },
+ {
+  "name": "UnitedHealth Group",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.unitedhealthgroup.com"
+ },
+ {
+  "name": "HCSC",
+  "group": "Health insurance & healthcare",
+  "url": "https://hcsc.wd1.myworkdayjobs.com/HCSC_External",
+  "ats": "Workday",
+  "atsUrl": "https://hcsc.wd1.myworkdayjobs.com/HCSC_External"
+ },
+ {
+  "name": "Blue Cross NC",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsnc.wd5.myworkdayjobs.com/en-US/BCBSNC",
+  "ats": "Workday",
+  "atsUrl": "https://bcbsnc.wd5.myworkdayjobs.com/en-US/BCBSNC"
+ },
+ {
+  "name": "BlueCross BlueShield of Tennessee",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.bcbst.com"
+ },
+ {
+  "name": "Blue Cross Blue Shield of Minnesota",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsmn.wd5.myworkdayjobs.com/bluecrossmn",
+  "ats": "Workday",
+  "atsUrl": "https://bcbsmn.wd5.myworkdayjobs.com/bluecrossmn"
+ },
+ {
+  "name": "CareFirst",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.carefirst.com/careers"
+ },
+ {
+  "name": "Premera Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.premera.com/careers"
+ },
+ {
+  "name": "Excellus BCBS",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.excellusbcbs.com"
+ },
+ {
+  "name": "Horizon BCBS NJ",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsnj.wd5.myworkdayjobs.com/hc",
+  "ats": "Workday",
+  "atsUrl": "https://bcbsnj.wd5.myworkdayjobs.com/hc"
+ },
+ {
+  "name": "Wellmark",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.smartrecruiters.com/WellmarkInc",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/WellmarkInc"
+ },
+ {
+  "name": "Arkansas Blue Cross",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.arkansasbluecross.com/careers"
+ },
+ {
+  "name": "Blue Cross Louisiana",
+  "group": "Health insurance & healthcare",
+  "url": "https://bcbsla.wd1.myworkdayjobs.com/en-US/External",
+  "ats": "Workday",
+  "atsUrl": "https://bcbsla.wd1.myworkdayjobs.com/en-US/External"
+ },
+ {
+  "name": "BCBS of Alabama",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.bcbsal.org/careers"
+ },
+ {
+  "name": "SCAN Health Plan",
+  "group": "Health insurance & healthcare",
+  "url": "https://scanhealthplan.wd108.myworkdayjobs.com/scancareers",
+  "ats": "Workday",
+  "atsUrl": "https://scanhealthplan.wd108.myworkdayjobs.com/scancareers"
+ },
+ {
+  "name": "HealthPartners",
+  "group": "Health insurance & healthcare",
+  "url": "https://fa-etnv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/healthpartners"
+ },
+ {
+  "name": "EmblemHealth",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.emblemhealth.com"
+ },
+ {
+  "name": "Fidelis Care",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.fideliscare.org/careers"
+ },
+ {
+  "name": "Geisinger",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.geisinger.org"
+ },
+ {
+  "name": "Sentara Health Plans",
+  "group": "Health insurance & healthcare",
+  "url": "https://sentara.wd1.myworkdayjobs.com/SCS",
+  "ats": "Workday",
+  "atsUrl": "https://sentara.wd1.myworkdayjobs.com/SCS"
+ },
+ {
+  "name": "AmeriHealth Caritas",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.amerihealthcaritas.com"
+ },
+ {
+  "name": "Magellan Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers.magellanhealth.com"
+ },
+ {
+  "name": "Evernorth",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.evernorth.com/careers"
+ },
+ {
+  "name": "Optum",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.optum.com/careers"
+ },
+ {
+  "name": "Prime Therapeutics",
+  "group": "Health insurance & healthcare",
+  "url": "https://primetherapeutics.wd1.myworkdayjobs.com/PrimeTherapeuticsCareers",
+  "ats": "Workday",
+  "atsUrl": "https://primetherapeutics.wd1.myworkdayjobs.com/PrimeTherapeuticsCareers"
+ },
+ {
+  "name": "MedImpact",
+  "group": "Health insurance & healthcare",
+  "url": "https://www.medimpact.com/careers"
+ },
+ {
+  "name": "Navitus",
+  "group": "Health insurance & healthcare",
+  "url": "https://careers-navitus.icims.com"
+ },
+ {
+  "name": "CVS Health",
+  "group": "Health insurance & healthcare",
+  "url": "https://jobs.cvshealth.com"
+ },
+ {
+  "name": "Voya Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://godirect.wd5.myworkdayjobs.com/voya_jobs",
+  "ats": "Workday",
+  "atsUrl": "https://godirect.wd5.myworkdayjobs.com/voya_jobs"
+ },
+ {
+  "name": "Guardian Life",
+  "group": "Life insurance & retirement",
+  "url": "https://guardianlife.wd5.myworkdayjobs.com/Guardian-Life-Careers",
+  "ats": "Workday",
+  "atsUrl": "https://guardianlife.wd5.myworkdayjobs.com/Guardian-Life-Careers"
+ },
+ {
+  "name": "Primerica",
+  "group": "Life insurance & retirement",
+  "url": "https://www.primerica.com/careers"
+ },
+ {
+  "name": "Securian Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://hq.wd12.myworkdayjobs.com/Securian_External",
+  "ats": "Workday",
+  "atsUrl": "https://hq.wd12.myworkdayjobs.com/Securian_External"
+ },
+ {
+  "name": "Protective Life",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.lever.co/protective",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/protective"
+ },
+ {
+  "name": "Sammons Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://www.sammonsfinancialgroup.com/careers"
+ },
+ {
+  "name": "OneAmerica",
+  "group": "Life insurance & retirement",
+  "url": "https://recruiting.ultipro.com/ONE1003ONEA/JobBoard/02f5e999-587f-441c-83e0-b6effa8094b2"
+ },
+ {
+  "name": "Western & Southern",
+  "group": "Life insurance & retirement",
+  "url": "https://careers-westernsouthern.icims.com"
+ },
+ {
+  "name": "Knights of Columbus",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.kofc.org"
+ },
+ {
+  "name": "Modern Woodmen",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.modernwoodmen.org"
+ },
+ {
+  "name": "Woodmen Life",
+  "group": "Life insurance & retirement",
+  "url": "https://www.woodmenlife.org/careers"
+ },
+ {
+  "name": "Fidelity Investments",
+  "group": "Life insurance & retirement",
+  "url": "https://jobs.fidelity.com"
+ },
+ {
+  "name": "Ameriprise Financial",
+  "group": "Life insurance & retirement",
+  "url": "https://ameriprise.wd5.myworkdayjobs.com/Ameriprise",
+  "ats": "Workday",
+  "atsUrl": "https://ameriprise.wd5.myworkdayjobs.com/Ameriprise"
+ },
+ {
+  "name": "Alight Solutions",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.alight.com"
+ },
+ {
+  "name": "Ascensus",
+  "group": "Life insurance & retirement",
+  "url": "https://careers.ascensus.com"
+ },
+ {
+  "name": "Guideline",
+  "group": "Life insurance & retirement",
+  "url": "https://www.guideline.com/careers"
+ },
+ {
+  "name": "Human Interest",
+  "group": "Life insurance & retirement",
+  "url": "https://boards.greenhouse.io/humaninterest",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/humaninterest"
+ },
+ {
+  "name": "Gallagher Bassett",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.gallagherbassett.com/careers"
+ },
+ {
+  "name": "Broadspire",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.broadspire.com/careers"
+ },
+ {
+  "name": "Arthur J. Gallagher",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.ajg.com/careers"
+ },
+ {
+  "name": "WTW",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.wtwco.com"
+ },
+ {
+  "name": "Lockton",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.lockton.com"
+ },
+ {
+  "name": "HUB International",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.hubinternational.com"
+ },
+ {
+  "name": "Alliant Insurance Services",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.alliant.com/careers"
+ },
+ {
+  "name": "Acrisure",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.acrisure.com"
+ },
+ {
+  "name": "Goosehead Insurance",
+  "group": "Claims administrators & brokers",
+  "url": "https://goosehead.wd503.myworkdayjobs.com/en-US/Careers",
+  "ats": "Workday",
+  "atsUrl": "https://goosehead.wd503.myworkdayjobs.com/en-US/Careers"
+ },
+ {
+  "name": "Patra",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.patracorp.com/careers"
+ },
+ {
+  "name": "Enlyte",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers-mitchell.icims.com"
+ },
+ {
+  "name": "Hagerty",
+  "group": "Claims administrators & brokers",
+  "url": "https://hagerty.wd5.myworkdayjobs.com/hagerty",
+  "ats": "Workday",
+  "atsUrl": "https://hagerty.wd5.myworkdayjobs.com/hagerty"
+ },
+ {
+  "name": "CCC Intelligent Solutions",
+  "group": "Claims administrators & brokers",
+  "url": "https://cccis.wd1.myworkdayjobs.com/broadbean_external",
+  "ats": "Workday",
+  "atsUrl": "https://cccis.wd1.myworkdayjobs.com/broadbean_external"
+ },
+ {
+  "name": "Verisk",
+  "group": "Claims administrators & brokers",
+  "url": "https://fa-ewmy-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1"
+ },
+ {
+  "name": "Majesco",
+  "group": "Claims administrators & brokers",
+  "url": "https://fa-emad-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_6001"
+ },
+ {
+  "name": "Duck Creek",
+  "group": "Claims administrators & brokers",
+  "url": "https://duckcreek.wd1.myworkdayjobs.com/en-US/duckcreekcareers",
+  "ats": "Workday",
+  "atsUrl": "https://duckcreek.wd1.myworkdayjobs.com/en-US/duckcreekcareers"
+ },
+ {
+  "name": "EIS Group",
+  "group": "Claims administrators & brokers",
+  "url": "https://careers.eisgroup.com"
+ },
+ {
+  "name": "Cover Whale",
+  "group": "Claims administrators & brokers",
+  "url": "https://www.coverwhale.com/careers"
+ }
+]

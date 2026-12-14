@@ -22,6 +22,7 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
+                ListControls()
                 HStack(spacing: 8) {
                     Text("\(jobs.count) jobs").font(.headline)
                     Text("· \(Set(jobs.map(\.company)).count) companies · \(jobs.filter(\.isNew).count) new").foregroundStyle(.secondary)
@@ -32,12 +33,9 @@ struct JobsView: View {
                                            systemImage: "magnifyingglass",
                                            description: Text(model.results.isEmpty ? "Click Find Remote Jobs (⌘R) to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Try fewer filters."))
                         .padding(.top, 40)
-                } else if s.sortBy == "stars" {
-                    JobSection(title: "All jobs by stars", jobs: jobs, showCategory: true)
                 } else {
-                    ForEach(Categories.all + [Cat.extra], id: \.self) { cat in
-                        let list = jobs.filter { $0.category == cat }
-                        if !list.isEmpty { JobSection(title: cat, jobs: list, showCategory: false) }
+                    ForEach(sections(jobs, s), id: \.title) { sec in
+                        JobSection(title: sec.title, jobs: sec.jobs, showCategory: s.groupBy != "type")
                     }
                 }
             }
@@ -54,10 +52,35 @@ struct JobsView: View {
                     Text("Newest first").tag("new")
                     Text("Highest pay").tag("pay")
                     Text("Company A–Z").tag("company")
-                }.pickerStyle(.menu).frame(width: 150)
+                    Text("Job type").tag("type")
+                    Text("Industry").tag("industry")
+                    Text("Quickest to apply").tag("quick")
+                }.pickerStyle(.menu).frame(width: 170)
                 Button { showFilters.toggle() } label: { Label("Filters", systemImage: "line.3.horizontal.decrease.circle") }
                     .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPanel().environment(model) }
             }
+        }
+    }
+
+    private struct ListSection { let title: String; let jobs: [Job] }
+
+    /// Splits the (already sorted) list into sections by the chosen grouping.
+    private func sections(_ jobs: [Job], _ s: ScoutSettings) -> [ListSection] {
+        func by(_ key: (Job) -> String, order: [String]) -> [ListSection] {
+            var buckets: [String: [Job]] = [:]
+            for j in jobs { buckets[key(j), default: []].append(j) }
+            let extra = buckets.keys.filter { !order.contains($0) }.sorted()
+            return (order + extra).compactMap { k in buckets[k].map { ListSection(title: k, jobs: $0) } }
+        }
+        switch s.groupBy {
+        case "type": return by({ $0.category }, order: Categories.all + [Cat.extra])
+        case "industry": return by({ model.industry(of: $0) }, order: industries)
+        case "company": return by({ $0.company }, order: [])
+        case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
+        default:
+            let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
+                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first"][s.sortBy] ?? "All jobs"
+            return [ListSection(title: label, jobs: jobs)]
         }
     }
 
@@ -87,6 +110,8 @@ struct JobsView: View {
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
             if s.hideUnknownType && j.jobType.isEmpty { return false }
+            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(model.industry(of: j)) { return false }
+            if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !showApplied && model.isApplied(j) { return false }
@@ -102,6 +127,22 @@ struct JobsView: View {
         case "new": list.sort(by: newer)
         case "pay": list.sort { $0.payHourly > $1.payHourly }
         case "company": list.sort { $0.company.localizedCaseInsensitiveCompare($1.company) == .orderedAscending }
+        case "type":
+            let order = Dictionary(uniqueKeysWithValues: (Categories.all + [Cat.extra]).enumerated().map { ($1, $0) })
+            list.sort { a, b in
+                let x = order[a.category] ?? 99, y = order[b.category] ?? 99
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "industry":
+            let order = Dictionary(uniqueKeysWithValues: industries.enumerated().map { ($1, $0) })
+            list.sort { a, b in
+                let x = order[model.industry(of: a)] ?? 99, y = order[model.industry(of: b)] ?? 99
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "quick": list.sort { a, b in
+            let x = a.applyMins == 0 ? 999 : a.applyMins, y = b.applyMins == 0 ? 999 : b.applyMins
+            return x != y ? x < y : moreStars(a, b)
+        }
         default: list.sort(by: moreStars)
         }
         return list
@@ -233,7 +274,7 @@ struct FlowChips: View {
         HStack(spacing: 6) {
             if showCategory { Chip(text: j.category, icon: "tag") }
             if s.showPay && !j.pay.isEmpty { Chip(text: payText(j, s.payDisplay), color: .green, icon: "dollarsign.circle").help(j.pay) }
-            if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .purple) }
+            if !j.jobType.isEmpty { Chip(text: j.jobType, color: j.jobType == "Full-time" ? .secondary : .teal) }
             if s.showApplyTime && j.applyMins > 0 { Chip(text: "~\(j.applyMins) min to apply", icon: "timer").help("Applications go through \(j.applyVia)") }
             if s.showLocation { Chip(text: "Remote · " + j.scope) }
             Chip(text: j.degree, color: j.degree == "Degree required" ? .orange : .secondary)
@@ -347,7 +388,7 @@ struct CompanyBadge: View {
     var body: some View {
         let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).prefix(2)
         let initials = words.map { String($0.prefix(1)).uppercased() }.joined()
-        let hue = Double(abs(name.lowercased().unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 360 })) / 360
+        let hue = 0.30 + Double(abs(name.lowercased().unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 360 })) / 360 * 0.32   // greens to blues
         Text(initials.isEmpty ? "?" : initials)
             .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
@@ -356,4 +397,52 @@ struct CompanyBadge: View {
                                        startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
             .help(name)
     }
+}
+
+/// Industry, job type and grouping menus above the job list.
+struct ListControls: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let s = model.settings
+        HStack(spacing: 10) {
+            Menu {
+                Button("All industries") { update { $0.filterIndustries = [] } }
+                Divider()
+                ForEach(industries, id: \.self) { i in
+                    Toggle(i, isOn: Binding(get: { s.filterIndustries.contains(i) }, set: { on in
+                        update { x in if on { x.filterIndustries.append(i) } else { x.filterIndustries.removeAll { $0 == i } } }
+                    }))
+                }
+            } label: { Label(summary(s.filterIndustries, all: "All industries"), systemImage: "building.2") }
+            .fixedSize()
+            Menu {
+                Button("All job types") { update { $0.filterCategories = [] } }
+                Divider()
+                ForEach(s.categories, id: \.self) { c in
+                    Toggle(c, isOn: Binding(get: { s.filterCategories.contains(c) }, set: { on in
+                        update { x in if on { x.filterCategories.append(c) } else { x.filterCategories.removeAll { $0 == c } } }
+                    }))
+                }
+            } label: { Label(summary(s.filterCategories, all: "All job types"), systemImage: "tag") }
+            .fixedSize()
+            Picker(selection: model.binding(\.groupBy)) {
+                Text("No groups").tag("none")
+                Text("Group by job type").tag("type")
+                Text("Group by industry").tag("industry")
+                Text("Group by company").tag("company")
+                Text("Group by full/part-time").tag("employment")
+            } label: { Image(systemName: "square.grid.2x2") }
+            .fixedSize()
+            if !s.filterIndustries.isEmpty || !s.filterCategories.isEmpty {
+                Button("Clear") { update { $0.filterIndustries = []; $0.filterCategories = [] } }.buttonStyle(.link)
+            }
+            Spacer()
+        }
+        .menuStyle(.button)
+        .controlSize(.regular)
+    }
+    private func summary(_ list: [String], all: String) -> String {
+        list.isEmpty ? all : list.count == 1 ? list[0] : "\(list.count) selected"
+    }
+    private func update(_ f: (inout ScoutSettings) -> Void) { var x = model.settings; f(&x); model.settings = x }
 }

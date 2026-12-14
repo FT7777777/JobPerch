@@ -70,12 +70,12 @@ struct WFHScoutApp: App {
 func appAccent(_ name: String) -> Color {
     switch name {
     case "blue": return .blue
-    case "purple": return .purple
     case "green": return .green
-    case "orange": return .orange
     case "teal": return .teal
+    case "mint": return .mint
+    case "cyan": return .cyan
     case "indigo": return .indigo
-    default: return .pink
+    default: return Color(red: 0.07, green: 0.58, blue: 0.70)   // "ocean": the icon's blue-green
     }
 }
 

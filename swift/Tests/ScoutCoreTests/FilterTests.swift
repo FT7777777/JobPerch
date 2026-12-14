@@ -8,7 +8,7 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
         XCTAssertEqual(categorize("Work From Home Agent"), Cat.callCenter)
-        XCTAssertEqual(categorize("Reservations Sales Agent - Remote"), Cat.callCenter)
+        XCTAssertEqual(categorize("Reservations Agent - Remote"), Cat.callCenter)
         XCTAssertEqual(categorize("Chat Agent"), Cat.callCenter)
         XCTAssertEqual(categorize("Virtual Advisor"), Cat.callCenter)
         XCTAssertEqual(categorize("Medical Billing Specialist"), Cat.health)

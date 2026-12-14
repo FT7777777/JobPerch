@@ -5,10 +5,13 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 <!-- new versions are added below this line by scripts/build.sh -->
 
 ## 2.0.2 — Dec 14, 2026
-- 114 more employers that hire remote call center, contact center and customer support agents (BPOs like Genpact, Everise, ACD Direct, Boldr and Peak Support, plus Five9, Talkdesk, U-Haul, Sunrun, Gusto's peers, insurers, lenders and more).
-- More titles count as call & contact center jobs: work-from-home and virtual agents, reservations, chat and voice agents, inbound sales, and more search words at every company.
-- About 25 new settings: job types to show, companies to never show, words a title must have, only US-wide jobs, maximum time to apply, hide applied jobs after a few days, call center jobs first, search speed, notification rules and sound, which browser opens Apply, mark applied when you click Apply, start page, light or dark, text size, solid cards, pay per hour or per year, and choosing what each job shows.
-- Colored company initials next to each job, and a Reset all settings button.
+- New blue-and-green look: new icon, a blue-green "ocean" accent by default, and no more pink.
+- 283 more employers: big banks and credit unions (Citi, U.S. Bank, TD, Huntington, M&T, Ally, BECU, Delta Community, Georgia's Own…), mortgage and student-loan servicers, car, home and pet insurers, health plans (Elevance, HCSC, Blue Cross plans, Oscar, Devoted…), life insurance and retirement companies, claims administrators like Sedgwick, and third-party contact centers (Concentrix, TELUS Digital, Datamark, NexRep, Genpact, Everise, ACD Direct, Boldr and more).
+- Filter the job list by industry and job type, group it by job type, industry, company or full/part-time, and sort by job type, industry or quickest to apply.
+- More titles count as call & contact center jobs (work-from-home and virtual agents, reservations, chat and voice agents), with more search words at every company.
+- About 25 new settings: companies to never show, words a title must have, only US-wide jobs, maximum time to apply, hide applied jobs after a few days, call center jobs first, search speed, notification rules and sound, which browser opens Apply, mark applied when you click Apply, start page, light or dark, text size, solid cards, pay per hour or per year, and what each job shows. Plus Reset all settings.
+- Colored company initials next to each job (no logos).
+- Smoother: settings and sliders save in the background.
 
 ## 2.0.1 — Dec 14, 2026
 - About 400 achievements in 11 groups (searching, applying, big days, streaks, timing, every job type, pay, top jobs, interviews and offers, staying safe, your setup), with bronze-to-diamond tiers, an "Almost there" row and filters.

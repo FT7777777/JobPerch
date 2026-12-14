@@ -206,7 +206,7 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Interface: show one-line summaries, compact rows, group by job type.
     public var showSummaries = true
     public var compactRows = false
-    public var accent = "pink"
+    public var accent = "ocean"
     /// Job boards you switched off.
     public var disabledBoards: [String] = []
     /// Only show these job types (Full-time, Part-time…); empty = all.
@@ -263,6 +263,12 @@ public struct Settings: Codable, Hashable, Sendable {
     public var highlightNewHours: Int = 24
     /// Show call & contact center jobs first within the same star rating.
     public var callCenterFirst: Bool = true
+    /// Group the job list: none, type, industry, company or employment.
+    public var groupBy: String = "none"
+    /// Only show these industries; empty = all.
+    public var filterIndustries: [String] = []
+    /// Only show these job types in the list; empty = all.
+    public var filterCategories: [String] = []
 
     public init() {}
 
@@ -271,7 +277,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, groupBy, filterIndustries, filterCategories
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -296,7 +302,8 @@ public struct Settings: Codable, Hashable, Sendable {
         weightCompany = v(.weightCompany, 1.0); weightPay = v(.weightPay, 1.0); weightDegree = v(.weightDegree, 1.0)
         weightReal = v(.weightReal, 1.0); weightFit = v(.weightFit, 1.0)
         minStars = v(.minStars, 0.0); hideDegreeRequired = v(.hideDegreeRequired, false)
-        showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "pink")
+        showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "ocean")
+        if ["pink", "purple", "orange"].contains(accent) { accent = "ocean" }   // 2.0.2: blue and green only
         disabledBoards = v(.disabledBoards, [])
         jobTypesShown = v(.jobTypesShown, base.jobTypesShown)
         blockedCompanies = v(.blockedCompanies, base.blockedCompanies)
@@ -325,6 +332,9 @@ public struct Settings: Codable, Hashable, Sendable {
         showCelebrations = v(.showCelebrations, base.showCelebrations)
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
+        groupBy = v(.groupBy, base.groupBy)
+        filterIndustries = v(.filterIndustries, base.filterIndustries)
+        filterCategories = v(.filterCategories, base.filterCategories)
         if let t: String = try? c.decodeIfPresent(String.self, forKey: .dailySearchTime) { dailySearchTime = t }
         else {
             // Carry over the earlier version's morning search.
@@ -382,6 +392,9 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(showCelebrations, forKey: .showCelebrations)
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
+        try c.encode(groupBy, forKey: .groupBy)
+        try c.encode(filterIndustries, forKey: .filterIndustries)
+        try c.encode(filterCategories, forKey: .filterCategories)
     }
 }
 

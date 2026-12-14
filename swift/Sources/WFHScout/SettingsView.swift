@@ -200,7 +200,7 @@ struct AppearanceSettings: View {
     var body: some View {
         Form {
             Picker("Accent color", selection: model.binding(\.accent)) {
-                ForEach(["pink", "purple", "indigo", "blue", "teal", "green", "orange"], id: \.self) { c in
+                ForEach(["ocean", "blue", "teal", "green", "mint", "cyan", "indigo"], id: \.self) { c in
                     Label(c.capitalized, systemImage: "circle.fill").foregroundStyle(appAccent(c)).tag(c)
                 }
             }

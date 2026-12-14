@@ -55,6 +55,9 @@ final class AppModel {
     func reload() {
         let (c, s, r) = store.read { ($0, $1, $2) }
         companies = c; state = s; results = r
+        var ind: [String: String] = [:]
+        for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
+        industryByCompany = ind
         history = store.history()
         var st = state
         let a = ScoutCore.achievements(&st)
@@ -151,8 +154,9 @@ final class AppModel {
     func saveSettings(_ s: ScoutSettings) {
         let old = state.settings
         state.settings = s
+        guard s != old else { return }
         store.write { _, st, _ in st.settings = s }
-        store.persist()
+        store.persistSoon()   // sliders and toggles can change many times a second
         Home.set(s.homeState)
         let weightsChanged = [old.weightCompany, old.weightPay, old.weightDegree, old.weightReal, old.weightFit] != [s.weightCompany, s.weightPay, s.weightDegree, s.weightReal, s.weightFit]
         if weightsChanged { store.rerateAll(); results = store.results }
@@ -209,6 +213,26 @@ final class AppModel {
         settings = s
         store.write { _, st, _ in st.bump(Counter.trusted) }; store.persistSoon(); reload()
         show("\(company) won't be flagged as a scam again")
+    }
+
+    /// Industry of each company (by lowercased name), refreshed on reload.
+    var industryByCompany: [String: String] = [:]
+
+    /// A job's industry: from its company's group, or else guessed from the kind of job.
+    func industry(of j: Job) -> String {
+        if let i = industryByCompany[j.company.lowercased()], i != "Other" { return i }
+        switch j.category {
+        case Cat.callCenter, Cat.service: return "Call centers & outsourcing"
+        case Cat.finance, Cat.accounting: return "Banking & finance"
+        case Cat.insClaim: return "Insurance"
+        case Cat.health, Cat.clinical: return "Healthcare"
+        case Cat.it, Cat.tech, Cat.ai: return "Tech & telecom"
+        case Cat.education: return "Education"
+        case Cat.translation: return "Translation"
+        case Cat.realEstate: return "Home, energy & services"
+        case Cat.logistics: return "Travel & transportation"
+        default: return "Other"
+        }
     }
 
     func appliedDate(_ j: Job) -> Date? { state.tracker[j.id]?.applied ?? state.applied[j.id] }

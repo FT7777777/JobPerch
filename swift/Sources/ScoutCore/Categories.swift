@@ -135,3 +135,26 @@ public func categorize(_ title: String, includeSenior: Bool = false) -> String? 
     if !includeSenior && reSenior.matches(reNotSenior.replace(title, with: "")) { return nil }
     return catDefs.first { $0.re.matches(title) }?.name
 }
+
+// MARK: - Industries
+
+/// Industries used to filter, sort and group jobs, from the company's group name.
+public let industries = ["Call centers & outsourcing", "Banking & finance", "Insurance", "Healthcare", "Tech & telecom", "Retail & e-commerce",
+                         "Travel & transportation", "Education", "Government & nonprofit", "Home, energy & services", "Staffing", "Translation", "Other"]
+
+public func industryOf(_ group: String) -> String {
+    let g = group.lowercased()
+    if g.contains("translation") || g.contains("language") { return "Translation" }
+    if g.contains("health") || g.contains("pharma") || g.contains("medical") { return "Healthcare" }
+    if g.contains("insur") || g.contains("claims") || g.contains("broker") || g.contains("retirement") { return "Insurance" }
+    if g.contains("bank") || g.contains("financ") || g.contains("mortgage") || g.contains("loan") || g.contains("invest") || g.contains("wealth") || g.contains("credit") { return "Banking & finance" }
+    if g.contains("call") || g.contains("contact") || g.contains("outsourc") || g.contains("work-at-home") || g.contains("customer experience") { return "Call centers & outsourcing" }
+    if g.contains("tech") || g.contains("saas") || g.contains("telecom") || g.contains("software") || g.contains("ai ") || g.hasPrefix("ai") { return "Tech & telecom" }
+    if g.contains("retail") || g.contains("commerce") { return "Retail & e-commerce" }
+    if g.contains("travel") || g.contains("hospitality") || g.contains("transport") || g.contains("auto") { return "Travel & transportation" }
+    if g.contains("educat") || g.contains("tutor") { return g.contains("government") ? "Government & nonprofit" : "Education" }
+    if g.contains("government") || g.contains("nonprofit") { return "Government & nonprofit" }
+    if g.contains("staffing") || g.contains("recruit") { return "Staffing" }
+    if g.contains("energy") || g.contains("utilit") || g.contains("solar") || g.contains("home") || g.contains("security") || g.contains("real estate") { return "Home, energy & services" }
+    return "Other"
+}

@@ -195,8 +195,8 @@ func tierColors(_ tier: Int) -> [Color] {
     case ...2: return [Color(red: 0.85, green: 0.55, blue: 0.3), Color(red: 0.65, green: 0.38, blue: 0.2)]
     case 3...4: return [Color(white: 0.82), Color(white: 0.55)]
     case 5...6: return [.yellow, .orange]
-    case 7...9: return [.mint, .teal, .blue]
-    default: return [.pink, .purple, .indigo]
+    case 7...9: return [.mint, .green, .teal]
+    default: return [.cyan, .blue, .indigo]
     }
 }
 

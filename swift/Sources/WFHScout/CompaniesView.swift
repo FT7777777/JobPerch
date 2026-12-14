@@ -31,7 +31,7 @@ struct CompaniesView: View {
                         HStack(spacing: 6) {
                             Text(c.name).bold()
                             if c.origin == "auto" { Chip(text: "found automatically", color: .blue) }
-                            if c.origin == "catalog" { Chip(text: "shared list", color: .purple) }
+                            if c.origin == "catalog" { Chip(text: "shared list", color: .blue) }
                         }
                         Text(c.group).font(.caption).foregroundStyle(.secondary)
                     }
