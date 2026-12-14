@@ -303,6 +303,14 @@ struct JobRow: View {
                         Button("Hide this job") { model.hide(j) }
                         Button("Report as a scam…", role: .destructive) { model.reportScam(j) }
                         Divider()
+                        Menu("Copy my details") {
+                            ForEach(myDetailFields.filter { !(model.settings.myDetails[$0.key] ?? "").isEmpty }, id: \.key) { f in
+                                Button(f.label) { copyText(model.settings.myDetails[f.key] ?? ""); model.show("\(f.label) copied") }
+                            }
+                            if myDetailFields.allSatisfy({ (model.settings.myDetails[$0.key] ?? "").isEmpty }) {
+                                Text("Add them in Settings › My details")
+                            }
+                        }
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
@@ -726,4 +734,16 @@ struct WelcomeCard: View {
             }
         }
     }
+}
+
+/// Fields you can save once and copy into application forms.
+let myDetailFields: [(key: String, label: String, prompt: String)] = [
+    ("name", "Full name", "Jane Smith"), ("email", "Email", "jane@example.com"), ("phone", "Phone", "(555) 123-4567"),
+    ("city", "City and state", "Atlanta, GA"), ("linkedin", "LinkedIn", "https://www.linkedin.com/in/…"),
+    ("portfolio", "Website or portfolio", "https://…"), ("pitch", "Short pitch", "2–3 sentences about you"),
+    ("why", "Why remote work", "Why you're a good fit for remote work"),
+]
+
+func copyText(_ text: String) {
+    NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
 }

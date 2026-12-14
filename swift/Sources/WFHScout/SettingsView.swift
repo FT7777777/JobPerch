@@ -16,6 +16,7 @@ struct SettingsView: View {
             AppearanceSettings().tabItem { Label("Appearance", systemImage: "paintpalette") }
             BehaviorSettings().tabItem { Label("Apply & links", systemImage: "cursorarrow.click") }
             ResumeSettings().tabItem { Label("Resume", systemImage: "doc.text") }
+            MyDetailsSettings().tabItem { Label("My details", systemImage: "person.text.rectangle") }
             ComfortSettings().tabItem { Label("Comfort & data", systemImage: "sparkles") }
         }
         if embedded { tabs.padding(16) } else { tabs.frame(width: 760, height: 620) }
@@ -413,5 +414,39 @@ struct SoundPicker: View {
             Button { model.play(model.settings[keyPath: key]) } label: { Image(systemName: "play.circle") }
                 .buttonStyle(.borderless).help("Play").disabled(model.settings[keyPath: key] == "off")
         }
+    }
+}
+
+/// Your details, saved once and copied into application forms from each job's … menu.
+struct MyDetailsSettings: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Form {
+            Section {
+                Text("Save these once, then copy them into application forms from any job's … menu › Copy my details. They stay on this Mac and are never sent anywhere.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Section {
+                ForEach(myDetailFields, id: \.key) { f in
+                    if f.key == "pitch" || f.key == "why" {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(f.label)
+                            TextEditor(text: binding(f.key)).font(.body).frame(minHeight: 60)
+                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.secondary.opacity(0.3)))
+                        }
+                    } else {
+                        HStack {
+                            TextField(f.label, text: binding(f.key), prompt: Text(f.prompt))
+                            Button { copyText(model.settings.myDetails[f.key] ?? ""); model.show("\(f.label) copied") } label: { Image(systemName: "doc.on.doc") }
+                                .buttonStyle(.borderless).help("Copy").disabled((model.settings.myDetails[f.key] ?? "").isEmpty)
+                        }
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+    private func binding(_ key: String) -> Binding<String> {
+        Binding(get: { model.settings.myDetails[key] ?? "" }, set: { v in var x = model.settings; x.myDetails[key] = v; model.settings = x })
     }
 }
