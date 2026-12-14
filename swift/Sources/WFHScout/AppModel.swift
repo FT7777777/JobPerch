@@ -14,6 +14,8 @@ final class AppModel {
     var state = AppState()
     var results: [Job] = []
     var progress = ScanProgress()
+    /// The page showing in the window.
+    var page: SidebarItem = .jobs
     /// Set only when they actually change, so the job list doesn't redraw on every progress tick.
     var searching = false
     var hasStatus = false

@@ -5,6 +5,7 @@ Every version installs itself automatically. To install fresh, download the late
 ## 2.0.8 — Dec 14, 2026
 - Easier to read: each job shows its key facts in one plain line (pay, full or part time, who can apply, degree, time to apply, when it was posted), with just three colored badges underneath (job type, verified employer, competition).
 - A welcome card before your first search explains WFH Scout in three steps.
+- Simpler sidebar: Jobs, Saved, More Job Sites · My Companies · Applied, Achievements. Add Companies is now a button on My Companies, and past searches are a Past searches button on the Jobs page, each with a Back link.
 - The Quick searches list in the sidebar starts folded so the sidebar is shorter, and remembers whether you opened it.
 
 ## 2.0.7 — Dec 14, 2026

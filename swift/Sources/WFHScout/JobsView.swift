@@ -171,7 +171,12 @@ struct ProgressCard: View {
                     .help("Search every company and job board for new remote jobs (⌘R)")
                     VStack(alignment: .leading, spacing: 2) {
                         if let last = model.state.lastScan {
-                            Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.headline)
+                            HStack(spacing: 8) {
+                                Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.headline)
+                                Button { model.page = .history } label: { Label("Past searches", systemImage: "clock.arrow.circlepath") }
+                                    .buttonStyle(.link).font(.callout)
+                                    .help("See and reopen your last 30 searches")
+                            }
                         } else {
                             Text("You haven't searched yet").font(.headline)
                         }

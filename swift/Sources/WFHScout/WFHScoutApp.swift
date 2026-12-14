@@ -84,8 +84,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     /// Sidebar sections.
     static let groups: [(title: String, items: [SidebarItem])] = [
-        ("Find jobs", [.jobs, .saved, .sites]), ("Companies", [.companies, .add]),
-        ("Your progress", [.applied, .achievements, .history]),
+        ("Find jobs", [.jobs, .saved, .sites]), ("Companies", [.companies]),
+        ("Your progress", [.applied, .achievements]),
     ]
     /// One line under the page title saying what the page is for.
     var subtitle: String {
@@ -98,6 +98,14 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "Track where you applied"
         case .achievements: return "Badges for searching and applying"
         case .history: return "Your last 30 searches"
+        }
+    }
+    /// Pages reached from inside another page highlight that page in the sidebar.
+    var sidebarParent: SidebarItem {
+        switch self {
+        case .add: return .companies
+        case .history: return .jobs
+        default: return self
         }
     }
     /// Each page's color in the sidebar.
@@ -131,12 +139,11 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
-    @State private var section: SidebarItem = .jobs
     @State private var startApplied = false
 
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { section }, set: { section = $0 ?? .jobs })) {
+            List(selection: Binding(get: { model.page.sidebarParent }, set: { model.page = $0 ?? .jobs })) {
                 ForEach(SidebarItem.groups, id: \.title) { g in
                     Section(g.title) {
                         ForEach(g.items) { s in
@@ -157,11 +164,11 @@ struct ContentView: View {
             .onAppear {
                 guard !startApplied else { return }
                 startApplied = true
-                if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { section = s }
+                if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
             }
         } detail: {
             Group {
-                switch section {
+                switch model.page {
                 case .jobs: JobsView()
                 case .companies: CompaniesView()
                 case .add: AddCompaniesView()
@@ -169,19 +176,19 @@ struct ContentView: View {
                 case .achievements: AchievementsView()
                 case .saved: SavedView()
                 case .sites: JobSitesView()
-                case .history: HistoryView(openJobs: { section = .jobs })
+                case .history: HistoryView(openJobs: { model.page = .jobs })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { AppBackdrop() }
-            .navigationTitle(section.rawValue)
-            .navigationSubtitle(section.subtitle)
+            .navigationTitle(model.page.rawValue)
+            .navigationSubtitle(model.page.subtitle)
         }
         .overlay(alignment: .bottom) { ToastView() }
         .background {
             // ⌘1…⌘7 jump between pages.
             ForEach(Array(SidebarItem.allCases.enumerated()), id: \.offset) { i, item in
-                Button("") { section = item }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command).hidden()
+                Button("") { model.page = item }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command).hidden()
             }
         }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }

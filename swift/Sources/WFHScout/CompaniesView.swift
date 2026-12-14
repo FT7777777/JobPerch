@@ -11,7 +11,14 @@ struct CompaniesView: View {
     var body: some View {
         let list = filtered
         VStack(spacing: 0) {
-            DiscoveryPanel().padding(.horizontal, 16).padding(.top, 12)
+            HStack {
+                Button { model.page = .add } label: { Label("Add Companies", systemImage: "plus.circle.fill").font(.headline) }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .help("Add employers by link, a pasted list or your bookmarks")
+                Spacer()
+            }
+            .padding(.horizontal, 16).padding(.top, 12)
+            DiscoveryPanel().padding(.horizontal, 16).padding(.top, 10)
             HStack(spacing: 10) {
                 Picker("Show", selection: $filter) {
                     Text("All").tag("all"); Text("With jobs").tag("ok"); Text("None right now").tag("nomatch")
@@ -157,6 +164,8 @@ struct AddCompaniesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                Button { model.page = .companies } label: { Label("Back to My Companies", systemImage: "chevron.left") }
+                    .buttonStyle(.link)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Add one company").font(.title3.bold())
                     HStack {

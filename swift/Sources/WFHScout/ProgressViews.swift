@@ -259,6 +259,8 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                Button { model.page = .jobs } label: { Label("Back to Jobs", systemImage: "chevron.left") }
+                    .buttonStyle(.link)
                 HStack {
                     Text("Your last 30 searches").font(.title2.bold())
                     Spacer()
