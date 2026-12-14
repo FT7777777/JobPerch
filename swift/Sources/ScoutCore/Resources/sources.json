@@ -1,50 +1,368 @@
 [
-  {"name": "Remotive", "url": "https://remotive.com/api/remote-jobs?{q}",
-   "queries": ["category=customer-support", "search=data%20entry", "search=claims", "search=medical%20billing", "search=administrative", "search=customer%20service", "search=call%20center", "category=all-others"], "rawQueries": true,
-   "items": "jobs",
-   "fields": {"id": "id", "title": "title", "company": "company_name", "location": "candidate_required_location", "desc": "description",
-              "posted": "publication_date", "url": "url", "pay": "salary"}},
-  {"name": "Himalayas", "url": "https://himalayas.app/jobs/api/search?country=US&q={q}",
-   "queries": ["customer service", "customer support", "call center", "contact center", "data entry", "administrative assistant", "claims", "medical billing", "insurance", "benefits"],
-   "items": "jobs", "locationPrefix": "Remote - ",
-   "fields": {"id": "guid", "title": "title", "company": "companyName", "location": "locationRestrictions", "desc": "description",
-              "posted": "pubDate", "url": "guid", "applyUrl": "applicationLink", "payMin": "minSalary", "payMax": "maxSalary",
-              "payPeriod": "salaryPeriod", "currency": "currency"}},
-  {"name": "RemoteOK", "url": "https://remoteok.com/api", "items": "", "skip": 1,
-   "fields": {"id": "id", "title": "position", "company": "company", "location": "location", "desc": "description", "posted": "epoch",
-              "url": "url", "applyUrl": "apply_url", "payMin": "salary_min", "payMax": "salary_max"}, "payPeriod": "year"},
-  {"name": "Jobicy", "url": "https://jobicy.com/api/v2/remote-jobs?count=50&geo=usa&industry={q}",
-   "queries": ["supporting", "admin", "healthcare", "accounting-finance", "insurance"], "items": "jobs", "locationPrefix": "Remote - ",
-   "fields": {"id": "id", "title": "jobTitle", "company": "companyName", "location": "jobGeo", "desc": "jobDescription", "posted": "pubDate",
-              "url": "url", "payMin": "salaryMin|annualSalaryMin", "payMax": "salaryMax|annualSalaryMax", "payPeriod": "salaryPeriod", "currency": "salaryCurrency"}},
-  {"name": "The Muse", "url": "https://www.themuse.com/api/public/jobs?page={page}&location=Flexible%20%2F%20Remote&category={q}",
-   "queries": ["Customer Service", "Administration and Office", "Healthcare", "Insurance"], "pages": [0, 1, 2], "items": "results",
-   "fields": {"id": "id", "title": "name", "company": "company.name", "location": "locations.*.name", "desc": "contents",
-              "posted": "publication_date", "url": "refs.landing_page"}},
-  {"name": "We Work Remotely", "kind": "rss", "url": "https://weworkremotely.com/categories/{q}.rss",
-   "queries": ["remote-customer-support-jobs", "remote-sales-and-marketing-jobs", "all-other-remote-jobs", "remote-management-and-finance-jobs"],
-   "companyFromTitle": true,
-   "fields": {"id": "guid", "title": "title", "location": "region", "desc": "description", "posted": "pubDate", "url": "link"}},
-  {"name": "Working Nomads", "url": "https://www.workingnomads.com/api/exposed_jobs/", "items": "", "locationPrefix": "Remote - ",
-   "fields": {"id": "url", "title": "title", "company": "company_name", "location": "location", "desc": "description", "posted": "pub_date", "url": "url"}},
-  {"name": "Arbeitnow", "url": "https://www.arbeitnow.com/api/job-board-api?page={page}", "pages": [1, 2, 3], "items": "data", "remote": false,
-   "fields": {"id": "slug", "title": "title", "company": "company_name", "location": "location", "desc": "description", "posted": "created_at", "url": "url"}},
-  {"name": "USAJOBS", "url": "https://data.usajobs.gov/api/search?RemoteIndicator=True&ResultsPerPage=100&Keyword={q}",
-   "queries": ["customer service", "contact center", "administrative", "claims", "medical records", "data"],
-   "headers": {"Host": "data.usajobs.gov", "User-Agent": "{setting:usajobsEmail}", "Authorization-Key": "{setting:usajobsKey}"},
-   "requires": ["usajobsKey", "usajobsEmail"], "items": "SearchResult.SearchResultItems", "locationPrefix": "Remote - ", "isEmployerSite": true,
-   "fields": {"id": "MatchedObjectDescriptor.PositionID", "title": "MatchedObjectDescriptor.PositionTitle",
-              "company": "MatchedObjectDescriptor.OrganizationName|MatchedObjectDescriptor.DepartmentName",
-              "location": "MatchedObjectDescriptor.PositionLocationDisplay", "desc": "MatchedObjectDescriptor.UserArea.Details.JobSummary",
-              "posted": "MatchedObjectDescriptor.PublicationStartDate", "url": "MatchedObjectDescriptor.PositionURI",
-              "payMin": "MatchedObjectDescriptor.PositionRemuneration.0.MinimumRange", "payMax": "MatchedObjectDescriptor.PositionRemuneration.0.MaximumRange",
-              "payPeriod": "MatchedObjectDescriptor.PositionRemuneration.0.RateIntervalCode"}},
-  {"name": "Adzuna", "url": "https://api.adzuna.com/v1/api/jobs/us/search/1?app_id={setting:adzunaId}&app_key={setting:adzunaKey}&results_per_page=50&max_days_old={days}&what={q}&content-type=application/json",
-   "queries": ["@terms"], "termsMax": 10, "queryPrefix": "remote ", "requires": ["adzunaId", "adzunaKey"], "items": "results", "remote": false,
-   "ignorePayIf": "salary_is_predicted",
-   "fields": {"id": "id", "title": "title", "company": "company.display_name", "location": "location.display_name", "desc": "description",
-              "posted": "created", "url": "redirect_url", "payMin": "salary_min", "payMax": "salary_max"}},
-  {"name": "Jooble", "kind": "post-json", "url": "https://jooble.org/api/{setting:joobleKey}", "body": "{\"keywords\": \"{q}\", \"location\": \"United States\", \"page\": \"1\"}",
-   "queries": ["@terms"], "termsMax": 10, "queryPrefix": "remote ", "requires": ["joobleKey"], "items": "jobs", "remote": false,
-   "fields": {"id": "id", "title": "title", "company": "company", "location": "location", "desc": "snippet", "posted": "updated", "url": "link", "pay": "salary"}}
+ {
+  "name": "Remotive",
+  "url": "https://remotive.com/api/remote-jobs?{q}",
+  "queries": [
+   "category=customer-support",
+   "search=data%20entry",
+   "search=claims",
+   "search=medical%20billing",
+   "search=administrative",
+   "search=customer%20service",
+   "search=call%20center",
+   "category=all-others"
+  ],
+  "rawQueries": true,
+  "items": "jobs",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "company": "company_name",
+   "location": "candidate_required_location",
+   "desc": "description",
+   "posted": "publication_date",
+   "url": "url",
+   "pay": "salary"
+  }
+ },
+ {
+  "name": "Himalayas",
+  "url": "https://himalayas.app/jobs/api/search?country=US&q={q}",
+  "queries": [
+   "customer service",
+   "customer support",
+   "call center",
+   "contact center",
+   "data entry",
+   "administrative assistant",
+   "claims",
+   "medical billing",
+   "insurance",
+   "benefits"
+  ],
+  "items": "jobs",
+  "locationPrefix": "Remote - ",
+  "fields": {
+   "id": "guid",
+   "title": "title",
+   "company": "companyName",
+   "location": "locationRestrictions",
+   "desc": "description",
+   "posted": "pubDate",
+   "url": "guid",
+   "applyUrl": "applicationLink",
+   "payMin": "minSalary",
+   "payMax": "maxSalary",
+   "payPeriod": "salaryPeriod",
+   "currency": "currency"
+  }
+ },
+ {
+  "name": "RemoteOK",
+  "url": "https://remoteok.com/api",
+  "items": "",
+  "skip": 1,
+  "fields": {
+   "id": "id",
+   "title": "position",
+   "company": "company",
+   "location": "location",
+   "desc": "description",
+   "posted": "epoch",
+   "url": "url",
+   "applyUrl": "apply_url",
+   "payMin": "salary_min",
+   "payMax": "salary_max"
+  },
+  "payPeriod": "year"
+ },
+ {
+  "name": "Jobicy",
+  "url": "https://jobicy.com/api/v2/remote-jobs?count=50&geo=usa&industry={q}",
+  "queries": [
+   "supporting",
+   "admin",
+   "healthcare",
+   "accounting-finance",
+   "insurance"
+  ],
+  "items": "jobs",
+  "locationPrefix": "Remote - ",
+  "fields": {
+   "id": "id",
+   "title": "jobTitle",
+   "company": "companyName",
+   "location": "jobGeo",
+   "desc": "jobDescription",
+   "posted": "pubDate",
+   "url": "url",
+   "payMin": "salaryMin|annualSalaryMin",
+   "payMax": "salaryMax|annualSalaryMax",
+   "payPeriod": "salaryPeriod",
+   "currency": "salaryCurrency"
+  }
+ },
+ {
+  "name": "The Muse",
+  "url": "https://www.themuse.com/api/public/jobs?page={page}&location=Flexible%20%2F%20Remote&category={q}",
+  "queries": [
+   "Customer Service",
+   "Administration and Office",
+   "Healthcare",
+   "Insurance"
+  ],
+  "pages": [
+   0,
+   1,
+   2
+  ],
+  "items": "results",
+  "fields": {
+   "id": "id",
+   "title": "name",
+   "company": "company.name",
+   "location": "locations.*.name",
+   "desc": "contents",
+   "posted": "publication_date",
+   "url": "refs.landing_page"
+  }
+ },
+ {
+  "name": "We Work Remotely",
+  "kind": "rss",
+  "url": "https://weworkremotely.com/categories/{q}.rss",
+  "queries": [
+   "remote-customer-support-jobs",
+   "remote-sales-and-marketing-jobs",
+   "all-other-remote-jobs",
+   "remote-management-and-finance-jobs"
+  ],
+  "companyFromTitle": true,
+  "fields": {
+   "id": "guid",
+   "title": "title",
+   "location": "region",
+   "desc": "description",
+   "posted": "pubDate",
+   "url": "link"
+  }
+ },
+ {
+  "name": "Working Nomads",
+  "url": "https://www.workingnomads.com/api/exposed_jobs/",
+  "items": "",
+  "locationPrefix": "Remote - ",
+  "fields": {
+   "id": "url",
+   "title": "title",
+   "company": "company_name",
+   "location": "location",
+   "desc": "description",
+   "posted": "pub_date",
+   "url": "url"
+  }
+ },
+ {
+  "name": "Arbeitnow",
+  "url": "https://www.arbeitnow.com/api/job-board-api?page={page}",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "items": "data",
+  "remote": false,
+  "fields": {
+   "id": "slug",
+   "title": "title",
+   "company": "company_name",
+   "location": "location",
+   "desc": "description",
+   "posted": "created_at",
+   "url": "url"
+  }
+ },
+ {
+  "name": "USAJOBS",
+  "url": "https://data.usajobs.gov/api/search?RemoteIndicator=True&ResultsPerPage=100&Keyword={q}",
+  "queries": [
+   "customer service",
+   "contact center",
+   "administrative",
+   "claims",
+   "medical records",
+   "data"
+  ],
+  "headers": {
+   "Host": "data.usajobs.gov",
+   "User-Agent": "{setting:usajobsEmail}",
+   "Authorization-Key": "{setting:usajobsKey}"
+  },
+  "requires": [
+   "usajobsKey",
+   "usajobsEmail"
+  ],
+  "items": "SearchResult.SearchResultItems",
+  "locationPrefix": "Remote - ",
+  "isEmployerSite": true,
+  "fields": {
+   "id": "MatchedObjectDescriptor.PositionID",
+   "title": "MatchedObjectDescriptor.PositionTitle",
+   "company": "MatchedObjectDescriptor.OrganizationName|MatchedObjectDescriptor.DepartmentName",
+   "location": "MatchedObjectDescriptor.PositionLocationDisplay",
+   "desc": "MatchedObjectDescriptor.UserArea.Details.JobSummary",
+   "posted": "MatchedObjectDescriptor.PublicationStartDate",
+   "url": "MatchedObjectDescriptor.PositionURI",
+   "payMin": "MatchedObjectDescriptor.PositionRemuneration.0.MinimumRange",
+   "payMax": "MatchedObjectDescriptor.PositionRemuneration.0.MaximumRange",
+   "payPeriod": "MatchedObjectDescriptor.PositionRemuneration.0.RateIntervalCode"
+  }
+ },
+ {
+  "name": "Adzuna",
+  "url": "https://api.adzuna.com/v1/api/jobs/us/search/1?app_id={setting:adzunaId}&app_key={setting:adzunaKey}&results_per_page=50&max_days_old={days}&what={q}&content-type=application/json",
+  "queries": [
+   "@terms"
+  ],
+  "termsMax": 10,
+  "queryPrefix": "remote ",
+  "requires": [
+   "adzunaId",
+   "adzunaKey"
+  ],
+  "items": "results",
+  "remote": false,
+  "ignorePayIf": "salary_is_predicted",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "company": "company.display_name",
+   "location": "location.display_name",
+   "desc": "description",
+   "posted": "created",
+   "url": "redirect_url",
+   "payMin": "salary_min",
+   "payMax": "salary_max"
+  }
+ },
+ {
+  "name": "Jooble",
+  "kind": "post-json",
+  "url": "https://jooble.org/api/{setting:joobleKey}",
+  "body": "{\"keywords\": \"{q}\", \"location\": \"United States\", \"page\": \"1\"}",
+  "queries": [
+   "@terms"
+  ],
+  "termsMax": 10,
+  "queryPrefix": "remote ",
+  "requires": [
+   "joobleKey"
+  ],
+  "items": "jobs",
+  "remote": false,
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "company": "company",
+   "location": "location",
+   "desc": "snippet",
+   "posted": "updated",
+   "url": "link",
+   "pay": "salary"
+  }
+ },
+ {
+  "name": "Jobspresso",
+  "kind": "rss",
+  "url": "https://jobspresso.co/?feed=job_feed",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  },
+  "note": "remote jobs, hand-checked listings"
+ },
+ {
+  "name": "NoDesk",
+  "kind": "rss",
+  "url": "https://nodesk.co/remote-jobs/index.xml",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Remote First Jobs",
+  "kind": "rss",
+  "url": "https://remotefirstjobs.com/rss/jobs.rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link"
+  },
+  "companyFromTitle": true
+ },
+ {
+  "name": "Authentic Jobs",
+  "kind": "rss",
+  "url": "https://authenticjobs.com/feed/",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link",
+   "company": "company",
+   "location": "location"
+  }
+ },
+ {
+  "name": "Himalayas (newest)",
+  "kind": "rss",
+  "url": "https://himalayas.app/jobs/rss",
+  "fields": {
+   "id": "guid|link",
+   "title": "title",
+   "desc": "content:encoded|description",
+   "posted": "pubDate",
+   "url": "link",
+   "company": "companyName",
+   "location": "locationRestriction"
+  },
+  "locationPrefix": "Remote - "
+ },
+ {
+  "name": "RemoteOK (support jobs)",
+  "url": "https://remoteok.com/api?tag={q}",
+  "items": "",
+  "skip": 1,
+  "fields": {
+   "id": "id",
+   "title": "position",
+   "company": "company",
+   "location": "location",
+   "desc": "description",
+   "posted": "epoch",
+   "url": "url",
+   "applyUrl": "apply_url",
+   "payMin": "salary_min",
+   "payMax": "salary_max"
+  },
+  "payPeriod": "year",
+  "queries": [
+   "customer-support",
+   "support",
+   "non-tech"
+  ]
+ }
 ]

@@ -1,0 +1,883 @@
+[
+ {
+  "name": "BetterHelp",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/betterhelp",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/betterhelp"
+ },
+ {
+  "name": "Noom",
+  "group": "Healthcare & telehealth",
+  "url": "https://www.noom.com/careers"
+ },
+ {
+  "name": "Modern Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/modernhealth",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/modernhealth"
+ },
+ {
+  "name": "Thirty Madison",
+  "group": "Healthcare & telehealth",
+  "url": "https://www.thirtymadison.com/careers"
+ },
+ {
+  "name": "Maven Clinic",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/mavenclinic",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/mavenclinic"
+ },
+ {
+  "name": "Carrot Fertility",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/carrotfertility",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/carrotfertility"
+ },
+ {
+  "name": "Progyny",
+  "group": "Healthcare & telehealth",
+  "url": "https://progyny.wd5.myworkdayjobs.com/progyny",
+  "ats": "Workday",
+  "atsUrl": "https://progyny.wd5.myworkdayjobs.com/progyny"
+ },
+ {
+  "name": "Transcarent",
+  "group": "Healthcare & telehealth",
+  "url": "https://www.transcarent.com/careers"
+ },
+ {
+  "name": "Collective Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/collectivehealth",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/collectivehealth"
+ },
+ {
+  "name": "Curative",
+  "group": "Healthcare & telehealth",
+  "url": "https://www.curative.com/careers"
+ },
+ {
+  "name": "Sana Benefits",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.lever.co/sanabenefits",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/sanabenefits"
+ },
+ {
+  "name": "Change Healthcare",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.ashbyhq.com/change",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/change"
+ },
+ {
+  "name": "Experity",
+  "group": "Healthcare & telehealth",
+  "url": "https://experity.wd108.myworkdayjobs.com/Experity_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://experity.wd108.myworkdayjobs.com/Experity_Careers"
+ },
+ {
+  "name": "Calm",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/calm",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/calm"
+ },
+ {
+  "name": "Virta Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.ashbyhq.com/virtahealth",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/virtahealth"
+ },
+ {
+  "name": "Medely",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.ashbyhq.com/medely",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/medely"
+ },
+ {
+  "name": "Aledade",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.lever.co/aledade",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/aledade"
+ },
+ {
+  "name": "Oak Street Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://www.oakstreethealth.com/careers"
+ },
+ {
+  "name": "agilon health",
+  "group": "Healthcare & telehealth",
+  "url": "https://agilonhealth.wd1.myworkdayjobs.com/External",
+  "ats": "Workday",
+  "atsUrl": "https://agilonhealth.wd1.myworkdayjobs.com/External"
+ },
+ {
+  "name": "Equip Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://jobs.ashbyhq.com/equip",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/equip"
+ },
+ {
+  "name": "Wellframe",
+  "group": "Healthcare & telehealth",
+  "url": "https://careers-healthedge.icims.com"
+ },
+ {
+  "name": "Pager Health",
+  "group": "Healthcare & telehealth",
+  "url": "https://boards.greenhouse.io/pagerhealth",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/pagerhealth"
+ },
+ {
+  "name": "Close",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/close",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/close"
+ },
+ {
+  "name": "Hotjar",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.lever.co/contentsquare",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/contentsquare"
+ },
+ {
+  "name": "Toggl",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.toggl.com"
+ },
+ {
+  "name": "Smartsheet",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/smartsheet",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/smartsheet"
+ },
+ {
+  "name": "Wrike",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/wrike",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/wrike"
+ },
+ {
+  "name": "ClickUp",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/clickup",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/clickup"
+ },
+ {
+  "name": "Velocity Global",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/pebl",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/pebl"
+ },
+ {
+  "name": "Papaya Global",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.papayaglobal.com"
+ },
+ {
+  "name": "Zola",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.zola.com/careers"
+ },
+ {
+  "name": "The Knot Worldwide",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/theknotworldwide",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/theknotworldwide"
+ },
+ {
+  "name": "Fiverr",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.smartrecruiters.com/fiverr",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/fiverr"
+ },
+ {
+  "name": "Upwork",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/upwork",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/upwork"
+ },
+ {
+  "name": "Care.com",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.care.com/careers"
+ },
+ {
+  "name": "Rover",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.lever.co/rover",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/rover"
+ },
+ {
+  "name": "TaskRabbit",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/taskrabbit",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/taskrabbit"
+ },
+ {
+  "name": "UserTesting",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://usertesting.wd12.myworkdayjobs.com/UserTesting",
+  "ats": "Workday",
+  "atsUrl": "https://usertesting.wd12.myworkdayjobs.com/UserTesting"
+ },
+ {
+  "name": "Thinkific",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/thinkific",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/thinkific"
+ },
+ {
+  "name": "WP Engine",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://wpengine.wd1.myworkdayjobs.com/WP_Engine",
+  "ats": "Workday",
+  "atsUrl": "https://wpengine.wd1.myworkdayjobs.com/WP_Engine"
+ },
+ {
+  "name": "Kinsta",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.lever.co/kinsta",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/kinsta"
+ },
+ {
+  "name": "DigitalOcean",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.digitalocean.com"
+ },
+ {
+  "name": "Linode",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.linode.com"
+ },
+ {
+  "name": "Fastly",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/fastly",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/fastly"
+ },
+ {
+  "name": "1Password",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/1password",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/1password"
+ },
+ {
+  "name": "LastPass",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/lastpass",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/lastpass"
+ },
+ {
+  "name": "Bitwarden",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/bitwarden",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/bitwarden"
+ },
+ {
+  "name": "Dashlane",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/dashlane",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/dashlane"
+ },
+ {
+  "name": "NordSec",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.nordsec.com/careers"
+ },
+ {
+  "name": "Surfshark",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/surfshark",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/surfshark"
+ },
+ {
+  "name": "Klaviyo",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/klaviyo",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/klaviyo"
+ },
+ {
+  "name": "Attentive",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/attentive",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/attentive"
+ },
+ {
+  "name": "Gorgias",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/gorgias",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/gorgias"
+ },
+ {
+  "name": "Kustomer",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.kustomer.com/careers"
+ },
+ {
+  "name": "Front",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/frontcareers",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/frontcareers"
+ },
+ {
+  "name": "Gladly",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.gladly.com/careers"
+ },
+ {
+  "name": "Sprout Social",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/sproutsocial",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/sproutsocial"
+ },
+ {
+  "name": "Hootsuite",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/hootsuite",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/hootsuite"
+ },
+ {
+  "name": "Later",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/later",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/later"
+ },
+ {
+  "name": "Typeform",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/typeform",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/typeform"
+ },
+ {
+  "name": "SurveyMonkey",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/surveymonkey",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/surveymonkey"
+ },
+ {
+  "name": "Qualtrics",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://www.qualtrics.com/careers"
+ },
+ {
+  "name": "Medallia",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://medallia.icims.com"
+ },
+ {
+  "name": "ServiceTitan",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://servicetitan.wd1.myworkdayjobs.com/ServiceTitan",
+  "ats": "Workday",
+  "atsUrl": "https://servicetitan.wd1.myworkdayjobs.com/ServiceTitan"
+ },
+ {
+  "name": "Jobber",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.ashbyhq.com/jobber",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/jobber"
+ },
+ {
+  "name": "Housecall Pro",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://boards.greenhouse.io/housecall",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/housecall"
+ },
+ {
+  "name": "Procore",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers.procore.com"
+ },
+ {
+  "name": "Entrata",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://jobs.lever.co/entrata",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/entrata"
+ },
+ {
+  "name": "RealPage",
+  "group": "Tech & SaaS (support, sales, ops)",
+  "url": "https://careers-realpagepms.icims.com"
+ },
+ {
+  "name": "Connections Academy",
+  "group": "Education & tutoring",
+  "url": "https://recruiting.ultipro.com/CON1019ACADE/JobBoard/c2b42121-092c-4125-8209-60593d2c63e0"
+ },
+ {
+  "name": "Princeton Review",
+  "group": "Education & tutoring",
+  "url": "https://www.princetonreview.com/careers"
+ },
+ {
+  "name": "Wiley",
+  "group": "Education & tutoring",
+  "url": "https://wiley.com/careers"
+ },
+ {
+  "name": "edX",
+  "group": "Education & tutoring",
+  "url": "https://careers.edx.org"
+ },
+ {
+  "name": "Guild",
+  "group": "Education & tutoring",
+  "url": "https://boards.greenhouse.io/guild",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/guild"
+ },
+ {
+  "name": "Handshake",
+  "group": "Education & tutoring",
+  "url": "https://jobs.ashbyhq.com/handshake",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/handshake"
+ },
+ {
+  "name": "Brainly",
+  "group": "Education & tutoring",
+  "url": "https://careers.brainly.com"
+ },
+ {
+  "name": "Newsela",
+  "group": "Education & tutoring",
+  "url": "https://boards.greenhouse.io/newsela",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/newsela"
+ },
+ {
+  "name": "Anthology",
+  "group": "Education & tutoring",
+  "url": "https://www.anthology.com/careers"
+ },
+ {
+  "name": "Ellucian",
+  "group": "Education & tutoring",
+  "url": "https://www.ellucian.com/careers"
+ },
+ {
+  "name": "Pluralsight",
+  "group": "Education & tutoring",
+  "url": "https://pluralsight.wd1.myworkdayjobs.com/en-US/Careers",
+  "ats": "Workday",
+  "atsUrl": "https://pluralsight.wd1.myworkdayjobs.com/en-US/Careers"
+ },
+ {
+  "name": "Skillsoft",
+  "group": "Education & tutoring",
+  "url": "https://boards.greenhouse.io/skillsoft",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/skillsoft"
+ },
+ {
+  "name": "BetterUp",
+  "group": "Education & tutoring",
+  "url": "https://jobs.ashbyhq.com/betterup",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/betterup"
+ },
+ {
+  "name": "Rev",
+  "group": "AI training & language",
+  "url": "https://jobs.ashbyhq.com/rev",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/rev"
+ },
+ {
+  "name": "TranscribeMe",
+  "group": "AI training & language",
+  "url": "https://www.transcribeme.com/jobs"
+ },
+ {
+  "name": "Verbit",
+  "group": "AI training & language",
+  "url": "https://www.verbit.ai/careers"
+ },
+ {
+  "name": "3Play Media",
+  "group": "AI training & language",
+  "url": "https://jobs.3playmedia.com"
+ },
+ {
+  "name": "Cactus Communications",
+  "group": "AI training & language",
+  "url": "https://careers-gta-cactusglobal.icims.com"
+ },
+ {
+  "name": "Sama",
+  "group": "AI training & language",
+  "url": "https://boards.greenhouse.io/samainc",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/samainc"
+ },
+ {
+  "name": "iMerit",
+  "group": "AI training & language",
+  "url": "https://www.imerit.net/careers"
+ },
+ {
+  "name": "CloudFactory",
+  "group": "AI training & language",
+  "url": "https://apply.workable.com/cloudfactory",
+  "ats": "Workable",
+  "atsUrl": "https://apply.workable.com/cloudfactory"
+ },
+ {
+  "name": "Labelbox",
+  "group": "AI training & language",
+  "url": "https://boards.greenhouse.io/labelbox",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/labelbox"
+ },
+ {
+  "name": "Snorkel AI",
+  "group": "AI training & language",
+  "url": "https://boards.greenhouse.io/snorkelai",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/snorkelai"
+ },
+ {
+  "name": "Toloka",
+  "group": "AI training & language",
+  "url": "https://boards.greenhouse.io/toloka",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/toloka"
+ },
+ {
+  "name": "OneForma",
+  "group": "AI training & language",
+  "url": "https://jobs.oneforma.com"
+ },
+ {
+  "name": "Vistaprint",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://careers.vistaprint.com"
+ },
+ {
+  "name": "Cricut",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://jobs.smartrecruiters.com/cricut",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/cricut"
+ },
+ {
+  "name": "Patagonia",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://patagonia.wd503.myworkdayjobs.com/PWCareers",
+  "ats": "Workday",
+  "atsUrl": "https://patagonia.wd503.myworkdayjobs.com/PWCareers"
+ },
+ {
+  "name": "StubHub",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://boards.greenhouse.io/stubhubinc",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/stubhubinc"
+ },
+ {
+  "name": "SeatGeek",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://boards.greenhouse.io/seatgeek",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/seatgeek"
+ },
+ {
+  "name": "Priceline",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://careers.priceline.com"
+ },
+ {
+  "name": "Evolve",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://boards.greenhouse.io/evolvevacationrental",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/evolvevacationrental"
+ },
+ {
+  "name": "Marriott",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://ejwl.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX"
+ },
+ {
+  "name": "Sonos",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://jobs.sonos.com"
+ },
+ {
+  "name": "Garmin",
+  "group": "Retail, e-commerce & travel",
+  "url": "https://careers.garmin.com"
+ },
+ {
+  "name": "Kelly",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://careers.kellyservices.com"
+ },
+ {
+  "name": "Addison Group",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://careers.addisongroup.com"
+ },
+ {
+  "name": "Belay",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://www.belaysolutions.com/careers"
+ },
+ {
+  "name": "Boldly",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://boards.greenhouse.io/boldly",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/boldly"
+ },
+ {
+  "name": "Prialto",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://www.prialto.com/careers"
+ },
+ {
+  "name": "Time Etc",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://www.timeetc.com/careers"
+ },
+ {
+  "name": "Wing Assistant",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://boards.greenhouse.io/wing",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/wing"
+ },
+ {
+  "name": "Athena",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://athenago.wd108.myworkdayjobs.com/athena",
+  "ats": "Workday",
+  "atsUrl": "https://athenago.wd108.myworkdayjobs.com/athena"
+ },
+ {
+  "name": "Magic",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://jobs.ashbyhq.com/magic",
+  "ats": "Ashby",
+  "atsUrl": "https://jobs.ashbyhq.com/magic"
+ },
+ {
+  "name": "FlexProfessionals",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://www.flexprofessionalsllc.com/careers"
+ },
+ {
+  "name": "Hire With Jarvis",
+  "group": "Staffing & recruiting agencies",
+  "url": "https://jarvis.bamboohr.com/careers"
+ },
+ {
+  "name": "LexisNexis Risk",
+  "group": "Finance & banking",
+  "url": "https://www.risk.lexisnexis.com/careers"
+ },
+ {
+  "name": "Thomson Reuters",
+  "group": "Finance & banking",
+  "url": "https://thomsonreuters.wd5.myworkdayjobs.com/en-US/External_Career_Site",
+  "ats": "Workday",
+  "atsUrl": "https://thomsonreuters.wd5.myworkdayjobs.com/en-US/External_Career_Site"
+ },
+ {
+  "name": "Wolters Kluwer",
+  "group": "Finance & banking",
+  "url": "https://careers.wolterskluwer.com"
+ },
+ {
+  "name": "Deloitte",
+  "group": "Finance & banking",
+  "url": "https://jobs.smartrecruiters.com/Deloitte6",
+  "ats": "SmartRecruiters",
+  "atsUrl": "https://jobs.smartrecruiters.com/Deloitte6"
+ },
+ {
+  "name": "PwC",
+  "group": "Finance & banking",
+  "url": "https://careers.pwc.com"
+ },
+ {
+  "name": "EY",
+  "group": "Finance & banking",
+  "url": "https://careers.ey.com"
+ },
+ {
+  "name": "KPMG",
+  "group": "Finance & banking",
+  "url": "https://www.kpmg.com/careers"
+ },
+ {
+  "name": "Liberty Tax",
+  "group": "Finance & banking",
+  "url": "https://careers.libertytax.com"
+ },
+ {
+  "name": "Fidelity National Financial",
+  "group": "Finance & banking",
+  "url": "https://fntg.wd5.myworkdayjobs.com/FNF-Careers",
+  "ats": "Workday",
+  "atsUrl": "https://fntg.wd5.myworkdayjobs.com/FNF-Careers"
+ },
+ {
+  "name": "First American",
+  "group": "Finance & banking",
+  "url": "https://careers.firstam.com"
+ },
+ {
+  "name": "Old Republic Title",
+  "group": "Finance & banking",
+  "url": "https://www.oldrepublictitle.com/careers"
+ },
+ {
+  "name": "Stewart Title",
+  "group": "Finance & banking",
+  "url": "https://stewart.wd1.myworkdayjobs.com/External",
+  "ats": "Workday",
+  "atsUrl": "https://stewart.wd1.myworkdayjobs.com/External"
+ },
+ {
+  "name": "Black Knight",
+  "group": "Finance & banking",
+  "url": "https://www.blackknightinc.com/careers"
+ },
+ {
+  "name": "ICE Mortgage Technology",
+  "group": "Finance & banking",
+  "url": "https://www.ice.com/careers"
+ },
+ {
+  "name": "CoreLogic",
+  "group": "Finance & banking",
+  "url": "https://cotality.wd115.myworkdayjobs.com/Global",
+  "ats": "Workday",
+  "atsUrl": "https://cotality.wd115.myworkdayjobs.com/Global"
+ },
+ {
+  "name": "FIS",
+  "group": "Finance & banking",
+  "url": "https://fis.wd5.myworkdayjobs.com/en-US/SearchJobs",
+  "ats": "Workday",
+  "atsUrl": "https://fis.wd5.myworkdayjobs.com/en-US/SearchJobs"
+ },
+ {
+  "name": "Jack Henry",
+  "group": "Finance & banking",
+  "url": "https://careers.jackhenry.com"
+ },
+ {
+  "name": "Q2",
+  "group": "Finance & banking",
+  "url": "https://www.q2.com/careers"
+ },
+ {
+  "name": "Alkami",
+  "group": "Finance & banking",
+  "url": "https://alkami.wd12.myworkdayjobs.com/Alkami",
+  "ats": "Workday",
+  "atsUrl": "https://alkami.wd12.myworkdayjobs.com/Alkami"
+ },
+ {
+  "name": "Blend",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/blend",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/blend"
+ },
+ {
+  "name": "Achieve",
+  "group": "Finance & banking",
+  "url": "https://careers.achieve.com"
+ },
+ {
+  "name": "Avant",
+  "group": "Finance & banking",
+  "url": "https://avant.wd503.myworkdayjobs.com/External_Careers",
+  "ats": "Workday",
+  "atsUrl": "https://avant.wd503.myworkdayjobs.com/External_Careers"
+ },
+ {
+  "name": "Prosper",
+  "group": "Finance & banking",
+  "url": "https://jobs.lever.co/prosper",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/prosper"
+ },
+ {
+  "name": "Best Egg",
+  "group": "Finance & banking",
+  "url": "https://jobs.lever.co/BestEgg",
+  "ats": "Lever",
+  "atsUrl": "https://jobs.lever.co/BestEgg"
+ },
+ {
+  "name": "Payoff",
+  "group": "Finance & banking",
+  "url": "https://www.happymoney.com/careers"
+ },
+ {
+  "name": "Self Financial",
+  "group": "Finance & banking",
+  "url": "https://boards.greenhouse.io/selffinancial",
+  "ats": "Greenhouse",
+  "atsUrl": "https://boards.greenhouse.io/selffinancial"
+ },
+ {
+  "name": "Aspiration",
+  "group": "Finance & banking",
+  "url": "https://www.aspiration.com/careers"
+ },
+ {
+  "name": "Albert",
+  "group": "Finance & banking",
+  "url": "https://www.albert.com/careers"
+ }
+]

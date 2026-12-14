@@ -182,6 +182,11 @@ func parseRSS(_ data: Data) -> [J] {
             else if cur != nil {
                 let t = text.trimmed
                 if !t.isEmpty && (cur?[e] ?? "").isEmpty { cur?[e] = t }
+                // Also keep the plain name (job_listing:company → company), since feeds use different prefixes.
+                if let colon = e.lastIndex(of: ":") {
+                    let local = String(e[e.index(after: colon)...])
+                    if !t.isEmpty && (cur?[local] ?? "").isEmpty { cur?[local] = t }
+                }
             }
             text = ""
         }

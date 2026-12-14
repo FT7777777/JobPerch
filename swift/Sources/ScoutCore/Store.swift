@@ -230,12 +230,12 @@ public final class Store: @unchecked Sendable {
 
     /// Adds built-in companies you don't have yet (never ones you removed).
     private func mergeSeeds() {
-        let seedVersion = 7
+        let seedVersion = 8
         guard _companies.isEmpty || _state.seedVersion < seedVersion else { return }
         var have = Set<String>()
         for c in _companies { have.insert(c.name.lowercased()); have.insert(normURL(c.url)) }
         for k in _state.removed { have.insert(k) }
-        for f in ["seed_companies", "seed_more", "seed_v15", "seed_v18", "seed_v20", "seed_v21"] {
+        for f in ["seed_companies", "seed_more", "seed_v15", "seed_v18", "seed_v20", "seed_v21", "seed_v22"] {
             guard let u = ResourceFiles.url(f, "json"),
                   let d = try? Data(contentsOf: u), let list = try? JSONDecoder().decode([Company].self, from: d) else { continue }
             for var c in list where !have.contains(c.name.lowercased()) && !have.contains(normURL(c.url)) {

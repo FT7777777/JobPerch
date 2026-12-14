@@ -12,7 +12,7 @@ enum Entry {
             let store = Store(dir: dir)
             let boards = builtInSources().count
             print("self-test: \(store.companies.count) companies, \(boards) job boards, version \(AppInfo.version)")
-            exit(store.companies.count > 650 && boards >= 11 ? 0 : 1)
+            exit(store.companies.count > 1000 && boards >= 17 ? 0 : 1)
         }
         if CommandLine.arguments.contains("--auto-search") {
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window

@@ -3,6 +3,8 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.0.3 — Dec 14, 2026
+- 143 more remote-friendly employers (telehealth and health-tech, remote-first tech companies, online education, AI data work, travel and retail, staffing and virtual-assistant firms, credit bureaus, tax and mortgage companies), for over 1,000 in all.
+- 6 more job boards built in (Jobspresso, NoDesk, Remote First Jobs, Authentic Jobs, Himalayas newest jobs and RemoteOK's support jobs), for 17 in all, and the discovery robot now explores about 60 more job sites.
 - Estimated competition on every job (Low, Medium or High), with the reasons: how long it's been posted, whether the whole US can apply, degree needed, pay, and where it's listed. Hiring sites don't share applicant counts, so it's clearly labeled as an estimate. Sort by Least competition to find jobs with fewer applicants.
 - Your sorting, grouping, filters, list toggles (Only new, Only my companies, Show applied) and filter text are remembered when WFH Scout reopens. Turn that off in Settings › Jobs to start fresh each time, or click Reset view above the job list.
 - A big Find Remote Jobs button at the top of Jobs. While it runs, it turns into a "Searching for remote jobs… 45%" panel with a spinner, the company being checked, a live count of jobs found and a Stop button, and the toolbar shows the progress too.
