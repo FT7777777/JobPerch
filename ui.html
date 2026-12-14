@@ -125,6 +125,11 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 .tag.match.low{background:var(--chip);color:var(--muted);font-weight:500}
 .skillchips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.fbar{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.fbar .small{color:var(--muted)}
+#fArrow{display:inline-block;transition:transform .15s}
+.collapsed #fArrow{transform:rotate(-90deg)}
+.collapsed #filterPanel, .collapsed #sortOpts{display:none !important}
 </style>
 </head>
 <body>
@@ -154,6 +159,11 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 <main>
 <!-- JOBS -->
 <div id="tab-jobs">
+  <div class="fbar">
+    <button class="btn" id="fToggle" aria-expanded="true"><span id="fArrow">▾</span> Filters &amp; sort</button>
+    <span class="small" id="fSummary"></span>
+  </div>
+  <div id="filterPanel">
   <div class="card controls">
     <div class="ctl">Posted within
       <select id="days">
@@ -182,6 +192,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
     </div>
   </div>
   <div class="quick" id="quick"></div>
+  </div>
 
   <div class="card progress" id="progress">
     <div class="ptext"><span class="cur" id="pcur">Starting…</span><span><b id="pfound">0</b> jobs found</span></div>
@@ -191,11 +202,13 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 
   <div class="summary">
     <input type="search" id="q" placeholder="Filter by title, company or pay…">
+    <span id="sortOpts" style="display:contents">
     <label class="toggle"><input type="checkbox" id="onlyNew"> Only new</label>
     <label class="toggle"><input type="checkbox" id="onlySaved"> Only ★ my companies</label>
     <label class="toggle"><input type="checkbox" id="hideDegree"> Hide degree-required</label>
     <label class="toggle"><input type="checkbox" id="showApplied" checked> Show applied</label>
     <select id="sortBy" title="Sort jobs"><option value="new">Newest first</option><option value="pay">Highest pay</option><option value="match">Best resume match</option><option value="company">Company A–Z</option></select>
+    </span>
     <span class="spacer"></span>
     <span id="counts"></span>
     <button class="btn hidden" id="unhide">Show hidden jobs</button>
@@ -603,6 +616,7 @@ function renderHelp(){
   $("#repo").value = S.settings.updateRepo || "";
   renderResumeSkills();
   $("#autoMode").value = S.settings.autoSearch || "off"; $("#autoTime").value = S.settings.autoTime || "08:00";
+  setCollapsed(!!S.settings.collapseFilters, false);
   $("#notifyOn").checked = !!S.settings.notify; $("#autoUpd").checked = !!S.settings.autoUpdate;
   const tr = S.settings.trustCompanies || [];
   $("#trustRow").innerHTML = tr.length ? `Companies you marked “not a scam”: ` + tr.map(c => `<span class="pill">${esc(c)} <a href="#" data-untrust="${esc(c)}">✕</a></span>`).join(" ") : "";
@@ -852,6 +866,29 @@ function renderTracker(){
   $("#trkTable").querySelectorAll("[data-nt]").forEach(x => x.onchange = () => { S.tracker[x.dataset.nt].notes = x.value; save(x.dataset.nt); toast("Saved"); });
   $("#trkTable").querySelectorAll("[data-rm]").forEach(x => x.onclick = async () => { if(!confirm("Remove this job from your Applied list?")) return; await api("/api/tracker",{method:"POST", body:JSON.stringify({id:x.dataset.rm, remove:true})}); delete S.tracker[x.dataset.rm]; delete S.applied[x.dataset.rm]; renderTracker(); renderTrkCount(); renderResults(); });
 }
+
+// ---------- collapsible filters & sort ----------
+function filterSummary(){
+  const st = S.settings || {}, n = (st.categories || []).length, all = (S.categories || []).length;
+  const where = [st.useSaved && "my companies", st.useFeeds && "job boards"].filter(Boolean).join(" + ") || "nothing selected";
+  const days = +$("#days").value;
+  const bits = [days >= 365 ? "any time" : "last " + days + (days === 1 ? " day" : " days"), `${n} of ${all} job types`, where];
+  if(st.requirePay) bits.push("pay listed");
+  if(+$("#minPay").value) bits.push("$" + $("#minPay").value + "/hr+");
+  if($("#onlyNew").checked) bits.push("only new");
+  if($("#onlySaved").checked) bits.push("only ★");
+  if($("#hideDegree").checked) bits.push("no degree");
+  bits.push("sorted: " + $("#sortBy").selectedOptions[0].text.toLowerCase());
+  $("#fSummary").textContent = document.getElementById("tab-jobs").classList.contains("collapsed") ? bits.join(" · ") : "";
+}
+function setCollapsed(c, save){
+  document.getElementById("tab-jobs").classList.toggle("collapsed", c);
+  $("#fToggle").setAttribute("aria-expanded", String(!c));
+  filterSummary();
+  if(save){ S.settings.collapseFilters = c; api("/api/settings", {method:"POST", body: JSON.stringify(S.settings)}); }
+}
+$("#fToggle").onclick = () => setCollapsed(!document.getElementById("tab-jobs").classList.contains("collapsed"), true);
+["#days","#useSaved","#useFeeds","#requirePay","#minPay","#onlyNew","#onlySaved","#hideDegree","#sortBy"].forEach(sel => $(sel).addEventListener("change", filterSummary));
 
 // ---------- search history ----------
 async function renderHistory(){

@@ -102,7 +102,7 @@ var catDefs = []catDef{
 		`care (advocate|representative)`, `consumer (advocate|care)`, `cx (associate|specialist|agent)`, `account (representative|specialist)`, `collections? (specialist|representative|agent)`, `concierge`),
 		[]string{"customer service", "call center", "member services", "support specialist"}, true},
 	{CatProject, kw(`project (coordinator|manager|assistant|associate|analyst|specialist)`, `program (coordinator|assistant|associate|specialist|manager)`, `implementation (specialist|consultant|coordinator)`,
-		`scrum`, `business analyst`, `event (coordinator|planner|specialist)`, `operations (analyst|manager)`, `product (manager|owner|specialist)`),
+		`scrum`, `business analyst`, `event (coordinator|planner|specialist)`, `operations (analyst|manager)`, `strategy (&|and) operations`, `bizops`, `business operations`, `product (manager|owner|specialist)`),
 		[]string{"project coordinator", "program coordinator", "coordinator"}, true},
 	{CatData, kw(`data entry`, `administrative`, `admin(istrator)? assistant`, `office (assistant|coordinator|clerk|administrator|manager)`, `clerk`, `receptionist`,
 		`virtual assistant`, `executive assistant`, `personal assistant`, `transcription`, `transcriptionist`, `typist`, `captioner`, `records (specialist|clerk|coordinator)`,
@@ -256,7 +256,7 @@ func LocationCheck(location string, remoteFlag bool, workplace string) (string, 
 			if len(st) == 1 {
 				return "Georgia", true
 			}
-			return "US (incl. GA)", true
+			return fmt.Sprintf("%d states (incl. GA)", len(st)), true
 		}
 		// A list of several states without Georgia means Georgia can't apply, even with a generic "US-Remote" tag.
 		if len(st) >= 2 {
@@ -604,6 +604,10 @@ func ScamCheck(title, desc, company, pay, category string) string {
 			why = append(why, s.why)
 		}
 	}
+	if UnrealisticPay(pay) {
+		score += 3
+		why = append(why, "made-up pay range")
+	}
 	// Entry-level work promising unrealistic pay.
 	if h := PayHourly(pay); h >= 40 && (category == CatData || category == CatService || category == CatAI) && !regexp.MustCompile(`(?i)senior|lead|engineer`).MatchString(title) {
 		score += 2
@@ -641,15 +645,62 @@ func CleanTitle(t string) string {
 	return strings.Join(strings.Fields(t), " ")
 }
 
-// TitleExcludesGeorgia reports a title like "… – TX, TN, PA, MI, FL Only" that names states without Georgia.
+// Regions that don't include Georgia; a sales territory named after one usually means living there.
+var reNonGARegion = regexp.MustCompile(`(?i)\b(mid[- ]?atlantic|northeast(ern)?|north east|new england|tri[- ]state|pacific northwest|pnw|west coast|east coast north|northwest|midwest(ern)?|great lakes|great plains|mountain west|rocky mountains?|southwest(ern)?|south central|north central|upper midwest|tristate|new york metro|bay area|socal|norcal|dmv area)\b`)
+
+// Regions that include Georgia.
+var reGARegion = regexp.MustCompile(`(?i)\b(southeast(ern)?|south east|southern|the south|east coast|eastern|atlanta|georgia)\b`)
+
+// TitleExcludesGeorgia reports a title that limits the job to places without Georgia:
+// "… – TX, TN, PA, MI, FL Only", "Account Executive - Florida", "Mid-Atlantic Account Executive".
 func TitleExcludesGeorgia(title string) bool {
+	if reGARegion.MatchString(title) {
+		return false
+	}
 	for _, m := range reTitleOnly.FindAllStringSubmatch(title, -1) {
 		st := statesIn(m[1])
 		if len(st) > 0 && !st["GA"] {
 			return true
 		}
 	}
+	if reNonGARegion.MatchString(title) {
+		return true
+	}
+	// A title segment that is just a state's name, e.g. "FACTS Account Executive- Florida" or "(Texas)".
+	segs := regexp.MustCompile(`\s*(?:-|–|—|\||\(|\)|,|:|/)\s*`).Split(title, -1)
+	for _, seg := range segs {
+		if strings.TrimSpace(seg) == "GA" || strings.Contains(strings.ToLower(seg), "georgia") {
+			return false
+		}
+	}
+	for _, seg := range segs {
+		seg = strings.TrimSuffix(strings.TrimSuffix(strings.TrimSpace(seg), " Only"), " only")
+		seg = strings.TrimSpace(seg)
+		if seg == "" {
+			continue
+		}
+		low := strings.ToLower(seg)
+		if code, ok := states[low]; ok && code != "GA" {
+			return true
+		}
+		if len(seg) == 2 && stateAbbr[seg] && seg != "GA" && seg != "US" && seg != "IT" {
+			return true
+		}
+	}
 	return false
+}
+
+// UnrealisticPay spots made-up ranges like "$75,000–$950,000/yr".
+func UnrealisticPay(pay string) bool {
+	m := reMoney.FindStringSubmatch(pay)
+	if m == nil || m[4] == "" {
+		return false
+	}
+	lo, hi := toNum(m[1], m[2], m[3]), toNum(m[4], m[5], m[6])
+	if lo <= 0 || hi <= lo {
+		return false
+	}
+	return hi/lo > 4 || hi > 600000
 }
 
 // ShortLocation turns long lists like "US-Remote | US-AZ | US-AR | …" into "Remote · 24 states (incl. GA)".

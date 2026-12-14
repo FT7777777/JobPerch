@@ -68,7 +68,7 @@ func TestLocation(t *testing.T) {
 		{"Atlanta, GA", false, "", "", false},
 		{"Atlanta, GA", true, "", "Georgia", true},
 		{"Remote - TX", false, "", "", false},
-		{"Remote - Florida; Remote - Georgia; Remote - Texas", false, "", "US (incl. GA)", true},
+		{"Remote - Florida; Remote - Georgia; Remote - Texas", false, "", "3 states (incl. GA)", true},
 		{"Hybrid - Atlanta, GA", true, "", "", false},
 		{"Remote", false, "Hybrid", "", false},
 		{"Remote - Canada", false, "", "", false},

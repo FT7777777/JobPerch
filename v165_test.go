@@ -31,3 +31,24 @@ func TestTeleperformanceListings(t *testing.T) {
 		t.Errorf("short2: %q", got)
 	}
 }
+
+func TestTerritoriesAndPay(t *testing.T) {
+	ex := []string{"FACTS Account Executive- Florida", "Mid-Atlantic Account Executive", "Customer Service Rep (Texas)", "Account Manager - Pacific Northwest", "Customer Service Representative - Remote - TX"}
+	for _, x := range ex {
+		if !TitleExcludesGeorgia(x) {
+			t.Errorf("should exclude %q", x)
+		}
+	}
+	ok := []string{"Southeast Account Executive", "Customer Service Representative - Remote", "Account Executive - Georgia", "IT Support Specialist - Remote", "Customer Success LATAM", "Bilingual Customer Care Representative - Remote", "Help Desk Technician (Tier 3)", "Strategy & Operations Associate (Rotational)", "Territory Manager - Atlanta, GA / Florida"}
+	for _, x := range ok {
+		if TitleExcludesGeorgia(x) {
+			t.Errorf("false exclude %q", x)
+		}
+	}
+	if !UnrealisticPay("$75,000–$950,000/yr") || UnrealisticPay("$80,000–$140,000/yr") || UnrealisticPay("$18–$25/hr") || UnrealisticPay("$35/hr") {
+		t.Error("pay")
+	}
+	if ScamCheck("Remote Data Entry Assistant - U.S Candidate Only", "Data entry work.", "Copperhead Grille", "$75,000–$950,000/yr", CatData) == "" {
+		t.Error("Copperhead not flagged")
+	}
+}
