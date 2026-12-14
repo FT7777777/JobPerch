@@ -71,18 +71,29 @@ func main() {
 		dir = os.Args[2]
 	}
 	store := LoadStore(dir)
+	cacheDir = filepath.Join(dir, "cache")
+	os.MkdirAll(cacheDir, 0o755)
+	go PruneCache()
 	MigrateSchedule(store.State.Settings.AutoSearch, store.State.Settings.AutoTime)
 	go Cleanup()
 	scanner := NewScanner(store)
 	updater := &Updater{}
 	settingsNow := func() Settings { store.mu.Lock(); defer store.mu.Unlock(); return store.State.Settings }
 	go func() {
-		time.Sleep(4 * time.Second)
+		// Check right away at launch. If a new version is out (and automatic updates are on),
+		// install it immediately: the window closes and the new version opens a few seconds later.
+		first := true
 		for {
-			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-			updater.Check(ctx, settingsNow())
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			info := updater.Check(ctx, settingsNow())
 			cancel()
-			time.Sleep(6 * time.Hour)
+			if first && info.Available && settingsNow().AutoUpdate && !auto {
+				ictx, icancel := context.WithTimeout(context.Background(), 3*time.Minute)
+				updater.Install(ictx, settingsNow())
+				icancel()
+			}
+			first = false
+			time.Sleep(3 * time.Hour)
 		}
 	}()
 	lastPing.Store(time.Now().Unix())
@@ -490,6 +501,30 @@ func main() {
 			openBrowser(req.URL)
 		}
 		writeJ(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("/api/live", func(w http.ResponseWriter, r *http.Request) {
+		writeJ(w, map[string]any{"jobs": scanner.Live(), "progress": scanner.Progress()})
+	})
+	mux.HandleFunc("/api/history", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		if id == "" {
+			writeJ(w, store.History(false))
+			return
+		}
+		for _, e := range store.History(true) {
+			if e.ID == id {
+				writeJ(w, e)
+				return
+			}
+		}
+		http.NotFound(w, r)
+	})
+	mux.HandleFunc("/api/history/clear", func(w http.ResponseWriter, r *http.Request) {
+		os.Remove(store.historyPath())
+		writeJ(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("/api/update/status", func(w http.ResponseWriter, r *http.Request) {
+		writeJ(w, updater.Info())
 	})
 	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
 		writeJ(w, map[string]bool{"ok": true})

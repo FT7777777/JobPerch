@@ -110,6 +110,7 @@ type Settings struct {
 	AdzunaID      string   `json:"adzunaId"`
 	AdzunaKey     string   `json:"adzunaKey"`
 	JoobleKey     string   `json:"joobleKey"`
+	V16           bool     `json:"v16"`
 	V15Types      bool     `json:"v15"`
 }
 
@@ -225,6 +226,9 @@ func LoadStore(dir string) *Store {
 			}
 		}
 		st.V15Types = true
+	}
+	if !s.State.Settings.V16 {
+		s.State.Settings.AutoUpdate, s.State.Settings.V16 = true, true
 	}
 	if s.State.Tracker == nil {
 		s.State.Tracker = map[string]*Tracked{}

@@ -551,3 +551,63 @@ func FormatPeriodRange(lo, hi float64, period string) string {
 	}
 	return FormatRange(lo, hi, "year")
 }
+
+// ---------- closed postings & scam scoring (1.6) ----------
+
+var reClosed = regexp.MustCompile(`(?i)(no longer accepting applications|no longer accepting applicants|position has been filled|this (job|position|posting|requisition) (has )?(expired|closed|been closed|is closed|is no longer available)|job (posting )?is no longer available|posting has expired|applications? (are|is) (now )?closed|this job has been filled)`)
+
+// ClosedReason reports a posting that says it's no longer open.
+func ClosedReason(desc string) string {
+	if m := reClosed.FindString(desc); m != "" {
+		return "says “" + m + "”"
+	}
+	return ""
+}
+
+var scamSignals = []struct {
+	re     *regexp.Regexp
+	weight int
+	why    string
+}{
+	{regexp.MustCompile(`(?i)\b(telegram|whatsapp|signal app|google hangouts|wire app|skype interview|interview (via|over|by) (text|chat|im|instant message))`), 3, "interviews over chat apps"},
+	{regexp.MustCompile(`(?i)(send (you )?a check|deposit (the|a|your) check|cashier'?s check|mobile deposit|reimburse(d)? (you )?for (your )?equipment)`), 3, "check-deposit scheme"},
+	{regexp.MustCompile(`(?i)(purchase|buy) (your own |the |necessary )?(equipment|software|laptop|supplies|gift cards?)`), 3, "asks you to buy equipment"},
+	{regexp.MustCompile(`(?i)(starter kit|training fee|registration fee|application fee|pay (a|the|for) (training|certification|background check|onboarding)|processing fee)`), 3, "asks you to pay fees"},
+	{regexp.MustCompile(`(?i)(reship|package (handler|forwarding|inspector)|parcel forwarding|receive packages)`), 3, "package reshipping"},
+	{regexp.MustCompile(`(?i)(western union|moneygram|zelle|cash ?app|bitcoin|crypto(currency)? (payment|wallet)|gift cards?)`), 2, "unusual payment methods"},
+	{regexp.MustCompile(`(?i)(social security number|\bssn\b|bank (account|routing) (number|details|information)|driver'?s license (number|photo)).{0,60}(before|to (apply|start|be considered)|immediately|required to apply)`), 3, "asks for ID or bank info up front"},
+	{regexp.MustCompile(`(?i)\b[\w.+-]+@(gmail|yahoo|outlook|hotmail|aol|icloud|proton(mail)?)\.(com|me)\b`), 2, "recruiter uses a personal email"},
+	{regexp.MustCompile(`(?i)(no interview( required| needed)?|hired (on the spot|immediately)|start (today|immediately) and (earn|get paid))`), 2, "no real hiring process"},
+	{regexp.MustCompile(`(?i)(commission[- ]only|unlimited (earning|income)|be your own boss|financial freedom|network marketing|\bmlm\b|residual income|recruit (others|your friends))`), 2, "commission-only or MLM"},
+	{regexp.MustCompile(`(?i)(mystery shopper|envelope stuffing|assembl(e|ing) products at home|typing captchas?|paid to (like|watch|click))`), 3, "classic work-from-home scam"},
+	{regexp.MustCompile(`(?i)(onlyfans|fansly|fan chat|chatter for (creators|models)|adult (content|entertainment)|\(18\+\))`), 3, "adult content work"},
+	{regexp.MustCompile(`(?i)(text (us|me|our (recruiter|hiring manager)) (at|on)|contact (us|me) (on|via) (whatsapp|telegram))`), 3, "asks you to text a number"},
+}
+
+// ScamCheck scores a job-board listing against common job-scam signs. It returns the reasons
+// when the score is high enough to drop the listing.
+func ScamCheck(title, desc, company, pay, category string) string {
+	text := title + " \n " + desc
+	score := 0
+	var why []string
+	for _, s := range scamSignals {
+		if s.re.MatchString(text) {
+			score += s.weight
+			why = append(why, s.why)
+		}
+	}
+	// Entry-level work promising unrealistic pay.
+	if h := PayHourly(pay); h >= 40 && (category == CatData || category == CatService || category == CatAI) && !regexp.MustCompile(`(?i)senior|lead|engineer`).MatchString(title) {
+		score += 2
+		why = append(why, "unrealistic pay for entry-level work")
+	}
+	// Generic, nameless "companies".
+	if regexp.MustCompile(`(?i)^(remote|work from home|wfh|online|data entry|hiring|jobs?|careers?|staffing)( (jobs?|work|hiring|now|inc|llc|company|solutions|team))*\.?$`).MatchString(strings.TrimSpace(company)) {
+		score += 2
+		why = append(why, "no real company name")
+	}
+	if score >= 3 {
+		return strings.Join(why, ", ")
+	}
+	return ""
+}

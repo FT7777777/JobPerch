@@ -29,6 +29,47 @@ type Scanner struct {
 	cancel context.CancelFunc
 	subs   map[chan Progress]bool
 	sugg   map[string]*Suggestion
+	live   []Job          // jobs found so far in the running search
+	counts map[string]int // why listings were left out
+}
+
+// countReason tallies why a listing was left out (shown after each search).
+func (sc *Scanner) countReason(why string) {
+	group := ""
+	switch {
+	case strings.HasPrefix(why, "possible scam"):
+		group = "possible scams"
+	case strings.HasPrefix(why, "closed"):
+		group = "closed or expired"
+	case why == "older than your date range":
+		group = "too old"
+	case why == "not fully remote for Georgia", why == "hybrid":
+		group = "not fully remote for you"
+	case why == "no pay listed":
+		group = "no pay listed"
+	default:
+		return
+	}
+	sc.mu.Lock()
+	sc.counts[group]++
+	sc.mu.Unlock()
+}
+
+// Live returns the jobs found so far while a search runs.
+func (sc *Scanner) Live() []Job {
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
+	return append([]Job(nil), sc.live...)
+}
+
+func (sc *Scanner) Counts() map[string]int {
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
+	out := map[string]int{}
+	for k, v := range sc.counts {
+		out[k] = v
+	}
+	return out
 }
 
 func (sc *Scanner) suggest(x Suggestion) {
@@ -36,6 +77,8 @@ func (sc *Scanner) suggest(x Suggestion) {
 	defer sc.mu.Unlock()
 	if sc.sugg == nil {
 		sc.sugg = map[string]*Suggestion{}
+		sc.live = nil
+		sc.counts = map[string]int{}
 	}
 	k := strings.ToLower(x.Company)
 	if e, ok := sc.sugg[k]; ok {
@@ -110,17 +153,20 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 	if reHybridDesc.MatchString(r.Desc) {
 		return Job{}, "hybrid"
 	}
-	if isFeed {
-		if why := ScamReason(r.Title + " " + r.Desc); why != "" {
-			return Job{}, "possible scam: " + why
-		}
-		if company == "" || !strings.HasPrefix(r.URL, "https://") {
-			return Job{}, "no real company or link"
-		}
+	if why := ClosedReason(r.Desc); why != "" {
+		return Job{}, "closed: " + why
 	}
 	pay := r.Pay
 	if pay == "" {
 		pay = ParsePay(r.Desc)
+	}
+	if isFeed {
+		if why := ScamCheck(r.Title, r.Desc, company, pay, cat); why != "" {
+			return Job{}, "possible scam: " + why
+		}
+		if company == "" || !strings.HasPrefix(r.URL, "https://") {
+			return Job{}, "possible scam: no real company or link"
+		}
 	}
 	if pay == "" && st.RequirePay {
 		return Job{}, "no pay listed"
@@ -199,6 +245,9 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 		jobs = append(jobs, j)
 		n := len(jobs)
 		mu.Unlock()
+		sc.mu.Lock()
+		sc.live = append(sc.live, j)
+		sc.mu.Unlock()
 		sc.update(func(p *Progress) { p.Found = n })
 	}
 
@@ -208,7 +257,7 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 	}
 	work := make(chan task)
 	var wg sync.WaitGroup
-	for w := 0; w < 14; w++ {
+	for w := 0; w < 24; w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -250,6 +299,11 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 			continue
 		}
 		dedup[key], dedup[j.ID] = true, true
+		// No posting date: if this app first saw it before your date range, it's an old posting.
+		if t, ok := s.State.Seen[j.ID]; ok && j.Posted.IsZero() && !sctx.cutoff.IsZero() && t.Before(sctx.cutoff) {
+			sc.countReason("older than your date range")
+			continue
+		}
 		if t, ok := s.State.Seen[j.ID]; ok {
 			j.FirstSeen = t
 		} else {
@@ -304,6 +358,26 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 	}
 	s.Save()
 	s.mu.Unlock()
+	counts := sc.Counts()
+	newN := 0
+	for _, j := range final {
+		if j.New {
+			newN++
+		}
+	}
+	s.AddHistory(HistoryEntry{ID: now.Format("20060102-150405"), Started: now, Finished: time.Now(), Companies: len(comps),
+		Boards: len(activeFeeds), Found: len(final), New: newN, Filtered: counts, Days: st.Days, Types: len(st.Categories),
+		Stopped: stopped, Jobs: final})
+	var parts []string
+	for _, k := range []string{"possible scams", "closed or expired", "too old", "not fully remote for you", "no pay listed"} {
+		if counts[k] > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", counts[k], k))
+		}
+	}
+	filtered := ""
+	if len(parts) > 0 {
+		filtered = " · left out: " + strings.Join(parts, ", ")
+	}
 
 	sc.update(func(p *Progress) {
 		p.Running = false
@@ -313,7 +387,7 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 		if stopped {
 			p.Message = fmt.Sprintf("Stopped early — showing %d jobs found so far", len(final))
 		} else {
-			p.Message = fmt.Sprintf("Done — %d jobs found", len(final))
+			p.Message = fmt.Sprintf("Done in %s — %d jobs found (%d new)%s", time.Since(now).Round(time.Second), len(final), newN, filtered)
 		}
 	})
 }
@@ -329,6 +403,12 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 		s.mu.Lock()
 		c.LastStatus, c.LastNote, c.LastFound, c.LastCheck = status, note, found, time.Now()
 		s.mu.Unlock()
+	}
+	s.mu.Lock()
+	recentlyUnreadable := ats == "" && c.LastStatus == "unsupported" && time.Since(c.LastCheck) < 7*24*time.Hour
+	s.mu.Unlock()
+	if recentlyUnreadable {
+		return // can't be read; it's checked again once a week (or right away if its link changes)
 	}
 	if ats == "" || ats == "unsupported" {
 		a, u, why := DetectATS(ctx, url)
@@ -349,7 +429,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 		setStatus("unsupported", "uses a careers system this app can't read yet", 0)
 		return
 	}
-	cctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+	cctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	raws, err := reader(cctx, sctx, atsURL, func(t string) {
 		sc.update(func(p *Progress) { p.Current = c.Name + " — " + t })
@@ -370,10 +450,13 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 	}
 	found := 0
 	for _, r := range raws {
-		if j, why := Evaluate(r, c.Name, true, sctx, st, false); why == "" {
+		j, why := Evaluate(r, c.Name, true, sctx, st, false)
+		if why == "" {
 			j.Source = ats
 			add(j)
 			found++
+		} else {
+			sc.countReason(why)
 		}
 	}
 	if found > 0 {
@@ -385,7 +468,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 
 func (sc *Scanner) checkFeed(ctx context.Context, sctx *scanCtx, st Settings, f *Feed, add func(Job)) {
 	sc.update(func(p *Progress) { p.Current = "Job board: " + f.Name })
-	cctx, cancel := context.WithTimeout(ctx, 3*time.Minute)
+	cctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	items, err := f.Read(cctx, sctx, st)
 	if err != nil && len(items) == 0 {
@@ -399,7 +482,11 @@ func (sc *Scanner) checkFeed(ctx context.Context, sctx *scanCtx, st Settings, f 
 	}
 	s.mu.Unlock()
 	for _, it := range items {
-		if j, why := Evaluate(it.Raw, it.Company, savedNames[strings.ToLower(it.Company)], sctx, st, true); why == "" {
+		j, why := Evaluate(it.Raw, it.Company, savedNames[strings.ToLower(it.Company)], sctx, st, true)
+		if why != "" {
+			sc.countReason(why)
+		}
+		if why == "" {
 			j.Source = f.Name
 			if !j.Saved {
 				if ats, link := FollowLink(j.URL); link != "" {

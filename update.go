@@ -21,7 +21,7 @@ import (
 
 // Set at build time with -ldflags "-X main.Version=1.2.0 -X main.DefaultRepo=FT7777777/WFH-Scout".
 var (
-	Version     = "1.5.0"
+	Version     = "1.6.0"
 	DefaultRepo = "FT7777777/WFH-Scout"
 )
 
@@ -179,12 +179,12 @@ func (u *Updater) Install(ctx context.Context, st Settings) error {
 	os.RemoveAll(old)
 	exec.Command("/usr/bin/xattr", "-dr", "com.apple.quarantine", bundle).Run()
 	// Restart: a tiny helper waits for this copy to quit, then opens the new one.
-	cmd := exec.Command("/bin/sh", "-c", `sleep 1.5; /usr/bin/open "$0"`, bundle)
+	cmd := exec.Command("/bin/sh", "-c", `sleep 0.7; /usr/bin/open "$0"`, bundle)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	go func() { time.Sleep(400 * time.Millisecond); os.Exit(0) }()
+	go func() { time.Sleep(150 * time.Millisecond); os.Exit(0) }()
 	return nil
 }
 

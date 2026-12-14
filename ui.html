@@ -136,6 +136,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <button data-tab="companies">My Companies</button>
       <button data-tab="add">Add Companies</button>
       <button data-tab="tracker">Applied <span id="trkCount" class="small"></span></button>
+      <button data-tab="history">History</button>
       <button data-tab="help">Settings &amp; Help</button>
     </div>
     <div class="spacer"></div>
@@ -199,6 +200,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
     <span id="counts"></span>
     <button class="btn hidden" id="unhide">Show hidden jobs</button>
   </div>
+  <div class="card hidden" id="histBanner" style="padding:10px 14px;margin-top:12px;display:flex;align-items:center;gap:10px"><span id="histBannerText" style="flex:1"></span><button class="btn" id="histBack">Back to latest results</button></div>
   <div id="results"></div>
 </div>
 
@@ -262,6 +264,12 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
   <datalist id="groups"></datalist>
 </div>
 
+<!-- HISTORY -->
+<div id="tab-history" class="hidden">
+  <div class="summary" style="margin-top:0"><b>Search history</b><span class="small">Your last 30 searches. Click <b>View</b> to see the jobs a search found.</span><span class="spacer"></span><button class="btn danger" id="clearHist">Clear history</button></div>
+  <div class="card" style="overflow:auto"><table class="trk" id="histTable"></table></div>
+</div>
+
 <!-- TRACKER -->
 <div id="tab-tracker" class="hidden">
   <div class="summary" style="margin-top:0"><b>Jobs you applied to</b><span class="small">Click “Mark applied” on any job to add it here. It stays here even after it drops out of search results.</span><span class="spacer"></span><span id="trkStats"></span><button class="btn" id="exportCsv">Open as spreadsheet</button></div>
@@ -302,6 +310,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <button class="btn" id="saveRepo">Save</button>
       <button class="btn" id="checkUpd">Check for updates</button>
     </div>
+    <div class="setrow"><label class="toggle"><input type="checkbox" id="autoUpd"> Install updates automatically when WFH Scout opens</label></div>
     <p class="small">Installer for another Mac, or to reinstall: <a href="https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg" target="_blank" rel="noopener">download WFH Scout (DMG)</a>.</p>
 
     <h3>Quick links</h3>
@@ -379,11 +388,12 @@ function when(t){ if(!t || t.startsWith("0001")) return "Never searched yet"; re
 // ---------- tabs ----------
 function showTab(name){
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab===name));
-  ["jobs","companies","add","tracker","help"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==name));
+  ["jobs","companies","add","tracker","history","help"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==name));
   if(name==="companies") loadCompanies();
   if(name==="add"){ loadCompanies(); renderSuggestions(); }
   if(name==="help") renderHelp();
   if(name==="tracker") renderTracker();
+  if(name==="history") renderHistory();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $("#gotoAdd").onclick = () => showTab("add");
@@ -433,11 +443,24 @@ function sortJobs(list){
   }[by];
   return list.slice().sort(cmp);
 }
+let liveJobs = null, viewing = null;
+function currentJobs(){
+  if(viewing) return viewing.jobs || [];
+  if(running && liveJobs && liveJobs.length){
+    const seen = new Set(); return liveJobs.filter(j => { const k = (j.company+"|"+j.title).toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; });
+  }
+  return S.results;
+}
 function renderResults(){
   const q = $("#q").value.trim().toLowerCase();
+  const banner = $("#histBanner");
+  banner.classList.toggle("hidden", !viewing && !(running && liveJobs && liveJobs.length));
+  banner.style.display = banner.classList.contains("hidden") ? "none" : "flex";
+  $("#histBannerText").innerHTML = viewing ? `Viewing the search from <b>${esc(new Date(viewing.started).toLocaleString())}</b> (${viewing.found} jobs).` : `Showing jobs as they’re found…`;
+  $("#histBack").style.display = viewing ? "" : "none";
   const cats = new Set([...document.querySelectorAll("#cats .chip.on")].map(x => x.dataset.c));
   const days = +$("#days").value, cutoff = Date.now() - days*86400000;
-  const rows = S.results.filter(j => {
+  const rows = currentJobs().filter(j => {
     if(S.hidden[j.id] || !cats.has(j.category)) return false;
     if(days < 365 && j.posted && !j.posted.startsWith("0001") && new Date(j.posted).getTime() < cutoff - 43200000) return false;
     if($("#onlyNew").checked && !j.new) return false;
@@ -453,7 +476,7 @@ function renderResults(){
   $("#unhide").classList.toggle("hidden", hiddenN === 0); $("#unhide").textContent = `Show ${hiddenN} hidden`;
   const comps = new Set(rows.map(j => j.company)).size, newN = rows.filter(j => j.new).length;
   $("#counts").innerHTML = rows.length ? `<b>${rows.length}</b> jobs · <b>${comps}</b> companies · <b>${newN}</b> new` : "";
-  if(!S.results.length){ $("#results").innerHTML = `<div class="card empty" style="text-align:left;max-width:640px;margin:20px auto"><h3>Welcome! Three steps to get started</h3>
+  if(!currentJobs().length){ $("#results").innerHTML = `<div class="card empty" style="text-align:left;max-width:640px;margin:20px auto"><h3>Welcome! Three steps to get started</h3>
     <ol style="line-height:1.9">
       <li>Click <b>Find Remote Jobs</b> at the top right. The first search checks ${S.companyCount||"all your"} companies and the remote job boards, and takes a few minutes.</li>
       <li>In <b>Settings &amp; Help</b>, add your resume to see how well each job matches you.</li>
@@ -522,10 +545,17 @@ function renderProgress(p){
   $("#pcount").textContent = p.total ? `${p.done} of ${p.total} companies and job boards checked` : "";
   $("#pmsg").textContent = running ? "You can keep working while this runs" : "";
   $("#pbar").style.width = p.total ? Math.round(100 * p.done / p.total) + "%" : "4%";
+  if(running && !liveTimer){
+    liveTimer = setInterval(async () => {
+      if(!running){ clearInterval(liveTimer); liveTimer = null; liveJobs = null; return; }
+      const r = await api("/api/live"); liveJobs = r.jobs || []; if(!viewing) renderResults();
+    }, 3000);
+  }
 }
+let liveTimer = null;
 $("#go").onclick = async () => {
   if(running){ await api("/api/stop",{method:"POST"}); return; }
-  await saveSettings();
+  await saveSettings(); viewing = null; liveJobs = [];
   const r = await api("/api/scan", {method:"POST"}); if(r.error) toast(r.error);
   showTab("jobs");
 };
@@ -561,7 +591,7 @@ function renderHelp(){
   $("#repo").value = S.settings.updateRepo || "";
   renderResumeSkills();
   $("#autoMode").value = S.settings.autoSearch || "off"; $("#autoTime").value = S.settings.autoTime || "08:00";
-  $("#notifyOn").checked = !!S.settings.notify;
+  $("#notifyOn").checked = !!S.settings.notify; $("#autoUpd").checked = !!S.settings.autoUpdate;
   $("#extraKw").value = (S.settings.extraKeywords || []).join(", "); $("#excludeKw").value = (S.settings.excludeWords || []).join(", ");
   $("#azId").value = S.settings.adzunaId || ""; $("#azKey").value = S.settings.adzunaKey || ""; $("#jbKey").value = S.settings.joobleKey || "";
   $("#usaEmail").value = S.settings.usajobsEmail || ""; $("#usaKey").value = S.settings.usajobsKey || "";
@@ -735,6 +765,7 @@ $("#saveAuto").onclick = async () => {
   S.settings.autoSearch = $("#autoMode").value; S.settings.autoTime = $("#autoTime").value;
   toast($("#autoMode").value === "off" ? "Automatic searches turned off" : "Automatic searches are on");
 };
+$("#autoUpd").onchange = () => { S.settings.autoUpdate = $("#autoUpd").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); };
 $("#notifyOn").onchange = () => { S.settings.notify = $("#notifyOn").checked; api("/api/settings",{method:"POST", body:JSON.stringify(S.settings)}); };
 $("#exportCsv").onclick = async () => { const r = await api("/api/export/open",{method:"POST"}); toast(r.error ? r.error : "Opening your applications in Numbers or Excel…"); };
 $("#saveKw").onclick = async () => {
@@ -804,6 +835,40 @@ function renderTracker(){
   $("#trkTable").querySelectorAll("[data-nt]").forEach(x => x.onchange = () => { S.tracker[x.dataset.nt].notes = x.value; save(x.dataset.nt); toast("Saved"); });
   $("#trkTable").querySelectorAll("[data-rm]").forEach(x => x.onclick = async () => { if(!confirm("Remove this job from your Applied list?")) return; await api("/api/tracker",{method:"POST", body:JSON.stringify({id:x.dataset.rm, remove:true})}); delete S.tracker[x.dataset.rm]; delete S.applied[x.dataset.rm]; renderTracker(); renderTrkCount(); renderResults(); });
 }
+
+// ---------- search history ----------
+async function renderHistory(){
+  const h = await api("/api/history");
+  if(!h.length){ $("#histTable").innerHTML = `<tr><td class="empty">No searches yet.</td></tr>`; return; }
+  $("#histTable").innerHTML = `<tr><th>When</th><th>Found</th><th>Searched</th><th>Left out</th><th></th></tr>` + h.map(e => {
+    const lo = Object.entries(e.filtered||{}).map(([k,v]) => `${v} ${k}`).join(", ");
+    const secs = Math.round((new Date(e.finished) - new Date(e.started))/1000);
+    return `<tr><td><b>${esc(new Date(e.started).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}))}</b><div class="small">${secs < 60 ? secs+" sec" : Math.round(secs/60)+" min"}${e.stopped?" · stopped early":""}</div></td>
+      <td><b>${e.found}</b> jobs<div class="small">${e.new} new</div></td>
+      <td class="small">${e.companies} companies, ${e.boards} job boards<br>${e.types} job types, last ${e.days >= 365 ? "any time" : e.days+" days"}</td>
+      <td class="small">${esc(lo || "—")}</td>
+      <td><button class="btn" data-view="${esc(e.id)}">View</button></td></tr>`;
+  }).join("");
+  $("#histTable").querySelectorAll("[data-view]").forEach(b => b.onclick = async () => {
+    viewing = await api("/api/history?id=" + encodeURIComponent(b.dataset.view));
+    showTab("jobs"); renderResults(); window.scrollTo(0,0);
+  });
+}
+$("#histBack").onclick = () => { viewing = null; renderResults(); };
+$("#clearHist").onclick = async () => { if(!confirm("Delete your search history?")) return; await api("/api/history/clear",{method:"POST"}); renderHistory(); };
+
+// ---------- update at launch ----------
+(function watchUpdate(){
+  let tries = 0;
+  const t = setInterval(async () => {
+    if(++tries > 40){ clearInterval(t); return; }
+    const u = await api("/api/update/status");
+    if(u.installing){
+      clearInterval(t);
+      document.body.innerHTML = `<div class="empty" style="padding:90px"><h3>Updating WFH Scout to version ${esc(u.latest)}…</h3>It reopens by itself in a few seconds.</div>`;
+    }
+  }, 1000);
+})();
 
 // ---------- quit & keep-alive ----------
 $("#quit").onclick = async () => {

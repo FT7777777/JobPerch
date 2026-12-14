@@ -357,7 +357,7 @@ func readWorkday(ctx context.Context, sc *scanCtx, link string, progress func(st
 				JobReqID            string   `json:"jobReqId"`
 			} `json:"jobPostingInfo"`
 		}
-		if err := getJSON(ctx, api+path, &d, map[string]string{"Accept": "application/json"}); err != nil {
+		if err := getJSONCached(ctx, api+path, &d, map[string]string{"Accept": "application/json"}); err != nil {
 			return
 		}
 		loc := strings.TrimSpace(d.Info.Location + "; " + strings.Join(d.Info.AdditionalLocations, "; "))
@@ -618,7 +618,7 @@ func readSmartRecruiters(ctx context.Context, sc *scanCtx, link string, progress
 			PostingURL string `json:"postingUrl"`
 		}
 		desc := ""
-		if getJSON(ctx, j.Ref, &d, nil) == nil {
+		if getJSONCached(ctx, j.Ref, &d, nil) == nil {
 			for _, s := range d.JobAd.Sections {
 				desc += " " + StripHTML(s.Text)
 			}
@@ -698,7 +698,7 @@ func readOracle(ctx context.Context, sc *scanCtx, link string, progress func(str
 			} `json:"items"`
 		}
 		desc, wp := "", r.WorkplaceType
-		if getJSON(ctx, host+"/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22"+r.ID+"%22,siteNumber="+site, &d, nil) == nil && len(d.Items) > 0 {
+		if getJSONCached(ctx, host+"/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22"+r.ID+"%22,siteNumber="+site, &d, nil) == nil && len(d.Items) > 0 {
 			desc = StripHTML(d.Items[0].Ext + " " + d.Items[0].Resp + " " + d.Items[0].Qual)
 			wp = firstNonEmpty(d.Items[0].Work, wp)
 		}
@@ -757,7 +757,7 @@ func readEightfold(ctx context.Context, sc *scanCtx, link string, progress func(
 		var d struct {
 			JobDescription string `json:"job_description"`
 		}
-		getJSON(ctx, host+"/api/apply/v2/jobs/"+strconv.FormatInt(p.ID, 10)+"?domain="+url.QueryEscape(domain), &d, nil)
+		getJSONCached(ctx, host+"/api/apply/v2/jobs/"+strconv.FormatInt(p.ID, 10)+"?domain="+url.QueryEscape(domain), &d, nil)
 		desc := StripHTML(d.JobDescription)
 		loc := p.Location
 		if len(p.Locations) > 1 {
@@ -827,7 +827,7 @@ func readUKG(ctx context.Context, sc *scanCtx, link string, progress func(string
 			locs = append(locs, s)
 		}
 		detail := base + "/OpportunityDetail?opportunityId=" + o.ID
-		page, _ := getText(ctx, detail)
+		page, _ := getTextCached(ctx, detail)
 		desc := StripHTML(strings.ReplaceAll(page, `<`, "<"))
 		lt := strings.ToLower(fmt.Sprint(o.LocationTyp))
 		out = append(out, Raw{ID: "ukg:" + o.ID, Title: o.Title, Location: strings.Join(locs, "; "), Workplace: lt,
@@ -905,7 +905,7 @@ func readRippling(ctx context.Context, sc *scanCtx, link string, progress func(s
 			} `json:"payRangeDetails"`
 			CreatedOn string `json:"createdOn"`
 		}
-		getJSON(ctx, api+"/"+j.UUID, &d, nil)
+		getJSONCached(ctx, api+"/"+j.UUID, &d, nil)
 		pay := ""
 		if len(d.PayRangeDetails) > 0 {
 			p := d.PayRangeDetails[0]
@@ -956,7 +956,7 @@ func readICIMS(ctx context.Context, sc *scanCtx, link string, progress func(stri
 			continue
 		}
 		progress(h.title)
-		page, err := getText(ctx, h.url+"?in_iframe=1")
+		page, err := getTextCached(ctx, h.url+"?in_iframe=1")
 		if err != nil {
 			continue
 		}
@@ -1106,7 +1106,7 @@ func readPhenom(ctx context.Context, sc *scanCtx, base string, progress func(str
 		wp := firstNonEmpty(str(j["remote"]), str(j["workplaceType"]), str(j["locationType"]))
 		link := base + "/job/" + id
 		desc := str(j["descriptionTeaser"])
-		if page, err := getText(ctx, link); err == nil {
+		if page, err := getTextCached(ctx, link); err == nil {
 			if ddo := phenomDDO(page); ddo != nil {
 				if jd := dig(ddo, "jobDetail", "data", "job"); jd != nil {
 					desc = StripHTML(str(dig(jd, "description")) + " " + str(dig(jd, "structureData", "description")))
@@ -1164,7 +1164,7 @@ func readRadancy(ctx context.Context, sc *scanCtx, base string, progress func(st
 			continue
 		}
 		progress(title)
-		page, err := getText(ctx, base+path)
+		page, err := getTextCached(ctx, base+path)
 		if err != nil {
 			continue
 		}

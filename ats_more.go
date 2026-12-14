@@ -103,7 +103,7 @@ func readWorkable(ctx context.Context, sc *scanCtx, link string, progress func(s
 			Requirements string `json:"requirements"`
 			Benefits     string `json:"benefits"`
 		}
-		getJSON(ctx, "https://apply.workable.com/api/v2/accounts/"+acct+"/jobs/"+j.Shortcode, &d, nil)
+		getJSONCached(ctx, "https://apply.workable.com/api/v2/accounts/"+acct+"/jobs/"+j.Shortcode, &d, nil)
 		desc := StripHTML(d.Description + " " + d.Requirements + " " + d.Benefits)
 		loc := strings.Trim(strings.Join([]string{j.Location.City, j.Location.Region, j.Location.Country}, ", "), ", ")
 		out = append(out, Raw{ID: "wk:" + acct + ":" + j.Shortcode, Title: j.Title, Location: loc, Workplace: j.Workplace, Remote: j.Remote || j.Workplace == "remote",
@@ -132,7 +132,7 @@ func readJobvite(ctx context.Context, sc *scanCtx, link string, progress func(st
 			continue
 		}
 		progress(title)
-		detail, err := getText(ctx, "https://jobs.jobvite.com"+path)
+		detail, err := getTextCached(ctx, "https://jobs.jobvite.com"+path)
 		if err != nil {
 			continue
 		}
@@ -183,7 +183,7 @@ func readBamboo(ctx context.Context, sc *scanCtx, link string, progress func(str
 				} `json:"jobOpening"`
 			} `json:"result"`
 		}
-		getJSON(ctx, "https://"+host+"/careers/"+j.ID+"/detail", &d, nil)
+		getJSONCached(ctx, "https://"+host+"/careers/"+j.ID+"/detail", &d, nil)
 		jo := d.Result.JobOpening
 		posted := ParseAnyTime(jo.DatePosted)
 		if !sc.recent(posted) {
@@ -226,7 +226,7 @@ func readBreezy(ctx context.Context, sc *scanCtx, link string, progress func(str
 			continue
 		}
 		progress(j.Name)
-		page, _ := getText(ctx, j.URL)
+		page, _ := getTextCached(ctx, j.URL)
 		desc := StripHTML(page)
 		pay := ParsePay(j.Salary)
 		out = append(out, Raw{ID: "bz:" + j.ID, Title: j.Name, Location: j.Location.Name, Remote: j.Location.IsRemote, Desc: desc, Posted: posted, URL: j.URL, Pay: pay})
