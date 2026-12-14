@@ -87,61 +87,104 @@ struct AchievementsView: View {
     @State private var show = "all"
     @State private var group = "All"
 
+    private var nextUp: [Achievement] {
+        let open = model.achievements.filter { $0.unlocked == nil && $0.have > 0 }
+        let sorted = open.sorted { a, b in
+            let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
+            return x > y
+        }
+        return Array(sorted.prefix(4))
+    }
+    private var groups: [String] { achievementGroups.filter { group == "All" || $0 == group } }
+
     var body: some View {
-        let all = model.achievements
-        let got = all.filter { $0.unlocked != nil }.count
-        let next = all.filter { $0.unlocked == nil && $0.have > 0 }
-            .sorted { Double($0.have) / Double($0.goal) > Double($1.have) / Double($1.goal) }.prefix(4)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("\(got) of \(all.count) achievements").font(.title2.bold())
-                        Spacer()
-                        Text("\(Int((Double(got) / Double(max(all.count, 1)) * 100).rounded()))%").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
-                    }
-                    ProgressView(value: Double(got), total: Double(max(all.count, 1))).tint(appAccent())
-                    Text("\(model.stats.total) applications · best day \(model.stats.bestDay) · longest streak \(model.stats.longestStreak) days · \(model.stats.searches) searches")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-                .padding(16).glassCard()
-
-                if !next.isEmpty {
+                AchievementsHeader()
+                if !nextUp.isEmpty {
                     Text("Almost there").font(.headline)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
-                        ForEach(Array(next)) { a in BadgeView(a: a) }
-                    }
+                    BadgeGrid(list: nextUp)
                 }
-
                 HStack {
                     Picker("", selection: $show) {
-                        Text("All").tag("all"); Text("Earned").tag("earned"); Text("Not yet").tag("locked")
-                    }.pickerStyle(.segmented).frame(width: 240)
+                        Text("All").tag("all")
+                        Text("Earned").tag("earned")
+                        Text("Not yet").tag("locked")
+                    }
+                    .pickerStyle(.segmented).frame(width: 240)
                     Picker("Group", selection: $group) {
                         Text("All groups").tag("All")
-                        ForEach(achievementGroups, id: \.self) { Text($0).tag($0) }
-                    }.frame(width: 220)
+                        ForEach(achievementGroups, id: \.self) { g in Text(g).tag(g) }
+                    }
+                    .frame(width: 220)
                     Spacer()
                 }
-
-                ForEach(achievementGroups.filter { group == "All" || $0 == group }, id: \.self) { g in
-                    let list = all.filter { a in
-                        a.group == g && (show == "all" || (show == "earned") == (a.unlocked != nil))
-                    }.sorted { ($0.unlocked == nil ? 1 : 0, $0.tier, $0.goal) < ($1.unlocked == nil ? 1 : 0, $1.tier, $1.goal) }
-                    if !list.isEmpty {
-                        let done = all.filter { $0.group == g && $0.unlocked != nil }.count
-                        let total = all.filter { $0.group == g }.count
-                        HStack {
-                            Text(g).font(.title3.bold())
-                            Text("\(done) / \(total)").foregroundStyle(.secondary)
-                        }.padding(.top, 6)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
-                            ForEach(list) { a in BadgeView(a: a) }
-                        }
-                    }
+                ForEach(groups, id: \.self) { g in
+                    AchievementGroupSection(group: g, show: show)
                 }
             }
             .padding(20)
+        }
+    }
+}
+
+struct AchievementsHeader: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let all = model.achievements.count
+        let got = model.achievements.filter { $0.unlocked != nil }.count
+        let pct = Int((Double(got) / Double(max(all, 1)) * 100).rounded())
+        let st = model.stats
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(got) of \(all) achievements").font(.title2.bold())
+                Spacer()
+                Text("\(pct)%").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            ProgressView(value: Double(got), total: Double(max(all, 1)))
+            Text("\(st.total) applications · best day \(st.bestDay) · longest streak \(st.longestStreak) days · \(st.searches) searches")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .glassCard()
+    }
+}
+
+struct AchievementGroupSection: View {
+    @Environment(AppModel.self) private var model
+    let group: String
+    let show: String
+
+    private var inGroup: [Achievement] { model.achievements.filter { $0.group == group } }
+    private var list: [Achievement] {
+        let picked = inGroup.filter { a in show == "all" || (show == "earned") == (a.unlocked != nil) }
+        return picked.sorted { a, b in
+            let x = (a.unlocked == nil ? 1 : 0, a.tier, a.goal), y = (b.unlocked == nil ? 1 : 0, b.tier, b.goal)
+            return x < y
+        }
+    }
+
+    var body: some View {
+        let items = list
+        if !items.isEmpty {
+            let done = inGroup.filter { $0.unlocked != nil }.count
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(group).font(.title3.bold())
+                    Text("\(done) / \(inGroup.count)").foregroundStyle(.secondary)
+                }
+                .padding(.top, 6)
+                BadgeGrid(list: items)
+            }
+        }
+    }
+}
+
+struct BadgeGrid: View {
+    let list: [Achievement]
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
+            ForEach(list) { a in BadgeView(a: a) }
         }
     }
 }
@@ -178,7 +221,7 @@ struct BadgeView: View {
             Text(a.desc).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if let d = a.unlocked {
-                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(appAccent())
+                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(Color.accentColor)
             } else {
                 ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
                 Text("\(a.have) / \(a.goal)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
