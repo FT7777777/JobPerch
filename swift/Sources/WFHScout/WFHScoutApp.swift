@@ -27,6 +27,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated { _ = SelfInstall.runIfNeeded() }
     }
+    func applicationWillTerminate(_ notification: Notification) {
+        // Stop any search and write everything to disk before quitting.
+        MainActor.assumeIsolated {
+            AppModel.current?.scanner.stop()
+            AppModel.current?.store.persist()
+        }
+    }
 }
 
 struct WFHScoutApp: App {
@@ -44,10 +51,10 @@ struct WFHScoutApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Search") {
-                Button("Find Remote Jobs") { model.search() }.keyboardShortcut("r").disabled(model.progress.running)
-                Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.progress.running)
+                Button("Find Remote Jobs") { model.search() }.keyboardShortcut("r").disabled(model.searching)
+                Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.searching)
                 Divider()
-                Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.progress.running)
+                Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.searching)
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
             CommandGroup(after: .appInfo) {
@@ -113,7 +120,7 @@ struct ContentView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    if model.progress.running {
+                    if model.searching {
                         Button { model.stop() } label: { Label("Stop", systemImage: "stop.circle") }
                     } else {
                         Button { model.search(); section = .jobs } label: { Label("Find Remote Jobs", systemImage: "magnifyingglass") }
@@ -172,7 +179,7 @@ struct CelebrateView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 14) {
-            Image(systemName: a.icon + ".fill").font(.system(size: 54)).foregroundStyle(.yellow)
+            Image(systemName: a.icon).font(.system(size: 54)).foregroundStyle(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing))
                 .symbolEffect(.bounce, value: a.id)
             Text("Achievement unlocked").font(.caption).foregroundStyle(.secondary)
             Text(a.name).font(.title2.bold())

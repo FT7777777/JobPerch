@@ -19,7 +19,7 @@ struct CompaniesView: View {
                 }.pickerStyle(.menu).frame(width: 200)
                 Text("\(list.count) of \(model.companies.count) companies").foregroundStyle(.secondary)
                 Spacer()
-                Button("Re-check problems") { model.search(problemsOnly: true) }.disabled(model.progress.running)
+                Button("Re-check problems") { model.search(problemsOnly: true) }.disabled(model.searching)
             }
             .padding(14)
             Table(list) {

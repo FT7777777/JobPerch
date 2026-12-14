@@ -14,7 +14,7 @@ struct JobsView: View {
         let jobs = filtered(model.shownJobs, s)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                if model.progress.running || !model.progress.message.isEmpty { ProgressCard() }
+                if model.hasStatus { ProgressCard() }
                 if let h = model.viewingHistory {
                     HStack {
                         Label("Viewing the search from \(h.started.formatted(date: .abbreviated, time: .shortened)) — \(h.found) jobs", systemImage: "clock.arrow.circlepath")
@@ -304,7 +304,7 @@ struct FiltersPanel: View {
             HStack {
                 Text("Job types, state and dates apply to the next search.").font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Search now") { model.search() }.disabled(model.progress.running)
+                Button("Search now") { model.search() }.disabled(model.searching)
             }
         }
         .formStyle(.grouped)

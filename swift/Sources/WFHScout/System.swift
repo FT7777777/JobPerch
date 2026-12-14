@@ -39,7 +39,16 @@ struct Updater: Sendable {
     }
 
     func install(_ u: UpdateInfo) async {
-        guard let data = try? await Net.data(u.zip) else { return }
+        // Its own session: no size cap and plenty of time on slow connections, tried up to 3 times.
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 60; cfg.timeoutIntervalForResource = 600
+        let session = URLSession(configuration: cfg)
+        var got: Data?
+        for attempt in 0..<3 where got == nil {
+            if attempt > 0 { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+            if let url = URL(string: u.zip), let res = try? await session.data(from: url), ((res.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400 { got = res.0 }
+        }
+        guard let data = got else { return }
         if !u.sha256.isEmpty {
             let h = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             guard h == u.sha256.lowercased() else { return }

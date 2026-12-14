@@ -14,6 +14,9 @@ final class AppModel {
     var state = AppState()
     var results: [Job] = []
     var progress = ScanProgress()
+    /// Set only when they actually change, so the job list doesn't redraw on every progress tick.
+    var searching = false
+    var hasStatus = false
     var live: [Job] = []
     var history: [HistoryEntry] = []
     var achievements: [Achievement] = []
@@ -30,15 +33,20 @@ final class AppModel {
 
     private var autoTimer: Timer?
 
+    /// The running model, so the app can save everything when it quits.
+    nonisolated(unsafe) static weak var current: AppModel?
+
     init() {
         store = Store()
         scanner = ScoutCore.Scanner(store: store)
         updater = Updater()
-        scanner.onChange = { [weak self] in Task { @MainActor in self?.pullProgress() } }
+        // Progress can change hundreds of times a second; the window refreshes at most ~6 times a second.
+        scanner.onChange = { [weak self] in Task { @MainActor in self?.progressChanged() } }
         scanner.onFinish = { [weak self] newCount, total, first, added in
             Task { @MainActor in self?.searchFinished(newCount: newCount, total: total, first: first, added: added) }
         }
         reload()
+        AppModel.current = self
         Task { await startup() }
     }
 
@@ -56,13 +64,30 @@ final class AppModel {
             store.write { _, s, _ in s.unlocked = st.unlocked }
             store.persist()
             state.unlocked = st.unlocked
-            celebrate = a.fresh.first
+            if a.fresh.count == 1 { celebrate = a.fresh.first }
+            else { show("🏆 \(a.fresh.count) achievements unlocked — see Achievements") }
+        }
+    }
+
+    private var pullScheduled = false
+    private func progressChanged() {
+        if !scanner.progress.running { pullProgress(); return }
+        guard !pullScheduled else { return }
+        pullScheduled = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            pullScheduled = false
+            pullProgress()
         }
     }
 
     private func pullProgress() {
         progress = scanner.progress
-        live = scanner.live
+        if searching != progress.running { searching = progress.running }
+        let st = progress.running || !progress.message.isEmpty
+        if hasStatus != st { hasStatus = st }
+        let l = scanner.live
+        if l.count != live.count { live = l }
         if !progress.running { reload() }
     }
 
@@ -102,7 +127,7 @@ final class AppModel {
 
     private func maybeAutoSearch() {
         let h = settings.openSearchHours
-        guard h > 0, !progress.running else { return }
+        guard h > 0, !searching else { return }
         let last = state.lastScan ?? .distantPast
         if Date().timeIntervalSince(last) >= Double(h) * 3600 { search() }
     }
@@ -141,7 +166,7 @@ final class AppModel {
     /// Jobs shown on the Jobs page: a saved search from History, jobs found so far, or the latest results.
     var shownJobs: [Job] {
         if let h = viewingHistory { return h.jobs }
-        if progress.running && !live.isEmpty { return live }
+        if searching && !live.isEmpty { return live }
         return results
     }
 
@@ -153,16 +178,16 @@ final class AppModel {
             s.applied[j.id] = Date()
             if s.tracker[j.id] == nil { s.tracker[j.id] = Tracked(job: j) }
         }
-        store.persist(); reload()
+        store.persistSoon(); reload()
         show("Marked as applied — see Applied")
     }
     func unmarkApplied(_ j: Job) {
         store.write { _, s, _ in s.applied[j.id] = nil; s.tracker[j.id] = nil }
-        store.persist(); reload()
+        store.persistSoon(); reload()
     }
     func hide(_ j: Job) {
-        store.write { _, s, _ in s.hidden[j.id] = Date() }
-        store.persist(); reload()
+        store.write { _, s, _ in s.hidden[j.id] = Date(); s.bump(Counter.hidden) }
+        store.persistSoon(); reload()
         show("Hidden")
     }
     func updateTracked(_ id: String, status: String? = nil, notes: String? = nil) {
@@ -171,12 +196,15 @@ final class AppModel {
             if let n = notes { s.tracker[id]?.notes = n }
             s.tracker[id]?.updated = Date()
         }
-        store.persist(); reload()
+        store.persistSoon()
+        if let t = store.state.tracker[id] { state.tracker[id] = t }
+        if status != nil { reload() }
     }
     func trust(_ company: String) {
         var s = settings
         if !s.trustCompanies.contains(company) { s.trustCompanies.append(company) }
         settings = s
+        store.write { _, st, _ in st.bump(Counter.trusted) }; store.persistSoon(); reload()
         show("\(company) won't be flagged as a scam again")
     }
 
@@ -186,21 +214,21 @@ final class AppModel {
 
     func setCompany(_ id: String, _ f: (inout Company) -> Void) {
         store.write { cs, _, _ in if let i = cs.firstIndex(where: { $0.id == id }) { f(&cs[i]) } }
-        store.persist(); reload()
+        store.persistSoon(); reload()
     }
     func remove(_ c: Company) {
         store.write { cs, s, _ in
             cs.removeAll { $0.id == c.id }
             s.removed += [c.name.lowercased(), normURL(c.url)]   // stays removed after updates
         }
-        store.persist(); reload()
+        store.persistSoon(); reload()
     }
     func restore(_ c: Company) {
         store.write { cs, s, _ in
             if !cs.contains(where: { $0.id == c.id }) { cs.append(c) }
             s.removed.removeAll { $0 == c.name.lowercased() || $0 == normURL(c.url) }
         }
-        store.persist(); reload()
+        store.persistSoon(); reload()
     }
     func addCompany(name: String, url: String, group: String = "Added by me") -> Bool {
         let n = name.trimmingCharacters(in: .whitespaces), u = url.trimmingCharacters(in: .whitespaces)
@@ -209,8 +237,9 @@ final class AppModel {
         store.write { cs, s, _ in
             cs.append(Company(id: slug(n) + "-\(Int(Date().timeIntervalSince1970) % 100000)", name: n, group: group, url: u))
             s.removed.removeAll { $0 == n.lowercased() || $0 == normURL(u) }
+            s.bump(Counter.myAdded)
         }
-        store.persist(); reload()
+        store.persistSoon(); reload()
         return true
     }
 

@@ -19,11 +19,13 @@ public struct AppState: Codable, Sendable {
     public var resumeName = ""
     public var resumeSkills: [String] = []
     public var catalogUpdated: Date?
+    /// Lifetime counts used by achievements (jobs found, new jobs, companies added…).
+    public var counters: [String: Int] = [:]
 
     public init() {}
     enum CodingKeys: String, CodingKey {
         case seen, applied, hidden, settings, lastScan, seedVersion, searches, removed, starsVersion, unlocked, quickLinks,
-             suggestions, tracker, resumeName, resumeSkills, catalogUpdated
+             suggestions, tracker, resumeName, resumeSkills, catalogUpdated, counters
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -43,6 +45,7 @@ public struct AppState: Codable, Sendable {
         resumeName = (try? c.decodeIfPresent(String.self, forKey: .resumeName)) ?? nil ?? ""
         resumeSkills = (try? c.decodeIfPresent([String].self, forKey: .resumeSkills)) ?? nil ?? []
         catalogUpdated = (try? c.decodeIfPresent(GoDate.self, forKey: .catalogUpdated))??.date
+        counters = (try? c.decodeIfPresent([String: Int].self, forKey: .counters)) ?? nil ?? [:]
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -56,6 +59,7 @@ public struct AppState: Codable, Sendable {
         try c.encode(quickLinks, forKey: .quickLinks); try c.encode(suggestions, forKey: .suggestions)
         try c.encode(tracker, forKey: .tracker); try c.encode(resumeName, forKey: .resumeName)
         try c.encode(resumeSkills, forKey: .resumeSkills); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
+        try c.encode(counters, forKey: .counters)
     }
 }
 
@@ -203,7 +207,6 @@ public final class Store: @unchecked Sendable {
 
     public func save() {
         let enc = JSONEncoder()
-        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let cut = Date().addingTimeInterval(-60 * 86400)
         _state.seen = _state.seen.filter { $0.value >= cut }   // forget "seen" entries older than 60 days
         func put<T: Encodable>(_ v: T, _ name: String) {
@@ -213,21 +216,47 @@ public final class Store: @unchecked Sendable {
     }
 
     /// Saves under the lock (use after `write`).
-    public func persist() { lock.lock(); defer { lock.unlock() }; save() }
+    public func persist() { saveQueue.sync { pending = false }; lock.lock(); defer { lock.unlock() }; save() }
+
+    private let saveQueue = DispatchQueue(label: "wfhscout.save", qos: .utility)
+    private var pending = false
+    /// Saves in the background a moment later; many quick changes (typing notes, marking jobs) become one write.
+    public func persistSoon() {
+        saveQueue.async { [self] in
+            if pending { return }
+            pending = true
+            saveQueue.asyncAfter(deadline: .now() + 0.6) { [self] in
+                guard pending else { return }
+                pending = false
+                lock.lock(); save(); lock.unlock()
+            }
+        }
+    }
 
     // MARK: history
 
+    private var historyCache: [HistoryEntry]?
+    private let historyLock = NSLock()
+    /// Your last 30 searches (read from disk once, then kept in memory).
     public func history() -> [HistoryEntry] {
-        guard let d = try? Data(contentsOf: file("history.json")) else { return [] }
-        return (try? JSONDecoder().decode([HistoryEntry].self, from: d)) ?? []
+        historyLock.lock(); defer { historyLock.unlock() }
+        if let h = historyCache { return h }
+        var h: [HistoryEntry] = []
+        if let d = try? Data(contentsOf: file("history.json")) { h = (try? JSONDecoder().decode([HistoryEntry].self, from: d)) ?? [] }
+        historyCache = h
+        return h
     }
     public func addHistory(_ e: HistoryEntry) {
         var h = history()
         h.insert(e, at: 0)
         if h.count > 30 { h = Array(h.prefix(30)) }
+        historyLock.lock(); historyCache = h; historyLock.unlock()
         if let d = try? JSONEncoder().encode(h) { try? d.write(to: file("history.json"), options: .atomic) }
     }
-    public func clearHistory() { try? FileManager.default.removeItem(at: file("history.json")) }
+    public func clearHistory() {
+        historyLock.lock(); historyCache = []; historyLock.unlock()
+        try? FileManager.default.removeItem(at: file("history.json"))
+    }
 
     public func log(_ s: String) {
         let line = "\(Date())  \(s)\n"
@@ -243,79 +272,6 @@ public let defaultQuickLinks: [QuickLink] = [
     QuickLink(name: "Indeed: remote data entry", url: "https://www.indeed.com/jobs?q=data+entry&l=Remote&fromage=3"),
     QuickLink(name: "ZipRecruiter: remote", url: "https://www.ziprecruiter.com/jobs-search?search=customer+service&location=Remote+%28USA%29&days=3"),
 ]
-
-// MARK: - Achievements
-
-public struct Achievement: Identifiable, Sendable {
-    public let id: String, icon: String, name: String, desc: String
-    public let goal: Int, have: Int
-    public let unlocked: Date?
-}
-
-public struct Stats: Sendable {
-    public init() {}
-    public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
-}
-
-public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
-    var s = Stats(); s.searches = st.searches
-    let cal = Calendar.current
-    let today = cal.startOfDay(for: now)
-    let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today)!
-    var perDay: [Date: Int] = [:]
-    var types = Set<String>()
-    for t in st.tracker.values {
-        s.total += 1
-        perDay[cal.startOfDay(for: t.applied), default: 0] += 1
-        if t.applied >= today { s.today += 1 }
-        if t.applied >= monday { s.week += 1 }
-        if !t.job.category.isEmpty { types.insert(t.job.category) }
-        if t.status == "Interview" || t.status == "Offer" { s.interviews += 1 }
-        if t.job.stars >= 5 { s.topRated += 1 }
-    }
-    s.types = types.count
-    s.bestDay = perDay.values.max() ?? 0
-    var day = today
-    if perDay[day] == nil { day = cal.date(byAdding: .day, value: -1, to: day)! }
-    while perDay[day] != nil { s.streak += 1; day = cal.date(byAdding: .day, value: -1, to: day)! }
-    return s
-}
-
-private let achievementDefs: [(id: String, icon: String, name: String, desc: String, goal: Int, have: (Stats) -> Int)] = [
-    ("search1", "magnifyingglass", "First Scout", "Run your first search", 1, { $0.searches }),
-    ("search10", "safari", "Regular Scout", "Run 10 searches", 10, { $0.searches }),
-    ("search50", "antenna.radiowaves.left.and.right", "Dedicated Scout", "Run 50 searches", 50, { $0.searches }),
-    ("search100", "mountain.2", "Master Scout", "Run 100 searches", 100, { $0.searches }),
-    ("app1", "paperplane", "Shot Taken", "Apply to your first job", 1, { $0.total }),
-    ("app5", "hand.raised", "High Five", "Apply to 5 jobs", 5, { $0.total }),
-    ("app10", "10.circle", "Ten Down", "Apply to 10 jobs", 10, { $0.total }),
-    ("app25", "target", "Quarter Century", "Apply to 25 jobs", 25, { $0.total }),
-    ("app50", "medal", "Half Hundred", "Apply to 50 jobs", 50, { $0.total }),
-    ("app100", "trophy", "Century Club", "Apply to 100 jobs", 100, { $0.total }),
-    ("day5", "bolt", "Power Hour", "Apply to 5 jobs in one day", 5, { $0.bestDay }),
-    ("day10", "flame", "On Fire", "Apply to 10 jobs in one day", 10, { $0.bestDay }),
-    ("streak3", "calendar", "On a Roll", "Apply on 3 days in a row", 3, { $0.streak }),
-    ("streak7", "calendar.badge.checkmark", "Week Warrior", "Apply on 7 days in a row", 7, { $0.streak }),
-    ("types3", "rainbow", "Explorer", "Apply in 3 different job types", 3, { $0.types }),
-    ("star5", "star", "Aim High", "Apply to a job rated 5 stars or more", 1, { $0.topRated }),
-    ("interview1", "mic", "Got the Call", "Mark an application as Interview", 1, { $0.interviews }),
-]
-
-/// Every badge with progress; newly earned ones are recorded in `state.unlocked` and returned in `fresh`.
-public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [Achievement], fresh: [Achievement]) {
-    let st = computeStats(state, now: now)
-    var all: [Achievement] = [], fresh: [Achievement] = []
-    for d in achievementDefs {
-        let have = min(d.have(st), d.goal)
-        var when = state.unlocked[d.id]
-        var isNew = false
-        if when == nil && have >= d.goal { when = now; state.unlocked[d.id] = now; isNew = true }
-        let a = Achievement(id: d.id, icon: d.icon, name: d.name, desc: d.desc, goal: d.goal, have: have, unlocked: when)
-        if isNew { fresh.append(a) }
-        all.append(a)
-    }
-    return (all.sorted { ($0.unlocked != nil) && ($1.unlocked == nil) }, fresh)
-}
 
 extension Store {
     /// Re-rates saved results (after you change the star weights).

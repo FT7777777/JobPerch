@@ -46,7 +46,9 @@ struct AppliedView: View {
                 }
             }
         }
-        .fileExporter(isPresented: $exporting, document: CSVDoc(text: csv(rows)), contentType: .commaSeparatedText, defaultFilename: "WFH Scout applications") { _ in }
+        .fileExporter(isPresented: $exporting, document: CSVDoc(text: csv(rows)), contentType: .commaSeparatedText, defaultFilename: "WFH Scout applications") { r in
+            if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
+        }
     }
 
     private func csv(_ rows: [Tracked]) -> String {
@@ -82,23 +84,76 @@ struct StatTile: View {
 
 struct AchievementsView: View {
     @Environment(AppModel.self) private var model
+    @State private var show = "all"
+    @State private var group = "All"
+
     var body: some View {
-        let got = model.achievements.filter { $0.unlocked != nil }.count
+        let all = model.achievements
+        let got = all.filter { $0.unlocked != nil }.count
+        let next = all.filter { $0.unlocked == nil && $0.have > 0 }
+            .sorted { Double($0.have) / Double($0.goal) > Double($1.have) / Double($1.goal) }.prefix(4)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text("\(got) of \(model.achievements.count) unlocked").font(.title2.bold())
-                        Text("\(model.stats.total) applications · best day \(model.stats.bestDay) · \(model.stats.searches) searches").foregroundStyle(.secondary)
+            LazyVStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(got) of \(all.count) achievements").font(.title2.bold())
+                        Spacer()
+                        Text("\(Int((Double(got) / Double(max(all.count, 1)) * 100).rounded()))%").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
                     }
+                    ProgressView(value: Double(got), total: Double(max(all.count, 1))).tint(appAccent())
+                    Text("\(model.stats.total) applications · best day \(model.stats.bestDay) · longest streak \(model.stats.longestStreak) days · \(model.stats.searches) searches")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                .padding(16).glassCard()
+
+                if !next.isEmpty {
+                    Text("Almost there").font(.headline)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
+                        ForEach(Array(next)) { a in BadgeView(a: a) }
+                    }
+                }
+
+                HStack {
+                    Picker("", selection: $show) {
+                        Text("All").tag("all"); Text("Earned").tag("earned"); Text("Not yet").tag("locked")
+                    }.pickerStyle(.segmented).frame(width: 240)
+                    Picker("Group", selection: $group) {
+                        Text("All groups").tag("All")
+                        ForEach(achievementGroups, id: \.self) { Text($0).tag($0) }
+                    }.frame(width: 220)
                     Spacer()
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 14)], spacing: 14) {
-                    ForEach(model.achievements) { a in BadgeView(a: a) }
+
+                ForEach(achievementGroups.filter { group == "All" || $0 == group }, id: \.self) { g in
+                    let list = all.filter { a in
+                        a.group == g && (show == "all" || (show == "earned") == (a.unlocked != nil))
+                    }.sorted { ($0.unlocked == nil ? 1 : 0, $0.tier, $0.goal) < ($1.unlocked == nil ? 1 : 0, $1.tier, $1.goal) }
+                    if !list.isEmpty {
+                        let done = all.filter { $0.group == g && $0.unlocked != nil }.count
+                        let total = all.filter { $0.group == g }.count
+                        HStack {
+                            Text(g).font(.title3.bold())
+                            Text("\(done) / \(total)").foregroundStyle(.secondary)
+                        }.padding(.top, 6)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
+                            ForEach(list) { a in BadgeView(a: a) }
+                        }
+                    }
                 }
             }
             .padding(20)
         }
+    }
+}
+
+/// Bronze → silver → gold → platinum → diamond colors by tier.
+func tierColors(_ tier: Int) -> [Color] {
+    switch tier {
+    case ...2: return [Color(red: 0.85, green: 0.55, blue: 0.3), Color(red: 0.65, green: 0.38, blue: 0.2)]
+    case 3...4: return [Color(white: 0.82), Color(white: 0.55)]
+    case 5...6: return [.yellow, .orange]
+    case 7...9: return [.mint, .teal, .blue]
+    default: return [.pink, .purple, .indigo]
     }
 }
 
@@ -107,22 +162,43 @@ struct BadgeView: View {
     var body: some View {
         let on = a.unlocked != nil
         VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: on ? a.icon + ".fill" : a.icon)
-                .font(.system(size: 28))
-                .foregroundStyle(on ? AnyShapeStyle(LinearGradient(colors: [.orange, .pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(.secondary))
-            Text(a.name).font(.headline)
+            HStack(alignment: .top) {
+                ZStack {
+                    Circle().fill(on ? AnyShapeStyle(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing))
+                                     : AnyShapeStyle(.quaternary))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: a.icon)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                }
+                Spacer()
+                if a.tier > 1 { Text(tierName(a.tier)).font(.caption2.bold()).foregroundStyle(.secondary) }
+            }
+            Text(a.name).font(.headline).lineLimit(2)
             Text(a.desc).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
             if let d = a.unlocked {
-                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.orange)
+                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(appAccent())
             } else {
-                ProgressView(value: Double(a.have), total: Double(a.goal))
-                Text("\(a.have) / \(a.goal)").font(.caption2).foregroundStyle(.secondary)
+                ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
+                Text("\(a.have) / \(a.goal)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
         .padding(14)
         .glassCard()
-        .opacity(on ? 1 : 0.7)
+        .opacity(on ? 1 : 0.75)
+        .help(a.desc)
+    }
+
+    private func tierName(_ t: Int) -> String {
+        switch t {
+        case ...2: return "BRONZE"
+        case 3...4: return "SILVER"
+        case 5...6: return "GOLD"
+        case 7...9: return "PLATINUM"
+        default: return "DIAMOND"
+        }
     }
 }
 

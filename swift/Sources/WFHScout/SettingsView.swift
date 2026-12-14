@@ -196,7 +196,7 @@ struct ResumeSettings: View {
             defer { u.stopAccessingSecurityScopedResource() }
             let text = resumeText(u)
             let skills = findSkills(text)
-            model.store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = skills }
+            model.store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = skills; s.counters[Counter.resume] = 1 }
             model.store.persist(); model.reload()
             model.show("Found \(skills.count) skills in your resume")
         }

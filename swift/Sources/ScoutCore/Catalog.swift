@@ -52,6 +52,7 @@ public enum Catalog {
                 have.insert(c.name.lowercased()); have.insert(normURL(c.url))
             }
             state.catalogUpdated = Date()
+            state.bump(Counter.catalogAdded, by: added.count)
         }
         store.persist()
         return added

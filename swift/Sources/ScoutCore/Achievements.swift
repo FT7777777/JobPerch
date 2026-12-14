@@ -1,0 +1,289 @@
+import Foundation
+
+// MARK: - Achievements
+//
+// About 300 badges in tiered families (searching, applying, streaks, job types, interviews, pay, timing…).
+// Progress comes from your Applied list, your searches and a few lifetime counters in state.json.
+// The first 17 keep their original ids, so badges earned in earlier versions stay earned.
+
+public struct Achievement: Identifiable, Sendable {
+    public let id: String, icon: String, name: String, desc: String
+    public let goal: Int, have: Int
+    public let unlocked: Date?
+    /// Family the badge belongs to ("Searching", "Applying"…), and its tier within it (1 = easiest).
+    public let group: String
+    public let tier: Int
+    public init(id: String, icon: String, name: String, desc: String, goal: Int, have: Int, unlocked: Date?, group: String = "", tier: Int = 1) {
+        self.id = id; self.icon = icon; self.name = name; self.desc = desc; self.goal = goal; self.have = have
+        self.unlocked = unlocked; self.group = group; self.tier = tier
+    }
+}
+
+/// Lifetime counters kept in `AppState.counters`.
+public enum Counter {
+    public static let jobsFound = "jobsFound", newJobs = "newJobs", autoAdded = "autoAdded", catalogAdded = "catalogAdded"
+    public static let myAdded = "myAdded", hidden = "hidden", trusted = "trusted", exports = "exports", stopped = "stopped"
+    public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
+}
+
+public struct Stats: Sendable {
+    public init() {}
+    public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
+    public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
+    public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
+    public var callCenter = 0, bestWeek = 0, months = 0
+    public var perType: [String: Int] = [:]
+    public var payAtLeast: [Int: Int] = [:]
+    public var counters: [String: Int] = [:]
+}
+
+public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
+    var s = Stats(); s.searches = st.searches; s.counters = st.counters
+    let cal = Calendar.current
+    let today = cal.startOfDay(for: now)
+    let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
+    var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>()
+    for t in st.tracker.values {
+        let j = t.job
+        s.total += 1
+        let day = cal.startOfDay(for: t.applied)
+        perDay[day, default: 0] += 1
+        let wk = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: t.applied)
+        perWeek["\(wk.yearForWeekOfYear ?? 0)-\(wk.weekOfYear ?? 0)", default: 0] += 1
+        let ym = cal.dateComponents([.year, .month], from: t.applied)
+        months.insert("\(ym.year ?? 0)-\(ym.month ?? 0)")
+        if t.applied >= today { s.today += 1 }
+        if t.applied >= monday { s.week += 1 }
+        if !j.category.isEmpty { s.perType[j.category, default: 0] += 1 }
+        if j.category == Cat.callCenter || j.category == Cat.service { s.callCenter += 1 }
+        switch t.status {
+        case "Interview": s.interviews += 1
+        case "Offer": s.interviews += 1; s.offers += 1
+        case "Rejected": s.rejections += 1
+        default: break
+        }
+        if j.stars >= 5 { s.topRated += 1 }
+        if j.stars >= 6 { s.perfect += 1 }
+        if !j.company.isEmpty { companies.insert(j.company.lowercased()) }
+        if !t.notes.trimmed.isEmpty { s.notes += 1 }
+        let h = cal.component(.hour, from: t.applied)
+        if h < 8 { s.early += 1 }
+        if h >= 22 { s.late += 1 }
+        if cal.isDateInWeekend(t.applied) { s.weekend += 1 }
+        if let seen = j.firstSeen ?? j.posted, t.applied.timeIntervalSince(seen) < 86400 { s.quick += 1 }
+        if readers[j.source] != nil { s.direct += 1 } else if !j.source.isEmpty { s.board += 1 }
+        if j.scope != "US-wide" && !j.scope.isEmpty { s.stateOnly += 1 }
+        if j.degree != "Degree required" { s.noDegree += 1 }
+        for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
+    }
+    s.types = s.perType.count
+    s.companies = companies.count
+    s.months = months.count
+    s.activeDays = perDay.count
+    s.bestDay = perDay.values.max() ?? 0
+    s.bestWeek = perWeek.values.max() ?? 0
+    s.bigWeeks = perWeek.values.filter { $0 >= 5 }.count
+    // Current streak (today or yesterday counts as still going) and longest streak ever.
+    var day = today
+    if perDay[day] == nil { day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
+    while perDay[day] != nil { s.streak += 1; guard let d = cal.date(byAdding: .day, value: -1, to: day) else { break }; day = d }
+    var run = 0, prev: Date?
+    for d in perDay.keys.sorted() {
+        if let p = prev, let next = cal.date(byAdding: .day, value: 1, to: p), cal.isDate(next, inSameDayAs: d) { run += 1 } else { run = 1 }
+        s.longestStreak = max(s.longestStreak, run); prev = d
+    }
+    return s
+}
+
+private struct Def {
+    let id: String, icon: String, name: String, desc: String, goal: Int, group: String, tier: Int
+    let have: @Sendable (Stats) -> Int
+}
+
+/// Builds one family: a badge per goal, named from `names` (or "<base> <roman numeral>").
+private func family(_ key: String, _ group: String, _ icon: String, _ goals: [Int], names: [String] = [], base: String = "",
+                    _ desc: @escaping (Int) -> String, _ have: @escaping @Sendable (Stats) -> Int) -> [Def] {
+    goals.enumerated().map { i, g in
+        let name = i < names.count ? names[i] : "\(base) \(roman(i + 1))"
+        return Def(id: "\(key)-\(g)", icon: icon, name: name, desc: desc(g), goal: g, group: group, tier: i + 1, have: have)
+    }
+}
+
+private func roman(_ n: Int) -> String {
+    let v = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+    var n = n, out = ""
+    for (k, s) in v { while n >= k { out += s; n -= k } }
+    return out
+}
+
+private func plural(_ n: Int, _ one: String, _ many: String? = nil) -> String { n == 1 ? "1 \(one)" : "\(n) \(many ?? one + "s")" }
+
+/// Short names and symbols for each job type's badges.
+private let typeBadges: [(cat: String, short: String, icon: String)] = [
+    (Cat.data, "Data Entry", "keyboard"), (Cat.service, "Customer Service", "person.2"), (Cat.callCenter, "Call Center", "headphones"),
+    (Cat.health, "Healthcare Admin", "cross.case"), (Cat.insClaim, "Claims", "doc.text.magnifyingglass"), (Cat.it, "IT Support", "desktopcomputer"),
+    (Cat.sales, "Sales", "chart.line.uptrend.xyaxis"), (Cat.accounting, "Bookkeeping", "dollarsign.circle"), (Cat.finance, "Banking", "building.columns"),
+    (Cat.hr, "HR", "person.crop.rectangle.stack"), (Cat.marketing, "Marketing", "megaphone"), (Cat.writing, "Writing", "pencil.line"),
+    (Cat.design, "Design", "paintpalette"), (Cat.project, "Coordination", "list.bullet.clipboard"), (Cat.education, "Education", "graduationcap"),
+    (Cat.translation, "Translation", "character.bubble"), (Cat.legal, "Legal", "scale.3d"), (Cat.logistics, "Logistics", "shippingbox"),
+    (Cat.ai, "AI Training", "cpu"), (Cat.tech, "Tech", "chevron.left.forwardslash.chevron.right"), (Cat.clinical, "Clinical", "stethoscope"),
+    (Cat.realEstate, "Real Estate", "house"),
+]
+private let typeTierNames = ["Rookie", "Regular", "Pro", "Expert", "Master", "Legend"]
+
+private let allDefs: [Def] = {
+    var d: [Def] = []
+    // The original 17 (ids kept so they stay unlocked).
+    func orig(_ id: String, _ icon: String, _ name: String, _ desc: String, _ goal: Int, _ group: String, _ tier: Int, _ have: @escaping @Sendable (Stats) -> Int) {
+        d.append(Def(id: id, icon: icon, name: name, desc: desc, goal: goal, group: group, tier: tier, have: have))
+    }
+    orig("search1", "magnifyingglass", "First Scout", "Run your first search", 1, "Searching", 1, { $0.searches })
+    orig("search10", "safari", "Regular Scout", "Run 10 searches", 10, "Searching", 3, { $0.searches })
+    orig("search50", "antenna.radiowaves.left.and.right", "Dedicated Scout", "Run 50 searches", 50, "Searching", 5, { $0.searches })
+    orig("search100", "mountain.2", "Master Scout", "Run 100 searches", 100, "Searching", 6, { $0.searches })
+    orig("app1", "paperplane", "Shot Taken", "Apply to your first job", 1, "Applying", 1, { $0.total })
+    orig("app5", "hand.raised", "High Five", "Apply to 5 jobs", 5, "Applying", 3, { $0.total })
+    orig("app10", "10.circle", "Ten Down", "Apply to 10 jobs", 10, "Applying", 4, { $0.total })
+    orig("app25", "target", "Quarter Century", "Apply to 25 jobs", 25, "Applying", 7, { $0.total })
+    orig("app50", "medal", "Half Hundred", "Apply to 50 jobs", 50, "Applying", 10, { $0.total })
+    orig("app100", "trophy", "Century Club", "Apply to 100 jobs", 100, "Applying", 13, { $0.total })
+    orig("day5", "bolt", "Power Hour", "Apply to 5 jobs in one day", 5, "Big days", 3, { $0.bestDay })
+    orig("day10", "flame", "On Fire", "Apply to 10 jobs in one day", 10, "Big days", 5, { $0.bestDay })
+    orig("streak3", "calendar", "On a Roll", "Apply on 3 days in a row", 3, "Streaks", 2, { max($0.streak, $0.longestStreak) })
+    orig("streak7", "calendar.badge.checkmark", "Week Warrior", "Apply on 7 days in a row", 7, "Streaks", 4, { max($0.streak, $0.longestStreak) })
+    orig("types3", "rainbow", "Explorer", "Apply in 3 different job types", 3, "Job types", 2, { $0.types })
+    orig("star5", "star", "Aim High", "Apply to a job rated 5 stars or more", 1, "Top jobs", 1, { $0.topRated })
+    orig("interview1", "mic", "Got the Call", "Mark an application as Interview", 1, "Interviews & offers", 1, { $0.interviews })
+
+    // Searching
+    d += family("searches", "Searching", "magnifyingglass.circle", [5, 25, 75, 150, 200, 250, 365, 500, 750, 1000],
+                names: ["Warming Up", "Getting Serious", "Seasoned Scout", "Trailblazer", "Pathfinder", "Hawk Eye", "Year of Scouting", "Search Machine", "Relentless", "Thousand Searches"],
+                { "Run \($0) searches" }, { $0.searches })
+    d += family("found", "Searching", "sparkle.magnifyingglass", [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000],
+                base: "Job Hunter", { "Find \($0) matching jobs across all searches" }, { $0.counters[Counter.jobsFound] ?? 0 })
+    d += family("newjobs", "Searching", "sparkles", [5, 25, 100, 250, 500, 1000, 2500, 5000],
+                base: "First Look", { "See \($0) brand-new jobs" }, { $0.counters[Counter.newJobs] ?? 0 })
+    d += family("bigsearch", "Searching", "square.stack.3d.up", [1, 5, 25, 50],
+                names: ["Jackpot", "Rich Vein", "Gold Mine", "Mother Lode"], { "Get 100+ jobs in one search \(plural($0, "time"))" }, { $0.counters[Counter.bigSearch] ?? 0 })
+    d += family("fast", "Searching", "hare", [1, 10, 50],
+                names: ["Quick Draw", "Speed Run", "Lightning Scout"], { "Finish a full search in under 2 minutes \(plural($0, "time"))" }, { $0.counters[Counter.fastSearch] ?? 0 })
+    d += family("scams", "Staying safe", "shield.lefthalf.filled", [1, 10, 50, 100, 250, 500, 1000, 2500],
+                names: ["Scam Spotter", "Scam Dodger", "Shield Up", "Fraud Fighter", "Watchdog", "Guardian", "Fortress", "Untouchable"],
+                { "Have \($0) likely scams filtered out for you" }, { $0.counters[Counter.scamsAvoided] ?? 0 })
+    d += family("trust", "Staying safe", "checkmark.shield", [1, 5, 10], names: ["Second Opinion", "Fact Checker", "Fair Judge"],
+                { "Mark \(plural($0, "company", "companies")) as Not a scam after checking" }, { $0.counters[Counter.trusted] ?? 0 })
+
+    // Applying
+    d += family("apps", "Applying", "paperplane.circle", [3, 15, 20, 30, 40, 60, 75, 125, 150, 200, 250, 300, 400, 500, 750, 1000],
+                names: ["Hat Trick", "Fifteen Strong", "Twenty Deep", "Thirty Thrown", "Forty Flying", "Sixty Sent", "Diamond Jubilee", "Unstoppable", "Sesquicentennial",
+                        "Double Century", "Quarter Thousand", "Spartan", "Four Hundred Club", "Five Hundred Club", "Marathoner", "The Thousand"],
+                { "Apply to \($0) jobs" }, { $0.total })
+    d += family("companies", "Applying", "building.2", [3, 5, 10, 25, 50, 100, 200, 300],
+                base: "Networker", { "Apply at \($0) different companies" }, { $0.companies })
+    d += family("months", "Applying", "calendar.circle", [2, 3, 6, 9, 12],
+                names: ["Two Months In", "Quarter Strong", "Half-Year Hustle", "Nine Lives", "All Year Long"], { "Apply in \($0) different months" }, { $0.months })
+    d += family("nodegree", "Applying", "graduationcap.circle", [1, 10, 25, 50, 100],
+                base: "Skills First", { "Apply to \(plural($0, "job")) that don't require a degree" }, { $0.noDegree })
+    d += family("direct", "Applying", "arrow.right.circle", [1, 10, 25, 50, 100, 250],
+                base: "Straight to the Source", { "Apply to \(plural($0, "job")) on an employer's own hiring site" }, { $0.direct })
+    d += family("board", "Applying", "list.bullet.rectangle", [1, 10, 25, 50, 100],
+                base: "Board Explorer", { "Apply to \(plural($0, "job")) found on job boards" }, { $0.board })
+    d += family("local", "Applying", "mappin.circle", [1, 5, 10, 25],
+                names: ["Home Field", "Local Hero", "State Pride", "Hometown Legend"], { "Apply to \(plural($0, "job")) open only to a few states, including yours" }, { $0.stateOnly })
+    d += family("contact", "Applying", "phone.bubble", [1, 5, 10, 25, 50, 100, 250],
+                base: "Voice of the Customer", { "Apply to \(plural($0, "customer service or call center job")) " }, { $0.callCenter })
+    d += family("notes", "Applying", "note.text", [1, 5, 10, 25, 50, 100],
+                names: ["Note Taker", "Organized", "Record Keeper", "Archivist", "Historian", "Librarian"], { "Write notes on \(plural($0, "application"))" }, { $0.notes })
+
+    // Big days and weeks
+    d += family("bestday", "Big days", "bolt.circle", [2, 3, 7, 15, 20, 25, 30],
+                names: ["Double Up", "Triple Play", "Lucky Seven", "Blitz", "Twenty Rush", "Overdrive", "Supernova"], { "Apply to \($0) jobs in one day" }, { $0.bestDay })
+    d += family("bestweek", "Big days", "calendar.day.timeline.left", [5, 10, 20, 30, 50, 75],
+                names: ["Solid Week", "Big Week", "Huge Week", "Monster Week", "Legendary Week", "Week of the Century"], { "Apply to \($0) jobs in one week" }, { $0.bestWeek })
+    d += family("bigweeks", "Big days", "chart.bar", [1, 2, 4, 8, 12, 26, 52],
+                base: "Consistent", { "Have \(plural($0, "week")) with 5 or more applications" }, { $0.bigWeeks })
+    d += family("active", "Big days", "sun.max", [1, 5, 10, 20, 30, 50, 75, 100, 150, 200, 365],
+                base: "Showing Up", { "Apply on \(plural($0, "different day"))" }, { $0.activeDays })
+
+    // Streaks
+    d += family("streak", "Streaks", "flame.circle", [2, 5, 10, 14, 21, 30, 45, 60, 90, 100, 180, 365],
+                names: ["Back-to-Back", "High Five Days", "Ten-Day Run", "Fortnight", "Three Weeks Strong", "Month of Momentum", "Forty-Five", "Two-Month Grind",
+                        "Ninety Days", "Hundred-Day Hero", "Half-Year Streak", "Every Single Day"],
+                { "Apply on \($0) days in a row" }, { max($0.streak, $0.longestStreak) })
+
+    // Timing
+    d += family("early", "Timing", "sunrise", [1, 10, 25, 50], names: ["Early Bird", "Dawn Patrol", "Sunrise Squad", "Up Before Everyone"], { "Apply before 8 a.m. \(plural($0, "time"))" }, { $0.early })
+    d += family("late", "Timing", "moon.stars", [1, 10, 25, 50], names: ["Night Owl", "Midnight Oil", "After Hours", "Nocturnal"], { "Apply after 10 p.m. \(plural($0, "time"))" }, { $0.late })
+    d += family("weekend", "Timing", "beach.umbrella", [1, 10, 25, 50, 100], base: "Weekend Warrior", { "Apply on a weekend \(plural($0, "time"))" }, { $0.weekend })
+    d += family("quick", "Timing", "stopwatch", [1, 5, 10, 25, 50, 100, 250],
+                names: ["Quick Draw Apply", "First in Line", "Fast Mover", "Early Applicant", "Speed Demon", "Always First", "Front of the Line"],
+                { "Apply within a day of a job appearing, \(plural($0, "time"))" }, { $0.quick })
+
+    // Job types
+    d += family("types", "Job types", "rainbow", [2, 4, 5, 6, 8, 10, 12, 15, 20],
+                names: ["Two Paths", "Open Mind", "Versatile", "Jack of All Trades", "Renaissance", "Multi-Talented", "Wide Net", "Everything Everywhere", "Completionist"],
+                { "Apply in \($0) different job types" }, { $0.types })
+    for t in typeBadges {
+        let key = "type-" + slug(t.short)
+        let cat = t.cat
+        d += family(key, "Job types", t.icon, [1, 5, 10, 25, 50, 100], names: typeTierNames.map { "\(t.short) \($0)" },
+                    { "Apply to \(plural($0, "job")) in \(cat)" }, { $0.perType[cat] ?? 0 })
+    }
+
+    // Pay
+    for p in [15, 18, 20, 25, 30, 40, 50] {
+        d += family("pay\(p)", "Pay", "dollarsign.circle", [1, 5, 10, 25],
+                    names: ["$\(p)/hr Club", "$\(p)/hr Regular", "$\(p)/hr Pro", "$\(p)/hr Veteran"], { "Apply to \(plural($0, "job")) paying $\(p)/hr or more" }, { $0.payAtLeast[p] ?? 0 })
+    }
+
+    // Top jobs
+    d += family("toprated", "Top jobs", "star.circle", [5, 10, 25, 50, 100, 250], base: "High Standards", { "Apply to \($0) jobs rated 5 stars or more" }, { $0.topRated })
+    d += family("perfect", "Top jobs", "star.square", [1, 5, 10, 25, 50], names: ["Perfect Six", "Six Pack", "Star Collector", "Constellation", "Galaxy"],
+                { "Apply to \(plural($0, "job")) with a perfect 6 stars" }, { $0.perfect })
+
+    // Interviews and offers
+    d += family("interviews", "Interviews & offers", "person.wave.2", [2, 3, 5, 10, 15, 20, 30, 50],
+                names: ["Callback", "Hat Trick Interviews", "In Demand", "Talk of the Town", "Interview Pro", "Smooth Talker", "Hot Ticket", "Everybody Wants You"],
+                { "Get \($0) interviews" }, { $0.interviews })
+    d += family("offers", "Interviews & offers", "gift", [1, 2, 3, 5], names: ["You're Hired!", "Options", "Bidding War", "Pick of the Litter"],
+                { "Get \(plural($0, "offer"))" }, { $0.offers })
+    d += family("resilience", "Interviews & offers", "arrow.uturn.up", [1, 5, 10, 25, 50, 100],
+                names: ["Shake It Off", "Thick Skin", "Bounce Back", "Unshakeable", "Iron Will", "Never Give Up"], { "Keep going after \(plural($0, "rejection"))" }, { $0.rejections })
+
+    // Your setup
+    d += family("myadded", "Your setup", "plus.circle", [1, 5, 10, 25, 50, 100], base: "Curator", { "Add \(plural($0, "company", "companies")) yourself" }, { $0.counters[Counter.myAdded] ?? 0 })
+    d += family("autoadded", "Your setup", "wand.and.stars", [1, 10, 25, 50, 100, 250, 500], base: "Growing List", { "Have \(plural($0, "company", "companies")) added automatically" },
+                { ($0.counters[Counter.autoAdded] ?? 0) + ($0.counters[Counter.catalogAdded] ?? 0) })
+    d += family("hidden", "Your setup", "eye.slash", [1, 10, 50, 100], names: ["Tidy Up", "Declutter", "Clean Slate", "Minimalist"], { "Hide \(plural($0, "job")) you don't want" }, { $0.counters[Counter.hidden] ?? 0 })
+    d += family("export", "Your setup", "square.and.arrow.up", [1, 5], names: ["Spreadsheet Pro", "Data Keeper"], { "Export your applications \(plural($0, "time"))" }, { $0.counters[Counter.exports] ?? 0 })
+    d += family("resume", "Your setup", "doc.text", [1], names: ["Resume Ready"], { _ in "Add your resume for match scores" }, { $0.counters[Counter.resume] ?? 0 })
+    return d
+}()
+
+/// Every badge with progress; newly earned ones are recorded in `state.unlocked` and returned in `fresh`.
+public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [Achievement], fresh: [Achievement]) {
+    let st = computeStats(state, now: now)
+    var all: [Achievement] = [], fresh: [Achievement] = []
+    all.reserveCapacity(allDefs.count)
+    for d in allDefs {
+        let have = min(d.have(st), d.goal)
+        var when = state.unlocked[d.id]
+        var isNew = false
+        if when == nil && have >= d.goal { when = now; state.unlocked[d.id] = now; isNew = true }
+        let a = Achievement(id: d.id, icon: d.icon, name: d.name, desc: d.desc, goal: d.goal, have: have, unlocked: when, group: d.group, tier: d.tier)
+        if isNew { fresh.append(a) }
+        all.append(a)
+    }
+    return (all, fresh)
+}
+
+/// Group names in the order the Achievements page shows them.
+public let achievementGroups = ["Searching", "Applying", "Big days", "Streaks", "Timing", "Job types", "Pay", "Top jobs", "Interviews & offers", "Staying safe", "Your setup"]
+
+/// Total number of badges.
+public var achievementCount: Int { allDefs.count }
+
+extension AppState {
+    /// Adds to a lifetime counter.
+    public mutating func bump(_ key: String, by n: Int = 1) { if n != 0 { counters[key, default: 0] += n } }
+}

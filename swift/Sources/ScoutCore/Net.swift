@@ -17,6 +17,8 @@ public enum Net {
         c.timeoutIntervalForRequest = 15
         c.timeoutIntervalForResource = 40
         c.httpMaximumConnectionsPerHost = 8
+        c.waitsForConnectivity = false
+        c.httpShouldUsePipelining = true
         c.urlCache = nil
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: c)

@@ -67,4 +67,34 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(ids.isSuperset(of: ["search1", "app1", "app5", "day5"]))
         XCTAssertTrue(achievements(&s, now: now).fresh.isEmpty)
     }
+
+    func testManyAchievements() {
+        var s = AppState()
+        let r = achievements(&s)
+        XCTAssertGreaterThan(r.all.count, 300)
+        XCTAssertEqual(Set(r.all.map(\.id)).count, r.all.count, "badge ids must be unique")
+        for g in Set(r.all.map(\.group)) { XCTAssertTrue(achievementGroups.contains(g), g) }
+        XCTAssertTrue(r.fresh.isEmpty)
+    }
+
+    func testStreaksAndCounters() {
+        var s = AppState()
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date()).addingTimeInterval(12 * 3600)
+        // Applied on 10 days in a row ending 20 days ago (so the current streak is 0 but the longest is 10).
+        for d in 0..<10 {
+            let when = cal.date(byAdding: .day, value: -(20 + d), to: today)!
+            var j = Job(id: "j\(d)", title: "Call Center Rep", company: "C\(d)"); j.category = Cat.callCenter; j.payHourly = 21; j.stars = 6
+            s.tracker[j.id] = Tracked(job: j, applied: when)
+        }
+        s.bump(Counter.jobsFound, by: 120)
+        let st = computeStats(s)
+        XCTAssertEqual(st.streak, 0)
+        XCTAssertEqual(st.longestStreak, 10)
+        XCTAssertEqual(st.companies, 10)
+        XCTAssertEqual(st.payAtLeast[20], 10)
+        XCTAssertEqual(st.perfect, 10)
+        let ids = Set(achievements(&s).fresh.map(\.id))
+        XCTAssertTrue(ids.isSuperset(of: ["streak7", "streak-10", "found-100", "type-call-center-10", "pay20-10", "perfect-10", "contact-10"]), "\(ids.sorted())")
+    }
 }

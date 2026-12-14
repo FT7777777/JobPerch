@@ -4,6 +4,12 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 
 <!-- new versions are added below this line by scripts/build.sh -->
 
+## 2.0.1 — Dec 14, 2026
+- About 400 achievements in 11 groups (searching, applying, big days, streaks, timing, every job type, pay, top jobs, interviews and offers, staying safe, your setup), with bronze-to-diamond tiers, an "Almost there" row and filters.
+- Faster searches: job boards start right away, 32 checks run at once, and companies that had jobs last time are checked first so results appear sooner.
+- Smoother while searching: the job list no longer redraws on every progress tick, and saving happens in the background.
+- More reliable updates (longer download time, retries) and everything is saved when you quit.
+
 ## 2.0.0 — Dec 14, 2026
 - Rebuilt from scratch as a native Mac app in Swift, with a new glass design and icon. Your companies, applied jobs, history and settings carry over.
 - Grows by itself: a shared list of employers and job boards is updated every 6 hours, and only companies that pass a reputation check (real website at least a year old, several open jobs, no scam signs) are added.

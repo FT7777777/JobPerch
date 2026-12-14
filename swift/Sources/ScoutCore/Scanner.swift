@@ -70,9 +70,17 @@ public final class Scanner: @unchecked Sendable {
     public var progress: ScanProgress { lock.lock(); defer { lock.unlock() }; return _progress }
     public var live: [Job] { lock.lock(); defer { lock.unlock() }; return _live }
 
+    private var lastNotify = Date.distantPast
+    /// Changes progress; tells the window at most ~12 times a second (always when a search starts or ends).
     private func update(_ f: (inout ScanProgress) -> Void) {
-        lock.lock(); f(&_progress); lock.unlock()
-        onChange?()
+        lock.lock()
+        let was = _progress.running
+        f(&_progress)
+        let now = Date()
+        let tell = was != _progress.running || now.timeIntervalSince(lastNotify) > 0.08
+        if tell { lastNotify = now }
+        lock.unlock()
+        if tell { onChange?() }
     }
 
     public func stop() { task?.cancel() }
@@ -127,9 +135,11 @@ public final class Scanner: @unchecked Sendable {
             lock.withLock { _live.append(j) }
             update { $0.found = n }
         }
-        // Companies first (24 at a time), then job boards.
-        let work: [Either] = comps.map { .company($0) } + boards.map { .board($0) }
-        await parallel(24, work.count) { [self] i in
+        // Job boards start first (they take longest), then companies, 32 at a time.
+        // Companies that found jobs last time go before the rest so results show up sooner.
+        let ordered = comps.sorted { ($0.lastFound > 0 ? 0 : 1, $0.lastStatus == "error" ? 1 : 0) < ($1.lastFound > 0 ? 0 : 1, $1.lastStatus == "error" ? 1 : 0) }
+        let work: [Either] = boards.map { .board($0) } + ordered.map { .company($0) }
+        await parallel(32, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {
             case .company(let c): await checkCompany(c, sc: sc, st: st, problemsOnly: problemsOnly, add: add)
@@ -170,7 +180,7 @@ public final class Scanner: @unchecked Sendable {
         let readURL = atsURL
         let raws: [Raw]
         do {
-            raws = try await withTimeout(75) {
+            raws = try await withTimeout(60) {
                 try await reader(sc, readURL) { [self] t in self.update { $0.current = name + " — " + t } }
             }
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
@@ -206,7 +216,7 @@ public final class Scanner: @unchecked Sendable {
             keep.append((it, j))
         }
         let fixed = keep
-        await parallel(6, fixed.count) { [self] i in
+        await parallel(10, fixed.count) { [self] i in
             var (it, j) = fixed[i]
             j.source = spec.name
             if spec.isEmployerSite == true {
@@ -286,6 +296,14 @@ public final class Scanner: @unchecked Sendable {
             } else if !suggestions.isEmpty || !stopped {
                 state.suggestions = suggestions
             }
+            // Lifetime counts for achievements.
+            state.bump(Counter.jobsFound, by: final.count)
+            state.bump(Counter.newJobs, by: newCount)
+            state.bump(Counter.scamsAvoided, by: filtered["possible scams"] ?? 0)
+            state.bump(Counter.autoAdded, by: added.count)
+            if final.count >= 100 { state.bump(Counter.bigSearch) }
+            if !stopped && !problemsOnly && Date().timeIntervalSince(started) < 120 { state.bump(Counter.fastSearch) }
+            if stopped { state.bump(Counter.stopped) }
             _ = achievements(&state)
         }
         store.persist()
