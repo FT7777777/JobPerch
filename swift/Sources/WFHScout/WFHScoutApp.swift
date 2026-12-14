@@ -150,6 +150,7 @@ struct ContentView: View {
                         }
                     }
                 }
+                QuickSearchesSection()
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .bottom) { SidebarFooter() }
@@ -371,5 +372,45 @@ func categoryColor(_ c: String) -> Color {
     case Cat.it, Cat.tech, Cat.ai: return Color(red: 0.25, green: 0.4, blue: 0.85)
     case Cat.education, Cat.translation, Cat.writing: return Color(red: 0.75, green: 0.55, blue: 0.1)
     default: return .gray
+    }
+}
+
+/// Sidebar topics that open outside job sites (LinkedIn, Indeed…) in your browser, already searched.
+struct QuickSearchesSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var expanded = true
+    var body: some View {
+        Section(isExpanded: $expanded) {
+            ForEach(model.settings.quickTopics, id: \.self) { topic in
+                Menu {
+                    Button("All \(jobSites.count) sites") { JobSitesView.openSites(model, topic, model.settings.siteDays) }
+                    Button("Top 5 sites") { JobSitesView.openSites(model, topic, model.settings.siteDays, count: 5) }
+                    Divider()
+                    ForEach(jobSites) { site in
+                        Button(site.name) { model.open(site.url(topic, model.settings.siteDays)); model.store.write { _, s, _ in s.bump(Counter.sitesOpened) } }
+                    }
+                } label: {
+                    Label(topic.capitalized, systemImage: icon(topic))
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .help("Search outside job sites for “\(topic)” remote jobs, in your browser")
+            }
+        } header: {
+            Text("Quick searches · browser")
+        }
+    }
+    private func icon(_ t: String) -> String {
+        let t = t.lowercased()
+        if t.contains("call") || t.contains("contact") { return "headphones" }
+        if t.contains("chat") { return "bubble.left.and.bubble.right" }
+        if t.contains("data") { return "keyboard" }
+        if t.contains("customer") { return "person.2" }
+        if t.contains("assistant") { return "person.crop.circle.badge.checkmark" }
+        if t.contains("medical") || t.contains("health") { return "cross.case" }
+        if t.contains("insurance") { return "shield" }
+        if t.contains("bank") || t.contains("finance") { return "building.columns" }
+        if t.contains("remote") || t.contains("home") { return "house" }
+        return "magnifyingglass"
     }
 }

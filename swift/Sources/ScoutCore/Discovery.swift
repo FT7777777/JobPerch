@@ -27,6 +27,13 @@ public enum Discovery {
         if let d = try? JSONEncoder().encode(s) { try? d.write(to: file(store), options: .atomic) }
     }
 
+    /// What discovery has done so far, for the Discovery panel.
+    public struct Summary: Sendable { public let lastRun: Date?; public let boards: [String]; public let checkedCompanies: Int; public let checkedSites: Int }
+    public static func summary(_ store: Store) -> Summary {
+        let s = load(store)
+        return Summary(lastRun: s.lastRun, boards: s.sources.map(\.name), checkedCompanies: s.triedTokens.count, checkedSites: s.triedHosts.count)
+    }
+
     /// Job boards found on this Mac (added to the search alongside the built-in and shared ones).
     public static func sources(_ store: Store) -> [SourceSpec] { load(store).sources }
 
@@ -40,12 +47,12 @@ public enum Discovery {
     static let feedPaths = ["/feed", "/feed/", "/rss", "/rss.xml", "/jobs/feed", "/jobs.rss", "/jobs/rss", "/remote-jobs/feed/", "/?feed=job_feed", "/index.xml", "/feed.xml", "/atom.xml"]
     private static let jobTitle = Rx(#"(?i)\b(representative|specialist|agent|assistant|coordinator|manager|analyst|engineer|developer|designer|writer|support|associate|clerk|nurse|recruiter|accountant|sales|advisor|technician|administrator)\b"#)
 
-    /// Runs at most once every 20 hours (or when forced). Returns (companies added, boards added).
+    /// Runs after searches, at most every 3 hours (or when forced). Returns (companies added, boards added).
     @discardableResult
     public static func run(_ store: Store, force: Bool = false, log: (@Sendable (String) -> Void)? = nil) async -> (companies: [String], boards: [String]) {
         guard store.settings.discoverOnDevice else { return ([], []) }
         var st = load(store)
-        if !force, let last = st.lastRun, Date().timeIntervalSince(last) < 20 * 3600 { return ([], []) }
+        if !force, let last = st.lastRun, Date().timeIntervalSince(last) < 3 * 3600 { return ([], []) }
         st.lastRun = Date(); save(st, store)
 
         let (companies, results) = store.read { c, _, r in (c, r) }
@@ -57,7 +64,7 @@ public enum Discovery {
         for j in results where readers[j.source] == nil && !j.company.isEmpty && !have.contains(j.company.lowercased()) {
             names[j.company, default: 0] += 1
         }
-        let candidates = names.sorted { $0.value > $1.value }.map(\.key).filter { st.triedTokens[$0.lowercased()] == nil }.prefix(40)
+        let candidates = names.sorted { $0.value > $1.value }.map(\.key).filter { st.triedTokens[$0.lowercased()] == nil }.prefix(80)
         let found = Locked([Company]())
         await parallel(8, candidates.count) { i in
             let name = Array(candidates)[i]
@@ -90,7 +97,7 @@ public enum Discovery {
             let key = (URL(string: h)?.host ?? h).replacingOccurrences(of: "www.", with: "")
             guard !known.contains(key), st.triedHosts[key] == nil, seen.insert(key).inserted else { return false }
             return true
-        }.prefix(25)
+        }.prefix(40)
         let boards = Locked([SourceSpec]())
         await parallel(6, todo.count) { i in
             let home = Array(todo)[i]
@@ -125,6 +132,18 @@ public enum Discovery {
                 let list = jobs.array
                 let remote = list.filter { locationCheck($0["categories"]["location"].string, remoteFlag: $0["workplaceType"].string == "remote") != nil }.count
                 if list.count >= 3 && remote >= 1 { return company(name, "Lever", "https://jobs.lever.co/\(t)") }
+            }
+            if let w = try? await Net.json("https://apply.workable.com/api/v1/widget/accounts/\(t)"),
+               w["name"].string.lowercased().filter(\.isLetter).hasPrefix(words.joined().prefix(5)) {
+                let list = w["jobs"].array
+                let remote = list.filter { $0["telecommuting"].bool || locationCheck($0["country"].string + " " + $0["city"].string, remoteFlag: false) != nil }.count
+                if list.count >= 3 && remote >= 1 { return company(name, "Workable", "https://apply.workable.com/\(t)") }
+            }
+            if let sr = try? await Net.json("https://api.smartrecruiters.com/v1/companies/\(t)/postings?limit=100") {
+                let list = sr["content"].array
+                let ok = list.first.map { squash($0["company"]["name"].string).hasPrefix(squash(words.joined()).prefix(5)) } ?? false
+                let remote = list.filter { $0["location"]["remote"].bool }.count
+                if ok && list.count >= 3 && remote >= 1 { return company(name, "SmartRecruiters", "https://jobs.smartrecruiters.com/\(t)") }
             }
             if let board = try? await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(t)") {
                 let list = board["jobs"].array

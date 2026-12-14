@@ -116,6 +116,7 @@ struct JobSitesView: View {
                         .help("Search \(site.name) for “\(q.isEmpty ? "remote" : q)”")
                     }
                 }
+                QuickTopicsEditor()
                 Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFH Scout will check it on every search.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -140,5 +141,39 @@ struct JobSitesView: View {
         model.store.write { _, s, _ in s.bump(Counter.sitesOpened, by: min(count, jobSites.count)) }
         model.store.persistSoon(); model.reload()
         model.show("Opened \(min(count, jobSites.count)) job sites in your browser")
+    }
+}
+
+/// Edit the topics shown under Quick searches in the sidebar.
+struct QuickTopicsEditor: View {
+    @Environment(AppModel.self) private var model
+    @State private var newTopic = ""
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Quick searches in the sidebar").font(.headline)
+            Text("Each topic appears in the sidebar. Click it to search every site above (or just one) for that topic.").font(.caption).foregroundStyle(.secondary)
+            FlowLayout(spacing: 6) {
+                ForEach(model.settings.quickTopics, id: \.self) { t in
+                    HStack(spacing: 4) {
+                        Text(t)
+                        Button { var x = model.settings; x.quickTopics.removeAll { $0 == t }; model.settings = x } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.borderless).help("Remove")
+                    }
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Color.accentColor.opacity(0.15), in: Capsule())
+                }
+            }
+            HStack {
+                TextField("Add a topic, e.g. claims processor", text: $newTopic).textFieldStyle(.roundedBorder).onSubmit(add)
+                Button("Add", action: add).disabled(newTopic.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Reset") { var x = model.settings; x.quickTopics = ScoutSettings().quickTopics; model.settings = x }
+            }
+        }
+        .padding(16).glassCard()
+    }
+    private func add() {
+        let t = newTopic.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !t.isEmpty, !model.settings.quickTopics.contains(t) else { return }
+        var x = model.settings; x.quickTopics.append(t); model.settings = x; newTopic = ""
     }
 }

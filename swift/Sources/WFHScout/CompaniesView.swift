@@ -11,6 +11,7 @@ struct CompaniesView: View {
     var body: some View {
         let list = filtered
         VStack(spacing: 0) {
+            DiscoveryPanel().padding(.horizontal, 16).padding(.top, 12)
             HStack(spacing: 10) {
                 Picker("Show", selection: $filter) {
                     Text("All").tag("all"); Text("With jobs").tag("ok"); Text("None right now").tag("nomatch")
@@ -265,3 +266,42 @@ func nameFromURL(_ u: String) -> String {
 }
 
 private extension String { var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) } }
+
+/// Shows what WFH Scout has found on its own, and lets you look now.
+struct DiscoveryPanel: View {
+    @Environment(AppModel.self) private var model
+    @State private var running = false
+    @State private var refresh = 0
+    var body: some View {
+        let sum = Discovery.summary(model.store)
+        let auto = model.companies.filter { $0.origin == "auto" }.count
+        let shared = model.companies.filter { $0.origin == "catalog" }.count
+        let _ = refresh
+        HStack(spacing: 14) {
+            Image(systemName: "binoculars.fill").font(.title2).foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(LinearGradient(colors: [.teal, .blue], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Finds companies and job boards on its own").font(.headline)
+                Text("\(auto) companies found on job boards · \(shared) from the shared list · \(sum.boards.count) job board\(sum.boards.count == 1 ? "" : "s") found on this Mac · \(sum.checkedCompanies + sum.checkedSites) checked so far")
+                    .font(.callout).foregroundStyle(.secondary)
+                Text(sum.lastRun.map { "Last looked " + $0.formatted(.relative(presentation: .named)) + ". Looks again after your searches." } ?? "Looks after your next search.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                running = true
+                Task {
+                    let r = await Discovery.run(model.store, force: true)
+                    model.reload(); running = false; refresh += 1
+                    model.show(r.companies.isEmpty && r.boards.isEmpty ? "Nothing new this time — it'll keep looking" : "Found \(r.companies.count) companies and \(r.boards.count) job boards")
+                }
+            } label: {
+                if running { ProgressView().controlSize(.small) } else { Label("Look now", systemImage: "sparkle.magnifyingglass") }
+            }
+            .disabled(running || !model.settings.discoverOnDevice)
+            .help(model.settings.discoverOnDevice ? "Look for new companies and job boards now" : "Turned off in Settings › Companies & sources")
+        }
+        .padding(14).glassCard()
+    }
+}

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.0.7 — Dec 14, 2026
+- Quick searches in the sidebar: Remote, Call center, Customer service, Chat support, Data entry, Virtual assistant, Medical billing, Insurance, Bank and Work from home. Each opens LinkedIn, Indeed and the other sites WFH Scout can't read in your browser, already searched for remote jobs, either all at once or one site at a time. Change the topics on More Job Sites.
+- Finds more on its own: discovery now runs after every search (at most every 3 hours) instead of once a day, checks twice as many employers and job sites each time, and also recognizes companies hiring through Workable and SmartRecruiters.
+- A Discovery panel on My Companies shows what WFH Scout found by itself and when it last looked, with a Look now button.
+- The shared-list robot on GitHub can search the public web index again (it had been timing out), so it finds many more employers.
+
 ## 2.0.6 — Dec 14, 2026
 - Know what's real: each job now shows **Verified employer** (it's on the company's own hiring site, or links straight to it; hover to see why) or **Not verified**. A Verified button above the list, and a setting, show only verified employers.
 - Look-alike scams are left out: job-board listings using a big brand's name (Amazon, Walmart, CVS, banks and others) that don't go to that brand's own hiring site.
