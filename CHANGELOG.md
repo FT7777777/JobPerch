@@ -6,6 +6,9 @@ Every version installs itself automatically. To install fresh, download the late
 - Quick searches in the sidebar: Remote, Call center, Customer service, Chat support, Data entry, Virtual assistant, Medical billing, Insurance, Bank and Work from home. Each opens LinkedIn, Indeed and the other sites WFH Scout can't read in your browser, already searched for remote jobs, either all at once or one site at a time. Change the topics on More Job Sites.
 - Finds more on its own: discovery now runs after every search (at most every 3 hours) instead of once a day, checks twice as many employers and job sites each time, and also recognizes companies hiring through Workable and SmartRecruiters.
 - A Discovery panel on My Companies shows what WFH Scout found by itself and when it last looked, with a Look now button.
+- Simpler Jobs page: one Find Remote Jobs button (the smaller toolbar one is gone). The toolbar toggles and the separate filter row are replaced by one bar with Sort, Group and a single Filters button, which shows how many filters are on. Every active filter appears as a chip you can click to remove. Filters has two tabs: Narrow this list (instant) and What searches look for.
+- While a search runs, the sidebar shows its progress on every page.
+- Clearer empty states that say exactly what to do next.
 - The shared-list robot on GitHub can search the public web index again (it had been timing out), so it finds many more employers.
 
 ## 2.0.6 — Dec 14, 2026

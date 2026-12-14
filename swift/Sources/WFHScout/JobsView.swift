@@ -3,7 +3,6 @@ import ScoutCore
 
 struct JobsView: View {
     @Environment(AppModel.self) private var model
-    @State private var showFilters = false
 
     var body: some View {
         let s = model.settings
@@ -18,16 +17,11 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
-                ListControls()
-                HStack(spacing: 8) {
-                    Text("\(jobs.count) jobs").font(.headline)
-                    Text("· \(Set(jobs.map(\.company)).count) companies · \(jobs.filter(\.isNew).count) new").foregroundStyle(.secondary)
-                    Spacer()
-                }
+                FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count)
                 if jobs.isEmpty {
                     ContentUnavailableView(model.results.isEmpty ? "No jobs yet" : "No jobs match",
                                            systemImage: "magnifyingglass",
-                                           description: Text(model.results.isEmpty ? "Click Find Remote Jobs (⌘R) to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Try fewer filters."))
+                                           description: Text(model.results.isEmpty ? "Click Find Remote Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Your filters hide every job. Remove a filter chip above, or click Reset view."))
                         .padding(.top, 40)
                 } else {
                     ForEach(sections(jobs, s), id: \.title) { sec in
@@ -38,34 +32,6 @@ struct JobsView: View {
             .padding(20)
         }
         .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
-        .toolbar {
-            ToolbarItemGroup {
-                Menu {
-                    Button("Remote jobs on all \(jobSites.count) other sites") { JobSitesView.openSites(model, "remote", model.settings.siteDays) }
-                    Button("“\(model.settings.siteKeywords)” on all other sites") { JobSitesView.openSites(model, model.settings.siteKeywords, model.settings.siteDays) }
-                    Divider()
-                    ForEach(jobSites) { site in
-                        Button(site.name) { model.open(site.url("remote", model.settings.siteDays)) }
-                    }
-                } label: { Label("Other Sites", systemImage: "globe.americas") }
-                .help("Search LinkedIn, Indeed and other sites WFH Scout can't read, in your browser")
-                Toggle(isOn: model.binding(\.viewOnlyNew)) { Label("Only new", systemImage: "sparkles") }
-                Toggle(isOn: model.binding(\.viewOnlyMine)) { Label("Only my companies", systemImage: "star") }
-                Toggle(isOn: model.binding(\.viewShowApplied)) { Label("Show applied", systemImage: "checkmark.circle") }
-                Picker("Sort", selection: model.binding(\.sortBy)) {
-                    Text("Most stars").tag("stars")
-                    Text("Newest first").tag("new")
-                    Text("Highest pay").tag("pay")
-                    Text("Company A–Z").tag("company")
-                    Text("Job type").tag("type")
-                    Text("Industry").tag("industry")
-                    Text("Quickest to apply").tag("quick")
-                    Text("Least competition").tag("competition")
-                }.pickerStyle(.menu).frame(width: 170)
-                Button { showFilters.toggle() } label: { Label("Filters", systemImage: "line.3.horizontal.decrease.circle") }
-                    .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPanel().environment(model) }
-            }
-        }
     }
 
     private struct ListSection { let title: String; let jobs: [Job] }
@@ -503,59 +469,119 @@ struct CompanyBadge: View {
     }
 }
 
-/// Industry, job type and grouping menus above the job list.
-struct ListControls: View {
+/// One bar above the job list: sort, grouping, a single Filters button, and chips for every active filter.
+struct FilterBar: View {
     @Environment(AppModel.self) private var model
+    let count: Int, companies: Int, new: Int
+    @State private var showFilters = false
+
     var body: some View {
         let s = model.settings
-        HStack(spacing: 10) {
-            Menu {
-                Button("All industries") { update { $0.filterIndustries = [] } }
-                Divider()
-                ForEach(industries, id: \.self) { i in
-                    Toggle(i, isOn: Binding(get: { s.filterIndustries.contains(i) }, set: { on in
-                        update { x in if on { x.filterIndustries.append(i) } else { x.filterIndustries.removeAll { $0 == i } } }
-                    }))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(count) jobs").font(.title2.bold())
+                    Text("\(companies) companies · \(new) new").font(.callout).foregroundStyle(.secondary)
                 }
-            } label: { Label(summary(s.filterIndustries, all: "All industries"), systemImage: "building.2") }
-            .fixedSize()
-            Menu {
-                Button("All job types") { update { $0.filterCategories = [] } }
-                Divider()
-                ForEach(s.categories, id: \.self) { c in
-                    Toggle(c, isOn: Binding(get: { s.filterCategories.contains(c) }, set: { on in
-                        update { x in if on { x.filterCategories.append(c) } else { x.filterCategories.removeAll { $0 == c } } }
-                    }))
+                Spacer()
+                Picker(selection: model.binding(\.sortBy)) {
+                    Text("Most stars").tag("stars"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
+                    Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick")
+                    Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
+                } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
+                .fixedSize()
+                Picker(selection: model.binding(\.groupBy)) {
+                    Text("No groups").tag("none"); Text("By job type").tag("type"); Text("By industry").tag("industry")
+                    Text("By company").tag("company"); Text("By full/part-time").tag("employment")
+                } label: { Label("Group", systemImage: "square.grid.2x2") }
+                .fixedSize()
+                Button { showFilters.toggle() } label: {
+                    Label(activeCount == 0 ? "Filters" : "Filters (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
-            } label: { Label(summary(s.filterCategories, all: "All job types"), systemImage: "tag") }
-            .fixedSize()
-            Picker(selection: model.binding(\.groupBy)) {
-                Text("No groups").tag("none")
-                Text("Group by job type").tag("type")
-                Text("Group by industry").tag("industry")
-                Text("Group by company").tag("company")
-                Text("Group by full/part-time").tag("employment")
-            } label: { Image(systemName: "square.grid.2x2") }
-            .fixedSize()
-            Toggle(isOn: model.binding(\.onlyVerified)) { Label("Verified", systemImage: "checkmark.seal") }
-                .toggleStyle(.button)
-                .help("Only jobs whose employer WFH Scout could verify")
-            Toggle(isOn: model.binding(\.onlyFavorites)) { Label("Favorites", systemImage: "heart") }
-                .toggleStyle(.button)
-                .help("Only jobs at your favorite companies")
-            if s.viewIsCustom {
-                Button("Reset view") { model.resetView() }.buttonStyle(.link)
-                    .help("Sorting, grouping and filters back to how they start")
+                .buttonStyle(.bordered).controlSize(.large)
+                .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
             }
-            Spacer()
+            if activeCount > 0 {
+                FlowLayout(spacing: 6) {
+                    ForEach(chips, id: \.label) { chip in
+                        Button { update(chip.clear) } label: {
+                            HStack(spacing: 4) { Text(chip.label); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                                .font(.callout).padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(Color.accentColor.opacity(0.15), in: Capsule())
+                        }
+                        .buttonStyle(.plain).help("Remove this filter")
+                    }
+                    Button("Reset view") { model.resetView() }.buttonStyle(.link).padding(.leading, 4)
+                }
+            }
         }
-        .menuStyle(.button)
-        .controlSize(.regular)
+        .padding(14).glassCard()
     }
-    private func summary(_ list: [String], all: String) -> String {
-        list.isEmpty ? all : list.count == 1 ? list[0] : "\(list.count) selected"
+
+    private struct FilterChip { let label: String; let clear: (inout ScoutSettings) -> Void }
+    private var chips: [FilterChip] {
+        let s = model.settings
+        var c: [FilterChip] = []
+        if s.viewOnlyNew { c.append(FilterChip(label: "Only new") { $0.viewOnlyNew = false }) }
+        if s.viewOnlyMine { c.append(FilterChip(label: "Only my companies") { $0.viewOnlyMine = false }) }
+        if s.onlyFavorites { c.append(FilterChip(label: "Favorites") { $0.onlyFavorites = false }) }
+        if s.onlyVerified { c.append(FilterChip(label: "Verified employers") { $0.onlyVerified = false }) }
+        if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
+        for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
+        for t in s.filterCategories { c.append(FilterChip(label: t) { $0.filterCategories.removeAll { $0 == t } }) }
+        let q = s.viewQuery.trimmingCharacters(in: .whitespaces)
+        if !q.isEmpty { c.append(FilterChip(label: "“\(q)”") { $0.viewQuery = "" }) }
+        return c
     }
+    private var activeCount: Int { chips.count }
     private func update(_ f: (inout ScoutSettings) -> Void) { var x = model.settings; f(&x); model.settings = x }
+}
+
+/// Everything that narrows the list, in one place; plus what the next search looks for.
+struct FiltersPopover: View {
+    @Environment(AppModel.self) private var model
+    @State private var tab = "list"
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("", selection: $tab) {
+                Text("Narrow this list").tag("list"); Text("What searches look for").tag("search")
+            }.pickerStyle(.segmented).labelsHidden()
+            if tab == "list" {
+                Form {
+                    Section("Show") {
+                        Toggle("Only new jobs", isOn: model.binding(\.viewOnlyNew))
+                        Toggle("Only verified employers", isOn: model.binding(\.onlyVerified))
+                        Toggle("Only favorite companies", isOn: model.binding(\.onlyFavorites))
+                        Toggle("Only companies I added", isOn: model.binding(\.viewOnlyMine))
+                        Toggle("Include jobs I applied to", isOn: model.binding(\.viewShowApplied))
+                    }
+                    Section("Industry") { checkboxes(industries, \.filterIndustries) }
+                    Section("Job type") { checkboxes(model.settings.categories, \.filterCategories) }
+                }
+                .formStyle(.grouped)
+                HStack {
+                    Text("Changes show instantly. No new search needed.").font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Reset view") { model.resetView() }
+                }
+            } else {
+                FiltersPanel()
+            }
+        }
+        .padding(14)
+        .frame(width: 460, height: 560)
+    }
+    private func checkboxes(_ items: [String], _ key: WritableKeyPath<ScoutSettings, [String]>) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
+            ForEach(items, id: \.self) { item in
+                Toggle(item, isOn: Binding(get: { model.settings[keyPath: key].contains(item) }, set: { on in
+                    var x = model.settings
+                    if on { if !x[keyPath: key].contains(item) { x[keyPath: key].append(item) } } else { x[keyPath: key].removeAll { $0 == item } }
+                    model.settings = x
+                })).toggleStyle(.checkbox)
+            }
+        }
+    }
 }
 
 /// Jobs saved to apply to later, and favorite companies.

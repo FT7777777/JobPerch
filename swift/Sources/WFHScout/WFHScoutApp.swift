@@ -176,16 +176,6 @@ struct ContentView: View {
             .background { AppBackdrop() }
             .navigationTitle(section.rawValue)
             .navigationSubtitle(section.subtitle)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    if model.searching {
-                        SearchingToolbarButton()
-                    } else {
-                        Button { model.search(); section = .jobs } label: { Label("Find Remote Jobs", systemImage: "magnifyingglass") }
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
-            }
         }
         .overlay(alignment: .bottom) { ToastView() }
         .background {
@@ -211,6 +201,9 @@ struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if model.searching {
+                SidebarSearchProgress()
+            }
             HStack(spacing: 6) {
                 Text("\(model.stats.today)").bold(); Text("today").foregroundStyle(.secondary)
                 Text("\(model.stats.week)").bold(); Text("this week").foregroundStyle(.secondary)
@@ -297,7 +290,24 @@ struct AppLook: ViewModifier {
     }
 }
 
-/// While searching, the toolbar shows a spinner and progress; clicking it stops the search.
+/// While searching, the sidebar shows progress (the search itself is started and stopped on the Jobs page).
+struct SidebarSearchProgress: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let p = model.progress
+        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("Searching… \(pct)%").font(.caption.bold())
+            }
+            ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
+            Text("\(p.found) jobs found so far").font(.caption2).foregroundStyle(.secondary)
+        }
+        .padding(.bottom, 4)
+    }
+}
+
 struct SearchingToolbarButton: View {
     @Environment(AppModel.self) private var model
     var body: some View {
