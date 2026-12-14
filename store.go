@@ -20,8 +20,11 @@ var seedMore []byte
 //go:embed seed_v15.json
 var seedV15 []byte
 
+//go:embed seed_v18.json
+var seedV18 []byte
+
 // Bump when new built-in companies are added so existing installs get them.
-const seedVersion = 3
+const seedVersion = 4
 
 type QuickLink struct {
 	Name string `json:"name"`
@@ -86,6 +89,10 @@ type Job struct {
 	PayHourly float64   `json:"payHourly"`
 	FirstSeen time.Time `json:"firstSeen"`
 	Stars     float64   `json:"stars"`
+	JobType   string    `json:"jobType,omitempty"`   // Full-time, Part-time, Contract…
+	ApplyMins int       `json:"applyMins,omitempty"` // rough minutes to apply
+	ApplyVia  string    `json:"applyVia,omitempty"`  // hiring system the application goes through
+	Summary   string    `json:"summary,omitempty"`   // one or two sentences about the job
 	StarWhy   []string  `json:"starWhy,omitempty"`
 	scamPts   int
 }
@@ -116,6 +123,8 @@ type Settings struct {
 	V16             bool     `json:"v16"`
 	TrustCompanies  []string `json:"trustCompanies"`
 	CollapseFilters bool     `json:"collapseFilters"`
+	OpenSearchHours int      `json:"openSearchHours"` // while the app is open: search when results are older than this (0 = off)
+	V18             bool     `json:"v18"`
 	V15Types        bool     `json:"v15"`
 }
 
@@ -126,6 +135,8 @@ type State struct {
 	Settings     Settings             `json:"settings"`
 	LastScan     time.Time            `json:"lastScan"`
 	SeedVersion  int                  `json:"seedVersion"`
+	Searches     int                  `json:"searches"`
+	Unlocked     map[string]time.Time `json:"unlocked"`
 	QuickLinks   []QuickLink          `json:"quickLinks"`
 	Suggestions  []Suggestion         `json:"suggestions"`
 	Tracker      map[string]*Tracked  `json:"tracker"`
@@ -195,11 +206,12 @@ func LoadStore(dir string) *Store {
 			have[strings.ToLower(c.Name)] = true
 			have[normURL(c.URL)] = true
 		}
-		var seed, more, v15 []Company
+		var seed, more, v15, v18 []Company
 		json.Unmarshal(seedCompanies, &seed)
 		json.Unmarshal(seedMore, &more)
 		json.Unmarshal(seedV15, &v15)
-		for _, c := range append(append(seed, more...), v15...) {
+		json.Unmarshal(seedV18, &v18)
+		for _, c := range append(append(append(seed, more...), v15...), v18...) {
 			if have[strings.ToLower(c.Name)] || have[normURL(c.URL)] {
 				continue
 			}
@@ -232,6 +244,9 @@ func LoadStore(dir string) *Store {
 		}
 		st.V15Types = true
 	}
+	if !s.State.Settings.V18 {
+		s.State.Settings.OpenSearchHours, s.State.Settings.V18 = 4, true
+	}
 	if !s.State.Settings.V16 {
 		s.State.Settings.AutoUpdate, s.State.Settings.V16 = true, true
 	}
@@ -258,6 +273,18 @@ func LoadStore(dir string) *Store {
 	}
 	// Rate jobs saved before stars existed.
 	for i := range s.Results {
+		j := &s.Results[i]
+		if j.Summary == "" && j.Snippet != "" {
+			j.Summary = SummaryOf(j.Snippet)
+		}
+		if j.JobType == "" {
+			j.JobType = JobTypeOf(j.Title, j.Snippet)
+		}
+		if j.ApplyMins == 0 {
+			if _, direct := readers[j.Source]; direct {
+				j.ApplyVia, j.ApplyMins = j.Source, ApplyMinutes(j.Source)
+			}
+		}
 		if s.Results[i].Stars == 0 {
 			_, direct := readers[s.Results[i].Source]
 			RateJob(&s.Results[i], direct)

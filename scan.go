@@ -186,6 +186,8 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 		Pay: pay, Degree: DegreeStatus(r.Desc), Note: StateNote(r.Desc), Posted: r.Posted, URL: r.URL,
 		Snippet: Snippet(r.Desc), PayHourly: PayHourly(pay), Skills: FindSkills(r.Title + " " + r.Desc)}
 	j.Location = ShortLocation(j.Location)
+	j.JobType = JobTypeOf(r.Title, r.Desc)
+	j.Summary = SummaryOf(j.Snippet)
 	if len(j.Location) > 140 {
 		j.Location = j.Location[:137] + "…"
 	}
@@ -382,6 +384,13 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 	}
 	s.Results = final
 	s.State.LastScan = now
+	if !problemsOnly {
+		if s.State.Searches == 0 {
+			s.State.Searches = len(s.History(false)) // count searches from before achievements existed
+		}
+		s.State.Searches++
+	}
+	s.Achievements(time.Now())
 	sc.mu.Lock()
 	var sugg []Suggestion
 	for _, x := range sc.sugg {
@@ -489,6 +498,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 		j, why := Evaluate(r, c.Name, true, sctx, st, false)
 		if why == "" {
 			j.Source = ats
+			j.ApplyVia, j.ApplyMins = ats, ApplyMinutes(ats)
 			RateJob(&j, true)
 			add(j)
 			found++
@@ -530,7 +540,13 @@ func (sc *Scanner) checkFeed(ctx context.Context, sctx *scanCtx, st Settings, f 
 			if !j.Saved {
 				if ats, link := FollowLink(j.URL); link != "" {
 					j.FollowURL = link
+					j.ApplyVia, j.ApplyMins = ats, ApplyMinutes(ats)
 					sc.suggest(Suggestion{Company: j.Company, URL: link, ATS: ats, Jobs: 1, Example: j.Title})
+				}
+			}
+			if j.ApplyVia == "" {
+				if ats, _ := FollowLink(j.URL); ats != "" {
+					j.ApplyVia, j.ApplyMins = ats, ApplyMinutes(ats)
 				}
 			}
 			RateJob(&j, false)

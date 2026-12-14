@@ -98,6 +98,26 @@ func main() {
 	}()
 	lastPing.Store(time.Now().Unix())
 
+	// Auto search while the app is open: at launch when results are stale, then every N hours.
+	if !auto {
+		go func() {
+			time.Sleep(25 * time.Second) // let a pending update install first
+			for {
+				st := settingsNow()
+				if h := st.OpenSearchHours; h > 0 {
+					store.mu.Lock()
+					last := store.State.LastScan
+					store.mu.Unlock()
+					if time.Since(last) >= time.Duration(h)*time.Hour && !scanner.Progress().Running {
+						logf("automatic search (results were %s old)", time.Since(last).Round(time.Minute))
+						scanner.StartOpts(false, false)
+					}
+				}
+				time.Sleep(5 * time.Minute)
+			}
+		}()
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -139,6 +159,7 @@ func main() {
 			}
 		}
 		writeJ(w, map[string]any{
+			"stats": store.ComputeStats(time.Now()), "achievements": func() []Achievement { a, _ := store.Achievements(time.Now()); return a }(),
 			"settings": store.State.Settings, "results": store.Results, "applied": store.State.Applied, "hidden": store.State.Hidden,
 			"lastScan": store.State.LastScan, "progress": scanner.Progress(), "companyCount": enabled, "categories": cats,
 			"quickLinks": store.State.QuickLinks, "suggestions": sugg, "update": updater.Info(), "version": Version, "followed": have,

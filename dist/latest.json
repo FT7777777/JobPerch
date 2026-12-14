@@ -1,7 +1,7 @@
 {
- "version": "1.7.0",
- "notes": "New 6-star rating on every job (company, pay, degree, how real it is, fit). Sort by Most stars to rank all job types together. Hover the stars to see why.",
+ "version": "1.8.0",
+ "notes": "Glass design. Applied counts and 17 achievements. Job type, short description and time-to-apply on every job. Auto search while the app is open. About 110 more employers. Quick search on LinkedIn, Indeed, ZipRecruiter and Glassdoor.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "97c3cfc1b3d9c1152b114ac3585f57e36c0d721af63ffaf23d39a888da16e0e6",
+ "sha256": "b28c1c8ac066b71108d9e862bb940df743e1cf890dc9aa58cf7f1ae922ffdb60",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
