@@ -324,6 +324,13 @@ struct ComfortSettings: View {
                 Toggle("Notify me when I earn an achievement", isOn: model.binding(\.notifyAchievements))
                 Toggle("Notify me when a search finishes, even with no new jobs", isOn: model.binding(\.notifySearchDone))
             }
+            Section("Daily goal") {
+                Stepper(model.settings.dailyGoal == 0 ? "No daily goal" : "Apply to \(model.settings.dailyGoal) job\(model.settings.dailyGoal == 1 ? "" : "s") a day", value: model.binding(\.dailyGoal), in: 0...30)
+                Toggle("Remind me if I haven't reached it", isOn: model.binding(\.goalReminder)).disabled(model.settings.dailyGoal == 0)
+                Picker("Remind me at", selection: model.binding(\.goalReminderHour)) {
+                    ForEach(12..<23) { h in Text(Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: Date())!.formatted(date: .omitted, time: .shortened)).tag(h) }
+                }.disabled(model.settings.dailyGoal == 0 || !model.settings.goalReminder)
+            }
             Section("Hidden jobs") {
                 LabeledContent("Jobs you've hidden", value: "\(model.state.hidden.count)")
                 Button("Show all hidden jobs again") { model.unhideAll() }.disabled(model.state.hidden.isEmpty)

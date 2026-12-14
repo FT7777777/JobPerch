@@ -281,6 +281,10 @@ public struct Settings: Codable, Hashable, Sendable {
     public var favoritesFirst: Bool = true
     /// Show the estimated competition on each job.
     public var showCompetition: Bool = true
+    /// Applications you aim for each day (0 = no goal), and an evening reminder if you're short.
+    public var dailyGoal: Int = 5
+    public var goalReminder: Bool = true
+    public var goalReminderHour: Int = 18
     /// Saved searches that notify you about new matching jobs.
     public var alerts: [JobAlert] = defaultAlerts
     /// The alert being used to filter the job list (its id), or "".
@@ -352,7 +356,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, dailyGoal, goalReminder, goalReminderHour, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -411,6 +415,7 @@ public struct Settings: Codable, Hashable, Sendable {
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
         favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false); showCompetition = v(.showCompetition, true)
+        dailyGoal = v(.dailyGoal, base.dailyGoal); goalReminder = v(.goalReminder, true); goalReminderHour = v(.goalReminderHour, 18)
         alerts = v(.alerts, base.alerts); activeAlert = v(.activeAlert, "")
         quickTopics = v(.quickTopics, base.quickTopics)
         onlyVerified = v(.onlyVerified, false); showVerified = v(.showVerified, true)
@@ -495,6 +500,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
         try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites); try c.encode(showCompetition, forKey: .showCompetition)
+        try c.encode(dailyGoal, forKey: .dailyGoal); try c.encode(goalReminder, forKey: .goalReminder); try c.encode(goalReminderHour, forKey: .goalReminderHour)
         try c.encode(alerts, forKey: .alerts); try c.encode(activeAlert, forKey: .activeAlert)
         try c.encode(quickTopics, forKey: .quickTopics)
         try c.encode(onlyVerified, forKey: .onlyVerified); try c.encode(showVerified, forKey: .showVerified)

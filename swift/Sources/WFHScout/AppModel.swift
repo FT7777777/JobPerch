@@ -67,6 +67,7 @@ final class AppModel {
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
         reloads += 1
+        scheduleGoalReminder()
         favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
         history = store.history()
@@ -311,6 +312,23 @@ final class AppModel {
         store.write { _, s, _ in s.resetAchievements() }
         store.persist(); reload()
         show("Achievements reset — a fresh start")
+    }
+
+    /// If today's goal isn't met yet, a reminder this evening; once it's met, the reminder is removed.
+    func scheduleGoalReminder() {
+        let center = UNUserNotificationCenter.current()
+        let id = "daily-goal"
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        let goal = settings.dailyGoal, today = stats.today
+        guard settings.notify, settings.goalReminder, goal > 0, today < goal else { return }
+        var when = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        when.hour = settings.goalReminderHour; when.minute = 0
+        guard let fire = Calendar.current.date(from: when), fire > Date() else { return }
+        let c = UNMutableNotificationContent()
+        c.title = today == 0 ? "No applications yet today" : "\(goal - today) more to reach today's goal"
+        c.body = "You've applied to \(today) of \(goal) today. Open WFH Scout to find a few good ones."
+        if settings.notifySound { c.sound = .default }
+        center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }
 
     /// Applications waiting for a follow-up.

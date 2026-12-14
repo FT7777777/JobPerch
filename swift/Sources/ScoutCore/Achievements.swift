@@ -35,7 +35,7 @@ public struct Stats: Sendable {
     public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
-    public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0
+    public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
     public var perType: [String: Int] = [:]
     public var payAtLeast: [Int: Int] = [:]
     public var counters: [String: Int] = [:]
@@ -101,6 +101,15 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     s.months = months.count
     s.activeDays = perDay.count
     s.bestDay = perDay.values.max() ?? 0
+    // Days you met your daily goal, and the longest run of them.
+    let goal = max(st.settings.dailyGoal, 1)
+    let goalDates = perDay.filter { $0.value >= goal }.keys.sorted()
+    s.goalDays = st.settings.dailyGoal > 0 ? goalDates.count : 0
+    var grun = 0, gprev: Date?
+    for d in goalDates where st.settings.dailyGoal > 0 {
+        if let p = gprev, let next = cal.date(byAdding: .day, value: 1, to: p), cal.isDate(next, inSameDayAs: d) { grun += 1 } else { grun = 1 }
+        s.goalStreak = max(s.goalStreak, grun); gprev = d
+    }
     s.bestWeek = perWeek.values.max() ?? 0
     s.bigWeeks = perWeek.values.filter { $0 >= 5 }.count
     // Current streak (today or yesterday counts as still going) and longest streak ever.
@@ -279,6 +288,12 @@ private let allDefs: [Def] = {
     d += family("earlysearch", "Timing", "sun.horizon", [1, 10, 50], names: ["Morning Scout", "Coffee and Jobs", "Sunrise Searcher"], { "Search before 8 a.m. \(plural($0, "time"))" }, { $0.counters[Counter.earlySearch] ?? 0 })
     d += family("latesearch", "Timing", "moon.zzz", [1, 10, 50], names: ["Late-Night Scout", "Night Shift", "Moonlight Searcher"], { "Search after 10 p.m. \(plural($0, "time"))" }, { $0.counters[Counter.lateSearch] ?? 0 })
     d += family("weekendsearch", "Timing", "sofa", [1, 10, 25], names: ["Weekend Scout", "Saturday Hustle", "Seven-Day Searcher"], { "Search on a weekend \(plural($0, "time"))" }, { $0.counters[Counter.weekendSearch] ?? 0 })
+    // Daily goal
+    d += family("goaldays", "Streaks", "target", [1, 5, 10, 30, 60, 100], names: ["Goal Getter", "Five Good Days", "Ten Out of Ten", "Month of Wins", "Unstoppable Goals", "Hundred-Goal Hero"],
+                { "Meet your daily application goal on \(plural($0, "day"))" }, { $0.goalDays })
+    d += family("goalstreak", "Streaks", "flag.checkered", [3, 7, 14, 30], names: ["Three in a Row", "Perfect Week", "Two Perfect Weeks", "Perfect Month"],
+                { "Meet your daily goal \($0) days in a row" }, { $0.goalStreak })
+
     // More job sites, discovery and variety
     d += family("sites", "Searching", "safari", [1, 10, 25, 50, 100, 250], names: ["Explorer of the Web", "Site Hopper", "Browser Pro", "Net Caster", "Everywhere at Once", "Omnipresent"],
                 { "Open \(plural($0, "job site search", "job site searches")) from More Job Sites" }, { $0.counters[Counter.sitesOpened] ?? 0 })

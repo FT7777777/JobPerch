@@ -214,6 +214,7 @@ struct SidebarFooter: View {
             if model.searching {
                 SidebarSearchProgress()
             }
+            if model.settings.dailyGoal > 0 { GoalRing() }
             HStack(spacing: 6) {
                 Text("\(model.stats.today)").bold(); Text("today").foregroundStyle(.secondary)
                 Text("\(model.stats.week)").bold(); Text("this week").foregroundStyle(.secondary)
@@ -446,5 +447,30 @@ struct QuickSearchesSection: View {
         if t.contains("bank") || t.contains("finance") { return "building.columns" }
         if t.contains("remote") || t.contains("home") { return "house" }
         return "magnifyingglass"
+    }
+}
+
+/// Today's progress toward your daily goal, as a ring.
+struct GoalRing: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let goal = model.settings.dailyGoal, done = model.stats.today
+        let f = min(Double(done) / Double(max(goal, 1)), 1)
+        HStack(spacing: 10) {
+            ZStack {
+                Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 6)
+                Circle().trim(from: 0, to: f)
+                    .stroke(AngularGradient(colors: [.teal, .green, .teal], center: .center), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.spring, value: f)
+                Image(systemName: done >= goal ? "checkmark" : "target").font(.caption.bold()).foregroundStyle(done >= goal ? Color.green : .secondary)
+            }
+            .frame(width: 34, height: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(done >= goal ? "Goal met!" : "\(done) of \(goal) today").font(.callout.bold())
+                Text(done >= goal ? "Nice work" : "Daily goal").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .help("Your daily application goal. Change it in Settings › Comfort & data.")
     }
 }
