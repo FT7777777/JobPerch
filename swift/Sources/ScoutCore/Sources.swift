@@ -8,7 +8,7 @@ import Foundation
 /// or `=text` for a fixed value. For RSS, item fields are the tag names.
 public struct SourceSpec: Codable, Hashable, Sendable {
     public var name: String
-    public var kind: String = "json"          // json | rss | post-json
+    public var kind: String?                  // json (default) | rss | post-json
     public var url: String
     public var queries: [String]?             // values for {q}; "@terms" = your job types' search words
     public var termsMax: Int?                 // how many search words when using @terms
@@ -17,7 +17,7 @@ public struct SourceSpec: Codable, Hashable, Sendable {
     public var pages: [Int]?                  // values for {page}
     public var body: String?                  // JSON body template for post-json
     public var headers: [String: String]?
-    public var items: String = ""             // dotted path to the list of jobs ("" = the reply itself)
+    public var items: String?                 // dotted path to the list of jobs (none = the reply itself)
     public var skip: Int?                     // skip the first n items (e.g. a notice)
     public var fields: [String: String]
     public var requires: [String]?            // settings that must be filled in (e.g. "adzunaKey")
@@ -97,15 +97,15 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
             let items: [J]
             do {
-                switch spec.kind {
+                switch spec.kind ?? "json" {
                 case "rss":
                     items = parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
                 case "post-json":
                     let b = fill(spec.body ?? "{}", q: q, page: page, settings: st, days: days, encode: false)
                     let obj = (try? JSONSerialization.jsonObject(with: Data(b.utf8))) ?? [String: Any]()
-                    items = path(try await Net.postJSON(u, body: obj, headers: headers), spec.items).array
+                    items = path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
                 default:
-                    items = path(try await Net.json(u, headers: headers), spec.items).array
+                    items = path(try await Net.json(u, headers: headers), spec.items ?? "").array
                 }
             } catch {
                 if firstErr == nil { firstErr = error }

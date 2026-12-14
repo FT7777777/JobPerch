@@ -57,7 +57,7 @@ import Foundation
             if seen.isEmpty && q == "remote" { throw error }
         }
     }
-    func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
+    @Sendable func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
     let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(posted($0)) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in

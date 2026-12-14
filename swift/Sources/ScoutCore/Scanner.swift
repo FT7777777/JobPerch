@@ -124,7 +124,7 @@ public final class Scanner: @unchecked Sendable {
         let jobs = Locked([Job]())
         let add: @Sendable (Job) -> Void = { [self] j in
             let n = jobs.with { $0.append(j); return $0.count }
-            lock.lock(); _live.append(j); lock.unlock()
+            lock.withLock { _live.append(j) }
             update { $0.found = n }
         }
         // Companies first (24 at a time), then job boards.
@@ -167,10 +167,11 @@ public final class Scanner: @unchecked Sendable {
         }
         guard let reader = readers[ats] else { status("unsupported", "uses a careers system this app can't read yet", 0); return }
         let name = c0.name
+        let readURL = atsURL
         let raws: [Raw]
         do {
             raws = try await withTimeout(75) {
-                try await reader(sc, atsURL) { [self] t in self.update { $0.current = name + " — " + t } }
+                try await reader(sc, readURL) { [self] t in self.update { $0.current = name + " — " + t } }
             }
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
             status("error", "the saved hiring-system link doesn't work any more — paste a new one", 0)
@@ -214,11 +215,7 @@ public final class Scanner: @unchecked Sendable {
                 j.followUrl = d.url
                 if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
                 if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil {
-                    lock.lock()
-                    var s = found[j.company.lowercased()] ?? Suggestion(company: j.company, url: board.url, ats: board.ats, jobs: 0, example: j.title)
-                    s.jobs += 1
-                    found[j.company.lowercased()] = s
-                    lock.unlock()
+                    noteFound(j, board)
                 }
             } else {
                 // Apply has to go straight to the employer, so listings that can't be traced are left out.
@@ -228,6 +225,14 @@ public final class Scanner: @unchecked Sendable {
             _ = it
             rate(&j, direct: false)
             add(j)
+        }
+    }
+
+    private func noteFound(_ j: Job, _ board: (ats: String, url: String)) {
+        lock.withLock {
+            var s = found[j.company.lowercased()] ?? Suggestion(company: j.company, url: board.url, ats: board.ats, jobs: 0, example: j.title)
+            s.jobs += 1
+            found[j.company.lowercased()] = s
         }
     }
 

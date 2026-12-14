@@ -1,0 +1,30 @@
+# Grows WFH Scout's shared list of companies and job boards every day (catalog/catalog.json).
+name: Shared company list
+
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find and check companies and job boards
+        run: python3 scripts/discover.py
+      - name: Save the list
+        run: |
+          git config user.name "wfh-scout-bot"
+          git config user.email "wfh-scout-bot@users.noreply.github.com"
+          git add catalog/catalog.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Shared list: $(python3 -c 'import json;d=json.load(open("catalog/catalog.json"));print(len(d["companies"]),"companies,",len(d["sources"]),"extra boards")')"
+          git push

@@ -17,6 +17,10 @@ public struct CatalogCompany: Codable, Sendable {
     public var url: String
     public var ats: String?
     public var atsUrl: String?
+    /// 0–100 from public signals (job boards it posts on, openings, pay shown, website age, no scam signs).
+    public var reputation: Int?
+    public var signals: [String]?
+    public var website: String?
 }
 
 public enum Catalog {
