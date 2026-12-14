@@ -1,0 +1,250 @@
+import Foundation
+
+/// A job board described as data, so new boards can be added from the shared list without an app update.
+///
+/// `url` placeholders: `{q}` a search word, `{page}` a page number, `{days}` your date range,
+/// `{setting:name}` a key from Settings (e.g. `{setting:adzunaKey}`).
+/// Field values are dotted paths into each item (`company.display_name`, `locations.*.name`),
+/// or `=text` for a fixed value. For RSS, item fields are the tag names.
+public struct SourceSpec: Codable, Hashable, Sendable {
+    public var name: String
+    public var kind: String = "json"          // json | rss | post-json
+    public var url: String
+    public var queries: [String]?             // values for {q}; "@terms" = your job types' search words
+    public var termsMax: Int?                 // how many search words when using @terms
+    public var queryPrefix: String?           // e.g. "remote " in front of each word
+    public var rawQueries: Bool?              // queries are already URL-encoded (e.g. "search=data%20entry")
+    public var pages: [Int]?                  // values for {page}
+    public var body: String?                  // JSON body template for post-json
+    public var headers: [String: String]?
+    public var items: String = ""             // dotted path to the list of jobs ("" = the reply itself)
+    public var skip: Int?                     // skip the first n items (e.g. a notice)
+    public var fields: [String: String]
+    public var requires: [String]?            // settings that must be filled in (e.g. "adzunaKey")
+    public var remote: Bool?                  // listings are all remote (default true)
+    public var locationPrefix: String?        // e.g. "Remote - "
+    public var defaultLocation: String?
+    public var companyFromTitle: Bool?        // RSS titles like "Company: Job title"
+    public var payPeriod: String?             // period for payMin/payMax when the item has none
+    public var ignorePayIf: String?           // field that, when true/1, means pay is only an estimate
+    public var isEmployerSite: Bool?          // links already go to the employer's own application (e.g. USAJOBS)
+    public var enabled: Bool?
+    public var note: String?
+
+    var isRemote: Bool { remote ?? true }
+}
+
+/// One listing from a job board.
+public struct BoardJob: Sendable {
+    public var raw: Raw
+    public var company: String
+    public var source: String
+}
+
+private func path(_ j: J, _ p: String) -> J {
+    if p.isEmpty { return j }
+    var cur = [j]
+    for part in p.split(separator: ".").map(String.init) {
+        if part == "*" { cur = cur.flatMap { $0.array }; continue }
+        if let i = Int(part) { cur = cur.map { $0[i] } } else { cur = cur.map { $0[part] } }
+    }
+    if cur.count == 1 { return cur[0] }
+    return J(cur.map { str($0) }.filter { !$0.isEmpty }.joined(separator: "; "))
+}
+
+private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
+    guard let p = spec.fields[name] else { return J(nil) }
+    if p.hasPrefix("=") { return J(String(p.dropFirst())) }
+    for alt in p.split(separator: "|").map(String.init) {   // "a|b": first that has a value
+        let v = path(item, alt)
+        if !str(v).isEmpty { return v }
+    }
+    return J(nil)
+}
+
+private func fill(_ t: String, q: String, page: Int, settings: Settings, days: Int, encode: Bool = true, rawQ: Bool = false) -> String {
+    var s = t
+    let enc: (String) -> String = { encode ? ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) : $0 }
+    s = s.replacingOccurrences(of: "{q}", with: rawQ ? q : enc(q))
+    s = s.replacingOccurrences(of: "{page}", with: String(page))
+    s = s.replacingOccurrences(of: "{days}", with: String(days))
+    let mirror = settingsValues(settings)
+    for (k, v) in mirror { s = s.replacingOccurrences(of: "{setting:\(k)}", with: enc(v)) }
+    return s
+}
+
+func settingsValues(_ st: Settings) -> [String: String] {
+    ["usajobsKey": st.usajobsKey, "usajobsEmail": st.usajobsEmail, "adzunaId": st.adzunaId, "adzunaKey": st.adzunaKey, "joobleKey": st.joobleKey]
+}
+
+private let reTextRemote = Rx(#"(?i)\b(remote|work from home|wfh|telecommute|telework|virtual)\b"#)
+
+/// Reads one job board described by `spec`.
+public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) async throws -> [BoardJob] {
+    let vals = settingsValues(st)
+    for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
+    var queries = spec.queries ?? [""]
+    if queries == ["@terms"] { queries = sc.terms(spec.termsMax ?? 10) }
+    let pages = spec.pages ?? [1]
+    let days = sc.cutoff.map { max(1, Int(sc.now.timeIntervalSince($0) / 86400)) } ?? 30
+    var out: [BoardJob] = []
+    var firstErr: Error?
+    var seen = Set<String>()
+    for q0 in queries {
+        let q = (spec.queryPrefix ?? "") + q0
+        for page in pages {
+            let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
+            let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
+            let items: [J]
+            do {
+                switch spec.kind {
+                case "rss":
+                    items = parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
+                case "post-json":
+                    let b = fill(spec.body ?? "{}", q: q, page: page, settings: st, days: days, encode: false)
+                    let obj = (try? JSONSerialization.jsonObject(with: Data(b.utf8))) ?? [String: Any]()
+                    items = path(try await Net.postJSON(u, body: obj, headers: headers), spec.items).array
+                default:
+                    items = path(try await Net.json(u, headers: headers), spec.items).array
+                }
+            } catch {
+                if firstErr == nil { firstErr = error }
+                break   // stop paging this query
+            }
+            for item in items.dropFirst(spec.skip ?? 0) {
+                var title = stripHTML(str(field(item, spec, "title")))
+                var company = str(field(item, spec, "company"))
+                if spec.companyFromTitle == true, let r = title.range(of: ": ") {
+                    company = String(title[..<r.lowerBound]); title = String(title[r.upperBound...])
+                }
+                guard !title.isEmpty, sc.wantTitle(title) else { continue }
+                let link = str(field(item, spec, "applyUrl")).isEmpty ? str(field(item, spec, "url")) : str(field(item, spec, "applyUrl"))
+                var id = str(field(item, spec, "id"))
+                if id.isEmpty { id = link }
+                let key = spec.name + ":" + id
+                if seen.contains(key) { continue }
+                seen.insert(key)
+                let desc = stripHTML(str(field(item, spec, "desc")))
+                var loc = str(field(item, spec, "location"))
+                if loc.isEmpty { loc = spec.defaultLocation ?? "Remote" }
+                var remote = spec.isRemote
+                if !remote {
+                    // Boards that mix office and remote jobs: decide from the listing.
+                    remote = reTextRemote.matches(title + " " + loc + " " + String(desc.prefix(1500)))
+                    if !remote { continue }
+                }
+                if let p = spec.locationPrefix, !reRemote.matches(loc) { loc = p + loc }
+                var pay = ""
+                let cur = str(field(item, spec, "currency"))
+                let estimate = spec.ignorePayIf.map { path(item, $0).bool } ?? false
+                if (cur.isEmpty || cur.uppercased() == "USD") && !estimate {
+                    let lo = field(item, spec, "payMin").double, hi = field(item, spec, "payMax").double
+                    if lo > 0 || hi > 0 {
+                        var period = str(field(item, spec, "payPeriod"))
+                        if period.isEmpty { period = spec.payPeriod ?? "" }
+                        if period == "PH" { period = "hour" } else if period == "PA" { period = "year" }
+                        pay = formatPeriodRange(lo, hi, period: period)
+                    }
+                    if pay.isEmpty { pay = parsePay(str(field(item, spec, "pay"))) }
+                }
+                var r = Raw(id: key, title: title)
+                r.location = loc; r.remote = remote; r.desc = desc
+                r.posted = parseAnyTime(str(field(item, spec, "posted")))
+                r.url = link; r.pay = pay
+                out.append(BoardJob(raw: r, company: company.trimmed, source: spec.name))
+            }
+        }
+    }
+    if out.isEmpty, let e = firstErr { throw e }
+    return out
+}
+
+public struct SkipError: Error {}
+
+/// Items of an RSS feed as {tag: text} objects.
+func parseRSS(_ data: Data) -> [J] {
+    final class P: NSObject, XMLParserDelegate {
+        var items: [[String: String]] = []
+        var cur: [String: String]?
+        var text = ""
+        func parser(_ p: XMLParser, didStartElement e: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String] = [:]) {
+            if e == "item" || e == "entry" { cur = [:] }
+            if e == "link", let h = attributes["href"], cur != nil { cur?["link"] = h }
+            text = ""
+        }
+        func parser(_ p: XMLParser, foundCharacters s: String) { text += s }
+        func parser(_ p: XMLParser, foundCDATA d: Data) { text += String(decoding: d, as: UTF8.self) }
+        func parser(_ p: XMLParser, didEndElement e: String, namespaceURI: String?, qualifiedName: String?) {
+            if e == "item" || e == "entry" { if let c = cur { items.append(c) }; cur = nil }
+            else if cur != nil {
+                let t = text.trimmed
+                if !t.isEmpty && (cur?[e] ?? "").isEmpty { cur?[e] = t }
+            }
+            text = ""
+        }
+    }
+    let p = P()
+    let x = XMLParser(data: data)
+    x.delegate = p
+    x.parse()
+    return p.items.map { J($0) }
+}
+
+/// The job boards built into the app (the shared list can add more and switch these off).
+public func builtInSources() -> [SourceSpec] {
+    guard let url = Bundle.module.url(forResource: "sources", withExtension: "json", subdirectory: "Resources"),
+          let d = try? Data(contentsOf: url), let list = try? JSONDecoder().decode([SourceSpec].self, from: d) else { return [] }
+    return list
+}
+
+/// Hosts of job boards: a listing whose link stays on one of these hasn't reached the employer yet.
+public let jobBoardHosts: Set<String> = [
+    "remotive.com", "himalayas.app", "remoteok.com", "remoteok.io", "jobicy.com", "themuse.com", "weworkremotely.com",
+    "workingnomads.com", "arbeitnow.com", "adzuna.com", "jooble.org", "indeed.com", "linkedin.com", "ziprecruiter.com",
+    "glassdoor.com", "simplyhired.com", "monster.com", "careerbuilder.com", "flexjobs.com", "dice.com", "snagajob.com",
+    "talent.com", "lensa.com", "jobgether.com", "remote.co", "dynamitejobs.com", "nodesk.co", "jobspresso.co", "justremote.co",
+    "wellfound.com", "builtin.com", "jobleads.com", "jobright.ai", "learn4good.com", "virtualvocations.com",
+]
+
+public func isJobBoard(_ link: String) -> Bool {
+    guard var host = URL(string: link)?.host?.lowercased() else { return true }
+    if host.hasPrefix("www.") { host = String(host.dropFirst(4)) }
+    return jobBoardHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+}
+
+private let reApplyAnchor = Rx(#"(?is)<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(?:(?!</a>).){0,200}?\bapply\b"#)
+private let socialHosts = ["facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "tiktok.com", "google.com", "apple.com"]
+
+/// Traces a job-board listing to the employer's own application page.
+/// Returns (hiring system or "", link) or nil when the listing can't be traced.
+public func directApplyLink(_ listing: String) async -> (ats: String, url: String)? {
+    if let a = followLink(listing) { return a }
+    if !isJobBoard(listing) { return ("", listing) }      // already on the employer's site
+    guard let page = try? await Net.cachedText(listing) else { return nil }
+    if let a = scanPageForATS(page) { return followLink(a.1) ?? (a.0, a.1) }
+    for g in reApplyAnchor.allGroups(page) {
+        guard let u = URL(string: unescapeHTML(g[1]), relativeTo: URL(string: listing))?.absoluteURL.absoluteString else { continue }
+        let host = URL(string: u)?.host?.lowercased() ?? ""
+        if u.hasPrefix("http"), !isJobBoard(u), !socialHosts.contains(where: { host.hasSuffix($0) }) { return followLink(u) ?? ("", u) }
+    }
+    return nil
+}
+
+/// A job link that is on a known hiring system → (system, link to the employer's job board).
+public func followLink(_ jobURL: String) -> (ats: String, url: String)? {
+    for p in detectPatterns {
+        guard p.re.first(jobURL) != nil else { continue }
+        return (p.ats, jobURL)
+    }
+    return nil
+}
+
+/// The employer's job board (not the single job) for a link on a hiring system, for adding the company.
+public func companyBoardLink(_ jobURL: String) -> (ats: String, url: String)? {
+    for p in detectPatterns {
+        guard let m = p.re.first(jobURL) else { continue }
+        if p.ats == "Workday", let w = try? parseWorkday(m) { return (p.ats, w.publicBase) }
+        return (p.ats, m)
+    }
+    return nil
+}

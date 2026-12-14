@@ -1,0 +1,316 @@
+import Foundation
+
+private let reHybridDesc = Rx(#"(?i)(this (role|position|job) is (a )?hybrid|hybrid (work )?(schedule|model|role|position)|in[- ]office \d+ days|\d+ days (a|per) week (in|on)[- ](the )?(office|site)|must (be able to )?commute)"#)
+
+/// Decides whether a posting is a match. Returns the job, or the reason it was left out.
+public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, settings st: Settings, isBoard: Bool) -> (Job?, String) {
+    var r = r0
+    r.title = cleanTitle(r.title)
+    guard let cat = sc.category(r.title), sc.cats.contains(cat) || cat == Cat.extra else { return (nil, "not one of your job types") }
+    if !sc.recent(r.posted) { return (nil, "older than your date range") }
+    var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
+    var scope = locationCheck(loc, remoteFlag: r.remote, workplace: r.workplace)
+    if scope == nil && loc.isEmpty && r.remote { scope = "US-wide" }
+    guard let scope else { return (nil, "not open to your state") }
+    if titleExcludesHome(r.title) { return (nil, "not open to your state") }
+    if reHybridDesc.matches(r.desc) { return (nil, "hybrid") }
+    let closed = closedReason(r.desc)
+    if !closed.isEmpty { return (nil, "closed: " + closed) }
+    let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
+    let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
+    if isBoard && !trusted {
+        let why = scamCheck(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
+        if !why.isEmpty { return (nil, "possible scam: " + why) }
+        if company.isEmpty || !r.url.hasPrefix("https://") { return (nil, "possible scam: no real company or link") }
+    }
+    if pay.isEmpty && st.requirePay { return (nil, "no pay listed") }
+    if st.minPayHourly > 0, payHourly(pay) > 0, payHourly(pay) < st.minPayHourly { return (nil, "below your minimum pay") }
+    if loc.isEmpty { loc = "Remote" }
+    var j = Job(id: r.id, title: r.title.trimmed, company: company)
+    j.scamPts = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat).score
+    j.saved = saved; j.category = cat; j.location = shortLocation(loc); j.scope = scope; j.pay = pay
+    j.degree = degreeStatus(r.desc); j.note = stateNote(r.desc); j.posted = r.posted; j.url = r.url
+    j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
+    j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet)
+    if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
+    return (j, "")
+}
+
+/// Live state of a search, shown in the app.
+public struct ScanProgress: Sendable {
+    public var running = false
+    public var total = 0
+    public var done = 0
+    public var found = 0
+    public var current = ""
+    public var message = ""
+    public var started: Date?
+    public var finished: Date?
+    public init() {}
+}
+
+/// Runs searches: every enabled company's hiring system plus the job boards.
+public final class Scanner: @unchecked Sendable {
+    public let store: Store
+    private let lock = NSLock()
+    private var _progress = ScanProgress()
+    private var _live: [Job] = []
+    private var counts: [String: Int] = [:]
+    private var left: [LeftOut] = []
+    private var found: [String: Suggestion] = [:]
+    private var task: Task<Void, Never>?
+
+    /// Called on any thread when progress or live results change.
+    public var onChange: (@Sendable () -> Void)?
+    /// Called when a search finishes: (new jobs, total jobs, first new job, newly added companies).
+    public var onFinish: (@Sendable (Int, Int, Job?, [String]) -> Void)?
+
+    public init(store: Store) { self.store = store }
+
+    public var progress: ScanProgress { lock.lock(); defer { lock.unlock() }; return _progress }
+    public var live: [Job] { lock.lock(); defer { lock.unlock() }; return _live }
+
+    private func update(_ f: (inout ScanProgress) -> Void) {
+        lock.lock(); f(&_progress); lock.unlock()
+        onChange?()
+    }
+
+    public func stop() { task?.cancel() }
+
+    /// Starts a search. `problemsOnly` re-checks only companies whose last check failed.
+    @discardableResult
+    public func start(problemsOnly: Bool = false) -> Bool {
+        lock.lock()
+        if _progress.running { lock.unlock(); return false }
+        _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
+        _live = []; counts = [:]; left = []; found = [:]
+        lock.unlock()
+        onChange?()
+        task = Task.detached(priority: .userInitiated) { [self] in
+            await run(problemsOnly: problemsOnly)
+        }
+        return true
+    }
+
+    private func countReason(_ why: String) {
+        let group: String
+        if why.hasPrefix("possible scam") { group = "possible scams" }
+        else if why.hasPrefix("closed") { group = "closed or expired" }
+        else if why == "older than your date range" { group = "too old" }
+        else if why == "not open to your state" || why == "hybrid" { group = "not fully remote for you" }
+        else if why == "no pay listed" { group = "no pay listed" }
+        else if why == "no direct company link" { group = "no link to the company's own application" }
+        else { return }
+        lock.lock(); counts[group, default: 0] += 1; lock.unlock()
+    }
+
+    private func noteLeftOut(_ r: Raw, _ company: String, _ source: String, _ why: String) {
+        guard why.hasPrefix("possible scam") || why.hasPrefix("closed") else { return }
+        lock.lock(); if left.count < 300 { left.append(LeftOut(title: r.title, company: company, url: r.url, source: source, reason: why)) }; lock.unlock()
+    }
+
+    private func run(problemsOnly: Bool) async {
+        let st = store.settings
+        let now = Date()
+        let sc = ScanContext(settings: st, now: now)
+        let comps: [Company] = store.companies.filter { c in
+            guard c.enabled else { return false }
+            if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
+            return st.useSaved
+        }
+        let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store) : []
+        update { $0.total = comps.count + boards.count; $0.message = "Checking companies…" }
+
+        let jobs = Locked([Job]())
+        let add: @Sendable (Job) -> Void = { [self] j in
+            let n = jobs.with { $0.append(j); return $0.count }
+            lock.lock(); _live.append(j); lock.unlock()
+            update { $0.found = n }
+        }
+        // Companies first (24 at a time), then job boards.
+        let work: [Either] = comps.map { .company($0) } + boards.map { .board($0) }
+        await parallel(24, work.count) { [self] i in
+            if Task.isCancelled { return }
+            switch work[i] {
+            case .company(let c): await checkCompany(c, sc: sc, st: st, problemsOnly: problemsOnly, add: add)
+            case .board(let b): await checkBoard(b, sc: sc, st: st, add: add)
+            }
+            update { $0.done += 1 }
+        }
+        let stopped = Task.isCancelled
+        finish(jobs.get, sc: sc, st: st, started: now, companies: comps.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
+    }
+
+    private enum Either { case company(Company), board(SourceSpec) }
+
+    private func setCompany(_ id: String, _ f: (inout Company) -> Void) {
+        store.write { cs, _, _ in if let i = cs.firstIndex(where: { $0.id == id }) { f(&cs[i]) } }
+    }
+
+    private func checkCompany(_ c0: Company, sc: ScanContext, st: Settings, problemsOnly: Bool, add: @escaping @Sendable (Job) -> Void) async {
+        update { $0.current = c0.name }
+        var ats = problemsOnly ? "" : c0.ats, atsURL = c0.atsUrl
+        func status(_ s: String, _ note: String, _ n: Int) {
+            setCompany(c0.id) { $0.lastStatus = s; $0.lastNote = note; $0.lastFound = n; $0.lastCheck = Date() }
+        }
+        // Sites that can't be read are tried again once a week (or right away if the link changes).
+        if ats.isEmpty, c0.lastStatus == "unsupported", let t = c0.lastCheck, Date().timeIntervalSince(t) < 7 * 86400, !problemsOnly { return }
+        if ats.isEmpty || ats == "unsupported" {
+            let d = await detectATS(c0.url)
+            if d.ats.isEmpty {
+                status("unsupported", d.problem, 0)
+                setCompany(c0.id) { $0.ats = ""; $0.atsUrl = "" }
+                return
+            }
+            ats = d.ats; atsURL = d.url
+            setCompany(c0.id) { $0.ats = d.ats; $0.atsUrl = d.url }
+        }
+        guard let reader = readers[ats] else { status("unsupported", "uses a careers system this app can't read yet", 0); return }
+        let name = c0.name
+        let raws: [Raw]
+        do {
+            raws = try await withTimeout(75) {
+                try await reader(sc, atsURL) { [self] t in self.update { $0.current = name + " — " + t } }
+            }
+        } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
+            status("error", "the saved hiring-system link doesn't work any more — paste a new one", 0)
+            setCompany(c0.id) { $0.ats = "" }   // detect again next time
+            return
+        } catch is TimeoutError {
+            status("error", "took too long to answer", 0); return
+        } catch {
+            if Task.isCancelled { return }
+            status("error", error.localizedDescription, 0); return
+        }
+        var n = 0
+        for r in raws {
+            let (j0, why) = evaluate(r, company: name, saved: true, sc: sc, settings: st, isBoard: false)
+            guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
+            j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
+            rate(&j, direct: true)
+            add(j); n += 1
+        }
+        status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching remote jobs right now", n)
+    }
+
+    private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
+        update { $0.current = "Job board: " + spec.name }
+        guard let items = try? await withTimeout(90, { try await readSource(spec, sc, st) }) else { return }
+        let saved = Set(store.companies.map { $0.name.lowercased() })
+        // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
+        var keep: [(BoardJob, Job)] = []
+        for it in items {
+            let (j0, why) = evaluate(it.raw, company: it.company, saved: saved.contains(it.company.lowercased()), sc: sc, settings: st, isBoard: true)
+            guard let j = j0 else { countReason(why); noteLeftOut(it.raw, it.company, spec.name, why); continue }
+            keep.append((it, j))
+        }
+        let fixed = keep
+        await parallel(6, fixed.count) { [self] i in
+            var (it, j) = fixed[i]
+            j.source = spec.name
+            if spec.isEmployerSite == true {
+                j.followUrl = j.url
+            } else if let d = await directApplyLink(j.url) {
+                j.followUrl = d.url
+                if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
+                if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil {
+                    lock.lock()
+                    var s = found[j.company.lowercased()] ?? Suggestion(company: j.company, url: board.url, ats: board.ats, jobs: 0, example: j.title)
+                    s.jobs += 1
+                    found[j.company.lowercased()] = s
+                    lock.unlock()
+                }
+            } else {
+                // Apply has to go straight to the employer, so listings that can't be traced are left out.
+                countReason("no direct company link")
+                return
+            }
+            _ = it
+            rate(&j, direct: false)
+            add(j)
+        }
+    }
+
+    private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
+        let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
+        let sorted = jobs.sorted { a, b in
+            if a.saved != b.saved { return a.saved }
+            return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
+        }
+        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; let filtered = counts; let leftOut = left; lock.unlock()
+        var added: [String] = []
+        var final: [Job] = []
+        var newCount = 0
+        store.write { cs, state, results in
+            var dedup = Set<String>()
+            for var j in sorted {
+                let key = j.company.trimmed.lowercased() + "|" + j.title.lowercased()
+                if dedup.contains(key) || dedup.contains(j.id) { continue }
+                dedup.insert(key); dedup.insert(j.id)
+                if let t = state.seen[j.id] {
+                    if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
+                    j.firstSeen = t
+                } else {
+                    j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
+                }
+                final.append(j)
+            }
+            final.sort { a, b in
+                if a.stars != b.stars { return a.stars > b.stars }
+                if (order[a.category] ?? 99) != (order[b.category] ?? 99) { return (order[a.category] ?? 99) < (order[b.category] ?? 99) }
+                return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
+            }
+            if stopped || problemsOnly {
+                let have = Set(final.map(\.id))
+                for var j in results where !have.contains(j.id) { j.isNew = false; final.append(j) }
+            }
+            newCount = final.filter(\.isNew).count
+            results = final
+            state.lastScan = started
+            if !problemsOnly { state.searches += 1 }
+            // Real employers found on job boards (their own hiring site, clean listings) join your companies.
+            if st.autoAddCompanies {
+                var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
+                for s in suggestions where !have.contains(s.company.lowercased()) && !have.contains(normURL(s.url)) {
+                    var c = Company(id: slug(s.company) + "-auto", name: s.company, group: "Found automatically", url: s.url, enabled: true, origin: "auto")
+                    c.ats = s.ats; c.atsUrl = s.url
+                    cs.append(c); added.append(s.company)
+                    have.insert(s.company.lowercased()); have.insert(normURL(s.url))
+                }
+                state.suggestions = []
+            } else if !suggestions.isEmpty || !stopped {
+                state.suggestions = suggestions
+            }
+            _ = achievements(&state)
+        }
+        store.persist()
+        let finished = Date()
+        store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
+                                      boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
+                                      stopped: stopped, jobs: final, leftOut: leftOut))
+        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "no pay listed", "no link to the company's own application"]
+            .compactMap { k in filtered[k].map { "\($0) \(k)" } }
+        let secs = Int(finished.timeIntervalSince(started))
+        update {
+            $0.running = false; $0.finished = finished; $0.current = ""
+            $0.message = stopped ? "Stopped — \(final.count) jobs so far"
+                : "Done in \(secs / 60 > 0 ? "\(secs / 60) min " : "")\(secs % 60) sec — \(final.count) jobs (\(newCount) new)"
+                + (parts.isEmpty ? "" : " · left out: " + parts.joined(separator: ", "))
+                + (added.isEmpty ? "" : " · added \(added.count) new compan\(added.count == 1 ? "y" : "ies")")
+        }
+        onFinish?(newCount, final.count, final.first(where: \.isNew), added)
+    }
+}
+
+public struct TimeoutError: Error {}
+
+/// Runs `op`, giving up after `seconds`.
+public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendable () async throws -> T) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { g in
+        g.addTask { try await op() }
+        g.addTask { try await Task.sleep(nanoseconds: UInt64(seconds * 1e9)); throw TimeoutError() }
+        let r = try await g.next()!
+        g.cancelAll()
+        return r
+    }
+}

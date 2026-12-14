@@ -1,0 +1,70 @@
+import Foundation
+
+/// The shared list of companies and job boards that keeps growing on its own.
+/// A scheduled GitHub Action finds employers that post US remote jobs, checks that their hiring sites work,
+/// tests new job boards, and publishes catalog/catalog.json. WFH Scout downloads it once a day.
+public struct CatalogFile: Codable, Sendable {
+    public var version: Int
+    public var updated: String
+    public var companies: [CatalogCompany]
+    public var sources: [SourceSpec]
+    public var disabledSources: [String]?
+}
+
+public struct CatalogCompany: Codable, Sendable {
+    public var name: String
+    public var group: String?
+    public var url: String
+    public var ats: String?
+    public var atsUrl: String?
+}
+
+public enum Catalog {
+    public static var remoteURL: String { "https://raw.githubusercontent.com/\(AppInfo.repo)/main/catalog/catalog.json" }
+
+    static func localFile(_ store: Store) -> URL { store.dir.appendingPathComponent("catalog.json") }
+
+    static func cached(_ store: Store) -> CatalogFile? {
+        guard let d = try? Data(contentsOf: localFile(store)) else { return nil }
+        return try? JSONDecoder().decode(CatalogFile.self, from: d)
+    }
+
+    /// Downloads the shared list (at most once a day unless forced) and adds companies you don't have.
+    /// Returns the names of companies added.
+    @discardableResult
+    public static func refresh(_ store: Store, force: Bool = false) async -> [String] {
+        let st = store.state
+        guard st.settings.useCatalog else { return [] }
+        if !force, let t = st.catalogUpdated, Date().timeIntervalSince(t) < 20 * 3600 { return [] }
+        guard let d = try? await Net.data(remoteURL), let cat = try? JSONDecoder().decode(CatalogFile.self, from: d) else { return [] }
+        try? d.write(to: localFile(store), options: .atomic)
+        var added: [String] = []
+        store.write { cs, state, _ in
+            var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
+            for c in cat.companies where !have.contains(c.name.lowercased()) && !have.contains(normURL(c.url)) {
+                var n = Company(id: slug(c.name) + "-c", name: c.name, group: c.group ?? "Shared list", url: c.url, enabled: true, origin: "catalog")
+                if let a = c.ats, readers[a] != nil { n.ats = a; n.atsUrl = c.atsUrl ?? c.url }
+                cs.append(n); added.append(c.name)
+                have.insert(c.name.lowercased()); have.insert(normURL(c.url))
+            }
+            state.catalogUpdated = Date()
+        }
+        store.persist()
+        return added
+    }
+
+    /// Built-in job boards plus any the shared list adds, minus any it switches off.
+    public static func activeSources(_ store: Store) -> [SourceSpec] {
+        var byName: [String: SourceSpec] = [:]
+        var order: [String] = []
+        for s in builtInSources() { byName[s.name] = s; order.append(s.name) }
+        if store.settings.useCatalog, let cat = cached(store) {
+            for s in cat.sources {
+                if byName[s.name] == nil { order.append(s.name) }
+                byName[s.name] = s
+            }
+            for n in cat.disabledSources ?? [] { byName[n] = nil }
+        }
+        return order.compactMap { byName[$0] }.filter { $0.enabled ?? true }
+    }
+}
