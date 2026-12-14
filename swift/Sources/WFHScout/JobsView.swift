@@ -76,8 +76,8 @@ struct JobsView: View {
 
     private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
         let q = query.lowercased()
-        let blocked = Set(s.blockedCompanies.map { $0.trimmed.lowercased() }.filter { !$0.isEmpty })
-        let must = s.mustIncludeWords.map { $0.trimmed.lowercased() }.filter { !$0.isEmpty }
+        let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
+        let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
         var list = all.filter { j in
