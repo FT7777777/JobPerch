@@ -275,11 +275,20 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         if isNew { fresh.append(a) }
         all.append(a)
     }
-    return (all, fresh)
+    // The Platinum Trophy: every other achievement earned.
+    let earned = all.filter { $0.unlocked != nil }.count
+    var when = state.unlocked[platinumID]
+    var platNew = false
+    if when == nil && earned >= all.count { when = now; state.unlocked[platinumID] = now; platNew = true }
+    let plat = Achievement(id: platinumID, icon: "trophy.fill", name: "Platinum Trophy", desc: "Earn every other achievement",
+                           goal: all.count, have: min(earned, all.count), unlocked: when, group: "Platinum", tier: 11)
+    if platNew { fresh.append(plat) }
+    return ([plat] + all, fresh)
 }
 
 /// Group names in the order the Achievements page shows them.
-public let achievementGroups = ["Searching", "Applying", "Big days", "Streaks", "Timing", "Job types", "Pay", "Top jobs", "Interviews & offers", "Staying safe", "Your setup"]
+public let platinumID = "platinum"
+public let achievementGroups = ["Platinum", "Searching", "Applying", "Big days", "Streaks", "Timing", "Job types", "Pay", "Top jobs", "Interviews & offers", "Staying safe", "Your setup"]
 
 /// Total number of badges.
 public var achievementCount: Int { allDefs.count }

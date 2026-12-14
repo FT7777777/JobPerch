@@ -127,4 +127,12 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(st.viewIsCustom)
         XCTAssertEqual(st.days, 7, "other settings are kept")
     }
+
+    func testPlatinum() {
+        var s = AppState()
+        let r = achievements(&s)
+        XCTAssertEqual(r.all.first?.id, platinumID)
+        XCTAssertNil(r.all.first?.unlocked)
+        XCTAssertEqual(r.all.first?.goal, r.all.count - 1)
+    }
 }

@@ -197,6 +197,7 @@ func tierColors(_ tier: Int) -> [Color] {
     case 3...4: return [Color(white: 0.82), Color(white: 0.55)]
     case 5...6: return [.yellow, .orange]
     case 7...9: return [.mint, .green, .teal]
+    case 11...: return [Color(white: 0.97), Color(red: 0.75, green: 0.85, blue: 0.9), Color(white: 0.6)]   // platinum
     default: return [.cyan, .blue, .indigo]
     }
 }
@@ -240,7 +241,8 @@ struct BadgeView: View {
         case ...2: return "BRONZE"
         case 3...4: return "SILVER"
         case 5...6: return "GOLD"
-        case 7...9: return "PLATINUM"
+        case 7...9: return "EMERALD"
+        case 11...: return "PLATINUM"
         default: return "DIAMOND"
         }
     }
