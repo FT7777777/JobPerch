@@ -182,7 +182,7 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 	if loc == "" {
 		loc = "Remote"
 	}
-	j := Job{ID: r.ID, Title: strings.TrimSpace(r.Title), Company: company, Saved: saved, Category: cat, Location: loc, Scope: scope,
+	j := Job{scamPts: ScamPoints(r.Title, r.Desc, company, pay, cat), ID: r.ID, Title: strings.TrimSpace(r.Title), Company: company, Saved: saved, Category: cat, Location: loc, Scope: scope,
 		Pay: pay, Degree: DegreeStatus(r.Desc), Note: StateNote(r.Desc), Posted: r.Posted, URL: r.URL,
 		Snippet: Snippet(r.Desc), PayHourly: PayHourly(pay), Skills: FindSkills(r.Title + " " + r.Desc)}
 	j.Location = ShortLocation(j.Location)
@@ -489,6 +489,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 		j, why := Evaluate(r, c.Name, true, sctx, st, false)
 		if why == "" {
 			j.Source = ats
+			RateJob(&j, true)
 			add(j)
 			found++
 		} else {
@@ -532,6 +533,7 @@ func (sc *Scanner) checkFeed(ctx context.Context, sctx *scanCtx, st Settings, f 
 					sc.suggest(Suggestion{Company: j.Company, URL: link, ATS: ats, Jobs: 1, Example: j.Title})
 				}
 			}
+			RateJob(&j, false)
 			add(j)
 		}
 	}

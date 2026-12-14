@@ -125,6 +125,13 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 .tag.match.low{background:var(--chip);color:var(--muted);font-weight:500}
 .skillchips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.stars{margin-left:8px;font-size:14px;letter-spacing:1px;white-space:nowrap;cursor:help}
+.stars b{font-size:12px;margin-left:6px;letter-spacing:0;color:var(--muted);font-weight:600}
+.stars{--sc:#f5b301;--se:rgba(150,150,160,.35)}
+.stars.mid{--sc:#e0a43a}.stars.lo{--sc:#a8957a}
+.stars .st{font-style:normal;color:var(--se)}
+.stars .st.f{color:var(--sc)}
+.stars .st.h{background:linear-gradient(90deg,var(--sc) 50%,var(--se) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fbar{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .fbar .small{color:var(--muted)}
 #fArrow{display:inline-block;transition:transform .15s;font-size:15px;line-height:1;margin-right:2px}
@@ -207,7 +214,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
     <label class="toggle"><input type="checkbox" id="onlySaved"> Only ★ my companies</label>
     <label class="toggle"><input type="checkbox" id="hideDegree"> Hide degree-required</label>
     <label class="toggle"><input type="checkbox" id="showApplied" checked> Show applied</label>
-    <select id="sortBy" title="Sort jobs"><option value="new">Newest first</option><option value="pay">Highest pay</option><option value="match">Best resume match</option><option value="company">Company A–Z</option></select>
+    <select id="sortBy" title="Sort jobs"><option value="stars">Most stars (all types)</option><option value="new">Newest first</option><option value="pay">Highest pay</option><option value="match">Best resume match</option><option value="company">Company A–Z</option></select>
     </span>
     <span class="spacer"></span>
     <span id="counts"></span>
@@ -450,6 +457,7 @@ function matchOf(j){
 function sortJobs(list){
   const by = $("#sortBy").value, t = j => (j.posted && !j.posted.startsWith("0001")) ? new Date(j.posted).getTime() : 0;
   const cmp = {
+    stars: (a,b) => ((b.stars||0) - (a.stars||0)) || ((b.payHourly||0) - (a.payHourly||0)) || t(b) - t(a),
     new: (a,b) => (b.saved - a.saved) || (b.new - a.new) || t(b) - t(a),
     pay: (a,b) => (b.payHourly||0) - (a.payHourly||0),
     match: (a,b) => ((matchOf(b)||{pct:-1}).pct - (matchOf(a)||{pct:-1}).pct) || t(b) - t(a),
@@ -499,6 +507,11 @@ function renderResults(){
     </ol></div>`; return; }
   if(!rows.length){ $("#results").innerHTML = `<div class="card empty"><h3>Nothing matches these filters</h3>Try a longer “Posted within” or turn off some filters.</div>`; return; }
   let html = "";
+  if($("#sortBy").value === "stars"){
+    // One ranked list across every job type.
+    const list = sortJobs(rows);
+    html = `<section class="cat"><h2>All jobs by stars <span class="n">${list.length}</span></h2><div class="card">` + list.map(j => jobHTML(j, true)).join("") + `</div></section>`;
+  } else
   for(const c of S.categories){
     const list = sortJobs(rows.filter(j => j.category === c));
     if(list.length) html += `<section class="cat"><h2>${esc(c)} <span class="n">${list.length}</span></h2><div class="card">` + list.map(jobHTML).join("") + `</div></section>`;
@@ -509,9 +522,19 @@ function renderResults(){
   $("#results").querySelectorAll("[data-follow]").forEach(b => b.onclick = () => follow(b.dataset.name, b.dataset.follow, b));
 }
 function isFollowed(j){ return j.saved || (S.followed||{})[j.company.toLowerCase()]; }
-function jobHTML(j){
+function starsHTML(j){
+  if(!j.stars) return "";
+  const full = Math.floor(j.stars), half = j.stars - full >= 0.5;
+  let s = "";
+  for(let i = 0; i < 6; i++) s += `<i class="st ${i < full ? "f" : (i === full && half) ? "h" : ""}">★</i>`;
+  const tip = "Rating " + j.stars + " of 6\n" + (j.starWhy || []).join("\n") + "\n\nCompany up to 1.5 · Pay up to 1.5 · Degree up to 1 · Real up to 1.5 · Fit up to 0.5";
+  const cls = j.stars >= 4.5 ? "hi" : j.stars >= 3 ? "mid" : "lo";
+  return `<span class="stars ${cls}" title="${esc(tip)}">${s}<b>${j.stars}</b></span>`;
+}
+function jobHTML(j, showCat){
   const applied = !!S.applied[j.id];
   const tags = [];
+  if(showCat) tags.push(`<span class="tag">${esc(j.category)}</span>`);
   if(j.pay) tags.push(`<span class="tag pay">${esc(j.pay)}</span>`);
   tags.push(`<span class="tag">${esc(j.scope === "Georgia" ? "Remote · Georgia" : "Remote · " + j.scope)}</span>`);
   tags.push(`<span class="tag ${j.degree==="Degree required"?"deg":""}">${esc(j.degree)}</span>`);
@@ -522,7 +545,7 @@ function jobHTML(j){
   const followBtn = (j.followUrl && !isFollowed(j)) ? `<button class="btn follow" data-follow="${esc(j.followUrl)}" data-name="${esc(j.company)}" title="Check this company directly in every search">＋ Follow</button>` : "";
   return `<div class="job ${applied?"applied":""}">
     <div>
-      <div class="title">${j.saved?'<span class="star" title="One of your companies">★</span> ':""}<a href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.new?'<span class="new">NEW</span>':""}</div>
+      <div class="title">${j.saved?'<span class="star" title="One of your companies">★</span> ':""}<a href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.new?'<span class="new">NEW</span>':""} ${starsHTML(j)}</div>
       <div class="meta">${esc(j.company)} · ${esc(j.location)} · <span title="Where this listing came from">${esc(j.source)}</span></div>
       <div class="tags">${tags.join("")}${j.snippet ? `<button class="linkbtn" data-snip="${esc(j.id)}">Details ▾</button>` : ""}</div>
     </div>

@@ -595,6 +595,20 @@ var scamSignals = []struct {
 // ScamCheck scores a job-board listing against common job-scam signs. It returns the reasons
 // when the score is high enough to drop the listing.
 func ScamCheck(title, desc, company, pay, category string) string {
+	score, why := scamScore(title, desc, company, pay, category)
+	if score >= 3 {
+		return strings.Join(why, ", ")
+	}
+	return ""
+}
+
+// ScamPoints is the scam score (0 = no warning signs); 3 or more drops the listing.
+func ScamPoints(title, desc, company, pay, category string) int {
+	s, _ := scamScore(title, desc, company, pay, category)
+	return s
+}
+
+func scamScore(title, desc, company, pay, category string) (int, []string) {
 	text := title + " \n " + desc
 	score := 0
 	var why []string
@@ -630,10 +644,7 @@ func ScamCheck(title, desc, company, pay, category string) string {
 		score += 2
 		why = append(why, "no real company name")
 	}
-	if score >= 3 {
-		return strings.Join(why, ", ")
-	}
-	return ""
+	return score, why
 }
 
 // ---------- titles & locations (1.6.5) ----------

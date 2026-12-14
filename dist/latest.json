@@ -1,7 +1,7 @@
 {
- "version": "1.6.7",
- "notes": "Catches entry-level pay bait like \"Data Entry Clerk $45 per Hour\". Bigger arrow on Filters & sort.",
+ "version": "1.7.0",
+ "notes": "New 6-star rating on every job (company, pay, degree, how real it is, fit). Sort by Most stars to rank all job types together. Hover the stars to see why.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "46b63ee2f00eeee1b752d12b6b627f98584a14028da56797be239c328fc8c31a",
+ "sha256": "97c3cfc1b3d9c1152b114ac3585f57e36c0d721af63ffaf23d39a888da16e0e6",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

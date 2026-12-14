@@ -85,6 +85,9 @@ type Job struct {
 	Skills    []string  `json:"skills,omitempty"`
 	PayHourly float64   `json:"payHourly"`
 	FirstSeen time.Time `json:"firstSeen"`
+	Stars     float64   `json:"stars"`
+	StarWhy   []string  `json:"starWhy,omitempty"`
+	scamPts   int
 }
 
 type Settings struct {
@@ -252,6 +255,13 @@ func LoadStore(dir string) *Store {
 	}
 	if b, err := os.ReadFile(filepath.Join(dir, "results.json")); err == nil {
 		json.Unmarshal(b, &s.Results)
+	}
+	// Rate jobs saved before stars existed.
+	for i := range s.Results {
+		if s.Results[i].Stars == 0 {
+			_, direct := readers[s.Results[i].Source]
+			RateJob(&s.Results[i], direct)
+		}
 	}
 	return s
 }
