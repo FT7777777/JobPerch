@@ -107,3 +107,42 @@ func fmtPts(_ p: Double) -> String {
     if s.hasSuffix(".") { s.removeLast() }
     return s
 }
+
+// MARK: - Competition estimate
+
+/// An estimate of how many people are likely applying. Hiring systems don't share applicant counts,
+/// so this is built only from what's known about the posting, and is always shown as an estimate.
+public struct Competition: Sendable {
+    public let level: String      // "Low", "Medium", "High"
+    public let score: Int
+    public let why: [String]
+}
+
+public func competition(_ j: Job, now: Date = Date()) -> Competition {
+    var score = 0
+    var why: [String] = []
+    if let seen = j.posted ?? j.firstSeen {
+        let days = now.timeIntervalSince(seen) / 86400
+        switch days {
+        case ..<1: why.append("Posted in the last day, so apply early")
+        case ..<4: score += 1; why.append("Posted a few days ago")
+        case ..<8: score += 2; why.append("Posted about a week ago, so more people have seen it")
+        default: score += 3; why.append("Posted over a week ago, so many people have seen it")
+        }
+    }
+    if j.scope == "US-wide" { score += 2; why.append("Open to the whole US") }
+    else if !j.scope.isEmpty { why.append("Only some states can apply, so there are fewer applicants") }
+    if j.degree == "Degree required" { score -= 1; why.append("Needs a degree, which narrows the field") }
+    else { score += 1; why.append("No degree needed, so more people qualify") }
+    let popular: Set<String> = [Cat.callCenter, Cat.service, Cat.chat, Cat.data]
+    if popular.contains(j.category) {
+        score += 1; why.append("A very popular kind of remote job")
+        if j.payHourly >= 22 { score += 1; why.append("Pays above average for this kind of job") }
+    } else if j.payHourly >= 40 {
+        score += 1; why.append("High pay attracts many applicants")
+    }
+    if readers[j.source] == nil && !j.source.isEmpty { score += 1; why.append("Listed on public job boards") }
+    if j.applyMins >= 25 { score -= 1; why.append("A long application keeps some people away") }
+    let level = score <= 1 ? "Low" : score <= 4 ? "Medium" : "High"
+    return Competition(level: level, score: score, why: why)
+}

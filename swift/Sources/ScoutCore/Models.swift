@@ -265,6 +265,8 @@ public struct Settings: Codable, Hashable, Sendable {
     public var callCenterFirst: Bool = true
     /// Jobs at your favorite companies go first.
     public var favoritesFirst: Bool = true
+    /// Show the estimated competition on each job.
+    public var showCompetition: Bool = true
     /// Only show jobs at favorite companies.
     public var onlyFavorites: Bool = false
     /// Group the job list: none, type, industry, company or employment.
@@ -289,7 +291,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -344,7 +346,7 @@ public struct Settings: Codable, Hashable, Sendable {
         showCelebrations = v(.showCelebrations, base.showCelebrations)
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
-        favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false)
+        favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false); showCompetition = v(.showCompetition, true)
         groupBy = v(.groupBy, base.groupBy)
         filterIndustries = v(.filterIndustries, base.filterIndustries)
         filterCategories = v(.filterCategories, base.filterCategories)
@@ -411,7 +413,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(showCelebrations, forKey: .showCelebrations)
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
-        try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites)
+        try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites); try c.encode(showCompetition, forKey: .showCompetition)
         try c.encode(groupBy, forKey: .groupBy)
         try c.encode(filterIndustries, forKey: .filterIndustries)
         try c.encode(filterCategories, forKey: .filterCategories)

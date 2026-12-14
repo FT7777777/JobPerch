@@ -55,6 +55,7 @@ struct JobsView: View {
                     Text("Job type").tag("type")
                     Text("Industry").tag("industry")
                     Text("Quickest to apply").tag("quick")
+                    Text("Least competition").tag("competition")
                 }.pickerStyle(.menu).frame(width: 170)
                 Button { showFilters.toggle() } label: { Label("Filters", systemImage: "line.3.horizontal.decrease.circle") }
                     .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPanel().environment(model) }
@@ -79,7 +80,7 @@ struct JobsView: View {
         case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
         default:
             let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
-                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first"][s.sortBy] ?? "All jobs"
+                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first"][s.sortBy] ?? "All jobs"
             return [ListSection(title: label, jobs: jobs)]
         }
     }
@@ -138,6 +139,12 @@ struct JobsView: View {
             let order = Dictionary(uniqueKeysWithValues: industries.enumerated().map { ($1, $0) })
             list.sort { a, b in
                 let x = order[model.industry(of: a)] ?? 99, y = order[model.industry(of: b)] ?? 99
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "competition":
+            let score = Dictionary(list.map { ($0.id, competition($0).score) }, uniquingKeysWith: { a, _ in a })
+            list.sort { a, b in
+                let x = score[a.id] ?? 0, y = score[b.id] ?? 0
                 return x != y ? x < y : moreStars(a, b)
             }
         case "quick": list.sort { a, b in
@@ -314,6 +321,11 @@ struct FlowChips: View {
             if s.showLocation { Chip(text: "Remote · " + j.scope) }
             Chip(text: j.degree, color: j.degree == "Degree required" ? .orange : .secondary)
             if let p = j.posted { Chip(text: "Posted " + p.formatted(.relative(presentation: .named))) }
+            if s.showCompetition {
+                let c = competition(j)
+                Chip(text: "\(c.level) competition (est.)", color: c.level == "Low" ? .green : c.level == "High" ? .orange : .secondary, icon: "person.3")
+                    .help("Estimated from the posting. Hiring sites don't share applicant counts.\n• " + c.why.joined(separator: "\n• "))
+            }
         }
     }
 }
@@ -333,6 +345,12 @@ struct JobDetails: View {
                         Chip(text: (mine.contains(sk) ? "✓ " : "") + sk, color: mine.contains(sk) ? .green : .secondary)
                     }
                 }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                let c = competition(j)
+                Text("Competition: \(c.level) (estimate)").font(.caption.bold())
+                ForEach(c.why, id: \.self) { Text("• " + $0).font(.caption).foregroundStyle(.secondary) }
+                Text("Hiring sites don't share how many people applied, so this is an estimate.").font(.caption2).foregroundStyle(.tertiary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Why \(j.stars.formatted()) stars").font(.caption.bold())

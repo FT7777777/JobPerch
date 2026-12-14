@@ -107,4 +107,14 @@ final class EngineTests: XCTestCase {
         let again = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(st))
         XCTAssertEqual(again, st)
     }
+
+    func testCompetition() {
+        var j = Job(id: "c1", title: "Call Center Agent", company: "A")
+        j.category = Cat.callCenter; j.scope = "US-wide"; j.degree = "No degree required"; j.payHourly = 24
+        j.posted = Date().addingTimeInterval(-10 * 86400); j.source = "Remotive"
+        XCTAssertEqual(competition(j).level, "High")
+        var k = Job(id: "c2", title: "Claims Examiner", company: "B")
+        k.category = Cat.insClaim; k.scope = "Georgia"; k.degree = "Degree required"; k.posted = Date(); k.source = "Workday"; k.applyMins = 25
+        XCTAssertEqual(competition(k).level, "Low")
+    }
 }

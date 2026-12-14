@@ -226,6 +226,7 @@ struct AppearanceSettings: View {
                 }.disabled(!model.settings.showPay)
                 Toggle("Location and who can apply", isOn: model.binding(\.showLocation))
                 Toggle("Time to apply", isOn: model.binding(\.showApplyTime))
+                Toggle("Estimated competition", isOn: model.binding(\.showCompetition))
                 Toggle("Matching resume skills", isOn: model.binding(\.showSkills))
                 Toggle("One-line description", isOn: model.binding(\.showSummaries))
                 Toggle("Compact rows", isOn: model.binding(\.compactRows))
