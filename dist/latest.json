@@ -1,7 +1,7 @@
 {
- "version": "1.6.6",
- "notes": "Collapsible Filters & sort panel. Hides territory jobs outside Georgia (e.g. Florida-only, Mid-Atlantic). Flags made-up pay ranges. Clearer state labels.",
+ "version": "1.6.7",
+ "notes": "Catches entry-level pay bait like \"Data Entry Clerk $45 per Hour\". Bigger arrow on Filters & sort.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "e924ff835f7350b53f24fc98322ee6d33900398d4d93241a6a4098ff8ee3a7a4",
+ "sha256": "46b63ee2f00eeee1b752d12b6b627f98584a14028da56797be239c328fc8c31a",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

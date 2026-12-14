@@ -52,3 +52,20 @@ func TestTerritoriesAndPay(t *testing.T) {
 		t.Error("Copperhead not flagged")
 	}
 }
+
+func TestEntryLevelBait(t *testing.T) {
+	if ScamCheck("Entry-Level Data Entry Clerk$45 per Hour", "Type data.", "Victory Staffing", "$45–$55/hr", CatData) == "" {
+		t.Error("Victory Staffing not flagged")
+	}
+	ok := []struct{ title, pay, cat string }{
+		{"Data Entry Clerk Remote", "$18–$22/hr", CatData},
+		{"Medical Billing Specialist", "$20–$25/hr", CatHealth},
+		{"Bilingual Customer Care Representative", "$18/hr", CatService},
+		{"Remote Office Assistant", "$35/hr", CatData},
+	}
+	for _, o := range ok {
+		if why := ScamCheck(o.title, "Normal job.", "Acme Health", o.pay, o.cat); why != "" {
+			t.Errorf("%s flagged: %s", o.title, why)
+		}
+	}
+}

@@ -609,9 +609,21 @@ func ScamCheck(title, desc, company, pay, category string) string {
 		why = append(why, "made-up pay range")
 	}
 	// Entry-level work promising unrealistic pay.
-	if h := PayHourly(pay); h >= 40 && (category == CatData || category == CatService || category == CatAI) && !regexp.MustCompile(`(?i)senior|lead|engineer`).MatchString(title) {
-		score += 2
-		why = append(why, "unrealistic pay for entry-level work")
+	if h := PayHourly(pay); !regexp.MustCompile(`(?i)senior|lead|engineer|manager|bilingual|licensed|certified|nurse|coder`).MatchString(title) {
+		entry := category == CatData || regexp.MustCompile(`(?i)entry[- ]level|no experience|data entry|typist|clerk`).MatchString(title)
+		switch {
+		case entry && h >= 40:
+			score += 3
+			why = append(why, "unrealistic pay for entry-level work")
+		case h >= 40 && (category == CatService || category == CatAI):
+			score += 2
+			why = append(why, "unrealistic pay for entry-level work")
+		}
+	}
+	// Pay advertised in the title ("Data Entry Clerk $45 per Hour") is a common bait pattern.
+	if regexp.MustCompile(`\$\s?\d`).MatchString(title) {
+		score++
+		why = append(why, "pay in the job title")
 	}
 	// Generic, nameless "companies".
 	if regexp.MustCompile(`(?i)^(remote|work from home|wfh|online|data entry|hiring|jobs?|careers?|staffing)( (jobs?|work|hiring|now|inc|llc|company|solutions|team))*\.?$`).MatchString(strings.TrimSpace(company)) {
