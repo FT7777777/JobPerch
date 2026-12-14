@@ -380,10 +380,14 @@ def main():
     with cf.ThreadPoolExecutor(8) as ex:
         works = list(ex.map(source_works, CANDIDATE_SOURCES))
     sources = [s for s, ok in zip(CANDIDATE_SOURCES, works) if ok]
-    names = {s["name"].lower() for s in sources} | {"remotive", "himalayas", "remoteok", "jobicy", "the muse", "we work remotely", "working nomads", "arbeitnow", "usajobs", "adzuna", "jooble"}
+    def host(u): return (urllib.parse.urlparse(u).hostname or "").removeprefix("www.")
+    built_in = {"remotive.com", "himalayas.app", "remoteok.com", "jobicy.com", "themuse.com", "weworkremotely.com",
+                "workingnomads.com", "arbeitnow.com", "usajobs.gov", "adzuna.com", "jooble.org"}
+    hosts = built_in | {host(x["url"]) for x in sources}
     for spec in discover_feeds(listings):
-        if spec["name"].lower() not in names:
-            sources.append(spec); names.add(spec["name"].lower())
+        h = host(spec["url"])
+        if h and h not in hosts:
+            sources.append(spec); hosts.add(h)
     print("working new boards:", [s["name"] for s in sources], file=sys.stderr)
 
     cat = {"version": 1, "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
