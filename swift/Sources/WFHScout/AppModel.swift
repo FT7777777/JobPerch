@@ -46,6 +46,8 @@ final class AppModel {
             Task { @MainActor in self?.searchFinished(newCount: newCount, total: total, first: first, added: added) }
         }
         reload()
+        // Start with a fresh view unless you chose to remember it.
+        if !state.settings.rememberView && state.settings.viewIsCustom { var x = state.settings; x.resetView(); saveSettings(x) }
         AppModel.current = self
         Task { await startup() }
     }
@@ -262,6 +264,12 @@ final class AppModel {
         store.write { _, s, _ in s.resetAchievements() }
         store.persist(); reload()
         show("Achievements reset — a fresh start")
+    }
+
+    /// Sorting, grouping and filters back to how they start.
+    func resetView() {
+        var x = settings; x.resetView(); settings = x
+        show("Sorting, grouping and filters reset")
     }
 
     /// Brings back every job you hid.

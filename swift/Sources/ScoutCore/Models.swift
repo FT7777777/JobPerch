@@ -267,6 +267,16 @@ public struct Settings: Codable, Hashable, Sendable {
     public var favoritesFirst: Bool = true
     /// Show the estimated competition on each job.
     public var showCompetition: Bool = true
+    /// Keep sorting, grouping and filters between launches.
+    public var rememberView: Bool = true
+    /// Job list: only new jobs.
+    public var viewOnlyNew: Bool = false
+    /// Job list: only my companies.
+    public var viewOnlyMine: Bool = false
+    /// Job list: include jobs I applied to.
+    public var viewShowApplied: Bool = true
+    /// Job list: the filter text.
+    public var viewQuery: String = ""
     /// Only show jobs at favorite companies.
     public var onlyFavorites: Bool = false
     /// Group the job list: none, type, industry, company or employment.
@@ -286,12 +296,23 @@ public struct Settings: Codable, Hashable, Sendable {
 
     public init() {}
 
+    /// Sorting, grouping and list filters back to how they start.
+    public mutating func resetView() {
+        let d = Settings()
+        sortBy = d.sortBy; groupBy = d.groupBy; filterIndustries = []; filterCategories = []; onlyFavorites = false
+        viewOnlyNew = false; viewOnlyMine = false; viewShowApplied = true; viewQuery = ""
+    }
+    /// Whether sorting, grouping or list filters differ from how they start.
+    public var viewIsCustom: Bool {
+        var x = self; x.resetView(); return x != self
+    }
+
     enum CodingKeys: String, CodingKey {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -347,6 +368,11 @@ public struct Settings: Codable, Hashable, Sendable {
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
         favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false); showCompetition = v(.showCompetition, true)
+        rememberView = v(.rememberView, base.rememberView)
+        viewOnlyNew = v(.viewOnlyNew, base.viewOnlyNew)
+        viewOnlyMine = v(.viewOnlyMine, base.viewOnlyMine)
+        viewShowApplied = v(.viewShowApplied, base.viewShowApplied)
+        viewQuery = v(.viewQuery, base.viewQuery)
         groupBy = v(.groupBy, base.groupBy)
         filterIndustries = v(.filterIndustries, base.filterIndustries)
         filterCategories = v(.filterCategories, base.filterCategories)
@@ -414,6 +440,11 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(highlightNewHours, forKey: .highlightNewHours)
         try c.encode(callCenterFirst, forKey: .callCenterFirst)
         try c.encode(favoritesFirst, forKey: .favoritesFirst); try c.encode(onlyFavorites, forKey: .onlyFavorites); try c.encode(showCompetition, forKey: .showCompetition)
+        try c.encode(rememberView, forKey: .rememberView)
+        try c.encode(viewOnlyNew, forKey: .viewOnlyNew)
+        try c.encode(viewOnlyMine, forKey: .viewOnlyMine)
+        try c.encode(viewShowApplied, forKey: .viewShowApplied)
+        try c.encode(viewQuery, forKey: .viewQuery)
         try c.encode(groupBy, forKey: .groupBy)
         try c.encode(filterIndustries, forKey: .filterIndustries)
         try c.encode(filterCategories, forKey: .filterCategories)

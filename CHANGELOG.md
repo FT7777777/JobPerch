@@ -4,6 +4,7 @@ Every version installs itself automatically. To install fresh, download the late
 
 ## 2.0.3 — Dec 14, 2026
 - Estimated competition on every job (Low, Medium or High), with the reasons: how long it's been posted, whether the whole US can apply, degree needed, pay, and where it's listed. Hiring sites don't share applicant counts, so it's clearly labeled as an estimate. Sort by Least competition to find jobs with fewer applicants.
+- Your sorting, grouping, filters, list toggles (Only new, Only my companies, Show applied) and filter text are remembered when WFH Scout reopens. Turn that off in Settings › Jobs to start fresh each time, or click Reset view above the job list.
 - Settings live in one place again: WFH Scout › Settings (⌘,). The duplicate Settings page in the sidebar is gone.
 
 ## 2.0.2 — Dec 14, 2026

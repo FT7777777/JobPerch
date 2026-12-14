@@ -3,10 +3,6 @@ import ScoutCore
 
 struct JobsView: View {
     @Environment(AppModel.self) private var model
-    @State private var query = ""
-    @State private var onlyNew = false
-    @State private var onlyMine = false
-    @State private var showApplied = true
     @State private var showFilters = false
 
     var body: some View {
@@ -41,12 +37,12 @@ struct JobsView: View {
             }
             .padding(20)
         }
-        .searchable(text: $query, placement: .toolbar, prompt: "Filter by title, company or pay")
+        .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
         .toolbar {
             ToolbarItemGroup {
-                Toggle(isOn: $onlyNew) { Label("Only new", systemImage: "sparkles") }
-                Toggle(isOn: $onlyMine) { Label("Only my companies", systemImage: "star") }
-                Toggle(isOn: $showApplied) { Label("Show applied", systemImage: "checkmark.circle") }
+                Toggle(isOn: model.binding(\.viewOnlyNew)) { Label("Only new", systemImage: "sparkles") }
+                Toggle(isOn: model.binding(\.viewOnlyMine)) { Label("Only my companies", systemImage: "star") }
+                Toggle(isOn: model.binding(\.viewShowApplied)) { Label("Show applied", systemImage: "checkmark.circle") }
                 Picker("Sort", selection: model.binding(\.sortBy)) {
                     Text("Most stars").tag("stars")
                     Text("Newest first").tag("new")
@@ -99,7 +95,7 @@ struct JobsView: View {
     }
 
     private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
-        let q = query.lowercased()
+        let q = s.viewQuery.trimmingCharacters(in: .whitespaces).lowercased()
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
@@ -116,9 +112,9 @@ struct JobsView: View {
             if s.onlyFavorites && !model.isFavorite(j.company) { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
-            if !showApplied && model.isApplied(j) { return false }
-            if onlyNew && !j.isNew { return false }
-            if onlyMine && !j.saved { return false }
+            if !s.viewShowApplied && model.isApplied(j) { return false }
+            if s.viewOnlyNew && !j.isNew { return false }
+            if s.viewOnlyMine && !j.saved { return false }
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             if j.stars < s.minStars { return false }
             if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
@@ -488,8 +484,9 @@ struct ListControls: View {
             Toggle(isOn: model.binding(\.onlyFavorites)) { Label("Favorites", systemImage: "heart") }
                 .toggleStyle(.button)
                 .help("Only jobs at your favorite companies")
-            if !s.filterIndustries.isEmpty || !s.filterCategories.isEmpty {
-                Button("Clear") { update { $0.filterIndustries = []; $0.filterCategories = [] } }.buttonStyle(.link)
+            if s.viewIsCustom {
+                Button("Reset view") { model.resetView() }.buttonStyle(.link)
+                    .help("Sorting, grouping and filters back to how they start")
             }
             Spacer()
         }

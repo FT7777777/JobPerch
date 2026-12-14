@@ -117,4 +117,14 @@ final class EngineTests: XCTestCase {
         k.category = Cat.insClaim; k.scope = "Georgia"; k.degree = "Degree required"; k.posted = Date(); k.source = "Workday"; k.applyMins = 25
         XCTAssertEqual(competition(k).level, "Low")
     }
+
+    func testResetView() {
+        var st = Settings()
+        XCTAssertFalse(st.viewIsCustom)
+        st.sortBy = "pay"; st.groupBy = "industry"; st.filterIndustries = ["Insurance"]; st.viewOnlyNew = true; st.viewQuery = "chat"; st.days = 7
+        XCTAssertTrue(st.viewIsCustom)
+        st.resetView()
+        XCTAssertFalse(st.viewIsCustom)
+        XCTAssertEqual(st.days, 7, "other settings are kept")
+    }
 }

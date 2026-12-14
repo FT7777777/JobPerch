@@ -39,6 +39,10 @@ struct GeneralSettings: View {
                 TextField("Only show titles with one of these words (optional)", text: wordsBinding(model.binding(\.mustIncludeWords)))
                 TextField("Never show these companies", text: wordsBinding(model.binding(\.blockedCompanies)))
             }
+            Section("Job list view") {
+                Toggle("Remember sorting, grouping and filters when WFH Scout reopens", isOn: model.binding(\.rememberView))
+                Button("Reset sorting, grouping and filters now") { model.resetView() }.disabled(!model.settings.viewIsCustom)
+            }
             Section("Narrow the list (instant, no new search)") {
                 LabeledContent("Job types to show") {
                     HStack {
