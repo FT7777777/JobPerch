@@ -146,6 +146,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
 <div class="banner" id="banner"><div class="card">
   <div style="font-size:22px">⬆️</div>
   <div style="flex:1"><b id="bannerTitle">A new version is ready</b><div class="small" id="bannerNotes"></div></div>
+  <a class="small" id="dmgLink" href="#" target="_blank" rel="noopener" style="margin-right:6px">or download the installer (DMG)</a>
   <button class="primary" id="doUpdate">Update now</button>
 </div></div>
 
@@ -292,6 +293,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <button class="btn" id="saveRepo">Save</button>
       <button class="btn" id="checkUpd">Check for updates</button>
     </div>
+    <p class="small">Installer for another Mac, or to reinstall: <a href="https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg" target="_blank" rel="noopener">download WFH Scout (DMG)</a>.</p>
 
     <h3>Quick links</h3>
     <p class="small">Your own saved searches on LinkedIn, Indeed and other sites. They show as buttons on the Jobs tab. One per line: <i>Name | link</i>.</p>
@@ -520,6 +522,7 @@ function renderBanner(u){
   $("#banner").classList.toggle("show", !!u.available);
   $("#bannerTitle").textContent = `Version ${u.latest} is ready (you have ${u.current})`;
   $("#bannerNotes").textContent = u.notes || "";
+  $("#dmgLink").href = u.dmg || "https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg";
 }
 $("#doUpdate").onclick = async () => {
   $("#doUpdate").textContent = "Updating…"; $("#doUpdate").disabled = true;

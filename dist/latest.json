@@ -1,7 +1,7 @@
 {
- "version": "1.4.1",
- "notes": "Installs itself into Applications when opened from the installer, and cleans up old installers and the old Remote Job Finder app.",
+ "version": "1.4.2",
+ "notes": "Download link for the installer in the app, updated install instructions.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "b44261616328c992dcea8904132c92d89678951984fb93baac53fae7b5db162f",
+ "sha256": "6d59477c728148b257b9f78b7f55f68747d5e130d0f3f4e4946085e2c8b3706d",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

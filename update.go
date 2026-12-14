@@ -21,7 +21,7 @@ import (
 
 // Set at build time with -ldflags "-X main.Version=1.2.0 -X main.DefaultRepo=FT7777777/WFH-Scout".
 var (
-	Version     = "1.4.1"
+	Version     = "1.4.2"
 	DefaultRepo = "FT7777777/WFH-Scout"
 )
 
@@ -30,6 +30,7 @@ type Manifest struct {
 	Notes   string `json:"notes"`
 	URL     string `json:"url"`
 	SHA256  string `json:"sha256"`
+	DMG     string `json:"dmg"`
 }
 
 type UpdateInfo struct {
@@ -41,6 +42,7 @@ type UpdateInfo struct {
 	Checked    time.Time `json:"checked"`
 	Error      string    `json:"error,omitempty"`
 	Installing bool      `json:"installing"`
+	DMG        string    `json:"dmg"`
 }
 
 type Updater struct {
@@ -104,6 +106,7 @@ func (u *Updater) Check(ctx context.Context, st Settings) UpdateInfo {
 		u.man = m
 		u.info.Latest = m.Version
 		u.info.Notes = m.Notes
+		u.info.DMG = m.DMG
 		u.info.Available = newer(m.Version, Version)
 	}
 	u.mu.Unlock()
