@@ -304,7 +304,7 @@ struct ComfortSettings: View {
             Section("Keyboard shortcuts") {
                 LabeledContent("Find remote jobs", value: "⌘R")
                 LabeledContent("Stop a search", value: "⌘.")
-                LabeledContent("Go to Jobs, Saved, Companies, Add, Applied, Achievements, History, Settings", value: "⌘1 – ⌘8")
+                LabeledContent("Go to Jobs, Saved, Companies, Add, Applied, Achievements, History", value: "⌘1 – ⌘7")
                 LabeledContent("Settings window", value: "⌘,")
             }
         }.formStyle(.grouped)

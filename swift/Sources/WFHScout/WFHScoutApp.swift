@@ -80,12 +80,12 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", saved = "Saved", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", settings = "Settings"
+    case jobs = "Jobs", saved = "Saved", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
     var id: String { rawValue }
     /// Sidebar sections.
     static let groups: [(title: String, items: [SidebarItem])] = [
         ("Find jobs", [.jobs, .saved]), ("Companies", [.companies, .add]),
-        ("Your progress", [.applied, .achievements, .history]), ("App", [.settings]),
+        ("Your progress", [.applied, .achievements, .history]),
     ]
     /// One line under the page title saying what the page is for.
     var subtitle: String {
@@ -97,7 +97,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "Track where you applied"
         case .achievements: return "Badges for searching and applying"
         case .history: return "Your last 30 searches"
-        case .settings: return "Make WFH Scout work your way"
         }
     }
     /// Name saved in settings for the start page.
@@ -111,7 +110,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "checkmark.seal"
         case .achievements: return "trophy"
         case .history: return "clock.arrow.circlepath"
-        case .settings: return "gearshape"
         }
     }
 }
@@ -151,7 +149,6 @@ struct ContentView: View {
                 case .achievements: AchievementsView()
                 case .saved: SavedView()
                 case .history: HistoryView(openJobs: { section = .jobs })
-                case .settings: SettingsView(embedded: true)
                 }
             }
             .navigationTitle(section.rawValue)
