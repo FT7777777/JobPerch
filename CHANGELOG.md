@@ -3,6 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.1.0 — Dec 14, 2026
+- Apply mode: go through your job list one job at a time, shown big and clear, with Apply, Mark applied & next, Skip, Save for later and Hide, plus keyboard shortcuts (Return, A, →, S, H). It ends with how many you applied to.
 - My details: save your name, email, phone, city, LinkedIn, website and a short pitch once (Settings › My details), then copy any of them into an application form from the job's … menu. They stay on your Mac.
 - Daily goal: set how many jobs to apply to each day (5 to start). A ring in the sidebar shows today's progress, and if you're short, a reminder arrives in the evening (you choose the time). New achievements for days you meet your goal and streaks of them. Change it in Settings › Comfort & data.
 - Applied page: a status overview (Applied, Interview, Offer, Rejected) you can click to filter, and follow-up reminders. Applications with no reply after a week are flagged Follow up, with "I followed up" or "Remind me later". The sidebar badge on Applied shows how many are waiting for a follow-up.

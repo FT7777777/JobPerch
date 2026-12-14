@@ -3,6 +3,7 @@ import ScoutCore
 
 struct JobsView: View {
     @Environment(AppModel.self) private var model
+    @State private var applyQueue: [Job]?
 
     var body: some View {
         let s = model.settings
@@ -22,7 +23,8 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
-                FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count)
+                FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
+                          startApplying: { applyQueue = jobs.filter { !model.isApplied($0) } })
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {
@@ -39,6 +41,9 @@ struct JobsView: View {
             .padding(20)
         }
         .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
+        .sheet(item: Binding(get: { applyQueue.map { ApplyQueue(jobs: $0) } }, set: { if $0 == nil { applyQueue = nil } })) { q in
+            ApplyModeView(queue: q.jobs).environment(model).modifier(AppLook(s: model.settings))
+        }
     }
 
     private struct ListSection { let title: String; let jobs: [Job] }
@@ -522,6 +527,7 @@ struct CompanyBadge: View {
 struct FilterBar: View {
     @Environment(AppModel.self) private var model
     let count: Int, companies: Int, new: Int
+    var startApplying: () -> Void = {}
     @State private var showFilters = false
 
     var body: some View {
@@ -544,6 +550,10 @@ struct FilterBar: View {
                     Text("By company").tag("company"); Text("By full/part-time").tag("employment")
                 } label: { Label("Group", systemImage: "square.grid.2x2") }
                 .fixedSize()
+                Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
+                    .disabled(count == 0)
                 Button { showFilters.toggle() } label: {
                     Label(activeCount == 0 ? "Filters" : "Filters (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
@@ -746,4 +756,80 @@ let myDetailFields: [(key: String, label: String, prompt: String)] = [
 
 func copyText(_ text: String) {
     NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
+}
+
+struct ApplyQueue: Identifiable { let jobs: [Job]; let id = UUID() }
+
+/// One job at a time, big and clear, with quick actions and keyboard shortcuts.
+struct ApplyModeView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let queue: [Job]
+    @State private var index = 0
+    @State private var opened = false
+    @State private var applied = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Apply mode").font(.title2.bold())
+                Spacer()
+                Text(index < queue.count ? "\(index + 1) of \(queue.count)" : "Done").font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            .padding(18)
+            ProgressView(value: Double(min(index, queue.count)), total: Double(max(queue.count, 1))).padding(.horizontal, 18)
+            if index < queue.count {
+                let j = queue[index]
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .top, spacing: 14) {
+                            CompanyBadge(name: j.company, size: 48)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(j.title).font(.largeTitle.bold()).fixedSize(horizontal: false, vertical: true)
+                                Text(j.company).font(.title3).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            StarsView(stars: j.stars)
+                        }
+                        FlowChips(job: j, showCategory: true)
+                        if !j.summary.isEmpty { Text(j.summary).font(.title3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                        if !j.snippet.isEmpty { Text(j.snippet).foregroundStyle(.secondary).lineLimit(8) }
+                        if opened {
+                            Label("Applied on their site? Click Mark applied & next, or Skip if you didn't.", systemImage: "info.circle")
+                                .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    .padding(24)
+                }
+                Divider()
+                HStack(spacing: 10) {
+                    Button { model.hide(j); next() } label: { Label("Hide", systemImage: "eye.slash") }.keyboardShortcut("h", modifiers: [])
+                    Button { if !model.isSaved(j) { model.toggleSaved(j) }; next() } label: { Label("Save for later", systemImage: "bookmark") }.keyboardShortcut("s", modifiers: [])
+                    Spacer()
+                    Button { next() } label: { Label("Skip", systemImage: "forward") }.keyboardShortcut(.rightArrow, modifiers: [])
+                    Button { model.markApplied(j); applied += 1; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
+                        .keyboardShortcut("a", modifiers: [])
+                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square").font(.headline) }
+                        .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                }
+                .controlSize(.large)
+                .padding(18)
+                Text("Keys: Return = Apply · A = Mark applied & next · → = Skip · S = Save · H = Hide · Esc = Close")
+                    .font(.caption).foregroundStyle(.secondary).padding(.bottom, 12)
+            } else {
+                VStack(spacing: 14) {
+                    Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundStyle(.green)
+                    Text("All done!").font(.largeTitle.bold())
+                    Text("You applied to \(applied) job\(applied == 1 ? "" : "s") in this session.").font(.title3).foregroundStyle(.secondary)
+                    Button("Close") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .frame(width: 780, height: 640)
+        .background { AppBackdrop() }
+    }
+
+    private func next() { opened = false; withAnimation { index += 1 } }
 }
