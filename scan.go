@@ -32,6 +32,7 @@ type Scanner struct {
 	subs   map[chan Progress]bool
 	sugg   map[string]*Suggestion
 	live   []Job          // jobs found so far in the running search
+	left   []LeftOut      // scams and closed postings left out, so they can be double-checked
 	counts map[string]int // why listings were left out
 }
 
@@ -163,7 +164,7 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 	if pay == "" {
 		pay = ParsePay(r.Desc)
 	}
-	if isFeed {
+	if isFeed && !trusted(st, company) {
 		if why := ScamCheck(r.Title, r.Desc, company, pay, cat); why != "" {
 			return Job{}, "possible scam: " + why
 		}
@@ -203,6 +204,7 @@ func (sc *Scanner) StartOpts(auto, problemsOnly bool) error {
 	sc.prog = Progress{Running: true, Started: time.Now(), Message: "Starting…"}
 	sc.sugg = map[string]*Suggestion{}
 	sc.live = nil
+	sc.left = nil
 	sc.counts = map[string]int{}
 	sc.mu.Unlock()
 	go func() {
@@ -396,7 +398,7 @@ func (sc *Scanner) run(ctx context.Context, cancel context.CancelFunc, problemsO
 	}
 	s.AddHistory(HistoryEntry{ID: now.Format("20060102-150405"), Started: now, Finished: time.Now(), Companies: len(comps),
 		Boards: len(activeFeeds), Found: len(final), New: newN, Filtered: counts, Days: st.Days, Types: len(st.Categories),
-		Stopped: stopped, Jobs: final})
+		Stopped: stopped, Jobs: final, LeftOut: sc.leftOut()})
 	var parts []string
 	for _, k := range []string{"possible scams", "closed or expired", "too old", "not fully remote for you", "no pay listed"} {
 		if counts[k] > 0 {
@@ -458,7 +460,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 		setStatus("unsupported", "uses a careers system this app can't read yet", 0)
 		return
 	}
-	cctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	cctx, cancel := context.WithTimeout(ctx, 75*time.Second)
 	defer cancel()
 	raws, err := reader(cctx, sctx, atsURL, func(t string) {
 		sc.update(func(p *Progress) { p.Current = c.Name + " — " + t })
@@ -486,6 +488,7 @@ func (sc *Scanner) checkCompany(ctx context.Context, sctx *scanCtx, st Settings,
 			found++
 		} else {
 			sc.countReason(why)
+			sc.noteLeftOut(r, c.Name, ats, why)
 		}
 	}
 	if found > 0 {
@@ -514,6 +517,7 @@ func (sc *Scanner) checkFeed(ctx context.Context, sctx *scanCtx, st Settings, f 
 		j, why := Evaluate(it.Raw, it.Company, savedNames[strings.ToLower(it.Company)], sctx, st, true)
 		if why != "" {
 			sc.countReason(why)
+			sc.noteLeftOut(it.Raw, it.Company, f.Name, why)
 		}
 		if why == "" {
 			j.Source = f.Name
@@ -568,4 +572,41 @@ func logf(format string, a ...any) {
 	}
 	defer f.Close()
 	fmt.Fprintf(f, "%s  %s\n", time.Now().Format("2006-01-02 15:04:05"), fmt.Sprintf(format, a...))
+}
+
+// LeftOut is a posting dropped as a likely scam or a closed listing, kept so it can be double-checked.
+type LeftOut struct {
+	Title   string `json:"title"`
+	Company string `json:"company"`
+	URL     string `json:"url"`
+	Source  string `json:"source"`
+	Reason  string `json:"reason"`
+}
+
+func (sc *Scanner) noteLeftOut(r Raw, company, source, why string) {
+	if !strings.HasPrefix(why, "possible scam") && !strings.HasPrefix(why, "closed") {
+		return
+	}
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
+	if len(sc.left) < 300 {
+		sc.left = append(sc.left, LeftOut{Title: r.Title, Company: company, URL: r.URL, Source: source, Reason: why})
+	}
+}
+
+func (sc *Scanner) leftOut() []LeftOut {
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
+	return append([]LeftOut(nil), sc.left...)
+}
+
+// trusted reports a company you marked as "not a scam".
+func trusted(st Settings, company string) bool {
+	c := strings.ToLower(strings.TrimSpace(company))
+	for _, t := range st.TrustCompanies {
+		if c != "" && strings.ToLower(strings.TrimSpace(t)) == c {
+			return true
+		}
+	}
+	return false
 }

@@ -1,7 +1,7 @@
 {
- "version": "1.6.2",
- "notes": "Shows how many jobs were left out (scams, closed, too old) after each search. History tab fix for new installs.",
+ "version": "1.6.3",
+ "notes": "Check what was left out: History shows the jobs dropped as scams or closed, with a Not a scam button. Slow companies no longer hold up the end of a search.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "d25eaa20c1ff59cb23bc8dbaafbff7e80a569819d962bd1be5f73fc3e15a1cfa",
+ "sha256": "7836c68bdd97b4ca8d84f07272f3da78675f69291852f571f9506a9ec526bc19",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

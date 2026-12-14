@@ -310,6 +310,7 @@ textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid 
       <button class="btn" id="saveRepo">Save</button>
       <button class="btn" id="checkUpd">Check for updates</button>
     </div>
+    <div class="setrow small" id="trustRow"></div>
     <div class="setrow"><label class="toggle"><input type="checkbox" id="autoUpd"> Install updates automatically when WFH Scout opens</label></div>
     <p class="small">Installer for another Mac, or to reinstall: <a href="https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg" target="_blank" rel="noopener">download WFH Scout (DMG)</a>.</p>
 
@@ -603,6 +604,11 @@ function renderHelp(){
   renderResumeSkills();
   $("#autoMode").value = S.settings.autoSearch || "off"; $("#autoTime").value = S.settings.autoTime || "08:00";
   $("#notifyOn").checked = !!S.settings.notify; $("#autoUpd").checked = !!S.settings.autoUpdate;
+  const tr = S.settings.trustCompanies || [];
+  $("#trustRow").innerHTML = tr.length ? `Companies you marked “not a scam”: ` + tr.map(c => `<span class="pill">${esc(c)} <a href="#" data-untrust="${esc(c)}">✕</a></span>`).join(" ") : "";
+  $("#trustRow").querySelectorAll("[data-untrust]").forEach(a => a.onclick = async ev => { ev.preventDefault();
+    S.settings.trustCompanies = tr.filter(c => c !== a.dataset.untrust);
+    await api("/api/settings", {method:"POST", body: JSON.stringify(S.settings)}); refresh(); });
   $("#extraKw").value = (S.settings.extraKeywords || []).join(", "); $("#excludeKw").value = (S.settings.excludeWords || []).join(", ");
   $("#azId").value = S.settings.adzunaId || ""; $("#azKey").value = S.settings.adzunaKey || ""; $("#jbKey").value = S.settings.joobleKey || "";
   $("#usaEmail").value = S.settings.usajobsEmail || ""; $("#usaKey").value = S.settings.usajobsKey || "";
@@ -858,13 +864,36 @@ async function renderHistory(){
       <td><b>${e.found}</b> jobs<div class="small">${e.new} new</div></td>
       <td class="small">${e.companies} companies, ${e.boards} job boards<br>${e.types} job types, last ${e.days >= 365 ? "any time" : e.days+" days"}</td>
       <td class="small">${esc(lo || "—")}</td>
-      <td><button class="btn" data-view="${esc(e.id)}">View</button></td></tr>`;
+      <td style="white-space:nowrap"><button class="btn" data-view="${esc(e.id)}">View</button> ${((e.filtered||{})["possible scams"]||0) + ((e.filtered||{})["closed or expired"]||0) ? `<button class="btn" data-left="${esc(e.id)}">Check left out</button>` : ""}</td></tr>
+      <tr class="hidden" id="left-${esc(e.id)}"><td colspan="5"></td></tr>`;
   }).join("");
   $("#histTable").querySelectorAll("[data-view]").forEach(b => b.onclick = async () => {
     viewing = await api("/api/history?id=" + encodeURIComponent(b.dataset.view));
     showTab("jobs"); renderResults(); window.scrollTo(0,0);
   });
 }
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-left]"); if(!b) return;
+  const row = document.getElementById("left-" + b.dataset.left);
+  if(!row.classList.contains("hidden")){ row.classList.add("hidden"); return; }
+  const e = await api("/api/history?id=" + encodeURIComponent(b.dataset.left));
+  const items = e.leftOut || [];
+  row.firstElementChild.innerHTML = items.length ? `<div class="small" style="margin:4px 0 8px">These were left out as likely scams or closed listings. If a company is real, click <b>Not a scam</b> and its jobs will show next time.</div>` + items.map(x => `
+    <div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)">
+      <div style="flex:1"><b>${esc(x.title)}</b> <span class="small">· ${esc(x.company || "unknown company")} · ${esc(x.source)}</span><div class="small">${esc(x.reason)}</div></div>
+      ${x.url ? `<button class="btn" data-openurl="${esc(x.url)}">Open</button>` : ""}
+      ${x.reason.startsWith("possible scam") && x.company ? `<button class="btn" data-trust="${esc(x.company)}">Not a scam</button>` : ""}
+    </div>`).join("") : `<div class="small">Details weren’t saved for this search (searches from 1.6.3 on keep them).</div>`;
+  row.classList.remove("hidden");
+});
+document.addEventListener("click", async ev => {
+  const o = ev.target.closest("[data-openurl]");
+  if(o){ api("/api/open", {method:"POST", body: JSON.stringify({url: o.dataset.openurl})}); return; }
+  const t = ev.target.closest("[data-trust]"); if(!t) return;
+  S.settings.trustCompanies = Array.from(new Set([...(S.settings.trustCompanies || []), t.dataset.trust]));
+  await api("/api/settings", {method:"POST", body: JSON.stringify(S.settings)});
+  t.textContent = "Trusted ✓"; t.disabled = true; toast(t.dataset.trust + " won’t be flagged as a scam again");
+});
 $("#histBack").onclick = () => { viewing = null; renderResults(); };
 $("#clearHist").onclick = async () => { if(!confirm("Delete your search history?")) return; await api("/api/history/clear",{method:"POST"}); renderHistory(); };
 

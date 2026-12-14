@@ -45,3 +45,17 @@ func TestCountReasonFresh(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestTrustedAndLeftOut(t *testing.T) {
+	st := Settings{TrustCompanies: []string{"Acme Remote"}}
+	if !trusted(st, " acme remote ") || trusted(st, "Other") || trusted(st, "") {
+		t.Fatal("trusted")
+	}
+	sc := &Scanner{}
+	sc.noteLeftOut(Raw{Title: "A"}, "X", "Remotive", "possible scam: chat apps")
+	sc.noteLeftOut(Raw{Title: "B"}, "X", "Remotive", "no pay listed")
+	sc.noteLeftOut(Raw{Title: "C"}, "X", "Lever", "closed: says x")
+	if l := sc.leftOut(); len(l) != 2 || l[1].Title != "C" {
+		t.Fatal(l)
+	}
+}

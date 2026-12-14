@@ -21,6 +21,7 @@ type HistoryEntry struct {
 	Types     int            `json:"types"`
 	Stopped   bool           `json:"stopped"`
 	Jobs      []Job          `json:"jobs,omitempty"`
+	LeftOut   []LeftOut      `json:"leftOut,omitempty"`
 }
 
 const historyKeep = 30
@@ -39,6 +40,7 @@ func (s *Store) History(jobs bool) []HistoryEntry {
 	if !jobs {
 		for i := range h {
 			h[i].Jobs = nil
+			h[i].LeftOut = nil
 		}
 	}
 	return h

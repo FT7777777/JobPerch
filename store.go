@@ -98,20 +98,21 @@ type Settings struct {
 	UpdateRepo   string   `json:"updateRepo"`
 	AutoUpdate   bool     `json:"autoUpdate"`
 	// added in 1.2
-	ExcludeWords  []string `json:"excludeWords"`
-	ExtraKeywords []string `json:"extraKeywords"`
-	MinPayHourly  float64  `json:"minPayHourly"`
-	OwnWindow     bool     `json:"ownWindow"`
-	Notify        bool     `json:"notify"`
-	AutoSearch    string   `json:"autoSearch"` // off | daily | twice | every4
-	AutoTime      string   `json:"autoTime"`   // "08:00"
-	V12Defaults   bool     `json:"v12"`
-	IncludeSenior bool     `json:"includeSenior"`
-	AdzunaID      string   `json:"adzunaId"`
-	AdzunaKey     string   `json:"adzunaKey"`
-	JoobleKey     string   `json:"joobleKey"`
-	V16           bool     `json:"v16"`
-	V15Types      bool     `json:"v15"`
+	ExcludeWords   []string `json:"excludeWords"`
+	ExtraKeywords  []string `json:"extraKeywords"`
+	MinPayHourly   float64  `json:"minPayHourly"`
+	OwnWindow      bool     `json:"ownWindow"`
+	Notify         bool     `json:"notify"`
+	AutoSearch     string   `json:"autoSearch"` // off | daily | twice | every4
+	AutoTime       string   `json:"autoTime"`   // "08:00"
+	V12Defaults    bool     `json:"v12"`
+	IncludeSenior  bool     `json:"includeSenior"`
+	AdzunaID       string   `json:"adzunaId"`
+	AdzunaKey      string   `json:"adzunaKey"`
+	JoobleKey      string   `json:"joobleKey"`
+	V16            bool     `json:"v16"`
+	TrustCompanies []string `json:"trustCompanies"`
+	V15Types       bool     `json:"v15"`
 }
 
 type State struct {
