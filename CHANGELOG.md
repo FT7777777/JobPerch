@@ -4,6 +4,11 @@ Every version installs itself automatically when WFH Scout opens. To install fre
 
 <!-- new versions are added below this line by scripts/build.sh -->
 
+## 1.9.3 — Dec 13, 2026
+- New Call & contact center job type, searched at every company.
+- Remove button no longer cut off on My Companies.
+- Apply opens the company's own careers page when one is found.
+
 ## 1.9.2 — Dec 13, 2026
 - Fixed the Remove button on My Companies, with Undo; removed companies stay removed after updates.
 - Confirmations now appear inside the app.

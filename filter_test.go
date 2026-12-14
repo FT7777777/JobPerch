@@ -21,7 +21,7 @@ func TestCategorize(t *testing.T) {
 		"Senior Customer Service Manager":          "",
 		"Software Engineer":                        CatTech,
 		"Registered Nurse Case Manager":            CatClinical,
-		"Call Center Agent (Work From Home)":       CatService,
+		"Call Center Agent (Work From Home)":       CatCallCenter,
 		"Patient Access Representative":            CatHealth,
 		"Drug Rebate Data Entry Clerk - Remote US": CatData,
 		"Recruiting Coordinator":                   CatHR,

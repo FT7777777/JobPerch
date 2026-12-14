@@ -14,6 +14,7 @@ import (
 const (
 	CatData        = "Data entry & admin"
 	CatService     = "Customer service & support"
+	CatCallCenter  = "Call & contact center"
 	CatHealth      = "Healthcare admin & billing"
 	CatInsClaim    = "Insurance claims & benefits"
 	CatIT          = "IT & tech support"
@@ -97,7 +98,11 @@ var catDefs = []catDef{
 		[]string{"dispatcher", "logistics", "procurement"}, true},
 	{CatRealEstate, kw(`leasing`, `property (manager|administrator|coordinator|accountant|management)`, `real estate`, `realtor`, `transaction coordinator`, `hoa`, `tenant`),
 		[]string{"leasing", "property", "real estate"}, true},
-	{CatService, kw(`customer (service|support|care|experience|solutions)`, `call cent`, `contact cent`, `member (service|support|advocate|experience)`,
+	{CatCallCenter, kw(`call cent(er|re)`, `contact cent(er|re)`, `call (agent|representative|rep|specialist|associate)`, `contact (agent|representative|specialist)`,
+		`inbound`, `outbound`, `phone (support|agent|rep|representative|sales|specialist|associate)`, `telephone`, `telesales`, `teleservices?`, `telemarket`,
+		`answering service`, `bpo`, `customer (contact|engagement) (center|representative|agent|specialist)`, `service center (representative|agent)`),
+		[]string{"call center", "contact center", "inbound", "phone"}, true},
+	{CatService, kw(`customer (service|support|care|experience|solutions)`, `member (service|support|advocate|experience)`,
 		`client (service|support|care)`, `service (representative|rep|associate|agent|advisor|specialist)`, `support (specialist|representative|rep|associate|agent|advocate)`,
 		`chat (support|agent)`, `retention (specialist|agent)`, `guest (service|relations)`, `reservations? (agent|specialist|sales)`, `travel (agent|advisor|consultant)`,
 		`care (advocate|representative)`, `consumer (advocate|care)`, `cx (associate|specialist|agent)`, `account (representative|specialist)`, `collections? (specialist|representative|agent)`, `concierge`),
@@ -113,7 +118,7 @@ var catDefs = []catDef{
 }
 
 // AllCategories is the display order: the original four first, then the rest.
-var AllCategories = []string{CatData, CatService, CatHealth, CatInsClaim, CatIT, CatSales, CatAccounting, CatFinance, CatHR, CatMarketing, CatWriting,
+var AllCategories = []string{CatData, CatService, CatCallCenter, CatHealth, CatInsClaim, CatIT, CatSales, CatAccounting, CatFinance, CatHR, CatMarketing, CatWriting,
 	CatDesign, CatProject, CatEducation, CatTranslation, CatLegal, CatLogistics, CatAI, CatRealEstate, CatTech, CatClinical}
 
 // DefaultCategories are switched on for new users.

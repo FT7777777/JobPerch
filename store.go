@@ -126,6 +126,7 @@ type Settings struct {
 	HomeState       string   `json:"homeState"`       // two-letter code of the state you live in (default GA)
 	OpenSearchHours int      `json:"openSearchHours"` // while the app is open: search when results are older than this (0 = off)
 	V18             bool     `json:"v18"`
+	V19             bool     `json:"v19"`
 	V15Types        bool     `json:"v15"`
 }
 
@@ -249,6 +250,18 @@ func LoadStore(dir string) *Store {
 			}
 		}
 		st.V15Types = true
+	}
+	if !s.State.Settings.V19 {
+		// 1.9.3 added Call & contact center: switch it on once.
+		st := &s.State.Settings
+		has := false
+		for _, c := range st.Categories {
+			has = has || c == CatCallCenter
+		}
+		if !has {
+			st.Categories = append(st.Categories, CatCallCenter)
+		}
+		st.V19 = true
 	}
 	if !s.State.Settings.V18 {
 		s.State.Settings.OpenSearchHours, s.State.Settings.V18 = 4, true

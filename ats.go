@@ -40,7 +40,14 @@ type scanCtx struct {
 func (s *scanCtx) terms(max int) []string {
 	out := []string{"remote"}
 	seen := map[string]bool{"remote": true}
-	for _, w := range append([]string{"work from home"}, s.words...) {
+	// Call and contact center searches go first so every company is asked about them.
+	words := []string{"work from home"}
+	for _, w := range s.words {
+		if w == "call center" || w == "contact center" {
+			words = append(words, w)
+		}
+	}
+	for _, w := range append(words, s.words...) {
 		if !seen[strings.ToLower(w)] && len(out) < max {
 			seen[strings.ToLower(w)] = true
 			out = append(out, w)

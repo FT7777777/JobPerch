@@ -1,7 +1,7 @@
 {
- "version": "1.9.2",
- "notes": "Fixed the Remove button on My Companies, with Undo; removed companies stay removed after updates. Confirmations now appear inside the app. Pull to search is removed (use Find Remote Jobs or Command-R).",
+ "version": "1.9.3",
+ "notes": "New Call & contact center job type, searched at every company. Remove button no longer cut off on My Companies. Apply opens the company's own careers page when one is found.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "3d6eab98c71a41e31a2695fad48d83d1d615a6a077fc81a9a3a224aa37d2dd9a",
+ "sha256": "2b543cd07e566912aae5aee6647008c2089b3de32ef9bb69cd2e0bf77ec8ce37",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

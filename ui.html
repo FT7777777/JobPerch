@@ -70,6 +70,10 @@ section.cat h2 .n{font-size:12px;color:var(--muted);font-weight:500;background:v
 .star{color:var(--star)}
 .new{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#e5484d;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
 .acts{display:flex;gap:6px;align-items:flex-start}
+#cotable td:last-child{width:1%;white-space:nowrap}
+#cotable td:last-child .row{flex-wrap:nowrap;justify-content:flex-end}
+#cotable td:last-child{width:1%;white-space:nowrap}
+#cotable td:last-child .row{flex-wrap:nowrap;justify-content:flex-end}
 .acts .btn{padding:4px 10px;font-size:12px}
 .applybtn{background:var(--accent);color:#fff;border-color:var(--accent)}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
@@ -653,7 +657,7 @@ function jobHTML(j, showCat){
     </div>
     <div class="acts">
       ${followBtn}
-      <a class="btn applybtn" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">Apply ↗</a>
+      <a class="btn applybtn" href="${esc(safeUrl(j.followUrl || j.url))}" target="_blank" rel="noopener" title="${j.followUrl ? "Opens the job on " + esc(j.company) + "'s own careers site" : "Opens the listing"}">Apply ↗</a>
       <button class="btn" data-act="${applied?"unapplied":"applied"}" data-id="${esc(j.id)}">${applied?"✓ Applied":"Mark applied"}</button>
       <button class="btn" data-act="hide" data-id="${esc(j.id)}">Hide</button>
     </div>
@@ -1028,7 +1032,7 @@ function renderTracker(){
 
 // ---------- search LinkedIn / Indeed / ZipRecruiter / Glassdoor ----------
 const SITE_TERMS = {
-  "Data entry & admin": "data entry", "Customer service & support": "customer service representative",
+  "Data entry & admin": "data entry", "Customer service & support": "customer service representative", "Call & contact center": "call center", "Call & contact center": "call center",
   "Healthcare admin & billing": "medical billing", "Insurance claims & benefits": "claims specialist",
   "IT & tech support": "help desk", "Sales & account management": "account manager",
   "Accounting, bookkeeping & payroll": "bookkeeper", "Banking, lending & fraud": "loan processor",
