@@ -58,6 +58,7 @@ final class AppModel {
         var ind: [String: String] = [:]
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
+        favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
         history = store.history()
         var st = state
@@ -239,7 +240,9 @@ final class AppModel {
     // MARK: saved jobs and favorite companies
 
     func isSaved(_ j: Job) -> Bool { state.savedJobs[j.id] != nil }
-    func isFavorite(_ company: String) -> Bool { state.isFavorite(company) }
+    /// Favorite companies as a set (rebuilt on reload) so checking thousands of jobs is instant.
+    var favoriteSet: Set<String> = []
+    func isFavorite(_ company: String) -> Bool { !favoriteSet.isEmpty && favoriteSet.contains(company.trimmingCharacters(in: .whitespaces).lowercased()) }
 
     func toggleSaved(_ j: Job) {
         let was = isSaved(j)

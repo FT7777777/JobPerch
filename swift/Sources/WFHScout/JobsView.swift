@@ -183,7 +183,7 @@ struct JobSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack { Text(title).font(.title3.bold()); Text("\(jobs.count)").foregroundStyle(.secondary) }
-            VStack(spacing: 0) {
+            LazyVStack(spacing: 0) {   // only rows on screen are built, so long lists stay fast
                 ForEach(jobs) { j in
                     JobRow(job: j, showCategory: showCategory)
                     if j.id != jobs.last?.id { Divider() }
