@@ -1,7 +1,7 @@
 {
- "version": "1.6.1",
- "notes": "Fixes the app closing when a search starts. One bad company or job board can no longer close the app.",
+ "version": "1.6.2",
+ "notes": "Shows how many jobs were left out (scams, closed, too old) after each search. History tab fix for new installs.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "6beb0ce5e3c79d7179d07107d12c120c68785ff1034fc6d24e852cbd6959d0f3",
+ "sha256": "d25eaa20c1ff59cb23bc8dbaafbff7e80a569819d962bd1be5f73fc3e15a1cfa",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

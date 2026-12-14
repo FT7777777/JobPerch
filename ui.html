@@ -475,7 +475,8 @@ function renderResults(){
   const hiddenN = Object.keys(S.hidden).length;
   $("#unhide").classList.toggle("hidden", hiddenN === 0); $("#unhide").textContent = `Show ${hiddenN} hidden`;
   const comps = new Set(rows.map(j => j.company)).size, newN = rows.filter(j => j.new).length;
-  $("#counts").innerHTML = rows.length ? `<b>${rows.length}</b> jobs · <b>${comps}</b> companies · <b>${newN}</b> new` : "";
+  $("#counts").innerHTML = (rows.length ? `<b>${rows.length}</b> jobs · <b>${comps}</b> companies · <b>${newN}</b> new` : "")
+    + (lastLeftOut && !viewing && !running ? `<div class="small" style="margin-top:4px">${esc(lastLeftOut)} — see History for details</div>` : "");
   if(!currentJobs().length){ $("#results").innerHTML = `<div class="card empty" style="text-align:left;max-width:640px;margin:20px auto"><h3>Welcome! Three steps to get started</h3>
     <ol style="line-height:1.9">
       <li>Click <b>Find Remote Jobs</b> at the top right. The first search checks ${S.companyCount||"all your"} companies and the remote job boards, and takes a few minutes.</li>
@@ -564,7 +565,17 @@ function listen(){
   es.onmessage = ev => { const p = JSON.parse(ev.data); renderProgress(p); if(wasRunning && !p.running){ refresh(); toast(p.message || "Done"); } wasRunning = p.running; };
   es.onerror = () => { es.close(); setTimeout(listen, 3000); };
 }
+let lastLeftOut = "";
+async function loadLeftOut(){
+  try{
+    const h = await api("/api/history");
+    const e = (h && h[0]) || null;
+    const parts = e ? Object.entries(e.filtered || {}).filter(([k,v]) => v > 0).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${v} ${k}`) : [];
+    lastLeftOut = parts.length ? "Left out last search: " + parts.join(", ") : "";
+  }catch(e){ lastLeftOut = ""; }
+}
 async function refresh(){
+  await loadLeftOut();
   S = await api("/api/state");
   S.applied = S.applied || {}; S.hidden = S.hidden || {}; S.results = S.results || []; S.followed = S.followed || {};
   $("#lastScan").textContent = when(S.lastScan);
@@ -838,7 +849,7 @@ function renderTracker(){
 
 // ---------- search history ----------
 async function renderHistory(){
-  const h = await api("/api/history");
+  const h = (await api("/api/history")) || [];
   if(!h.length){ $("#histTable").innerHTML = `<tr><td class="empty">No searches yet.</td></tr>`; return; }
   $("#histTable").innerHTML = `<tr><th>When</th><th>Found</th><th>Searched</th><th>Left out</th><th></th></tr>` + h.map(e => {
     const lo = Object.entries(e.filtered||{}).map(([k,v]) => `${v} ${k}`).join(", ");

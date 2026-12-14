@@ -33,6 +33,9 @@ func (s *Store) History(jobs bool) []HistoryEntry {
 	if b, err := os.ReadFile(s.historyPath()); err == nil {
 		json.Unmarshal(b, &h)
 	}
+	if h == nil {
+		h = []HistoryEntry{}
+	}
 	if !jobs {
 		for i := range h {
 			h[i].Jobs = nil
