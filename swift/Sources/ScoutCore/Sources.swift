@@ -25,6 +25,7 @@ public struct SourceSpec: Codable, Hashable, Sendable {
     public var locationPrefix: String?        // e.g. "Remote - "
     public var defaultLocation: String?
     public var companyFromTitle: Bool?        // RSS titles like "Company: Job title"
+    public var titleFormat: String?           // "title at company" for titles like "Support Rep at Acme"
     public var payPeriod: String?             // period for payMin/payMax when the item has none
     public var ignorePayIf: String?           // field that, when true/1, means pay is only an estimate
     public var isEmployerSite: Bool?          // links already go to the employer's own application (e.g. USAJOBS)
@@ -116,6 +117,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 var company = str(field(item, spec, "company"))
                 if spec.companyFromTitle == true, let r = title.range(of: ": ") {
                     company = String(title[..<r.lowerBound]); title = String(title[r.upperBound...])
+                } else if spec.titleFormat == "title at company", let r = title.range(of: " at ", options: .backwards) {
+                    company = String(title[r.upperBound...]); title = String(title[..<r.lowerBound])
                 }
                 guard !title.isEmpty, sc.wantTitle(title) else { continue }
                 let link = str(field(item, spec, "applyUrl")).isEmpty ? str(field(item, spec, "url")) : str(field(item, spec, "applyUrl"))

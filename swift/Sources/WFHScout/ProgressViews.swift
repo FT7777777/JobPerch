@@ -167,10 +167,7 @@ struct HistoryView: View {
                                 .font(.caption).foregroundStyle(.secondary)
                             ForEach(h.leftOut, id: \.self) { x in
                                 HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(x.title).bold() + Text(" · \(x.company.isEmpty ? "unknown company" : x.company) · \(x.source)").foregroundStyle(.secondary)
-                                        Text(x.reason).font(.caption).foregroundStyle(.secondary)
-                                    }
+                                    LeftOutText(x: x)
                                     Spacer()
                                     if !x.url.isEmpty { Button("Open") { model.open(x.url) } }
                                     if x.reason.hasPrefix("possible scam") && !x.company.isEmpty {
@@ -189,6 +186,20 @@ struct HistoryView: View {
         }
         .confirmationDialog("Delete your search history?", isPresented: $confirmClear) {
             Button("Delete", role: .destructive) { model.store.clearHistory(); model.reload() }
+        }
+    }
+}
+
+struct LeftOutText: View {
+    let x: LeftOut
+    var body: some View {
+        let company = x.company.isEmpty ? "unknown company" : x.company
+        VStack(alignment: .leading) {
+            HStack(spacing: 4) {
+                Text(x.title).bold()
+                Text("· \(company) · \(x.source)").foregroundStyle(.secondary)
+            }
+            Text(x.reason).font(.caption).foregroundStyle(.secondary)
         }
     }
 }

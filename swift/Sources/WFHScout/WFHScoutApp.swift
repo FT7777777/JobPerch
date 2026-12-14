@@ -1,6 +1,8 @@
 import SwiftUI
 import ScoutCore
 
+typealias ScoutSettings = ScoutCore.Settings
+
 @main
 enum Entry {
     static func main() {
@@ -28,7 +30,7 @@ struct WFHScoutApp: App {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 980, minHeight: 640)
-                .tint(accentColor(model.settings.accent))
+                .tint(appAccent(model.settings.accent))
         }
         .defaultSize(width: 1240, height: 860)
         .commands {
@@ -44,13 +46,13 @@ struct WFHScoutApp: App {
                 Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFH Scout is up to date (\(AppInfo.version))") } } }
             }
         }
-        Settings {
-            SettingsView().environment(model).tint(accentColor(model.settings.accent))
+        SwiftUI.Settings {
+            SettingsView().environment(model).tint(appAccent(model.settings.accent))
         }
     }
 }
 
-func accentColor(_ name: String) -> Color {
+func appAccent(_ name: String) -> Color {
     switch name {
     case "blue": return .blue
     case "purple": return .purple

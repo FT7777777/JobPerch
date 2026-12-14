@@ -253,6 +253,7 @@ public struct Achievement: Identifiable, Sendable {
 }
 
 public struct Stats: Sendable {
+    public init() {}
     public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
 }
 

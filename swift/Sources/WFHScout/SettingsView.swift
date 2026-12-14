@@ -148,7 +148,7 @@ struct StarSettings: View {
             Text("Changing these re-rates your current results right away.").font(.caption).foregroundStyle(.secondary)
         }.formStyle(.grouped)
     }
-    private func weight(_ label: String, _ kp: WritableKeyPath<Settings, Double>) -> some View {
+    private func weight(_ label: String, _ kp: WritableKeyPath<ScoutSettings, Double>) -> some View {
         LabeledContent(label) {
             HStack {
                 Slider(value: model.binding(kp), in: 0...3, step: 0.25)
@@ -164,7 +164,7 @@ struct AppearanceSettings: View {
         Form {
             Picker("Accent color", selection: model.binding(\.accent)) {
                 ForEach(["pink", "purple", "indigo", "blue", "teal", "green", "orange"], id: \.self) { c in
-                    Label(c.capitalized, systemImage: "circle.fill").foregroundStyle(accentColor(c)).tag(c)
+                    Label(c.capitalized, systemImage: "circle.fill").foregroundStyle(appAccent(c)).tag(c)
                 }
             }
             Toggle("Show a one-line description on each job", isOn: model.binding(\.showSummaries))

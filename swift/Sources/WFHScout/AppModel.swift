@@ -7,7 +7,7 @@ import UserNotifications
 @Observable
 final class AppModel {
     let store: Store
-    let scanner: Scanner
+    let scanner: ScoutCore.Scanner
     let updater: Updater
 
     var companies: [Company] = []
@@ -23,7 +23,7 @@ final class AppModel {
     var viewingHistory: HistoryEntry?
     var update = UpdateInfo()
 
-    var settings: Settings {
+    var settings: ScoutSettings {
         get { state.settings }
         set { saveSettings(newValue) }
     }
@@ -32,7 +32,7 @@ final class AppModel {
 
     init() {
         store = Store()
-        scanner = Scanner(store: store)
+        scanner = ScoutCore.Scanner(store: store)
         updater = Updater()
         scanner.onChange = { [weak self] in Task { @MainActor in self?.pullProgress() } }
         scanner.onFinish = { [weak self] newCount, total, first, added in
@@ -120,7 +120,7 @@ final class AppModel {
 
     // MARK: settings
 
-    func saveSettings(_ s: Settings) {
+    func saveSettings(_ s: ScoutSettings) {
         let old = state.settings
         state.settings = s
         store.write { _, st, _ in st.settings = s }
@@ -132,7 +132,7 @@ final class AppModel {
         if old.dailySearchTime != s.dailySearchTime { MorningSearch.set(s.dailySearchTime) }
     }
 
-    func binding<T>(_ kp: WritableKeyPath<Settings, T>) -> Binding<T> {
+    func binding<T>(_ kp: WritableKeyPath<ScoutSettings, T>) -> Binding<T> {
         Binding(get: { self.state.settings[keyPath: kp] }, set: { v in var s = self.state.settings; s[keyPath: kp] = v; self.saveSettings(s) })
     }
 

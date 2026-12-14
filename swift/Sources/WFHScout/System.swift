@@ -60,7 +60,7 @@ struct Updater: Sendable {
             return
         }
         _ = run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", target.path])
-        relaunch(target)
+        await MainActor.run { relaunch(target) }
     }
 }
 
@@ -139,7 +139,7 @@ enum MorningSearch {
     /// The quiet search started by the LaunchAgent: search, notify, quit.
     static func runHeadless() {
         let store = Store()
-        let scanner = Scanner(store: store)
+        let scanner = ScoutCore.Scanner(store: store)
         let done = DispatchSemaphore(value: 0)
         scanner.onFinish = { newCount, total, first, _ in
             if store.settings.notify && newCount > 0 {

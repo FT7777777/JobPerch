@@ -29,6 +29,7 @@ def jget(url, **kw):
     except Exception: return None
 
 ATS = [
+    ("Workday", r"https?://([a-z0-9-]+\.wd\d+\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?[A-Za-z0-9_\-]+)"),
     ("Greenhouse", r"https?://(?:job-)?boards(?:-api)?\.greenhouse\.io/(?:v1/boards/|embed/job_board\?for=)?([A-Za-z0-9_\-]+)"),
     ("Lever", r"https?://jobs\.lever\.co/([A-Za-z0-9_\-.]+)"),
     ("Ashby", r"https?://jobs\.ashbyhq\.com/([A-Za-z0-9_\-.%]+)"),
@@ -49,6 +50,7 @@ def detect(text):
     return found
 
 def board_url(ats, tok):
+    if ats == "Workday": return "https://" + tok
     return {"Greenhouse": f"https://boards.greenhouse.io/{tok}", "Lever": f"https://jobs.lever.co/{tok}",
             "Ashby": f"https://jobs.ashbyhq.com/{tok}", "Workable": f"https://apply.workable.com/{tok}",
             "SmartRecruiters": f"https://jobs.smartrecruiters.com/{tok}", "Recruitee": f"https://{tok}.recruitee.com",
@@ -67,6 +69,16 @@ def us_remote(loc, remote_flag=False):
 def verify(ats, tok):
     """Returns (company name or None, total jobs, US-remote jobs)."""
     try:
+        if ats == "Workday":
+            host, _, rest = tok.partition("/")
+            site = [p for p in rest.split("/") if p and not re.fullmatch(r"[a-z]{2}-[A-Z]{2}", p)][0]
+            tenant = host.split(".")[0]
+            api = f"https://{host}/wday/cxs/{tenant}/{site}/jobs"
+            allj = jget(api, data={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""}) or {}
+            rem = jget(api, data={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": "remote"}) or {}
+            posts = rem.get("jobPostings", [])
+            usr = sum(1 for j in posts if us_remote(j.get("locationsText", "") + " " + j.get("remoteType", ""), "remote" in (j.get("remoteType") or "").lower()))
+            return None, allj.get("total", 0), max(usr, 1 if rem.get("total", 0) and posts else 0)
         if ats == "Greenhouse":
             d = jget(f"https://boards-api.greenhouse.io/v1/boards/{tok}/jobs")
             meta = jget(f"https://boards-api.greenhouse.io/v1/boards/{tok}") or {}
@@ -185,6 +197,27 @@ def board_listings():
         except Exception: pass
     return out
 
+CANDIDATES = ROOT / "catalog" / "candidates.json"
+
+def commoncrawl_tokens(limit_per=4000):
+    """Careers sites on hiring systems, from the public Common Crawl web index (free, no key)."""
+    info = jget("https://index.commoncrawl.org/collinfo.json") or []
+    if not info: return []
+    api = info[0]["cdx-api"]          # newest crawl
+    out = []
+    for pattern in ["boards.greenhouse.io/*", "job-boards.greenhouse.io/*", "jobs.lever.co/*", "jobs.ashbyhq.com/*",
+                    "apply.workable.com/*", "jobs.smartrecruiters.com/*", "*.myworkdayjobs.com"]:
+        q = urllib.parse.urlencode({"url": pattern, "output": "json", "fl": "url", "limit": str(limit_per)})
+        if pattern.startswith("*."): q = urllib.parse.urlencode({"url": pattern[2:], "matchType": "domain", "output": "json", "fl": "url", "limit": str(limit_per)})
+        try: text = get(api + "?" + q, timeout=120)
+        except Exception as e:
+            print("common crawl:", pattern, e, file=sys.stderr); continue
+        for line in text.splitlines():
+            try: u = json.loads(line)["url"]
+            except Exception: continue
+            out.extend(detect(u)[:1])
+    return list(dict.fromkeys(out))
+
 def trace(link):
     hits = detect(link)
     if hits: return hits
@@ -210,6 +243,58 @@ CANDIDATE_SOURCES = [
     {"name": "Authentic Jobs", "kind": "rss", "url": "https://authenticjobs.com/feed/",
      "fields": {"id": "guid|link", "title": "title", "company": "job_listing:company", "desc": "description", "posted": "pubDate", "url": "link"}},
 ]
+
+SEED_BOARDS = ["https://jobspresso.co", "https://remote.co", "https://nodesk.co", "https://www.realworkfromanywhere.com",
+    "https://remotefirstjobs.com", "https://dynamitejobs.com", "https://authenticjobs.com", "https://www.virtualvocations.com",
+    "https://remoteleaf.com", "https://www.workingnomads.com", "https://justremote.co", "https://remotive.com", "https://www.remotehub.com",
+    "https://jobgether.com", "https://www.flexjobs.com", "https://remoteyeah.com", "https://www.skipthedrive.com", "https://www.remotejobs.org",
+    "https://4dayweek.io", "https://remotebase.com", "https://workew.com", "https://www.powertofly.com", "https://www.hireremote.io"]
+JOBBY = re.compile(r"(?i)(job|remote|career|work|hire|hiring|talent)")
+NOT_BOARDS = re.compile(r"(?i)(greenhouse|lever\.co|ashbyhq|workable|smartrecruiters|recruitee|breezy|myworkday|icims|linkedin|indeed|glassdoor|facebook|twitter|google|apple|youtube|medium|github)")
+
+def discover_feeds(listings):
+    """Finds job boards on their own: hosts seen in listings plus a seed list, then RSS autodiscovery on each home page."""
+    hosts = set()
+    for _, _, l, _, text in listings:
+        for u in [l] + re.findall(r'https?://[^\s"\'<>]+', text)[:20]:
+            h = urllib.parse.urlparse(u).hostname or ""
+            h = h.removeprefix("www.")
+            if h and JOBBY.search(h) and not NOT_BOARDS.search(h): hosts.add(h)
+    homes = list(dict.fromkeys(SEED_BOARDS + ["https://" + h for h in sorted(hosts)]))[:400]
+    def probe(home):
+        try: page = get(home, timeout=12)
+        except Exception: return None
+        feeds = re.findall(r'<link[^>]+type="application/(?:rss|atom)\+xml"[^>]+href="([^"]+)"', page)
+        feeds += [urllib.parse.urljoin(home, p) for p in ["/feed/", "/?feed=job_feed", "/jobs.rss", "/rss", "/remote-jobs/feed/", "/feed.xml", "/jobs/feed"]]
+        for f in dict.fromkeys(urllib.parse.urljoin(home, f) for f in feeds):
+            spec = feed_spec(home, f)
+            if spec: return spec
+        return None
+    with cf.ThreadPoolExecutor(10) as ex:
+        return [s for s in ex.map(probe, homes) if s]
+
+JOB_TITLE = re.compile(r"(?i)\b(representative|specialist|agent|assistant|coordinator|manager|analyst|engineer|developer|designer|writer|support|associate|clerk|nurse|recruiter|accountant|sales)\b")
+
+def feed_spec(home, feed):
+    """A source description for a feed that really lists jobs, or None."""
+    try:
+        root = ET.fromstring(get(feed, headers={"Accept": "application/rss+xml, text/xml"}, timeout=12))
+    except Exception:
+        return None
+    items = list(root.iter("item")) or list(root.iter("{http://www.w3.org/2005/Atom}entry"))
+    titles = [(it.findtext("title") or it.findtext("{http://www.w3.org/2005/Atom}title") or "") for it in items]
+    if len(items) < 10 or sum(bool(JOB_TITLE.search(t)) for t in titles) < len(titles) * 0.6:
+        return None   # not a job feed
+    tags = {c.tag for it in items[:5] for c in it}
+    fields = {"id": "guid|link", "title": "title", "desc": "description|content:encoded", "posted": "pubDate|published|updated", "url": "link"}
+    spec = {"name": (urllib.parse.urlparse(home).hostname or home).removeprefix("www.").split(".")[0].replace("-", " ").title(),
+            "kind": "rss", "url": feed, "fields": fields, "remote": False, "note": "found automatically"}
+    comp = next((t for t in tags if isinstance(t, str) and t.split("}")[-1] in ("company", "company_name")), None)
+    if any("job_listing" in str(t) and "company" in str(t) for t in tags): fields["company"] = "job_listing:company"
+    elif sum(": " in t for t in titles) > len(titles) * 0.6: spec["companyFromTitle"] = True
+    elif sum(" at " in t for t in titles) > len(titles) * 0.6: spec["titleFormat"] = "title at company"
+    else: return None   # can't tell which company posted it
+    return spec
 
 def source_works(spec):
     try:
@@ -244,11 +329,22 @@ def main():
         if PAY.search(text): s["paid"] += 1
         if any(p.search(t + " " + text) for p in SCAM): s["scams"] += 1
     found = {}
-    with cf.ThreadPoolExecutor(12) as ex:
-        for link, hits in zip(by_link, ex.map(trace, list(by_link)[:1500])):
+    for c, t, l, board, text in listings:          # hiring-system links inside descriptions
+        if c and not GENERIC.search(c):
+            for ats, tok in detect(text)[:1]: found.setdefault((ats, tok), c)
+    with cf.ThreadPoolExecutor(24) as ex:
+        for link, hits in zip(by_link, ex.map(trace, list(by_link)[:5000])):
             for ats, tok in hits[:1]:
                 found.setdefault((ats, tok), by_link[link])
     print(f"{len(found)} hiring systems found", file=sys.stderr)
+
+    # Careers sites from the web index: check a fresh batch each run (thousands over a few days).
+    cands = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else {"checked": {}}
+    pool = [t for t in commoncrawl_tokens() if "|".join(t) not in cands["checked"]]
+    print(f"{len(pool)} unchecked careers sites from the web index", file=sys.stderr)
+    for ats, tok in pool[:3000]:
+        found.setdefault((ats, tok), "")
+        cands["checked"]["|".join((ats, tok))] = datetime.date.today().isoformat()
 
     # Verify new candidates and re-check existing ones.
     todo = list(found.items()) + [((c["ats"], c["token"]), c["name"]) for c in old.get("companies", []) if c.get("token")]
@@ -256,27 +352,38 @@ def main():
     for (ats, tok), name in todo:
         if (ats, tok) in seen: continue
         seen.add((ats, tok)); checked.append(((ats, tok), name))
-    with cf.ThreadPoolExecutor(12) as ex:
+    with cf.ThreadPoolExecutor(32) as ex:
         results = list(ex.map(lambda x: (x, verify(*x[0])), checked))
-    keep = {}
+    eligible = []
     for ((ats, tok), name), (api_name, total, usr) in results:
         url = board_url(ats, tok)
-        name = (api_name or name or tok).strip()
+        name = (api_name or name or (tok.split(".")[0] if ats == "Workday" else tok)).strip()
         if total < 3 or usr < 1 or GENERIC.search(name): continue          # established employers with US-remote openings
         if name.lower() in known or url.lower() in known: continue           # already built into the app
         sig = signals.get(name.lower()) or signals.get((found.get((ats, tok)) or "").lower()) or {"boards": set(), "listings": 0, "paid": 0, "scams": 0}
         prev = next((c for c in old.get("companies", []) if c.get("atsUrl") == url), {})
-        rep, why, host = reputation(url, total, sig, prev)
-        if rep < 50: continue
-        keep[url] = {"name": name, "group": "Shared list", "url": url, "ats": ats, "atsUrl": url, "token": tok,
-                     "openings": total, "usRemote": usr, "reputation": rep, "signals": why, "website": host,
-                     "firstSeen": prev.get("firstSeen") or datetime.date.today().isoformat(),
-                     "checked": datetime.date.today().isoformat()}
+        eligible.append((ats, tok, url, name, total, usr, sig, prev))
+
+    def score(e):
+        ats, tok, url, name, total, usr, sig, prev = e
+        return e, reputation(url, total, sig, prev)
+    keep = {}
+    with cf.ThreadPoolExecutor(24) as ex:
+        for (ats, tok, url, name, total, usr, sig, prev), (rep, why, host) in ex.map(score, eligible):
+            if rep < 50: continue
+            keep[url] = {"name": name, "group": "Shared list", "url": url, "ats": ats, "atsUrl": url, "token": tok,
+                         "openings": total, "usRemote": usr, "reputation": rep, "signals": why, "website": host,
+                         "firstSeen": prev.get("firstSeen") or datetime.date.today().isoformat(),
+                         "checked": datetime.date.today().isoformat()}
     print(f"{len(keep)} companies kept", file=sys.stderr)
 
     with cf.ThreadPoolExecutor(8) as ex:
         works = list(ex.map(source_works, CANDIDATE_SOURCES))
     sources = [s for s, ok in zip(CANDIDATE_SOURCES, works) if ok]
+    names = {s["name"].lower() for s in sources} | {"remotive", "himalayas", "remoteok", "jobicy", "the muse", "we work remotely", "working nomads", "arbeitnow", "usajobs", "adzuna", "jooble"}
+    for spec in discover_feeds(listings):
+        if spec["name"].lower() not in names:
+            sources.append(spec); names.add(spec["name"].lower())
     print("working new boards:", [s["name"] for s in sources], file=sys.stderr)
 
     cat = {"version": 1, "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -284,6 +391,7 @@ def main():
            "sources": sources, "disabledSources": old.get("disabledSources", [])}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(cat, indent=1) + "\n")
+    CANDIDATES.write_text(json.dumps(cands))
 
 if __name__ == "__main__":
     main()

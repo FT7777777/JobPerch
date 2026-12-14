@@ -61,7 +61,16 @@ struct JobsView: View {
         }
     }
 
-    private func filtered(_ all: [Job], _ s: Settings) -> [Job] {
+    private func newer(_ a: Job, _ b: Job) -> Bool {
+        if a.isNew != b.isNew { return a.isNew }
+        return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
+    }
+    private func moreStars(_ a: Job, _ b: Job) -> Bool {
+        if a.stars != b.stars { return a.stars > b.stars }
+        return a.payHourly > b.payHourly
+    }
+
+    private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
         let q = query.lowercased()
         var list = all.filter { j in
             if model.isHidden(j) { return false }
@@ -75,10 +84,10 @@ struct JobsView: View {
             return true
         }
         switch s.sortBy {
-        case "new": list.sort { ($0.isNew ? 1 : 0, $0.posted ?? .distantPast) > ($1.isNew ? 1 : 0, $1.posted ?? .distantPast) }
+        case "new": list.sort(by: newer)
         case "pay": list.sort { $0.payHourly > $1.payHourly }
         case "company": list.sort { $0.company.localizedCaseInsensitiveCompare($1.company) == .orderedAscending }
-        default: list.sort { ($0.stars, $0.payHourly) > ($1.stars, $1.payHourly) }
+        default: list.sort(by: moreStars)
         }
         return list
     }

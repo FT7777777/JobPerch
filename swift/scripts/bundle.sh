@@ -9,7 +9,14 @@ rm -rf dist && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/WFHScout" "$APP/Contents/MacOS/WFHScout"
 # SwiftPM resources (seed company lists)
 for b in "$BIN"/*.bundle; do cp -R "$b" "$APP/Contents/Resources/"; done
-cp ../assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# App icon from the 1024 px master
+ICONSET=dist/AppIcon.iconset; mkdir -p "$ICONSET"
+for sz in 16 32 128 256 512; do
+  sips -z $sz $sz Assets/AppIcon-1024.png --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
+  sips -z $((sz*2)) $((sz*2)) Assets/AppIcon-1024.png --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+rm -rf "$ICONSET"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
