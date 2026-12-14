@@ -201,7 +201,7 @@ CANDIDATES = ROOT / "catalog" / "candidates.json"
 
 import random, time
 
-def commoncrawl_tokens(state=None, pages_per_pattern=4):
+def commoncrawl_tokens(state=None, pages_per_pattern=8):
     """Careers sites on hiring systems, from the public Common Crawl web index (free, no key).
     Big wildcard queries time out, so this asks one result page at a time, works through different pages
     each run (remembered in `state`), retries, and falls back to older crawls."""
@@ -388,7 +388,7 @@ def main():
     cands = json.loads(CANDIDATES.read_text()) if CANDIDATES.exists() else {"checked": {}}
     pool = [t for t in commoncrawl_tokens(cands) if "|".join(t) not in cands["checked"]]
     print(f"{len(pool)} unchecked careers sites from the web index", file=sys.stderr)
-    for ats, tok in pool[:3000]:
+    for ats, tok in pool[:4000]:
         found.setdefault((ats, tok), "")
         cands["checked"]["|".join((ats, tok))] = datetime.date.today().isoformat()
 

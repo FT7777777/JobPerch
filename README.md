@@ -37,7 +37,7 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 | 👥 **Competition estimate** | Low, Medium or High, with the reasons. Sort by least competition. |
 | 🔎 **Filter, sort and group** | By job type, industry, full- or part-time, pay, stars and time to apply. Your view is remembered. |
 | 🔖 **Saved and favorites** | Save jobs to apply to later, and favorite companies so their jobs show first. |
-| 🌐 **More Job Sites** | Opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and more in your browser, already searched. |
+| 🌐 **More Job Sites** | Opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and 20 more in your browser, already searched. |
 | ✅ **Applied tracker** | Statuses, notes, streaks and a spreadsheet export. |
 | 🏆 **About 480 achievements** | For searching, applying and streaks, plus a Platinum Trophy for earning them all. |
 | 🤖 **Grows by itself** | Finds new employers and job boards on your Mac, checks them and adds the good ones. |

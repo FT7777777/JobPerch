@@ -50,6 +50,22 @@ let jobSites: [JobSite] = [
         "https://builtin.com/jobs/remote?search=\(enc(q))" },
     JobSite(name: "Idealist", icon: "leaf", color: .green, note: "Nonprofits") { q, _ in
         "https://www.idealist.org/en/jobs?q=\(enc(q))&locationType=REMOTE" },
+    JobSite(name: "Talent.com", icon: "person.crop.square", color: .blue, note: "Remote, United States") { q, _ in
+        "https://www.talent.com/jobs?k=\(enc(q))&l=Remote" },
+    JobSite(name: "Jooble", icon: "j.circle", color: .indigo, note: "Remote") { q, _ in
+        "https://jooble.org/SearchResult?ukw=\(enc(q))&rgns=Remote" },
+    JobSite(name: "Careerjet", icon: "paperplane.circle", color: .teal, note: "Remote") { q, _ in
+        "https://www.careerjet.com/search/jobs?s=\(enc(q))&l=Remote" },
+    JobSite(name: "Jobgether", icon: "person.3.sequence", color: .mint, note: "Remote-only") { q, _ in
+        "https://jobgether.com/search-offers?keywords=\(enc(q))" },
+    JobSite(name: "Remote Rocketship", icon: "paperplane", color: .cyan, note: "Remote-only") { q, _ in
+        "https://www.remoterocketship.com/?jobTitle=\(enc(q))" },
+    JobSite(name: "Himalayas", icon: "mountain.2", color: .green, note: "Remote-only") { q, _ in
+        "https://himalayas.app/jobs?q=\(enc(q))" },
+    JobSite(name: "Working Nomads", icon: "figure.walk", color: .orange, note: "Remote-only") { q, _ in
+        "https://www.workingnomads.com/jobs?tag=\(enc(q))" },
+    JobSite(name: "RemoteOK", icon: "checkmark.circle", color: .teal, note: "Remote-only") { q, _ in
+        "https://remoteok.com/remote-\(q.lowercased().split(separator: " ").joined(separator: "-"))-jobs" },
 ]
 
 /// Opens job sites WFH Scout can't read, already searched for your keywords.
