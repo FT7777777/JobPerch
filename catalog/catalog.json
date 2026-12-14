@@ -1,7 +1,24 @@
 {
  "version": 1,
- "updated": "2026-12-14T19:01:05Z",
+ "updated": "2026-12-14T19:44:28Z",
  "companies": [
+  {
+   "name": "3e",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/3e",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/3e",
+   "token": "3e",
+   "openings": 12,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
   {
    "name": "66degrees",
    "group": "Shared list",
@@ -59,17 +76,34 @@
    "checked": "2026-12-14"
   },
   {
+   "name": "9fin",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/9fin",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/9fin",
+   "token": "9fin",
+   "openings": 35,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "35 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
    "name": "AbbVie",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/AbbVie",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AbbVie",
    "token": "AbbVie",
-   "openings": 2090,
-   "usRemote": 32,
+   "openings": 2092,
+   "usRemote": 30,
    "reputation": 60,
    "signals": [
-    "2090 openings",
+    "2092 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -83,12 +117,46 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/abbvie",
    "token": "abbvie",
-   "openings": 2090,
-   "usRemote": 32,
+   "openings": 2092,
+   "usRemote": 30,
    "reputation": 60,
    "signals": [
-    "2090 openings",
+    "2092 openings",
     "seen on earlier days"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "abound",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/abound",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/abound",
+   "token": "abound",
+   "openings": 10,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Abridge",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Abridge",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Abridge",
+   "token": "Abridge",
+   "openings": 34,
+   "usRemote": 31,
+   "reputation": 55,
+   "signals": [
+    "34 openings"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
@@ -103,9 +171,10 @@
    "token": "acadiapharmaceuticals",
    "openings": 32,
    "usRemote": 13,
-   "reputation": 60,
+   "reputation": 75,
    "signals": [
     "32 openings",
+    "website ir.acadia.com registered 29+ years ago",
     "seen on earlier days"
    ],
    "website": "ir.acadia.com",
@@ -119,11 +188,11 @@
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/accelschools",
    "token": "accelschools",
-   "openings": 239,
+   "openings": 238,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "239 openings",
+    "238 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -157,12 +226,30 @@
    "token": "acuitymd",
    "openings": 12,
    "usRemote": 10,
-   "reputation": 60,
+   "reputation": 75,
    "signals": [
     "12 openings",
+    "website acuitymd.com registered 8+ years ago",
     "seen on earlier days"
    ],
    "website": "acuitymd.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "adaption",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/adaption",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/adaption",
+   "token": "adaption",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -185,6 +272,23 @@
    "checked": "2026-12-14"
   },
   {
+   "name": "adaptive-innovations",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/adaptive-innovations",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/adaptive-innovations",
+   "token": "adaptive-innovations",
+   "openings": 13,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
    "name": "Addepar",
    "group": "Shared list",
    "url": "https://boards.greenhouse.io/addepar1",
@@ -193,12 +297,81 @@
    "token": "addepar1",
    "openings": 108,
    "usRemote": 15,
-   "reputation": 60,
+   "reputation": 75,
    "signals": [
     "108 openings",
+    "website addepar.com registered 17+ years ago",
     "seen on earlier days"
    ],
    "website": "addepar.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Addi",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Addi",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Addi",
+   "token": "Addi",
+   "openings": 30,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "adjoe",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/adjoe",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/adjoe",
+   "token": "adjoe",
+   "openings": 42,
+   "usRemote": 30,
+   "reputation": 55,
+   "signals": [
+    "42 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "adonis",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/adonis",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/adonis",
+   "token": "adonis",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "AeroVect",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/AeroVect",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/AeroVect",
+   "token": "AeroVect",
+   "openings": 44,
+   "usRemote": 31,
+   "reputation": 55,
+   "signals": [
+    "44 openings"
+   ],
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -230,13 +403,31 @@
    "token": "afresh",
    "openings": 12,
    "usRemote": 8,
-   "reputation": 70,
+   "reputation": 85,
    "signals": [
     "12 openings",
     "lists pay",
+    "website afresh.com registered 29+ years ago",
     "seen on earlier days"
    ],
    "website": "afresh.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "agent",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/agent",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/agent",
+   "token": "agent",
+   "openings": 24,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -297,6 +488,23 @@
    "checked": "2026-12-14"
   },
   {
+   "name": "airapps",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/airapps",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/airapps",
+   "token": "airapps",
+   "openings": 462,
+   "usRemote": 366,
+   "reputation": 55,
+   "signals": [
+    "462 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
    "name": "Airspace",
    "group": "Shared list",
    "url": "https://boards.greenhouse.io/airspace",
@@ -309,6 +517,23 @@
    "signals": [
     "22 openings",
     "seen on earlier days"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "airwallex",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/airwallex",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/airwallex",
+   "token": "airwallex",
+   "openings": 528,
+   "usRemote": 166,
+   "reputation": 55,
+   "signals": [
+    "528 openings"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
@@ -333,17 +558,34 @@
    "checked": "2026-12-14"
   },
   {
+   "name": "alan",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/alan",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/alan",
+   "token": "alan",
+   "openings": 135,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "135 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
    "name": "Alarm.com",
    "group": "Shared list",
    "url": "https://boards.greenhouse.io/alarmcom",
    "ats": "Greenhouse",
    "atsUrl": "https://boards.greenhouse.io/alarmcom",
    "token": "alarmcom",
-   "openings": 96,
+   "openings": 95,
    "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "96 openings",
+    "95 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -369,21 +611,36 @@
    "checked": "2026-12-14"
   },
   {
-   "name": "AlertMedia",
+   "name": "alembic",
    "group": "Shared list",
-   "url": "https://boards.greenhouse.io/alertmedia",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/alertmedia",
-   "token": "alertmedia",
-   "openings": 27,
-   "usRemote": 5,
-   "reputation": 75,
+   "url": "https://jobs.ashbyhq.com/alembic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/alembic",
+   "token": "alembic",
+   "openings": 13,
+   "usRemote": 1,
+   "reputation": 55,
    "signals": [
-    "27 openings",
-    "website alertmedia.com registered 23+ years ago",
-    "seen on earlier days"
+    "13 openings"
    ],
-   "website": "alertmedia.com",
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "aleph",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/aleph",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/aleph",
+   "token": "aleph",
+   "openings": 22,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -406,18 +663,34 @@
    "checked": "2026-12-14"
   },
   {
-   "name": "Allego",
+   "name": "allarahealth",
    "group": "Shared list",
-   "url": "https://boards.greenhouse.io/allego",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/allego",
-   "token": "allego",
-   "openings": 16,
-   "usRemote": 4,
-   "reputation": 60,
+   "url": "https://jobs.ashbyhq.com/allarahealth",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/allarahealth",
+   "token": "allarahealth",
+   "openings": 412,
+   "usRemote": 410,
+   "reputation": 55,
    "signals": [
-    "16 openings",
-    "seen on earlier days"
+    "412 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "allen-control-systems",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/allen-control-systems",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/allen-control-systems",
+   "token": "allen-control-systems",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
@@ -442,6 +715,23 @@
    "checked": "2026-12-14"
   },
   {
+   "name": "almetra",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/almetra",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/almetra",
+   "token": "almetra",
+   "openings": 19,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
    "name": "ALO",
    "group": "Shared list",
    "url": "https://boards.greenhouse.io/aloyoga",
@@ -460,130 +750,1982 @@
    "checked": "2026-12-14"
   },
   {
-   "name": "Alpaca",
+   "name": "alta-ares",
    "group": "Shared list",
-   "url": "https://boards.greenhouse.io/alpaca",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/alpaca",
-   "token": "alpaca",
-   "openings": 68,
-   "usRemote": 38,
-   "reputation": 60,
-   "signals": [
-    "68 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "AlphaSense",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/alphasense",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/alphasense",
-   "token": "alphasense",
-   "openings": 165,
-   "usRemote": 40,
-   "reputation": 70,
-   "signals": [
-    "165 openings",
-    "lists pay",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "Altruist",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/altruist",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/altruist",
-   "token": "altruist",
-   "openings": 51,
-   "usRemote": 5,
-   "reputation": 60,
-   "signals": [
-    "51 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn-ilekjee.nitrocdn.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "Amperity",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/amperity",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/amperity",
-   "token": "amperity",
-   "openings": 14,
-   "usRemote": 1,
-   "reputation": 75,
-   "signals": [
-    "14 openings",
-    "website per.amperity.com registered 11+ years ago",
-    "seen on earlier days"
-   ],
-   "website": "per.amperity.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "Amylyx Pharmaceuticals",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/amylyx",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/amylyx",
-   "token": "amylyx",
-   "openings": 44,
-   "usRemote": 4,
-   "reputation": 60,
-   "signals": [
-    "44 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-14"
-  },
-  {
-   "name": "Anaplan",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/anaplan",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/anaplan",
-   "token": "anaplan",
-   "openings": 124,
+   "url": "https://jobs.ashbyhq.com/alta-ares",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/alta-ares",
+   "token": "alta-ares",
+   "openings": 42,
    "usRemote": 3,
-   "reputation": 60,
+   "reputation": 55,
    "signals": [
-    "124 openings",
-    "seen on earlier days"
+    "42 openings"
    ],
-   "website": "anaplan.com",
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
   {
-   "name": "Anduril Industries",
+   "name": "ambiencehealthcare",
    "group": "Shared list",
-   "url": "https://boards.greenhouse.io/andurilindustries",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/andurilindustries",
-   "token": "andurilindustries",
-   "openings": 2629,
-   "usRemote": 22,
-   "reputation": 60,
+   "url": "https://jobs.ashbyhq.com/ambiencehealthcare",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ambiencehealthcare",
+   "token": "ambiencehealthcare",
+   "openings": 19,
+   "usRemote": 10,
+   "reputation": 55,
    "signals": [
-    "2629 openings",
-    "seen on earlier days"
+    "19 openings"
    ],
-   "website": "cdn.sanity.io",
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ambient.ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ambient.ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ambient.ai",
+   "token": "ambient.ai",
+   "openings": 26,
+   "usRemote": 26,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "amboss",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/amboss",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/amboss",
+   "token": "amboss",
+   "openings": 11,
+   "usRemote": 6,
+   "reputation": 65,
+   "signals": [
+    "11 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "amenitiz",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/amenitiz",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/amenitiz",
+   "token": "amenitiz",
+   "openings": 31,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "andromeda",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/andromeda",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/andromeda",
+   "token": "andromeda",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ankar",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ankar",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ankar",
+   "token": "ankar",
+   "openings": 10,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "anrok",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/anrok",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/anrok",
+   "token": "anrok",
+   "openings": 10,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "antithesis",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/antithesis",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/antithesis",
+   "token": "antithesis",
+   "openings": 17,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "anyscale",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/anyscale",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/anyscale",
+   "token": "anyscale",
+   "openings": 24,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "apex-technology-inc",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/apex-technology-inc",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/apex-technology-inc",
+   "token": "apex-technology-inc",
+   "openings": 139,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "139 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "apify",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/apify",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/apify",
+   "token": "apify",
+   "openings": 14,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "april",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/april",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/april",
+   "token": "april",
+   "openings": 13,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "arena",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/arena",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/arena",
+   "token": "arena",
+   "openings": 21,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "armadin",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/armadin",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/armadin",
+   "token": "armadin",
+   "openings": 34,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "34 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "array-behavioral-care",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/array-behavioral-care",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/array-behavioral-care",
+   "token": "array-behavioral-care",
+   "openings": 23,
+   "usRemote": 23,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "arrive",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/arrive",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/arrive",
+   "token": "arrive",
+   "openings": 69,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "69 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "artemis",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/artemis",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/artemis",
+   "token": "artemis",
+   "openings": 26,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "aryahealth.ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/aryahealth.ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/aryahealth.ai",
+   "token": "aryahealth.ai",
+   "openings": 13,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ashby",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ashby",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ashby",
+   "token": "ashby",
+   "openings": 62,
+   "usRemote": 43,
+   "reputation": 65,
+   "signals": [
+    "62 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "assembledhq",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/assembledhq",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/assembledhq",
+   "token": "assembledhq",
+   "openings": 17,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "assorthealth",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/assorthealth",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/assorthealth",
+   "token": "assorthealth",
+   "openings": 31,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "assured",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/assured",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/assured",
+   "token": "assured",
+   "openings": 46,
+   "usRemote": 46,
+   "reputation": 55,
+   "signals": [
+    "46 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "astera",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/astera",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/astera",
+   "token": "astera",
+   "openings": 47,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "47 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "astro-mechanica",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/astro-mechanica",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/astro-mechanica",
+   "token": "astro-mechanica",
+   "openings": 48,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "astronomer",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/astronomer",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/astronomer",
+   "token": "astronomer",
+   "openings": 21,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ataraxis-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ataraxis-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ataraxis-ai",
+   "token": "ataraxis-ai",
+   "openings": 15,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "atlan",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/atlan",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/atlan",
+   "token": "atlan",
+   "openings": 10,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "atominvest",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/atominvest",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/atominvest",
+   "token": "atominvest",
+   "openings": 14,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "atticus",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/atticus",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/atticus",
+   "token": "atticus",
+   "openings": 22,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "attio",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/attio",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/attio",
+   "token": "attio",
+   "openings": 24,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "audiohook",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/audiohook",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/audiohook",
+   "token": "audiohook",
+   "openings": 11,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "aureliussystems",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/aureliussystems",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/aureliussystems",
+   "token": "aureliussystems",
+   "openings": 18,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "auror",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/auror",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/auror",
+   "token": "auror",
+   "openings": 12,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ava-labs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ava-labs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ava-labs",
+   "token": "ava-labs",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "avantos",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/avantos",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/avantos",
+   "token": "avantos",
+   "openings": 17,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "avra",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/avra",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/avra",
+   "token": "avra",
+   "openings": 11,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "away",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/away",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/away",
+   "token": "away",
+   "openings": 16,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "axion",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/axion",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/axion",
+   "token": "axion",
+   "openings": 20,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "axle-careers",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/axle-careers",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/axle-careers",
+   "token": "axle-careers",
+   "openings": 16,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "backmarket",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/backmarket",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/backmarket",
+   "token": "backmarket",
+   "openings": 26,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "barnes",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/barnes",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/barnes",
+   "token": "barnes",
+   "openings": 175,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "175 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "base-power",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/base-power",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/base-power",
+   "token": "base-power",
+   "openings": 205,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "205 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "baseten",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/baseten",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/baseten",
+   "token": "baseten",
+   "openings": 111,
+   "usRemote": 109,
+   "reputation": 55,
+   "signals": [
+    "111 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "basiccapital",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/basiccapital",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/basiccapital",
+   "token": "basiccapital",
+   "openings": 12,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "basis-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/basis-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/basis-ai",
+   "token": "basis-ai",
+   "openings": 47,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "47 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "beam-up",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/beam-up",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/beam-up",
+   "token": "beam-up",
+   "openings": 35,
+   "usRemote": 31,
+   "reputation": 55,
+   "signals": [
+    "35 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "bedrock-robotics",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/bedrock-robotics",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/bedrock-robotics",
+   "token": "bedrock-robotics",
+   "openings": 66,
+   "usRemote": 51,
+   "reputation": 55,
+   "signals": [
+    "66 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "benchling",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/benchling",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/benchling",
+   "token": "benchling",
+   "openings": 55,
+   "usRemote": 51,
+   "reputation": 55,
+   "signals": [
+    "55 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "benevity",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/benevity",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/benevity",
+   "token": "benevity",
+   "openings": 30,
+   "usRemote": 29,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "billups",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/billups",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/billups",
+   "token": "billups",
+   "openings": 16,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "binti",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/binti",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/binti",
+   "token": "binti",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "bjakcareer",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/bjakcareer",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/bjakcareer",
+   "token": "bjakcareer",
+   "openings": 1543,
+   "usRemote": 977,
+   "reputation": 55,
+   "signals": [
+    "1543 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "black-forest-labs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/black-forest-labs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/black-forest-labs",
+   "token": "black-forest-labs",
+   "openings": 16,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "blitzy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/blitzy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/blitzy",
+   "token": "blitzy",
+   "openings": 37,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "37 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "blocktech",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/blocktech",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/blocktech",
+   "token": "blocktech",
+   "openings": 15,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "blue-energy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/blue-energy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/blue-energy",
+   "token": "blue-energy",
+   "openings": 22,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "braintrust",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/braintrust",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/braintrust",
+   "token": "braintrust",
+   "openings": 40,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "40 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "bravehealth",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/bravehealth",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/bravehealth",
+   "token": "bravehealth",
+   "openings": 53,
+   "usRemote": 50,
+   "reputation": 55,
+   "signals": [
+    "53 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "brightwheel",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/brightwheel",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/brightwheel",
+   "token": "brightwheel",
+   "openings": 20,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "broccoli",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/broccoli",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/broccoli",
+   "token": "broccoli",
+   "openings": 19,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "brooklyn-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/brooklyn-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/brooklyn-health",
+   "token": "brooklyn-health",
+   "openings": 17,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "camunda",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/camunda",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/camunda",
+   "token": "camunda",
+   "openings": 53,
+   "usRemote": 34,
+   "reputation": 55,
+   "signals": [
+    "53 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "candidhealth",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/candidhealth",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/candidhealth",
+   "token": "candidhealth",
+   "openings": 28,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "28 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cantina",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cantina",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cantina",
+   "token": "cantina",
+   "openings": 21,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cape",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cape",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cape",
+   "token": "cape",
+   "openings": 26,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cardless",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cardless",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cardless",
+   "token": "cardless",
+   "openings": 19,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cartesia",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cartesia",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cartesia",
+   "token": "cartesia",
+   "openings": 23,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "centerfield",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/centerfield",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/centerfield",
+   "token": "centerfield",
+   "openings": 20,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cerebras",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cerebras",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cerebras",
+   "token": "cerebras",
+   "openings": 113,
+   "usRemote": 93,
+   "reputation": 55,
+   "signals": [
+    "113 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "certifyos",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/certifyos",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/certifyos",
+   "token": "certifyos",
+   "openings": 23,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "chainalysis-careers",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/chainalysis-careers",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/chainalysis-careers",
+   "token": "chainalysis-careers",
+   "openings": 48,
+   "usRemote": 33,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "character",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/character",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/character",
+   "token": "character",
+   "openings": 13,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "check-technologies",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/check-technologies",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/check-technologies",
+   "token": "check-technologies",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "checkout.com",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/checkout.com",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/checkout.com",
+   "token": "checkout.com",
+   "openings": 158,
+   "usRemote": 20,
+   "reputation": 55,
+   "signals": [
+    "158 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "clera",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/clera",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/clera",
+   "token": "clera",
+   "openings": 298,
+   "usRemote": 81,
+   "reputation": 55,
+   "signals": [
+    "298 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "clickhouse",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/clickhouse",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/clickhouse",
+   "token": "clickhouse",
+   "openings": 214,
+   "usRemote": 119,
+   "reputation": 80,
+   "signals": [
+    "posts on 2 job boards",
+    "214 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "clipboard",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/clipboard",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/clipboard",
+   "token": "clipboard",
+   "openings": 32,
+   "usRemote": 23,
+   "reputation": 80,
+   "signals": [
+    "posts on 2 job boards",
+    "32 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cocodelivery",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cocodelivery",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cocodelivery",
+   "token": "cocodelivery",
+   "openings": 12,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "code-metal",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/code-metal",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/code-metal",
+   "token": "code-metal",
+   "openings": 48,
+   "usRemote": 46,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "coderabbit",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/coderabbit",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/coderabbit",
+   "token": "coderabbit",
+   "openings": 60,
+   "usRemote": 49,
+   "reputation": 55,
+   "signals": [
+    "60 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "codeway",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/codeway",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/codeway",
+   "token": "codeway",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cogent-security",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cogent-security",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cogent-security",
+   "token": "cogent-security",
+   "openings": 54,
+   "usRemote": 46,
+   "reputation": 55,
+   "signals": [
+    "54 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cognition",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cognition",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cognition",
+   "token": "cognition",
+   "openings": 146,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "146 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Cohere",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Cohere",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Cohere",
+   "token": "Cohere",
+   "openings": 114,
+   "usRemote": 85,
+   "reputation": 55,
+   "signals": [
+    "114 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cohere",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cohere",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cohere",
+   "token": "cohere",
+   "openings": 114,
+   "usRemote": 85,
+   "reputation": 55,
+   "signals": [
+    "114 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "collinear-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/collinear-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/collinear-ai",
+   "token": "collinear-ai",
+   "openings": 17,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Commure",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Commure",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Commure",
+   "token": "Commure",
+   "openings": 73,
+   "usRemote": 33,
+   "reputation": 55,
+   "signals": [
+    "73 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "composio",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/composio",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/composio",
+   "token": "composio",
+   "openings": 33,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "conduit-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/conduit-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/conduit-health",
+   "token": "conduit-health",
+   "openings": 13,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "constructor",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/constructor",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/constructor",
+   "token": "constructor",
+   "openings": 35,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "35 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "creatoriq",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/creatoriq",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/creatoriq",
+   "token": "creatoriq",
+   "openings": 40,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "40 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "criticalloop",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/criticalloop",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/criticalloop",
+   "token": "criticalloop",
+   "openings": 15,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "crosby",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/crosby",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/crosby",
+   "token": "crosby",
+   "openings": 24,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Crusoe",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Crusoe",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Crusoe",
+   "token": "Crusoe",
+   "openings": 257,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "257 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "crusoe",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/crusoe",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/crusoe",
+   "token": "crusoe",
+   "openings": 257,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "257 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cruxclimate",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cruxclimate",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cruxclimate",
+   "token": "cruxclimate",
+   "openings": 21,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cube",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cube",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cube",
+   "token": "cube",
+   "openings": 17,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "CUBE",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/CUBE",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/CUBE",
+   "token": "CUBE",
+   "openings": 17,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "cuspai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/cuspai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/cuspai",
+   "token": "cuspai",
+   "openings": 27,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "dandelion",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/dandelion",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/dandelion",
+   "token": "dandelion",
+   "openings": 11,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "dandy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/dandy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/dandy",
+   "token": "dandy",
+   "openings": 68,
+   "usRemote": 24,
+   "reputation": 55,
+   "signals": [
+    "68 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Dandy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Dandy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Dandy",
+   "token": "Dandy",
+   "openings": 68,
+   "usRemote": 24,
+   "reputation": 55,
+   "signals": [
+    "68 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "darkroom",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/darkroom",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/darkroom",
+   "token": "darkroom",
+   "openings": 40,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "40 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ddn",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ddn",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ddn",
+   "token": "ddn",
+   "openings": 43,
+   "usRemote": 20,
+   "reputation": 55,
+   "signals": [
+    "43 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "decagon",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/decagon",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/decagon",
+   "token": "decagon",
+   "openings": 87,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "87 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "demandbase",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/demandbase",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/demandbase",
+   "token": "demandbase",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "dewarmte",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/dewarmte",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/dewarmte",
+   "token": "dewarmte",
+   "openings": 18,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Directive",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Directive",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Directive",
+   "token": "Directive",
+   "openings": 47,
+   "usRemote": 24,
+   "reputation": 55,
+   "signals": [
+    "47 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "distyl",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/distyl",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/distyl",
+   "token": "distyl",
+   "openings": 26,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "docker",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/docker",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/docker",
+   "token": "docker",
+   "openings": 34,
+   "usRemote": 24,
+   "reputation": 65,
+   "signals": [
+    "34 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Doppel",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Doppel",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Doppel",
+   "token": "Doppel",
+   "openings": 23,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "doss",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/doss",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/doss",
+   "token": "doss",
+   "openings": 18,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "double",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/double",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/double",
+   "token": "double",
+   "openings": 11,
+   "usRemote": 9,
+   "reputation": 65,
+   "signals": [
+    "11 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "dualentry",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/dualentry",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/dualentry",
+   "token": "dualentry",
+   "openings": 67,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "67 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "duet",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/duet",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/duet",
+   "token": "duet",
+   "openings": 14,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
   },
@@ -607,18 +2749,4025 @@
    "checked": "2026-12-14"
   },
   {
-   "name": "Meridial",
+   "name": "eightsleep",
    "group": "Shared list",
-   "url": "https://boards.greenhouse.io/agency",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/agency",
-   "token": "agency",
-   "openings": 820,
-   "usRemote": 203,
-   "reputation": 60,
+   "url": "https://jobs.ashbyhq.com/eightsleep",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/eightsleep",
+   "token": "eightsleep",
+   "openings": 33,
+   "usRemote": 6,
+   "reputation": 55,
    "signals": [
-    "820 openings",
-    "seen on earlier days"
+    "33 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "elevenlabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/elevenlabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/elevenlabs",
+   "token": "elevenlabs",
+   "openings": 83,
+   "usRemote": 46,
+   "reputation": 80,
+   "signals": [
+    "posts on 3 job boards",
+    "83 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "eliseai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/eliseai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/eliseai",
+   "token": "eliseai",
+   "openings": 118,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "118 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ellipsis-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ellipsis-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ellipsis-health",
+   "token": "ellipsis-health",
+   "openings": 18,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ellipsislabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ellipsislabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ellipsislabs",
+   "token": "ellipsislabs",
+   "openings": 12,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "elliptic",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/elliptic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/elliptic",
+   "token": "elliptic",
+   "openings": 24,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "eloquentai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/eloquentai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/eloquentai",
+   "token": "eloquentai",
+   "openings": 13,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ema",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ema",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ema",
+   "token": "ema",
+   "openings": 42,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "42 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "embedding-vc",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/embedding-vc",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/embedding-vc",
+   "token": "embedding-vc",
+   "openings": 49,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "49 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "emerald-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/emerald-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/emerald-ai",
+   "token": "emerald-ai",
+   "openings": 12,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "equal1",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/equal1",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/equal1",
+   "token": "equal1",
+   "openings": 13,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ether.fi",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ether.fi",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ether.fi",
+   "token": "ether.fi",
+   "openings": 13,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "everai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/everai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/everai",
+   "token": "everai",
+   "openings": 57,
+   "usRemote": 32,
+   "reputation": 55,
+   "signals": [
+    "57 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Evvy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Evvy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Evvy",
+   "token": "Evvy",
+   "openings": 14,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "eye-security",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/eye-security",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/eye-security",
+   "token": "eye-security",
+   "openings": 27,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "factory",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/factory",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/factory",
+   "token": "factory",
+   "openings": 78,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "78 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "faculty",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/faculty",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/faculty",
+   "token": "faculty",
+   "openings": 96,
+   "usRemote": 86,
+   "reputation": 55,
+   "signals": [
+    "96 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fal-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fal-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fal-ai",
+   "token": "fal-ai",
+   "openings": 57,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "57 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "far.ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/far.ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/far.ai",
+   "token": "far.ai",
+   "openings": 21,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "farmersd40",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/farmersd40",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/farmersd40",
+   "token": "farmersd40",
+   "openings": 29,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "29 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "feathery",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/feathery",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/feathery",
+   "token": "feathery",
+   "openings": 15,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fieldguide",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fieldguide",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fieldguide",
+   "token": "fieldguide",
+   "openings": 37,
+   "usRemote": 33,
+   "reputation": 55,
+   "signals": [
+    "37 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fin",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fin",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fin",
+   "token": "fin",
+   "openings": 10,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "finch-legal",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/finch-legal",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/finch-legal",
+   "token": "finch-legal",
+   "openings": 36,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "36 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "finni-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/finni-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/finni-health",
+   "token": "finni-health",
+   "openings": 141,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "141 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "finout",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/finout",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/finout",
+   "token": "finout",
+   "openings": 15,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fireworks",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fireworks",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fireworks",
+   "token": "fireworks",
+   "openings": 102,
+   "usRemote": 93,
+   "reputation": 55,
+   "signals": [
+    "102 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "first-resonance",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/first-resonance",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/first-resonance",
+   "token": "first-resonance",
+   "openings": 19,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Fivoor",
+   "group": "Shared list",
+   "url": "https://werkenbijfivoor.recruitee.com",
+   "ats": "Recruitee",
+   "atsUrl": "https://werkenbijfivoor.recruitee.com",
+   "token": "werkenbijfivoor",
+   "openings": 101,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "101 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "flaglerhealth",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/flaglerhealth",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/flaglerhealth",
+   "token": "flaglerhealth",
+   "openings": 21,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Flock%20Safety",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Flock%20Safety",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Flock%20Safety",
+   "token": "Flock%20Safety",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fluidstack",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fluidstack",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fluidstack",
+   "token": "fluidstack",
+   "openings": 214,
+   "usRemote": 26,
+   "reputation": 55,
+   "signals": [
+    "214 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "fonio",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/fonio",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/fonio",
+   "token": "fonio",
+   "openings": 66,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "66 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "formenergy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/formenergy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/formenergy",
+   "token": "formenergy",
+   "openings": 177,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "177 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Fort%20Health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Fort%20Health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Fort%20Health",
+   "token": "Fort%20Health",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "foundational",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/foundational",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/foundational",
+   "token": "foundational",
+   "openings": 30,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "freehand",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/freehand",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/freehand",
+   "token": "freehand",
+   "openings": 14,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Fundamental",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Fundamental",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Fundamental",
+   "token": "Fundamental",
+   "openings": 20,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "futrue",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/futrue",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/futrue",
+   "token": "futrue",
+   "openings": 28,
+   "usRemote": 28,
+   "reputation": 55,
+   "signals": [
+    "28 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "G2",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/G2",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/G2",
+   "token": "G2",
+   "openings": 46,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "46 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "gainsight",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/gainsight",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/gainsight",
+   "token": "gainsight",
+   "openings": 22,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Gamma",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Gamma",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Gamma",
+   "token": "Gamma",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "gamma",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/gamma",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/gamma",
+   "token": "gamma",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "garage",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/garage",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/garage",
+   "token": "garage",
+   "openings": 16,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "gc-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/gc-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/gc-ai",
+   "token": "gc-ai",
+   "openings": 26,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "GigaML",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/GigaML",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/GigaML",
+   "token": "GigaML",
+   "openings": 32,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "32 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "gimlet",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/gimlet",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/gimlet",
+   "token": "gimlet",
+   "openings": 21,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "glia",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/glia",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/glia",
+   "token": "glia",
+   "openings": 24,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "glinttglobal",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/glinttglobal",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/glinttglobal",
+   "token": "glinttglobal",
+   "openings": 10,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "goaly",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/goaly",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/goaly",
+   "token": "goaly",
+   "openings": 10,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "goodstack",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/goodstack",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/goodstack",
+   "token": "goodstack",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "gray%20swan%20ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/gray%20swan%20ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/gray%20swan%20ai",
+   "token": "gray%20swan%20ai",
+   "openings": 17,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "graymatter-robotics",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/graymatter-robotics",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/graymatter-robotics",
+   "token": "graymatter-robotics",
+   "openings": 16,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "greptile",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/greptile",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/greptile",
+   "token": "greptile",
+   "openings": 19,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "grow-therapy",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/grow-therapy",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/grow-therapy",
+   "token": "grow-therapy",
+   "openings": 26,
+   "usRemote": 26,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hackerone",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hackerone",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hackerone",
+   "token": "hackerone",
+   "openings": 16,
+   "usRemote": 12,
+   "reputation": 65,
+   "signals": [
+    "16 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hadrian-automation",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hadrian-automation",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hadrian-automation",
+   "token": "hadrian-automation",
+   "openings": 199,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "199 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "halter",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/halter",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/halter",
+   "token": "halter",
+   "openings": 245,
+   "usRemote": 103,
+   "reputation": 65,
+   "signals": [
+    "245 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "happyrobot.ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/happyrobot.ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/happyrobot.ai",
+   "token": "happyrobot.ai",
+   "openings": 34,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "34 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Harmonic",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Harmonic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Harmonic",
+   "token": "Harmonic",
+   "openings": 12,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "harvey",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/harvey",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/harvey",
+   "token": "harvey",
+   "openings": 335,
+   "usRemote": 280,
+   "reputation": 55,
+   "signals": [
+    "335 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hauler-hero",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hauler-hero",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hauler-hero",
+   "token": "hauler-hero",
+   "openings": 14,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "healthleap",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/healthleap",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/healthleap",
+   "token": "healthleap",
+   "openings": 10,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "heidihealth.com.au",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/heidihealth.com.au",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/heidihealth.com.au",
+   "token": "heidihealth.com.au",
+   "openings": 26,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hellobrightline",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hellobrightline",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hellobrightline",
+   "token": "hellobrightline",
+   "openings": 20,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "higgsfieldai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/higgsfieldai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/higgsfieldai",
+   "token": "higgsfieldai",
+   "openings": 98,
+   "usRemote": 38,
+   "reputation": 55,
+   "signals": [
+    "98 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "HighlightTA",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/HighlightTA",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/HighlightTA",
+   "token": "HighlightTA",
+   "openings": 17,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hims-and-hers",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hims-and-hers",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hims-and-hers",
+   "token": "hims-and-hers",
+   "openings": 144,
+   "usRemote": 47,
+   "reputation": 55,
+   "signals": [
+    "144 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hinge-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hinge-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hinge-health",
+   "token": "hinge-health",
+   "openings": 74,
+   "usRemote": 74,
+   "reputation": 55,
+   "signals": [
+    "74 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hived",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hived",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hived",
+   "token": "hived",
+   "openings": 18,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "honeydew",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/honeydew",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/honeydew",
+   "token": "honeydew",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "horizon3ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/horizon3ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/horizon3ai",
+   "token": "horizon3ai",
+   "openings": 194,
+   "usRemote": 155,
+   "reputation": 55,
+   "signals": [
+    "194 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hostinger",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hostinger",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hostinger",
+   "token": "hostinger",
+   "openings": 31,
+   "usRemote": 29,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hud",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hud",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hud",
+   "token": "hud",
+   "openings": 41,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "41 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "HUMAN",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/HUMAN",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/HUMAN",
+   "token": "HUMAN",
+   "openings": 10,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hyperbolic",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hyperbolic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hyperbolic",
+   "token": "hyperbolic",
+   "openings": 29,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "29 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "hyperexponential",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/hyperexponential",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/hyperexponential",
+   "token": "hyperexponential",
+   "openings": 41,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "41 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "illumio",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/illumio",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/illumio",
+   "token": "illumio",
+   "openings": 85,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "85 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "imprint",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/imprint",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/imprint",
+   "token": "imprint",
+   "openings": 21,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "inductive-automation-llc",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/inductive-automation-llc",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/inductive-automation-llc",
+   "token": "inductive-automation-llc",
+   "openings": 13,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Inferact",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Inferact",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Inferact",
+   "token": "Inferact",
+   "openings": 36,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "36 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "infinity-constellation",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/infinity-constellation",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/infinity-constellation",
+   "token": "infinity-constellation",
+   "openings": 13,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "insitro",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/insitro",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/insitro",
+   "token": "insitro",
+   "openings": 14,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Intellistack",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Intellistack",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Intellistack",
+   "token": "Intellistack",
+   "openings": 15,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "interface-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/interface-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/interface-ai",
+   "token": "interface-ai",
+   "openings": 21,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ironcladhq",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ironcladhq",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ironcladhq",
+   "token": "ironcladhq",
+   "openings": 26,
+   "usRemote": 26,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ispeedtolead",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ispeedtolead",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ispeedtolead",
+   "token": "ispeedtolead",
+   "openings": 18,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "iwoca.co.uk",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/iwoca.co.uk",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/iwoca.co.uk",
+   "token": "iwoca.co.uk",
+   "openings": 44,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "44 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "jane",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/jane",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/jane",
+   "token": "jane",
+   "openings": 12,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "january",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/january",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/january",
+   "token": "january",
+   "openings": 17,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "jellyfishcareers",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/jellyfishcareers",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/jellyfishcareers",
+   "token": "jellyfishcareers",
+   "openings": 61,
+   "usRemote": 54,
+   "reputation": 55,
+   "signals": [
+    "61 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "join9am",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/join9am",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/join9am",
+   "token": "join9am",
+   "openings": 15,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "jump-app",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/jump-app",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/jump-app",
+   "token": "jump-app",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kaizenlabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kaizenlabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kaizenlabs",
+   "token": "kaizenlabs",
+   "openings": 22,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kalshi",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kalshi",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kalshi",
+   "token": "kalshi",
+   "openings": 44,
+   "usRemote": 2,
+   "reputation": 65,
+   "signals": [
+    "44 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kandou-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kandou-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kandou-ai",
+   "token": "kandou-ai",
+   "openings": 45,
+   "usRemote": 31,
+   "reputation": 55,
+   "signals": [
+    "45 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kayak",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kayak",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kayak",
+   "token": "kayak",
+   "openings": 39,
+   "usRemote": 24,
+   "reputation": 55,
+   "signals": [
+    "39 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "keyrock",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/keyrock",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/keyrock",
+   "token": "keyrock",
+   "openings": 14,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kijimea",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kijimea",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kijimea",
+   "token": "kijimea",
+   "openings": 30,
+   "usRemote": 30,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kin",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kin",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kin",
+   "token": "kin",
+   "openings": 19,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kins",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kins",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kins",
+   "token": "kins",
+   "openings": 12,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "koahlabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/koahlabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/koahlabs",
+   "token": "koahlabs",
+   "openings": 10,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kong",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kong",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kong",
+   "token": "kong",
+   "openings": 138,
+   "usRemote": 79,
+   "reputation": 55,
+   "signals": [
+    "138 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kontakt",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kontakt",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kontakt",
+   "token": "kontakt",
+   "openings": 17,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "koro",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/koro",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/koro",
+   "token": "koro",
+   "openings": 21,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kota",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kota",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kota",
+   "token": "kota",
+   "openings": 12,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "kraken.com",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/kraken.com",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/kraken.com",
+   "token": "kraken.com",
+   "openings": 45,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "45 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lambda",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lambda",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lambda",
+   "token": "lambda",
+   "openings": 115,
+   "usRemote": 106,
+   "reputation": 55,
+   "signals": [
+    "115 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lancedb",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lancedb",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lancedb",
+   "token": "lancedb",
+   "openings": 10,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "langchain",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/langchain",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/langchain",
+   "token": "langchain",
+   "openings": 106,
+   "usRemote": 34,
+   "reputation": 55,
+   "signals": [
+    "106 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "latamcent",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/latamcent",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/latamcent",
+   "token": "latamcent",
+   "openings": 22,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "latent",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/latent",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/latent",
+   "token": "latent",
+   "openings": 24,
+   "usRemote": 9,
+   "reputation": 65,
+   "signals": [
+    "24 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "leadbank",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/leadbank",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/leadbank",
+   "token": "leadbank",
+   "openings": 12,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "legora",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/legora",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/legora",
+   "token": "legora",
+   "openings": 330,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "330 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "leland",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/leland",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/leland",
+   "token": "leland",
+   "openings": 192,
+   "usRemote": 187,
+   "reputation": 55,
+   "signals": [
+    "192 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lemrock",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lemrock",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lemrock",
+   "token": "lemrock",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "leovegasgroup",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/leovegasgroup",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/leovegasgroup",
+   "token": "leovegasgroup",
+   "openings": 46,
+   "usRemote": 35,
+   "reputation": 55,
+   "signals": [
+    "46 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Levelpath",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Levelpath",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Levelpath",
+   "token": "Levelpath",
+   "openings": 23,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lexroom",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lexroom",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lexroom",
+   "token": "lexroom",
+   "openings": 60,
+   "usRemote": 59,
+   "reputation": 55,
+   "signals": [
+    "60 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lightning",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lightning",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lightning",
+   "token": "lightning",
+   "openings": 14,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lightspeedhq",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lightspeedhq",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lightspeedhq",
+   "token": "lightspeedhq",
+   "openings": 145,
+   "usRemote": 129,
+   "reputation": 55,
+   "signals": [
+    "145 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lilt-production",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lilt-production",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lilt-production",
+   "token": "lilt-production",
+   "openings": 462,
+   "usRemote": 219,
+   "reputation": 55,
+   "signals": [
+    "462 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "linear",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/linear",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/linear",
+   "token": "linear",
+   "openings": 31,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "liquid-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/liquid-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/liquid-ai",
+   "token": "liquid-ai",
+   "openings": 23,
+   "usRemote": 23,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "listenlabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/listenlabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/listenlabs",
+   "token": "listenlabs",
+   "openings": 38,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "38 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "livekit",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/livekit",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/livekit",
+   "token": "livekit",
+   "openings": 30,
+   "usRemote": 26,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Local%20Infusion",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Local%20Infusion",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Local%20Infusion",
+   "token": "Local%20Infusion",
+   "openings": 25,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lorikeet",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lorikeet",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lorikeet",
+   "token": "lorikeet",
+   "openings": 15,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lovable",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lovable",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lovable",
+   "token": "lovable",
+   "openings": 80,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "80 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "loveholidays",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/loveholidays",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/loveholidays",
+   "token": "loveholidays",
+   "openings": 17,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "lumaai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/lumaai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/lumaai",
+   "token": "lumaai",
+   "openings": 11,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "M-KOPA",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/M-KOPA",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/M-KOPA",
+   "token": "M-KOPA",
+   "openings": 37,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "37 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mach10usa",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mach10usa",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mach10usa",
+   "token": "mach10usa",
+   "openings": 13,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "maintainx",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/maintainx",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/maintainx",
+   "token": "maintainx",
+   "openings": 185,
+   "usRemote": 171,
+   "reputation": 55,
+   "signals": [
+    "185 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "manifest-os",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/manifest-os",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/manifest-os",
+   "token": "manifest-os",
+   "openings": 13,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mantra Health",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mantrahealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mantrahealth",
+   "token": "mantrahealth",
+   "openings": 19,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mapbox",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mapbox",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mapbox",
+   "token": "mapbox",
+   "openings": 38,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "38 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MariaDB plc",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mariadbplc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mariadbplc",
+   "token": "mariadbplc",
+   "openings": 24,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "marianaminerals",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/marianaminerals",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/marianaminerals",
+   "token": "marianaminerals",
+   "openings": 97,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "97 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mark43",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mark43",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mark43",
+   "token": "mark43",
+   "openings": 40,
+   "usRemote": 9,
+   "reputation": 70,
+   "signals": [
+    "40 openings",
+    "website mark43.com registered 13+ years ago"
+   ],
+   "website": "mark43.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "marqeta-inc",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/marqeta-inc",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/marqeta-inc",
+   "token": "marqeta-inc",
+   "openings": 22,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Martell Ventures",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/martellgrowthsolutions",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/martellgrowthsolutions",
+   "token": "martellgrowthsolutions",
+   "openings": 10,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Material Bank",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/MaterialBank",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/MaterialBank",
+   "token": "MaterialBank",
+   "openings": 11,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": "materialbank.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Material Bank",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/materialbank",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/materialbank",
+   "token": "materialbank",
+   "openings": 11,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": "materialbank.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "matter-intelligence",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/matter-intelligence",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/matter-intelligence",
+   "token": "matter-intelligence",
+   "openings": 31,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "matx",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/matx",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/matx",
+   "token": "matx",
+   "openings": 52,
+   "usRemote": 51,
+   "reputation": 55,
+   "signals": [
+    "52 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Maven Clinic 1099 Provider Network",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mavenclinicproviders",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mavenclinicproviders",
+   "token": "mavenclinicproviders",
+   "openings": 17,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "May Mobility",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/maymobility",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/maymobility",
+   "token": "maymobility",
+   "openings": 35,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "35 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "maybern",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/maybern",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/maybern",
+   "token": "maybern",
+   "openings": 11,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Meade",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/meadeengineeringinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/meadeengineeringinc",
+   "token": "meadeengineeringinc",
+   "openings": 12,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Medsien",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/medsien",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/medsien",
+   "token": "medsien",
+   "openings": 31,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mercer Advisors",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/merceradvisors",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/merceradvisors",
+   "token": "merceradvisors",
+   "openings": 99,
+   "usRemote": 29,
+   "reputation": 55,
+   "signals": [
+    "99 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MERGE",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mergeworld",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mergeworld",
+   "token": "mergeworld",
+   "openings": 13,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "mergeworld.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "meridianlink",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/meridianlink",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/meridianlink",
+   "token": "meridianlink",
+   "openings": 32,
+   "usRemote": 32,
+   "reputation": 55,
+   "signals": [
+    "32 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mesh",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mesh",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mesh",
+   "token": "mesh",
+   "openings": 26,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": "meshconnect.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "metaview",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/metaview",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/metaview",
+   "token": "metaview",
+   "openings": 39,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "39 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "meter",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/meter",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/meter",
+   "token": "meter",
+   "openings": 64,
+   "usRemote": 49,
+   "reputation": 55,
+   "signals": [
+    "64 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Metro Vein Centers",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/metroveincenters",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/metroveincenters",
+   "token": "metroveincenters",
+   "openings": 48,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Midi Health",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/midihealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/midihealth",
+   "token": "midihealth",
+   "openings": 50,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "50 openings"
+   ],
+   "website": "joinmidi.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "midjourney",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/midjourney",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/midjourney",
+   "token": "midjourney",
+   "openings": 10,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mimica",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mimica",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mimica",
+   "token": "mimica",
+   "openings": 15,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MinIO",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/minio",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/minio",
+   "token": "minio",
+   "openings": 44,
+   "usRemote": 32,
+   "reputation": 55,
+   "signals": [
+    "44 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Minitab",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/minitab",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/minitab",
+   "token": "minitab",
+   "openings": 27,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MioDottore",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/MioDottore",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/MioDottore",
+   "token": "MioDottore",
+   "openings": 20,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mirakl",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/Mirakl",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/Mirakl",
+   "token": "Mirakl",
+   "openings": 22,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mirakl",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mirakl",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mirakl",
+   "token": "mirakl",
+   "openings": 22,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mirum Pharmaceuticals",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mirumpharmaceuticals",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mirumpharmaceuticals",
+   "token": "mirumpharmaceuticals",
+   "openings": 30,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MissionOne Media",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/missiononemedia",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/missiononemedia",
+   "token": "missiononemedia",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mistral.ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mistral.ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mistral.ai",
+   "token": "mistral.ai",
+   "openings": 295,
+   "usRemote": 107,
+   "reputation": 55,
+   "signals": [
+    "295 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mitratech",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mitratech",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mitratech",
+   "token": "mitratech",
+   "openings": 25,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mitti",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mitti",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mitti",
+   "token": "mitti",
+   "openings": 19,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mixpanel",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mixpanel",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mixpanel",
+   "token": "mixpanel",
+   "openings": 42,
+   "usRemote": 6,
+   "reputation": 80,
+   "signals": [
+    "posts on 2 job boards",
+    "42 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MKS2 Technologies",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mks2technologies",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mks2technologies",
+   "token": "mks2technologies",
+   "openings": 49,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "49 openings"
+   ],
+   "website": "sklartechnology.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mochi Health",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mochihealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mochihealth",
+   "token": "mochihealth",
+   "openings": 11,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "modal",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/modal",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/modal",
+   "token": "modal",
+   "openings": 64,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "64 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mode Mobile",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/modemobile",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/modemobile",
+   "token": "modemobile",
+   "openings": 20,
+   "usRemote": 20,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Modena Allergy + Asthma",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/modenaallergyasthma",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/modenaallergyasthma",
+   "token": "modenaallergyasthma",
+   "openings": 30,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": "modena-health.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mollie",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Mollie",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Mollie",
+   "token": "Mollie",
+   "openings": 47,
+   "usRemote": 20,
+   "reputation": 55,
+   "signals": [
+    "47 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Momentum Life Sciences",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/momentumlifesciences",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/momentumlifesciences",
+   "token": "momentumlifesciences",
+   "openings": 18,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Moniepoint",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/moniepoint",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/moniepoint",
+   "token": "moniepoint",
+   "openings": 74,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "74 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Mood Health",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/moodhealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/moodhealth",
+   "token": "moodhealth",
+   "openings": 20,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "morpho",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/morpho",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/morpho",
+   "token": "morpho",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "moss",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/moss",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/moss",
+   "token": "moss",
+   "openings": 31,
+   "usRemote": 25,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Movers+Shakers",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/moversshakers",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/moversshakers",
+   "token": "moversshakers",
+   "openings": 25,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "MrBeast",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mrbeastyoutube",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mrbeastyoutube",
+   "token": "mrbeastyoutube",
+   "openings": 80,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "80 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "mubit",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/mubit",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/mubit",
+   "token": "mubit",
+   "openings": 10,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Muon Space",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/muonspace",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/muonspace",
+   "token": "muonspace",
+   "openings": 117,
+   "usRemote": 16,
+   "reputation": 55,
+   "signals": [
+    "117 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "My Technology, Inc.",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/mytechnologyinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/mytechnologyinc",
+   "token": "mytechnologyinc",
+   "openings": 12,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Myriad360",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/myriad360",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/myriad360",
+   "token": "myriad360",
+   "openings": 34,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "34 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "n1",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/n1",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/n1",
+   "token": "n1",
+   "openings": 11,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "n8n",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/n8n",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/n8n",
+   "token": "n8n",
+   "openings": 80,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "80 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "NABIS",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nabis",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nabis",
+   "token": "nabis",
+   "openings": 12,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Nadia Care",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nadiacare",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nadiacare",
+   "token": "nadiacare",
+   "openings": 19,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": "nadiacare.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Nametag",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nametag",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nametag",
+   "token": "nametag",
+   "openings": 12,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Narvar",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/narvar",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/narvar",
+   "token": "narvar",
+   "openings": 6,
+   "usRemote": 3,
+   "reputation": 63,
+   "signals": [
+    "6 openings",
+    "website corp.narvar.com registered 14+ years ago"
+   ],
+   "website": "corp.narvar.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Natera",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/natera",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/natera",
+   "token": "natera",
+   "openings": 207,
+   "usRemote": 55,
+   "reputation": 80,
+   "signals": [
+    "posts on 2 job boards",
+    "207 openings",
+    "lists pay"
+   ],
+   "website": "natera.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "National Life Insurance Company",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nationallifeinsurancecompany",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nationallifeinsurancecompany",
+   "token": "nationallifeinsurancecompany",
+   "openings": 83,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "83 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nautilus%20biotechnology",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nautilus%20biotechnology",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nautilus%20biotechnology",
+   "token": "nautilus%20biotechnology",
+   "openings": 11,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Nava PBC",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/navapbc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/navapbc",
+   "token": "navapbc",
+   "openings": 19,
+   "usRemote": 19,
+   "reputation": 70,
+   "signals": [
+    "19 openings",
+    "website navapbc.com registered 10+ years ago"
+   ],
+   "website": "navapbc.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nCino, Inc.",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/ncinoinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/ncinoinc",
+   "token": "ncinoinc",
+   "openings": 21,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": "ncino.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "neara",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/neara",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/neara",
+   "token": "neara",
+   "openings": 48,
+   "usRemote": 45,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Nebius",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nebius",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nebius",
+   "token": "nebius",
+   "openings": 331,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "331 openings"
+   ],
+   "website": "careers.nebius.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "neko-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/neko-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/neko-health",
+   "token": "neko-health",
+   "openings": 109,
+   "usRemote": 65,
+   "reputation": 55,
+   "signals": [
+    "109 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nen-creative",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nen-creative",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nen-creative",
+   "token": "nen-creative",
+   "openings": 31,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Neo4j",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/neo4j",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/neo4j",
+   "token": "neo4j",
+   "openings": 58,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "58 openings"
+   ],
+   "website": "relatedb.ai",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Neros Technologies",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nerostechnologies",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nerostechnologies",
+   "token": "nerostechnologies",
+   "openings": 110,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "110 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nest-health",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nest-health",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nest-health",
+   "token": "nest-health",
+   "openings": 14,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "netboxlabs",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/netboxlabs",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/netboxlabs",
+   "token": "netboxlabs",
+   "openings": 17,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Netcraft",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/netcraft",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/netcraft",
+   "token": "netcraft",
+   "openings": 10,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "NetDocuments",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/netdocuments",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/netdocuments",
+   "token": "netdocuments",
+   "openings": 12,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "NetEase Games",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/neteasegames",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/neteasegames",
+   "token": "neteasegames",
+   "openings": 29,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "29 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "netgear",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/netgear",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/netgear",
+   "token": "netgear",
+   "openings": 47,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "47 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "netic",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/netic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/netic",
+   "token": "netic",
+   "openings": 29,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "29 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "newtonx",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/newtonx",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/newtonx",
+   "token": "newtonx",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "niantic-spatial",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/niantic-spatial",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/niantic-spatial",
+   "token": "niantic-spatial",
+   "openings": 16,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nightfall-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nightfall-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nightfall-ai",
+   "token": "nightfall-ai",
+   "openings": 21,
+   "usRemote": 21,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "niramedical",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/niramedical",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/niramedical",
+   "token": "niramedical",
+   "openings": 22,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Nivoda",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Nivoda",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Nivoda",
+   "token": "Nivoda",
+   "openings": 27,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "noda-ai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/noda-ai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/noda-ai",
+   "token": "noda-ai",
+   "openings": 33,
+   "usRemote": 30,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nooks",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nooks",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nooks",
+   "token": "nooks",
+   "openings": 65,
+   "usRemote": 47,
+   "reputation": 55,
+   "signals": [
+    "65 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "NormalComputing",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/NormalComputing",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/NormalComputing",
+   "token": "NormalComputing",
+   "openings": 33,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "normalcomputing",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/normalcomputing",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/normalcomputing",
+   "token": "normalcomputing",
+   "openings": 33,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nous",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nous",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nous",
+   "token": "nous",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "NPR",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/nationalpublicradioinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/nationalpublicradioinc",
+   "token": "nationalpublicradioinc",
+   "openings": 10,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "nubank",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/nubank",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/nubank",
+   "token": "nubank",
+   "openings": 97,
+   "usRemote": 76,
+   "reputation": 55,
+   "signals": [
+    "97 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "observable-space",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/observable-space",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/observable-space",
+   "token": "observable-space",
+   "openings": 26,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "odewithanthropic",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/odewithanthropic",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/odewithanthropic",
+   "token": "odewithanthropic",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "odysseyml",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/odysseyml",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/odysseyml",
+   "token": "odysseyml",
+   "openings": 18,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "office-hours",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/office-hours",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/office-hours",
+   "token": "office-hours",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "omnea",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/omnea",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/omnea",
+   "token": "omnea",
+   "openings": 70,
+   "usRemote": 67,
+   "reputation": 55,
+   "signals": [
+    "70 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "omni",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/omni",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/omni",
+   "token": "omni",
+   "openings": 27,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "27 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "onebrief",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/onebrief",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/onebrief",
+   "token": "onebrief",
+   "openings": 45,
+   "usRemote": 32,
+   "reputation": 55,
+   "signals": [
+    "45 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ontra",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/ontra",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/ontra",
+   "token": "ontra",
+   "openings": 19,
+   "usRemote": 18,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Opal",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/Opal",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/Opal",
+   "token": "Opal",
+   "openings": 10,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "openai",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/openai",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/openai",
+   "token": "openai",
+   "openings": 902,
+   "usRemote": 613,
+   "reputation": 55,
+   "signals": [
+    "902 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "OpenAI",
+   "group": "Shared list",
+   "url": "https://jobs.ashbyhq.com/OpenAI",
+   "ats": "Ashby",
+   "atsUrl": "https://jobs.ashbyhq.com/OpenAI",
+   "token": "OpenAI",
+   "openings": 902,
+   "usRemote": 613,
+   "reputation": 55,
+   "signals": [
+    "902 openings"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
@@ -633,10 +6782,11 @@
    "token": "plan-left-llc",
    "openings": 9,
    "usRemote": 5,
-   "reputation": 63,
+   "reputation": 78,
    "signals": [
     "9 openings",
     "lists pay",
+    "website planleft.com registered 16+ years ago",
     "seen on earlier days"
    ],
    "website": "planleft.com",
@@ -670,11 +6820,12 @@
    "token": "toptal",
    "openings": 22,
    "usRemote": 10,
-   "reputation": 85,
+   "reputation": 100,
    "signals": [
     "posts on 2 job boards",
     "22 openings",
     "lists pay",
+    "website toptal.com registered 16+ years ago",
     "seen on earlier days"
    ],
    "website": "toptal.com",
@@ -699,9 +6850,91 @@
    "website": "unio.digital",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-14"
+  },
+  {
+   "name": "VEAXO Unternehmensgruppe",
+   "group": "Shared list",
+   "url": "https://veaxo.recruitee.com",
+   "ats": "Recruitee",
+   "atsUrl": "https://veaxo.recruitee.com",
+   "token": "veaxo",
+   "openings": 10,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": "veaxo.de",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "Vencomatic Group",
+   "group": "Shared list",
+   "url": "https://vencomaticgroup.recruitee.com",
+   "ats": "Recruitee",
+   "atsUrl": "https://vencomaticgroup.recruitee.com",
+   "token": "vencomaticgroup",
+   "openings": 59,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "59 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "ViCentra B.V.",
+   "group": "Shared list",
+   "url": "https://vicentra.recruitee.com",
+   "ats": "Recruitee",
+   "atsUrl": "https://vicentra.recruitee.com",
+   "token": "vicentra",
+   "openings": 14,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": "hellokaleido.com",
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
+  },
+  {
+   "name": "virtual7 GmbH",
+   "group": "Shared list",
+   "url": "https://virtual7jobs.recruitee.com",
+   "ats": "Recruitee",
+   "atsUrl": "https://virtual7jobs.recruitee.com",
+   "token": "virtual7jobs",
+   "openings": 19,
+   "usRemote": 15,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-14",
+   "checked": "2026-12-14"
   }
  ],
  "sources": [
+  {
+   "name": "Jobspresso",
+   "kind": "rss",
+   "url": "https://jobspresso.co/?feed=job_feed",
+   "fields": {
+    "id": "guid|link",
+    "title": "title",
+    "company": "job_listing:company",
+    "location": "job_listing:location",
+    "desc": "description",
+    "posted": "pubDate",
+    "url": "link"
+   }
+  },
   {
    "name": "NoDesk",
    "kind": "rss",
