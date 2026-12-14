@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"html"
 	"regexp"
 	"strconv"
@@ -223,9 +224,12 @@ func statesIn(loc string) map[string]bool {
 			found[states[name]] = true
 		}
 	}
-	for _, m := range reAbbrToken.FindAllStringSubmatch(" "+loc+" ", -1) {
-		if stateAbbr[m[1]] && m[1] != "US" {
-			found[m[1]] = true
+	// Split on separators so back-to-back codes like "US-FL | US-MI" are all read.
+	for _, tok := range strings.FieldsFunc(loc, func(r rune) bool {
+		return r == ' ' || r == ',' || r == '-' || r == '/' || r == '(' || r == ')' || r == '|' || r == ';' || r == ':' || r == '.'
+	}) {
+		if len(tok) == 2 && tok == strings.ToUpper(tok) && stateAbbr[tok] && tok != "US" {
+			found[tok] = true
 		}
 	}
 	return found
@@ -253,6 +257,10 @@ func LocationCheck(location string, remoteFlag bool, workplace string) (string, 
 				return "Georgia", true
 			}
 			return "US (incl. GA)", true
+		}
+		// A list of several states without Georgia means Georgia can't apply, even with a generic "US-Remote" tag.
+		if len(st) >= 2 {
+			return "", false
 		}
 		// Only other states listed. "Remote - US, Atlanta, GA" style already covered; "Remote (Any US) - HQ Austin, TX" is ambiguous.
 		if regexp.MustCompile(`(?i)(any|all|anywhere in the) (us|u\.s\.|united states|states)|nationwide|us[- ]remote|remote[- ,(]+(us|usa|united states)\b`).MatchString(loc) {
@@ -610,4 +618,54 @@ func ScamCheck(title, desc, company, pay, category string) string {
 		return strings.Join(why, ", ")
 	}
 	return ""
+}
+
+// ---------- titles & locations (1.6.5) ----------
+
+var (
+	reTitleJunk  = regexp.MustCompile(`(?i)^\s*(job posting title|job title|position title|title)\s*[:\-–]*\s*`)
+	reTitleDash  = regexp.MustCompile(`\s*-{2,}\s*`)
+	reTitleOnly  = regexp.MustCompile(`(?i)([A-Za-z ,/&]+?)\s+(only|residents( only)?)\b`)
+	reLocUSCodes = regexp.MustCompile(`\bUS-([A-Z]{2})\b`)
+)
+
+// CleanTitle removes hiring-system clutter like "Job Posting Title" and "---".
+func CleanTitle(t string) string {
+	t = reTitleJunk.ReplaceAllString(strings.TrimSpace(t), "")
+	t = reTitleDash.ReplaceAllString(t, " – ")
+	t = strings.TrimSpace(strings.Trim(t, "–- "))
+	// "Remote – Customer Service Rep" → "Customer Service Rep (Remote)"
+	if low := strings.ToLower(t); strings.HasPrefix(low, "remote – ") {
+		t = t[len("remote – "):] + " (Remote)"
+	}
+	return strings.Join(strings.Fields(t), " ")
+}
+
+// TitleExcludesGeorgia reports a title like "… – TX, TN, PA, MI, FL Only" that names states without Georgia.
+func TitleExcludesGeorgia(title string) bool {
+	for _, m := range reTitleOnly.FindAllStringSubmatch(title, -1) {
+		st := statesIn(m[1])
+		if len(st) > 0 && !st["GA"] {
+			return true
+		}
+	}
+	return false
+}
+
+// ShortLocation turns long lists like "US-Remote | US-AZ | US-AR | …" into "Remote · 24 states (incl. GA)".
+func ShortLocation(loc string) string {
+	codes := map[string]bool{}
+	for _, m := range reLocUSCodes.FindAllStringSubmatch(loc, -1) {
+		if stateAbbr[m[1]] && m[1] != "US" {
+			codes[m[1]] = true
+		}
+	}
+	if len(codes) < 4 {
+		return loc
+	}
+	out := fmt.Sprintf("Remote · %d states", len(codes))
+	if codes["GA"] {
+		out += " (incl. GA)"
+	}
+	return out
 }

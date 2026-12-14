@@ -1,7 +1,7 @@
 {
- "version": "1.6.4",
- "notes": "Fewer false scam flags: real companies that mention ID checks or chat apps in their own business are no longer hidden.",
+ "version": "1.6.5",
+ "notes": "Hides jobs whose state list leaves out Georgia. Cleaner job titles and short location labels (e.g. Remote \u00b7 24 states incl. GA).",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "fce73550df2a850f9467cf1d51715f5f6ae998dd3ebdc1cd8e8e81db2ecf6e59",
+ "sha256": "9efd5a6a077e2acdfcefde83142d0753088699f8b5e429fa1f7c14076ddf7998",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }

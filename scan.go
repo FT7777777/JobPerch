@@ -139,6 +139,7 @@ var reHybridDesc = regexp.MustCompile(`(?i)(this (role|position|job) is (a )?hyb
 
 // Evaluate applies all of the user's rules to one posting.
 func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFeed bool) (Job, string) {
+	r.Title = CleanTitle(r.Title)
 	cat := sc.category(r.Title)
 	if cat == "" || !sc.cats[cat] {
 		return Job{}, "not one of your job types"
@@ -152,6 +153,9 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 		scope, ok = "US-wide", true
 	}
 	if !ok {
+		return Job{}, "not fully remote for Georgia"
+	}
+	if TitleExcludesGeorgia(r.Title) {
 		return Job{}, "not fully remote for Georgia"
 	}
 	if reHybridDesc.MatchString(r.Desc) {
@@ -181,6 +185,7 @@ func Evaluate(r Raw, company string, saved bool, sc *scanCtx, st Settings, isFee
 	j := Job{ID: r.ID, Title: strings.TrimSpace(r.Title), Company: company, Saved: saved, Category: cat, Location: loc, Scope: scope,
 		Pay: pay, Degree: DegreeStatus(r.Desc), Note: StateNote(r.Desc), Posted: r.Posted, URL: r.URL,
 		Snippet: Snippet(r.Desc), PayHourly: PayHourly(pay), Skills: FindSkills(r.Title + " " + r.Desc)}
+	j.Location = ShortLocation(j.Location)
 	if len(j.Location) > 140 {
 		j.Location = j.Location[:137] + "…"
 	}
