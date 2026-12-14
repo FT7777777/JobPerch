@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.3 — Dec 14, 2026
+- Interview prep: when an application is marked Interview, a **Prepare** button on Applied opens one page to get ready, with practice questions for that kind of job (call center, chat support, data entry, healthcare billing, claims, IT support, sales, banking) plus the classics, a checklist for video and phone interviews from home, buttons to reread the listing and see the company, and your notes, saved with the application.
+
 ## 2.1.2 — Dec 14, 2026
 - No more accidental repeats: a job from a company you applied to in the last 30 days shows "You applied here 5 days ago (Customer Support Rep)" under the company name, so you can choose your best fit instead of sending them several applications at once.
 

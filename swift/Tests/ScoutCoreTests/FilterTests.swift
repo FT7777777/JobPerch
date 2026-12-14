@@ -116,4 +116,11 @@ final class FilterTests: XCTestCase {
         XCTAssertGreaterThan(scamScore(title: "Data Entry", desc: "Apply here: https://forms.gle/xyz", company: "X Co", pay: "", category: Cat.data).score, 2)
         XCTAssertGreaterThan(scamScore(title: "Chat Agent", desc: "The interview will be held via text with our hiring manager.", company: "X Co", pay: "", category: Cat.chat).score, 2)
     }
+
+    func testInterviewPrep() {
+        let call = InterviewPrep.questions(category: Cat.callCenter)
+        XCTAssertGreaterThan(call.count, InterviewPrep.general.count)
+        XCTAssertEqual(InterviewPrep.questions(category: "Unknown").count, InterviewPrep.general.count)
+        XCTAssertFalse(InterviewPrep.checklist.isEmpty)
+    }
 }

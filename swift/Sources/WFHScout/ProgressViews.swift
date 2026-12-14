@@ -7,6 +7,7 @@ struct AppliedView: View {
     @Environment(AppModel.self) private var model
     @State private var exporting = false
     @State private var exportKind = ExportKind.applications
+    @State private var prep: PrepRef?
     enum ExportKind { case applications, workSearch }
     @State private var statusFilter = "All"
 
@@ -102,6 +103,11 @@ struct AppliedView: View {
                                 ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
                             }.labelsHidden()
                             if t.status == "Interview" {
+                                Button { prep = PrepRef(id: t.job.id) } label: {
+                                    Label("Prepare", systemImage: "list.bullet.clipboard").font(.caption)
+                                }
+                                .buttonStyle(.link)
+                                .help("Practice questions for this kind of job, a checklist for remote interviews, and your notes")
                                 Button { copyText(thankYouNote(t, model)); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
                                     Label("Thank-you note", systemImage: "envelope").font(.caption)
                                 }
@@ -119,6 +125,7 @@ struct AppliedView: View {
                 }
             }
         }
+        .sheet(item: $prep) { p in InterviewPrepView(id: p.id) }
         .fileExporter(isPresented: $exporting, document: CSVDoc(text: exportKind == .workSearch ? workSearchCSV(rows) : csv(rows)), contentType: .commaSeparatedText,
                       defaultFilename: exportKind == .workSearch ? "Work search log" : "WFH Scout applications") { r in
             if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
@@ -472,4 +479,82 @@ struct ActivityChart: View {
 struct StatusPill: Identifiable {
     let name: String, count: Int, color: Color, icon: String
     var id: String { name }
+}
+
+
+struct PrepRef: Identifiable { let id: String }
+
+/// Everything for getting ready for one interview: practice questions, a checklist and your notes.
+struct InterviewPrepView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var done: Set<Int> = []
+    @State private var practiced: Set<Int> = []
+
+    var body: some View {
+        if let t = model.state.tracker[id] {
+            let questions = InterviewPrep.questions(category: t.job.category)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Get ready for your interview").font(.title2.bold())
+                        Text("\(t.job.title) at \(t.job.company)").foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                .padding(20)
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        HStack(spacing: 10) {
+                            Button { model.open(t.job.applyURL) } label: { Label("Reread the job listing", systemImage: "doc.text") }
+                            Button { dismiss(); let name = t.job.company; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.companySheet = CompanyRef(name: name) } } label: { Label("About \(t.job.company)", systemImage: "building.2") }
+                            Button { copyText(thankYouNote(t, model)); model.show("Thank-you note copied") } label: { Label("Copy thank-you note", systemImage: "envelope") }
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Practice out loud").font(.headline)
+                            Text("Answer each one in about a minute: what happened, what you did, and how it turned out. Tick the ones you've practiced.")
+                                .font(.callout).foregroundStyle(.secondary)
+                            ForEach(Array(questions.enumerated()), id: \.offset) { i, q in
+                                Toggle(isOn: Binding(get: { practiced.contains(i) }, set: { if $0 { practiced.insert(i) } else { practiced.remove(i) } })) {
+                                    Text(q).strikethrough(practiced.contains(i), color: .secondary)
+                                }
+                                .toggleStyle(.checkbox)
+                            }
+                            Text("\(practiced.count) of \(questions.count) practiced").font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(14).glassCard()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Before the interview").font(.headline)
+                            ForEach(Array(InterviewPrep.checklist.enumerated()), id: \.offset) { i, item in
+                                Toggle(item, isOn: Binding(get: { done.contains(i) }, set: { if $0 { done.insert(i) } else { done.remove(i) } }))
+                                    .toggleStyle(.checkbox)
+                            }
+                        }
+                        .padding(14).glassCard()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your notes").font(.headline)
+                            Text("Interview time, who you're meeting, answers you want to remember. Saved with this application.")
+                                .font(.callout).foregroundStyle(.secondary)
+                            TextEditor(text: Binding(get: { model.state.tracker[id]?.notes ?? "" }, set: { model.updateTracked(id, notes: $0) }))
+                                .font(.body).frame(minHeight: 110)
+                                .scrollContentBackground(.hidden)
+                                .padding(6).background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        .padding(14).glassCard()
+                    }
+                    .padding(20)
+                }
+            }
+            .frame(width: 640, height: 680)
+        } else {
+            VStack {
+                ContentUnavailableView("This application was removed", systemImage: "tray")
+                Button("Close") { dismiss() }.keyboardShortcut(.defaultAction).padding(.bottom, 16)
+            }
+            .frame(width: 400, height: 260)
+        }
+    }
 }
