@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.6 — Dec 14, 2026
+- More quick links for job sites WFH Scout can't read, 36 in all on More Job Sites: SkipTheDrive, Dynamite Jobs, PowerToFly, JustRemote, Wellfound, Hiring Cafe, Remote.io, GovernmentJobs (state and local government), HigherEdJobs and Health eCareers. Each opens already searched for your keywords and date range. Sites without a search address use a Google search of just that site, which keeps working when sites change.
+- Quick links that grow by themselves: job sites WFH Scout comes across while discovering but can't read are added to a new "Job sites WFH Scout found" section on More Job Sites, with a Search all button. Right-click one to remove it.
+
 ## 2.1.5 — Dec 14, 2026
 Built to keep finding new employers and job boards by itself for years, with no help from GitHub:
 - Reads any careers site that publishes standard job data. Most employer careers sites describe each job in a standard format (schema.org JobPosting) so Google can list it. WFH Scout now reads that too, so it can search employers whatever hiring system they use, including systems invented in the future. Companies it couldn't read before are rechecked within a week and switch over by themselves.

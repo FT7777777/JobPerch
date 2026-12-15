@@ -19,6 +19,9 @@ struct DiscoveryState: Codable {
     var lastRun: Date?
     /// When each thing it added started failing ("board:Name" or a company id), to clean up what has died.
     var failingSince: [String: Date]?
+    /// Job sites it found that have no feed it can read (shown as quick links), and ones you removed.
+    var sites: [String: Date]?
+    var removedSites: [String]?
     var lastHealthCheck: Date?
 }
 
@@ -39,6 +42,19 @@ public enum Discovery {
         let s = load(store)
         return Summary(lastRun: s.lastRun, boards: s.sources.map(\.name), checkedCompanies: s.triedTokens.count, checkedSites: s.triedHosts.count)
     }
+
+    /// Job sites it found but can't read, newest first, for quick links.
+    public static func foundSites(_ store: Store) -> [String] {
+        (load(store).sites ?? [:]).sorted { $0.value > $1.value }.map(\.key)
+    }
+    public static func removeSite(_ host: String, _ store: Store) {
+        var s = load(store)
+        s.sites?[host] = nil
+        s.removedSites = Array(Set((s.removedSites ?? []) + [host]))
+        save(s, store)
+    }
+    private static let reJobbyHost = Rx(#"(?i)(job|career|remote|hire|hiring|talent|work|gig|vacanc)"#)
+    private static let reEmployerSub = Rx(#"(?i)^(careers?|jobs?|apply|recruiting|talent|hr|workforce)\."#)
 
     /// Job boards found on this Mac (added to the search alongside the built-in and shared ones).
     public static func sources(_ store: Store) -> [SourceSpec] { load(store).sources }
@@ -136,10 +152,24 @@ public enum Discovery {
             return true
         }.prefix(40)
         let boards = Locked([SourceSpec]())
+        let noFeed = Locked([String]())
+        let seeds = Set(seedSites)
         await parallel(6, todo.count) { i in
             let home = Array(todo)[i]
-            if let s = await findFeed(home) { boards.with { $0.append(s) } }
+            let r = await findFeed(home)
+            if let s = r.spec { boards.with { $0.append(s) } }
+            else if r.loaded {
+                // A live job site with nothing to read: keep it as a quick link (job sites only, not employers' careers pages).
+                let host = (URL(string: home)?.host ?? "").replacingOccurrences(of: "www.", with: "")
+                if !host.isEmpty, seeds.contains(home) || (reJobbyHost.matches(host) && !reEmployerSub.matches(host)) { noFeed.with { $0.append(host) } }
+            }
         }
+        var sites = st.sites ?? [:]
+        let removed = Set(st.removedSites ?? [])
+        for h in noFeed.get where !removed.contains(h) { sites[h] = sites[h] ?? Date() }
+        for spec in boards.get { if let h = URL(string: spec.url)?.host?.replacingOccurrences(of: "www.", with: "") { sites[h] = nil } }
+        if sites.count > 40 { sites = Dictionary(uniqueKeysWithValues: sites.sorted { $0.value > $1.value }.prefix(40).map { ($0.key, $0.value) }) }
+        st.sites = sites
         for h in todo { st.triedHosts[(URL(string: h)?.host ?? h).replacingOccurrences(of: "www.", with: "")] = Date() }
         let newBoards = boards.get
         st.sources += newBoards
@@ -269,11 +299,13 @@ public enum Discovery {
     }
 
     /// Looks for a job feed on a site; keeps it only if it lists real jobs with a company for each.
-    static func findFeed(_ home: String) async -> SourceSpec? {
+    static func findFeed(_ home: String) async -> (spec: SourceSpec?, loaded: Bool) {
         let base = home.hasSuffix("/") ? String(home.dropLast()) : home
         // Feeds the site announces on its home page come first, then the usual addresses.
         var links: [String] = []
+        var loaded = false
         if let page = try? await Net.text(base) {
+            loaded = true
             for g in reFeedLink.allGroups(page) {
                 let href = g[1].replacingOccurrences(of: "&amp;", with: "&")
                 if let u = URL(string: href, relativeTo: URL(string: base + "/")) { links.append(u.absoluteString) }
@@ -296,13 +328,13 @@ public enum Discovery {
             }
             else if titles.filter({ $0.contains(": ") }).count * 10 >= titles.count * 6 { spec["companyFromTitle"] = true }
             else if titles.filter({ $0.contains(" at ") }).count * 10 >= titles.count * 6 { spec["titleFormat"] = "title at company" }
-            else { return nil }   // can't tell who's hiring
+            else { return (nil, loaded) }   // can't tell who's hiring
             spec["fields"] = fields
             let host = (URL(string: base)?.host ?? base).replacingOccurrences(of: "www.", with: "")
             spec["name"] = host.split(separator: ".").first.map { $0.replacingOccurrences(of: "-", with: " ").capitalized } ?? host
-            guard let d = try? JSONSerialization.data(withJSONObject: spec), let s = try? JSONDecoder().decode(SourceSpec.self, from: d) else { return nil }
-            return s
+            guard let d = try? JSONSerialization.data(withJSONObject: spec), let s = try? JSONDecoder().decode(SourceSpec.self, from: d) else { return (nil, loaded) }
+            return (s, loaded)
         }
-        return nil
+        return (nil, loaded)
     }
 }

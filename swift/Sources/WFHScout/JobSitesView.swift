@@ -13,6 +13,13 @@ struct JobSite: Identifiable {
 
 private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
 
+/// A Google search of one site, for sites without a search address WFH Scout can fill in. Keeps working when sites redesign.
+func siteSearchURL(_ host: String, _ q: String, _ days: Int) -> String {
+    let recent = days <= 1 ? "&tbs=qdr:d" : days <= 7 ? "&tbs=qdr:w" : days <= 31 ? "&tbs=qdr:m" : ""
+    let words = q.lowercased().contains("remote") ? q : q + " remote"
+    return "https://www.google.com/search?q=" + enc("site:\(host) \(words)") + recent
+}
+
 let jobSites: [JobSite] = [
     JobSite(name: "LinkedIn", icon: "person.2.wave.2", color: .blue, note: "Remote, United States") { q, d in
         "https://www.linkedin.com/jobs/search/?keywords=\(enc(q))&f_WT=2&geoId=103644278&f_TPR=r\(d * 86400)" },
@@ -66,6 +73,19 @@ let jobSites: [JobSite] = [
         "https://www.workingnomads.com/jobs?tag=\(enc(q))" },
     JobSite(name: "RemoteOK", icon: "checkmark.circle", color: .teal, note: "Remote-only") { q, _ in
         "https://remoteok.com/remote-\(q.lowercased().split(separator: " ").joined(separator: "-"))-jobs" },
+    JobSite(name: "SkipTheDrive", icon: "car.side", color: .green, note: "Remote-only, many support jobs") { q, _ in
+        "https://www.skipthedrive.com/?s=\(enc(q))" },
+    JobSite(name: "Dynamite Jobs", icon: "bolt.circle", color: .orange, note: "Remote-only, hand-checked") { q, d in siteSearchURL("dynamitejobs.com", q, d) },
+    JobSite(name: "PowerToFly", icon: "bird", color: .indigo, note: "Remote, diversity hiring") { q, _ in
+        "https://powertofly.com/jobs/?keywords=\(enc(q))&location=Remote" },
+    JobSite(name: "JustRemote", icon: "laptopcomputer.and.iphone", color: .teal, note: "Remote-only") { q, d in siteSearchURL("justremote.co", q, d) },
+    JobSite(name: "Wellfound", icon: "sparkles", color: .blue, note: "Startups, remote") { q, d in siteSearchURL("wellfound.com/jobs", q, d) },
+    JobSite(name: "Hiring Cafe", icon: "cup.and.saucer", color: .mint, note: "Jobs straight from company sites") { q, d in siteSearchURL("hiring.cafe", q, d) },
+    JobSite(name: "GovernmentJobs", icon: "building.columns", color: .blue, note: "State and local government") { q, _ in
+        "https://www.governmentjobs.com/jobs?keyword=\(enc(q))&location=remote" },
+    JobSite(name: "HigherEdJobs", icon: "graduationcap", color: .cyan, note: "Colleges and universities") { q, d in siteSearchURL("higheredjobs.com", q, d) },
+    JobSite(name: "Health eCareers", icon: "cross.case", color: .green, note: "Healthcare, incl. billing and coding") { q, d in siteSearchURL("healthecareers.com", q, d) },
+    JobSite(name: "Remote.io", icon: "wifi", color: .teal, note: "Remote-only") { q, d in siteSearchURL("remote.io", q, d) },
 ]
 
 /// Opens job sites WFH Scout can't read, already searched for your keywords.
@@ -131,6 +151,31 @@ struct JobSitesView: View {
                         .buttonStyle(.plain).glassCard(cornerRadius: 14)
                         .help("Search \(site.name) for “\(q.isEmpty ? "remote" : q)”")
                     }
+                }
+                let found = Discovery.foundSites(model.store).filter { h in !jobSites.contains { $0.url("x", 7).contains(h) } }
+                if !found.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Label("Job sites WFH Scout found", systemImage: "sparkle.magnifyingglass").font(.headline)
+                            Spacer()
+                            Button { for h in found { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } } label: {
+                                Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
+                            }
+                        }
+                        Text("Job sites it came across that it can't read. Each opens a Google search of that site for your keywords. Right-click one to remove it.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        FlowLayout(spacing: 8) {
+                            ForEach(found, id: \.self) { h in
+                                Button { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } label: {
+                                    Label(h, systemImage: "arrow.up.right.square")
+                                }
+                                .buttonStyle(.bordered)
+                                .help("Search \(h) for “\(q.isEmpty ? "remote" : q)”")
+                                .contextMenu { Button("Remove") { Discovery.removeSite(h, model.store); model.reload() } }
+                            }
+                        }
+                    }
+                    .padding(16).glassCard()
                 }
                 QuickTopicsEditor()
                 Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFH Scout will check it on every search.")
