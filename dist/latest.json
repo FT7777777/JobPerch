@@ -1,7 +1,7 @@
 {
- "version": "2.2.2",
- "notes": "**Resume match %.** Add your resume and every job shows how well it matches you, like \"87% match\". It weighs the kind of work you've done, the skills the job asks for, how close the title is to jobs you've held, whether it needs a degree you don't list, and whether it's a senior role. Hover over the badge, or open Details, to see why. **Sort by Best match** to put the jobs that fit you best at the top. **Find jobs that fit you:** after you add your resume, WFHbook shows the job types it found in your work history. Tick the ones you want and click Find jobs that fit me, and it adds them to your search and sorts by best match. Open it again any time from the Resume button. Already added your resume? Add it once more (Resume \u203a Add it again to see match %) so WFHbook can read your work history. It only kept your skills before.",
+ "version": "2.2.3",
+ "notes": "**Show only jobs that fit you:** Filters \u203a Resume match hides jobs below 50%, 60%, 70% or 80%. **Alerts that know your resume:** any job alert can now ask for a minimum match (\"70% or better\"). Adding a resume also creates a **Strong matches for me** alert (75%+), so you hear about the jobs that really fit. Change or delete it on the Saved page. **Top picks use your match %:** the three picks above your job list now lean toward jobs that fit your resume.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "a064e7d8b1bea63c1a8fa88eacbba59c40fe73d77a21e30728b7b2e6ab6d378e",
+ "sha256": "6c9b9f87fd5522ecfa9eb0a369df382388e7757a3c5fc849fb0202738db8e4f4",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
