@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.8 — Dec 14, 2026
+- **Check for scams** on every job (in its … menu, or right-click it). It opens Check a Job already filled in with the job, company and link, and reads the job's whole page, so you can double-check anything that feels off before you apply.
+- Check a Job can read a link's page too: paste a link someone sent you and click **Read the link's page too**. WFH Scout downloads just the page's text (nothing is clicked or submitted) and checks the whole posting, not only the message. Click Don't include to leave it out.
+
 ## 2.1.7 — Dec 14, 2026
 - **Check a Job**, a new page in the sidebar (or Search › Check a Job for Scams…, ⇧⌘K). Got a job offer by text, email, LinkedIn or WhatsApp? Paste it in (plus the company and link, if you have them) and WFH Scout says Likely a scam, Be careful or No warning signs found, with each reason in plain words. Nothing you paste leaves your Mac.
 - It knows where 50 big employers really hire (Concentrix, TTEC, Alorica, Foundever, Teleperformance, Robert Half, UnitedHealth, Humana, Amazon and more), so it catches lookalike sites like "concentrix-careers-hiring.com" and emails from addresses that aren't the company's, and gives you a button to find that employer's real jobs.

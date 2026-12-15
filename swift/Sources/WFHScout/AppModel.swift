@@ -24,6 +24,21 @@ final class AppModel {
     var checkText = ""
     var checkLink = ""
     var checkCompany = ""
+    /// Text read from the link's page, checked along with what's typed.
+    var checkPageText = ""
+    /// Read the link's page as soon as Check a Job opens (set when a job is sent there).
+    var checkReadPageNext = false
+
+    /// Opens Check a Job filled in with a job from the list, and reads its page.
+    func checkForScams(_ j: Job) {
+        checkText = [j.title, j.company, j.location, j.pay, j.summary.isEmpty ? j.snippet : j.summary]
+            .filter { !$0.isEmpty }.joined(separator: "\n")
+        checkCompany = j.company
+        checkLink = j.applyURL
+        checkPageText = ""
+        checkReadPageNext = true
+        page = .check
+    }
     /// Set only when they actually change, so the job list doesn't redraw on every progress tick.
     var searching = false
     var hasStatus = false

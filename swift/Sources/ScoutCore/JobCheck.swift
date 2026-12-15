@@ -247,3 +247,23 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
     r.verdict = total >= 3 ? .danger : total >= 1 ? .caution : .clear
     return r
 }
+
+// MARK: - Reading a job's page
+
+private let reNoise = Rx(#"(?is)<(script|style|noscript|svg|nav|header|footer|form|iframe)\b[^>]*>.*?</\1\s*>"#)
+
+/// The words of a job page, for checking it: the posting's own description when the page has one (most careers
+/// sites do), otherwise the page's visible text. nil when the page can't be read or has almost no text
+/// (sites that draw everything with scripts).
+public func readJobPage(_ url: String) async -> String? {
+    var u = url.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !u.lowercased().hasPrefix("http") { u = "https://" + u }
+    guard URL(string: u)?.host != nil, let page = try? await Net.text(u) else { return nil }
+    if let p = jobPostings(in: page).first {
+        let parts = [stripHTML(p["title"].string), stripHTML(p["hiringOrganization"]["name"].string), stripHTML(unescapeHTML(p["description"].string))]
+        let t = parts.filter { !$0.isEmpty }.joined(separator: "\n")
+        if t.count >= 80 { return t.prefixChars(20_000) }
+    }
+    let t = stripHTML(reNoise.replace(page, with: " "))
+    return t.count >= 200 ? t.prefixChars(20_000) : nil
+}

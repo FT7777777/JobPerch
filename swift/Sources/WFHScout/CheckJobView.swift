@@ -4,10 +4,13 @@ import ScoutCore
 /// Paste a recruiter text, email, DM or job post and see how likely it is to be a scam, and why.
 struct CheckJobView: View {
     @Environment(AppModel.self) private var model
+    @State private var reading = false
+    @State private var readFailed = false
 
     var body: some View {
         @Bindable var m = model
-        let result = checkJob(text: model.checkText, link: model.checkLink, company: model.checkCompany)
+        let result = checkJob(text: model.checkPageText.isEmpty ? model.checkText : model.checkText + "\n" + model.checkPageText,
+                              link: model.checkLink, company: model.checkCompany)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Got a job offer by text, email or message? Paste it here and WFH Scout checks it for the signs of a job scam. Nothing you paste leaves your Mac.")
@@ -29,9 +32,10 @@ struct CheckJobView: View {
                         TextField("Company it says it's from (optional)", text: $m.checkCompany).textFieldStyle(.roundedBorder)
                         TextField("Link to apply (optional)", text: $m.checkLink).textFieldStyle(.roundedBorder)
                     }
+                    if !model.checkLink.trimmed.isEmpty { pageRow }
                     HStack {
                         Button { paste() } label: { Label("Paste", systemImage: "doc.on.clipboard") }
-                        Button("Clear") { model.checkText = ""; model.checkLink = ""; model.checkCompany = "" }
+                        Button("Clear") { model.checkText = ""; model.checkLink = ""; model.checkCompany = ""; model.checkPageText = ""; readFailed = false }
                             .disabled(result.verdict == .empty)
                         Spacer()
                         Button { model.open("https://reportfraud.ftc.gov/") } label: { Label("Report a scam to the FTC", systemImage: "exclamationmark.bubble") }
@@ -47,6 +51,40 @@ struct CheckJobView: View {
             .frame(maxWidth: 820, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        .onChange(of: model.checkLink) { model.checkPageText = ""; readFailed = false }
+        .task {
+            if model.checkReadPageNext { model.checkReadPageNext = false; await readPage() }
+        }
+    }
+
+    /// Reads the job's page, so the check covers the whole posting and not just what was pasted.
+    @ViewBuilder private var pageRow: some View {
+        HStack(spacing: 8) {
+            if reading {
+                ProgressView().controlSize(.small)
+                Text("Reading the page…").foregroundStyle(.secondary)
+            } else if !model.checkPageText.isEmpty {
+                Image(systemName: "doc.text.magnifyingglass").foregroundStyle(.green)
+                Text("Also checking the page (\(model.checkPageText.split(separator: " ").count) words)").foregroundStyle(.secondary)
+                Button("Don't include") { model.checkPageText = "" }.buttonStyle(.link)
+            } else {
+                Button { Task { await readPage() } } label: { Label("Read the link's page too", systemImage: "doc.text.magnifyingglass") }
+                    .help("WFH Scout downloads the page's text (nothing is clicked or submitted) and checks the whole posting")
+                if readFailed { Text("Couldn't read that page. Some sites only show jobs in a browser.").font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer()
+        }
+        .font(.callout)
+    }
+
+    private func readPage() async {
+        let link = model.checkLink.trimmed
+        guard !link.isEmpty, !reading else { return }
+        reading = true; readFailed = false
+        let text = await readJobPage(link)
+        reading = false
+        guard model.checkLink.trimmed == link else { return }   // the link changed while reading
+        if let t = text { model.checkPageText = t } else { readFailed = true }
     }
 
     private func paste() {

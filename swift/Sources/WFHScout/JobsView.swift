@@ -329,6 +329,7 @@ struct JobRow: View {
                         Button(applied ? "Mark as not applied" : "Mark as applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
                         Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
                         Button("Hide this job") { model.hide(j) }
+                        Button("Check for scams") { model.checkForScams(j) }
                         Button("Report as a scam…", role: .destructive) { model.reportScam(j) }
                         Divider()
                         Menu("Copy my details") {
@@ -365,6 +366,7 @@ struct JobRow: View {
             Divider()
             Button(applied ? "Not applied" : "Mark applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
             Button("Hide") { model.hide(j) }
+            Button("Check for scams") { model.checkForScams(j) }
             Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string) }
         }
     }
