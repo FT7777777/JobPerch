@@ -1,7 +1,7 @@
 {
- "version": "2.3.2",
- "notes": "**Interviews on your calendar.** On Applied, an application marked Interview has **Set interview time**: pick the date, time and length, and paste the meeting link or phone number. **Save and add to Calendar** opens it in the Mac's Calendar app (one click to add), with an alert an hour before. Setting a time also marks the application as Interview. **A reminder an hour before** each interview, pointing you to your prep. **Next interview** at the top of Applied: who, when (\"tomorrow at 10:00 AM\"), a Join link button and Prepare. **Research a company** from its page (click a company's name on any job): employee reviews on Glassdoor and Indeed, what people say on Reddit, Better Business Bureau complaints, scam reports and the company on LinkedIn.",
+ "version": "2.3.3",
+ "notes": "**Job market insights**, from the jobs in your latest search (click Insights under the job count on Jobs, or Search \u203a Job Market Insights\u2026):   - overall typical pay, and how many jobs come with health insurance, need no degree, or are quick to apply   - for each job type: how many jobs, typical pay and the usual range, health insurance, no degree, and daytime hours (no nights or weekends). Types that match your resume get a star; click one to see its jobs.   - the best-paying companies, with yearly pay for full-time work; click one to see its page Handy for deciding which kinds of jobs are worth your energy, and for knowing what to say when a job asks for your pay expectations.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "07535f6a07a73db6b47ba6381c95473b78193e69540e4750c8a71c93f637be50",
+ "sha256": "77ee62905e72e813ad82bef9e139bdfe7c132ab093eb04565ae9e5a4a29070c9",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
