@@ -1,7 +1,7 @@
 {
- "version": "2.3.7",
- "notes": "**Keyboard shortcuts for the job list:** \u2191 and \u2193 move between jobs (the selected one is outlined and scrolled into view), Space opens or closes its details, Return applies, S saves it, H hides it (and moves to the next job) and C opens the company's page. Clicking a job selects it too, so you can mix clicking and keys. A reminder of the keys sits under the filter bar.",
+ "version": "2.3.8",
+ "notes": "**Midnight black.** A new pure black background, now the standard look (copies using the old default switch over once). It always uses dark mode so text stays light and easy to read. The Deep ocean background is darker too, and you can still pick Deep ocean or Soft tint in Settings \u203a Appearance \u203a Background.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "2507677cb214c787257bc47afaba367634b5774b8d8766b28f48bd548842177e",
+ "sha256": "110b0d1293131eedbff0c20d38da623b95548ebcbf87944eb9c1821cf16eeb9b",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
