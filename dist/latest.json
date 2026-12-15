@@ -1,7 +1,7 @@
 {
- "version": "2.1.7",
- "notes": "**Check a Job**, a new page in the sidebar (or Search \u203a Check a Job for Scams\u2026, \u21e7\u2318K). Got a job offer by text, email, LinkedIn or WhatsApp? Paste it in (plus the company and link, if you have them) and WFH Scout says Likely a scam, Be careful or No warning signs found, with each reason in plain words. Nothing you paste leaves your Mac. It knows where 50 big employers really hire (Concentrix, TTEC, Alorica, Foundever, Teleperformance, Robert Half, UnitedHealth, Humana, Amazon and more), so it catches lookalike sites like \"concentrix-careers-hiring.com\" and emails from addresses that aren't the company's, and gives you a button to find that employer's real jobs. It also spots the signs that show up in messages: being contacted out of the blue, moving the chat to WhatsApp or Telegram, pay quoted per day, \"1\u20132 hours a day\", and requests to keep it secret. Copy a check to send to a friend, report a scam to the FTC in one click, and a short \"How to spot a job scam\" guide. The scam filter on your job list now catches \"task\" scams (rate apps or products, complete sets of orders, \"unlock your commission\"), the most reported job scam right now, and anything asking you to deposit money or crypto.",
+ "version": "2.1.8",
+ "notes": "**Check for scams** on every job (in its \u2026 menu, or right-click it). It opens Check a Job already filled in with the job, company and link, and reads the job's whole page, so you can double-check anything that feels off before you apply. Check a Job can read a link's page too: paste a link someone sent you and click **Read the link's page too**. WFH Scout downloads just the page's text (nothing is clicked or submitted) and checks the whole posting, not only the message. Click Don't include to leave it out.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "4c959e87206ea317193111ec0e788b4f66a3096a2d8541ff8c5dfa7d79ba671a",
+ "sha256": "3cc776c900f66982b74f463fe5cc4885e425bc0c5fdcc5f08e294e20833c0a8e",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
