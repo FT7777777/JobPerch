@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.9 — Dec 15, 2026
+- **Today's plan.** Top picks has a **Start today's 4** button: your best jobs for today, as many as you have left to reach your daily goal (5 if you don't use a goal), one at a time in Apply mode. They're chosen for resume match, stars, verified employers, low competition and freshness, and likely ghost jobs are left out.
+- On a tired day (you checked in tired or drained, or Low-energy mode is on) it picks only quick applications. When you've met today's goal, Top picks says so 🎉.
+
 ## 2.3.8 — Dec 15, 2026
 - **Midnight black.** A new pure black background, now the standard look (copies using the old default switch over once). It always uses dark mode so text stays light and easy to read. The Deep ocean background is darker too, and you can still pick Deep ocean or Soft tint in Settings › Appearance › Background.
 

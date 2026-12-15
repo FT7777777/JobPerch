@@ -26,7 +26,9 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
-                if s.showTopPicks && model.viewingHistory == nil && !model.searching { TopPicks(jobs: jobs) }
+                if s.showTopPicks && model.viewingHistory == nil && !model.searching {
+                    TopPicks(jobs: jobs, startPlan: { applyQueue = ApplyQueue(jobs: $0) })
+                }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 if !jobs.isEmpty {
@@ -1106,6 +1108,18 @@ struct ApplyModeView: View {
 struct TopPicks: View {
     @Environment(AppModel.self) private var model
     let jobs: [Job]
+    var startPlan: ([Job]) -> Void = { _ in }
+
+    /// Today's plan: as many of the best jobs as you have left for today's goal (5 without a goal),
+    /// only quick applications if you checked in tired, never likely ghost jobs.
+    private var plan: (jobs: [Job], tired: Bool) {
+        let tired = (model.todayEnergy ?? 0) >= 4 || model.settings.lowEnergy
+        let goal = model.settings.dailyGoal
+        let left = goal > 0 ? max(0, goal - model.stats.today) : 5
+        var pool = jobs.filter { !model.isApplied($0) && !model.isHidden($0) && ghostHint($0) == nil }
+        if tired { pool = pool.filter { effortOf($0).level == 1 } }
+        return (Array(pool.sorted { score($0) > score($1) }.prefix(left)), tired)
+    }
     private func score(_ j: Job) -> Double {
         var x = j.stars * 2
         if j.isNew { x += 2 }
@@ -1128,6 +1142,18 @@ struct TopPicks: View {
                 HStack {
                     Label("Top picks for you", systemImage: "sparkles").font(.sTitle3.bold()).foregroundStyle(.yellow)
                     Spacer()
+                    let p = plan
+                    if !p.jobs.isEmpty {
+                        Button { startPlan(p.jobs) } label: {
+                            Label("Start today's \(p.jobs.count)" + (p.tired ? " (quick ones)" : ""), systemImage: p.tired ? "bolt.fill" : "play.fill")
+                                .font(.sHeadline)
+                        }
+                        .buttonStyle(.borderedProminent).tint(.yellow).foregroundStyle(.black).controlSize(.large)
+                        .help(p.tired ? "The best quick applications for a low-energy day, one at a time in Apply mode"
+                                      : "Your best \(p.jobs.count) jobs for today, one at a time in Apply mode (matching your resume, well rated, not ghost jobs)")
+                    } else if model.settings.dailyGoal > 0 && model.stats.today >= model.settings.dailyGoal {
+                        Label("Today's goal done 🎉", systemImage: "checkmark.seal.fill").font(.sCallout.bold()).foregroundStyle(.green)
+                    }
                     Button { var x = model.settings; x.showTopPicks = false; model.settings = x } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless).help("Hide Top picks (turn back on in Settings › Appearance)")
                 }
