@@ -14,6 +14,7 @@ enum Entry {
             print("self-test: \(store.companies.count) companies, \(boards) job boards, version \(AppInfo.version)")
             exit(store.companies.count > 1000 && boards >= 17 ? 0 : 1)
         }
+        if CommandLine.arguments.contains("--ui-test") { UITest.on = true }   // the build's window check: see UITest.swift
         if CommandLine.arguments.contains("--auto-search") {
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
             exit(0)
@@ -25,6 +26,7 @@ enum Entry {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if UITest.on { return }
         MainActor.assumeIsolated { _ = SelfInstall.runIfNeeded() }
     }
     func applicationWillTerminate(_ notification: Notification) {
@@ -187,6 +189,7 @@ struct ContentView: View {
                 guard !startApplied else { return }
                 startApplied = true
                 if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
+                if UITest.on { Task { await UITest.run(model) }; return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { model.showWhatsNewIfUpdated() }
             }
         } detail: {

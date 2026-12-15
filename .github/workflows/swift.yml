@@ -40,6 +40,10 @@ jobs:
         run: swift build -c release --arch arm64 --arch x86_64
       - name: Make app bundle, DMG and zip
         run: bash scripts/bundle.sh
+      - name: Check the app window (UI smoke test)
+        # Opens the real app with sample data in a throwaway folder, visits every page and the main windows, and quits.
+        # A crash, or no clean exit within 3 minutes, stops the release here.
+        run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
       - uses: actions/upload-artifact@v4
         with:
           name: WFHScout-swift

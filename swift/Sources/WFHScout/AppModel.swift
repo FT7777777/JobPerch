@@ -181,7 +181,7 @@ final class AppModel {
     nonisolated(unsafe) static weak var current: AppModel?
 
     init() {
-        store = Store()
+        store = UITest.on ? Store(dir: UITest.dir) : Store()   // the build's window check never touches your data
         scanner = ScoutCore.Scanner(store: store)
         updater = Updater()
         // Progress can change hundreds of times a second; the window refreshes at most ~6 times a second.
@@ -193,7 +193,7 @@ final class AppModel {
         // Start with a fresh view unless you chose to remember it.
         if !state.settings.rememberView && state.settings.viewIsCustom { var x = state.settings; x.resetView(); saveSettings(x) }
         AppModel.current = self
-        Task { await startup() }
+        if !UITest.on { Task { await startup() } }
     }
 
     // MARK: loading

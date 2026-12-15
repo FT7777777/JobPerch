@@ -4,6 +4,7 @@ Every version installs itself automatically. To install fresh, download the late
 
 ## 2.3.16 — Dec 15, 2026
 - **Fixed: WFHbook could quit when opening.** Adding the Today page made 10 pages, and the shortcut for a tenth page (⌘10) can't exist, which could stop the app while building its menus. ⌘1–⌘9 now go to the first nine pages.
+- **A new safety check before every release:** the build now opens the real app with sample data, visits every page and the main windows, and only publishes the update if nothing crashed or froze.
 
 ## 2.3.15 — Dec 15, 2026
 - **What's working** (on Applied): your own interview rates by job type, by where you applied (the company's own site or a job board), by resume match, by effort and by how soon you applied after a job was posted, with the best group in each marked. It shows where your time pays off.
