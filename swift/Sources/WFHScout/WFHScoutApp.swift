@@ -177,95 +177,60 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { model.page.sidebarParent }, set: { model.page = $0 ?? .jobs })) {
-                ForEach(SidebarItem.groups, id: \.title) { g in
-                    Section {
-                        ForEach(g.items) { s in
-                            SidebarRow(item: s).badge(badge(s)).tag(s)
-                        }
-                    } header: {
-                        Text(g.title).font(.sCallout.bold())
-                    }
-                }
-                QuickSearchesSection()
-            }
-            .environment(\.sidebarRowSize, .large)
-            .navigationSplitViewColumnWidth(min: 240, ideal: 280)
-            .safeAreaInset(edge: .bottom) { SidebarFooter() }
-            .onAppear {
-                guard !startApplied else { return }
-                startApplied = true
-                if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
-                if UITest.on { Task { await UITest.run(model) }; return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { model.showWhatsNewIfUpdated() }
-            }
+            sidebar
         } detail: {
-            Group {
-                switch model.page {
-                case .jobs: JobsView()
-                case .companies: CompaniesView()
-                case .add: AddCompaniesView()
-                case .applied: AppliedView()
-                case .achievements: AchievementsView()
-                case .saved: SavedView()
-                case .sites: JobSitesView()
-                case .history: HistoryView(openJobs: { model.page = .jobs })
-                case .check: CheckJobView()
-                case .today: TodayView()
+            detail
+        }
+        .modifier(WindowOverlays())
+        .modifier(ResumeDropping())
+        .modifier(WindowSheets())
+        .modifier(MoreWindowSheets())
+    }
+
+    private var sidebar: some View {
+        List(selection: Binding(get: { model.page.sidebarParent }, set: { model.page = $0 ?? .jobs })) {
+            ForEach(SidebarItem.groups, id: \.title) { g in
+                Section {
+                    ForEach(g.items) { s in
+                        SidebarRow(item: s).badge(badge(s)).tag(s)
+                    }
+                } header: {
+                    Text(g.title).font(.sCallout.bold())
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { AppBackdrop() }
-            .navigationTitle(model.page.rawValue)
-            .navigationSubtitle(model.page.subtitle)
+            QuickSearchesSection()
         }
-        .overlay(alignment: .bottom) { ToastView() }
-        .overlay(alignment: .top) { ApplyCheckBanner() }
-        .overlay(alignment: .topTrailing) { AchievementPopup() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.appBecameActive() }
-        .fileImporter(isPresented: Binding(get: { model.pickingResume }, set: { model.pickingResume = $0 }), allowedContentTypes: AppModel.resumeTypes) { r in
-            if let u = try? r.get() { model.importResume(u) }
+        .environment(\.sidebarRowSize, .large)
+        .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+        .safeAreaInset(edge: .bottom) { SidebarFooter() }
+        .onAppear {
+            guard !startApplied else { return }
+            startApplied = true
+            if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
+            if UITest.on { Task { await UITest.run(model) }; return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { model.showWhatsNewIfUpdated() }
         }
-        // Drop a resume file anywhere on the window.
-        .dropDestination(for: URL.self) { urls, _ in
-            guard let u = urls.first(where: AppModel.isResumeFile) else { return false }
-            model.importResume(u)
-            return true
-        } isTargeted: { model.resumeDropTarget = $0 }
-        .overlay {
-            if model.resumeDropTarget {
-                VStack(spacing: 10) {
-                    Image(systemName: "doc.badge.plus").font(.system(size: 44)).foregroundStyle(.teal)
-                    Text("Drop your resume to add it").font(.sTitle2.bold())
-                    Text("PDF, Word, RTF or text. It stays on your Mac.").foregroundStyle(.secondary)
-                }
-                .padding(36).glassCard(cornerRadius: 20)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.teal.opacity(0.12))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.teal, style: StrokeStyle(lineWidth: 3, dash: [10, 6])).padding(8))
-                .allowsHitTesting(false)
+    }
+
+    private var detail: some View {
+        Group {
+            switch model.page {
+            case .jobs: JobsView()
+            case .companies: CompaniesView()
+            case .add: AddCompaniesView()
+            case .applied: AppliedView()
+            case .achievements: AchievementsView()
+            case .saved: SavedView()
+            case .sites: JobSitesView()
+            case .history: HistoryView(openJobs: { model.page = .jobs })
+            case .check: CheckJobView()
+            case .today: TodayView()
             }
         }
-        .sheet(item: Binding(get: { model.companySheet }, set: { model.companySheet = $0 })) { ref in
-            CompanySheet(name: ref.name).environment(model).modifier(AppLook(s: model.settings))
-        }
-        .background {
-            // ⌘1…⌘7 jump between pages.
-            // ⌘1–⌘9 for the first nine pages (there's no ⌘10: a two-digit key can't be a shortcut, and would crash).
-            ForEach(Array(SidebarItem.allCases.prefix(9).enumerated()), id: \.offset) { i, item in
-                Button("") { model.page = item }.keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: .command).hidden()
-            }
-        }
-        .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
-        .sheet(isPresented: Binding(get: { !model.whatsNew.isEmpty }, set: { if !$0 { model.whatsNew = []; model.markWhatsNewSeen() } })) {
-            WhatsNewView().environment(model).modifier(AppLook(s: model.settings))
-        }
-        .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
-        .sheet(isPresented: Binding(get: { model.showWeek }, set: { model.showWeek = $0 })) { WeekReportView().environment(model).modifier(AppLook(s: model.settings)) }
-        .sheet(item: Binding(get: { model.offerSheet }, set: { model.offerSheet = $0 })) { r in OfferSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
-        .sheet(isPresented: Binding(get: { model.showOffers }, set: { model.showOffers = $0 })) { OffersView().environment(model).modifier(AppLook(s: model.settings)) }
-        .sheet(item: Binding(get: { model.interviewSheet }, set: { model.interviewSheet = $0 })) { r in InterviewTimeSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
-        .sheet(item: Binding(get: { model.resumeFit }, set: { model.resumeFit = $0 })) { _ in ResumeFitSheet().environment(model).modifier(AppLook(s: model.settings)) }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { AppBackdrop() }
+        .navigationTitle(model.page.rawValue)
+        .navigationSubtitle(model.page.subtitle)
     }
 
     private func badge(_ s: SidebarItem) -> Int {
@@ -723,5 +688,80 @@ struct WhatsNewView: View {
         }
         .frame(width: 680, height: 640)
         .background { AppBackdrop() }
+    }
+}
+
+struct WindowOverlays: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        content
+        .overlay(alignment: .bottom) { ToastView() }
+        .overlay(alignment: .top) { ApplyCheckBanner() }
+        .overlay(alignment: .topTrailing) { AchievementPopup() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.appBecameActive() }
+        .background {
+            // ⌘1…⌘7 jump between pages.
+            // ⌘1–⌘9 for the first nine pages (there's no ⌘10: a two-digit key can't be a shortcut, and would crash).
+            ForEach(Array(SidebarItem.allCases.prefix(9).enumerated()), id: \.offset) { i, item in
+                Button("") { model.page = item }.keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: .command).hidden()
+            }
+        }
+    }
+}
+
+struct ResumeDropping: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        content
+        .fileImporter(isPresented: Binding(get: { model.pickingResume }, set: { model.pickingResume = $0 }), allowedContentTypes: AppModel.resumeTypes) { r in
+            if let u = try? r.get() { model.importResume(u) }
+        }
+        // Drop a resume file anywhere on the window.
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let u = urls.first(where: AppModel.isResumeFile) else { return false }
+            model.importResume(u)
+            return true
+        } isTargeted: { model.resumeDropTarget = $0 }
+        .overlay {
+            if model.resumeDropTarget {
+                VStack(spacing: 10) {
+                    Image(systemName: "doc.badge.plus").font(.system(size: 44)).foregroundStyle(.teal)
+                    Text("Drop your resume to add it").font(.sTitle2.bold())
+                    Text("PDF, Word, RTF or text. It stays on your Mac.").foregroundStyle(.secondary)
+                }
+                .padding(36).glassCard(cornerRadius: 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.teal.opacity(0.12))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.teal, style: StrokeStyle(lineWidth: 3, dash: [10, 6])).padding(8))
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+struct WindowSheets: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        content
+        .sheet(item: Binding(get: { model.companySheet }, set: { model.companySheet = $0 })) { ref in
+            CompanySheet(name: ref.name).environment(model).modifier(AppLook(s: model.settings))
+        }
+        .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
+        .sheet(isPresented: Binding(get: { !model.whatsNew.isEmpty }, set: { if !$0 { model.whatsNew = []; model.markWhatsNewSeen() } })) {
+            WhatsNewView().environment(model).modifier(AppLook(s: model.settings))
+        }
+        .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
+    }
+}
+
+struct MoreWindowSheets: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        content
+        .sheet(isPresented: Binding(get: { model.showWeek }, set: { model.showWeek = $0 })) { WeekReportView().environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(item: Binding(get: { model.offerSheet }, set: { model.offerSheet = $0 })) { r in OfferSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(isPresented: Binding(get: { model.showOffers }, set: { model.showOffers = $0 })) { OffersView().environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(item: Binding(get: { model.interviewSheet }, set: { model.interviewSheet = $0 })) { r in InterviewTimeSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(item: Binding(get: { model.resumeFit }, set: { model.resumeFit = $0 })) { _ in ResumeFitSheet().environment(model).modifier(AppLook(s: model.settings)) }
     }
 }
