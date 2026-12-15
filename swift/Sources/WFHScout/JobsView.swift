@@ -500,6 +500,10 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
     } else if daysListed(j) >= 45 {
         f.append(JobFact(icon: "hourglass", text: "Listed \(daysListed(j)) days", color: .orange))
     }
+    // The posting's hours, in your own time zone ("12–8 PM your time" for a 9–5 Pacific job).
+    if let y = yourHours(j.reqs.schedule) {
+        f.append(JobFact(icon: y.late ? "moon" : y.early ? "sunrise" : "clock", text: y.text, color: y.late || y.early ? .orange : plain))
+    }
     // At-a-glance requirements: things that decide whether you can take the job.
     for h in j.reqs.highlights {
         let warn = h.contains("Mac") || h.contains("Windows") || h == "No benefits" || h == "Your own computer"
@@ -1297,7 +1301,7 @@ struct RequirementsSection: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Requirements & schedule").font(.sCaption.bold())
             row("Experience", "person.badge.clock", reqs.experience, .teal)
-            row("Schedule", "clock", reqs.schedule, .blue)
+            row("Schedule", "clock", reqs.schedule + (yourHours(reqs.schedule).map { [$0.text] } ?? []), .blue)
             row("Your setup", "desktopcomputer", reqs.setup, .indigo)
             row("Also needed", "checklist", reqs.other, .purple)
             row("Benefits", "heart.text.square", reqs.benefits, .green)

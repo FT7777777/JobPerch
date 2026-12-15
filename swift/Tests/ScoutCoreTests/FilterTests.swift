@@ -192,6 +192,28 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testYourHours() {
+        let et = TimeZone(identifier: "America/New_York")!, pt = TimeZone(identifier: "America/Los_Angeles")!
+        let winter = Date(timeIntervalSince1970: 1_765_800_000)   // mid-December
+        // Read from a posting, then converted.
+        let r = jobRequirements("Hours are 9am - 5pm Pacific, Monday through Friday.")
+        XCTAssertTrue(r.schedule.contains("9 AM–5 PM PT"))
+        let y = yourHours(r.schedule, in: et, on: winter)
+        XCTAssertEqual(y?.text, "12–8 PM your time")
+        XCTAssertEqual(y?.late, true)
+        XCTAssertEqual(y?.early, false)
+        // East Coast hours for someone on the West Coast start very early.
+        let w = yourHours(["8 AM–5 PM ET"], in: pt, on: winter)
+        XCTAssertEqual(w?.text, "5 AM–2 PM your time")
+        XCTAssertEqual(w?.early, true)
+        // Overnight shifts wrap past midnight.
+        XCTAssertEqual(yourHours(["10 PM–6 AM CT"], in: et, on: winter)?.text, "11 PM–7 AM your time")
+        // Same zone, or no zone: nothing to convert.
+        XCTAssertNil(yourHours(["9 AM–5 PM ET"], in: et, on: winter))
+        XCTAssertNil(yourHours(["9 AM–5 PM"], in: et, on: winter))
+        XCTAssertNil(yourHours(["Monday–Friday"], in: et, on: winter))
+    }
+
     func testClosingDate() {
         let cal = Calendar.current
         let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 12))!

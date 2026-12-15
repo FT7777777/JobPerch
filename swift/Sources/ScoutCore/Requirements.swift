@@ -227,3 +227,55 @@ public func daysUntilClose(_ j: Job, now: Date = Date()) -> Int? {
     let cal = Calendar.current
     return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: c)).day
 }
+
+// MARK: - Working hours in your own time zone
+//
+// "9 AM–5 PM PT" means noon–8 PM for someone in Georgia. The app reads the hours and zone from the
+// posting, then shows them in the time zone your Mac is set to, and flags very early starts or late ends.
+
+public struct YourHours: Equatable, Sendable {
+    /// Like "12–8 PM your time".
+    public let text: String
+    /// Starts before 7 AM your time.
+    public let early: Bool
+    /// Ends after 7 PM your time (or runs past midnight).
+    public let late: Bool
+}
+
+private let reHoursLabel = Rx(#"^(\d{1,2})(?::(\d{2}))? (AM|PM)–(\d{1,2})(?::(\d{2}))? (AM|PM) (ET|CT|MT|PT)$"#)
+private let usZones = ["ET": "America/New_York", "CT": "America/Chicago", "MT": "America/Denver", "PT": "America/Los_Angeles"]
+
+private func minutesOfDay(_ h: String, _ m: String, _ ap: String) -> Int? {
+    guard let hh = Int(h), (1...12).contains(hh) else { return nil }
+    let mm = Int(m) ?? 0
+    return ((hh % 12) + (ap == "PM" ? 12 : 0)) * 60 + mm
+}
+
+/// A time of day like "8 PM", "8:30 AM", "12 PM".
+func clockText(_ minutes: Int, ampm: Bool = true) -> String {
+    let m = ((minutes % 1440) + 1440) % 1440
+    let h24 = m / 60, mm = m % 60
+    let h12 = h24 % 12 == 0 ? 12 : h24 % 12
+    return "\(h12)" + (mm == 0 ? "" : String(format: ":%02d", mm)) + (ampm ? (h24 < 12 ? " AM" : " PM") : "")
+}
+
+/// The posting's hours (one of its schedule labels, like "9 AM–5 PM PT") in your time zone.
+/// Nil when the posting gives no time zone, or it's the same as yours.
+public func yourHours(_ schedule: [String], in tz: TimeZone = .current, on date: Date = Date()) -> YourHours? {
+    for label in schedule {
+        guard let g = reHoursLabel.groups(label), let zoneID = usZones[g[7]], let theirs = TimeZone(identifier: zoneID),
+              let start = minutesOfDay(g[1], g[2], g[3]), let end = minutesOfDay(g[4], g[5], g[6]) else { continue }
+        let shift = (tz.secondsFromGMT(for: date) - theirs.secondsFromGMT(for: date)) / 60
+        if shift == 0 { return nil }
+        let s = start + shift
+        var e = end + shift
+        if e <= s { e += 1440 }   // overnight shift
+        let sDay = ((s % 1440) + 1440) % 1440
+        let eDay = sDay + (e - s)
+        // "12–8 PM" when both are in the same half of the day, otherwise "7 AM–3 PM".
+        let samePart = (sDay < 720) == ((eDay % 1440) < 720) && eDay < 1440
+        let text = (samePart ? clockText(sDay, ampm: false) : clockText(sDay)) + "–" + clockText(eDay) + " your time"
+        return YourHours(text: text, early: sDay < 7 * 60, late: eDay > 19 * 60)
+    }
+    return nil
+}

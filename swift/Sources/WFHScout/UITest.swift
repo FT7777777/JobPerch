@@ -51,7 +51,7 @@ enum UITest {
             j.listedSince = now.addingTimeInterval(-Double(i * 3) * 86400)
             j.skills = ["Microsoft Office", "Salesforce", "Epic"].prefix(i % 4).map { $0 }
             j.applyMins = [5, 12, 25][i % 3]
-            j.reqs = jobRequirements("Monday through Friday, 9 AM - 5 PM Eastern. 1 year of call center experience. Typing 35 WPM. Health insurance, 401(k) and paid time off." + (i % 5 == 0 ? " Mac computers are not supported." : ""))
+            j.reqs = jobRequirements("Monday through Friday, " + (i % 2 == 0 ? "9 AM - 5 PM Eastern" : "8 AM - 4:30 PM Pacific") + ". 1 year of call center experience. Typing 35 WPM. Health insurance, 401(k) and paid time off." + (i % 5 == 0 ? " Mac computers are not supported." : ""))
             jobs.append(j)
         }
         var resume = ResumeProfile(); resume.categories = [Cat.health, Cat.service]; resume.titleWords = ["billing", "support"]; resume.skills = ["Epic", "Salesforce"]; resume.years = 5

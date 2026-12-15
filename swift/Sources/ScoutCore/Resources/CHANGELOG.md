@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.20 — Dec 15, 2026
+- **Hours in your own time.** When a posting gives its hours with a time zone ("9am–5pm Pacific"), WFHbook shows them in your time too: "12–8 PM your time". Shifts that start before 7 AM or end after 7 PM your time are marked in orange, so a late finish doesn't surprise you after you're hired.
+
 ## 2.3.19 — Dec 15, 2026
 - **Application deadlines.** When a posting says when applications close ("Apply by December 20", "Deadline: Jan 5", "Applications close 12/20"), WFHbook picks out the date. Jobs closing within two weeks say so ("Closes in 2 days", in orange when it's 3 days or less), Today lists jobs closing in the next 3 days, and you can sort by **Closing soon**. Deadlines fill in from your next search.
 
