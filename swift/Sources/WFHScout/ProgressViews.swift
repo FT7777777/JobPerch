@@ -103,12 +103,12 @@ struct AppliedView: View {
                                 ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
                             }.labelsHidden()
                             if t.status == "Interview" {
-                                Button { prep = PrepRef(id: t.job.id) } label: {
+                                Button { prep = PrepRef(id: t.job.id); model.tally(Counter.prepOpened) } label: {
                                     Label("Prepare", systemImage: "list.bullet.clipboard").font(.caption)
                                 }
                                 .buttonStyle(.link)
                                 .help("Practice questions for this kind of job, a checklist for remote interviews, and your notes")
-                                Button { copyText(thankYouNote(t, model)); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
+                                Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
                                     Label("Thank-you note", systemImage: "envelope").font(.caption)
                                 }
                                 .buttonStyle(.link)
@@ -277,6 +277,13 @@ struct AchievementGroupSection: View {
                 HStack {
                     Text(group).font(.title3.bold())
                     Text("\(done) / \(inGroup.count)").foregroundStyle(.secondary)
+                    if group != completionGroup && done == inGroup.count {
+                        Label("Complete", systemImage: "checkmark.seal.fill").font(.callout.bold()).foregroundStyle(.purple)
+                    }
+                    if group == completionGroup {
+                        Text("Finish every badge in a category to earn its completion badge, and all of them for Hall of Fame.")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
                 }
                 .padding(.top, 6)
                 BadgeGrid(list: items)
@@ -294,14 +301,15 @@ struct BadgeGrid: View {
     }
 }
 
-/// Bronze → silver → gold → platinum → diamond colors by tier.
+/// Bronze → silver → gold → emerald → diamond colors by tier; completion badges are royal purple, Hall of Fame is rainbow gold.
 func tierColors(_ tier: Int) -> [Color] {
     switch tier {
     case ...2: return [Color(red: 0.85, green: 0.55, blue: 0.3), Color(red: 0.65, green: 0.38, blue: 0.2)]
     case 3...4: return [Color(white: 0.82), Color(white: 0.55)]
     case 5...6: return [.yellow, .orange]
     case 7...9: return [.mint, .green, .teal]
-    case 11...: return [Color(white: 0.97), Color(red: 0.75, green: 0.85, blue: 0.9), Color(white: 0.6)]   // platinum
+    case 11...: return [.yellow, .orange, .pink, .purple]   // Hall of Fame
+    case 10: return [Color(red: 0.6, green: 0.4, blue: 1.0), Color(red: 0.35, green: 0.15, blue: 0.7)]   // category complete
     default: return [.cyan, .blue, .indigo]
     }
 }
@@ -346,7 +354,8 @@ struct BadgeView: View {
         case 3...4: return "SILVER"
         case 5...6: return "GOLD"
         case 7...9: return "EMERALD"
-        case 11...: return "PLATINUM"
+        case 11...: return "HALL OF FAME"
+        case 10: return "COMPLETE"
         default: return "DIAMOND"
         }
     }
@@ -511,7 +520,7 @@ struct InterviewPrepView: View {
                         HStack(spacing: 10) {
                             Button { model.open(t.job.applyURL) } label: { Label("Reread the job listing", systemImage: "doc.text") }
                             Button { dismiss(); let name = t.job.company; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.companySheet = CompanyRef(name: name) } } label: { Label("About \(t.job.company)", systemImage: "building.2") }
-                            Button { copyText(thankYouNote(t, model)); model.show("Thank-you note copied") } label: { Label("Copy thank-you note", systemImage: "envelope") }
+                            Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied") } label: { Label("Copy thank-you note", systemImage: "envelope") }
                         }
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Practice out loud").font(.headline)

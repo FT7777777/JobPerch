@@ -128,12 +128,26 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(st.days, 7, "other settings are kept")
     }
 
-    func testPlatinum() {
+    func testCompletionBadges() {
         var s = AppState()
         let r = achievements(&s)
-        XCTAssertEqual(r.all.first?.id, platinumID)
+        XCTAssertEqual(r.all.first?.id, overallBadgeID)
         XCTAssertNil(r.all.first?.unlocked)
-        XCTAssertEqual(r.all.first?.goal, r.all.count - 1)
+        let completions = r.all.filter { $0.group == completionGroup && $0.id != overallBadgeID }
+        XCTAssertEqual(completions.count, achievementGroups.count - 1, "one per category")
+        XCTAssertEqual(r.all.first?.goal, completions.count)
+        // Each category's badge counts that category's badges.
+        for c in completions {
+            let g = achievementGroups.first { "complete-" + slug($0) == c.id }
+            XCTAssertNotNil(g)
+            XCTAssertEqual(c.goal, r.all.filter { $0.group == g }.count)
+        }
+        // Earning every badge in a category unlocks its completion badge.
+        for a in r.all where a.group == "Timing" { s.unlocked[a.id] = Date() }
+        let r2 = achievements(&s)
+        XCTAssertNotNil(r2.all.first { $0.id == "complete-" + slug("Timing") }?.unlocked)
+        XCTAssertNil(r2.all.first?.unlocked)
+        XCTAssertFalse(r.all.contains { $0.id == "platinum" })
     }
 
     func testAlerts() {

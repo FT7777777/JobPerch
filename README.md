@@ -61,7 +61,7 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 ### 📈 Track
 - **Applied tracker** with statuses, notes, follow-up reminders and a spreadsheet export.
 - **Daily goal** with a progress ring and an evening reminder.
-- **Two-week activity chart** and **nearly 500 achievements**, including a Platinum Trophy.
+- **Two-week activity chart** and **over 500 achievements**, with a completion badge for every category and Hall of Fame for finishing them all.
 
 ### 🤖 Grows by itself
 - Finds new employers and job boards **on your Mac** after searches, and checks them before adding them.

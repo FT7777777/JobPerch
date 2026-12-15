@@ -340,7 +340,7 @@ struct JobRow: View {
                                 Text("Add them in Settings › My details")
                             }
                         }
-                        Button("Copy a cover note") { copyText(coverNote(j, model)); model.show("Cover note copied. Paste it and make it yours") }
+                        Button("Copy a cover note") { copyText(coverNote(j, model)); model.tally(Counter.coverNotes); model.show("Cover note copied. Paste it and make it yours") }
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
@@ -474,7 +474,7 @@ struct JobDetails: View {
             HStack {
                 if !j.followUrl.isEmpty && j.followUrl != j.url { Button("Open the original listing") { model.open(j.url) }.buttonStyle(.link) }
                 Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }.buttonStyle(.link)
-                Button("Copy a cover note") { copyText(coverNote(j, model)); model.show("Cover note copied. Paste it and make it yours") }.buttonStyle(.link)
+                Button("Copy a cover note") { copyText(coverNote(j, model)); model.tally(Counter.coverNotes); model.show("Cover note copied. Paste it and make it yours") }.buttonStyle(.link)
                     .help("A short, ready-to-edit note for this job, using your details and matching skills")
             }.font(.caption)
         }
@@ -892,6 +892,7 @@ struct ApplyModeView: View {
         }
         .frame(width: 780, height: 640)
         .background { AppBackdrop() }
+        .onDisappear { if applied > 0 { model.tally(Counter.applyModeRuns) } }
     }
 
     private func next() { opened = false; withAnimation { index += 1 } }

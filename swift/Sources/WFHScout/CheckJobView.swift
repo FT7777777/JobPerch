@@ -52,6 +52,14 @@ struct CheckJobView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: model.checkLink) { model.checkPageText = ""; readFailed = false }
+        // A check counts for achievements once you stop typing for a moment.
+        .task(id: [model.checkText, model.checkLink, model.checkCompany, model.checkPageText].joined(separator: "\u{1}")) {
+            let r = checkJob(text: model.checkText + "\n" + model.checkPageText, link: model.checkLink, company: model.checkCompany)
+            guard r.verdict != .empty, model.checkText.count + model.checkLink.count >= 20 else { return }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled else { return }
+            model.noteCheck(key: (model.checkText + "|" + model.checkLink + "|" + model.checkCompany).hashValue, scam: r.verdict == .danger)
+        }
         .task {
             if model.checkReadPageNext { model.checkReadPageNext = false; await readPage() }
         }

@@ -28,6 +28,8 @@ public enum Counter {
     public static let reported = "reported"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
+    public static let coverNotes = "coverNotes", thankYous = "thankYous", prepOpened = "prepOpened", applyModeRuns = "applyModeRuns"
+    public static let jobChecks = "jobChecks", scamsCaught = "scamsCaught"
 }
 
 public struct Stats: Sendable {
@@ -36,6 +38,7 @@ public struct Stats: Sendable {
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
+    public var followUps = 0, weekdays = 0, comebacks = 0
     public var perType: [String: Int] = [:]
     public var payAtLeast: [Int: Int] = [:]
     public var counters: [String: Int] = [:]
@@ -48,7 +51,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     let today = cal.startOfDay(for: now)
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
     var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>(), systemsSeen = Set<String>()
-    var weekStarts = Set<Date>()
+    var weekStarts = Set<Date>(), weekdaySet = Set<Int>()
     for t in st.tracker.values where t.applied >= since {
         let j = t.job
         s.total += 1
@@ -62,6 +65,8 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if t.applied >= today { s.today += 1 }
         if t.applied >= monday { s.week += 1 }
         if !j.category.isEmpty { s.perType[j.category, default: 0] += 1 }
+        if t.followedUp { s.followUps += 1 }
+        weekdaySet.insert(cal.component(.weekday, from: t.applied))
         if j.category == Cat.callCenter || j.category == Cat.service || j.category == Cat.chat { s.callCenter += 1 }
         switch t.status {
         case "Interview": s.interviews += 1
@@ -90,6 +95,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if !sys.isEmpty { systemsSeen.insert(sys) }
     }
     s.types = s.perType.count
+    s.weekdays = weekdaySet.count
     s.systems = systemsSeen.count
     // Longest run of weeks in a row with at least one application.
     var wrun = 0, wprev: Date?
@@ -100,6 +106,9 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     s.companies = companies.count
     s.months = months.count
     s.activeDays = perDay.count
+    // Coming back to applying after a week or more off.
+    let days = perDay.keys.sorted()
+    for (a, b) in zip(days, days.dropFirst()) where b.timeIntervalSince(a) >= 7 * 86400 { s.comebacks += 1 }
     s.bestDay = perDay.values.max() ?? 0
     // Days you met your daily goal, and the longest run of them.
     let goal = max(st.settings.dailyGoal, 1)
@@ -326,7 +335,27 @@ private let allDefs: [Def] = {
                 { ($0.counters[Counter.autoAdded] ?? 0) + ($0.counters[Counter.catalogAdded] ?? 0) })
     d += family("hidden", "Your setup", "eye.slash", [1, 10, 50, 100], names: ["Tidy Up", "Declutter", "Clean Slate", "Minimalist"], { "Hide \(plural($0, "job")) you don't want" }, { $0.counters[Counter.hidden] ?? 0 })
     d += family("export", "Your setup", "square.and.arrow.up", [1, 5], names: ["Spreadsheet Pro", "Data Keeper"], { "Export your applications \(plural($0, "time"))" }, { $0.counters[Counter.exports] ?? 0 })
-    d += family("resume", "Your setup", "doc.text", [1], names: ["Resume Ready"], { _ in "Add your resume for match scores" }, { $0.counters[Counter.resume] ?? 0 })
+    d += family("resume", "Your setup", "doc.text", [1], names: ["Resume Ready"], { _ in "Add your resume to see how you fit each job" }, { $0.counters[Counter.resume] ?? 0 })
+
+    // Added in 2.2.1: the newer tools.
+    d += family("checks", "Staying safe", "checkmark.shield", [1, 5, 10, 25, 50], names: ["Double-Checker", "Detective", "Investigator", "Sherlock", "Scam Whisperer"],
+                { "Check \(plural($0, "job")) on Check a Job" }, { $0.counters[Counter.jobChecks] ?? 0 })
+    d += family("caught", "Staying safe", "xmark.shield", [1, 3, 10, 25], names: ["Gotcha", "Not Today", "Scam Slayer", "Scammer's Nightmare"],
+                { "Catch \(plural($0, "scam")) with Check a Job" }, { $0.counters[Counter.scamsCaught] ?? 0 })
+    d += family("followups", "Applying", "arrow.turn.up.right", [1, 5, 10, 25, 50], names: ["Checking In", "Persistent", "On Their Radar", "Follow-Through", "Can't Be Ignored"],
+                { "Follow up on \(plural($0, "application"))" }, { $0.followUps })
+    d += family("covernotes", "Applying", "envelope.open", [1, 5, 10, 25, 50], names: ["Personal Touch", "Wordsmith", "Pitch Perfect", "Cover Star", "Letter Legend"],
+                { "Copy \(plural($0, "cover note"))" }, { $0.counters[Counter.coverNotes] ?? 0 })
+    d += family("applymode", "Applying", "play.rectangle", [1, 5, 10, 25], names: ["In the Zone", "Flow State", "Assembly Line", "Apply Machine"],
+                { "Apply to jobs in Apply mode \(plural($0, "time"))" }, { $0.counters[Counter.applyModeRuns] ?? 0 })
+    d += family("prep", "Interviews & offers", "list.bullet.clipboard", [1, 5, 10], names: ["Did My Homework", "Well Prepared", "Interview Ready"],
+                { "Prepare for \(plural($0, "interview"))" }, { $0.counters[Counter.prepOpened] ?? 0 })
+    d += family("thanks", "Interviews & offers", "envelope.badge", [1, 5, 10, 25], names: ["Gracious", "Thoughtful", "Class Act", "Thank-You Champion"],
+                { "Copy \(plural($0, "thank-you note"))" }, { $0.counters[Counter.thankYous] ?? 0 })
+    d += family("weekdays", "Big days", "calendar", [3, 5, 7], names: ["Midweek Mover", "Full Work Week", "Every Day of the Week"],
+                { "Apply on \($0) different days of the week" }, { $0.weekdays })
+    d += family("comeback", "Streaks", "arrow.uturn.forward.circle", [1, 3, 5], names: ["Comeback Kid", "Back in the Game", "Phoenix"],
+                { "Get back to applying after a week or more off, \(plural($0, "time"))" }, { $0.comebacks })
     return d
 }()
 
@@ -344,20 +373,50 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         if isNew { fresh.append(a) }
         all.append(a)
     }
-    // The Platinum Trophy: every other achievement earned.
-    let earned = all.filter { $0.unlocked != nil }.count
-    var when = state.unlocked[platinumID]
-    var platNew = false
-    if when == nil && earned >= all.count { when = now; state.unlocked[platinumID] = now; platNew = true }
-    let plat = Achievement(id: platinumID, icon: "trophy.fill", name: "Platinum Trophy", desc: "Earn every other achievement",
-                           goal: all.count, have: min(earned, all.count), unlocked: when, group: "Platinum", tier: 11)
-    if platNew { fresh.append(plat) }
-    return ([plat] + all, fresh)
+    // Completion badges: one for finishing every badge in a category, and Hall of Fame for all of them.
+    var completions: [Achievement] = []
+    for (g, c) in completionBadges {
+        let inGroup = all.filter { $0.group == g }
+        guard !inGroup.isEmpty else { continue }
+        let earned = inGroup.filter { $0.unlocked != nil }.count
+        let id = "complete-" + slug(g)
+        var when = state.unlocked[id]
+        var isNew = false
+        if when == nil && earned >= inGroup.count { when = now; state.unlocked[id] = now; isNew = true }
+        let a = Achievement(id: id, icon: c.icon, name: c.name, desc: "Earn all \(inGroup.count) \(g) badges", goal: inGroup.count,
+                            have: min(earned, inGroup.count), unlocked: when, group: completionGroup, tier: 10)
+        if isNew { fresh.append(a) }
+        completions.append(a)
+    }
+    let done = completions.filter { $0.unlocked != nil }.count
+    var when = state.unlocked[overallBadgeID]
+    var overallNew = false
+    if when == nil && done >= completions.count { when = now; state.unlocked[overallBadgeID] = now; overallNew = true }
+    let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn every category's completion badge",
+                              goal: completions.count, have: min(done, completions.count), unlocked: when, group: completionGroup, tier: 11)
+    if overallNew { fresh.append(overall) }
+    return ([overall] + completions + all, fresh)
 }
 
+/// The category whose completion badges live together at the top of the Achievements page.
+public let completionGroup = "Completion"
+/// The overall badge: every category complete.
+public let overallBadgeID = "complete-all"
+/// A completion badge (a category's, or the overall one)?
+public func isCompletionBadge(_ id: String) -> Bool { id.hasPrefix("complete-") }
+
+/// The categories, in page order, each with its completion badge's name and symbol.
+private let completionBadges: [(String, (name: String, icon: String))] = [
+    ("Searching", ("Search Master", "binoculars.fill")), ("Applying", ("Application Ace", "paperplane.fill")),
+    ("Big days", ("Big Day Legend", "bolt.fill")), ("Streaks", ("Streak Master", "flame.fill")),
+    ("Timing", ("Around the Clock", "clock.fill")), ("Job types", ("Jack of Every Trade", "rainbow")),
+    ("Pay", ("Top Earner", "dollarsign.circle.fill")), ("Top jobs", ("Best of the Best", "star.fill")),
+    ("Interviews & offers", ("Interview Icon", "person.wave.2.fill")), ("Staying safe", ("Scam Proof", "shield.fill")),
+    ("Your setup", ("Fully Loaded", "gearshape.2.fill")),
+]
+
 /// Group names in the order the Achievements page shows them.
-public let platinumID = "platinum"
-public let achievementGroups = ["Platinum", "Searching", "Applying", "Big days", "Streaks", "Timing", "Job types", "Pay", "Top jobs", "Interviews & offers", "Staying safe", "Your setup"]
+public let achievementGroups = [completionGroup] + completionBadges.map(\.0)
 
 /// Total number of badges.
 public var achievementCount: Int { allDefs.count }

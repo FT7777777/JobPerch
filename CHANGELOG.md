@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.1 — Dec 14, 2026
+- **Completion badges replace the Platinum Trophy.** Each of the 11 categories (Searching, Applying, Big days, Streaks, Timing, Job types, Pay, Top jobs, Interviews & offers, Staying safe, Your setup) now has its own completion badge for earning every badge in it, like Search Master, Application Ace and Scam Proof. Earn all 11 for **Hall of Fame**. They sit together at the top of Achievements, and a finished category is marked Complete.
+- **34 new achievements** (over 500 in all) for the newer tools: following up on applications, copying cover notes and thank-you notes, preparing for interviews, finishing Apply mode sessions, checking jobs on Check a Job and catching scams with it, applying on every day of the week, and coming back after a week off.
+
 ## 2.2.0 — Dec 14, 2026
 - **WFH Scout is now WFHbook.** Same app, new name. It updates and renames itself (in Applications and the Dock), and your companies, applications, saved jobs, resume, settings and achievements all come along. If you set up the morning search, it keeps running.
 

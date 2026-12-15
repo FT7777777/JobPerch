@@ -139,7 +139,10 @@ final class AppModel {
                        body: a.fresh.count == 1 ? a.fresh[0].desc : a.fresh.prefix(3).map(\.name).joined(separator: ", "))
             }
             if !settings.showCelebrations { }
-            else if a.fresh.count == 1 || a.fresh.contains(where: { $0.id == platinumID }) { celebrate = a.fresh.first { $0.id == platinumID } ?? a.fresh.first }
+            // One new badge, or a completion badge among several, gets the big celebration (the overall badge first).
+            else if a.fresh.count == 1 || a.fresh.contains(where: { isCompletionBadge($0.id) }) {
+                celebrate = a.fresh.first { $0.id == overallBadgeID } ?? a.fresh.first { isCompletionBadge($0.id) } ?? a.fresh.first
+            }
             else { show("🏆 \(a.fresh.count) achievements unlocked — see Achievements") }
         }
     }
@@ -407,6 +410,20 @@ final class AppModel {
 
     /// Applications waiting for a follow-up.
     var followUps: [Tracked] { state.tracker.values.filter { $0.needsFollowUp() }.sorted { $0.applied < $1.applied } }
+
+    /// Adds one to a lifetime counter (for achievements).
+    func tally(_ key: String) {
+        store.write { _, s, _ in s.bump(key) }
+        store.persistSoon(); reload()
+    }
+
+    /// Counts a finished check on Check a Job, once per different message.
+    @ObservationIgnored private var checkedKeys = Set<Int>()
+    func noteCheck(key: Int, scam: Bool) {
+        guard checkedKeys.insert(key).inserted else { return }
+        store.write { _, s, _ in s.bump(Counter.jobChecks); if scam { s.bump(Counter.scamsCaught) } }
+        store.persistSoon(); reload()
+    }
 
     func markFollowedUp(_ id: String) {
         store.write { _, s, _ in s.tracker[id]?.followedUp = true; s.tracker[id]?.updated = Date() }

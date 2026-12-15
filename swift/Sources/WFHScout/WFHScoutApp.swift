@@ -292,10 +292,10 @@ struct CelebrateView: View {
                 Image(systemName: a.icon).font(.system(size: 44, weight: .semibold)).foregroundStyle(.white)
                     .symbolEffect(.bounce, value: a.id)
             }
-            Text(a.id == platinumID ? "You did it all!" : "Achievement unlocked").font(.caption.bold()).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(a.id == overallBadgeID ? "Hall of Fame: you did it all!" : isCompletionBadge(a.id) ? "Category complete!" : "Achievement unlocked").font(.caption.bold()).foregroundStyle(.secondary).textCase(.uppercase)
             Text(a.name).font(.title.bold())
             Text(a.desc).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button(a.id == platinumID ? "Legendary!" : "Nice!") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+            Button(a.id == overallBadgeID ? "Legendary!" : isCompletionBadge(a.id) ? "Awesome!" : "Nice!") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
         }
         .padding(36).frame(width: 360)
         .overlay { ConfettiView().allowsHitTesting(false) }
