@@ -294,6 +294,7 @@ struct JobRow: View {
     let job: Job
     let showCategory: Bool
     @State private var expanded = false
+    @State private var hovering = false
 
     var body: some View {
         let j = job
@@ -333,8 +334,11 @@ struct JobRow: View {
                 }
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {
-                    Button(applied ? "Apply again" : "Apply") { model.apply(j) }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    Button { model.apply(j) } label: {
+                        Label(applied ? "Apply again" : "Apply", systemImage: "arrow.up.right.square.fill")
+                            .font(.sHeadline).frame(minWidth: 96)
+                    }
+                        .buttonStyle(.borderedProminent).controlSize(.extraLarge)
                         .help(j.followUrl.isEmpty ? "Opens the listing" : "Opens the job on \(j.company)'s own careers site")
                     Button { model.toggleSaved(j) } label: {
                         Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
@@ -369,13 +373,21 @@ struct JobRow: View {
             }
             FlowChips(job: j, showCategory: showCategory)
             if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }
-            if expanded { JobDetails(job: j) }
+            if expanded {
+                // Clicks inside the details (reading, selecting text) don't close them.
+                JobDetails(job: j).contentShape(Rectangle()).onTapGesture {}
+            }
             Button(expanded ? "Less" : "Details") { withAnimation { expanded.toggle() } }
                 .buttonStyle(.link).font(.sCaption)
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.85 : 1)
+        .background(hovering ? Color.primary.opacity(0.05) : .clear, in: RoundedRectangle(cornerRadius: 10))
         .contentShape(Rectangle())
+        // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } }
+        .onHover { hovering = $0 }
+        .help(expanded ? "" : "Click to see details")
         .contextMenu {
             Button("Apply") { model.apply(j) }
             Button(model.isSaved(j) ? "Remove from Saved" : "Save to apply later") { model.toggleSaved(j) }
@@ -964,8 +976,8 @@ struct ApplyModeView: View {
                     Button { model.markApplied(j); applied += 1; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
                     AnswersMenu(job: j).fixedSize()
-                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square").font(.sHeadline) }
-                        .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sTitle3.bold()).frame(minWidth: 120) }
+                        .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
                 }
                 .controlSize(.large)
                 .padding(18)
@@ -1087,7 +1099,8 @@ struct TopPicks: View {
                             }
                             Spacer(minLength: 0)
                             HStack {
-                                Button("Apply") { model.apply(j) }.buttonStyle(.borderedProminent)
+                                Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
+                                    .buttonStyle(.borderedProminent).controlSize(.large)
                                 Button { model.toggleSaved(j) } label: { Image(systemName: "bookmark") }.help("Save for later")
                             }
                         }

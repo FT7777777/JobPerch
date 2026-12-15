@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.5 — Dec 15, 2026
+- **Click anywhere on a job to open its details, and click again to close them.** Buttons on the job (Apply, Save, the company name, the … menu) still do their own thing, and clicking inside open details (to read or select text) doesn't close them. Jobs light up softly under the pointer.
+- **A bigger Apply button** with an icon, on every job, in Top picks and in Apply mode.
+
 ## 2.3.4 — Dec 15, 2026
 - **Offers.** An application marked Offer has **Offer details** on Applied: the pay they actually offered (it can differ from the posting), your start date and when they need an answer. You get a reminder the morning before your answer is due.
 - **Compare offers** (on Applied once you have one): pay per hour and per year, benefits, employee or contractor, schedule, equipment, resume match, start date and deadline, side by side, with the strongest value in each row in green. It also flags things worth asking about, like a contractor (1099) job costing you more in taxes, a posting that doesn't mention health insurance, or using your own computer.
