@@ -194,6 +194,8 @@ struct ContentView: View {
             .navigationSubtitle(model.page.subtitle)
         }
         .overlay(alignment: .bottom) { ToastView() }
+        .overlay(alignment: .top) { ApplyCheckBanner() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.appBecameActive() }
         .fileImporter(isPresented: Binding(get: { model.pickingResume }, set: { model.pickingResume = $0 }), allowedContentTypes: AppModel.resumeTypes) { r in
             if let u = try? r.get() { model.importResume(u) }
         }
@@ -562,4 +564,33 @@ extension Font {
     /// Captions are a little larger than the Mac's 10 pt: small grey text is the hardest to read.
     static var sCaption: Font { scaled(10.5) }
     static var sCaption2: Font { scaled(10) }
+}
+
+/// "Did you apply?" after you come back from an application, so it's tracked (and timed) without remembering to.
+struct ApplyCheckBanner: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let j = model.pendingApply, !model.isApplied(j), !model.applyModeOpen {
+            let mins = model.applyStarted[j.id].map { max(1, Int((Date().timeIntervalSince($0) / 60).rounded(.up))) }
+            HStack(spacing: 12) {
+                Image(systemName: "questionmark.bubble.fill").font(.sTitle2).foregroundStyle(.teal)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Did you apply to \(j.title) at \(j.company)?").font(.sHeadline).lineLimit(2)
+                    if let m = mins, m <= 180 { Text("It's been about \(durationText(m)) since you opened it.").font(.sCaption).foregroundStyle(.secondary) }
+                }
+                Spacer(minLength: 8)
+                Button { model.answerPendingApply("yes") } label: { Label("Yes, mark applied", systemImage: "checkmark.circle.fill") }
+                    .buttonStyle(.borderedProminent).tint(.green).controlSize(.large)
+                Button("Not yet") { model.answerPendingApply("later") }.controlSize(.large)
+                    .help("Ask me again next time I come back")
+                Button("I skipped it") { model.answerPendingApply("skip") }.controlSize(.large)
+            }
+            .padding(14)
+            .glassCard(cornerRadius: 14)
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.teal.opacity(0.5), lineWidth: 1.5))
+            .frame(maxWidth: 760)
+            .padding(.top, 12).padding(.horizontal, 20)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
 }

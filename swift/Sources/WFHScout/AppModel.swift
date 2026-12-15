@@ -347,6 +347,31 @@ final class AppModel {
     /// When you clicked Apply on each job, to time applications.
     @ObservationIgnored var applyStarted: [String: Date] = [:]
 
+    /// The last job you clicked Apply on, to ask "Did you apply?" when you come back to WFHbook.
+    @ObservationIgnored private var lastApplyClick: (job: Job, at: Date)?
+    /// The job the "Did you apply?" banner is asking about.
+    var pendingApply: Job?
+    /// Apply mode asks for itself (Mark applied & next), so the banner stays away while it's open.
+    var applyModeOpen = false
+
+    /// Coming back to WFHbook at least 30 seconds after clicking Apply: ask whether you applied.
+    func appBecameActive() {
+        guard !applyModeOpen, let c = lastApplyClick, Date().timeIntervalSince(c.at) >= 30, !isApplied(c.job) else { return }
+        lastApplyClick = nil
+        withAnimation { pendingApply = c.job }
+    }
+
+    /// "yes" marks it applied (with the time it took), "later" asks again next time, "skip" forgets it.
+    func answerPendingApply(_ answer: String) {
+        guard let j = pendingApply else { return }
+        withAnimation { pendingApply = nil }
+        switch answer {
+        case "yes": markApplied(j)
+        case "later": lastApplyClick = (j, Date())
+        default: applyStarted[j.id] = nil
+        }
+    }
+
     /// Sets or corrects how long an application took.
     func setMinutes(_ id: String, _ m: Int?) {
         store.write { _, s, _ in s.tracker[id]?.minutes = m }
@@ -681,6 +706,7 @@ final class AppModel {
     /// Apply: opens the employer's page, and marks the job applied if you turned that on.
     func apply(_ j: Job) {
         applyStarted[j.id] = Date()           // times the application, until you mark it applied
+        if !settings.markAppliedOnApply && !isApplied(j) { lastApplyClick = (j, Date()) }
         open(j.applyURL)
         if settings.markAppliedOnApply && !isApplied(j) { markApplied(j) }
     }

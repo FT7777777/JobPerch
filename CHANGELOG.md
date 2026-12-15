@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.6 — Dec 15, 2026
+- **"Did you apply?"** When you come back to WFHbook after clicking Apply on a job, a banner asks whether you applied, and how long it's been. **Yes, mark applied** tracks it (with the time it took), **Not yet** asks again next time, and **I skipped it** lets it go. No more forgetting to mark jobs applied. (It stays out of the way in Apply mode, and doesn't appear if Settings marks jobs applied as soon as you click Apply.)
+
 ## 2.3.5 — Dec 15, 2026
 - **Click anywhere on a job to open its details, and click again to close them.** Buttons on the job (Apply, Save, the company name, the … menu) still do their own thing, and clicking inside open details (to read or select text) doesn't close them. Jobs light up softly under the pointer.
 - **A bigger Apply button** with an icon, on every job, in Top picks and in Apply mode.

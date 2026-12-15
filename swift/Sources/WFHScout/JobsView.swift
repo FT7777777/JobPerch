@@ -996,7 +996,8 @@ struct ApplyModeView: View {
         }
         .frame(width: 780, height: 640)
         .background { AppBackdrop() }
-        .onDisappear { if applied > 0 { model.tally(Counter.applyModeRuns) } }
+        .onAppear { model.applyModeOpen = true }
+        .onDisappear { model.applyModeOpen = false; if applied > 0 { model.tally(Counter.applyModeRuns) } }
     }
 
     private func next() { opened = false; withAnimation { index += 1 } }
