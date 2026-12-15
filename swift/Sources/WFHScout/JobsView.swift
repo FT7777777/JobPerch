@@ -49,6 +49,9 @@ struct JobsView: View {
         }
         .focusable()
         .focusEffectDisabled()
+        // Today's plan started from the Today page.
+        .onAppear { if let p = model.planRequest { model.planRequest = nil; applyQueue = ApplyQueue(jobs: p) } }
+        .onChange(of: model.planRequest?.count ?? 0) { if let p = model.planRequest { model.planRequest = nil; applyQueue = ApplyQueue(jobs: p) } }
         .focused($listFocused)
         .onAppear { listFocused = true }
         .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
@@ -1125,16 +1128,7 @@ struct TopPicks: View {
     let jobs: [Job]
     var startPlan: ([Job]) -> Void = { _ in }
 
-    /// Today's plan: as many of the best jobs as you have left for today's goal (5 without a goal),
-    /// only quick applications if you checked in tired, never likely ghost jobs.
-    private var plan: (jobs: [Job], tired: Bool) {
-        let tired = (model.todayEnergy ?? 0) >= 4 || model.settings.lowEnergy
-        let goal = model.settings.dailyGoal
-        let left = goal > 0 ? max(0, goal - model.stats.today) : 5
-        var pool = jobs.filter { !model.isApplied($0) && !model.isHidden($0) && ghostHint($0) == nil }
-        if tired { pool = pool.filter { effortOf($0).level == 1 } }
-        return (Array(pool.map { ($0, model.pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(left).map(\.0)), tired)
-    }
+    private var plan: (jobs: [Job], tired: Bool) { model.todaysPlan(jobs) }
     var body: some View {
         let picks = Array(jobs.filter { !model.isApplied($0) && !model.isSaved($0) }.map { ($0, model.pickScore($0)) }
             .sorted { $0.1 > $1.1 }.prefix(3).map(\.0))

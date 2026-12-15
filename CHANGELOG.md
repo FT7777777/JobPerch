@@ -2,6 +2,16 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.13 — Dec 15, 2026
+- **Today**, a new first page for starting your day:
+  - a greeting, today's applications against your goal (with a progress ring), this week and your streak
+  - the energy check-in
+  - **Coming up:** interviews in the next 3 days (with Join and Prepare), offers waiting for your answer, and applications ready for a follow-up
+  - **Today's plan:** the jobs picked for you today, with their effort and match, and Start today's plan
+  - **New since your last search:** the best 3 new jobs, with Apply, and a link to all new jobs
+  - when you last searched, with Search now
+- WFHbook now opens to Today (change it in Settings › Appearance › Open the app to).
+
 ## 2.3.12 — Dec 15, 2026
 A smoother, tidier app:
 - **Faster to use.** Top picks and Today's plan used to re-score every job tens of thousands of times whenever anything changed; each job is now scored once and remembered, and so are its resume match and verified-employer check. The job list is grouped once per refresh instead of twice, and reminders are rescheduled a moment after you stop clicking instead of on every click. Saving, marking applied, checking in and scrolling should all feel snappier, especially with a long list.

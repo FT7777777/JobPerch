@@ -90,6 +90,20 @@ final class AppModel {
         return v
     }
 
+    /// Today's plan: as many of the best jobs as you have left for today's goal (5 without a goal),
+    /// only quick applications if you checked in tired, never likely ghost jobs.
+    func todaysPlan(_ jobs: [Job]) -> (jobs: [Job], tired: Bool) {
+        let tired = (todayEnergy ?? 0) >= 4 || settings.lowEnergy
+        let goal = settings.dailyGoal
+        let left = goal > 0 ? max(0, goal - stats.today) : 5
+        var pool = jobs.filter { !isApplied($0) && !isHidden($0) && ghostHint($0) == nil }
+        if tired { pool = pool.filter { effortOf($0).level == 1 } }
+        return (Array(pool.map { ($0, pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(left).map(\.0)), tired)
+    }
+
+    /// Jobs to go through in Apply mode, started from another page (the Jobs page picks it up).
+    var planRequest: [Job]?
+
     /// How good a pick a job is for you today (cached): stars, freshness, verified, competition, favorite, resume match.
     func pickScore(_ j: Job) -> Double {
         freshenCaches()

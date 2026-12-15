@@ -85,16 +85,17 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", check = "Check a Job"
+    case today = "Today", jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", check = "Check a Job"
     var id: String { rawValue }
     /// Sidebar sections.
     static let groups: [(title: String, items: [SidebarItem])] = [
-        ("Find jobs", [.jobs, .saved, .sites, .check]), ("Companies", [.companies]),
+        ("Find jobs", [.today, .jobs, .saved, .sites, .check]), ("Companies", [.companies]),
         ("Your progress", [.applied, .achievements]),
     ]
     /// One line under the page title saying what the page is for.
     var subtitle: String {
         switch self {
+        case .today: return "Your plan, what's coming up and the best new jobs"
         case .jobs: return "Remote jobs open to you, best first"
         case .saved: return "Jobs to apply to later and favorite companies"
         case .sites: return "LinkedIn, Indeed and more, opened in your browser"
@@ -117,6 +118,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     /// Each page's color in the sidebar.
     var color: Color {
         switch self {
+        case .today: return .orange
         case .jobs: return .blue
         case .saved: return .teal
         case .sites: return .cyan
@@ -132,6 +134,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var key: String { String(describing: self) }
     var icon: String {
         switch self {
+        case .today: return "sun.max"
         case .jobs: return "briefcase"
         case .saved: return "bookmark"
         case .sites: return "safari"
@@ -186,6 +189,7 @@ struct ContentView: View {
                 case .sites: JobSitesView()
                 case .history: HistoryView(openJobs: { model.page = .jobs })
                 case .check: CheckJobView()
+                case .today: TodayView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

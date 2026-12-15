@@ -296,7 +296,7 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Browser for Apply links: default, Safari, Chrome, Firefox, Edge, Brave or Arc.
     public var openLinksWith: String = "default"
     /// Page shown when the app opens.
-    public var startPage: String = "jobs"
+    public var startPage: String = "today"
     /// Hide jobs you applied to this many days ago from the job list (0 = never).
     public var autoHideAppliedDays: Int = 0
     /// Text size: small, normal, large or extra large.
@@ -412,7 +412,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -457,6 +457,7 @@ public struct Settings: Codable, Hashable, Sendable {
         markAppliedOnApply = v(.markAppliedOnApply, base.markAppliedOnApply)
         openLinksWith = v(.openLinksWith, base.openLinksWith)
         startPage = v(.startPage, base.startPage)
+        if !v(.v2313, false) && startPage == "jobs" { startPage = "today" }   // 2.3.13: the app opens to Today
         autoHideAppliedDays = v(.autoHideAppliedDays, base.autoHideAppliedDays)
         textSize = v(.textSize, base.textSize)
         appearance = v(.appearance, base.appearance)
@@ -554,7 +555,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(autoHideAppliedDays, forKey: .autoHideAppliedDays)
         try c.encode(textSize, forKey: .textSize)
         try c.encode(appearance, forKey: .appearance)
-        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208); try c.encode(true, forKey: .v238); try c.encode(true, forKey: .v2310)
+        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208); try c.encode(true, forKey: .v238); try c.encode(true, forKey: .v2310); try c.encode(true, forKey: .v2313)
         try c.encode(reduceGlass, forKey: .reduceGlass)
         try c.encode(showCompanyBadges, forKey: .showCompanyBadges)
         try c.encode(showStars, forKey: .showStars)

@@ -245,7 +245,7 @@ struct AppearanceSettings: View {
             }.pickerStyle(.segmented)
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
             Picker("Open the app to", selection: model.binding(\.startPage)) {
-                Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
+                Text("Today").tag("today"); Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
             }
             Section("On each job") {
                 Toggle("Company initials badge", isOn: model.binding(\.showCompanyBadges))
