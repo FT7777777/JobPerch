@@ -62,6 +62,9 @@ struct WFHScoutApp: App {
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
+            CommandGroup(replacing: .help) {
+                Button("What's New in WFHbook…") { model.openWhatsNew() }
+            }
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFHbook is up to date (\(AppInfo.version))") } } }
             }
@@ -156,26 +159,35 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: Binding(get: { model.page.sidebarParent }, set: { model.page = $0 ?? .jobs })) {
                 ForEach(SidebarItem.groups, id: \.title) { g in
-                    Section(g.title) {
+                    Section {
                         ForEach(g.items) { s in
-                            Label {
-                                Text(s.rawValue)
-                            } icon: {
-                                Image(systemName: s.icon).foregroundStyle(s.color)
+                            // Big, easy-to-click rows: the icon in a colored rounded square, like System Settings.
+                            HStack(spacing: 12) {
+                                Image(systemName: s.icon)
+                                    .font(.system(size: 15 * TextScale.factor, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 30 * TextScale.factor, height: 30 * TextScale.factor)
+                                    .background(s.color.gradient, in: RoundedRectangle(cornerRadius: 8 * TextScale.factor))
+                                Text(s.rawValue).font(.sTitle3.weight(.medium))
                             }
+                            .padding(.vertical, 5)
                             .badge(badge(s))
                             .tag(s)
                         }
+                    } header: {
+                        Text(g.title).font(.sCallout.bold())
                     }
                 }
                 QuickSearchesSection()
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 235)
+            .environment(\.sidebarRowSize, .large)
+            .navigationSplitViewColumnWidth(min: 240, ideal: 280)
             .safeAreaInset(edge: .bottom) { SidebarFooter() }
             .onAppear {
                 guard !startApplied else { return }
                 startApplied = true
                 if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { model.showWhatsNewIfUpdated() }
             }
         } detail: {
             Group {
@@ -234,6 +246,9 @@ struct ContentView: View {
             }
         }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
+        .sheet(isPresented: Binding(get: { !model.whatsNew.isEmpty }, set: { if !$0 { model.whatsNew = []; model.markWhatsNewSeen() } })) {
+            WhatsNewView().environment(model).modifier(AppLook(s: model.settings))
+        }
         .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(isPresented: Binding(get: { model.showWeek }, set: { model.showWeek = $0 })) { WeekReportView().environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(item: Binding(get: { model.offerSheet }, set: { model.offerSheet = $0 })) { r in OfferSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
@@ -646,5 +661,56 @@ struct AchievementPopup: View {
                 }
             }
         }
+    }
+}
+
+/// What changed in recent updates, so new features don't go unnoticed.
+struct WhatsNewView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("What's new in WFHbook").font(.sLargeTitle.bold())
+                    Text("You're on version \(AppInfo.version)").font(.sCallout).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(24)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    ForEach(model.whatsNew) { r in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(r.version).font(.sTitle2.bold())
+                                Text(r.date).font(.sCallout).foregroundStyle(.secondary)
+                            }
+                            ForEach(Array(r.lines.enumerated()), id: \.offset) { _, line in
+                                if line.hasPrefix("  • ") {
+                                    Text(line.dropFirst(4)).font(.sCallout).foregroundStyle(.secondary)
+                                        .padding(.leading, 28).fixedSize(horizontal: false, vertical: true)
+                                } else {
+                                    Label { Text(line).fixedSize(horizontal: false, vertical: true) } icon: {
+                                        Image(systemName: "sparkle").foregroundStyle(.yellow)
+                                    }
+                                    .font(.sBody)
+                                }
+                            }
+                        }
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                    }
+                }
+                .padding(.horizontal, 24).padding(.bottom, 16)
+            }
+            HStack {
+                Text("See this again any time: Help › What's New in WFHbook.").font(.sCaption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Got it") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+            }
+            .padding(20)
+        }
+        .frame(width: 680, height: 640)
+        .background { AppBackdrop() }
     }
 }

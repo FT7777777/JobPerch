@@ -643,6 +643,21 @@ final class AppModel {
         center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }
 
+    /// Release notes to show in What's new (empty = closed).
+    var whatsNew: [ReleaseNotes] = []
+    /// After an update: what changed since the version you last used (the last 6 releases the first time).
+    func showWhatsNewIfUpdated() {
+        let seen = settings.lastSeenVersion
+        guard seen != AppInfo.version else { return }
+        let all = bundledReleaseNotes()
+        let list = seen.isEmpty ? Array(all.filter { !versionIsNewer($0.version, than: AppInfo.version) }.prefix(6))
+                                : releasesSince(seen, current: AppInfo.version, in: all)
+        if list.isEmpty { markWhatsNewSeen() } else { whatsNew = list }
+    }
+    func markWhatsNewSeen() { var x = settings; x.lastSeenVersion = AppInfo.version; settings = x }
+    /// What's new from the Help menu: the last 10 releases.
+    func openWhatsNew() { whatsNew = Array(bundledReleaseNotes().filter { !versionIsNewer($0.version, than: AppInfo.version) }.prefix(10)) }
+
     /// Shows Job market insights.
     var showInsights = false
     /// Shows the Your week summary.

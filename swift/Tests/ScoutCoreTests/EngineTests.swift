@@ -258,6 +258,32 @@ final class EngineTests: XCTestCase {
         a.categories = [Cat.data, Cat.chat]; b = a; b.categories = [Cat.chat, Cat.data]; XCTAssertEqual(searchKey(a), searchKey(b))
     }
 
+    func testWhatsNew() {
+        let log = """
+        # WFHbook releases
+
+        ## 2.3.10 — Dec 15, 2026
+        - **Achievement popups.** Every new badge slides in.
+        - Icons:
+          - for job types
+        Faster searches:
+
+        ## 2.3.9 — Dec 15, 2026
+        - Today's plan.
+
+        ## 2.3.8 — Dec 14, 2026
+        - Midnight black.
+        """
+        let all = parseChangelog(log)
+        XCTAssertEqual(all.map(\.version), ["2.3.10", "2.3.9", "2.3.8"])
+        XCTAssertEqual(all[0].date, "Dec 15, 2026")
+        XCTAssertEqual(all[0].lines, ["Achievement popups. Every new badge slides in.", "Icons:", "  • for job types", "Faster searches:"])
+        XCTAssertEqual(releasesSince("2.3.8", current: "2.3.10", in: all).map(\.version), ["2.3.10", "2.3.9"])
+        XCTAssertEqual(releasesSince("2.3.8", current: "2.3.9", in: all).map(\.version), ["2.3.9"])
+        XCTAssertTrue(versionIsNewer("2.3.10", than: "2.3.9")); XCTAssertFalse(versionIsNewer("2.3.9", than: "2.3.10"))
+        XCTAssertFalse(bundledReleaseNotes().isEmpty, "the release notes ship with the app")
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

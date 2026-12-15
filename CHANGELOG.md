@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.14 — Dec 15, 2026
+- **A bigger sidebar with big buttons.** It's wider, page names are larger, and each page has its own colored icon tile, like System Settings, with taller rows that are easier to click.
+- **What's new.** After each update, WFHbook shows what changed since the version you last used, so new features don't go unnoticed. See it again any time from Help › What's New in WFHbook.
+
 ## 2.3.13 — Dec 15, 2026
 - **Today**, a new first page for starting your day:
   - a greeting, today's applications against your goal (with a progress ring), this week and your streak

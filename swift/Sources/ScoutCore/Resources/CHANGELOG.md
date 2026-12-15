@@ -1,0 +1,274 @@
+# WFHbook releases (formerly WFH Scout)
+
+Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
+
+## 2.3.14 — Dec 15, 2026
+- **A bigger sidebar with big buttons.** It's wider, page names are larger, and each page has its own colored icon tile, like System Settings, with taller rows that are easier to click.
+- **What's new.** After each update, WFHbook shows what changed since the version you last used, so new features don't go unnoticed. See it again any time from Help › What's New in WFHbook.
+
+## 2.3.13 — Dec 15, 2026
+- **Today**, a new first page for starting your day:
+  - a greeting, today's applications against your goal (with a progress ring), this week and your streak
+  - the energy check-in
+  - **Coming up:** interviews in the next 3 days (with Join and Prepare), offers waiting for your answer, and applications ready for a follow-up
+  - **Today's plan:** the jobs picked for you today, with their effort and match, and Start today's plan
+  - **New since your last search:** the best 3 new jobs, with Apply, and a link to all new jobs
+  - when you last searched, with Search now
+- WFHbook now opens to Today (change it in Settings › Appearance › Open the app to).
+
+## 2.3.12 — Dec 15, 2026
+A smoother, tidier app:
+- **Faster to use.** Top picks and Today's plan used to re-score every job tens of thousands of times whenever anything changed; each job is now scored once and remembered, and so are its resume match and verified-employer check. The job list is grouped once per refresh instead of twice, and reminders are rescheduled a moment after you stop clicking instead of on every click. Saving, marking applied, checking in and scrolling should all feel snappier, especially with a long list.
+- **A tidier Jobs bar.** It was eight controls squeezed into one row; now the job count, Low energy, Filters and Apply mode sit on top, with Sort, Group, Resume and the keyboard keys on a second row.
+- **A tidier Applied page.** The numbers and the buttons (Your week, Compare offers, Export) each get their own row, and the Status column shows just the status, the one date that matters ("📅 Tue Dec 16, 10:00 AM" or "Answer by Dec 20") and a ⋯ menu with Prepare, interview time, Add to Calendar, thank-you note and offer details.
+
+## 2.3.11 — Dec 15, 2026
+Faster searches:
+- **Companies with nothing for you are skipped for 6 hours.** A company that had no matching jobs in the last 6 hours isn't checked again until then, which is usually most of them. If you change your job types, dates, state or pay, every company is checked again right away. To check them all every time, turn on Settings › Searching › Re-check every company on every search.
+- **More at once:** 40 companies at a time (64 on Fast), and job board listings are traced to the employer 16 at a time instead of 10.
+- **Slow sites don't hold things up:** career sites that failed last time go last and get 25 seconds instead of 60, every site gets a little less time to answer, and more connections are allowed to shared hiring systems.
+
+## 2.3.10 — Dec 15, 2026
+- **Achievement popups.** Every new achievement now slides in at the top right, game style, with its badge, name and what you did. When several unlock at once they show one after another, each leaving on its own after a few seconds; click one to open Achievements. Completing a whole category or Hall of Fame still gets the big celebration. (Celebrations are switched on for everyone with this update.)
+- **Icons for job types and industries:** each of the 23 job types and 12 industries has its own symbol, on job tags, group headings, Filters, alerts, the resume screen and Insights. Jobs also show their industry next to their job type.
+- **Click anywhere to close.** Clicking anywhere on an open job, details included, now closes it.
+
+## 2.3.9 — Dec 15, 2026
+- **Today's plan.** Top picks has a **Start today's 4** button: your best jobs for today, as many as you have left to reach your daily goal (5 if you don't use a goal), one at a time in Apply mode. They're chosen for resume match, stars, verified employers, low competition and freshness, and likely ghost jobs are left out.
+- On a tired day (you checked in tired or drained, or Low-energy mode is on) it picks only quick applications. When you've met today's goal, Top picks says so 🎉.
+
+## 2.3.8 — Dec 15, 2026
+- **Midnight black.** A new pure black background, now the standard look (copies using the old default switch over once). It always uses dark mode so text stays light and easy to read. The Deep ocean background is darker too, and you can still pick Deep ocean or Soft tint in Settings › Appearance › Background.
+
+## 2.3.7 — Dec 15, 2026
+- **Keyboard shortcuts for the job list:** ↑ and ↓ move between jobs (the selected one is outlined and scrolled into view), Space opens or closes its details, Return applies, S saves it, H hides it (and moves to the next job) and C opens the company's page. Clicking a job selects it too, so you can mix clicking and keys. A reminder of the keys sits under the filter bar.
+
+## 2.3.6 — Dec 15, 2026
+- **"Did you apply?"** When you come back to WFHbook after clicking Apply on a job, a banner asks whether you applied, and how long it's been. **Yes, mark applied** tracks it (with the time it took), **Not yet** asks again next time, and **I skipped it** lets it go. No more forgetting to mark jobs applied. (It stays out of the way in Apply mode, and doesn't appear if Settings marks jobs applied as soon as you click Apply.)
+
+## 2.3.5 — Dec 15, 2026
+- **Click anywhere on a job to open its details, and click again to close them.** Buttons on the job (Apply, Save, the company name, the … menu) still do their own thing, and clicking inside open details (to read or select text) doesn't close them. Jobs light up softly under the pointer.
+- **A bigger Apply button** with an icon, on every job, in Top picks and in Apply mode.
+
+## 2.3.4 — Dec 15, 2026
+- **Offers.** An application marked Offer has **Offer details** on Applied: the pay they actually offered (it can differ from the posting), your start date and when they need an answer. You get a reminder the morning before your answer is due.
+- **Compare offers** (on Applied once you have one): pay per hour and per year, benefits, employee or contractor, schedule, equipment, resume match, start date and deadline, side by side, with the strongest value in each row in green. It also flags things worth asking about, like a contractor (1099) job costing you more in taxes, a posting that doesn't mention health insurance, or using your own computer.
+
+## 2.3.3 — Dec 14, 2026
+- **Job market insights**, from the jobs in your latest search (click Insights under the job count on Jobs, or Search › Job Market Insights…):
+  - overall typical pay, and how many jobs come with health insurance, need no degree, or are quick to apply
+  - for each job type: how many jobs, typical pay and the usual range, health insurance, no degree, and daytime hours (no nights or weekends). Types that match your resume get a star; click one to see its jobs.
+  - the best-paying companies, with yearly pay for full-time work; click one to see its page
+- Handy for deciding which kinds of jobs are worth your energy, and for knowing what to say when a job asks for your pay expectations.
+
+## 2.3.2 — Dec 14, 2026
+- **Interviews on your calendar.** On Applied, an application marked Interview has **Set interview time**: pick the date, time and length, and paste the meeting link or phone number. **Save and add to Calendar** opens it in the Mac's Calendar app (one click to add), with an alert an hour before. Setting a time also marks the application as Interview.
+- **A reminder an hour before** each interview, pointing you to your prep.
+- **Next interview** at the top of Applied: who, when ("tomorrow at 10:00 AM"), a Join link button and Prepare.
+- **Research a company** from its page (click a company's name on any job): employee reviews on Glassdoor and Indeed, what people say on Reddit, Better Business Bureau complaints, scam reports and the company on LinkedIn.
+
+## 2.3.1 — Dec 14, 2026
+- **Answers to the questions every application asks**, ready to paste: Tell us about yourself, Why do you want to work for us?, Describe your relevant experience, Tell us about a time you helped a difficult customer, Your strengths, Why remote?, Your home office setup, When can you start?, Salary expectations and Why are you leaving?
+- Copy any of them from a job's … menu › **Copy an answer**, or from Apply mode. Each copy is filled in for that job: the company, the job title, your name, your years and kind of experience (from your resume), your matching skills and the job's schedule.
+- **Salary expectations** works out a number: around three-quarters of the way up the posted range (for example "around $21 an hour" for $18–$22), the posted pay when there's no range, or the typical pay for similar jobs when none is posted.
+- Make the answers your own in **Settings › Answers**. Start from WFHbook's draft or write your own; the "difficult customer" answer has blanks (___) for your own story.
+
+## 2.3.0 — Dec 14, 2026
+Time and energy: job hunting is tiring work, and WFHbook now helps you spend your energy where it counts.
+- **Effort per job.** Every job shows how much an application will take before you start: **Quick apply**, **Medium effort** or **Draining**, with the minutes. It counts the length of the hiring site's form, plus skills or typing tests, required cover letters and recorded video interviews (like HireVue), which WFHbook now spots in postings. Details list what goes into it.
+- **Low-energy mode.** A Low energy button on the Jobs page shows only quick applications. Perfect for tired days, and still real progress.
+- **Time spent applying.** WFHbook times each application from clicking Apply to marking it applied, shows it in a new Time column on Applied (click to correct it), and adds up your week in Your week ("about 3 h 20 min applying, about 14 min each").
+- **Energy check-in.** A row of five faces on Applied (and at the end of Apply mode) asks how drained you feel today, from 😄 Fresh to 😩 Drained. On tired days it offers Low-energy mode, and Your week shows your energy day by day with a gentle note when it's been a draining week.
+
+## 2.2.8 — Dec 14, 2026
+- **Ghost job warnings.** Some postings stay up for months, or are taken down and reposted again and again, without anyone really being hired. WFHbook now remembers when it first saw each job at each company, even when it's reposted as a new listing, and marks jobs listed 45 days or more with an orange "Listed 60 days". It also spots **talent pool** postings, which collect applications for "future opportunities" rather than a job open today.
+- Details explain what it means, Top picks steer away from these jobs, and Filters › Requirements can **hide likely ghost jobs**.
+- WFHbook uses the last 60 days it already remembers, so warnings show up from your next search, not six weeks from now.
+
+## 2.2.7 — Dec 14, 2026
+- **Your week:** a summary of your last 7 days next to the week before. Open it with the Your week button on Applied, or Search › Your Week…
+  - applications (and whether you're up or down), interviews and offers, days you met your goal, your best day, the companies and job types you applied to
+  - new jobs your searches found, applications waiting for a follow-up
+  - **scams blocked**, and which employers scammers pretended to be (like "Amazon (4)"), so you know whose name to be wary of
+  - a Copy summary button
+- A short "Your week" notification arrives Sunday evenings. Turn it off in Settings, under Daily goal.
+
+## 2.2.6 — Dec 14, 2026
+- **Bigger, easier-to-read text.** All text is now a little larger by default (15 pt instead of 13 pt), and the small grey captions grew the most. Settings › Appearance › Text size now really works: Small, Normal, Large and Extra large change every word in WFHbook. (Before, macOS ignored that setting.)
+- Getting ready for the move to a new GitHub address (FT7777777/WFHbook): updates and the shared company list are now checked at both the new and the old address, so updates keep arriving whatever happens.
+
+## 2.2.5 — Dec 14, 2026
+- **Filter by requirements.** Filters › Requirements can now:
+  - **Hide jobs that won't work on a Mac** (on by default, since WFHbook runs on a Mac; turn it off if you also have a Windows PC)
+  - show **only jobs with health insurance**
+  - **hide night and overnight shifts**
+  - **hide jobs that need weekends**
+  - **hide independent contractor (1099) jobs**
+
+## 2.2.4 — Dec 14, 2026
+- **Requirements & schedule for every job.** WFHbook now reads each full posting during the search and sums it up in a new section of a job's Details:
+  - **Experience:** "1+ year of experience (call center)", "No experience needed", "Entry level"
+  - **Schedule:** Monday–Friday, day, evening or night shifts, weekends, exact hours ("10 AM–6:30 PM ET") and hours per week
+  - **Your setup:** your own computer or equipment provided, wired or high-speed internet and its speed, a quiet workspace, and whether it **won't work on a Mac** or needs a Windows PC
+  - **Also needed:** typing speed, languages, background check, drug test, 18 or older, licenses and certifications, independent contractor (1099)
+  - **Benefits:** health, dental and vision insurance, 401(k), paid time off, paid training, bonuses, home office stipend, paid weekly, or "No benefits"
+- The most important of these show right in the job list, like "Won't work on a Mac", "Your own computer" or "Night shift", with deal-breakers in orange.
+- Jobs found from now on get this; jobs already in your list fill in after your next search.
+
+## 2.2.3 — Dec 14, 2026
+- **Show only jobs that fit you:** Filters › Resume match hides jobs below 50%, 60%, 70% or 80%.
+- **Alerts that know your resume:** any job alert can now ask for a minimum match ("70% or better"). Adding a resume also creates a **Strong matches for me** alert (75%+), so you hear about the jobs that really fit. Change or delete it on the Saved page.
+- **Top picks use your match %:** the three picks above your job list now lean toward jobs that fit your resume.
+
+## 2.2.2 — Dec 14, 2026
+- **Resume match %.** Add your resume and every job shows how well it matches you, like "87% match". It weighs the kind of work you've done, the skills the job asks for, how close the title is to jobs you've held, whether it needs a degree you don't list, and whether it's a senior role. Hover over the badge, or open Details, to see why.
+- **Sort by Best match** to put the jobs that fit you best at the top.
+- **Find jobs that fit you:** after you add your resume, WFHbook shows the job types it found in your work history. Tick the ones you want and click Find jobs that fit me, and it adds them to your search and sorts by best match. Open it again any time from the Resume button.
+- Already added your resume? Add it once more (Resume › Add it again to see match %) so WFHbook can read your work history. It only kept your skills before.
+
+## 2.2.1 — Dec 14, 2026
+- **Completion badges replace the Platinum Trophy.** Each of the 11 categories (Searching, Applying, Big days, Streaks, Timing, Job types, Pay, Top jobs, Interviews & offers, Staying safe, Your setup) now has its own completion badge for earning every badge in it, like Search Master, Application Ace and Scam Proof. Earn all 11 for **Hall of Fame**. They sit together at the top of Achievements, and a finished category is marked Complete.
+- **34 new achievements** (over 500 in all) for the newer tools: following up on applications, copying cover notes and thank-you notes, preparing for interviews, finishing Apply mode sessions, checking jobs on Check a Job and catching scams with it, applying on every day of the week, and coming back after a week off.
+
+## 2.2.0 — Dec 14, 2026
+- **WFH Scout is now WFHbook.** Same app, new name. It updates and renames itself (in Applications and the Dock), and your companies, applications, saved jobs, resume, settings and achievements all come along. If you set up the morning search, it keeps running.
+
+## 2.1.9 — Dec 14, 2026
+- Adding your resume is now easy to find: an **Add your resume** button on the Jobs page, on the welcome card and at the bottom of the sidebar, plus Search › Add Your Resume… (⇧⌘U). Or just **drag your resume file onto the WFH Scout window**. PDF, Word, RTF and text files all work, and it stays on your Mac.
+- Once it's in, the button becomes a Resume menu to replace or remove it, and a job's Details show which of its skills you already have. A job without your resume has an "Add your resume" button right there.
+- Fixed: choosing a resume (or a company list) in a file window could quietly do nothing on some Macs. It now always reads the file, and says so if a resume has no readable words (like a scanned photo).
+
+## 2.1.8 — Dec 14, 2026
+- **Check for scams** on every job (in its … menu, or right-click it). It opens Check a Job already filled in with the job, company and link, and reads the job's whole page, so you can double-check anything that feels off before you apply.
+- Check a Job can read a link's page too: paste a link someone sent you and click **Read the link's page too**. WFH Scout downloads just the page's text (nothing is clicked or submitted) and checks the whole posting, not only the message. Click Don't include to leave it out.
+
+## 2.1.7 — Dec 14, 2026
+- **Check a Job**, a new page in the sidebar (or Search › Check a Job for Scams…, ⇧⌘K). Got a job offer by text, email, LinkedIn or WhatsApp? Paste it in (plus the company and link, if you have them) and WFH Scout says Likely a scam, Be careful or No warning signs found, with each reason in plain words. Nothing you paste leaves your Mac.
+- It knows where 50 big employers really hire (Concentrix, TTEC, Alorica, Foundever, Teleperformance, Robert Half, UnitedHealth, Humana, Amazon and more), so it catches lookalike sites like "concentrix-careers-hiring.com" and emails from addresses that aren't the company's, and gives you a button to find that employer's real jobs.
+- It also spots the signs that show up in messages: being contacted out of the blue, moving the chat to WhatsApp or Telegram, pay quoted per day, "1–2 hours a day", and requests to keep it secret.
+- Copy a check to send to a friend, report a scam to the FTC in one click, and a short "How to spot a job scam" guide.
+- The scam filter on your job list now catches "task" scams (rate apps or products, complete sets of orders, "unlock your commission"), the most reported job scam right now, and anything asking you to deposit money or crypto.
+
+## 2.1.6 — Dec 14, 2026
+- More quick links for job sites WFH Scout can't read, 36 in all on More Job Sites: SkipTheDrive, Dynamite Jobs, PowerToFly, JustRemote, Wellfound, Hiring Cafe, Remote.io, GovernmentJobs (state and local government), HigherEdJobs and Health eCareers. Each opens already searched for your keywords and date range. Sites without a search address use a Google search of just that site, which keeps working when sites change.
+- Quick links that grow by themselves: job sites WFH Scout comes across while discovering but can't read are added to a new "Job sites WFH Scout found" section on More Job Sites, with a Search all button. Right-click one to remove it.
+
+## 2.1.5 — Dec 14, 2026
+Built to keep finding new employers and job boards by itself for years, with no help from GitHub:
+- Reads any careers site that publishes standard job data. Most employer careers sites describe each job in a standard format (schema.org JobPosting) so Google can list it. WFH Scout now reads that too, so it can search employers whatever hiring system they use, including systems invented in the future. Companies it couldn't read before are rechecked within a week and switch over by themselves.
+- Finds employers from their own careers sites: when a job board listing leads to the employer's own careers site, WFH Scout opens it, works out which hiring system it runs (Workday, iCIMS, UKG, Phenom and the rest), and adds the company so all its remote jobs get searched.
+- Recognizes employers on two more hiring systems while discovering (Recruitee and Breezy), and tries shorter versions of company names (confirmed against the company's real name).
+- Finds job boards better: it now reads the feed a site advertises on its home page instead of only guessing addresses, and starts from more call center, chat, data entry, insurance and healthcare job sites.
+- Never gives up: companies and sites it checked once are checked again after 30 days, since employers start hiring remotely and sites add feeds.
+- Cleans up after itself: job boards it found whose feeds have been dead for 6 weeks are dropped, and companies that have failed every check for 2 months are switched off (you can turn them back on). Its memory of what it tried stays small.
+- The shared-list robot on GitHub also reads broken feeds now, and recognizes more feeds that name the hiring company.
+
+## 2.1.4 — Dec 14, 2026
+- More remote jobs: 3 new job boards, 20 in all. Jobicy's US feeds bring up to 200 jobs per job type (support, admin, healthcare, accounting, insurance), four times what its API gave. Real Work From Anywhere and RemoteYeah are also added.
+- Reads broken job feeds: many job sites publish feeds with small mistakes (a stray "&", web-only symbols, unclosed tags) that used to make WFH Scout stop reading partway or skip the site. It now repairs them, or reads them job by job, so you get every listing.
+- Fewer "remote" jobs that aren't: listings that say you must live within a set distance of an office, within commuting distance, that are only temporarily remote, or that move on-site after training are now left out.
+- A heads-up on jobs that are remote but need some in-person time (on-site training or orientation, occasional office visits): "Some in-person time: check the location before applying."
+
+## 2.1.3 — Dec 14, 2026
+- Interview prep: when an application is marked Interview, a **Prepare** button on Applied opens one page to get ready, with practice questions for that kind of job (call center, chat support, data entry, healthcare billing, claims, IT support, sales, banking) plus the classics, a checklist for video and phone interviews from home, buttons to reread the listing and see the company, and your notes, saved with the application.
+
+## 2.1.2 — Dec 14, 2026
+- No more accidental repeats: a job from a company you applied to in the last 30 days shows "You applied here 5 days ago (Customer Support Rep)" under the company name, so you can choose your best fit instead of sending them several applications at once.
+
+## 2.1.1 — Dec 14, 2026
+- Follow-up emails: on Applied, an application that needs a follow-up has **Copy a follow-up email** in its Follow up menu, a short, polite note with the job, company and the date you applied, signed with your saved details.
+- Thank-you notes: applications marked Interview have a **Thank-you note** button that copies a ready-to-send thank-you email for after the interview.
+- Work-search log: Export on Applied can now also save a dated work-search log (week, date, employer, position, method, website and result, oldest first), the format most state unemployment offices ask for.
+
+## 2.1.0 — Dec 14, 2026
+- Pay compared with similar jobs: a job's details say how its pay compares with the typical pay for that job type in your results (for example, 12% above the typical $18.75/hr).
+- Your data is always kept through updates (it lives separately from the app), and now a full backup of your settings, filters, saved and applied jobs, alerts and history is also saved automatically before every update. The last 5 are kept (Settings › Comfort & data › Open automatic backups).
+- Back up and restore: save all your data (companies, applications, saved jobs, alerts, settings, history) to one file, and restore it on this or another Mac (Settings › Comfort & data). Before restoring, your current data is kept as a backup in case you change your mind.
+- Tidier list: when a company posts the same job many times (for example once per state), it shows as one row with "+12 similar postings". Turn this off in Settings › Appearance.
+- Top picks for you: the 3 best jobs right now (new, verified, high stars, lower competition, your favorites and resume skills) in a card above the list, with Apply and Save buttons.
+- Saved jobs show whether they're still open, or may have closed because they weren't in your latest search, and whether you've applied.
+- A two-week activity chart on Applied: applications per day, with your daily goal marked and goal days in green.
+- Resume fit: a job's details show which skills it asks for that your resume covers (green) and which it doesn't mention (orange), so you know what to highlight.
+- Copy a cover note: a short, ready-to-edit note for any job (in Details and the … menu), using the job title, company, your matching skills and your saved pitch.
+- Companies from the shared list now have a real industry (call centers, healthcare, insurance, banking, education and more), worked out from the jobs they hire for, so industry filters and groups include them.
+- 8 more outside job sites for quick searches (Talent.com, Jooble, Careerjet, Jobgether, Remote Rocketship, Himalayas, Working Nomads and RemoteOK), 26 in all.
+- Apply mode: go through your job list one job at a time, shown big and clear, with Apply, Mark applied & next, Skip, Save for later and Hide, plus keyboard shortcuts (Return, A, →, S, H). It ends with how many you applied to.
+- My details: save your name, email, phone, city, LinkedIn, website and a short pitch once (Settings › My details), then copy any of them into an application form from the job's … menu. They stay on your Mac.
+- Daily goal: set how many jobs to apply to each day (5 to start). A ring in the sidebar shows today's progress, and if you're short, a reminder arrives in the evening (you choose the time). New achievements for days you meet your goal and streaks of them. Change it in Settings › Comfort & data.
+- Applied page: a status overview (Applied, Interview, Offer, Rejected) you can click to filter, and follow-up reminders. Applications with no reply after a week are flagged Follow up, with "I followed up" or "Remind me later". The sidebar badge on Applied shows how many are waiting for a follow-up.
+- Job alerts: save searches (title words, job types, minimum stars and pay, verified employers only) and get told about new matches after every search, even when WFH Scout is in the background. Three starter alerts are included (call center, chat support and data entry, 4+ stars). Manage them on the Saved page, and click Show to see an alert's jobs.
+- Company pages: click a company's name on any job to see all its open jobs, whether it's verified, how it hires and when it was last checked, with buttons to favorite it, open its careers site, add it to your companies or never show it again.
+- New icon: a bold glass magnifying lens over a house with a warm lit window, on a deep navy-to-emerald background that matches the darker app.
+- Darker look: a deep ocean background (dark navy to teal) with dark mode as the default. Switch to light, or to the softer background, in Settings › Appearance.
+- Faster: the job list is only rebuilt when your jobs or filters change, not every time something else in the window updates (toasts, search progress), so scrolling and typing stay smooth with long lists.
+- Easier to read: each job shows its key facts in one plain line (pay, full or part time, who can apply, degree, time to apply, when it was posted), with just three colored badges underneath (job type, verified employer, competition).
+- A welcome card before your first search explains WFH Scout in three steps.
+- Simpler sidebar: Jobs, Saved, More Job Sites · My Companies · Applied, Achievements. Add Companies is now a button on My Companies, and past searches are a Past searches button on the Jobs page, each with a Back link.
+- The Quick searches list in the sidebar starts folded so the sidebar is shorter, and remembers whether you opened it.
+- Quick searches in the sidebar: Remote, Call center, Customer service, Chat support, Data entry, Virtual assistant, Medical billing, Insurance, Bank and Work from home. Each opens LinkedIn, Indeed and the other sites WFH Scout can't read in your browser, already searched for remote jobs, either all at once or one site at a time. Change the topics on More Job Sites.
+- Finds more on its own: discovery now runs after every search (at most every 3 hours) instead of once a day, checks twice as many employers and job sites each time, and also recognizes companies hiring through Workable and SmartRecruiters.
+- A Discovery panel on My Companies shows what WFH Scout found by itself and when it last looked, with a Look now button.
+- Simpler Jobs page: one Find Remote Jobs button (the smaller toolbar one is gone). The toolbar toggles and the separate filter row are replaced by one bar with Sort, Group and a single Filters button, which shows how many filters are on. Every active filter appears as a chip you can click to remove. Filters has two tabs: Narrow this list (instant) and What searches look for.
+- While a search runs, the sidebar shows its progress on every page.
+- Clearer empty states that say exactly what to do next.
+- The shared-list robot on GitHub can search the public web index again (it had been timing out), so it finds many more employers.
+
+## 2.0.6 — Dec 14, 2026
+- Know what's real: each job now shows **Verified employer** (it's on the company's own hiring site, or links straight to it; hover to see why) or **Not verified**. A Verified button above the list, and a setting, show only verified employers.
+- Look-alike scams are left out: job-board listings using a big brand's name (Amazon, Walmart, CVS, banks and others) that don't go to that brand's own hiring site.
+- New scam checks: applications through Google Forms, short links or chat links; interviews by text or chat; equipment-payment setups; too-good-to-be-true pitches.
+- Companies are only added automatically when the hiring site really belongs to them (not a staffing agency or look-alike).
+- Report as a scam (in each job's … menu) hides the job and never shows that company again.
+
+## 2.0.5 — Dec 14, 2026
+- One click for remote jobs on every site WFH Scout can't read: "Remote jobs on all 18 sites" on More Job Sites opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and the rest in your browser, each already searched for US remote jobs. The same is in a new Other Sites menu on the Jobs page, along with each site on its own. You can also search all sites for your own keywords, or just the top 5.
+
+## 2.0.4 — Dec 14, 2026
+- More Job Sites: a new sidebar page that opens LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and 13 more in your browser, already searched for your keywords and date range (quick keyword buttons for call center, chat support, data entry and more).
+- Finds new companies and job boards on its own, right on your Mac, with no GitHub needed: after searches it checks employers it sees on job boards for real US-remote openings and looks for job feeds on job sites. Turn it off or run it now in Settings › Companies & sources.
+- About 30 more achievements: job-site searches, companies and boards found on their own, different hiring systems, weekly streaks, chat and data entry jobs.
+- More color: colored sidebar icons, a soft blue-green backdrop behind the glass, colored job-type tags, section headers with counts, and colored stats on Applied.
+
+## 2.0.3 — Dec 14, 2026
+- 143 more remote-friendly employers (telehealth and health-tech, remote-first tech companies, online education, AI data work, travel and retail, staffing and virtual-assistant firms, credit bureaus, tax and mortgage companies), for over 1,000 in all.
+- 6 more job boards built in (Jobspresso, NoDesk, Remote First Jobs, Authentic Jobs, Himalayas newest jobs and RemoteOK's support jobs), for 17 in all, and the discovery robot now explores about 60 more job sites.
+- Estimated competition on every job (Low, Medium or High), with the reasons: how long it's been posted, whether the whole US can apply, degree needed, pay, and where it's listed. Hiring sites don't share applicant counts, so it's clearly labeled as an estimate. Sort by Least competition to find jobs with fewer applicants.
+- Your sorting, grouping, filters, list toggles (Only new, Only my companies, Show applied) and filter text are remembered when WFH Scout reopens. Turn that off in Settings › Jobs to start fresh each time, or click Reset view above the job list.
+- A big Find Remote Jobs button at the top of Jobs. While it runs, it turns into a "Searching for remote jobs… 45%" panel with a spinner, the company being checked, a live count of jobs found and a Stop button, and the toolbar shows the progress too.
+- A Platinum Trophy for earning every other achievement, shown at the top of Achievements with your progress toward it.
+- About 40 more achievements: search habits (days searched, morning, late-night and weekend searches), saving jobs, favorite companies, applying to favorites and low-competition jobs.
+- Sounds: pick one for finished searches and one for new achievements (or none), with a volume slider and a preview button.
+- More notifications: when you earn an achievement in the background, and optionally when a search finishes with no new jobs.
+- A brighter celebration with confetti when you earn an achievement, and a special one for the Platinum Trophy.
+- Settings live in one place again: WFH Scout › Settings (⌘,). The duplicate Settings page in the sidebar is gone.
+
+## 2.0.2 — Dec 14, 2026
+- Easier to navigate and read: the sidebar is grouped (Find jobs, Companies, Your progress, App), every page has a clear title and a line saying what it's for, job titles are larger, and each job has one Apply button, a bookmark and a … menu, with details that wrap instead of being cut off.
+- Save jobs to apply to later (bookmark button or right-click) and favorite companies (heart). A new Saved page lists both; favorite companies' jobs show first, and a Favorites button shows only theirs.
+- New Chat & email support job type (live chat, email and other non-phone support), switched on for you; more data-entry titles (order entry, data verification, processors, intake and enrollment clerks…) and more search words for data entry and call center jobs.
+- Reset achievements (on the Achievements page or in Settings) to start fresh; your applications are kept.
+- Only jobs US residents can apply for: jobs limited to Canada (or other countries) are now left out, whether that shows in the location (Toronto, ON or British Columbia), the description ("must reside in Canada") or the pay (CA$, £, €). Ones already in your list are removed.
+- New blue-and-green look: new icon, a blue-green "ocean" accent by default, and no more pink.
+- 283 more employers: big banks and credit unions (Citi, U.S. Bank, TD, Huntington, M&T, Ally, BECU, Delta Community, Georgia's Own…), mortgage and student-loan servicers, car, home and pet insurers, health plans (Elevance, HCSC, Blue Cross plans, Oscar, Devoted…), life insurance and retirement companies, claims administrators like Sedgwick, and third-party contact centers (Concentrix, TELUS Digital, Datamark, NexRep, Genpact, Everise, ACD Direct, Boldr and more).
+- Filter the job list by industry and job type, group it by job type, industry, company or full/part-time, and sort by job type, industry or quickest to apply.
+- More titles count as call & contact center jobs (work-from-home and virtual agents, reservations, chat and voice agents), with more search words at every company.
+- About 25 new settings: companies to never show, words a title must have, only US-wide jobs, maximum time to apply, hide applied jobs after a few days, call center jobs first, search speed, notification rules and sound, which browser opens Apply, mark applied when you click Apply, start page, light or dark, text size, solid cards, pay per hour or per year, and what each job shows. Plus Reset all settings.
+- Colored company initials next to each job (no logos).
+- Smoother: settings and sliders save in the background.
+- A Settings page in the sidebar (⌘7), with a new Comfort & data tab: keep the Mac awake while searching, skip automatic searches in Low Power Mode, a sound when a search finishes, new-job count on the Dock icon, bring back hidden jobs, open your data folder, clear the cache. ⌘1–⌘7 switch pages.
+- More reliable updates: checks two places for new versions, tests the new version before installing it, keeps the previous version as a backup, waits for the old copy to quit before reopening, looks for updates every 6 hours while open, and tells you if an update couldn't install.
+
+## 2.0.1 — Dec 14, 2026
+- About 400 achievements in 11 groups (searching, applying, big days, streaks, timing, every job type, pay, top jobs, interviews and offers, staying safe, your setup), with bronze-to-diamond tiers, an "Almost there" row and filters.
+- Faster searches: job boards start right away, 32 checks run at once, and companies that had jobs last time are checked first so results appear sooner.
+- Smoother while searching: the job list no longer redraws on every progress tick, and saving happens in the background.
+- More reliable updates (longer download time, retries) and everything is saved when you quit.
+
+## 2.0.0 — Dec 14, 2026
+- Rebuilt from scratch as a native Mac app in Swift, with a new glass design and icon. Your companies, applied jobs, history and settings carry over.
+- Grows by itself: a shared list of employers and job boards is updated every 6 hours, and only companies that pass a reputation check (real website at least a year old, several open jobs, no scam signs) are added.
+- Jobs found on job boards link straight to the employer's own application page; listings without one are left out.
+- More settings: how strict scam checks are, minimum reputation, star weights, minimum stars, hide jobs needing a degree, accent color, compact rows, and turning individual job boards on or off.
+
+## Earlier
+Versions 1.x were the original app, written in Go. Version 2.0 replaced it with this native Swift app and carried over all your data.
