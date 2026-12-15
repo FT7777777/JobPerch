@@ -100,7 +100,8 @@ struct JobsView: View {
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if s.onlyFavorites && !model.isFavorite(j.company) { return false }
             if s.onlyVerified && verification(j) == nil { return false }
-            if let a = activeAlert, !a.matches(j) { return false }
+            if let a = activeAlert, !a.matches(j, profile: model.state.resumeProfile) { return false }
+            if s.minMatch > 0, let m = model.match(j), m.percent < s.minMatch { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -654,6 +655,7 @@ struct FilterBar: View {
         if s.viewOnlyMine { c.append(FilterChip(label: "Only my companies") { $0.viewOnlyMine = false }) }
         if s.onlyFavorites { c.append(FilterChip(label: "Favorites") { $0.onlyFavorites = false }) }
         if s.onlyVerified { c.append(FilterChip(label: "Verified employers") { $0.onlyVerified = false }) }
+        if s.minMatch > 0 && model.state.resumeProfile != nil { c.append(FilterChip(label: "\(s.minMatch)%+ match") { $0.minMatch = 0 }) }
         if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
         for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
         for t in s.filterCategories { c.append(FilterChip(label: t) { $0.filterCategories.removeAll { $0 == t } }) }
@@ -682,6 +684,14 @@ struct FiltersPopover: View {
                         Toggle("Only favorite companies", isOn: model.binding(\.onlyFavorites))
                         Toggle("Only companies I added", isOn: model.binding(\.viewOnlyMine))
                         Toggle("Include jobs I applied to", isOn: model.binding(\.viewShowApplied))
+                    }
+                    if model.state.resumeProfile != nil {
+                        Section("Resume match") {
+                            Picker("Show jobs that match", selection: model.binding(\.minMatch)) {
+                                Text("Any match").tag(0); Text("50% or better").tag(50); Text("60% or better").tag(60)
+                                Text("70% or better").tag(70); Text("80% or better").tag(80)
+                            }
+                        }
                     }
                     Section("Industry") { checkboxes(industries, \.filterIndustries) }
                     Section("Job type") { checkboxes(model.settings.categories, \.filterCategories) }
@@ -984,8 +994,12 @@ struct TopPicks: View {
         if verification(j) != nil { x += 2 }
         switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
         if model.isFavorite(j.company) { x += 2 }
-        let mine = Set(model.state.resumeSkills)
-        if !mine.isEmpty { x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5 }
+        if let m = model.match(j) {
+            x += Double(m.percent) / 10        // up to 10 points for a strong resume match
+        } else {
+            let mine = Set(model.state.resumeSkills)
+            if !mine.isEmpty { x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5 }
+        }
         return x
     }
     var body: some View {

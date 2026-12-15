@@ -92,6 +92,12 @@ final class FilterTests: XCTestCase {
         XCTAssertLessThan(bad.percent, 40)
         XCTAssertFalse(good.good.isEmpty)
         XCTAssertTrue(bad.gaps.contains { $0.contains("degree") })
+        // Alerts can ask for a minimum match, and ignore it without a resume.
+        var alert = JobAlert(name: "Strong"); alert.minMatch = 80
+        XCTAssertTrue(alert.matches(billing, profile: p))
+        XCTAssertFalse(alert.matches(dev, profile: p))
+        XCTAssertTrue(alert.matches(dev))
+        XCTAssertTrue(alert.summary.contains("80%+ match"))
         // No resume dates or titles: still a sensible middle score.
         XCTAssertGreaterThan(matchJob(billing, ResumeProfile()).percent, 30)
     }

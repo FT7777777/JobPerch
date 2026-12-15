@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.3 — Dec 14, 2026
+- **Show only jobs that fit you:** Filters › Resume match hides jobs below 50%, 60%, 70% or 80%.
+- **Alerts that know your resume:** any job alert can now ask for a minimum match ("70% or better"). Adding a resume also creates a **Strong matches for me** alert (75%+), so you hear about the jobs that really fit. Change or delete it on the Saved page.
+- **Top picks use your match %:** the three picks above your job list now lean toward jobs that fit your resume.
+
 ## 2.2.2 — Dec 14, 2026
 - **Resume match %.** Add your resume and every job shows how well it matches you, like "87% match". It weighs the kind of work you've done, the skills the job asks for, how close the title is to jobs you've held, whether it needs a degree you don't list, and whether it's a senior role. Hover over the badge, or open Details, to see why.
 - **Sort by Best match** to put the jobs that fit you best at the top.

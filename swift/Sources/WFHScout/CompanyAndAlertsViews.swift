@@ -165,7 +165,7 @@ struct AlertEditor: View {
     let onSave: (JobAlert) -> Void
 
     var body: some View {
-        let n = model.results.filter { alert.matches($0) }.count
+        let n = model.results.filter { alert.matches($0, profile: model.state.resumeProfile) }.count
         VStack(alignment: .leading, spacing: 12) {
             Text("Job alert").font(.title2.bold())
             Form {
@@ -178,6 +178,12 @@ struct AlertEditor: View {
                 }
                 Stepper(alert.minPayHourly == 0 ? "Any pay" : "At least $\(Int(alert.minPayHourly))/hr", value: $alert.minPayHourly, in: 0...60, step: 1)
                 Toggle("Only verified employers", isOn: $alert.onlyVerified)
+                if model.state.resumeProfile != nil {
+                    Picker("Resume match", selection: $alert.minMatch) {
+                        Text("Any match").tag(0); Text("50% or better").tag(50); Text("60% or better").tag(60)
+                        Text("70% or better").tag(70); Text("80% or better").tag(80); Text("90% or better").tag(90)
+                    }
+                }
                 Section("Job types (none = any)") {
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
                         ForEach(model.settings.categories, id: \.self) { c in

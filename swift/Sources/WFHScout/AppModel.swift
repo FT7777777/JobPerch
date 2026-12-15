@@ -46,6 +46,12 @@ final class AppModel {
         let profile = resumeProfile(text)
         store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = profile.skills; s.resumeProfile = profile; s.counters[Counter.resume] = 1 }
         store.persist(); reload()
+        // A ready-made alert for jobs that fit you well (once; edit or delete it on Saved).
+        if !settings.alerts.contains(where: { $0.minMatch > 0 }) {
+            var a = JobAlert(name: "Strong matches for me")
+            a.minMatch = 75
+            var x = settings; x.alerts.append(a); settings = x
+        }
         resumeFit = ResumeFitRef()
     }
 
@@ -457,7 +463,7 @@ final class AppModel {
         let fresh = results.filter { $0.isNew && !isHidden($0) && !isApplied($0) }
         var lines: [String] = []
         for a in settings.alerts where a.enabled {
-            let n = fresh.filter { a.matches($0) }.count
+            let n = fresh.filter { a.matches($0, profile: state.resumeProfile) }.count
             if n > 0 { lines.append("\(a.name): \(n) new") }
         }
         guard !lines.isEmpty else { return }
@@ -469,7 +475,7 @@ final class AppModel {
 
     /// How many current jobs match an alert (new ones first in the count).
     func alertCounts(_ a: JobAlert) -> (all: Int, new: Int) {
-        let m = results.filter { !isHidden($0) && a.matches($0) }
+        let m = results.filter { !isHidden($0) && a.matches($0, profile: state.resumeProfile) }
         return (m.count, m.filter(\.isNew).count)
     }
 
