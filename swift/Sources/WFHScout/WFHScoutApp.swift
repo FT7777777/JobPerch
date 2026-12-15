@@ -153,6 +153,24 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     }
 }
 
+/// Big, easy-to-click sidebar rows: the icon in a colored rounded square, like System Settings.
+struct SidebarRow: View {
+    let item: SidebarItem
+    var body: some View {
+        let f: CGFloat = TextScale.factor
+        let side: CGFloat = 30 * f
+        HStack(spacing: 12) {
+            Image(systemName: item.icon)
+                .font(.system(size: 15 * f, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: side, height: side)
+                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
+            Text(item.rawValue).font(.sTitle3.weight(.medium))
+        }
+        .padding(.vertical, 5)
+    }
+}
+
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var startApplied = false
@@ -163,18 +181,7 @@ struct ContentView: View {
                 ForEach(SidebarItem.groups, id: \.title) { g in
                     Section {
                         ForEach(g.items) { s in
-                            // Big, easy-to-click rows: the icon in a colored rounded square, like System Settings.
-                            HStack(spacing: 12) {
-                                Image(systemName: s.icon)
-                                    .font(.system(size: 15 * TextScale.factor, weight: .semibold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 30 * TextScale.factor, height: 30 * TextScale.factor)
-                                    .background(s.color.gradient, in: RoundedRectangle(cornerRadius: 8 * TextScale.factor))
-                                Text(s.rawValue).font(.sTitle3.weight(.medium))
-                            }
-                            .padding(.vertical, 5)
-                            .badge(badge(s))
-                            .tag(s)
+                            SidebarRow(item: s).badge(badge(s)).tag(s)
                         }
                     } header: {
                         Text(g.title).font(.sCallout.bold())

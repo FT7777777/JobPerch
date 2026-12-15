@@ -468,7 +468,7 @@ struct JobFact: Identifiable {
 }
 
 /// A job's key facts in plain words.
-func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
+@MainActor func facts(_ j: Job, _ s: ScoutSettings, _ model: AppModel) -> [JobFact] {
     var f: [JobFact] = []
     let plain = Color.primary.opacity(0.8)
     if s.showPay && !j.pay.isEmpty { f.append(JobFact(icon: "dollarsign.circle", text: payText(j, s.payDisplay), color: .green)) }
@@ -526,7 +526,7 @@ struct FlowChips: View {
         VStack(alignment: .leading, spacing: 6) {
             // Plain facts: pay · full/part-time · who can apply · degree · time to apply · posted.
             FlowLayout(spacing: 14) {
-                ForEach(facts(j, s)) { f in
+                ForEach(facts(j, s, model)) { f in
                     Label(f.text, systemImage: f.icon)
                         .font(.sCallout)
                         .foregroundStyle(f.color)
