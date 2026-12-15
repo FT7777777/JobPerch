@@ -359,6 +359,36 @@ final class AppModel {
                    AnswerContext(job: j, profile: state.resumeProfile, details: settings.myDetails, typicalHourly: typicalPay[j.category] ?? 0))
     }
 
+    // MARK: offers
+
+    var offerSheet: OfferRef?
+    var showOffers = false
+    var offers: [Tracked] { state.tracker.values.filter { $0.status == "Offer" }.sorted { offerHourly($0) > offerHourly($1) } }
+
+    func setOffer(_ id: String, pay: String, start: Date?, deadline: Date?) {
+        store.write { _, s, _ in
+            s.tracker[id]?.offerPay = pay.trimmingCharacters(in: .whitespaces)
+            s.tracker[id]?.offerStart = start; s.tracker[id]?.offerDeadline = deadline
+            if s.tracker[id]?.status != "Offer" { s.tracker[id]?.status = "Offer"; s.tracker[id]?.updated = Date() }
+        }
+        store.persistSoon(); reload()
+        // A reminder the morning before they need your answer.
+        let center = UNUserNotificationCenter.current()
+        let rid = "offer-" + id
+        center.removePendingNotificationRequests(withIdentifiers: [rid])
+        if settings.notify, let d = deadline, let t = state.tracker[id],
+           let before = Calendar.current.date(byAdding: .day, value: -1, to: d),
+           let fire = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: before), fire > Date() {
+            let c = UNMutableNotificationContent()
+            c.title = "Offer from \(t.job.company): answer due tomorrow"
+            c.body = "Compare your offers in WFHbook (Applied › Compare offers) before you decide."
+            if settings.notifySound { c.sound = .default }
+            let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            center.add(UNNotificationRequest(identifier: rid, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
+        show("Offer saved" + (deadline == nil ? "" : ". You'll be reminded the day before your answer is due"))
+    }
+
     // MARK: interviews
 
     /// The application whose interview time is being set.
@@ -737,4 +767,5 @@ final class ListCache {
 
 struct ResumeFitRef: Identifiable { let id = UUID() }
 struct InterviewRef: Identifiable { let id: String }
+struct OfferRef: Identifiable { let id: String }
 struct CompanyRef: Identifiable { let name: String; var id: String { name } }

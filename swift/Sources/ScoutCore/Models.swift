@@ -159,7 +159,11 @@ public struct Tracked: Codable, Hashable, Sendable {
     public var interviewAt: Date?
     public var interviewMinutes: Int = 30
     public var interviewLink: String = ""
-    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated, followUp, followedUp, minutes, interviewAt, interviewMinutes, interviewLink }
+    /// An offer: the pay offered (often different from the posting), when you'd start and when they need an answer.
+    public var offerPay: String = ""
+    public var offerStart: Date?
+    public var offerDeadline: Date?
+    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated, followUp, followedUp, minutes, interviewAt, interviewMinutes, interviewLink, offerPay, offerStart, offerDeadline }
 
     /// Still waiting to hear back and it's time to follow up.
     public func needsFollowUp(now: Date = Date()) -> Bool {
@@ -182,6 +186,9 @@ public struct Tracked: Codable, Hashable, Sendable {
         interviewAt = (try? c.decodeIfPresent(GoDate.self, forKey: .interviewAt))??.date
         interviewMinutes = (try? c.decodeIfPresent(Int.self, forKey: .interviewMinutes)) ?? nil ?? 30
         interviewLink = (try? c.decodeIfPresent(String.self, forKey: .interviewLink)) ?? nil ?? ""
+        offerPay = (try? c.decodeIfPresent(String.self, forKey: .offerPay)) ?? nil ?? ""
+        offerStart = (try? c.decodeIfPresent(GoDate.self, forKey: .offerStart))??.date
+        offerDeadline = (try? c.decodeIfPresent(GoDate.self, forKey: .offerDeadline))??.date
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -191,6 +198,9 @@ public struct Tracked: Codable, Hashable, Sendable {
         try c.encodeIfPresent(minutes, forKey: .minutes)
         if let i = interviewAt { try c.encode(GoDate(i), forKey: .interviewAt); try c.encode(interviewMinutes, forKey: .interviewMinutes) }
         if !interviewLink.isEmpty { try c.encode(interviewLink, forKey: .interviewLink) }
+        if !offerPay.isEmpty { try c.encode(offerPay, forKey: .offerPay) }
+        if let d = offerStart { try c.encode(GoDate(d), forKey: .offerStart) }
+        if let d = offerDeadline { try c.encode(GoDate(d), forKey: .offerDeadline) }
     }
 }
 

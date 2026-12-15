@@ -226,6 +226,28 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(marketInsights([]).total, 0)
     }
 
+    func testOffers() {
+        var a = Job(id: "a", title: "Chat Agent", company: "Alpha"); a.pay = "$17/hr"; a.payHourly = 17
+        a.reqs.benefits = ["Health insurance", "Dental", "401(k)"]; a.reqs.setup = ["Equipment provided"]
+        var b = Job(id: "b", title: "Data Entry", company: "Beta"); b.pay = "$20/hr"; b.payHourly = 20; b.reqs.other = ["Independent contractor (1099)"]
+        var ta = Tracked(job: a, status: "Offer"); ta.offerPay = "$18.50/hr"
+        let tb = Tracked(job: b, status: "Offer")
+        XCTAssertEqual(offerHourly(ta), 18.5)
+        XCTAssertEqual(offerHourly(tb), 20)
+        var tc = tb; tc.offerPay = "42000"; XCTAssertEqual(offerHourly(tc), 42000.0 / 2080, accuracy: 0.01)
+        let rows = compareOffers([ta, tb])
+        let pay = rows.first { $0.label == "Pay" }!
+        XCTAssertEqual(pay.values, ["$18.50/hr", "$20/hr"]); XCTAssertEqual(pay.best, [1])
+        XCTAssertEqual(rows.first { $0.label == "Benefits" }!.best, [0])
+        XCTAssertEqual(rows.first { $0.label == "Employee or contractor" }!.values, ["Employee", "Contractor (1099)"])
+        XCTAssertEqual(rows.first { $0.label == "Equipment" }!.best, [0])
+        XCTAssertTrue(offerNotes(tb).contains { $0.contains("15.3%") })
+        // Saved and read back.
+        var td = ta; td.offerDeadline = ISO8601DateFormatter().date(from: "2026-12-20T15:00:00Z")
+        let back = try! JSONDecoder().decode(Tracked.self, from: JSONEncoder().encode(td))
+        XCTAssertEqual(back.offerPay, "$18.50/hr"); XCTAssertEqual(back.offerDeadline, td.offerDeadline)
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

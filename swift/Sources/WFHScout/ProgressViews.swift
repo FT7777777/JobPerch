@@ -23,6 +23,10 @@ struct AppliedView: View {
                 StatTile(value: model.stats.interviews, label: "interviews", color: .indigo)
                 StatTile(value: model.stats.streak, label: "day streak", color: .orange)
                 Spacer()
+                if !model.offers.isEmpty {
+                    Button { model.showOffers = true } label: { Label(model.offers.count == 1 ? "Your offer" : "Compare offers (\(model.offers.count))", systemImage: "gift") }
+                        .buttonStyle(.bordered).controlSize(.large).tint(.green)
+                }
                 Button { model.showWeek = true } label: { Label("Your week", systemImage: "calendar.badge.checkmark") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .help("Your last 7 days: applications, interviews, new jobs and scams blocked")
@@ -144,7 +148,13 @@ struct AppliedView: View {
                                 .buttonStyle(.link)
                                 .help("Copy a short thank-you email to send after your interview")
                             }
-                            if t.status == "Interview" || t.interviewAt != nil {
+                            if t.status == "Offer" {
+                                Button { model.offerSheet = OfferRef(id: t.job.id) } label: {
+                                    Label(t.offerDeadline.map { "Answer by " + $0.formatted(.dateTime.month(.abbreviated).day()) } ?? "Offer details", systemImage: "gift").font(.sCaption)
+                                }
+                                .buttonStyle(.link).help("The pay offered, start date and when they need your answer")
+                            }
+                            if t.status == "Interview" || (t.interviewAt != nil && t.status != "Offer") {
                                 if let at = t.interviewAt {
                                     Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: {
                                         Label(at.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()), systemImage: "calendar").font(.sCaption)
@@ -918,5 +928,116 @@ struct InsightsView: View {
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
         .glassCard(cornerRadius: 12)
+    }
+}
+
+/// The pay offered, start date and answer deadline for one offer.
+struct OfferSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var pay = ""
+    @State private var hasStart = false
+    @State private var start = Date().addingTimeInterval(14 * 86400)
+    @State private var hasDeadline = false
+    @State private var deadline = Date().addingTimeInterval(3 * 86400)
+
+    var body: some View {
+        let t = model.state.tracker[id]
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Offer from \(t?.job.company ?? "the employer")", systemImage: "gift.fill").font(.sTitle2.bold()).foregroundStyle(.green)
+            Text(t?.job.title ?? "").foregroundStyle(.secondary)
+            Form {
+                TextField("Pay offered", text: $pay, prompt: Text(t?.job.pay.isEmpty == false ? "Posted: \(t!.job.pay)" : "for example $19/hr or $42,000/yr"))
+                Toggle("Start date", isOn: $hasStart)
+                if hasStart { DatePicker("Starts", selection: $start, displayedComponents: .date) }
+                Toggle("They need an answer by", isOn: $hasDeadline)
+                if hasDeadline { DatePicker("Respond by", selection: $deadline, displayedComponents: .date) }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Save") {
+                    model.setOffer(id, pay: pay, start: hasStart ? start : nil, deadline: hasDeadline ? deadline : nil)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24).frame(width: 460)
+        .onAppear {
+            guard let t else { return }
+            pay = t.offerPay
+            if let s = t.offerStart { hasStart = true; start = s }
+            if let d = t.offerDeadline { hasDeadline = true; deadline = d }
+        }
+    }
+}
+
+/// Offers side by side, strongest values highlighted, with things worth asking about.
+struct OffersView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let offers = Array(model.offers.prefix(4))
+        let rows = compareOffers(offers, profile: model.state.resumeProfile)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(offers.count == 1 ? "Your offer 🎉" : "Compare your offers 🎉").font(.sLargeTitle.bold())
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                Text("The strongest value in each row is in green. The numbers come from the postings and what you entered, so confirm the details with each employer before you decide.")
+                    .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 10) {
+                    GridRow {
+                        Text("")
+                        ForEach(offers.indices, id: \.self) { i in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(offers[i].job.company).font(.sHeadline)
+                                Button(offers[i].offerPay.isEmpty ? "Add offer details" : "Edit details") {
+                                    let id = offers[i].job.id
+                                    dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.offerSheet = OfferRef(id: id) }
+                                }
+                                .buttonStyle(.link).font(.sCaption)
+                            }
+                        }
+                    }
+                    Divider().gridCellColumns(offers.count + 1)
+                    ForEach(rows) { r in
+                        GridRow {
+                            Text(r.label).font(.sCallout).foregroundStyle(.secondary)
+                            ForEach(r.values.indices, id: \.self) { i in
+                                Text(r.values[i]).font(r.best.contains(i) ? .sCallout.bold() : .sCallout)
+                                    .foregroundStyle(r.best.contains(i) ? Color.green : Color.primary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: 200, alignment: .leading)
+                            }
+                        }
+                    }
+                }
+                .padding(14).glassCard()
+                ForEach(offers.indices, id: \.self) { i in
+                    let notes = offerNotes(offers[i])
+                    if !notes.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(offers[i].job.company).font(.sHeadline)
+                            ForEach(notes, id: \.self) { n in
+                                Label { Text(n).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "lightbulb").foregroundStyle(.yellow) }
+                                    .font(.sCallout)
+                            }
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                    }
+                }
+                if model.offers.count > 4 { Text("Showing your 4 best-paying offers.").font(.sCaption).foregroundStyle(.secondary) }
+            }
+            .padding(24)
+        }
+        .frame(width: 860, height: 640)
+        .background { AppBackdrop() }
     }
 }
