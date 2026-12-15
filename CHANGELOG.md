@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.9 — Dec 14, 2026
+- Adding your resume is now easy to find: an **Add your resume** button on the Jobs page, on the welcome card and at the bottom of the sidebar, plus Search › Add Your Resume… (⇧⌘U). Or just **drag your resume file onto the WFH Scout window**. PDF, Word, RTF and text files all work, and it stays on your Mac.
+- Once it's in, the button becomes a Resume menu to replace or remove it, and a job's Details show which of its skills you already have. A job without your resume has an "Add your resume" button right there.
+- Fixed: choosing a resume (or a company list) in a file window could quietly do nothing on some Macs. It now always reads the file, and says so if a resume has no readable words (like a scanned photo).
+
 ## 2.1.8 — Dec 14, 2026
 - **Check for scams** on every job (in its … menu, or right-click it). It opens Check a Job already filled in with the job, company and link, and reads the job's whole page, so you can double-check anything that feels off before you apply.
 - Check a Job can read a link's page too: paste a link someone sent you and click **Read the link's page too**. WFH Scout downloads just the page's text (nothing is clicked or submitted) and checks the whole posting, not only the message. Click Don't include to leave it out.

@@ -55,6 +55,8 @@ struct WFHScoutApp: App {
                 Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.searching)
                 Divider()
                 Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.searching)
+                Button(model.state.resumeName.isEmpty ? "Add Your Resume…" : "Replace Your Resume…") { model.pickingResume = true }
+                    .keyboardShortcut("u", modifiers: [.command, .shift])
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
@@ -190,6 +192,29 @@ struct ContentView: View {
             .navigationSubtitle(model.page.subtitle)
         }
         .overlay(alignment: .bottom) { ToastView() }
+        .fileImporter(isPresented: Binding(get: { model.pickingResume }, set: { model.pickingResume = $0 }), allowedContentTypes: AppModel.resumeTypes) { r in
+            if let u = try? r.get() { model.importResume(u) }
+        }
+        // Drop a resume file anywhere on the window.
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let u = urls.first(where: AppModel.isResumeFile) else { return false }
+            model.importResume(u)
+            return true
+        } isTargeted: { model.resumeDropTarget = $0 }
+        .overlay {
+            if model.resumeDropTarget {
+                VStack(spacing: 10) {
+                    Image(systemName: "doc.badge.plus").font(.system(size: 44)).foregroundStyle(.teal)
+                    Text("Drop your resume to add it").font(.title2.bold())
+                    Text("PDF, Word, RTF or text. It stays on your Mac.").foregroundStyle(.secondary)
+                }
+                .padding(36).glassCard(cornerRadius: 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.teal.opacity(0.12))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.teal, style: StrokeStyle(lineWidth: 3, dash: [10, 6])).padding(8))
+                .allowsHitTesting(false)
+            }
+        }
         .sheet(item: Binding(get: { model.companySheet }, set: { model.companySheet = $0 })) { ref in
             CompanySheet(name: ref.name).environment(model).modifier(AppLook(s: model.settings))
         }
@@ -218,6 +243,14 @@ struct SidebarFooter: View {
         VStack(alignment: .leading, spacing: 6) {
             if model.searching {
                 SidebarSearchProgress()
+            }
+            if model.state.resumeName.isEmpty {
+                Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
+                    .buttonStyle(.borderless).foregroundStyle(.teal).font(.callout.weight(.semibold))
+                    .help("See which jobs fit you. You can also drag your resume file onto this window.")
+            } else {
+                Label(model.state.resumeName, systemImage: "doc.text.fill").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .help("Your resume (\(model.state.resumeSkills.count) skills). Replace it from the Search menu or the Jobs page.")
             }
             if model.settings.dailyGoal > 0 { GoalRing() }
             HStack(spacing: 6) {

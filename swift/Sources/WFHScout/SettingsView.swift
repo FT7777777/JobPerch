@@ -405,23 +405,20 @@ struct ResumeSettings: View {
     var body: some View {
         Form {
             Section("Resume match") {
-                Text("Add your resume and each job shows which of its skills you have. It stays on your Mac.").foregroundStyle(.secondary)
+                Text("Add your resume and each job shows which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFH Scout window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
                 if !model.state.resumeName.isEmpty {
                     LabeledContent("Resume", value: model.state.resumeName)
                     Text(model.state.resumeSkills.joined(separator: ", ")).font(.caption)
                 }
-                Button(model.state.resumeName.isEmpty ? "Choose resume…" : "Replace resume…") { importing = true }
+                HStack {
+                    Button(model.state.resumeName.isEmpty ? "Choose resume…" : "Replace resume…") { importing = true }
+                    if !model.state.resumeName.isEmpty { Button("Remove resume", role: .destructive) { model.removeResume() } }
+                }
             }
         }
         .formStyle(.grouped)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .rtf, .plainText, .html, UTType(filenameExtension: "docx") ?? .data]) { r in
-            guard let u = try? r.get(), u.startAccessingSecurityScopedResource() else { return }
-            defer { u.stopAccessingSecurityScopedResource() }
-            let text = resumeText(u)
-            let skills = findSkills(text)
-            model.store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = skills; s.counters[Counter.resume] = 1 }
-            model.store.persist(); model.reload()
-            model.show("Found \(skills.count) skills in your resume")
+        .fileImporter(isPresented: $importing, allowedContentTypes: AppModel.resumeTypes) { r in
+            if let u = try? r.get() { model.importResume(u) }
         }
     }
 }

@@ -230,8 +230,9 @@ struct AddCompaniesView: View {
             .padding(20)
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.html, .commaSeparatedText, .plainText]) { r in
-            guard let u = try? r.get(), u.startAccessingSecurityScopedResource() else { return }
-            defer { u.stopAccessingSecurityScopedResource() }
+            guard let u = try? r.get() else { return }
+            let scoped = u.startAccessingSecurityScopedResource()
+            defer { if scoped { u.stopAccessingSecurityScopedResource() } }
             let text = (try? String(contentsOf: u, encoding: .utf8)) ?? ""
             let n = parseCompanyList(text).filter { model.addCompany(name: $0.name, url: $0.url, group: "Imported") }.count
             model.show("Added \(n) compan\(n == 1 ? "y" : "ies") from \(u.lastPathComponent)")

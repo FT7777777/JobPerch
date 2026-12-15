@@ -442,7 +442,8 @@ struct JobDetails: View {
                     if !mine.isEmpty && !missing.isEmpty {
                         Text("Orange skills aren't on your resume. If you have them, mention them in your application.").font(.caption2).foregroundStyle(.secondary)
                     } else if mine.isEmpty {
-                        Text("Add your resume in Settings › Resume to see which of these you already have.").font(.caption2).foregroundStyle(.secondary)
+                        Button { model.pickingResume = true } label: { Label("Add your resume to see which of these you already have", systemImage: "doc.badge.plus") }
+                            .buttonStyle(.link).font(.caption)
                     }
                 }
             }
@@ -594,6 +595,7 @@ struct FilterBar: View {
                     Text("By company").tag("company"); Text("By full/part-time").tag("employment")
                 } label: { Label("Group", systemImage: "square.grid.2x2") }
                 .fixedSize()
+                ResumeButton().controlSize(.large)
                 Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
@@ -781,6 +783,12 @@ struct WelcomeCard: View {
             step(1, "magnifyingglass", "Click Find Remote Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
             step(2, "star", "Pick the best ones", "Jobs are rated up to 6 stars. Use Filters to narrow the list, and the bookmark to save jobs for later.")
             step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
+            HStack(spacing: 12) {
+                ResumeButton().controlSize(.large)
+                Text(model.state.resumeName.isEmpty ? "Optional: add your resume (or drag it onto this window) to see which skills each job asks for that you already have."
+                                                    : "Your resume is in. Click Details on any job to see how you fit.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             Text("Tip: in Settings (⌘,) choose your state, job types and how strict the scam filter is.").font(.callout).foregroundStyle(.secondary)
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading).glassCard()
@@ -992,6 +1000,26 @@ struct TopPicks: View {
                 }
             }
             .padding(14).glassCard()
+        }
+    }
+}
+
+/// Add, replace or remove your resume, from wherever it's shown.
+struct ResumeButton: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if model.state.resumeName.isEmpty {
+            Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
+                .buttonStyle(.borderedProminent).tint(.teal)
+                .help("See which skills each job asks for that you already have. You can also drag your resume file onto this window. It stays on your Mac.")
+        } else {
+            Menu {
+                Text("\(model.state.resumeSkills.count) skills found")
+                Button("Replace resume…") { model.pickingResume = true }
+                Button("Remove resume", role: .destructive) { model.removeResume() }
+            } label: { Label("Resume", systemImage: "doc.text.fill") }
+                .fixedSize()
+                .help("Your resume: \(model.state.resumeName)")
         }
     }
 }

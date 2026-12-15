@@ -1,6 +1,7 @@
 import SwiftUI
 import ScoutCore
 import UserNotifications
+import UniformTypeIdentifiers
 
 /// Connects the search engine to the windows. Everything the interface shows comes from here.
 @MainActor
@@ -24,6 +25,37 @@ final class AppModel {
     var checkText = ""
     var checkLink = ""
     var checkCompany = ""
+    /// Shows the file picker for a resume (from any page or menu).
+    var pickingResume = false
+    /// A file is being dragged over the window.
+    var resumeDropTarget = false
+    /// File types a resume can be.
+    static let resumeTypes: [UTType] = [.pdf, .rtf, .rtfd, .plainText, .html,
+                                        UTType(filenameExtension: "docx") ?? .data, UTType(filenameExtension: "doc") ?? .data, UTType(filenameExtension: "odt") ?? .data]
+    static func isResumeFile(_ u: URL) -> Bool { ["pdf", "docx", "doc", "rtf", "rtfd", "txt", "text", "md", "html", "htm", "odt"].contains(u.pathExtension.lowercased()) }
+
+    /// Reads a resume file and keeps its skills (the file itself stays where it is, on your Mac).
+    func importResume(_ u: URL) {
+        let scoped = u.startAccessingSecurityScopedResource()
+        defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+        let text = resumeText(u).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.count >= 40 else {
+            show("Couldn't read the words in \(u.lastPathComponent). If it's a scan or photo, save it from Word or Google Docs as a PDF and try again")
+            return
+        }
+        let skills = findSkills(text)
+        store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = skills; s.counters[Counter.resume] = 1 }
+        store.persist(); reload()
+        show(skills.isEmpty ? "Resume added. Click Details on a job to see the skills it asks for"
+                            : "Resume added: found \(skills.count) skills. Click Details on any job to see how you fit")
+    }
+
+    func removeResume() {
+        store.write { _, s, _ in s.resumeName = ""; s.resumeSkills = [] }
+        store.persist(); reload()
+        show("Resume removed")
+    }
+
     /// Text read from the link's page, checked along with what's typed.
     var checkPageText = ""
     /// Read the link's page as soon as Check a Job opens (set when a job is sent there).
