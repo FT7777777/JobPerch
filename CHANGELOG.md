@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.7 — Dec 15, 2026
+- **Keyboard shortcuts for the job list:** ↑ and ↓ move between jobs (the selected one is outlined and scrolled into view), Space opens or closes its details, Return applies, S saves it, H hides it (and moves to the next job) and C opens the company's page. Clicking a job selects it too, so you can mix clicking and keys. A reminder of the keys sits under the filter bar.
+
 ## 2.3.6 — Dec 15, 2026
 - **"Did you apply?"** When you come back to WFHbook after clicking Apply on a job, a banner asks whether you applied, and how long it's been. **Yes, mark applied** tracks it (with the time it took), **Not yet** asks again next time, and **I skipped it** lets it go. No more forgetting to mark jobs applied. (It stays out of the way in Apply mode, and doesn't appear if Settings marks jobs applied as soon as you click Apply.)
 

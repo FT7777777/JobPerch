@@ -4,6 +4,7 @@ import ScoutCore
 struct JobsView: View {
     @Environment(AppModel.self) private var model
     @State private var applyQueue: ApplyQueue?
+    @FocusState private var listFocused: Bool
 
     var body: some View {
         let s = model.settings
@@ -13,6 +14,8 @@ struct JobsView: View {
                    model.state.tracker.count, model.state.savedJobs.count, model.favoriteSet.count, model.results.count, model.live.count,
                    model.reloads, model.viewingHistory == nil ? 0 : 1]
         let jobs = model.listCache.get(settings: s, key: key) { filtered(shown, s) }
+        let ordered = sections(jobs, s).flatMap(\.jobs)
+        ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
                 ProgressCard()
@@ -26,6 +29,10 @@ struct JobsView: View {
                 if s.showTopPicks && model.viewingHistory == nil && !model.searching { TopPicks(jobs: jobs) }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
+                if !jobs.isEmpty {
+                    Text("Keys: ↑ ↓ move · Space details · Return apply · S save · H hide · C company")
+                        .font(.sCaption).foregroundStyle(.tertiary)
+                }
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {
@@ -41,9 +48,45 @@ struct JobsView: View {
             }
             .padding(20)
         }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($listFocused)
+        .onAppear { listFocused = true }
+        .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
+        .onKeyPress(phases: .down) { press in handleKey(press, ordered, proxy) }
+        }
         .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
         .sheet(item: $applyQueue) { q in
             ApplyModeView(queue: q.jobs).environment(model).modifier(AppLook(s: model.settings))
+        }
+    }
+
+    /// Arrow keys move between jobs; Space opens details; Return applies; S saves; H hides; C opens the company.
+    private func handleKey(_ press: KeyPress, _ ordered: [Job], _ proxy: ScrollViewProxy) -> KeyPress.Result {
+        guard press.modifiers.subtracting([.numericPad, .function]).isEmpty, !ordered.isEmpty else { return .ignored }
+        let i = ordered.firstIndex { $0.id == model.selectedJob }
+        func select(_ n: Int) {
+            let id = ordered[max(0, min(ordered.count - 1, n))].id
+            model.selectedJob = id
+            withAnimation(.easeInOut(duration: 0.15)) { proxy.scrollTo(id, anchor: .center) }
+        }
+        switch press.key {
+        case .downArrow: select(i.map { $0 + 1 } ?? 0); return .handled
+        case .upArrow: select(i.map { $0 - 1 } ?? 0); return .handled
+        default: break
+        }
+        guard let i else { return .ignored }
+        let j = ordered[i]
+        if press.key == .space { model.toggleExpanded(j.id); return .handled }
+        if press.key == .return { model.apply(j); return .handled }
+        switch press.characters.lowercased() {
+        case "s": model.toggleSaved(j); return .handled
+        case "h":
+            let next = i + 1 < ordered.count ? ordered[i + 1].id : (i > 0 ? ordered[i - 1].id : nil)
+            model.hide(j); model.selectedJob = next
+            return .handled
+        case "c": model.companySheet = CompanyRef(name: j.company); return .handled
+        default: return .ignored
         }
     }
 
@@ -248,7 +291,7 @@ struct JobSection: View {
             .padding(.top, 6)
             LazyVStack(spacing: 0) {   // only rows on screen are built, so long lists stay fast
                 ForEach(jobs) { j in
-                    JobRow(job: j, showCategory: showCategory)
+                    JobRow(job: j, showCategory: showCategory).id(j.id)
                     if j.id != jobs.last?.id { Divider() }
                 }
             }
@@ -293,11 +336,12 @@ struct JobRow: View {
     @Environment(AppModel.self) private var model
     let job: Job
     let showCategory: Bool
-    @State private var expanded = false
     @State private var hovering = false
+    private var expanded: Bool { model.expandedJobs.contains(job.id) }
 
     var body: some View {
         let j = job
+        let selected = model.selectedJob == j.id
         let applied = model.isApplied(j)
         let s = model.settings
         VStack(alignment: .leading, spacing: 6) {
@@ -377,15 +421,16 @@ struct JobRow: View {
                 // Clicks inside the details (reading, selecting text) don't close them.
                 JobDetails(job: j).contentShape(Rectangle()).onTapGesture {}
             }
-            Button(expanded ? "Less" : "Details") { withAnimation { expanded.toggle() } }
+            Button(expanded ? "Less" : "Details") { model.selectedJob = j.id; model.toggleExpanded(j.id) }
                 .buttonStyle(.link).font(.sCaption)
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.85 : 1)
         .background(hovering ? Color.primary.opacity(0.05) : .clear, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
         .contentShape(Rectangle())
         // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } }
+        .onTapGesture { model.selectedJob = j.id; model.toggleExpanded(j.id) }
         .onHover { hovering = $0 }
         .help(expanded ? "" : "Click to see details")
         .contextMenu {

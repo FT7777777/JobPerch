@@ -351,6 +351,12 @@ final class AppModel {
     @ObservationIgnored private var lastApplyClick: (job: Job, at: Date)?
     /// The job the "Did you apply?" banner is asking about.
     var pendingApply: Job?
+    /// The job picked with the arrow keys (or the last one clicked), and the jobs with details open.
+    var selectedJob: String?
+    var expandedJobs: Set<String> = []
+    func toggleExpanded(_ id: String) {
+        withAnimation(.easeInOut(duration: 0.2)) { if expandedJobs.contains(id) { expandedJobs.remove(id) } else { expandedJobs.insert(id) } }
+    }
     /// Apply mode asks for itself (Mark applied & next), so the banner stays away while it's open.
     var applyModeOpen = false
 
