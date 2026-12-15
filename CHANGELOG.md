@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.8 — Dec 14, 2026
+- **Ghost job warnings.** Some postings stay up for months, or are taken down and reposted again and again, without anyone really being hired. WFHbook now remembers when it first saw each job at each company, even when it's reposted as a new listing, and marks jobs listed 45 days or more with an orange "Listed 60 days". It also spots **talent pool** postings, which collect applications for "future opportunities" rather than a job open today.
+- Details explain what it means, Top picks steer away from these jobs, and Filters › Requirements can **hide likely ghost jobs**.
+- WFHbook uses the last 60 days it already remembers, so warnings show up from your next search, not six weeks from now.
+
 ## 2.2.7 — Dec 14, 2026
 - **Your week:** a summary of your last 7 days next to the week before. Open it with the Your week button on Applied, or Search › Your Week…
   - applications (and whether you're up or down), interviews and offers, days you met your goal, your best day, the companies and job types you applied to

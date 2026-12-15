@@ -83,6 +83,8 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var starWhy: [String] = []
     /// Experience, schedule, setup, other requirements and benefits, read from the full posting.
     public var reqs = JobReqs()
+    /// When WFHbook first saw this job listed (reposts included), for spotting ghost jobs.
+    public var listedSince: Date?
     var scamPts = 0
 
     /// Where Apply should go: always the employer's own page when known.
@@ -92,7 +94,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, company, saved, source, category, location, scope, pay, degree, note, posted, url
-        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs
+        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -113,6 +115,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         applyVia = try s(.applyVia); summary = try s(.summary)
         starWhy = try c.decodeIfPresent([String].self, forKey: .starWhy) ?? []
         reqs = (try? c.decodeIfPresent(JobReqs.self, forKey: .reqs)) ?? nil ?? JobReqs()
+        listedSince = (try? c.decodeIfPresent(GoDate.self, forKey: .listedSince))??.date
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -126,6 +129,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         try c.encode(jobType, forKey: .jobType); try c.encode(applyMins, forKey: .applyMins); try c.encode(applyVia, forKey: .applyVia)
         try c.encode(summary, forKey: .summary); try c.encode(starWhy, forKey: .starWhy)
         if !reqs.isEmpty { try c.encode(reqs, forKey: .reqs) }
+        if let l = listedSince { try c.encode(GoDate(l), forKey: .listedSince) }
     }
 }
 
@@ -226,6 +230,8 @@ public struct Settings: Codable, Hashable, Sendable {
     public var hideNights = false
     public var hideWeekends = false
     public var hide1099 = false
+    /// Hide jobs listed 45+ days (reposts included) and talent pool postings.
+    public var hideGhost = false
     /// Hide jobs that need a degree.
     public var hideDegreeRequired = false
     /// Interface: show one-line summaries, compact rows, group by job type.
@@ -376,7 +382,7 @@ public struct Settings: Codable, Hashable, Sendable {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
-             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
+             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideGhost, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
@@ -403,7 +409,7 @@ public struct Settings: Codable, Hashable, Sendable {
         weightReal = v(.weightReal, 1.0); weightFit = v(.weightFit, 1.0)
         minStars = v(.minStars, 0.0); minMatch = v(.minMatch, 0)
         hideNoMac = v(.hideNoMac, true); onlyHealthInsurance = v(.onlyHealthInsurance, false)
-        hideNights = v(.hideNights, false); hideWeekends = v(.hideWeekends, false); hide1099 = v(.hide1099, false)
+        hideNights = v(.hideNights, false); hideWeekends = v(.hideWeekends, false); hide1099 = v(.hide1099, false); hideGhost = v(.hideGhost, false)
         hideDegreeRequired = v(.hideDegreeRequired, false)
         showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "ocean")
         if ["pink", "purple", "orange"].contains(accent) { accent = "ocean" }   // 2.0.2: blue and green only
@@ -497,7 +503,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(weightDegree, forKey: .weightDegree); try c.encode(weightReal, forKey: .weightReal); try c.encode(weightFit, forKey: .weightFit)
         try c.encode(minStars, forKey: .minStars); try c.encode(minMatch, forKey: .minMatch)
         try c.encode(hideNoMac, forKey: .hideNoMac); try c.encode(onlyHealthInsurance, forKey: .onlyHealthInsurance)
-        try c.encode(hideNights, forKey: .hideNights); try c.encode(hideWeekends, forKey: .hideWeekends); try c.encode(hide1099, forKey: .hide1099); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
+        try c.encode(hideNights, forKey: .hideNights); try c.encode(hideWeekends, forKey: .hideWeekends); try c.encode(hide1099, forKey: .hide1099); try c.encode(hideGhost, forKey: .hideGhost); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
         try c.encode(showSummaries, forKey: .showSummaries); try c.encode(compactRows, forKey: .compactRows); try c.encode(accent, forKey: .accent)
         try c.encode(disabledBoards, forKey: .disabledBoards)
         try c.encode(jobTypesShown, forKey: .jobTypesShown)

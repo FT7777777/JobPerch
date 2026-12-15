@@ -290,8 +290,15 @@ public final class Scanner: @unchecked Sendable {
                 } else {
                     j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
                 }
+                // The same job at the same company, even when reposted under a new listing: when did it first show up?
+                let first = [state.firstListed[key], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
+                state.firstListed[key] = first
+                j.listedSince = first
                 final.append(j)
             }
+            // Forget jobs that haven't been listed for a long while.
+            let listedNow = Set(final.map { $0.company.trimmed.lowercased() + "|" + $0.title.lowercased() })
+            state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
             final.sort { a, b in
                 if a.stars != b.stars { return a.stars > b.stars }
                 if (order[a.category] ?? 99) != (order[b.category] ?? 99) { return (order[a.category] ?? 99) < (order[b.category] ?? 99) }

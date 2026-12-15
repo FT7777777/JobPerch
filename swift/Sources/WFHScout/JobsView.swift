@@ -107,6 +107,7 @@ struct JobsView: View {
             if s.hideNights && j.reqs.nights { return false }
             if s.hideWeekends && j.reqs.weekends { return false }
             if s.hide1099 && j.reqs.contractor { return false }
+            if s.hideGhost && ghostHint(j) != nil { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -401,6 +402,12 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
     if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
     if s.showApplyTime && j.applyMins > 0 { f.append(JobFact(icon: "timer", text: "~\(j.applyMins) min to apply", color: plain)) }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    // Possible ghost job: up for a long time (reposts included), or a talent pool.
+    if j.reqs.other.contains(where: { $0.hasPrefix("Talent pool") }) {
+        f.append(JobFact(icon: "questionmark.folder", text: "Talent pool", color: .orange))
+    } else if daysListed(j) >= 45 {
+        f.append(JobFact(icon: "hourglass", text: "Listed \(daysListed(j)) days", color: .orange))
+    }
     // At-a-glance requirements: things that decide whether you can take the job.
     for h in j.reqs.highlights {
         let warn = h.contains("Mac") || h.contains("Windows") || h == "No benefits" || h == "Your own computer"
@@ -495,6 +502,8 @@ struct JobDetails: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Is it real?").font(.sCaption.bold())
                 Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.sCaption).foregroundStyle(.secondary)
+                if let g = ghostHint(j) { Text("• " + g).font(.sCaption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                else if daysListed(j) >= 7 { Text("• Listed for \(daysListed(j)) days").font(.sCaption).foregroundStyle(.secondary) }
                 Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.sCaption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -672,6 +681,7 @@ struct FilterBar: View {
         if s.hideNights { c.append(FilterChip(label: "No night shifts") { $0.hideNights = false }) }
         if s.hideWeekends { c.append(FilterChip(label: "No weekends") { $0.hideWeekends = false }) }
         if s.hide1099 { c.append(FilterChip(label: "No 1099 contractor jobs") { $0.hide1099 = false }) }
+        if s.hideGhost { c.append(FilterChip(label: "No likely ghost jobs") { $0.hideGhost = false }) }
         if s.minMatch > 0 && model.state.resumeProfile != nil { c.append(FilterChip(label: "\(s.minMatch)%+ match") { $0.minMatch = 0 }) }
         if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
         for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
@@ -708,6 +718,7 @@ struct FiltersPopover: View {
                         Toggle("Hide night and overnight shifts", isOn: model.binding(\.hideNights))
                         Toggle("Hide jobs that need weekends", isOn: model.binding(\.hideWeekends))
                         Toggle("Hide independent contractor (1099) jobs", isOn: model.binding(\.hide1099))
+                        Toggle("Hide likely ghost jobs (listed 45+ days, or talent pools)", isOn: model.binding(\.hideGhost))
                     }
                     if model.state.resumeProfile != nil {
                         Section("Resume match") {
@@ -1018,6 +1029,7 @@ struct TopPicks: View {
         if verification(j) != nil { x += 2 }
         switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
         if model.isFavorite(j.company) { x += 2 }
+        if ghostHint(j) != nil { x -= 4 }       // don't pick a likely ghost job
         if let m = model.match(j) {
             x += Double(m.percent) / 10        // up to 10 points for a strong resume match
         } else {
@@ -1171,7 +1183,7 @@ struct RequirementsSection: View {
                 Label(title, systemImage: icon).font(.sCaption).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
                 FlowLayout(spacing: 6) {
                     ForEach(items, id: \.self) { t in
-                        let warn = t.contains("Mac") || t.contains("Windows") || t == "No benefits" || t.contains("1099")
+                        let warn = t.contains("Mac") || t.contains("Windows") || t == "No benefits" || t.contains("1099") || t.hasPrefix("Talent pool")
                         Chip(text: t, color: warn ? .orange : color)
                     }
                 }

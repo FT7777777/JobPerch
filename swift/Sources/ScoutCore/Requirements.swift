@@ -85,6 +85,7 @@ private let otherRules = rules([
     (#"\b(life|health|life and health|property (and|&) casualty|p&c|insurance)\s+(insurance\s+)?licen[sc]e\b"#, "Insurance license"),
     (#"\b(cpc|ccs|cpb|cbcs|rhit|crcr|chaa)\b"#, "Billing or coding certification"),
     (#"\b(pass|complete)[^.]{0,30}\b(typing|skills|assessment) (test|assessment)\b|\bassessment (is )?required\b"#, "Skills test"),
+    (#"\b(talent (pool|community|pipeline)|pipeline (role|requisition|posting|position)|evergreen (role|requisition|posting|position)|future (openings|opportunities|positions|needs)|not (an|a currently) (active|open) (opening|position|role)|always accepting applications|continuously accepting)\b"#, "Talent pool (not a specific opening)"),
 ])
 
 private let reNoBenefits = Rx(#"(?i)\b(no benefits|not (be )?eligible for (any )?(company )?benefits|benefits are not (provided|offered|available)|does not (include|offer) benefits)\b"#)
@@ -159,4 +160,24 @@ public func jobRequirements(_ desc: String) -> JobReqs {
         for x in benefitRules where x.re.matches(d) { r.benefits.append(x.label) }
     }
     return r
+}
+
+// MARK: - Ghost jobs
+
+/// Days WFHbook has seen this job listed (reposts included), or 0.
+public func daysListed(_ j: Job, now: Date = Date()) -> Int {
+    guard let s = j.listedSince else { return 0 }
+    return max(0, Int(now.timeIntervalSince(s) / 86400))
+}
+
+/// Why a listing might be a ghost job (posted but not really hiring), or nil.
+public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
+    if j.reqs.other.contains(where: { $0.hasPrefix("Talent pool") }) {
+        return "A talent pool posting: the company collects applications for future openings, so there may be no job right now"
+    }
+    let d = daysListed(j, now: now)
+    if d >= 45 {
+        return "Listed for \(d) days (reposts included). Some jobs stay up this long because the company is always hiring, others because no one is really being hired. Worth a try, but don't count on it."
+    }
+    return nil
 }

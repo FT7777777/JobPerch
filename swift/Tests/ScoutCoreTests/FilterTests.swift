@@ -139,6 +139,17 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobRequirements("2 years experience in customer service required. Work 30-40 hours per week.").experience == ["2+ years of experience (customer service)"])
         XCTAssertTrue(jobRequirements("Work 30-40 hours per week.").schedule.contains("30–40 hrs/week"))
         XCTAssertTrue(jobRequirements("Hello").isEmpty)
+        // Ghost jobs: up a long time (reposts included), or a talent pool.
+        let now = Date()
+        var j = Job(id: "g", title: "Data Entry Clerk", company: "Acme")
+        j.listedSince = now.addingTimeInterval(-60 * 86400)
+        XCTAssertEqual(daysListed(j, now: now), 60)
+        XCTAssertNotNil(ghostHint(j, now: now))
+        j.listedSince = now.addingTimeInterval(-10 * 86400)
+        XCTAssertNil(ghostHint(j, now: now))
+        j.reqs = jobRequirements("Join our talent community! This is an evergreen posting for future opportunities.")
+        XCTAssertTrue(ghostHint(j, now: now)?.contains("talent pool") ?? false)
+        XCTAssertFalse(jobRequirements("We are hiring 20 agents to start on January 5.").other.contains { $0.hasPrefix("Talent pool") })
     }
 
     func testLocation() {
