@@ -2,6 +2,16 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.5 — Dec 14, 2026
+Built to keep finding new employers and job boards by itself for years, with no help from GitHub:
+- Reads any careers site that publishes standard job data. Most employer careers sites describe each job in a standard format (schema.org JobPosting) so Google can list it. WFH Scout now reads that too, so it can search employers whatever hiring system they use, including systems invented in the future. Companies it couldn't read before are rechecked within a week and switch over by themselves.
+- Finds employers from their own careers sites: when a job board listing leads to the employer's own careers site, WFH Scout opens it, works out which hiring system it runs (Workday, iCIMS, UKG, Phenom and the rest), and adds the company so all its remote jobs get searched.
+- Recognizes employers on two more hiring systems while discovering (Recruitee and Breezy), and tries shorter versions of company names (confirmed against the company's real name).
+- Finds job boards better: it now reads the feed a site advertises on its home page instead of only guessing addresses, and starts from more call center, chat, data entry, insurance and healthcare job sites.
+- Never gives up: companies and sites it checked once are checked again after 30 days, since employers start hiring remotely and sites add feeds.
+- Cleans up after itself: job boards it found whose feeds have been dead for 6 weeks are dropped, and companies that have failed every check for 2 months are switched off (you can turn them back on). Its memory of what it tried stays small.
+- The shared-list robot on GitHub also reads broken feeds now, and recognizes more feeds that name the hiring company.
+
 ## 2.1.4 — Dec 14, 2026
 - More remote jobs: 3 new job boards, 20 in all. Jobicy's US feeds bring up to 200 jobs per job type (support, admin, healthcare, accounting, insurance), four times what its API gave. Real Work From Anywhere and RemoteYeah are also added.
 - Reads broken job feeds: many job sites publish feeds with small mistakes (a stray "&", web-only symbols, unclosed tags) that used to make WFH Scout stop reading partway or skip the site. It now repairs them, or reads them job by job, so you get every listing.

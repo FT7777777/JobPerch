@@ -143,4 +143,30 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(inPersonNote("Occasional visits to the office in Atlanta.").isEmpty)
         XCTAssertTrue(inPersonNote("This is a fully remote role.").isEmpty)
     }
+
+    func testJobPostingData() {
+        let page = """
+        <html><head><script type="application/ld+json">
+        {"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Acme"},
+         {"@type":"JobPosting","title":"Remote Customer Service Representative","datePosted":"2026-12-01",
+          "jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":"USA"},
+          "description":"&lt;p&gt;Help customers by phone.&lt;/p&gt;","url":"https://careers.acme.com/jobs/123-csr",
+          "baseSalary":{"@type":"MonetaryAmount","currency":"USD","value":{"@type":"QuantitativeValue","minValue":18,"maxValue":20,"unitText":"HOUR"}}}]}
+        </script></head><body>
+        <a href="/jobs/123-csr">CSR</a><a href="/jobs/456-data-entry">Data</a><a href="https://other.com/jobs/789-x">X</a><a href="/about">About</a>
+        </body></html>
+        """
+        let posts = jobPostings(in: page)
+        XCTAssertEqual(posts.count, 1)
+        let r = rawFromPosting(posts[0], pageURL: "https://careers.acme.com/jobs")
+        XCTAssertNotNil(r)
+        XCTAssertTrue(r!.remote)
+        XCTAssertTrue(r!.location.contains("USA"))
+        XCTAssertTrue(r!.pay.contains("/hr"), r!.pay)
+        XCTAssertEqual(r!.url, "https://careers.acme.com/jobs/123-csr")
+        XCTAssertNotNil(locationCheck(r!.location, remoteFlag: r!.remote))
+        // Only job pages on the same site count.
+        XCTAssertEqual(jobDetailLinks(page, base: URL(string: "https://careers.acme.com/jobs")!).count, 2)
+        XCTAssertNotNil(readers["Careers page"])
+    }
 }

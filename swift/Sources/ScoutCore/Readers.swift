@@ -87,6 +87,7 @@ public let readers: [String: Reader] = [
     "SmartRecruiters": readSmartRecruiters, "Oracle": readOracle, "Eightfold": readEightfold, "UKG": readUKG,
     "Paylocity": readPaylocity, "Rippling": readRippling, "iCIMS": readICIMS, "Phenom": readPhenom, "Radancy": readRadancy,
     "Workable": readWorkable, "Jobvite": readJobvite, "BambooHR": readBambooHR, "Breezy": readBreezy, "Recruitee": readRecruitee,
+    "Careers page": readCareersPage,   // any site with standard JobPosting data, whatever system it runs
 ]
 
 /// Runs `body` for 0..<n with at most `limit` at a time.
@@ -146,6 +147,8 @@ public func detectATS(_ link: String) async -> (ats: String, url: String, proble
         if sub.contains("phApp.ddo") { return ("Phenom", phenomBase(next), "") }
         if let a = scanPageForATS(sub) { return (a.0, a.1, "") }
     }
+    // Any other system: read the standard job data careers sites publish for Google, if this one does.
+    if let list = await careersPageLink(link, page: page) { return ("Careers page", list, "") }
     return ("", "", "uses a careers system this app can't read yet")
 }
 

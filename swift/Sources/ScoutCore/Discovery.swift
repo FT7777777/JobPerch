@@ -4,16 +4,22 @@ import Foundation
 //
 // After searches, WFH Scout looks for new employers and job boards by itself, with no help from GitHub:
 //  • Employers seen on job boards whose listings couldn't be traced: it guesses their hiring-system name
-//    (Greenhouse, Lever, Ashby), and adds the company if that system has several openings including US-remote ones.
-//  • Job boards: it tries the usual feed addresses on job sites it comes across (and a starter list), and keeps
-//    a feed only if it really lists jobs with a company named for each one.
-// What it has already tried is remembered (discovery.json) so each run looks at new things.
+//    (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Breezy), and adds the company if that system
+//    has several openings including US-remote ones.
+//  • Employers whose listings lead to their own careers site: it opens the site to see which hiring system runs it
+//    (Workday, iCIMS, Phenom, UKG and the others WFH Scout reads) and adds the company, so all its jobs get searched.
+//  • Job boards: it reads the feed a job site announces on its home page or tries the usual feed addresses (on job
+//    sites it comes across and a starter list), and keeps a feed only if it really lists jobs with a company for each.
+// What it has tried is remembered (discovery.json) and tried again after 30 days, since things change.
 
 struct DiscoveryState: Codable {
     var triedTokens: [String: Date] = [:]
     var triedHosts: [String: Date] = [:]
     var sources: [SourceSpec] = []
     var lastRun: Date?
+    /// When each thing it added started failing ("board:Name" or a company id), to clean up what has died.
+    var failingSince: [String: Date]?
+    var lastHealthCheck: Date?
 }
 
 public enum Discovery {
@@ -43,7 +49,11 @@ public enum Discovery {
         "https://www.skipthedrive.com", "https://www.remotejobs.org", "https://4dayweek.io", "https://workew.com", "https://www.hireremote.io",
         "https://remote.io", "https://www.remotewoman.com", "https://www.workremotely.io", "https://remotejobs.io", "https://www.wfh.io",
         "https://www.ratracerebellion.com", "https://www.workathomewoman.com", "https://www.virtualassistantjobs.com", "https://www.remotecrew.io",
-        "https://www.dynamitejobs.com", "https://www.realworkfromanywhere.com", "https://www.remotesource.com", "https://www.outerjoin.us"]
+        "https://www.dynamitejobs.com", "https://www.realworkfromanywhere.com", "https://www.remotesource.com", "https://www.outerjoin.us",
+        "https://www.callcenterjobs.com", "https://www.customerservicejobs.com", "https://www.chatsupportjobs.com", "https://www.dataentryjobs.org",
+        "https://www.remotejobs.com", "https://www.flexhired.com", "https://www.insurancejobs.com", "https://www.healthecareers.com",
+        "https://www.workforgood.org", "https://www.higheredjobs.com", "https://www.remotehunt.com", "https://www.jobsinremote.com"]
+    private static let reFeedLink = Rx(#"(?i)<link[^>]+type=["']application/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']"#)
     static let feedPaths = ["/feed", "/feed/", "/rss", "/rss.xml", "/jobs/feed", "/jobs.rss", "/jobs/rss", "/remote-jobs/feed/", "/?feed=job_feed", "/index.xml", "/feed.xml", "/atom.xml"]
     private static let jobTitle = Rx(#"(?i)\b(representative|specialist|agent|assistant|coordinator|manager|analyst|engineer|developer|designer|writer|support|associate|clerk|nurse|recruiter|accountant|sales|advisor|technician|administrator)\b"#)
 
@@ -53,7 +63,12 @@ public enum Discovery {
         guard store.settings.discoverOnDevice else { return ([], []) }
         var st = load(store)
         if !force, let last = st.lastRun, Date().timeIntervalSince(last) < 3 * 3600 { return ([], []) }
-        st.lastRun = Date(); save(st, store)
+        st.lastRun = Date()
+        // Forget attempts older than 30 days (they're due again anyway), so this file stays small for years.
+        let month = Date().addingTimeInterval(-30 * 86400)
+        st.triedTokens = st.triedTokens.filter { $0.value > month }
+        st.triedHosts = st.triedHosts.filter { $0.value > month }
+        save(st, store)
 
         let (companies, results) = store.read { c, _, r in (c, r) }
         var have = Set(companies.map { $0.name.lowercased() })
@@ -64,13 +79,35 @@ public enum Discovery {
         for j in results where readers[j.source] == nil && !j.company.isEmpty && !have.contains(j.company.lowercased()) {
             names[j.company, default: 0] += 1
         }
-        let candidates = names.sorted { $0.value > $1.value }.map(\.key).filter { st.triedTokens[$0.lowercased()] == nil }.prefix(80)
+        let candidates = names.sorted { $0.value > $1.value }.map(\.key).filter { due(st.triedTokens[$0.lowercased()]) }.prefix(80)
         let found = Locked([Company]())
         await parallel(8, candidates.count) { i in
             let name = Array(candidates)[i]
             if let c = await findHiringSystem(name) { found.with { $0.append(c) } }
         }
         for n in candidates { st.triedTokens[n.lowercased()] = Date() }
+
+        // 1b. Listings that lead to an employer's own careers site: open it and see which hiring system it runs on
+        //     (Workday, iCIMS, Phenom, UKG and the rest WFH Scout can read), so all their jobs can be searched directly.
+        let tried = Set(candidates.map { $0.lowercased() })
+        var sites: [String: String] = [:]   // company -> careers link
+        for j in results where readers[j.source] == nil && !j.company.isEmpty && !j.followUrl.isEmpty && j.applyVia.isEmpty {
+            let k = j.company.lowercased()
+            guard !have.contains(k), !tried.contains(k), sites[j.company] == nil, due(st.triedTokens["site:" + k]),
+                  !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company) else { continue }
+            sites[j.company] = j.followUrl
+        }
+        let siteList = Array(sites.prefix(30))
+        await parallel(6, siteList.count) { i in
+            let (name, link) = siteList[i]
+            let d = await detectATS(link)
+            guard !d.ats.isEmpty, readers[d.ats] != nil, !d.url.isEmpty else { return }
+            var c = company(name, d.ats, d.url)
+            if let u = URL(string: link), let h = u.host { c.url = "https://" + h }
+            found.with { $0.append(c) }
+        }
+        for (n, _) in siteList { st.triedTokens["site:" + n.lowercased()] = Date() }
+
         var added: [String] = []
         let newOnes = found.get
         if !newOnes.isEmpty {
@@ -95,7 +132,7 @@ public enum Discovery {
         var seen = Set<String>()
         let todo = hosts.filter { h in
             let key = (URL(string: h)?.host ?? h).replacingOccurrences(of: "www.", with: "")
-            guard !known.contains(key), st.triedHosts[key] == nil, seen.insert(key).inserted else { return false }
+            guard !known.contains(key), due(st.triedHosts[key]), seen.insert(key).inserted else { return false }
             return true
         }.prefix(40)
         let boards = Locked([SourceSpec]())
@@ -106,6 +143,7 @@ public enum Discovery {
         for h in todo { st.triedHosts[(URL(string: h)?.host ?? h).replacingOccurrences(of: "www.", with: "")] = Date() }
         let newBoards = boards.get
         st.sources += newBoards
+        await cleanUp(&st, store, log: log)
         save(st, store)
         if !newBoards.isEmpty { store.write { _, state, _ in state.bump(Counter.boardsFound, by: newBoards.count) } }
         store.persist()
@@ -113,13 +151,71 @@ public enum Discovery {
         return (added, newBoards.map(\.name))
     }
 
+    /// Weekly: drops job boards it found whose feeds have been dead for 6 weeks, and switches off companies it
+    /// found that have failed every check for 2 months. Sites come and go; this keeps searches fast and clean.
+    static func cleanUp(_ st: inout DiscoveryState, _ store: Store, log: (@Sendable (String) -> Void)?) async {
+        if let last = st.lastHealthCheck, Date().timeIntervalSince(last) < 7 * 86400 { return }
+        st.lastHealthCheck = Date()
+        var failing = st.failingSince ?? [:]
+        let now = Date()
+        // Boards found on this Mac.
+        let specs = st.sources
+        let alive = Locked([String: Bool]())
+        await parallel(6, specs.count) { i in
+            let spec = specs[i]
+            var ok = true   // only plain feed addresses are checked here
+            if spec.kind == "rss" && !spec.url.contains("{") {
+                ok = ((try? await Net.data(spec.url)).map { parseRSS($0).count >= 3 }) ?? false
+            }
+            alive.with { $0[spec.name] = ok }
+        }
+        var dropped: [String] = []
+        st.sources = specs.filter { spec in
+            let key = "board:" + spec.name
+            if alive.get[spec.name] ?? true { failing[key] = nil; return true }
+            let since = failing[key] ?? now
+            failing[key] = since
+            if now.timeIntervalSince(since) > 42 * 86400 {
+                dropped.append(spec.name)
+                failing[key] = nil
+                return false
+            }
+            return true
+        }
+        // Companies found on this Mac or from the shared list.
+        var off: [String] = []
+        store.write { cs, _, _ in
+            for i in cs.indices where (cs[i].origin == "auto" || cs[i].origin == "catalog") && cs[i].enabled {
+                let bad = cs[i].lastStatus == "error" || cs[i].lastStatus == "unsupported"
+                if !bad { if cs[i].lastStatus == "ok" || cs[i].lastStatus == "nomatch" { failing[cs[i].id] = nil }; continue }
+                let since = failing[cs[i].id] ?? now
+                failing[cs[i].id] = since
+                if now.timeIntervalSince(since) > 60 * 86400 {
+                    cs[i].enabled = false
+                    cs[i].lastNote = "Switched off by WFH Scout: its careers site stopped working for 2 months. Turn it back on any time."
+                    off.append(cs[i].name)
+                    failing[cs[i].id] = nil
+                }
+            }
+        }
+        st.failingSince = failing
+        if !dropped.isEmpty || !off.isEmpty { log?("cleanup: dropped boards \(dropped), switched off \(off)") }
+    }
+
+    /// Not tried yet, or last tried over 30 days ago (companies start hiring remotely, sites add feeds).
+    static func due(_ last: Date?) -> Bool { last.map { Date().timeIntervalSince($0) > 30 * 86400 } ?? true }
+
     /// Guesses the employer's hiring-system name and checks it has real US-remote openings.
     static func findHiringSystem(_ name: String) async -> Company? {
         let words = name.lowercased().replacingOccurrences(of: "&", with: "and")
             .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty && !["inc", "llc", "corp", "co", "ltd", "the"].contains($0) }
         guard !words.isEmpty else { return nil }
-        let tokens = Array(Set([words.joined(), words.joined(separator: "-")])).filter { $0.count >= 4 }
+        var tokens = Array(Set([words.joined(), words.joined(separator: "-")])).filter { $0.count >= 4 }
+        // Many hiring-site names are just the first word ("Acme Health Services" → "acme"). Only systems that
+        // report the company's name (Greenhouse, Workable, SmartRecruiters, Breezy) can confirm it, which they do below.
+        if words.count >= 2, words[0].count >= 5, !tokens.contains(words[0]) { tokens.append(words[0]) }
         for t in tokens {
+            let firstOnly = words.count >= 2 && t == words[0]   // a guess that needs the name confirmed
             // Greenhouse (its board name must match the company).
             if let meta = try? await Net.json("https://boards-api.greenhouse.io/v1/boards/\(t)"),
                meta["name"].string.lowercased().filter(\.isLetter).hasPrefix(words.joined().prefix(5)),
@@ -128,7 +224,7 @@ public enum Discovery {
                 let remote = list.filter { locationCheck($0["location"]["name"].string, remoteFlag: false) != nil }.count
                 if list.count >= 3 && remote >= 1 { return company(name, "Greenhouse", "https://boards.greenhouse.io/\(t)") }
             }
-            if let jobs = try? await Net.json("https://api.lever.co/v0/postings/\(t)?mode=json") {
+            if !firstOnly, let jobs = try? await Net.json("https://api.lever.co/v0/postings/\(t)?mode=json") {
                 let list = jobs.array
                 let remote = list.filter { locationCheck($0["categories"]["location"].string, remoteFlag: $0["workplaceType"].string == "remote") != nil }.count
                 if list.count >= 3 && remote >= 1 { return company(name, "Lever", "https://jobs.lever.co/\(t)") }
@@ -145,7 +241,19 @@ public enum Discovery {
                 let remote = list.filter { $0["location"]["remote"].bool }.count
                 if ok && list.count >= 3 && remote >= 1 { return company(name, "SmartRecruiters", "https://jobs.smartrecruiters.com/\(t)") }
             }
-            if let board = try? await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(t)") {
+            if let rc = try? await Net.json("https://\(t).recruitee.com/api/offers/") {
+                let list = rc["offers"].array
+                let ok = (!firstOnly && t.count >= 6) || (list.first.map { squash($0["company_name"].string).hasPrefix(squash(words.joined()).prefix(5)) } ?? false)
+                let remote = list.filter { ($0["remote"].bool && ["", "US"].contains($0["country_code"].string.uppercased())) || locationCheck($0["location"].string, remoteFlag: false) != nil }.count
+                if ok && list.count >= 3 && remote >= 1 { return company(name, "Recruitee", "https://\(t).recruitee.com") }
+            }
+            if let bz = try? await Net.json("https://\(t).breezy.hr/json") {
+                let list = bz.array
+                let ok = list.first.map { squash($0["company"]["name"].string).hasPrefix(squash(words.joined()).prefix(5)) } ?? false
+                let remote = list.filter { $0["location"]["is_remote"].bool && ["", "US"].contains($0["location"]["country"]["id"].string.uppercased()) }.count
+                if ok && list.count >= 3 && remote >= 1 { return company(name, "Breezy", "https://\(t).breezy.hr") }
+            }
+            if !firstOnly, let board = try? await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(t)") {
                 let list = board["jobs"].array
                 let remote = list.filter { locationCheck($0["location"].string, remoteFlag: $0["isRemote"].bool) != nil }.count
                 if list.count >= 3 && remote >= 1 { return company(name, "Ashby", "https://jobs.ashbyhq.com/\(t)") }
@@ -163,17 +271,29 @@ public enum Discovery {
     /// Looks for a job feed on a site; keeps it only if it lists real jobs with a company for each.
     static func findFeed(_ home: String) async -> SourceSpec? {
         let base = home.hasSuffix("/") ? String(home.dropLast()) : home
-        for path in feedPaths {
-            guard let data = try? await Net.data(base + path), data.count > 500 else { continue }
+        // Feeds the site announces on its home page come first, then the usual addresses.
+        var links: [String] = []
+        if let page = try? await Net.text(base) {
+            for g in reFeedLink.allGroups(page) {
+                let href = g[1].replacingOccurrences(of: "&amp;", with: "&")
+                if let u = URL(string: href, relativeTo: URL(string: base + "/")) { links.append(u.absoluteString) }
+            }
+        }
+        links += feedPaths.map { base + $0 }
+        var seen = Set<String>()
+        for link in links where seen.insert(link).inserted {
+            guard let data = try? await Net.data(link), data.count > 500 else { continue }
             let items = parseRSS(data)
             guard items.count >= 10 else { continue }
             let titles = items.map { $0["title"].string }
             guard titles.filter({ jobTitle.matches($0) }).count * 10 >= titles.count * 6 else { continue }
-            var spec: [String: Any] = ["kind": "rss", "url": base + path, "remote": false, "note": "found on this Mac",
+            var spec: [String: Any] = ["kind": "rss", "url": link, "remote": false, "note": "found on this Mac",
                                        "fields": ["id": "guid|link", "title": "title", "desc": "content:encoded|description", "posted": "pubDate|published|updated", "url": "link"]]
             var fields = spec["fields"] as! [String: String]
-            if items.prefix(10).filter({ !$0["company"].string.isEmpty }).count >= 7 { fields["company"] = "company" }
-            else if items.prefix(10).filter({ !$0["companyName"].string.isEmpty }).count >= 7 { fields["company"] = "companyName" }
+            if let name = ["company", "companyName", "company_name"].first(where: { k in items.prefix(10).filter({ !$0[k].string.isEmpty }).count >= 7 }) {
+                fields["company"] = name
+                if items.prefix(10).filter({ !$0["location"].string.isEmpty }).count >= 7 { fields["location"] = "location" }
+            }
             else if titles.filter({ $0.contains(": ") }).count * 10 >= titles.count * 6 { spec["companyFromTitle"] = true }
             else if titles.filter({ $0.contains(" at ") }).count * 10 >= titles.count * 6 { spec["titleFormat"] = "title at company" }
             else { return nil }   // can't tell who's hiring

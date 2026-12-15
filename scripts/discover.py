@@ -295,6 +295,43 @@ def trace(link):
     except Exception: return []
     return detect(page)
 
+# ---------- reading job feeds, even slightly broken ones ----------
+
+ENT = {"nbsp": "#160", "rsquo": "#8217", "lsquo": "#8216", "rdquo": "#8221", "ldquo": "#8220", "ndash": "#8211",
+       "mdash": "#8212", "hellip": "#8230", "bull": "#8226", "copy": "#169", "reg": "#174", "trade": "#8482"}
+
+def clean_xml(s):
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", s)
+    s = re.sub(r"&([A-Za-z][A-Za-z0-9]*);", lambda m: "&" + ENT[m.group(1).lower()] + ";" if m.group(1).lower() in ENT else m.group(0), s)
+    return re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)", "&amp;", s)
+
+def loose_items(s):
+    """Items of a feed too broken for an XML parser, read tag by tag (same as the app does)."""
+    out = []
+    for _, body in re.findall(r"(?is)<(item|entry)\b[^>]*>(.*?)</\1\s*>", s):
+        cur = {}
+        for tag, attrs, text in re.findall(r"(?is)<([A-Za-z][\w:.\-]*)\b([^>]*?)(?:/>|>(.*?)</\1\s*>)", body):
+            m = re.search(r"(?s)<!\[CDATA\[(.*?)\]\]>", text)
+            text = (m.group(1) if m else text).strip()
+            if text: cur.setdefault(tag, text); cur.setdefault(tag.split(":")[-1], text)
+        if cur: out.append(cur)
+    return out
+
+def rss_titles(raw):
+    """(titles, tags, how) for a feed, trying strict, cleaned, then loose reading."""
+    text = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    for how, src in (("strict", text), ("cleaned", None)):
+        try:
+            root = ET.fromstring(src if src is not None else clean_xml(text))
+            items = list(root.iter("item")) or list(root.iter("{http://www.w3.org/2005/Atom}entry"))
+            titles = [(i.findtext("title") or i.findtext("{http://www.w3.org/2005/Atom}title") or "") for i in items]
+            return titles, sorted({c.tag for i in items[:3] for c in i}), how
+        except ET.ParseError:
+            pass
+    items = loose_items(clean_xml(text))
+    return [i.get("title", "") for i in items], sorted({k for i in items[:3] for k in i}), "loose"
+
+
 # ---------- 3. candidate job boards to test ----------
 
 CANDIDATE_SOURCES = [
@@ -360,19 +397,19 @@ JOB_TITLE = re.compile(r"(?i)\b(representative|specialist|agent|assistant|coordi
 def feed_spec(home, feed):
     """A source description for a feed that really lists jobs, or None."""
     try:
-        root = ET.fromstring(get(feed, headers={"Accept": "application/rss+xml, text/xml"}, timeout=12))
+        titles, tags, _ = rss_titles(get(feed, headers={"Accept": "application/rss+xml, text/xml"}, timeout=12))
     except Exception:
         return None
-    items = list(root.iter("item")) or list(root.iter("{http://www.w3.org/2005/Atom}entry"))
-    titles = [(it.findtext("title") or it.findtext("{http://www.w3.org/2005/Atom}title") or "") for it in items]
-    if len(items) < 10 or sum(bool(JOB_TITLE.search(t)) for t in titles) < len(titles) * 0.6:
+    if len(titles) < 10 or sum(bool(JOB_TITLE.search(t)) for t in titles) < len(titles) * 0.6:
         return None   # not a job feed
-    tags = {c.tag for it in items[:5] for c in it}
-    fields = {"id": "guid|link", "title": "title", "desc": "description|content:encoded", "posted": "pubDate|published|updated", "url": "link"}
+    fields = {"id": "guid|link", "title": "title", "desc": "content:encoded|description", "posted": "pubDate|published|updated", "url": "link"}
     spec = {"name": (urllib.parse.urlparse(home).hostname or home).removeprefix("www.").split(".")[0].replace("-", " ").title(),
             "kind": "rss", "url": feed, "fields": fields, "remote": False, "note": "found automatically"}
-    comp = next((t for t in tags if isinstance(t, str) and t.split("}")[-1] in ("company", "company_name")), None)
-    if any("job_listing" in str(t) and "company" in str(t) for t in tags): fields["company"] = "job_listing:company"
+    local = {re.split(r"[}:]", str(t))[-1] for t in tags}
+    comp = next((n for n in ("company", "company_name", "companyName") if n in local), None)
+    if comp:
+        fields["company"] = comp
+        if "location" in local: fields["location"] = "location"
     elif sum(": " in t for t in titles) > len(titles) * 0.6: spec["companyFromTitle"] = True
     elif sum(" at " in t for t in titles) > len(titles) * 0.6: spec["titleFormat"] = "title at company"
     else: return None   # can't tell which company posted it
@@ -381,8 +418,7 @@ def feed_spec(home, feed):
 def source_works(spec):
     try:
         if spec.get("kind") == "rss":
-            root = ET.fromstring(get(spec["url"], headers={"Accept": "application/rss+xml, text/xml"}))
-            return sum(1 for _ in root.iter("item")) >= 3
+            return len(rss_titles(get(spec["url"], headers={"Accept": "application/rss+xml, text/xml"}))[0]) >= 3
         d = jget(spec["url"])
         return bool(d)
     except Exception:
