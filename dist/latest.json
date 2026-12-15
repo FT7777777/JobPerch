@@ -1,7 +1,7 @@
 {
- "version": "2.3.8",
- "notes": "**Midnight black.** A new pure black background, now the standard look (copies using the old default switch over once). It always uses dark mode so text stays light and easy to read. The Deep ocean background is darker too, and you can still pick Deep ocean or Soft tint in Settings \u203a Appearance \u203a Background.",
+ "version": "2.3.9",
+ "notes": "**Today's plan.** Top picks has a **Start today's 4** button: your best jobs for today, as many as you have left to reach your daily goal (5 if you don't use a goal), one at a time in Apply mode. They're chosen for resume match, stars, verified employers, low competition and freshness, and likely ghost jobs are left out. On a tired day (you checked in tired or drained, or Low-energy mode is on) it picks only quick applications. When you've met today's goal, Top picks says so \ud83c\udf89.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "110b0d1293131eedbff0c20d38da623b95548ebcbf87944eb9c1821cf16eeb9b",
+ "sha256": "4487d875a130594812d2edc4c15cf489ecfbc36e60ec832f55c5113a7da74d2b",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
