@@ -18,8 +18,8 @@ jobs:
     # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
     continue-on-error: true
     # Intel Macs (these got our builds through when the others were backed up); the Toolchain step switches to Xcode 26.
-    # Apple Silicon Macs (the Intel ones stopped picking up jobs in Dec 2026). The app is still built for both kinds of Mac.
-    runs-on: macos-26
+    # Apple Silicon Macs on macOS 15 (the macOS 26 ones stopped picking up jobs in Dec 2026). The app is still built for both kinds of Mac.
+    runs-on: macos-15
     defaults:
       run:
         working-directory: swift
