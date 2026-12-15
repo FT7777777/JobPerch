@@ -1,7 +1,7 @@
 {
- "version": "2.1.9",
- "notes": "Adding your resume is now easy to find: an **Add your resume** button on the Jobs page, on the welcome card and at the bottom of the sidebar, plus Search \u203a Add Your Resume\u2026 (\u21e7\u2318U). Or just **drag your resume file onto the WFH Scout window**. PDF, Word, RTF and text files all work, and it stays on your Mac. Once it's in, the button becomes a Resume menu to replace or remove it, and a job's Details show which of its skills you already have. A job without your resume has an \"Add your resume\" button right there. Fixed: choosing a resume (or a company list) in a file window could quietly do nothing on some Macs. It now always reads the file, and says so if a resume has no readable words (like a scanned photo).",
+ "version": "2.2.0",
+ "notes": "**WFH Scout is now WFHbook.** Same app, new name. It updates and renames itself (in Applications and the Dock), and your companies, applications, saved jobs, resume, settings and achievements all come along. If you set up the morning search, it keeps running.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "909ab2a00fc35923e0c3dced4f515682ff58f88e26e38218d4e720ed8a2c545c",
+ "sha256": "2579cb938ca4b113b7e638a951e03251deefe6c5db501433fba893c10f023d7a",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
