@@ -585,6 +585,10 @@ final class AppModel {
     // MARK: saved jobs and favorite companies
 
     func isSaved(_ j: Job) -> Bool { state.savedJobs[j.id] != nil }
+    /// Saved jobs you haven't applied to, saved 4 or more days ago (they may close soon).
+    var staleSaved: [SavedJob] {
+        state.savedJobs.values.filter { !isApplied($0.job) && Date().timeIntervalSince($0.saved) >= 4 * 86400 }.sorted { $0.saved < $1.saved }
+    }
     /// Favorite companies as a set (rebuilt on reload) so checking thousands of jobs is instant.
     var favoriteSet: Set<String> = []
     func isFavorite(_ company: String) -> Bool { !favoriteSet.isEmpty && favoriteSet.contains(company.trimmingCharacters(in: .whitespaces).lowercased()) }
@@ -802,6 +806,10 @@ final class AppModel {
 
     /// Apply: opens the employer's page, and marks the job applied if you turned that on.
     func apply(_ j: Job) {
+        // A heads-up before applying twice to the same job (often a repost under a new listing).
+        if !isApplied(j), let prev = sameJobApplied(j, in: Array(state.tracker.values)) {
+            show("Heads up: you applied to \(prev.job.title) at \(prev.job.company) " + prev.applied.formatted(.relative(presentation: .named)) + ". This may be the same job")
+        }
         applyStarted[j.id] = Date()           // times the application, until you mark it applied
         if !settings.markAppliedOnApply && !isApplied(j) { lastApplyClick = (j, Date()) }
         open(j.applyURL)

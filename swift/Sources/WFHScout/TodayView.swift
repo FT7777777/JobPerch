@@ -69,7 +69,8 @@ struct TodayView: View {
         let interviews = model.upcomingInterviews.filter { ($0.interviewAt ?? .distantFuture) < Date().addingTimeInterval(3 * 86400) }
         let offers = model.offers.filter { $0.offerDeadline != nil }
         let follow = model.followUps
-        if !interviews.isEmpty || !offers.isEmpty || !follow.isEmpty {
+        let saved = model.staleSaved
+        if !interviews.isEmpty || !offers.isEmpty || !follow.isEmpty || !saved.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Coming up", systemImage: "bell.badge").font(.sTitle3.bold())
                 ForEach(interviews, id: \.job.id) { t in
@@ -86,6 +87,13 @@ struct TodayView: View {
                     row(icon: "gift.fill", color: .green, title: "Offer from \(t.job.company)",
                         detail: "Answer by " + (t.offerDeadline?.formatted(.dateTime.weekday(.wide).month().day()) ?? "")) {
                         Button { model.page = .applied; model.showOffers = true } label: { Label("Compare offers", systemImage: "rectangle.split.3x1") }
+                    }
+                }
+                if !saved.isEmpty {
+                    row(icon: "bookmark.fill", color: .teal,
+                        title: "\(saved.count) saved job\(saved.count == 1 ? "" : "s") from 4+ days ago: apply before \(saved.count == 1 ? "it closes" : "they close")",
+                        detail: saved.prefix(3).map { $0.job.company }.joined(separator: ", ") + (saved.count > 3 ? " and more" : "")) {
+                        Button { model.page = .saved } label: { Label("Show them", systemImage: "arrow.right") }
                     }
                 }
                 if !follow.isEmpty {

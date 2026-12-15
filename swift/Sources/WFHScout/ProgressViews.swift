@@ -803,7 +803,7 @@ struct EnergyCheckIn: View {
                 }
                 .buttonStyle(.plain).help(e.name)
             }
-            if let t = today { Text(energyLevels[t - 1].name).font(.sCallout.bold()) }
+            if let t = today, (1...energyLevels.count).contains(t) { Text(energyLevels[t - 1].name).font(.sCallout.bold()) }
             Spacer()
             if let t = today, t >= 4, !model.settings.lowEnergy {
                 Button { var x = model.settings; x.lowEnergy = true; model.settings = x; model.page = .jobs } label: {

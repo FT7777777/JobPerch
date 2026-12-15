@@ -305,6 +305,17 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(silentApplications([old, t("x", Cat.chat, "Applied")], now: now).count, 1)
     }
 
+    func testAppliedBefore() {
+        let now = Date()
+        let a = Job(id: "a", title: "Chat Support Agent (Remote)", company: "Acme"), b = Job(id: "b", title: "Chat Support Agent", company: "acme ")
+        let c = Job(id: "c", title: "Data Entry Clerk", company: "Acme")
+        let t = Tracked(job: a, applied: now.addingTimeInterval(-5 * 86400))
+        XCTAssertEqual(sameJobApplied(b, in: [t], now: now)?.job.id, "a", "same title at the same company, remote or not")
+        XCTAssertNil(sameJobApplied(c, in: [t], now: now))
+        XCTAssertEqual(lastApplicationAt(company: "ACME", in: [t])?.job.id, "a")
+        XCTAssertNil(sameJobApplied(b, in: [Tracked(job: a, applied: now.addingTimeInterval(-40 * 86400))], now: now), "only the last 30 days")
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

@@ -84,3 +84,25 @@ public func whatsWorking(_ tracked: [Tracked], profile: ResumeProfile? = nil) ->
 public func silentApplications(_ tracked: [Tracked], now: Date = Date()) -> [Tracked] {
     tracked.filter { $0.status == "Applied" && now.timeIntervalSince(max($0.applied, $0.updated)) >= 30 * 86400 }
 }
+
+// MARK: - Applying twice
+
+func normTitle(_ s: String) -> String {
+    s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty && $0 != "remote" && $0 != "wfh" }.joined(separator: " ")
+}
+
+/// Your most recent application at this job's company (any role), if any.
+public func lastApplicationAt(company: String, in tracked: [Tracked], excluding id: String = "") -> Tracked? {
+    let c = company.lowercased().trimmingCharacters(in: .whitespaces)
+    guard !c.isEmpty else { return nil }
+    return tracked.filter { $0.job.id != id && $0.job.company.lowercased().trimmingCharacters(in: .whitespaces) == c }.max { $0.applied < $1.applied }
+}
+
+/// An application in the last 30 days to the same job title at the same company (likely the same job, reposted).
+public func sameJobApplied(_ j: Job, in tracked: [Tracked], now: Date = Date()) -> Tracked? {
+    let t = normTitle(j.title), c = j.company.lowercased().trimmingCharacters(in: .whitespaces)
+    return tracked.first { x in
+        x.job.id != j.id && now.timeIntervalSince(x.applied) < 30 * 86400
+            && x.job.company.lowercased().trimmingCharacters(in: .whitespaces) == c && normTitle(x.job.title) == t
+    }
+}

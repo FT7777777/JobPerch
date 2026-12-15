@@ -471,6 +471,13 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
         }
     }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    // You've applied at this company before (a different job, or this one): say when.
+    if !model.isApplied(j), let prev = lastApplicationAt(company: j.company, in: Array(model.state.tracker.values), excluding: j.id) {
+        let same = sameJobApplied(j, in: [prev]) != nil
+        f.append(JobFact(icon: same ? "exclamationmark.arrow.triangle.2.circlepath" : "clock.arrow.circlepath",
+                         text: (same ? "Applied to this job " : "Applied here ") + prev.applied.formatted(.relative(presentation: .named)),
+                         color: same ? .orange : .secondary))
+    }
     // Possible ghost job: up for a long time (reposts included), or a talent pool.
     if j.reqs.other.contains(where: { $0.hasPrefix("Talent pool") }) {
         f.append(JobFact(icon: "questionmark.folder", text: "Talent pool", color: .orange))

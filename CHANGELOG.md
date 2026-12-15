@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.17 — Dec 15, 2026
+- **"Applied here before."** Jobs at companies you've already applied to say when ("Applied here 5 days ago"), and if it looks like the very same job, reposted, it says "Applied to this job 5 days ago" in orange. Clicking Apply on a job you already applied to in the last 30 days gives you a heads-up too. Applying twice to the same role can look careless to a recruiter.
+- **Saved jobs don't get forgotten:** Today reminds you about jobs you saved 4 or more days ago and haven't applied to yet, before they close.
+
 ## 2.3.16 — Dec 15, 2026
 - **Fixed: WFHbook could quit when opening.** Adding the Today page made 10 pages, and the shortcut for a tenth page (⌘10) can't exist, which could stop the app while building its menus. ⌘1–⌘9 now go to the first nine pages.
 - **A new safety check before every release:** the build now opens the real app with sample data, visits every page and the main windows, and only publishes the update if nothing crashed or froze.
