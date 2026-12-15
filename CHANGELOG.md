@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.5 — Dec 14, 2026
+- **Filter by requirements.** Filters › Requirements can now:
+  - **Hide jobs that won't work on a Mac** (on by default, since WFHbook runs on a Mac; turn it off if you also have a Windows PC)
+  - show **only jobs with health insurance**
+  - **hide night and overnight shifts**
+  - **hide jobs that need weekends**
+  - **hide independent contractor (1099) jobs**
+
 ## 2.2.4 — Dec 14, 2026
 - **Requirements & schedule for every job.** WFHbook now reads each full posting during the search and sums it up in a new section of a job's Details:
   - **Experience:** "1+ year of experience (call center)", "No experience needed", "Entry level"

@@ -102,6 +102,11 @@ struct JobsView: View {
             if s.onlyVerified && verification(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: model.state.resumeProfile) { return false }
             if s.minMatch > 0, let m = model.match(j), m.percent < s.minMatch { return false }
+            if s.hideNoMac && j.reqs.windowsOnly { return false }
+            if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
+            if s.hideNights && j.reqs.nights { return false }
+            if s.hideWeekends && j.reqs.weekends { return false }
+            if s.hide1099 && j.reqs.contractor { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -663,6 +668,10 @@ struct FilterBar: View {
         if s.viewOnlyMine { c.append(FilterChip(label: "Only my companies") { $0.viewOnlyMine = false }) }
         if s.onlyFavorites { c.append(FilterChip(label: "Favorites") { $0.onlyFavorites = false }) }
         if s.onlyVerified { c.append(FilterChip(label: "Verified employers") { $0.onlyVerified = false }) }
+        if s.onlyHealthInsurance { c.append(FilterChip(label: "With health insurance") { $0.onlyHealthInsurance = false }) }
+        if s.hideNights { c.append(FilterChip(label: "No night shifts") { $0.hideNights = false }) }
+        if s.hideWeekends { c.append(FilterChip(label: "No weekends") { $0.hideWeekends = false }) }
+        if s.hide1099 { c.append(FilterChip(label: "No 1099 contractor jobs") { $0.hide1099 = false }) }
         if s.minMatch > 0 && model.state.resumeProfile != nil { c.append(FilterChip(label: "\(s.minMatch)%+ match") { $0.minMatch = 0 }) }
         if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
         for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
@@ -692,6 +701,13 @@ struct FiltersPopover: View {
                         Toggle("Only favorite companies", isOn: model.binding(\.onlyFavorites))
                         Toggle("Only companies I added", isOn: model.binding(\.viewOnlyMine))
                         Toggle("Include jobs I applied to", isOn: model.binding(\.viewShowApplied))
+                    }
+                    Section("Requirements (read from each posting)") {
+                        Toggle("Hide jobs that won't work on a Mac", isOn: model.binding(\.hideNoMac))
+                        Toggle("Only jobs with health insurance", isOn: model.binding(\.onlyHealthInsurance))
+                        Toggle("Hide night and overnight shifts", isOn: model.binding(\.hideNights))
+                        Toggle("Hide jobs that need weekends", isOn: model.binding(\.hideWeekends))
+                        Toggle("Hide independent contractor (1099) jobs", isOn: model.binding(\.hide1099))
                     }
                     if model.state.resumeProfile != nil {
                         Section("Resume match") {

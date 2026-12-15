@@ -124,6 +124,10 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(r.other.contains("Background check"))
         for b in ["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training"] { XCTAssertTrue(r.benefits.contains(b), b) }
         XCTAssertEqual(r.highlights.first, "Won't work on a Mac")
+        XCTAssertTrue(r.windowsOnly); XCTAssertTrue(r.weekends); XCTAssertTrue(r.healthInsurance)
+        XCTAssertFalse(r.nights); XCTAssertFalse(r.contractor)
+        XCTAssertTrue(jobRequirements("Overnight shifts available.").nights)
+        XCTAssertTrue(jobRequirements("Requires a Windows 10 or higher computer.").windowsOnly)
 
         // A dental office job isn't dental insurance; "18 years of age" isn't experience.
         let dental = jobRequirements("Dental billing specialist for our dental office. Must be at least 18 years of age. No experience required. Independent contractor.")
@@ -131,6 +135,7 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(dental.experience, ["No experience needed"])
         XCTAssertTrue(dental.other.contains("18 or older"))
         XCTAssertTrue(dental.other.contains("Independent contractor (1099)"))
+        XCTAssertTrue(dental.contractor)
         XCTAssertTrue(jobRequirements("2 years experience in customer service required. Work 30-40 hours per week.").experience == ["2+ years of experience (customer service)"])
         XCTAssertTrue(jobRequirements("Work 30-40 hours per week.").schedule.contains("30–40 hrs/week"))
         XCTAssertTrue(jobRequirements("Hello").isEmpty)

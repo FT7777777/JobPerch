@@ -13,6 +13,13 @@ public struct JobReqs: Codable, Hashable, Sendable {
     public var benefits: [String] = []
     public init() {}
 
+    /// Needs Windows: says it won't work on a Mac, or asks for a Windows PC.
+    public var windowsOnly: Bool { setup.contains { $0.contains("Mac") || $0.contains("Windows") } }
+    public var nights: Bool { schedule.contains("Night shift") || schedule.contains("Overnight shift") }
+    public var weekends: Bool { schedule.contains("Weekends") }
+    public var contractor: Bool { other.contains { $0.contains("1099") } }
+    public var healthInsurance: Bool { benefits.contains("Health insurance") }
+
     public var isEmpty: Bool { experience.isEmpty && schedule.isEmpty && setup.isEmpty && other.isEmpty && benefits.isEmpty }
 
     /// Up to three things worth knowing at a glance in the job list, most important first.

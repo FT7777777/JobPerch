@@ -219,6 +219,13 @@ public struct Settings: Codable, Hashable, Sendable {
     public var minStars = 0.0
     /// Hide jobs below this resume match % (0 = off; needs a resume).
     public var minMatch = 0
+    /// Requirement filters (read from each posting): hide Windows-only jobs (on by default: WFHbook runs on a Mac),
+    /// only jobs with health insurance, hide night shifts, weekends and independent contractor jobs.
+    public var hideNoMac = true
+    public var onlyHealthInsurance = false
+    public var hideNights = false
+    public var hideWeekends = false
+    public var hide1099 = false
     /// Hide jobs that need a degree.
     public var hideDegreeRequired = false
     /// Interface: show one-line summaries, compact rows, group by job type.
@@ -367,7 +374,7 @@ public struct Settings: Codable, Hashable, Sendable {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
-             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
+             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
@@ -392,7 +399,10 @@ public struct Settings: Codable, Hashable, Sendable {
         autoAddMinJobs = v(.autoAddMinJobs, 1); minReputation = v(.minReputation, 50)
         weightCompany = v(.weightCompany, 1.0); weightPay = v(.weightPay, 1.0); weightDegree = v(.weightDegree, 1.0)
         weightReal = v(.weightReal, 1.0); weightFit = v(.weightFit, 1.0)
-        minStars = v(.minStars, 0.0); minMatch = v(.minMatch, 0); hideDegreeRequired = v(.hideDegreeRequired, false)
+        minStars = v(.minStars, 0.0); minMatch = v(.minMatch, 0)
+        hideNoMac = v(.hideNoMac, true); onlyHealthInsurance = v(.onlyHealthInsurance, false)
+        hideNights = v(.hideNights, false); hideWeekends = v(.hideWeekends, false); hide1099 = v(.hide1099, false)
+        hideDegreeRequired = v(.hideDegreeRequired, false)
         showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "ocean")
         if ["pink", "purple", "orange"].contains(accent) { accent = "ocean" }   // 2.0.2: blue and green only
         disabledBoards = v(.disabledBoards, [])
@@ -482,7 +492,9 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(autoAddMinJobs, forKey: .autoAddMinJobs); try c.encode(minReputation, forKey: .minReputation)
         try c.encode(weightCompany, forKey: .weightCompany); try c.encode(weightPay, forKey: .weightPay)
         try c.encode(weightDegree, forKey: .weightDegree); try c.encode(weightReal, forKey: .weightReal); try c.encode(weightFit, forKey: .weightFit)
-        try c.encode(minStars, forKey: .minStars); try c.encode(minMatch, forKey: .minMatch); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
+        try c.encode(minStars, forKey: .minStars); try c.encode(minMatch, forKey: .minMatch)
+        try c.encode(hideNoMac, forKey: .hideNoMac); try c.encode(onlyHealthInsurance, forKey: .onlyHealthInsurance)
+        try c.encode(hideNights, forKey: .hideNights); try c.encode(hideWeekends, forKey: .hideWeekends); try c.encode(hide1099, forKey: .hide1099); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
         try c.encode(showSummaries, forKey: .showSummaries); try c.encode(compactRows, forKey: .compactRows); try c.encode(accent, forKey: .accent)
         try c.encode(disabledBoards, forKey: .disabledBoards)
         try c.encode(jobTypesShown, forKey: .jobTypesShown)
