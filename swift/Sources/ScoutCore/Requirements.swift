@@ -1,0 +1,155 @@
+import Foundation
+
+// MARK: - Requirements, schedule, setup and benefits
+//
+// Read from the full job posting during the search (postings are long and the app only keeps a short excerpt),
+// and boiled down to short labels: "1+ year of experience", "Night shift", "Your own computer", "401(k)".
+
+public struct JobReqs: Codable, Hashable, Sendable {
+    public var experience: [String] = []
+    public var schedule: [String] = []
+    public var setup: [String] = []
+    public var other: [String] = []
+    public var benefits: [String] = []
+    public init() {}
+
+    public var isEmpty: Bool { experience.isEmpty && schedule.isEmpty && setup.isEmpty && other.isEmpty && benefits.isEmpty }
+
+    /// Up to three things worth knowing at a glance in the job list, most important first.
+    public var highlights: [String] {
+        var h: [String] = []
+        if let m = setup.first(where: { $0.contains("Mac") || $0.contains("Windows") }) { h.append(m) }
+        if setup.contains("Your own computer") { h.append("Your own computer") } else if setup.contains("Equipment provided") { h.append("Equipment provided") }
+        if let s = schedule.first(where: { $0.contains("shift") || $0 == "Weekends" || $0 == "Flexible schedule" }) { h.append(s) }
+        if let e = experience.first { h.append(e) }
+        if let b = benefits.first(where: { $0 == "Health insurance" || $0 == "No benefits" }) { h.append(b) }
+        return Array(h.prefix(3))
+    }
+}
+
+private struct ReqRule { let re: Rx; let label: String }
+private func rules(_ list: [(String, String)]) -> [ReqRule] { list.map { ReqRule(re: Rx("(?i)" + $0.0), label: $0.1) } }
+
+private let reYearsExp = Rx(#"(?i)\b(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(years?|yrs?|months?)\s+(?:of\s+)?((?:[a-z/&-]+\s+){0,3}?)(?:related\s+|relevant\s+|professional\s+|previous\s+|prior\s+)?(?:work\s+)?experience\b(?:\s+(?:in|with)\s+((?:[a-z/&-]+\s?){1,3}))?"#)
+private let expFiller: Set<String> = ["of", "the", "a", "an", "in", "with", "and", "or", "minimum", "at", "least", "work", "related", "relevant", "professional", "previous", "prior", "proven", "demonstrated", "recent", "including", "is", "are", "required", "preferred", "years", "year"]
+private let expRules = rules([
+    (#"\bno (prior |previous )?experience (is )?(needed|required|necessary)\b|\bno experience\b"#, "No experience needed"),
+    (#"\bentry[- ]level\b"#, "Entry level"),
+])
+
+private let reHours = Rx(#"(?i)\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(?:-|–|—|to|until)\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(eastern|central|mountain|pacific|e[sd]?t|c[sd]?t|m[sd]?t|p[sd]?t)?\b"#)
+private let reWeekHours = Rx(#"(?i)\b(\d{2})\s*(?:(?:-|–|to)\s*(\d{2})\s*)?\+?\s*hours?\s*(?:per|a|/|each)\s*week\b"#)
+private let scheduleRules = rules([
+    (#"\bmonday\s*(through|thru|-|–|to)\s*friday\b|\bm\s*-\s*f\b"#, "Monday–Friday"),
+    (#"\b(overnight|graveyard|third) shifts?\b|\bovernights\b"#, "Overnight shift"),
+    (#"\bnight shifts?\b|\bnights\b"#, "Night shift"),
+    (#"\bevening shifts?\b|\bevenings\b"#, "Evening shift"),
+    (#"\bday shifts?\b|\bdaytime hours\b"#, "Day shift"),
+    (#"\bswing shifts?\b"#, "Swing shift"),
+    (#"\brotating (shifts?|schedules?)\b"#, "Rotating shifts"),
+    (#"\b(weekends? (required|availability|are required)|work (on )?weekends|including (some )?weekends|saturdays? and sundays?|weekend shifts?)\b"#, "Weekends"),
+    (#"\b(work|including|on) (some |certain |major )?holidays\b|holiday availability"#, "Some holidays"),
+    (#"\bflexible (schedule|hours|shifts?)\b|\bset your own (schedule|hours)\b|\bwork whenever you\b"#, "Flexible schedule"),
+    (#"\bon[- ]call\b"#, "On call"),
+    (#"\bseasonal\b"#, "Seasonal"),
+])
+
+private let reMbps = Rx(#"(?i)\b(\d{2,4})\s*\+?\s*mbps\b"#)
+private let setupRules = rules([
+    (#"\b(macs?|macbooks?|apple (computers?|laptops?)|mac ?os)\b[^.]{0,40}\b(not (be )?(supported|allowed|accepted|compatible|permitted)|cannot be used|are not)\b|\b(no|not) (macs?|macbooks?)\b|\bpc only\b|\b(do not|don't|does not|doesn't|cannot|can't) (support|use|accept) (macs?|apple computers?|mac ?os)\b"#, "Won't work on a Mac"),
+    (#"\bwindows[- ]based (pc|computer|laptop)\b|\bwindows (10|11)\b[^.]{0,30}\b(required|or (higher|newer|later|above))\b|\b(pc|computer|laptop) (running|with) windows\b"#, "Needs a Windows PC"),
+    (#"\bchromebooks?\b[^.]{0,40}\b(not (be )?(supported|allowed|accepted|compatible|permitted)|cannot be used)\b|\bno chromebooks?\b"#, "No Chromebooks"),
+    (#"\b(provide|use|have|supply|own)\s+(your own|their own|a personal|your personal)\s+(computer|laptop|pc|desktop)\b|\b(own|personal) (computer|laptop|pc) (is )?required\b|\bmust have (a |your own )?(computer|laptop|pc)\b"#, "Your own computer"),
+    (#"\b(provide|use|have|supply)\s+(your own|their own|a)\s+(usb\s+)?headset\b|\bheadset (is )?required\b"#, "Your own headset"),
+    (#"\b(company[- ](provided|issued|supplied)|we (will )?(provide|ship|send|supply)( you)?( with)?( all)?( the)?( necessary)?) (laptop|computer|equipment|pc|hardware)\b|\bequipment (is |will be )?(provided|shipped|supplied)\b"#, "Equipment provided"),
+    (#"\bhard[- ]?wired\b|\bethernet\b|\bwired (internet|connection)\b"#, "Wired internet"),
+    (#"\bhigh[- ]speed internet\b|\breliable internet\b"#, "High-speed internet"),
+    (#"\bquiet\b[^.]{0,30}\b(work ?space|work area|room|office|environment|location)\b|\bdistraction[- ]free\b|\bdedicated (home )?(work ?space|office)\b"#, "Quiet workspace"),
+])
+
+private let reWPM = Rx(#"(?i)\b(\d{2,3})\s*\+?\s*(wpm|words per minute|net words)\b"#)
+private let reLanguage = Rx(#"(?i)\b(?:bilingual|fluen(?:t|cy)|proficien(?:t|cy)|speak(?:s|ing)?)\b[^.]{0,30}?\b(spanish|french|portuguese|mandarin|cantonese|chinese|vietnamese|korean|german|italian|japanese|russian|arabic|haitian creole|tagalog|polish|hindi|asl|american sign language)\b"#)
+private let otherRules = rules([
+    (#"\bbackground (check|screening|investigation)\b"#, "Background check"),
+    (#"\bdrug (test|screen)(ing)?\b"#, "Drug test"),
+    (#"\bcredit (check|history)\b"#, "Credit check"),
+    (#"\b(must be|at least|be) 18( years( of age| old)?|\+| or older)\b"#, "18 or older"),
+    (#"\b(1099|independent contractor)\b"#, "Independent contractor (1099)"),
+    (#"\b(life|health|life and health|property (and|&) casualty|p&c|insurance)\s+(insurance\s+)?licen[sc]e\b"#, "Insurance license"),
+    (#"\b(cpc|ccs|cpb|cbcs|rhit|crcr|chaa)\b"#, "Billing or coding certification"),
+    (#"\b(pass|complete)[^.]{0,30}\b(typing|skills|assessment) (test|assessment)\b|\bassessment (is )?required\b"#, "Skills test"),
+])
+
+private let reNoBenefits = Rx(#"(?i)\b(no benefits|not (be )?eligible for (any )?(company )?benefits|benefits are not (provided|offered|available)|does not (include|offer) benefits)\b"#)
+private let benefitRules = rules([
+    (#"\b(health|medical) (insurance|benefits|coverage|plans?)\b|\bmedical,? dental\b|\bhealth,? dental\b"#, "Health insurance"),
+    (#"\bdental (insurance|coverage|plans?|benefits)\b|\b(medical|health),? (and )?dental\b|\bdental,? (and )?vision\b"#, "Dental"),
+    (#"\bdental,? (and )?vision\b|\bvision (insurance|coverage|plans?|benefits)\b"#, "Vision"),
+    (#"\b401\s?\(?k\)?|\b403\s?\(?b\)?|\bretirement (plan|savings|benefits)\b"#, "401(k)"),
+    (#"\bpaid time off\b|\bpto\b|\bpaid (vacation|holidays|sick)\b|\bvacation days\b"#, "Paid time off"),
+    (#"\bpaid training\b|\btraining is paid\b"#, "Paid training"),
+    (#"\btuition (reimbursement|assistance)\b"#, "Tuition help"),
+    (#"\b(sign[- ]on|signing|hiring) bonus\b"#, "Sign-on bonus"),
+    (#"\b(performance|quarterly|monthly|annual|incentive) bonus(es)?\b|\bbonus (eligible|eligibility|opportunit)"#, "Bonuses"),
+    (#"\b(home office|internet|phone|work[- ]from[- ]home|wfh|equipment) (stipend|reimbursement|allowance)\b"#, "Home office stipend"),
+    (#"\b(paid weekly|weekly pay(checks?)?)\b"#, "Paid weekly"),
+    (#"\b(parental|maternity|paternity) leave\b"#, "Parental leave"),
+    (#"\bemployee (discounts?|stock purchase)\b"#, "Employee perks"),
+])
+
+private func titleCase(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst().lowercased() }
+
+/// Pulls requirements, schedule, setup and benefits out of a full job posting.
+public func jobRequirements(_ desc: String) -> JobReqs {
+    let d = String(desc.prefix(25_000))
+    var r = JobReqs()
+    // Experience: the first "N years of … experience".
+    if let g = reYearsExp.groups(d), let n = Int(g[1]), n > 0, n <= 20 {
+        let unit = g[2].lowercased().hasPrefix("m") ? (n == 1 ? "month" : "months") : (n == 1 ? "year" : "years")
+        let before = g[3].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
+        let after = g[4].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
+        let what = (before.isEmpty ? after : before).prefix(3).joined(separator: " ")
+        r.experience.append("\(n)+ \(unit) of experience" + (what.isEmpty ? "" : " (\(what))"))
+    }
+    for x in expRules where x.re.matches(d) && r.experience.isEmpty { r.experience.append(x.label) }
+    // Schedule.
+    for x in scheduleRules where x.re.matches(d) {
+        if x.label == "Night shift" && r.schedule.contains("Overnight shift") { continue }
+        r.schedule.append(x.label)
+    }
+    if let g = reHours.groups(d) {
+        func t(_ h: String, _ m: String, _ ap: String) -> String { h + (m.isEmpty || m == "00" ? "" : ":" + m) + " " + (ap.lowercased().hasPrefix("a") ? "AM" : "PM") }
+        let zone: String = {
+            let z = g[7].lowercased()
+            if z.isEmpty { return "" }
+            if z.hasPrefix("e") { return " ET" }; if z.hasPrefix("c") { return " CT" }
+            if z.hasPrefix("m") { return " MT" }; if z.hasPrefix("p") { return " PT" }
+            return ""
+        }()
+        r.schedule.append(t(g[1], g[2], g[3]) + "–" + t(g[4], g[5], g[6]) + zone)
+    }
+    if let g = reWeekHours.groups(d), let a = Int(g[1]), a >= 10, a <= 60 {
+        if let b = Int(g[2]), b > a, b <= 60 { r.schedule.append("\(a)–\(b) hrs/week") } else { r.schedule.append("\(a) hrs/week") }
+    }
+    // Setup.
+    for x in setupRules where x.re.matches(d) { r.setup.append(x.label) }
+    if r.setup.contains("Equipment provided") { r.setup.removeAll { $0 == "Your own computer" } }
+    if let g = reMbps.groups(d), let n = Int(g[1]), n >= 5, n <= 1000 { r.setup.append("\(n)+ Mbps internet") }
+    // Other requirements.
+    if let g = reWPM.groups(d), let n = Int(g[1]), n >= 20, n <= 120 { r.other.append("Typing \(n)+ WPM") }
+    var langs: [String] = []
+    for g in reLanguage.allGroups(d) {
+        var l = g[1].lowercased() == "asl" || g[1].lowercased() == "american sign language" ? "ASL" : titleCase(g[1])
+        if l == "Haitian creole" { l = "Haitian Creole" }
+        if !langs.contains(l) { langs.append(l) }
+    }
+    if !langs.isEmpty { r.other.append("Speaks " + langs.prefix(3).joined(separator: ", ")) }
+    for x in otherRules where x.re.matches(d) { r.other.append(x.label) }
+    // Benefits.
+    if reNoBenefits.matches(d) {
+        r.benefits.append("No benefits")
+    } else {
+        for x in benefitRules where x.re.matches(d) { r.benefits.append(x.label) }
+    }
+    return r
+}

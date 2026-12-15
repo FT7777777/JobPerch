@@ -102,6 +102,40 @@ final class FilterTests: XCTestCase {
         XCTAssertGreaterThan(matchJob(billing, ResumeProfile()).percent, 30)
     }
 
+    func testRequirements() {
+        let posting = """
+        Customer Care Representative (Remote). Schedule: Monday through Friday, 10:00 AM - 6:30 PM Eastern, with some weekends required. \
+        Requirements: 1 year of call center experience. Must type 35 WPM. Bilingual English/Spanish a plus. Must pass a background check. \
+        You'll need a quiet, distraction-free workspace and a hard-wired internet connection of at least 25 Mbps. Company-provided laptop and headset. \
+        Mac computers are not supported. Benefits: medical, dental and vision insurance, 401(k) with match, paid time off and paid training from day one.
+        """
+        let r = jobRequirements(posting)
+        XCTAssertEqual(r.experience, ["1+ year of experience (call center)"])
+        XCTAssertTrue(r.schedule.contains("Monday–Friday"))
+        XCTAssertTrue(r.schedule.contains("10 AM–6:30 PM ET"))
+        XCTAssertTrue(r.schedule.contains("Weekends"))
+        XCTAssertTrue(r.setup.contains("Won't work on a Mac"))
+        XCTAssertTrue(r.setup.contains("Equipment provided"))
+        XCTAssertTrue(r.setup.contains("Wired internet"))
+        XCTAssertTrue(r.setup.contains("25+ Mbps internet"))
+        XCTAssertTrue(r.setup.contains("Quiet workspace"))
+        XCTAssertTrue(r.other.contains("Typing 35+ WPM"))
+        XCTAssertTrue(r.other.contains("Speaks Spanish"))
+        XCTAssertTrue(r.other.contains("Background check"))
+        for b in ["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training"] { XCTAssertTrue(r.benefits.contains(b), b) }
+        XCTAssertEqual(r.highlights.first, "Won't work on a Mac")
+
+        // A dental office job isn't dental insurance; "18 years of age" isn't experience.
+        let dental = jobRequirements("Dental billing specialist for our dental office. Must be at least 18 years of age. No experience required. Independent contractor.")
+        XCTAssertFalse(dental.benefits.contains("Dental"))
+        XCTAssertEqual(dental.experience, ["No experience needed"])
+        XCTAssertTrue(dental.other.contains("18 or older"))
+        XCTAssertTrue(dental.other.contains("Independent contractor (1099)"))
+        XCTAssertTrue(jobRequirements("2 years experience in customer service required. Work 30-40 hours per week.").experience == ["2+ years of experience (customer service)"])
+        XCTAssertTrue(jobRequirements("Work 30-40 hours per week.").schedule.contains("30–40 hrs/week"))
+        XCTAssertTrue(jobRequirements("Hello").isEmpty)
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")

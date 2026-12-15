@@ -81,6 +81,8 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var applyVia = ""
     public var summary = ""
     public var starWhy: [String] = []
+    /// Experience, schedule, setup, other requirements and benefits, read from the full posting.
+    public var reqs = JobReqs()
     var scamPts = 0
 
     /// Where Apply should go: always the employer's own page when known.
@@ -90,7 +92,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, company, saved, source, category, location, scope, pay, degree, note, posted, url
-        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy
+        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -110,6 +112,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         applyMins = try c.decodeIfPresent(Int.self, forKey: .applyMins) ?? 0
         applyVia = try s(.applyVia); summary = try s(.summary)
         starWhy = try c.decodeIfPresent([String].self, forKey: .starWhy) ?? []
+        reqs = (try? c.decodeIfPresent(JobReqs.self, forKey: .reqs)) ?? nil ?? JobReqs()
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -122,6 +125,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         try c.encode(payHourly, forKey: .payHourly); try c.encode(GoDate(firstSeen), forKey: .firstSeen); try c.encode(stars, forKey: .stars)
         try c.encode(jobType, forKey: .jobType); try c.encode(applyMins, forKey: .applyMins); try c.encode(applyVia, forKey: .applyVia)
         try c.encode(summary, forKey: .summary); try c.encode(starWhy, forKey: .starWhy)
+        if !reqs.isEmpty { try c.encode(reqs, forKey: .reqs) }
     }
 }
 

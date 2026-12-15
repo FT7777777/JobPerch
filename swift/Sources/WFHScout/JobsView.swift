@@ -396,6 +396,13 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
     if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
     if s.showApplyTime && j.applyMins > 0 { f.append(JobFact(icon: "timer", text: "~\(j.applyMins) min to apply", color: plain)) }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    // At-a-glance requirements: things that decide whether you can take the job.
+    for h in j.reqs.highlights {
+        let warn = h.contains("Mac") || h.contains("Windows") || h == "No benefits" || h == "Your own computer"
+        let icon = h.contains("Mac") || h.contains("Windows") || h.contains("computer") || h.contains("Equipment") ? "desktopcomputer"
+            : h.contains("shift") || h == "Weekends" || h.contains("schedule") ? "clock" : h.contains("experience") || h == "Entry level" ? "person.badge.clock" : "heart.text.square"
+        f.append(JobFact(icon: icon, text: h, color: warn ? .orange : plain))
+    }
     return f
 }
 
@@ -470,6 +477,7 @@ struct JobDetails: View {
                     }
                 }
             }
+            if !j.reqs.isEmpty { RequirementsSection(reqs: j.reqs) }
             if j.payHourly > 0, let typical = model.typicalPay[j.category], typical > 0 {
                 let diff = (j.payHourly - typical) / typical * 100
                 VStack(alignment: .leading, spacing: 2) {
@@ -1123,5 +1131,35 @@ struct ResumeFitSheet: View {
         default: break
         }
         return parts.isEmpty ? "It stays on your Mac." : "Found " + parts.joined(separator: ", ") + ". It stays on your Mac."
+    }
+}
+
+/// Experience, schedule, setup, other requirements and benefits, as short labels.
+struct RequirementsSection: View {
+    let reqs: JobReqs
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Requirements & schedule").font(.caption.bold())
+            row("Experience", "person.badge.clock", reqs.experience, .teal)
+            row("Schedule", "clock", reqs.schedule, .blue)
+            row("Your setup", "desktopcomputer", reqs.setup, .indigo)
+            row("Also needed", "checklist", reqs.other, .purple)
+            row("Benefits", "heart.text.square", reqs.benefits, .green)
+            Text("Read from the posting. Always confirm details on the employer's page.").font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private func row(_ title: String, _ icon: String, _ items: [String], _ color: Color) -> some View {
+        if !items.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label(title, systemImage: icon).font(.caption).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
+                FlowLayout(spacing: 6) {
+                    ForEach(items, id: \.self) { t in
+                        let warn = t.contains("Mac") || t.contains("Windows") || t == "No benefits" || t.contains("1099")
+                        Chip(text: t, color: warn ? .orange : color)
+                    }
+                }
+            }
+        }
     }
 }
