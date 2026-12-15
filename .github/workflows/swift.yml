@@ -19,7 +19,7 @@ jobs:
     continue-on-error: true
     # Intel Macs (these got our builds through when the others were backed up); the Toolchain step switches to Xcode 26.
     # Intel Macs on macOS 15 (GitHub's Apple Silicon Macs were short on capacity in Dec 2026). The app is still built for both kinds of Mac.
-    runs-on: macos-15-intel
+    runs-on: macos-14
     defaults:
       run:
         working-directory: swift
