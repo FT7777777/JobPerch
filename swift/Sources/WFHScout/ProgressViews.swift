@@ -8,6 +8,7 @@ struct AppliedView: View {
     @State private var exporting = false
     @State private var exportKind = ExportKind.applications
     @State private var prep: PrepRef?
+    @State private var showWorking = false
     enum ExportKind { case applications, workSearch }
     @State private var statusFilter = "All"
 
@@ -31,6 +32,9 @@ struct AppliedView: View {
                     Button { model.showOffers = true } label: { Label(model.offers.count == 1 ? "Your offer" : "Compare offers (\(model.offers.count))", systemImage: "gift") }
                         .buttonStyle(.bordered).controlSize(.large).tint(.green)
                 }
+                Button { showWorking = true } label: { Label("What's working", systemImage: "chart.bar.doc.horizontal") }
+                    .controlSize(.large)
+                    .help("Which kinds of jobs, places to apply and habits are getting you interviews")
                 Button { model.showWeek = true } label: { Label("Your week", systemImage: "calendar.badge.checkmark") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .help("Your last 7 days: applications, interviews, new jobs and scams blocked")
@@ -71,6 +75,7 @@ struct AppliedView: View {
                              StatusPill(name: "Interview", count: count("Interview"), color: .indigo, icon: "person.wave.2"),
                              StatusPill(name: "Offer", count: count("Offer"), color: .green, icon: "gift"),
                              StatusPill(name: "Rejected", count: count("Rejected"), color: .gray, icon: "xmark.circle"),
+                             StatusPill(name: "No response", count: count("No response"), color: .secondary, icon: "moon.zzz"),
                              StatusPill(name: "Follow up", count: model.followUps.count, color: .orange, icon: "bell")]) { item in
                         Button { statusFilter = item.name } label: {
                             HStack(spacing: 6) {
@@ -87,6 +92,21 @@ struct AppliedView: View {
                     Spacer()
                 }
                 .padding(.horizontal, 16).padding(.bottom, 10)
+                // A month of silence: offer to mark those applications "No response", to keep the list tidy.
+                let silent = silentApplications(all)
+                if !silent.isEmpty && statusFilter == "All" {
+                    HStack(spacing: 10) {
+                        Image(systemName: "moon.zzz.fill").foregroundStyle(.secondary)
+                        Text("\(silent.count) application\(silent.count == 1 ? " has" : "s have") had no reply in 30 days or more.").font(.sCallout)
+                        Spacer()
+                        Button("Mark as No response") {
+                            for t in silent { model.updateTracked(t.job.id, status: "No response") }
+                            model.show("Marked \(silent.count) as No response. It happens to everyone; on to the next")
+                        }
+                    }
+                    .padding(10).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+                    .padding(.horizontal, 16).padding(.bottom, 8)
+                }
                 if !model.followUps.isEmpty && statusFilter != "Follow up" {
                     HStack(spacing: 10) {
                         Image(systemName: "bell.badge.fill").foregroundStyle(.orange)
@@ -139,7 +159,7 @@ struct AppliedView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
                                 Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
-                                    ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
+                                    ForEach(["Applied", "Interview", "Offer", "Rejected", "No response", "Withdrew"], id: \.self) { Text($0).tag($0) }
                                 }.labelsHidden()
                                 if t.status == "Interview" || t.status == "Offer" {
                                     Menu {
@@ -184,6 +204,7 @@ struct AppliedView: View {
             }
         }
         .sheet(item: $prep) { p in InterviewPrepView(id: p.id) }
+        .sheet(isPresented: $showWorking) { WhatsWorkingView().environment(model).modifier(AppLook(s: model.settings)) }
         .fileExporter(isPresented: $exporting, document: CSVDoc(text: exportKind == .workSearch ? workSearchCSV(rows) : csv(rows)), contentType: .commaSeparatedText,
                       defaultFilename: exportKind == .workSearch ? "Work search log" : "WFHbook applications") { r in
             if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
@@ -1044,5 +1065,84 @@ struct OffersView: View {
         }
         .frame(width: 860, height: 640)
         .background { AppBackdrop() }
+    }
+}
+
+/// Interview rates from your own applications, by job type, where you applied, match, effort and timing.
+struct WhatsWorkingView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let w = whatsWorking(Array(model.state.tracker.values), profile: model.state.resumeProfile)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("What's working").font(.sLargeTitle.bold())
+                        Text("From your \(w.total) application\(w.total == 1 ? "" : "s")").font(.sCallout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                if !w.enough {
+                    Text("Apply to a few more jobs (at least 5), and keep each one's status up to date on Applied (Interview, Rejected, No response). Then this shows which kinds of jobs and habits get you interviews.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    HStack(spacing: 12) {
+                        tile("\(w.interviewRate)%", "got an interview", .indigo)
+                        tile("\(w.responseRate)%", "heard back at all", .teal)
+                        tile("\(w.interviews)", "interviews and offers", .green)
+                    }
+                    Text("Compare your own groups with each other: they show where your time pays off. Keep statuses up to date on Applied (Interview, Rejected, No response) for the most accurate picture.")
+                        .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    ForEach(w.sections) { sec in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(sec.title).font(.sTitle3.bold())
+                            if let b = sec.best {
+                                Label("Best so far: \(b.name), \(b.interviewRate)% interviews", systemImage: "star.fill")
+                                    .font(.sCallout).foregroundStyle(.yellow)
+                            }
+                            ForEach(sec.groups) { g in
+                                HStack(spacing: 10) {
+                                    if sec.title == "Job type" { Image(systemName: categoryIcon(g.name)).foregroundStyle(categoryColor(g.name)).frame(width: 20) }
+                                    Text(g.name).frame(width: 220, alignment: .leading).lineLimit(1)
+                                    GeometryReader { geo in
+                                        ZStack(alignment: .leading) {
+                                            Capsule().fill(Color.primary.opacity(0.08))
+                                            Capsule().fill(Color.teal.opacity(0.55)).frame(width: geo.size.width * CGFloat(g.responseRate) / 100)
+                                            Capsule().fill(Color.indigo).frame(width: geo.size.width * CGFloat(g.interviewRate) / 100)
+                                        }
+                                    }
+                                    .frame(height: 10)
+                                    Text("\(g.interviewRate)%").font(.sCallout.bold()).monospacedDigit().frame(width: 46, alignment: .trailing)
+                                    Text("of \(g.applied)").font(.sCaption).foregroundStyle(.secondary).frame(width: 50, alignment: .leading)
+                                }
+                                .font(.sCallout)
+                                .help("\(g.applied) applied · \(g.responses) heard back · \(g.interviews) interview\(g.interviews == 1 ? "" : "s") or offer\(g.interviews == 1 ? "" : "s")")
+                            }
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                    }
+                    HStack(spacing: 14) {
+                        Label("Interviews", systemImage: "circle.fill").foregroundStyle(.indigo)
+                        Label("Heard back", systemImage: "circle.fill").foregroundStyle(.teal)
+                    }
+                    .font(.sCaption)
+                }
+            }
+            .padding(24)
+        }
+        .frame(width: 720, height: 660)
+        .background { AppBackdrop() }
+    }
+
+    private func tile(_ value: String, _ label: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.system(size: 24 * TextScale.factor, weight: .bold, design: .rounded)).foregroundStyle(color)
+            Text(label).font(.sCaption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 10)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
     }
 }

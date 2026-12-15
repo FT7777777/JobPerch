@@ -284,6 +284,27 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(bundledReleaseNotes().isEmpty, "the release notes ship with the app")
     }
 
+    func testWhatsWorking() {
+        let now = Date()
+        func t(_ id: String, _ cat: String, _ status: String, mins: Int = 0, daysAfterPost: Double = 0.5) -> Tracked {
+            var j = Job(id: id, title: "Agent", company: "C\(id)"); j.category = cat; j.applyMins = mins
+            j.posted = now.addingTimeInterval(-(daysAfterPost + 1) * 86400)
+            return Tracked(job: j, status: status, applied: now.addingTimeInterval(-86400))
+        }
+        let list = [t("1", Cat.chat, "Interview", mins: 5), t("2", Cat.chat, "Rejected", mins: 5), t("3", Cat.chat, "Applied", mins: 5),
+                    t("4", Cat.data, "Applied", mins: 30, daysAfterPost: 6), t("5", Cat.data, "No response", mins: 30, daysAfterPost: 6), t("6", Cat.data, "Withdrew")]
+        let w = whatsWorking(list)
+        XCTAssertEqual(w.total, 5); XCTAssertEqual(w.interviews, 1); XCTAssertEqual(w.responses, 2); XCTAssertEqual(w.noResponse, 1)
+        XCTAssertTrue(w.enough)
+        let types = w.sections.first { $0.title == "Job type" }!
+        XCTAssertEqual(types.groups.first { $0.name == Cat.chat }?.interviewRate, 33)
+        XCTAssertEqual(types.best?.name, Cat.chat)
+        XCTAssertEqual(w.sections.first { $0.title == "Effort" }?.groups.map(\.name), ["Quick apply", "Medium effort"])
+        XCTAssertNotNil(w.sections.first { $0.title == "How soon you applied" })
+        var old = Tracked(job: Job(id: "o", title: "A", company: "B"), applied: now.addingTimeInterval(-40 * 86400)); old.updated = old.applied
+        XCTAssertEqual(silentApplications([old, t("x", Cat.chat, "Applied")], now: now).count, 1)
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

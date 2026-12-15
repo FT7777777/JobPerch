@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.15 — Dec 15, 2026
+- **What's working** (on Applied): your own interview rates by job type, by where you applied (the company's own site or a job board), by resume match, by effort and by how soon you applied after a job was posted, with the best group in each marked. It shows where your time pays off.
+- **"No response" status** for applications that went quiet. When applications have had no reply for 30 days, Applied offers to mark them all in one click, so your list stays about the jobs still in play.
+
 ## 2.3.14 — Dec 15, 2026
 - **A bigger sidebar with big buttons.** It's wider, page names are larger, and each page has its own colored icon tile, like System Settings, with taller rows that are easier to click.
 - **What's new.** After each update, WFHbook shows what changed since the version you last used, so new features don't go unnoticed. See it again any time from Help › What's New in WFHbook.
