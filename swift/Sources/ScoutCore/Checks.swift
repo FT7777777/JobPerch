@@ -29,6 +29,9 @@ private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
     (Rx(#"(?i)(we (will )?(send|mail) you a (laptop|computer|check)|equipment (will be )?(purchased|paid) (by you|upfront)|vendor (we|you) (will )?use to purchase)"#), 3, "equipment payment setup"),
     (Rx(#"(?i)(urgent(ly)? hiring|immediate start).{0,80}(no experience|no interview)|(\$\d{3,}|\d{3,} dollars) (per|a) (day|week) (for|doing) (data entry|typing|chat)"#), 2, "too-good-to-be-true pitch"),
     (Rx(#"(?i)(text (us|me|our (recruiter|hiring manager)) (at|on)|contact (us|me) (on|via) (whatsapp|telegram))"#), 3, "asks you to text a number"),
+    // "Task" scams, the most reported job scam since 2024: rate apps or products, complete sets of orders, "unlock" commission, then pay in.
+    (Rx(#"(?i)((app|product|hotel|movie|music|video|review) (optimi[sz]ation|boost(ing)?|rating|data submission) (tasks?|jobs?|work)|order[- ]grabbing|grab (the )?orders|(complete|submit|finish) (\d+|a set of|sets of) (tasks|orders|ratings|reviews|sets)\b[^.]{0,80}(commission|earn|paid|unlock)|unlock (your |the )?(commission|earnings|salary|next set)|boost (the )?(ratings?|rankings?|visibility) of (apps|products|hotels))"#), 3, "a \"tasks for commission\" scheme"),
+    (Rx(#"(?i)((deposit|recharge|top[- ]?up|fund|prepay)[^.]{0,40}(usdt|tether|crypto(currency)?|bitcoin|your (work|task|training|trial) account)|negative (account )?balance[^.]{0,60}(deposit|pay|top[- ]?up))"#), 3, "asks you to deposit money or crypto"),
 ]
 private let reNotEntry = Rx(#"(?i)senior|lead|engineer|manager|bilingual|licensed|certified|nurse|coder"#)
 private let reEntry = Rx(#"(?i)entry[- ]level|no experience|data entry|typist|clerk"#)

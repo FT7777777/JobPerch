@@ -20,6 +20,10 @@ final class AppModel {
     @ObservationIgnored var reloads = 0
     /// The page showing in the window.
     var page: SidebarItem = .jobs
+    /// What's typed on Check a Job, kept while you visit other pages.
+    var checkText = ""
+    var checkLink = ""
+    var checkCompany = ""
     /// Set only when they actually change, so the job list doesn't redraw on every progress tick.
     var searching = false
     var hasStatus = false

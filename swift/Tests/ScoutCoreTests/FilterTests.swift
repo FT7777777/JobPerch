@@ -25,6 +25,44 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 
+    func testTaskScams() {
+        XCTAssertFalse(scamCheck(title: "Remote Online Assistant", desc: "Complete 40 tasks a day rating apps to unlock your commission.", company: "Optimize Co", pay: "", category: Cat.data).isEmpty)
+        XCTAssertFalse(scamCheck(title: "Data Specialist", desc: "Product optimization tasks. If your balance goes negative, a top-up deposit in USDT is required.", company: "X Co", pay: "", category: Cat.data).isEmpty)
+        // Real crypto and sales jobs aren't scams.
+        XCTAssertTrue(scamCheck(title: "Customer Support Associate", desc: "Help customers with their crypto wallets and USDT transfers. $20/hr.", company: "Coinbase", pay: "$20/hr", category: Cat.service).isEmpty)
+        XCTAssertTrue(scamCheck(title: "Inside Sales Representative", desc: "Base pay plus commission. Complete onboarding training in your first week.", company: "Paychex", pay: "$45,000/yr", category: Cat.sales).isEmpty)
+    }
+
+    func testCheckJob() {
+        XCTAssertEqual(checkJob(text: "").verdict, .empty)
+        // A classic recruiter text.
+        let text = checkJob(text: "Hi, I'm Jessica, a recruiter from Concentrix. Your resume was recommended to us. Part-time remote work, 1-2 hours a day, $300-$800 per day. Reply on WhatsApp +1 555 0100.")
+        XCTAssertEqual(text.verdict, .danger)
+        XCTAssertEqual(text.claimedEmployer, "Concentrix")
+        XCTAssertGreaterThanOrEqual(text.redFlags.count, 3)
+        // A lookalike website.
+        let look = checkJob(text: "Apply now at https://concentrix-careers-hiring.com/apply", company: "Concentrix")
+        XCTAssertEqual(look.verdict, .danger)
+        XCTAssertTrue(look.redFlags.joined().contains("concentrix.com"))
+        let look2 = checkJob(text: "Remote data entry. Apply at amazon-hiring-team.com/start")
+        XCTAssertEqual(look2.verdict, .danger)
+        // The real thing.
+        let real = checkJob(text: "Customer Service Representative\nAnswer calls from home. $18-$21 per hour.", link: "https://jobs.concentrix.com/job/12345", company: "Concentrix")
+        XCTAssertEqual(real.verdict, .clear)
+        XCTAssertFalse(real.goodSigns.isEmpty)
+        XCTAssertFalse(real.pay.isEmpty)
+        XCTAssertEqual(checkJob(text: "Claims Processor. Full time, 8 hours per day. $19/hr.", link: "https://careers.acmehealth.com/j/2", company: "Acme Health").verdict, .clear)
+        // Email from the wrong domain.
+        XCTAssertEqual(checkJob(text: "Congrats from the TTEC hiring team! Email hr@ttec-onboarding.net to start.").verdict, .danger)
+        // Product mentions aren't claims to be that employer.
+        let office = checkJob(text: "Data Entry Clerk\nExperience with Microsoft Office required. $17/hr.", link: "https://careers.acmehealth.com/jobs/88", company: "Acme Health")
+        XCTAssertNil(office.claimedEmployer)
+        XCTAssertEqual(office.verdict, .clear)
+        // Common words aren't lookalikes.
+        XCTAssertEqual(checkJob(text: "Claims Processor at Delta Dental. $19/hr.", link: "https://careers.deltadental.com/job/1", company: "Delta Dental").verdict, .clear)
+        XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")

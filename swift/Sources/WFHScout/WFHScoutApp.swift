@@ -55,6 +55,7 @@ struct WFHScoutApp: App {
                 Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.searching)
                 Divider()
                 Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.searching)
+                Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
             CommandGroup(after: .appInfo) {
@@ -80,11 +81,11 @@ func appAccent(_ name: String) -> Color {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History"
+    case jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", check = "Check a Job"
     var id: String { rawValue }
     /// Sidebar sections.
     static let groups: [(title: String, items: [SidebarItem])] = [
-        ("Find jobs", [.jobs, .saved, .sites]), ("Companies", [.companies]),
+        ("Find jobs", [.jobs, .saved, .sites, .check]), ("Companies", [.companies]),
         ("Your progress", [.applied, .achievements]),
     ]
     /// One line under the page title saying what the page is for.
@@ -98,6 +99,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "Track where you applied"
         case .achievements: return "Badges for searching and applying"
         case .history: return "Your last 30 searches"
+        case .check: return "Paste a text, email or post to spot a scam"
         }
     }
     /// Pages reached from inside another page highlight that page in the sidebar.
@@ -119,6 +121,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return .green
         case .achievements: return .yellow
         case .history: return .orange
+        case .check: return .pink
         }
     }
     /// Name saved in settings for the start page.
@@ -133,6 +136,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .applied: return "checkmark.seal"
         case .achievements: return "trophy"
         case .history: return "clock.arrow.circlepath"
+        case .check: return "checkmark.shield"
         }
     }
 }
@@ -177,6 +181,7 @@ struct ContentView: View {
                 case .saved: SavedView()
                 case .sites: JobSitesView()
                 case .history: HistoryView(openJobs: { model.page = .jobs })
+                case .check: CheckJobView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

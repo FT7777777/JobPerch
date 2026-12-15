@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.1.7 — Dec 14, 2026
+- **Check a Job**, a new page in the sidebar (or Search › Check a Job for Scams…, ⇧⌘K). Got a job offer by text, email, LinkedIn or WhatsApp? Paste it in (plus the company and link, if you have them) and WFH Scout says Likely a scam, Be careful or No warning signs found, with each reason in plain words. Nothing you paste leaves your Mac.
+- It knows where 50 big employers really hire (Concentrix, TTEC, Alorica, Foundever, Teleperformance, Robert Half, UnitedHealth, Humana, Amazon and more), so it catches lookalike sites like "concentrix-careers-hiring.com" and emails from addresses that aren't the company's, and gives you a button to find that employer's real jobs.
+- It also spots the signs that show up in messages: being contacted out of the blue, moving the chat to WhatsApp or Telegram, pay quoted per day, "1–2 hours a day", and requests to keep it secret.
+- Copy a check to send to a friend, report a scam to the FTC in one click, and a short "How to spot a job scam" guide.
+- The scam filter on your job list now catches "task" scams (rate apps or products, complete sets of orders, "unlock your commission"), the most reported job scam right now, and anything asking you to deposit money or crypto.
+
 ## 2.1.6 — Dec 14, 2026
 - More quick links for job sites WFH Scout can't read, 36 in all on More Job Sites: SkipTheDrive, Dynamite Jobs, PowerToFly, JustRemote, Wellfound, Hiring Cafe, Remote.io, GovernmentJobs (state and local government), HigherEdJobs and Health eCareers. Each opens already searched for your keywords and date range. Sites without a search address use a Google search of just that site, which keeps working when sites change.
 - Quick links that grow by themselves: job sites WFH Scout comes across while discovering but can't read are added to a new "Job sites WFH Scout found" section on More Job Sites, with a Search all button. Right-click one to remove it.
