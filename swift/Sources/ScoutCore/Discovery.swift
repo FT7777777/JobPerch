@@ -164,12 +164,15 @@ public enum Discovery {
                 if !host.isEmpty, seeds.contains(home) || (reJobbyHost.matches(host) && !reEmployerSub.matches(host)) { noFeed.with { $0.append(host) } }
             }
         }
-        var sites = st.sites ?? [:]
+        var quickSites: [String: Date] = st.sites ?? [:]
         let removed = Set(st.removedSites ?? [])
-        for h in noFeed.get where !removed.contains(h) { sites[h] = sites[h] ?? Date() }
-        for spec in boards.get { if let h = URL(string: spec.url)?.host?.replacingOccurrences(of: "www.", with: "") { sites[h] = nil } }
-        if sites.count > 40 { sites = Dictionary(uniqueKeysWithValues: sites.sorted { $0.value > $1.value }.prefix(40).map { ($0.key, $0.value) }) }
-        st.sites = sites
+        for h in noFeed.get where !removed.contains(h) { quickSites[h] = quickSites[h] ?? Date() }
+        for spec in boards.get { if let h = URL(string: spec.url)?.host?.replacingOccurrences(of: "www.", with: "") { quickSites[h] = nil } }
+        if quickSites.count > 40 {
+            let newest = quickSites.sorted { $0.value > $1.value }.prefix(40)
+            quickSites = Dictionary(uniqueKeysWithValues: newest.map { ($0.key, $0.value) })
+        }
+        st.sites = quickSites
         for h in todo { st.triedHosts[(URL(string: h)?.host ?? h).replacingOccurrences(of: "www.", with: "")] = Date() }
         let newBoards = boards.get
         st.sources += newBoards
