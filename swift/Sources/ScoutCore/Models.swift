@@ -155,7 +155,11 @@ public struct Tracked: Codable, Hashable, Sendable {
     public var followedUp: Bool = false
     /// How long the application took, in minutes (timed from Apply to Mark applied), if known.
     public var minutes: Int?
-    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated, followUp, followedUp, minutes }
+    /// The interview's date and time, length in minutes and meeting link, once you set them.
+    public var interviewAt: Date?
+    public var interviewMinutes: Int = 30
+    public var interviewLink: String = ""
+    enum CodingKeys: String, CodingKey { case job, status, notes, applied, updated, followUp, followedUp, minutes, interviewAt, interviewMinutes, interviewLink }
 
     /// Still waiting to hear back and it's time to follow up.
     public func needsFollowUp(now: Date = Date()) -> Bool {
@@ -175,6 +179,9 @@ public struct Tracked: Codable, Hashable, Sendable {
         followUp = (try? c.decodeIfPresent(GoDate.self, forKey: .followUp))??.date
         followedUp = (try? c.decodeIfPresent(Bool.self, forKey: .followedUp)) ?? nil ?? false
         minutes = (try? c.decodeIfPresent(Int.self, forKey: .minutes)) ?? nil
+        interviewAt = (try? c.decodeIfPresent(GoDate.self, forKey: .interviewAt))??.date
+        interviewMinutes = (try? c.decodeIfPresent(Int.self, forKey: .interviewMinutes)) ?? nil ?? 30
+        interviewLink = (try? c.decodeIfPresent(String.self, forKey: .interviewLink)) ?? nil ?? ""
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -182,6 +189,8 @@ public struct Tracked: Codable, Hashable, Sendable {
         try c.encode(GoDate(applied), forKey: .applied); try c.encode(GoDate(updated), forKey: .updated)
         try c.encode(GoDate(followUp), forKey: .followUp); try c.encode(followedUp, forKey: .followedUp)
         try c.encodeIfPresent(minutes, forKey: .minutes)
+        if let i = interviewAt { try c.encode(GoDate(i), forKey: .interviewAt); try c.encode(interviewMinutes, forKey: .interviewMinutes) }
+        if !interviewLink.isEmpty { try c.encode(interviewLink, forKey: .interviewLink) }
     }
 }
 

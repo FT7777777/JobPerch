@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.2 — Dec 14, 2026
+- **Interviews on your calendar.** On Applied, an application marked Interview has **Set interview time**: pick the date, time and length, and paste the meeting link or phone number. **Save and add to Calendar** opens it in the Mac's Calendar app (one click to add), with an alert an hour before. Setting a time also marks the application as Interview.
+- **A reminder an hour before** each interview, pointing you to your prep.
+- **Next interview** at the top of Applied: who, when ("tomorrow at 10:00 AM"), a Join link button and Prepare.
+- **Research a company** from its page (click a company's name on any job): employee reviews on Glassdoor and Indeed, what people say on Reddit, Better Business Bureau complaints, scam reports and the company on LinkedIn.
+
 ## 2.3.1 — Dec 14, 2026
 - **Answers to the questions every application asks**, ready to paste: Tell us about yourself, Why do you want to work for us?, Describe your relevant experience, Tell us about a time you helped a difficult customer, Your strengths, Why remote?, Your home office setup, When can you start?, Salary expectations and Why are you leaving?
 - Copy any of them from a job's … menu › **Copy an answer**, or from Apply mode. Each copy is filled in for that job: the company, the job title, your name, your years and kind of experience (from your resume), your matching skills and the job's schedule.

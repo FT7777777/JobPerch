@@ -68,6 +68,19 @@ struct CompanySheet: View {
                     }
                     .controlSize(.large)
 
+                    // Research: what employees and others say.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Research \(name)").font(.sHeadline)
+                        Text("See what employees and others say before you apply or interview.").font(.sCallout).foregroundStyle(.secondary)
+                        FlowLayout(spacing: 8) {
+                            let links = companyResearchLinks(name)
+                            ForEach(links.indices, id: \.self) { i in
+                                Button { model.open(links[i].url) } label: { Label(links[i].label, systemImage: links[i].icon) }
+                            }
+                        }
+                    }
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+
                     // Jobs
                     if !jobs.isEmpty {
                         Text("Open jobs").font(.sTitle2.bold())

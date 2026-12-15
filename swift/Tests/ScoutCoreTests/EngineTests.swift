@@ -186,6 +186,25 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(r2.headline.contains("32 min applying"))
     }
 
+    func testInterviewCalendar() {
+        var j = Job(id: "i1", title: "Claims Processor", company: "Acme, Inc."); j.url = "https://acme.example/jobs/1"
+        var t = Tracked(job: j, status: "Interview")
+        XCTAssertNil(interviewICS(t))
+        t.interviewAt = ISO8601DateFormatter().date(from: "2026-12-16T15:00:00Z")!
+        t.interviewMinutes = 45; t.interviewLink = "https://zoom.us/j/123"
+        let ics = interviewICS(t)!
+        XCTAssertTrue(ics.hasPrefix("BEGIN:VCALENDAR\r\n"))
+        XCTAssertTrue(ics.contains("DTSTART:20261216T150000Z"))
+        XCTAssertTrue(ics.contains("DTEND:20261216T154500Z"))
+        XCTAssertTrue(ics.contains("SUMMARY:Interview: Acme\\, Inc. (Claims Processor)"))
+        XCTAssertTrue(ics.contains("TRIGGER:-PT60M"))
+        XCTAssertTrue(ics.contains("URL:https://zoom.us/j/123"))
+        // Saved and read back.
+        let back = try! JSONDecoder().decode(Tracked.self, from: JSONEncoder().encode(t))
+        XCTAssertEqual(back.interviewAt, t.interviewAt); XCTAssertEqual(back.interviewMinutes, 45); XCTAssertEqual(back.interviewLink, t.interviewLink)
+        XCTAssertEqual(companyResearchLinks("Acme").count, 6)
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

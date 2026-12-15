@@ -359,6 +359,53 @@ final class AppModel {
                    AnswerContext(job: j, profile: state.resumeProfile, details: settings.myDetails, typicalHourly: typicalPay[j.category] ?? 0))
     }
 
+    // MARK: interviews
+
+    /// The application whose interview time is being set.
+    var interviewSheet: InterviewRef?
+    /// Interviews from an hour ago onward, soonest first.
+    var upcomingInterviews: [Tracked] {
+        let cut = Date().addingTimeInterval(-3600)
+        return state.tracker.values.filter { ($0.interviewAt ?? .distantPast) > cut }.sorted { ($0.interviewAt ?? .distantFuture) < ($1.interviewAt ?? .distantFuture) }
+    }
+
+    func setInterview(_ id: String, at: Date, minutes: Int, link: String, addToCalendar: Bool) {
+        store.write { _, s, _ in
+            s.tracker[id]?.interviewAt = at; s.tracker[id]?.interviewMinutes = minutes
+            s.tracker[id]?.interviewLink = link.trimmingCharacters(in: .whitespacesAndNewlines)
+            if s.tracker[id]?.status == "Applied" { s.tracker[id]?.status = "Interview"; s.tracker[id]?.updated = Date() }
+        }
+        store.persistSoon(); reload()
+        scheduleInterviewReminder(id)
+        if addToCalendar { addInterviewToCalendar(id) } else { show("Interview saved. You'll get a reminder an hour before") }
+    }
+
+    /// Opens the interview as a calendar event, which Calendar offers to add.
+    func addInterviewToCalendar(_ id: String) {
+        guard let t = state.tracker[id], let ics = interviewICS(t) else { return }
+        let safe = t.job.company.components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted).joined()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Interview with \(safe.isEmpty ? "employer" : safe).ics")
+        do { try ics.write(to: url, atomically: true, encoding: .utf8) } catch { show("Couldn't make the calendar file"); return }
+        NSWorkspace.shared.open(url)
+        show("Opening Calendar: click OK there to add your interview")
+    }
+
+    /// A notification an hour before the interview.
+    func scheduleInterviewReminder(_ id: String) {
+        let center = UNUserNotificationCenter.current()
+        let rid = "interview-" + id
+        center.removePendingNotificationRequests(withIdentifiers: [rid])
+        guard settings.notify, let t = state.tracker[id], let at = t.interviewAt else { return }
+        let fire = at.addingTimeInterval(-3600)
+        guard fire > Date() else { return }
+        let c = UNMutableNotificationContent()
+        c.title = "Interview with \(t.job.company) in 1 hour"
+        c.body = "\(t.job.title). Check your prep in WFHbook (Applied › Prepare)" + (t.interviewLink.isEmpty ? "." : ", and have the link ready.")
+        if settings.notifySound { c.sound = .default }
+        let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        center.add(UNNotificationRequest(identifier: rid, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+    }
+
     /// Today's energy check-in (1 fresh … 5 drained), if any.
     var todayEnergy: Int? { state.energyLog[dayKey()] }
     func setEnergy(_ level: Int) {
@@ -687,4 +734,5 @@ final class ListCache {
 }
 
 struct ResumeFitRef: Identifiable { let id = UUID() }
+struct InterviewRef: Identifiable { let id: String }
 struct CompanyRef: Identifiable { let name: String; var id: String { name } }

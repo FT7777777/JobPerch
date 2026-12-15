@@ -35,6 +35,23 @@ struct AppliedView: View {
                 .help("Save your applications as a spreadsheet, or as a dated work-search log with employer, position, method, website and result, which most state unemployment offices ask for")
             }
             .padding(16)
+            if let next = model.upcomingInterviews.first, let at = next.interviewAt {
+                HStack(spacing: 10) {
+                    Image(systemName: "person.wave.2.fill").font(.sTitle3).foregroundStyle(.indigo)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Next interview: \(next.job.company)").font(.sHeadline)
+                        Text(at.formatted(.dateTime.weekday(.wide).month().day().hour().minute()) + " · " + at.formatted(.relative(presentation: .named)))
+                            .font(.sCallout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if !next.interviewLink.isEmpty, URL(string: next.interviewLink)?.scheme?.hasPrefix("http") == true {
+                        Button { model.open(next.interviewLink) } label: { Label("Join link", systemImage: "video") }
+                    }
+                    Button { prep = PrepRef(id: next.job.id); model.tally(Counter.prepOpened) } label: { Label("Prepare", systemImage: "list.bullet.clipboard") }
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding(12).glassCard().padding(.horizontal, 16).padding(.bottom, 8)
+            }
             EnergyCheckIn().padding(.horizontal, 16).padding(.bottom, 8)
             if !all.isEmpty {
                 ActivityChart(tracked: all, goal: model.settings.dailyGoal)
@@ -127,8 +144,21 @@ struct AppliedView: View {
                                 .buttonStyle(.link)
                                 .help("Copy a short thank-you email to send after your interview")
                             }
+                            if t.status == "Interview" || t.interviewAt != nil {
+                                if let at = t.interviewAt {
+                                    Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: {
+                                        Label(at.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()), systemImage: "calendar").font(.sCaption)
+                                    }
+                                    .buttonStyle(.link).help("Change the interview time")
+                                    Button { model.addInterviewToCalendar(t.job.id) } label: { Label("Add to Calendar", systemImage: "calendar.badge.plus").font(.sCaption) }
+                                        .buttonStyle(.link)
+                                } else {
+                                    Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: { Label("Set interview time", systemImage: "calendar.badge.plus").font(.sCaption) }
+                                        .buttonStyle(.link)
+                                }
+                            }
                         }
-                    }.width(130)
+                    }.width(170)
                     TableColumn("Notes") { t in
                         TextField("Notes", text: Binding(get: { t.notes }, set: { model.updateTracked(t.job.id, notes: $0) }))
                     }
@@ -745,6 +775,47 @@ struct EnergyCheckIn: View {
                 }
                 .help("Low-energy mode: hides jobs with long forms, tests, cover letters or video interviews")
             }
+        }
+    }
+}
+
+/// Set an interview's date, time, length and meeting link; optionally add it to Calendar.
+struct InterviewTimeSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var when = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: Date().addingTimeInterval(86400)) ?? Date()
+    @State private var minutes = 30
+    @State private var link = ""
+
+    var body: some View {
+        let t = model.state.tracker[id]
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Interview with \(t?.job.company ?? "the employer")").font(.sTitle2.bold())
+            Text(t?.job.title ?? "").foregroundStyle(.secondary)
+            Form {
+                DatePicker("Date and time", selection: $when, displayedComponents: [.date, .hourAndMinute])
+                Picker("Length", selection: $minutes) {
+                    ForEach([15, 20, 30, 45, 60, 90], id: \.self) { Text(durationText($0)).tag($0) }
+                }
+                TextField("Meeting link or phone number (optional)", text: $link)
+            }
+            .formStyle(.grouped)
+            Text("You'll get a reminder an hour before. Times are in your Mac's time zone, so double-check if the employer named a different one.")
+                .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Save") { model.setInterview(id, at: when, minutes: minutes, link: link, addToCalendar: false); dismiss() }
+                Button { model.setInterview(id, at: when, minutes: minutes, link: link, addToCalendar: true); dismiss() } label: {
+                    Label("Save and add to Calendar", systemImage: "calendar.badge.plus")
+                }
+                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24).frame(width: 460)
+        .onAppear {
+            if let t, let at = t.interviewAt { when = at; minutes = t.interviewMinutes; link = t.interviewLink }
         }
     }
 }
