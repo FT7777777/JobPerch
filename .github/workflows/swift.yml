@@ -17,15 +17,30 @@ jobs:
   build:
     # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
     continue-on-error: true
-    # Intel Macs (these got our builds through when the others were backed up); the Toolchain step switches to Xcode 26.
-    # Intel Macs on macOS 15 (GitHub's Apple Silicon Macs were short on capacity in Dec 2026). The app is still built for both kinds of Mac.
-    runs-on: macos-15-intel
+    # Asks for an Intel Mac and an Apple Silicon Mac at once, since either kind can be short on capacity.
+    # Whichever starts first builds and releases; the other sees the release is already out and stops.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
         working-directory: swift
     steps:
       - uses: actions/checkout@v4
+      - name: Already released?
+        id: guard
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if [ "${{ inputs.publish }}" != "no" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$VERSION is already out (the other Mac got there first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Toolchain
+        if: steps.guard.outputs.skip != 'true'
         run: |
           # Newest Xcode on this Mac (Xcode 26 gives Liquid Glass; older ones still build the app).
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
@@ -35,28 +50,37 @@ jobs:
           # The release notes ship inside the app, for its What's new window.
           cp ../CHANGELOG.md Sources/ScoutCore/Resources/CHANGELOG.md
       - name: Test
+        if: steps.guard.outputs.skip != 'true'
         run: swift test
       - name: Build universal app
+        if: steps.guard.outputs.skip != 'true'
         run: swift build -c release --arch arm64 --arch x86_64
       - name: Make app bundle, DMG and zip
+        if: steps.guard.outputs.skip != 'true'
         run: bash scripts/bundle.sh
       - name: Check the app window (UI smoke test)
+        if: steps.guard.outputs.skip != 'true'
         # Opens the real app with sample data in a throwaway folder, visits every page and the main windows, and quits.
         # A crash, or no clean exit within 3 minutes, stops the release here.
         run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
       - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.skip != 'true'
         with:
-          name: WFHScout-swift
+          name: WFHScout-swift-${{ matrix.runner }}
           path: |
             swift/dist/WFHScout.dmg
             swift/dist/WFHScout.zip
       - name: Publish
-        if: github.event_name == 'workflow_dispatch' && inputs.publish != 'no'
+        if: steps.guard.outputs.skip != 'true' && github.event_name == 'workflow_dispatch' && inputs.publish != 'no'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          # The other Mac may have finished first while this one was building.
+          if [ "${{ inputs.publish }}" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$VERSION is already out."; exit 0
+          fi
           cp swift/dist/WFHScout.dmg "WFHbook-$VERSION.dmg"
           if [ "${{ inputs.publish }}" = "beta" ]; then
             gh release create "v$VERSION-beta.${{ github.run_number }}" "WFHbook-$VERSION.dmg" swift/dist/WFHScout.zip \
@@ -85,7 +109,7 @@ jobs:
           echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
           gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --latest
       - name: Check the old address still forwards
-        if: github.event_name == 'workflow_dispatch' && inputs.publish == 'release'
+        if: steps.guard.outputs.skip != 'true' && github.event_name == 'workflow_dispatch' && inputs.publish == 'release'
         working-directory: .
         run: |
           # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
@@ -99,7 +123,7 @@ jobs:
           echo "Old file address gave '$V'; old release address gave '$A'"
           [ "$A" = "v$VERSION" ] && echo "Older copies will find $VERSION through the release page" || echo "::warning::The old address doesn't lead to $VERSION"
       - name: Verify the published update
-        if: github.event_name == 'workflow_dispatch' && inputs.publish == 'release'
+        if: steps.guard.outputs.skip != 'true' && github.event_name == 'workflow_dispatch' && inputs.publish == 'release'
         working-directory: .
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
