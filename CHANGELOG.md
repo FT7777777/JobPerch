@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.11 — Dec 15, 2026
+Faster searches:
+- **Companies with nothing for you are skipped for 6 hours.** A company that had no matching jobs in the last 6 hours isn't checked again until then, which is usually most of them. If you change your job types, dates, state or pay, every company is checked again right away. To check them all every time, turn on Settings › Searching › Re-check every company on every search.
+- **More at once:** 40 companies at a time (64 on Fast), and job board listings are traced to the employer 16 at a time instead of 10.
+- **Slow sites don't hold things up:** career sites that failed last time go last and get 25 seconds instead of 60, every site gets a little less time to answer, and more connections are allowed to shared hiring systems.
+
 ## 2.3.10 — Dec 15, 2026
 - **Achievement popups.** Every new achievement now slides in at the top right, game style, with its badge, name and what you did. When several unlock at once they show one after another, each leaving on its own after a few seconds; click one to open Achievements. Completing a whole category or Hall of Fame still gets the big celebration. (Celebrations are switched on for everyone with this update.)
 - **Icons for job types and industries:** each of the 23 job types and 12 industries has its own symbol, on job tags, group headings, Filters, alerts, the resume screen and Insights. Jobs also show their industry next to their job type.

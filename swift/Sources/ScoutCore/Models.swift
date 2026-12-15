@@ -283,6 +283,8 @@ public struct Settings: Codable, Hashable, Sendable {
     public var payDisplay: String = "listed"
     /// How many checks run at once: gentle, normal or fast.
     public var searchSpeed: String = "normal"
+    /// Check every company on every search, even ones that had no matching jobs a few hours ago.
+    public var recheckAll = false
     /// Only notify when at least this many new jobs are found.
     public var notifyMinNew: Int = 1
     /// Only notify about new jobs with at least this many stars.
@@ -410,7 +412,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -448,7 +450,7 @@ public struct Settings: Codable, Hashable, Sendable {
         maxApplyMinutes = v(.maxApplyMinutes, base.maxApplyMinutes)
         hideUnknownType = v(.hideUnknownType, base.hideUnknownType)
         payDisplay = v(.payDisplay, base.payDisplay)
-        searchSpeed = v(.searchSpeed, base.searchSpeed)
+        searchSpeed = v(.searchSpeed, base.searchSpeed); recheckAll = v(.recheckAll, false)
         notifyMinNew = v(.notifyMinNew, base.notifyMinNew)
         notifyMinStars = v(.notifyMinStars, base.notifyMinStars)
         notifySound = v(.notifySound, base.notifySound)
@@ -542,7 +544,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(maxApplyMinutes, forKey: .maxApplyMinutes)
         try c.encode(hideUnknownType, forKey: .hideUnknownType)
         try c.encode(payDisplay, forKey: .payDisplay)
-        try c.encode(searchSpeed, forKey: .searchSpeed)
+        try c.encode(searchSpeed, forKey: .searchSpeed); try c.encode(recheckAll, forKey: .recheckAll)
         try c.encode(notifyMinNew, forKey: .notifyMinNew)
         try c.encode(notifyMinStars, forKey: .notifyMinStars)
         try c.encode(notifySound, forKey: .notifySound)

@@ -248,6 +248,16 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(back.offerPay, "$18.50/hr"); XCTAssertEqual(back.offerDeadline, td.offerDeadline)
     }
 
+    func testSearchKey() {
+        var a = Settings(), b = Settings()
+        XCTAssertEqual(searchKey(a), searchKey(b))
+        b.categories = [Cat.chat]; XCTAssertNotEqual(searchKey(a), searchKey(b), "new job types mean checking every company again")
+        b = a; b.days = 30; XCTAssertNotEqual(searchKey(a), searchKey(b))
+        b = a; b.homeState = "TX"; XCTAssertNotEqual(searchKey(a), searchKey(b))
+        b = a; b.textSize = "large"; XCTAssertEqual(searchKey(a), searchKey(b), "looks don't affect which jobs are found")
+        a.categories = [Cat.data, Cat.chat]; b = a; b.categories = [Cat.chat, Cat.data]; XCTAssertEqual(searchKey(a), searchKey(b))
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

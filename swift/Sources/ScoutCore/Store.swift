@@ -24,6 +24,8 @@ public struct AppState: Codable, Sendable {
     public var firstListed: [String: Date] = [:]
     /// How drained you felt each day you checked in ("2026-12-14" → 1 fresh … 5 drained).
     public var energyLog: [String: Int] = [:]
+    /// The search settings of the last finished search, so companies with no matches can be skipped for a few hours.
+    public var lastSearchKey = ""
     public var catalogUpdated: Date?
     /// Lifetime counts used by achievements (jobs found, new jobs, companies added…).
     public var counters: [String: Int] = [:]
@@ -38,7 +40,7 @@ public struct AppState: Codable, Sendable {
     public init() {}
     enum CodingKeys: String, CodingKey {
         case seen, applied, hidden, settings, lastScan, seedVersion, searches, removed, starsVersion, unlocked, quickLinks,
-             suggestions, tracker, resumeName, resumeSkills, resumeProfile, firstListed, energyLog, catalogUpdated, counters, favoriteCompanies, savedJobs, achievementsSince, achievementsSearchBase
+             suggestions, tracker, resumeName, resumeSkills, resumeProfile, firstListed, energyLog, lastSearchKey, catalogUpdated, counters, favoriteCompanies, savedJobs, achievementsSince, achievementsSearchBase
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -60,6 +62,7 @@ public struct AppState: Codable, Sendable {
         resumeProfile = (try? c.decodeIfPresent(ResumeProfile.self, forKey: .resumeProfile)) ?? nil
         firstListed = dates(.firstListed)
         energyLog = (try? c.decodeIfPresent([String: Int].self, forKey: .energyLog)) ?? nil ?? [:]
+        lastSearchKey = (try? c.decodeIfPresent(String.self, forKey: .lastSearchKey)) ?? nil ?? ""
         catalogUpdated = (try? c.decodeIfPresent(GoDate.self, forKey: .catalogUpdated))??.date
         counters = (try? c.decodeIfPresent([String: Int].self, forKey: .counters)) ?? nil ?? [:]
         favoriteCompanies = (try? c.decodeIfPresent([String].self, forKey: .favoriteCompanies)) ?? nil ?? []
@@ -79,7 +82,7 @@ public struct AppState: Codable, Sendable {
         try c.encode(quickLinks, forKey: .quickLinks); try c.encode(suggestions, forKey: .suggestions)
         try c.encode(tracker, forKey: .tracker); try c.encode(resumeName, forKey: .resumeName)
         try c.encode(resumeSkills, forKey: .resumeSkills); try c.encodeIfPresent(resumeProfile, forKey: .resumeProfile)
-        try c.encode(firstListed.mapValues { GoDate($0) }, forKey: .firstListed); try c.encode(energyLog, forKey: .energyLog); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
+        try c.encode(firstListed.mapValues { GoDate($0) }, forKey: .firstListed); try c.encode(energyLog, forKey: .energyLog); try c.encode(lastSearchKey, forKey: .lastSearchKey); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
         try c.encode(counters, forKey: .counters)
         try c.encode(favoriteCompanies, forKey: .favoriteCompanies); try c.encode(savedJobs, forKey: .savedJobs)
         try c.encode(GoDate(achievementsSince), forKey: .achievementsSince); try c.encode(achievementsSearchBase, forKey: .achievementsSearchBase)

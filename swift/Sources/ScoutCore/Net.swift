@@ -14,9 +14,9 @@ public enum Net {
     static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
     static let session: URLSession = {
         let c = URLSessionConfiguration.default
-        c.timeoutIntervalForRequest = 15
-        c.timeoutIntervalForResource = 40
-        c.httpMaximumConnectionsPerHost = 8
+        c.timeoutIntervalForRequest = 12
+        c.timeoutIntervalForResource = 30
+        c.httpMaximumConnectionsPerHost = 12
         c.waitsForConnectivity = false
         c.httpShouldUsePipelining = true
         c.urlCache = nil

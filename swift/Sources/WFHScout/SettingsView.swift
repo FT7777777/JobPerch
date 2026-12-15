@@ -95,8 +95,11 @@ struct SearchSettings: View {
             }
             Section("Search speed") {
                 Picker("Checks at once", selection: model.binding(\.searchSpeed)) {
-                    Text("Gentle (16) — slower Wi-Fi").tag("gentle"); Text("Normal (32)").tag("normal"); Text("Fast (48)").tag("fast")
+                    Text("Gentle (16) — slower Wi-Fi").tag("gentle"); Text("Normal (40)").tag("normal"); Text("Fast (64)").tag("fast")
                 }.pickerStyle(.radioGroup)
+                Toggle("Re-check every company on every search", isOn: model.binding(\.recheckAll))
+                Text("Off (faster): companies that had no matching jobs in the last 6 hours are skipped, unless you've changed your job types, dates, state or pay since. Turn on to check them all every time.")
+                    .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Updates") {
                 Toggle("Install updates automatically when WFHbook opens", isOn: model.binding(\.autoUpdate))

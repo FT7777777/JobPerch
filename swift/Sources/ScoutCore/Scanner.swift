@@ -135,13 +135,22 @@ public final class Scanner: @unchecked Sendable {
         let st = store.settings
         let now = Date()
         let sc = ScanContext(settings: st, now: now)
-        let comps: [Company] = store.companies.filter { c in
+        let enabled: [Company] = store.companies.filter { c in
             guard c.enabled else { return false }
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
             return st.useSaved
         }
+        // Companies that had no matching jobs in the last 6 hours (with the same search settings) are skipped:
+        // usually most of them, and the biggest time saver.
+        let reuse = !problemsOnly && !st.recheckAll && store.state.lastSearchKey == searchKey(st)
+        let skipCut = now.addingTimeInterval(-6 * 3600)
+        let comps = enabled.filter { c in
+            !(reuse && c.lastStatus == "nomatch" && (c.lastCheck ?? .distantPast) > skipCut)
+        }
+        let skipped = enabled.count - comps.count
         let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) } : []
-        update { $0.total = comps.count + boards.count; $0.message = "Checking companies…" }
+        update { $0.total = comps.count + boards.count
+                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…" }
 
         let jobs = Locked([Job]())
         let add: @Sendable (Job) -> Void = { [self] j in
@@ -151,9 +160,11 @@ public final class Scanner: @unchecked Sendable {
         }
         // Job boards start first (they take longest), then companies, 32 at a time.
         // Companies that found jobs last time go before the rest so results show up sooner.
-        let ordered = comps.sorted { ($0.lastFound > 0 ? 0 : 1, $0.lastStatus == "error" ? 1 : 0) < ($1.lastFound > 0 ? 0 : 1, $1.lastStatus == "error" ? 1 : 0) }
+        // Companies whose site failed last time go last, so they don't hold up the rest.
+        func rank(_ c: Company) -> Int { c.lastStatus == "error" ? 2 : c.lastFound > 0 ? 0 : 1 }
+        let ordered = comps.sorted { rank($0) < rank($1) }
         let work: [Either] = boards.map { .board($0) } + ordered.map { .company($0) }
-        let limit = st.searchSpeed == "gentle" ? 16 : st.searchSpeed == "fast" ? 48 : 32
+        let limit = st.searchSpeed == "gentle" ? 16 : st.searchSpeed == "fast" ? 64 : 40
         await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {
@@ -163,7 +174,7 @@ public final class Scanner: @unchecked Sendable {
             update { $0.done += 1 }
         }
         let stopped = Task.isCancelled
-        finish(jobs.get, sc: sc, st: st, started: now, companies: comps.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
+        finish(jobs.get, sc: sc, st: st, started: now, companies: enabled.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
     }
 
     private enum Either { case company(Company), board(SourceSpec) }
@@ -195,7 +206,8 @@ public final class Scanner: @unchecked Sendable {
         let readURL = atsURL
         let raws: [Raw]
         do {
-            raws = try await withTimeout(60) {
+            // Sites that failed last time get less time, so a dead site can't hold up the search.
+            raws = try await withTimeout(c0.lastStatus == "error" ? 25 : 45) {
                 try await reader(sc, readURL) { [self] t in self.update { $0.current = name + " — " + t } }
             }
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
@@ -221,7 +233,7 @@ public final class Scanner: @unchecked Sendable {
 
     private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = "Job board: " + spec.name }
-        guard let items = try? await withTimeout(90, { try await readSource(spec, sc, st) }) else { return }
+        guard let items = try? await withTimeout(75, { try await readSource(spec, sc, st) }) else { return }
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
@@ -231,7 +243,7 @@ public final class Scanner: @unchecked Sendable {
             keep.append((it, j))
         }
         let fixed = keep
-        await parallel(10, fixed.count) { [self] i in
+        await parallel(16, fixed.count) { [self] i in
             var (it, j) = fixed[i]
             j.source = spec.name
             if spec.isEmployerSite == true {
@@ -311,6 +323,7 @@ public final class Scanner: @unchecked Sendable {
             newCount = final.filter(\.isNew).count
             results = final
             state.lastScan = started
+            if !stopped && !problemsOnly { state.lastSearchKey = searchKey(st) }
             if !problemsOnly { state.searches += 1 }
             // Real employers found on job boards (their own hiring site, clean listings) join your companies.
             if st.autoAddCompanies {
@@ -374,4 +387,10 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
         g.cancelAll()
         return r
     }
+}
+
+/// The settings that decide which jobs a search keeps. When they change, every company is checked again.
+func searchKey(_ s: Settings) -> String {
+    [s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+     s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
 }
