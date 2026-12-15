@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.12 — Dec 15, 2026
+A smoother, tidier app:
+- **Faster to use.** Top picks and Today's plan used to re-score every job tens of thousands of times whenever anything changed; each job is now scored once and remembered, and so are its resume match and verified-employer check. The job list is grouped once per refresh instead of twice, and reminders are rescheduled a moment after you stop clicking instead of on every click. Saving, marking applied, checking in and scrolling should all feel snappier, especially with a long list.
+- **A tidier Jobs bar.** It was eight controls squeezed into one row; now the job count, Low energy, Filters and Apply mode sit on top, with Sort, Group, Resume and the keyboard keys on a second row.
+- **A tidier Applied page.** The numbers and the buttons (Your week, Compare offers, Export) each get their own row, and the Status column shows just the status, the one date that matters ("📅 Tue Dec 16, 10:00 AM" or "Answer by Dec 20") and a ⋯ menu with Prepare, interview time, Add to Calendar, thank-you note and offer details.
+
 ## 2.3.11 — Dec 15, 2026
 Faster searches:
 - **Companies with nothing for you are skipped for 6 hours.** A company that had no matching jobs in the last 6 hours isn't checked again until then, which is usually most of them. If you change your job types, dates, state or pay, every company is checked again right away. To check them all every time, turn on Settings › Searching › Re-check every company on every search.

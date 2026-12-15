@@ -22,6 +22,10 @@ struct AppliedView: View {
                 StatTile(value: model.stats.total, label: "applied", color: .green)
                 StatTile(value: model.stats.interviews, label: "interviews", color: .indigo)
                 StatTile(value: model.stats.streak, label: "day streak", color: .orange)
+            }
+            .padding(.horizontal, 16).padding(.top, 16)
+            // Actions on their own row, so nothing gets squeezed.
+            HStack(spacing: 10) {
                 Spacer()
                 if !model.offers.isEmpty {
                     Button { model.showOffers = true } label: { Label(model.offers.count == 1 ? "Your offer" : "Compare offers (\(model.offers.count))", systemImage: "gift") }
@@ -38,7 +42,7 @@ struct AppliedView: View {
                 .disabled(rows.isEmpty)
                 .help("Save your applications as a spreadsheet, or as a dated work-search log with employer, position, method, website and result, which most state unemployment offices ask for")
             }
-            .padding(16)
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
             if let next = model.upcomingInterviews.first, let at = next.interviewAt {
                 HStack(spacing: 10) {
                     Image(systemName: "person.wave.2.fill").font(.sTitle3).foregroundStyle(.indigo)
@@ -133,42 +137,43 @@ struct AppliedView: View {
                     }.width(130)
                     TableColumn("Status") { t in
                         VStack(alignment: .leading, spacing: 2) {
-                            Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
-                                ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
-                            }.labelsHidden()
-                            if t.status == "Interview" {
-                                Button { prep = PrepRef(id: t.job.id); model.tally(Counter.prepOpened) } label: {
-                                    Label("Prepare", systemImage: "list.bullet.clipboard").font(.sCaption)
+                            HStack(spacing: 4) {
+                                Picker("", selection: Binding(get: { t.status }, set: { model.updateTracked(t.job.id, status: $0) })) {
+                                    ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0).tag($0) }
+                                }.labelsHidden()
+                                if t.status == "Interview" || t.status == "Offer" {
+                                    Menu {
+                                        if t.status == "Interview" {
+                                            Button { prep = PrepRef(id: t.job.id); model.tally(Counter.prepOpened) } label: { Label("Prepare for the interview…", systemImage: "list.bullet.clipboard") }
+                                            Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: {
+                                                Label(t.interviewAt == nil ? "Set interview time…" : "Change interview time…", systemImage: "calendar")
+                                            }
+                                            if t.interviewAt != nil {
+                                                Button { model.addInterviewToCalendar(t.job.id) } label: { Label("Add to Calendar", systemImage: "calendar.badge.plus") }
+                                            }
+                                            Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
+                                                Label("Copy a thank-you note", systemImage: "envelope")
+                                            }
+                                        } else {
+                                            Button { model.offerSheet = OfferRef(id: t.job.id) } label: { Label("Offer details…", systemImage: "gift") }
+                                            Button { model.showOffers = true } label: { Label("Compare offers", systemImage: "rectangle.split.3x1") }
+                                        }
+                                    } label: { Image(systemName: "ellipsis.circle") }
+                                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                                    .help(t.status == "Interview" ? "Prepare, interview time, Calendar and thank-you note" : "Offer details and comparing offers")
                                 }
-                                .buttonStyle(.link)
-                                .help("Practice questions for this kind of job, a checklist for remote interviews, and your notes")
-                                Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
-                                    Label("Thank-you note", systemImage: "envelope").font(.sCaption)
-                                }
-                                .buttonStyle(.link)
-                                .help("Copy a short thank-you email to send after your interview")
                             }
-                            if t.status == "Offer" {
-                                Button { model.offerSheet = OfferRef(id: t.job.id) } label: {
-                                    Label(t.offerDeadline.map { "Answer by " + $0.formatted(.dateTime.month(.abbreviated).day()) } ?? "Offer details", systemImage: "gift").font(.sCaption)
-                                }
-                                .buttonStyle(.link).help("The pay offered, start date and when they need your answer")
-                            }
-                            if t.status == "Interview" || (t.interviewAt != nil && t.status != "Offer") {
-                                if let at = t.interviewAt {
-                                    Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: {
-                                        Label(at.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()), systemImage: "calendar").font(.sCaption)
-                                    }
-                                    .buttonStyle(.link).help("Change the interview time")
-                                    Button { model.addInterviewToCalendar(t.job.id) } label: { Label("Add to Calendar", systemImage: "calendar.badge.plus").font(.sCaption) }
-                                        .buttonStyle(.link)
-                                } else {
-                                    Button { model.interviewSheet = InterviewRef(id: t.job.id) } label: { Label("Set interview time", systemImage: "calendar.badge.plus").font(.sCaption) }
-                                        .buttonStyle(.link)
-                                }
+                            // The one date that matters for this stage.
+                            if t.status == "Interview", let at = t.interviewAt {
+                                Text("📅 " + at.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()))
+                                    .font(.sCaption).foregroundStyle(.indigo)
+                            } else if t.status == "Interview" {
+                                Button("Set interview time") { model.interviewSheet = InterviewRef(id: t.job.id) }.buttonStyle(.link).font(.sCaption)
+                            } else if t.status == "Offer", let d = t.offerDeadline {
+                                Text("Answer by " + d.formatted(.dateTime.month(.abbreviated).day())).font(.sCaption).foregroundStyle(.orange)
                             }
                         }
-                    }.width(170)
+                    }.width(min: 170, ideal: 190)
                     TableColumn("Notes") { t in
                         TextField("Notes", text: Binding(get: { t.notes }, set: { model.updateTracked(t.job.id, notes: $0) }))
                     }

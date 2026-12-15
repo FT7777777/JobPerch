@@ -61,7 +61,53 @@ final class AppModel {
     /// How well a job fits your resume, or nil without one.
     func match(_ j: Job) -> MatchResult? {
         guard let p = state.resumeProfile else { return nil }
-        return matchJob(j, p)
+        freshenCaches()
+        if let m = matchCache[j.id] { return m }
+        let m = matchJob(j, p)
+        matchCache[j.id] = m
+        return m
+    }
+
+    // MARK: per-job caches (speed)
+    // Scoring a job (resume match, verified employer, pick score) is fairly costly and lists ask for it
+    // again and again, so each is worked out once and kept until the data changes.
+    @ObservationIgnored private var cacheRev = -1
+    @ObservationIgnored private var matchCache: [String: MatchResult] = [:]
+    @ObservationIgnored private var verifiedCache: [String: String?] = [:]
+    @ObservationIgnored private var pickCache: [String: Double] = [:]
+    private func freshenCaches() {
+        guard cacheRev != reloads else { return }
+        cacheRev = reloads
+        matchCache.removeAll(keepingCapacity: true); verifiedCache.removeAll(keepingCapacity: true); pickCache.removeAll(keepingCapacity: true)
+    }
+
+    /// Why the employer is verified, or nil (cached).
+    func verified(_ j: Job) -> String? {
+        freshenCaches()
+        if let v = verifiedCache[j.id] { return v }
+        let v = verification(j)
+        verifiedCache[j.id] = v
+        return v
+    }
+
+    /// How good a pick a job is for you today (cached): stars, freshness, verified, competition, favorite, resume match.
+    func pickScore(_ j: Job) -> Double {
+        freshenCaches()
+        if let x = pickCache[j.id] { return x }
+        var x = j.stars * 2
+        if j.isNew { x += 2 }
+        if verified(j) != nil { x += 2 }
+        switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
+        if isFavorite(j.company) { x += 2 }
+        if ghostHint(j) != nil { x -= 4 }       // don't pick a likely ghost job
+        if let m = match(j) {
+            x += Double(m.percent) / 10        // up to 10 points for a strong resume match
+        } else if !state.resumeSkills.isEmpty {
+            let mine = Set(state.resumeSkills)
+            x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5
+        }
+        pickCache[j.id] = x
+        return x
     }
 
     /// Adds job types to the search, sorts by best match and searches.
@@ -148,11 +194,11 @@ final class AppModel {
         for j in r where j.payHourly > 0 { byType[j.category, default: []].append(j.payHourly) }
         typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
         reloads += 1
-        scheduleGoalReminder()
-        scheduleWeeklyReport()
+        scheduleRemindersSoon()
         favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
-        history = store.history()
+        let h = store.history()
+        if h.count != history.count || h.first?.id != history.first?.id { history = h }
         var st = state
         let a = ScoutCore.achievements(&st)
         achievements = a.all
@@ -173,6 +219,18 @@ final class AppModel {
                 withAnimation(.spring(duration: 0.4)) { achievementPopups.append(contentsOf: small.prefix(6)) }
                 if small.count > 6 { extraPopups += small.count - 6 }
             }
+        }
+    }
+
+    /// Reminders are rescheduled a moment after changes settle, not on every click.
+    @ObservationIgnored private var reminderTask: Task<Void, Never>?
+    private func scheduleRemindersSoon() {
+        reminderTask?.cancel()
+        reminderTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard let self, !Task.isCancelled else { return }
+            self.scheduleGoalReminder()
+            self.scheduleWeeklyReport()
         }
     }
 

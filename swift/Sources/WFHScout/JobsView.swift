@@ -14,7 +14,8 @@ struct JobsView: View {
                    model.state.tracker.count, model.state.savedJobs.count, model.favoriteSet.count, model.results.count, model.live.count,
                    model.reloads, model.viewingHistory == nil ? 0 : 1]
         let jobs = model.listCache.get(settings: s, key: key) { filtered(shown, s) }
-        let ordered = sections(jobs, s).flatMap(\.jobs)
+        let secs = sections(jobs, s)
+        let ordered = secs.flatMap(\.jobs)
         ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -31,10 +32,6 @@ struct JobsView: View {
                 }
                 FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
-                if !jobs.isEmpty {
-                    Text("Keys: ↑ ↓ move · Space details · Return apply · S save · H hide · C company")
-                        .font(.sCaption).foregroundStyle(.tertiary)
-                }
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {
@@ -43,7 +40,7 @@ struct JobsView: View {
                                            description: Text(model.results.isEmpty ? "Click Find Remote Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Your filters hide every job. Remove a filter chip above, or click Reset view."))
                         .padding(.top, 40)
                 } else {
-                    ForEach(sections(jobs, s), id: \.title) { sec in
+                    ForEach(secs, id: \.title) { sec in
                         JobSection(title: sec.title, jobs: sec.jobs, showCategory: s.groupBy != "type")
                     }
                 }
@@ -144,7 +141,7 @@ struct JobsView: View {
             if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(model.industry(of: j)) { return false }
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if s.onlyFavorites && !model.isFavorite(j.company) { return false }
-            if s.onlyVerified && verification(j) == nil { return false }
+            if s.onlyVerified && model.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: model.state.resumeProfile) { return false }
             if s.minMatch > 0, let m = model.match(j), m.percent < s.minMatch { return false }
             if s.hideNoMac && j.reqs.windowsOnly { return false }
@@ -513,7 +510,7 @@ struct FlowChips: View {
                 let ind = model.industry(of: j)
                 if ind != "Other" && model.settings.groupBy != "industry" { Chip(text: ind, color: .secondary, icon: industryIcon(ind)) }
                 if s.showVerified {
-                    if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
+                    if let v = model.verified(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
                     else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFHbook couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
                 }
                 if s.showCompetition {
@@ -579,7 +576,7 @@ struct JobDetails: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Is it real?").font(.sCaption.bold())
-                Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.sCaption).foregroundStyle(.secondary)
+                Text("• " + (model.verified(j) ?? "Employer not verified: be careful before sharing personal details")).font(.sCaption).foregroundStyle(.secondary)
                 if let g = ghostHint(j) { Text("• " + g).font(.sCaption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                 else if daysListed(j) >= 7 { Text("• Listed for \(daysListed(j)) days").font(.sCaption).foregroundStyle(.secondary) }
                 Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.sCaption).foregroundStyle(.secondary)
@@ -701,6 +698,7 @@ struct FilterBar: View {
     var body: some View {
         let s = model.settings
         VStack(alignment: .leading, spacing: 10) {
+            // Top row: what you're looking at, and the main actions.
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(count) jobs").font(.sTitle2.bold())
@@ -711,7 +709,23 @@ struct FilterBar: View {
                             .help("Typical pay, benefits and more for each job type in your search")
                     }
                 }
-                Spacer()
+                .layoutPriority(1)
+                Spacer(minLength: 8)
+                Toggle(isOn: model.binding(\.lowEnergy)) { Label("Low energy", systemImage: "bolt.fill") }
+                    .toggleStyle(.button).controlSize(.large)
+                    .help("Low-energy mode: show only quick applications, without long forms, tests, cover letters or video interviews")
+                Button { showFilters.toggle() } label: {
+                    Label(activeCount == 0 ? "Filters" : "Filters (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                .buttonStyle(.bordered).controlSize(.large)
+                .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
+                Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill").font(.sHeadline) }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
+                    .disabled(count == 0)
+            }
+            // Second row: how the list is arranged, and your resume.
+            HStack(spacing: 10) {
                 Picker(selection: model.binding(\.sortBy)) {
                     Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
                     Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick")
@@ -723,19 +737,12 @@ struct FilterBar: View {
                     Text("By company").tag("company"); Text("By full/part-time").tag("employment")
                 } label: { Label("Group", systemImage: "square.grid.2x2") }
                 .fixedSize()
-                ResumeButton().controlSize(.large)
-                Toggle(isOn: model.binding(\.lowEnergy)) { Label("Low energy", systemImage: "bolt.fill") }
-                    .toggleStyle(.button).controlSize(.large)
-                    .help("Low-energy mode: show only quick applications, without long forms, tests, cover letters or video interviews")
-                Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
-                    .disabled(count == 0)
-                Button { showFilters.toggle() } label: {
-                    Label(activeCount == 0 ? "Filters" : "Filters (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                ResumeButton()
+                Spacer(minLength: 8)
+                if count > 0 {
+                    Text("↑ ↓ move · Space details · Return apply · S save · H hide · C company")
+                        .font(.sCaption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.tail)
                 }
-                .buttonStyle(.bordered).controlSize(.large)
-                .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
             }
             if activeCount > 0 {
                 FlowLayout(spacing: 6) {
@@ -1126,25 +1133,11 @@ struct TopPicks: View {
         let left = goal > 0 ? max(0, goal - model.stats.today) : 5
         var pool = jobs.filter { !model.isApplied($0) && !model.isHidden($0) && ghostHint($0) == nil }
         if tired { pool = pool.filter { effortOf($0).level == 1 } }
-        return (Array(pool.sorted { score($0) > score($1) }.prefix(left)), tired)
-    }
-    private func score(_ j: Job) -> Double {
-        var x = j.stars * 2
-        if j.isNew { x += 2 }
-        if verification(j) != nil { x += 2 }
-        switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
-        if model.isFavorite(j.company) { x += 2 }
-        if ghostHint(j) != nil { x -= 4 }       // don't pick a likely ghost job
-        if let m = model.match(j) {
-            x += Double(m.percent) / 10        // up to 10 points for a strong resume match
-        } else {
-            let mine = Set(model.state.resumeSkills)
-            if !mine.isEmpty { x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5 }
-        }
-        return x
+        return (Array(pool.map { ($0, model.pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(left).map(\.0)), tired)
     }
     var body: some View {
-        let picks = Array(jobs.filter { !model.isApplied($0) && !model.isSaved($0) }.sorted { score($0) > score($1) }.prefix(3))
+        let picks = Array(jobs.filter { !model.isApplied($0) && !model.isSaved($0) }.map { ($0, model.pickScore($0)) }
+            .sorted { $0.1 > $1.1 }.prefix(3).map(\.0))
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
