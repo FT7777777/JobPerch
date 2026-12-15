@@ -64,7 +64,7 @@ struct JobsView: View {
         case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
         default:
             let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
-                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first"][s.sortBy] ?? "All jobs"
+                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first"][s.sortBy] ?? "All jobs"
             return [ListSection(title: label, jobs: jobs)]
         }
     }
@@ -138,6 +138,14 @@ struct JobsView: View {
             let x = a.applyMins == 0 ? 999 : a.applyMins, y = b.applyMins == 0 ? 999 : b.applyMins
             return x != y ? x < y : moreStars(a, b)
         }
+        case "match":
+            if model.state.resumeProfile != nil {
+                let pct = Dictionary(list.map { ($0.id, model.match($0)?.percent ?? 0) }, uniquingKeysWith: { a, _ in a })
+                list.sort { a, b in
+                    let x = pct[a.id] ?? 0, y = pct[b.id] ?? 0
+                    return x != y ? x > y : moreStars(a, b)
+                }
+            } else { list.sort(by: moreStars) }
         default: list.sort(by: moreStars)
         }
         if s.favoritesFirst && !model.state.favoriteCompanies.isEmpty {
@@ -408,6 +416,10 @@ struct FlowChips: View {
                 }
             }
             FlowLayout(spacing: 6) {
+                if s.showSkills, let m = model.match(j) {
+                    Chip(text: "\(m.percent)% match", color: m.percent >= 75 ? .green : m.percent >= 50 ? .teal : .orange, icon: "person.text.rectangle")
+                        .help((["How well this job fits your resume:"] + m.good.map { "✓ " + $0 } + m.gaps.map { "• " + $0 }).joined(separator: "\n"))
+                }
                 if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
                 if s.showVerified {
                     if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
@@ -430,6 +442,16 @@ struct JobDetails: View {
         let j = job
         VStack(alignment: .leading, spacing: 8) {
             if !j.snippet.isEmpty { Text(j.snippet).font(.callout).textSelection(.enabled) }
+            if model.settings.showSkills, let m = model.match(j) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Resume match: \(m.percent)%").font(.caption.bold())
+                    ForEach(m.good, id: \.self) { Label($0, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green) }
+                    ForEach(m.gaps, id: \.self) { Label($0, systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
+                }
+            } else if model.settings.showSkills && !model.state.resumeName.isEmpty {
+                Button { model.pickingResume = true } label: { Label("Add your resume again to see your match %", systemImage: "doc.badge.plus") }
+                    .buttonStyle(.link).font(.caption)
+            }
             if model.settings.showSkills && !j.skills.isEmpty {
                 let mine = Set(model.state.resumeSkills)
                 let have = j.skills.filter { mine.contains($0) }, missing = j.skills.filter { !mine.contains($0) }
@@ -585,7 +607,7 @@ struct FilterBar: View {
                 }
                 Spacer()
                 Picker(selection: model.binding(\.sortBy)) {
-                    Text("Most stars").tag("stars"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
+                    Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
                     Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick")
                     Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
                 } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
@@ -785,8 +807,8 @@ struct WelcomeCard: View {
             step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
             HStack(spacing: 12) {
                 ResumeButton().controlSize(.large)
-                Text(model.state.resumeName.isEmpty ? "Optional: add your resume (or drag it onto this window) to see which skills each job asks for that you already have."
-                                                    : "Your resume is in. Click Details on any job to see how you fit.")
+                Text(model.state.resumeName.isEmpty ? "Optional: add your resume (or drag it onto this window) to see how well every job matches you."
+                                                    : "Your resume is in: every job shows its match %.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Text("Tip: in Settings (⌘,) choose your state, job types and how strict the scam filter is.").font(.callout).foregroundStyle(.secondary)
@@ -1012,15 +1034,80 @@ struct ResumeButton: View {
         if model.state.resumeName.isEmpty {
             Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
                 .buttonStyle(.borderedProminent).tint(.teal)
-                .help("See which skills each job asks for that you already have. You can also drag your resume file onto this window. It stays on your Mac.")
+                .help("See how well every job matches you. You can also drag your resume file onto this window. It stays on your Mac.")
         } else {
             Menu {
                 Text("\(model.state.resumeSkills.count) skills found")
+                if model.state.resumeProfile != nil {
+                    Button("Jobs that fit my resume…") { model.resumeFit = ResumeFitRef() }
+                } else {
+                    Button("Add it again to see match %…") { model.pickingResume = true }
+                }
                 Button("Replace resume…") { model.pickingResume = true }
                 Button("Remove resume", role: .destructive) { model.removeResume() }
             } label: { Label("Resume", systemImage: "doc.text.fill") }
                 .fixedSize()
                 .help("Your resume: \(model.state.resumeName)")
         }
+    }
+}
+
+/// After adding a resume: what WFHbook learned, and the job types to search.
+struct ResumeFitSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var picked: Set<String> = []
+
+    var body: some View {
+        let p = model.state.resumeProfile ?? ResumeProfile()
+        let types = Array(p.categories.prefix(6))
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.text.rectangle.fill").font(.system(size: 36)).foregroundStyle(.teal)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your resume is in").font(.title2.bold())
+                    Text(summary(p)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if types.isEmpty {
+                Text("WFHbook couldn't spot job titles it knows in your resume, so it will match jobs on your skills. Every job now shows a match %.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Jobs like the ones you've had").font(.headline)
+                ForEach(types, id: \.self) { t in
+                    Toggle(isOn: Binding(get: { picked.contains(t) }, set: { if $0 { picked.insert(t) } else { picked.remove(t) } })) {
+                        HStack {
+                            Text(t)
+                            if model.settings.categories.contains(t) { Text("already searched").font(.caption).foregroundStyle(.secondary) }
+                        }
+                    }
+                    .toggleStyle(.checkbox)
+                }
+            }
+            Text("Every job now shows how well it matches your resume, and you can sort by Best match.").font(.callout).foregroundStyle(.secondary)
+            HStack {
+                Button("Not now") { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button { model.searchResumeTypes(Array(picked)); dismiss() } label: {
+                    Label(types.isEmpty ? "Sort by best match" : "Find jobs that fit me", systemImage: "magnifyingglass")
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(28).frame(width: 480)
+        .onAppear { picked = Set(types.prefix(3)) }
+    }
+
+    private func summary(_ p: ResumeProfile) -> String {
+        var parts: [String] = []
+        if p.years > 0 { parts.append("about \(p.years) year\(p.years == 1 ? "" : "s") of work") }
+        if !p.skills.isEmpty { parts.append("\(p.skills.count) skill\(p.skills.count == 1 ? "" : "s")") }
+        switch p.education {
+        case "bachelor": parts.append("a degree")
+        case "associate": parts.append("an associate degree")
+        case "high school": parts.append("a high school diploma")
+        default: break
+        }
+        return parts.isEmpty ? "It stays on your Mac." : "Found " + parts.joined(separator: ", ") + ". It stays on your Mac."
     }
 }

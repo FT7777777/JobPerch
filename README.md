@@ -33,6 +33,7 @@ Remote job boards are full of expired posts, jobs you can't apply for from your 
 - ✅ **Fully remote and open to US residents in your state.** Jobs limited to other states or other countries (like Canada) are left out.
 - 💵 **Paid, recent and still open.** Pay has to be listed. Senior and manager roles are skipped unless you want them.
 - 🛡️ **Real.** Scam signs are filtered out: messaging-app or text interviews, check deposits, equipment purchases, fees, form or chat links, look-alike brands, "tasks for commission" schemes and too-good-to-be-true pay. Each job shows whether its employer is **verified**.
+- 🎯 **Resume match.** Add your resume and every job shows a match %, with jobs that fit you sorted to the top.
 - 🔍 **Check a Job.** Got an offer by text, email or WhatsApp? Paste it in and WFHbook tells you if it looks like a scam, and why.
 
 It covers 23 job types, with a focus on **call and contact centers, chat and email support, customer service, data entry and admin, and healthcare, insurance and banking work**. Employers include banks and credit unions, insurers and health plans, and contact-center companies like Concentrix, Teleperformance, TTEC, Alorica and TELUS Digital.

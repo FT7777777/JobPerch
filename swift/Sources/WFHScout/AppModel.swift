@@ -43,15 +43,33 @@ final class AppModel {
             show("Couldn't read the words in \(u.lastPathComponent). If it's a scan or photo, save it from Word or Google Docs as a PDF and try again")
             return
         }
-        let skills = findSkills(text)
-        store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = skills; s.counters[Counter.resume] = 1 }
+        let profile = resumeProfile(text)
+        store.write { _, s, _ in s.resumeName = u.lastPathComponent; s.resumeSkills = profile.skills; s.resumeProfile = profile; s.counters[Counter.resume] = 1 }
         store.persist(); reload()
-        show(skills.isEmpty ? "Resume added. Click Details on a job to see the skills it asks for"
-                            : "Resume added: found \(skills.count) skills. Click Details on any job to see how you fit")
+        resumeFit = ResumeFitRef()
+    }
+
+    /// Shows what WFHbook learned from the resume, with the job types to search.
+    var resumeFit: ResumeFitRef?
+
+    /// How well a job fits your resume, or nil without one.
+    func match(_ j: Job) -> MatchResult? {
+        guard let p = state.resumeProfile else { return nil }
+        return matchJob(j, p)
+    }
+
+    /// Adds job types to the search, sorts by best match and searches.
+    func searchResumeTypes(_ types: [String]) {
+        var x = settings
+        for t in types where !x.categories.contains(t) { x.categories.append(t) }
+        x.sortBy = "match"
+        settings = x
+        page = .jobs
+        if !searching { search() }
     }
 
     func removeResume() {
-        store.write { _, s, _ in s.resumeName = ""; s.resumeSkills = [] }
+        store.write { _, s, _ in s.resumeName = ""; s.resumeSkills = []; s.resumeProfile = nil }
         store.persist(); reload()
         show("Resume removed")
     }
@@ -610,4 +628,5 @@ final class ListCache {
     }
 }
 
+struct ResumeFitRef: Identifiable { let id = UUID() }
 struct CompanyRef: Identifiable { let name: String; var id: String { name } }

@@ -18,6 +18,8 @@ public struct AppState: Codable, Sendable {
     public var tracker: [String: Tracked] = [:]
     public var resumeName = ""
     public var resumeSkills: [String] = []
+    /// What your resume says about you, for match percentages (nil until a resume is added, or re-added after 2.2.2).
+    public var resumeProfile: ResumeProfile?
     public var catalogUpdated: Date?
     /// Lifetime counts used by achievements (jobs found, new jobs, companies added…).
     public var counters: [String: Int] = [:]
@@ -32,7 +34,7 @@ public struct AppState: Codable, Sendable {
     public init() {}
     enum CodingKeys: String, CodingKey {
         case seen, applied, hidden, settings, lastScan, seedVersion, searches, removed, starsVersion, unlocked, quickLinks,
-             suggestions, tracker, resumeName, resumeSkills, catalogUpdated, counters, favoriteCompanies, savedJobs, achievementsSince, achievementsSearchBase
+             suggestions, tracker, resumeName, resumeSkills, resumeProfile, catalogUpdated, counters, favoriteCompanies, savedJobs, achievementsSince, achievementsSearchBase
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -51,6 +53,7 @@ public struct AppState: Codable, Sendable {
         tracker = (try? c.decodeIfPresent([String: Tracked].self, forKey: .tracker)) ?? nil ?? [:]
         resumeName = (try? c.decodeIfPresent(String.self, forKey: .resumeName)) ?? nil ?? ""
         resumeSkills = (try? c.decodeIfPresent([String].self, forKey: .resumeSkills)) ?? nil ?? []
+        resumeProfile = (try? c.decodeIfPresent(ResumeProfile.self, forKey: .resumeProfile)) ?? nil
         catalogUpdated = (try? c.decodeIfPresent(GoDate.self, forKey: .catalogUpdated))??.date
         counters = (try? c.decodeIfPresent([String: Int].self, forKey: .counters)) ?? nil ?? [:]
         favoriteCompanies = (try? c.decodeIfPresent([String].self, forKey: .favoriteCompanies)) ?? nil ?? []
@@ -69,7 +72,7 @@ public struct AppState: Codable, Sendable {
         try c.encode(removed, forKey: .removed); try c.encode(starsVersion, forKey: .starsVersion)
         try c.encode(quickLinks, forKey: .quickLinks); try c.encode(suggestions, forKey: .suggestions)
         try c.encode(tracker, forKey: .tracker); try c.encode(resumeName, forKey: .resumeName)
-        try c.encode(resumeSkills, forKey: .resumeSkills); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
+        try c.encode(resumeSkills, forKey: .resumeSkills); try c.encodeIfPresent(resumeProfile, forKey: .resumeProfile); try c.encode(GoDate(catalogUpdated), forKey: .catalogUpdated)
         try c.encode(counters, forKey: .counters)
         try c.encode(favoriteCompanies, forKey: .favoriteCompanies); try c.encode(savedJobs, forKey: .savedJobs)
         try c.encode(GoDate(achievementsSince), forKey: .achievementsSince); try c.encode(achievementsSearchBase, forKey: .achievementsSearchBase)

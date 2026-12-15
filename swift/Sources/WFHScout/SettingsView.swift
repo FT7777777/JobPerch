@@ -261,7 +261,7 @@ struct AppearanceSettings: View {
             Toggle("Show repeat postings (same job, same company) as one row", isOn: model.binding(\.collapseRepeats))
             Toggle("Celebrate new achievements", isOn: model.binding(\.showCelebrations))
             Picker("Sort jobs by", selection: model.binding(\.sortBy)) {
-                Text("Most stars (all types together)").tag("stars"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Company A–Z").tag("company")
+                Text("Most stars (all types together)").tag("stars"); Text("Best match for my resume").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Company A–Z").tag("company")
             }
         }.formStyle(.grouped)
     }
@@ -405,7 +405,7 @@ struct ResumeSettings: View {
     var body: some View {
         Form {
             Section("Resume match") {
-                Text("Add your resume and each job shows which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFHbook window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
+                Text("Add your resume and each job shows a match % and which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFHbook window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
                 if !model.state.resumeName.isEmpty {
                     LabeledContent("Resume", value: model.state.resumeName)
                     Text(model.state.resumeSkills.joined(separator: ", ")).font(.caption)

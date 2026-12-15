@@ -63,6 +63,39 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
     }
 
+    func testResumeMatch() {
+        let resume = """
+        Jordan Smith
+        Atlanta, GA · jordan@example.com
+
+        EXPERIENCE
+        Medical Billing Specialist | Peach Health | Jan 2021 – Present
+        • Submitted insurance claims and posted payments in Epic system
+        Customer Service Representative | Acme Bank | 2018 - 2020
+        • Answered 60+ calls a day using Salesforce and Microsoft Office
+
+        EDUCATION
+        High School Diploma, 2017
+        """
+        let p = resumeProfile(resume, now: ISO8601DateFormatter().date(from: "2026-12-14T12:00:00Z")!)
+        XCTAssertEqual(p.categories.first, Cat.health)
+        XCTAssertTrue(p.categories.contains(Cat.service))
+        XCTAssertTrue(p.titleWords.contains("billing"))
+        XCTAssertEqual(p.years, 8)
+        XCTAssertEqual(p.education, "high school")
+        XCTAssertTrue(p.skills.contains("Salesforce"))
+
+        var billing = Job(id: "1", title: "Medical Billing Specialist", company: "X"); billing.category = Cat.health; billing.skills = ["Epic", "Microsoft Office"]; billing.degree = "No degree required"
+        var dev = Job(id: "2", title: "Senior Software Engineer", company: "Y"); dev.category = Cat.tech; dev.skills = ["Python", "SQL"]; dev.degree = "Degree required"
+        let good = matchJob(billing, p), bad = matchJob(dev, p)
+        XCTAssertGreaterThanOrEqual(good.percent, 80)
+        XCTAssertLessThan(bad.percent, 40)
+        XCTAssertFalse(good.good.isEmpty)
+        XCTAssertTrue(bad.gaps.contains { $0.contains("degree") })
+        // No resume dates or titles: still a sensible middle score.
+        XCTAssertGreaterThan(matchJob(billing, ResumeProfile()).percent, 30)
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")

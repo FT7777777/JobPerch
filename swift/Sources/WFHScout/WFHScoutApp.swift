@@ -225,6 +225,7 @@ struct ContentView: View {
             }
         }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
+        .sheet(item: Binding(get: { model.resumeFit }, set: { model.resumeFit = $0 })) { _ in ResumeFitSheet().environment(model).modifier(AppLook(s: model.settings)) }
     }
 
     private func badge(_ s: SidebarItem) -> Int {

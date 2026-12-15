@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.2 — Dec 14, 2026
+- **Resume match %.** Add your resume and every job shows how well it matches you, like "87% match". It weighs the kind of work you've done, the skills the job asks for, how close the title is to jobs you've held, whether it needs a degree you don't list, and whether it's a senior role. Hover over the badge, or open Details, to see why.
+- **Sort by Best match** to put the jobs that fit you best at the top.
+- **Find jobs that fit you:** after you add your resume, WFHbook shows the job types it found in your work history. Tick the ones you want and click Find jobs that fit me, and it adds them to your search and sorts by best match. Open it again any time from the Resume button.
+- Already added your resume? Add it once more (Resume › Add it again to see match %) so WFHbook can read your work history. It only kept your skills before.
+
 ## 2.2.1 — Dec 14, 2026
 - **Completion badges replace the Platinum Trophy.** Each of the 11 categories (Searching, Applying, Big days, Streaks, Timing, Job types, Pay, Top jobs, Interviews & offers, Staying safe, Your setup) now has its own completion badge for earning every badge in it, like Search Master, Application Ace and Scam Proof. Earn all 11 for **Hall of Fame**. They sit together at the top of Achievements, and a finished category is marked Complete.
 - **34 new achievements** (over 500 in all) for the newer tools: following up on applications, copying cover notes and thank-you notes, preparing for interviews, finishing Apply mode sessions, checking jobs on Check a Job and catching scams with it, applying on every day of the week, and coming back after a week off.
