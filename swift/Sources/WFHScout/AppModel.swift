@@ -146,6 +146,7 @@ final class AppModel {
         typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
         reloads += 1
         scheduleGoalReminder()
+        scheduleWeeklyReport()
         favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
         history = store.history()
@@ -425,6 +426,27 @@ final class AppModel {
         let c = UNMutableNotificationContent()
         c.title = today == 0 ? "No applications yet today" : "\(goal - today) more to reach today's goal"
         c.body = "You've applied to \(today) of \(goal) today. Open WFHbook to find a few good ones."
+        if settings.notifySound { c.sound = .default }
+        center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+    }
+
+    /// Shows the Your week summary.
+    var showWeek = false
+    /// The last 7 days, next to the 7 before.
+    var week: WeekReport { weekReport(state, history: history) }
+
+    /// The "Your week" notification for the coming Sunday at 6 PM (rescheduled with fresh numbers whenever data changes).
+    func scheduleWeeklyReport() {
+        let center = UNUserNotificationCenter.current()
+        let id = "weekly-report"
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard settings.notify, settings.weeklyReport else { return }
+        var when = DateComponents(); when.weekday = 1; when.hour = 18; when.minute = 0
+        let w = week
+        let c = UNMutableNotificationContent()
+        c.title = "Your week in WFHbook"
+        c.body = w.applied == 0 && w.searches == 0 ? "A fresh week starts tomorrow. Open WFHbook to see what's new."
+            : w.headline + ". Open WFHbook and click Your week on Applied for the full picture."
         if settings.notifySound { c.sound = .default }
         center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }

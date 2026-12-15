@@ -150,6 +150,33 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(r.all.contains { $0.id == "platinum" })
     }
 
+    func testWeekReport() {
+        let now = ISO8601DateFormatter().date(from: "2026-12-13T20:00:00Z")!   // a Sunday
+        var st = AppState()
+        st.settings.dailyGoal = 2
+        func add(_ id: String, daysAgo: Double, cat: String, status: String = "Applied", company: String = "Acme") {
+            var j = Job(id: id, title: "Agent", company: company); j.category = cat
+            let when = now.addingTimeInterval(-daysAgo * 86400)
+            var t = Tracked(job: j, status: status, applied: when); t.updated = when
+            st.tracker[id] = t
+        }
+        add("a", daysAgo: 1, cat: Cat.chat); add("b", daysAgo: 1.1, cat: Cat.chat, company: "Beta"); add("c", daysAgo: 3, cat: Cat.data, status: "Interview")
+        add("old", daysAgo: 10, cat: Cat.data)
+        let h = HistoryEntry(id: "h1", started: now.addingTimeInterval(-86400), finished: now.addingTimeInterval(-86000), companies: 10, boards: 2, found: 50, new: 12,
+                             filtered: ["possible scams": 4], days: 7, types: 3, stopped: false, jobs: [],
+                             leftOut: [LeftOut(title: "Data Entry", company: "Amazon", url: "https://x.example", source: "Board", reason: "possible scam: claims to be Amazon but doesn't link to its hiring site")])
+        let r = weekReport(st, history: [h], now: now)
+        XCTAssertEqual(r.applied, 3)
+        XCTAssertEqual(r.appliedBefore, 1)
+        XCTAssertEqual(r.interviews, 1)
+        XCTAssertEqual(r.goalDays, 1)
+        XCTAssertEqual(r.companies, 2)
+        XCTAssertEqual(r.topTypes.first?.name, Cat.chat)
+        XCTAssertEqual(r.newJobs, 12); XCTAssertEqual(r.searches, 1); XCTAssertEqual(r.scamsBlocked, 4)
+        XCTAssertEqual(r.impersonated.first?.name, "Amazon")
+        XCTAssertTrue(r.headline.contains("3 applications"))
+    }
+
     func testAlerts() {
         var j = Job(id: "a1", title: "Live Chat Support Agent", company: "Acme"); j.category = Cat.chat; j.stars = 4.5; j.payHourly = 19
         XCTAssertTrue(JobAlert(name: "Chat", words: ["chat"], minStars: 4).matches(j))

@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.7 — Dec 14, 2026
+- **Your week:** a summary of your last 7 days next to the week before. Open it with the Your week button on Applied, or Search › Your Week…
+  - applications (and whether you're up or down), interviews and offers, days you met your goal, your best day, the companies and job types you applied to
+  - new jobs your searches found, applications waiting for a follow-up
+  - **scams blocked**, and which employers scammers pretended to be (like "Amazon (4)"), so you know whose name to be wary of
+  - a Copy summary button
+- A short "Your week" notification arrives Sunday evenings. Turn it off in Settings, under Daily goal.
+
 ## 2.2.6 — Dec 14, 2026
 - **Bigger, easier-to-read text.** All text is now a little larger by default (15 pt instead of 13 pt), and the small grey captions grew the most. Settings › Appearance › Text size now really works: Small, Normal, Large and Extra large change every word in WFHbook. (Before, macOS ignored that setting.)
 - Getting ready for the move to a new GitHub address (FT7777777/WFHbook): updates and the shared company list are now checked at both the new and the old address, so updates keep arriving whatever happens.

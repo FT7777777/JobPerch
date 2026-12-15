@@ -338,6 +338,7 @@ struct ComfortSettings: View {
                 Picker("Remind me at", selection: model.binding(\.goalReminderHour)) {
                     ForEach(12..<23) { h in Text(Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: Date())!.formatted(date: .omitted, time: .shortened)).tag(h) }
                 }.disabled(model.settings.dailyGoal == 0 || !model.settings.goalReminder)
+                Toggle("Your week: a summary every Sunday evening", isOn: model.binding(\.weeklyReport))
             }
             Section("Hidden jobs") {
                 LabeledContent("Jobs you've hidden", value: "\(model.state.hidden.count)")

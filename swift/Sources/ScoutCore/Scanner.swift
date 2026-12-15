@@ -126,6 +126,11 @@ public final class Scanner: @unchecked Sendable {
         lock.lock(); if left.count < 300 { left.append(LeftOut(title: r.title, company: company, url: r.url, source: source, reason: why)) }; lock.unlock()
     }
 
+    /// Keeps a blocked job-board listing (a big brand's name without its hiring site) for the weekly report and Left out list.
+    private func noteBlocked(_ j: Job, _ source: String, _ why: String) {
+        lock.lock(); if left.count < 300 { left.append(LeftOut(title: j.title, company: j.company, url: j.url, source: source, reason: why)) }; lock.unlock()
+    }
+
     private func run(problemsOnly: Bool) async {
         let st = store.settings
         let now = Date()
@@ -233,7 +238,11 @@ public final class Scanner: @unchecked Sendable {
                 j.followUrl = j.url
             } else if let d = await directApplyLink(j.url) {
                 // A big brand's name on a listing that doesn't go to that brand's own hiring site is a classic scam.
-                if let why = impersonation(company: j.company, applyLink: d.url) { countReason("possible scam: " + why); return }
+                if let why = impersonation(company: j.company, applyLink: d.url) {
+                    countReason("possible scam: " + why)
+                    noteBlocked(j, spec.name, "possible scam: " + why)
+                    return
+                }
                 j.followUrl = d.url
                 if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
                 // Only add the employer when the hiring site really is theirs (not a staffing agency or look-alike).

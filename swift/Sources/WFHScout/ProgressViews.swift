@@ -23,6 +23,9 @@ struct AppliedView: View {
                 StatTile(value: model.stats.interviews, label: "interviews", color: .indigo)
                 StatTile(value: model.stats.streak, label: "day streak", color: .orange)
                 Spacer()
+                Button { model.showWeek = true } label: { Label("Your week", systemImage: "calendar.badge.checkmark") }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .help("Your last 7 days: applications, interviews, new jobs and scams blocked")
                 Menu {
                     Button("Applications spreadsheet") { exportKind = .applications; exporting = true }
                     Button("Work-search log (for unemployment)") { exportKind = .workSearch; exporting = true }
@@ -565,5 +568,117 @@ struct InterviewPrepView: View {
             }
             .frame(width: 400, height: 260)
         }
+    }
+}
+
+/// Your last 7 days at a glance, compared with the 7 before.
+struct WeekReportView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let w = model.week
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your week").font(.sLargeTitle.bold())
+                        Text(w.start.formatted(.dateTime.month().day()) + " – " + w.end.formatted(.dateTime.month().day()))
+                            .font(.sCallout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                Text(cheer(w)).font(.sTitle3).fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 12) {
+                    StatTile(value: w.applied, label: "applied", color: .green)
+                    StatTile(value: w.interviews + w.offers, label: "interviews & offers", color: .indigo)
+                    StatTile(value: w.newJobs, label: "new jobs found", color: .blue)
+                    StatTile(value: w.scamsBlocked, label: "scams blocked", color: .red)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    line("arrow.up.right", trend(w.applied, w.appliedBefore, "applications"))
+                    if model.settings.dailyGoal > 0 {
+                        line("target", "You met your daily goal of \(model.settings.dailyGoal) on \(w.goalDays) of 7 days.")
+                    }
+                    if let b = w.bestDay, b.count > 1 { line("calendar", "Your best day was \(b.name), with \(b.count) applications.") }
+                    if w.companies > 0 { line("building.2", "You applied at \(w.companies) different compan\(w.companies == 1 ? "y" : "ies").") }
+                    if !w.topTypes.isEmpty {
+                        line("tag", "Most applied: " + w.topTypes.map { "\($0.name.lowercased()) (\($0.count))" }.joined(separator: ", ") + ".")
+                    }
+                    if w.searches > 0 { line("magnifyingglass", "\(w.searches) search\(w.searches == 1 ? "" : "es") found \(w.newJobs) new jobs.") }
+                    if w.rejections > 0 { line("arrow.uturn.up", "\(w.rejections) rejection\(w.rejections == 1 ? "" : "s"). Every no gets you closer to a yes.") }
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+
+                if w.followUpsWaiting > 0 {
+                    HStack {
+                        Label("\(w.followUpsWaiting) application\(w.followUpsWaiting == 1 ? " is" : "s are") waiting for a follow-up", systemImage: "arrow.turn.up.right")
+                            .font(.sHeadline)
+                        Spacer()
+                        Button("Show them") { model.page = .applied; dismiss() }
+                    }
+                    .padding(14).glassCard()
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Staying safe", systemImage: "shield.lefthalf.filled").font(.sHeadline)
+                    Text(w.scamsBlocked == 0 ? "No likely scams turned up in your searches this week."
+                         : "WFHbook kept \(w.scamsBlocked) likely scam\(w.scamsBlocked == 1 ? "" : "s") out of your list" + (w.scamsBlockedBefore > 0 ? " (\(w.scamsBlockedBefore) the week before)." : "."))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !w.impersonated.isEmpty {
+                        Text("Scammers pretended to be: " + w.impersonated.map { "\($0.name) (\($0.count))" }.joined(separator: ", ")
+                             + ". If one of them contacts you, look the job up on their real website first.")
+                            .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button { model.page = .check; dismiss() } label: { Label("Check a job someone sent you", systemImage: "checkmark.shield") }
+                        .buttonStyle(.link)
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+
+                HStack {
+                    Button { copy(w) } label: { Label("Copy summary", systemImage: "doc.on.doc") }
+                    Spacer()
+                    Text("A summary also arrives Sunday evenings (turn it off in Settings, under Daily goal).").font(.sCaption).foregroundStyle(.secondary)
+                }
+            }
+            .padding(24)
+        }
+        .frame(width: 640, height: 640)
+        .background { AppBackdrop() }
+    }
+
+    private func line(_ icon: String, _ text: String) -> some View {
+        Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(.teal) }
+    }
+
+    private func trend(_ now: Int, _ before: Int, _ what: String) -> String {
+        if before == 0 { return now == 0 ? "No \(what) yet. One good application today is a great start." : "\(now) \(what), up from none the week before." }
+        if now == before { return "\(now) \(what), the same as the week before." }
+        let pct = Int((Double(abs(now - before)) / Double(before) * 100).rounded())
+        return "\(now) \(what), \(now > before ? "up" : "down") \(pct)% from \(before) the week before."
+    }
+
+    private func cheer(_ w: WeekReport) -> String {
+        if w.offers > 0 { return "An offer this week. That's what it's all for. 🎉" }
+        if w.interviews > 0 { return "You landed \(w.interviews) interview\(w.interviews == 1 ? "" : "s"). Your applications are working." }
+        if w.applied >= 25 { return "A huge week: \(w.applied) applications. Remember to rest too." }
+        if w.applied > w.appliedBefore && w.applied > 0 { return "You picked up the pace this week. Keep it going." }
+        if w.applied > 0 { return "Steady progress: \(w.applied) application\(w.applied == 1 ? "" : "s") sent." }
+        return "A quiet week. A fresh search might turn up something good."
+    }
+
+    private func copy(_ w: WeekReport) {
+        var lines = ["My week (\(w.start.formatted(.dateTime.month().day())) – \(w.end.formatted(.dateTime.month().day())))",
+                     "Applications: \(w.applied) (week before: \(w.appliedBefore))",
+                     "Interviews & offers: \(w.interviews + w.offers)",
+                     "New jobs found: \(w.newJobs)",
+                     "Scams blocked: \(w.scamsBlocked)"]
+        if !w.topTypes.isEmpty { lines.append("Most applied: " + w.topTypes.map { "\($0.name) (\($0.count))" }.joined(separator: ", ")) }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
+        model.show("Summary copied")
     }
 }
