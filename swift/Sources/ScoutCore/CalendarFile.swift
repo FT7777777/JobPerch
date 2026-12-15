@@ -5,7 +5,7 @@ import Foundation
 // A standard .ics file for an interview, which the Mac's Calendar (or Google, Outlook…) adds with one click.
 
 private func icsEscape(_ s: String) -> String {
-    s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\;")
+    s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\\;")
         .replacingOccurrences(of: ",", with: "\\,").replacingOccurrences(of: "\n", with: "\\n")
 }
 
