@@ -302,7 +302,7 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Light, dark or follow the system.
     public var appearance: String = "dark"
     /// Background behind the pages: deep (dark ocean) or soft (light tint).
-    public var backdrop: String = "deep"
+    public var backdrop: String = "midnight"
     /// Solid cards instead of glass.
     public var reduceGlass: Bool = false
     /// Colored initials badge next to each company.
@@ -410,7 +410,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -461,6 +461,7 @@ public struct Settings: Codable, Hashable, Sendable {
         backdrop = v(.backdrop, base.backdrop)
         // 2.0.8 makes the darker look the default once (you can switch back in Appearance).
         if !v(.v208, false) && appearance == "system" { appearance = "dark" }
+        if !v(.v238, false) && backdrop == "deep" { backdrop = "midnight" }   // 2.3.8: Midnight black became the standard look
         reduceGlass = v(.reduceGlass, base.reduceGlass)
         showCompanyBadges = v(.showCompanyBadges, base.showCompanyBadges)
         showStars = v(.showStars, base.showStars)
@@ -550,7 +551,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(autoHideAppliedDays, forKey: .autoHideAppliedDays)
         try c.encode(textSize, forKey: .textSize)
         try c.encode(appearance, forKey: .appearance)
-        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208)
+        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208); try c.encode(true, forKey: .v238)
         try c.encode(reduceGlass, forKey: .reduceGlass)
         try c.encode(showCompanyBadges, forKey: .showCompanyBadges)
         try c.encode(showStars, forKey: .showStars)

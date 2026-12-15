@@ -357,7 +357,8 @@ struct AppLook: ViewModifier {
         content
             .font(.sBody)                       // text without its own style
             .id(TextScale.set(s.textSize))      // redraw everything when the size changes
-            .preferredColorScheme(s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
+            // Midnight black is always dark, so text stays light on black.
+            .preferredColorScheme(s.backdrop == "midnight" ? .dark : s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
             .environment(\.solidCards, s.reduceGlass)
             .tint(appAccent(s.accent))
     }
@@ -435,20 +436,24 @@ struct AppBackdrop: View {
             LinearGradient(colors: [Color.blue.opacity(o), Color.teal.opacity(o * 0.6), Color.green.opacity(o)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
+        } else if model.settings.backdrop == "midnight" {
+            // Midnight black: pure black in dark mode (a deep charcoal in light mode, so text stays readable).
+            (scheme == .dark ? Color.black : Color(red: 0.16, green: 0.17, blue: 0.19))
+                .ignoresSafeArea()
         } else if scheme == .dark {
-            // Deep ocean: dark navy to dark teal, with faint glows so the glass has something to catch.
+            // Deep ocean: very dark navy to dark teal, with faint glows so the glass has something to catch.
             ZStack {
-                LinearGradient(colors: [Color(red: 0.03, green: 0.06, blue: 0.13), Color(red: 0.02, green: 0.10, blue: 0.14), Color(red: 0.02, green: 0.12, blue: 0.11)],
+                LinearGradient(colors: [Color(red: 0.01, green: 0.025, blue: 0.06), Color(red: 0.01, green: 0.045, blue: 0.07), Color(red: 0.01, green: 0.06, blue: 0.055)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [Color.blue.opacity(0.28), .clear], center: .topTrailing, startRadius: 0, endRadius: 560)
-                RadialGradient(colors: [Color.green.opacity(0.16), .clear], center: .bottomLeading, startRadius: 0, endRadius: 520)
+                RadialGradient(colors: [Color.blue.opacity(0.16), .clear], center: .topTrailing, startRadius: 0, endRadius: 560)
+                RadialGradient(colors: [Color.green.opacity(0.08), .clear], center: .bottomLeading, startRadius: 0, endRadius: 520)
             }
             .ignoresSafeArea()
         } else {
             ZStack {
-                LinearGradient(colors: [Color.blue.opacity(0.26), Color.teal.opacity(0.18), Color.green.opacity(0.22)],
+                LinearGradient(colors: [Color(red: 0.13, green: 0.25, blue: 0.45).opacity(0.55), Color.teal.opacity(0.34), Color(red: 0.05, green: 0.35, blue: 0.25).opacity(0.42)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [Color.cyan.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
+                RadialGradient(colors: [Color.blue.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
             }
             .ignoresSafeArea()
         }

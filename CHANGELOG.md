@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.8 — Dec 15, 2026
+- **Midnight black.** A new pure black background, now the standard look (copies using the old default switch over once). It always uses dark mode so text stays light and easy to read. The Deep ocean background is darker too, and you can still pick Deep ocean or Soft tint in Settings › Appearance › Background.
+
 ## 2.3.7 — Dec 15, 2026
 - **Keyboard shortcuts for the job list:** ↑ and ↓ move between jobs (the selected one is outlined and scrolled into view), Space opens or closes its details, Return applies, S saves it, H hides it (and moves to the next job) and C opens the company's page. Clicking a job selects it too, so you can mix clicking and keys. A reminder of the keys sits under the filter bar.
 
