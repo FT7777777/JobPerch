@@ -35,6 +35,7 @@ struct AppliedView: View {
                 .help("Save your applications as a spreadsheet, or as a dated work-search log with employer, position, method, website and result, which most state unemployment offices ask for")
             }
             .padding(16)
+            EnergyCheckIn().padding(.horizontal, 16).padding(.bottom, 8)
             if !all.isEmpty {
                 ActivityChart(tracked: all, goal: model.settings.dailyGoal)
                     .padding(.horizontal, 16).padding(.bottom, 10)
@@ -83,6 +84,15 @@ struct AppliedView: View {
                         }
                     }.width(min: 220, ideal: 320)
                     TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green) }.width(130)
+                    TableColumn("Time") { t in
+                        Menu(t.minutes.map { durationText($0) } ?? "—") {
+                            ForEach([5, 10, 15, 20, 30, 45, 60, 90], id: \.self) { m in Button(durationText(m)) { model.setMinutes(t.job.id, m) } }
+                            Divider()
+                            Button("Not timed") { model.setMinutes(t.job.id, nil) }
+                        }
+                        .menuStyle(.borderlessButton).fixedSize()
+                        .help("How long this application took. Timed automatically from Apply to Mark applied; click to correct it.")
+                    }.width(80)
                     TableColumn("Applied") { t in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.applied.formatted(date: .abbreviated, time: .omitted))
@@ -609,10 +619,29 @@ struct WeekReportView: View {
                         line("tag", "Most applied: " + w.topTypes.map { "\($0.name.lowercased()) (\($0.count))" }.joined(separator: ", ") + ".")
                     }
                     if w.searches > 0 { line("magnifyingglass", "\(w.searches) search\(w.searches == 1 ? "" : "es") found \(w.newJobs) new jobs.") }
+                    if w.minutesSpent > 0 {
+                        line("timer", "You spent about \(durationText(w.minutesSpent)) applying" + (w.averageMinutes.map { ", about \(durationText($0)) each" } ?? "")
+                             + (w.timedApps < w.applied ? " (\(w.timedApps) of \(w.applied) applications timed)." : "."))
+                    }
                     if w.rejections > 0 { line("arrow.uturn.up", "\(w.rejections) rejection\(w.rejections == 1 ? "" : "s"). Every no gets you closer to a yes.") }
                 }
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
 
+                if !w.energy.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Your energy", systemImage: "heart.circle").font(.sHeadline)
+                        HStack(spacing: 14) {
+                            ForEach(Array(w.energy.enumerated()), id: \.offset) { _, e in
+                                VStack(spacing: 2) {
+                                    Text(energyLevels[max(0, min(4, e.level - 1))].emoji).font(.system(size: 24 * TextScale.factor))
+                                    Text(e.day).font(.sCaption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        Text(energyNote(w)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                }
                 if w.followUpsWaiting > 0 {
                     HStack {
                         Label("\(w.followUpsWaiting) application\(w.followUpsWaiting == 1 ? " is" : "s are") waiting for a follow-up", systemImage: "arrow.turn.up.right")
@@ -650,6 +679,14 @@ struct WeekReportView: View {
         .background { AppBackdrop() }
     }
 
+    private func energyNote(_ w: WeekReport) -> String {
+        if w.drainedDays >= 3 {
+            return "You felt tired or drained on \(w.drainedDays) days. Job hunting is draining work: shorter sessions, Low-energy mode and real breaks all count as progress."
+        }
+        if let a = w.averageEnergy, a <= 2.2 { return "Mostly fresh this week. A good time to tackle the longer applications." }
+        return "Check in on Applied each day to see how your energy changes with your job search."
+    }
+
     private func line(_ icon: String, _ text: String) -> some View {
         Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(.teal) }
     }
@@ -680,5 +717,34 @@ struct WeekReportView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
         model.show("Summary copied")
+    }
+}
+
+/// "How drained do you feel today?" with five faces, and a gentle nudge toward Low-energy mode when you're worn out.
+struct EnergyCheckIn: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let today = model.todayEnergy
+        HStack(spacing: 10) {
+            Text(today == nil ? "How's your energy today?" : "Today's energy:").font(.sCallout).foregroundStyle(.secondary)
+            ForEach(Array(energyLevels.enumerated()), id: \.offset) { i, e in
+                let level = i + 1
+                Button { model.setEnergy(level) } label: {
+                    Text(e.emoji).font(.system(size: 22 * TextScale.factor))
+                        .padding(4)
+                        .background(today == level ? Color.accentColor.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                        .opacity(today == nil || today == level ? 1 : 0.45)
+                }
+                .buttonStyle(.plain).help(e.name)
+            }
+            if let t = today { Text(energyLevels[t - 1].name).font(.sCallout.bold()) }
+            Spacer()
+            if let t = today, t >= 4, !model.settings.lowEnergy {
+                Button { var x = model.settings; x.lowEnergy = true; model.settings = x; model.page = .jobs } label: {
+                    Label("Show only quick applications", systemImage: "bolt.fill")
+                }
+                .help("Low-energy mode: hides jobs with long forms, tests, cover letters or video interviews")
+            }
+        }
     }
 }

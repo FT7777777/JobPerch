@@ -251,7 +251,7 @@ struct AppearanceSettings: View {
                     Text("As listed").tag("listed"); Text("Per hour").tag("hourly"); Text("Per year").tag("yearly")
                 }.disabled(!model.settings.showPay)
                 Toggle("Location and who can apply", isOn: model.binding(\.showLocation))
-                Toggle("Time to apply", isOn: model.binding(\.showApplyTime))
+                Toggle("Effort and time to apply", isOn: model.binding(\.showApplyTime))
                 Toggle("Estimated competition", isOn: model.binding(\.showCompetition))
                 Toggle("Verified employer tag", isOn: model.binding(\.showVerified))
                 Toggle("Matching resume skills", isOn: model.binding(\.showSkills))

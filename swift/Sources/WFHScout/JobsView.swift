@@ -108,6 +108,7 @@ struct JobsView: View {
             if s.hideWeekends && j.reqs.weekends { return false }
             if s.hide1099 && j.reqs.contractor { return false }
             if s.hideGhost && ghostHint(j) != nil { return false }
+            if s.lowEnergy && effortOf(j).level > 1 { return false }
             if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
             if model.isHidden(j) { return false }
             if !s.viewShowApplied && model.isApplied(j) { return false }
@@ -400,7 +401,12 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
     if !j.jobType.isEmpty { f.append(JobFact(icon: "briefcase", text: j.jobType, color: plain)) }
     if s.showLocation { f.append(JobFact(icon: "house", text: "Remote · " + j.scope, color: plain)) }
     if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
-    if s.showApplyTime && j.applyMins > 0 { f.append(JobFact(icon: "timer", text: "~\(j.applyMins) min to apply", color: plain)) }
+    if s.showApplyTime {
+        let e = effortOf(j)
+        if j.applyMins > 0 || e.why.count > 1 {
+            f.append(JobFact(icon: e.icon, text: "\(e.label) · ~\(e.minutes) min", color: e.level == 1 ? .green : e.level == 3 ? .orange : plain))
+        }
+    }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
     // Possible ghost job: up for a long time (reposts included), or a talent pool.
     if j.reqs.other.contains(where: { $0.hasPrefix("Talent pool") }) {
@@ -487,6 +493,13 @@ struct JobDetails: View {
                         Button { model.pickingResume = true } label: { Label("Add your resume to see which of these you already have", systemImage: "doc.badge.plus") }
                             .buttonStyle(.link).font(.sCaption)
                     }
+                }
+            }
+            if j.applyMins > 0 || effortOf(j).why.count > 1 {
+                let e = effortOf(j)
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Effort: \(e.label), about \(e.minutes) minutes", systemImage: e.icon).font(.sCaption.bold())
+                    Text(e.why.joined(separator: " · ")).font(.sCaption).foregroundStyle(.secondary)
                 }
             }
             if !j.reqs.isEmpty { RequirementsSection(reqs: j.reqs) }
@@ -641,6 +654,9 @@ struct FilterBar: View {
                 } label: { Label("Group", systemImage: "square.grid.2x2") }
                 .fixedSize()
                 ResumeButton().controlSize(.large)
+                Toggle(isOn: model.binding(\.lowEnergy)) { Label("Low energy", systemImage: "bolt.fill") }
+                    .toggleStyle(.button).controlSize(.large)
+                    .help("Low-energy mode: show only quick applications, without long forms, tests, cover letters or video interviews")
                 Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
@@ -682,6 +698,7 @@ struct FilterBar: View {
         if s.hideWeekends { c.append(FilterChip(label: "No weekends") { $0.hideWeekends = false }) }
         if s.hide1099 { c.append(FilterChip(label: "No 1099 contractor jobs") { $0.hide1099 = false }) }
         if s.hideGhost { c.append(FilterChip(label: "No likely ghost jobs") { $0.hideGhost = false }) }
+        if s.lowEnergy { c.append(FilterChip(label: "⚡ Low-energy mode: quick applications only") { $0.lowEnergy = false }) }
         if s.minMatch > 0 && model.state.resumeProfile != nil { c.append(FilterChip(label: "\(s.minMatch)%+ match") { $0.minMatch = 0 }) }
         if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
         for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
@@ -952,6 +969,7 @@ struct ApplyModeView: View {
                     Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundStyle(.green)
                     Text("All done!").font(.sLargeTitle.bold())
                     Text("You applied to \(applied) job\(applied == 1 ? "" : "s") in this session.").font(.sTitle3).foregroundStyle(.secondary)
+                    EnergyCheckIn().fixedSize().padding(.vertical, 6)
                     Button("Close") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

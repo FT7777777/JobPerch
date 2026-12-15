@@ -330,12 +330,35 @@ final class AppModel {
     }
 
     func markApplied(_ j: Job) {
+        // Minutes since you clicked Apply on this job (if it was in the last 3 hours and took at least a minute).
+        var mins: Int?
+        if let start = applyStarted.removeValue(forKey: j.id) {
+            let m = Int((Date().timeIntervalSince(start) / 60).rounded(.up))
+            if m >= 1 && m <= 180 { mins = min(m, 120) }
+        }
         store.write { _, s, _ in
             s.applied[j.id] = Date()
-            if s.tracker[j.id] == nil { s.tracker[j.id] = Tracked(job: j) }
+            if s.tracker[j.id] == nil { var t = Tracked(job: j); t.minutes = mins; s.tracker[j.id] = t }
         }
         store.persistSoon(); reload()
-        show("Marked as applied — see Applied")
+        show(mins.map { "Marked as applied (took \(durationText($0)))" } ?? "Marked as applied — see Applied")
+    }
+
+    /// When you clicked Apply on each job, to time applications.
+    @ObservationIgnored var applyStarted: [String: Date] = [:]
+
+    /// Sets or corrects how long an application took.
+    func setMinutes(_ id: String, _ m: Int?) {
+        store.write { _, s, _ in s.tracker[id]?.minutes = m }
+        store.persistSoon(); reload()
+    }
+
+    /// Today's energy check-in (1 fresh … 5 drained), if any.
+    var todayEnergy: Int? { state.energyLog[dayKey()] }
+    func setEnergy(_ level: Int) {
+        store.write { _, s, _ in s.energyLog[dayKey()] = level }
+        store.persistSoon(); reload()
+        show(level >= 4 ? "Thanks for checking in. Go easy on yourself today" : "Energy noted")
     }
     func unmarkApplied(_ j: Job) {
         store.write { _, s, _ in s.applied[j.id] = nil; s.tracker[j.id] = nil }
@@ -572,6 +595,7 @@ final class AppModel {
 
     /// Apply: opens the employer's page, and marks the job applied if you turned that on.
     func apply(_ j: Job) {
+        applyStarted[j.id] = Date()           // times the application, until you mark it applied
         open(j.applyURL)
         if settings.markAppliedOnApply && !isApplied(j) { markApplied(j) }
     }

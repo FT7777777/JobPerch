@@ -21,6 +21,13 @@ public struct WeekReport: Sendable, Equatable {
     /// The weekday you applied most, and how many.
     public var bestDay: (name: String, count: Int)?
     public var companies = 0
+    /// Time spent on timed applications, and how many were timed.
+    public var minutesSpent = 0, timedApps = 0
+    /// Energy check-ins this week (1 fresh … 5 drained), oldest first, and their average.
+    public var energy: [(day: String, level: Int)] = []
+    public var averageEnergy: Double? { energy.isEmpty ? nil : Double(energy.map(\.level).reduce(0, +)) / Double(energy.count) }
+    public var drainedDays: Int { energy.filter { $0.level >= 4 }.count }
+    public var averageMinutes: Int? { timedApps == 0 ? nil : Int((Double(minutesSpent) / Double(timedApps)).rounded()) }
 
     public static func == (a: WeekReport, b: WeekReport) -> Bool {
         a.applied == b.applied && a.appliedBefore == b.appliedBefore && a.interviews == b.interviews && a.scamsBlocked == b.scamsBlocked
@@ -33,6 +40,7 @@ public struct WeekReport: Sendable, Equatable {
         if interviews > 0 { p.append("\(interviews) interview\(interviews == 1 ? "" : "s")") }
         if newJobs > 0 { p.append("\(newJobs) new jobs found") }
         if scamsBlocked > 0 { p.append("\(scamsBlocked) scam\(scamsBlocked == 1 ? "" : "s") blocked") }
+        if minutesSpent > 0 { p.append(durationText(minutesSpent) + " applying") }
         return p.joined(separator: " · ")
     }
 }
@@ -53,6 +61,7 @@ public func weekReport(_ st: AppState, history: [HistoryEntry], now: Date = Date
             perWeekday[cal.component(.weekday, from: t.applied), default: 0] += 1
             if !t.job.category.isEmpty { types[t.job.category, default: 0] += 1 }
             if !t.job.company.isEmpty { companies.insert(t.job.company.lowercased()) }
+            if let m = t.minutes, m > 0 { r.minutesSpent += m; r.timedApps += 1 }
         } else if t.applied >= before && t.applied < start {
             r.appliedBefore += 1
         }
@@ -73,6 +82,11 @@ public func weekReport(_ st: AppState, history: [HistoryEntry], now: Date = Date
     r.topTypes = types.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(3).map { ($0.key, $0.value) }
     if let best = perWeekday.max(by: { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }) {
         r.bestDay = (cal.weekdaySymbols[(best.key - 1 + 7) % 7], best.value)
+    }
+    // Energy check-ins in the last 7 days.
+    for i in stride(from: 6, through: 0, by: -1) {
+        guard let d = cal.date(byAdding: .day, value: -i, to: now), let e = st.energyLog[dayKey(d)] else { continue }
+        r.energy.append((cal.shortWeekdaySymbols[cal.component(.weekday, from: d) - 1], e))
     }
     // Searches, new jobs and scams from search history.
     var brands: [String: Int] = [:]

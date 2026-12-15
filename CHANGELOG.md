@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.0 — Dec 14, 2026
+Time and energy: job hunting is tiring work, and WFHbook now helps you spend your energy where it counts.
+- **Effort per job.** Every job shows how much an application will take before you start: **Quick apply**, **Medium effort** or **Draining**, with the minutes. It counts the length of the hiring site's form, plus skills or typing tests, required cover letters and recorded video interviews (like HireVue), which WFHbook now spots in postings. Details list what goes into it.
+- **Low-energy mode.** A Low energy button on the Jobs page shows only quick applications. Perfect for tired days, and still real progress.
+- **Time spent applying.** WFHbook times each application from clicking Apply to marking it applied, shows it in a new Time column on Applied (click to correct it), and adds up your week in Your week ("about 3 h 20 min applying, about 14 min each").
+- **Energy check-in.** A row of five faces on Applied (and at the end of Apply mode) asks how drained you feel today, from 😄 Fresh to 😩 Drained. On tired days it offers Low-energy mode, and Your week shows your energy day by day with a gentle note when it's been a draining week.
+
 ## 2.2.8 — Dec 14, 2026
 - **Ghost job warnings.** Some postings stay up for months, or are taken down and reposted again and again, without anyone really being hired. WFHbook now remembers when it first saw each job at each company, even when it's reposted as a new listing, and marks jobs listed 45 days or more with an orange "Listed 60 days". It also spots **talent pool** postings, which collect applications for "future opportunities" rather than a job open today.
 - Details explain what it means, Top picks steer away from these jobs, and Filters › Requirements can **hide likely ghost jobs**.

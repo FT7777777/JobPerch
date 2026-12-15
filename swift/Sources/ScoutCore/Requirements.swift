@@ -85,6 +85,8 @@ private let otherRules = rules([
     (#"\b(life|health|life and health|property (and|&) casualty|p&c|insurance)\s+(insurance\s+)?licen[sc]e\b"#, "Insurance license"),
     (#"\b(cpc|ccs|cpb|cbcs|rhit|crcr|chaa)\b"#, "Billing or coding certification"),
     (#"\b(pass|complete)[^.]{0,30}\b(typing|skills|assessment) (test|assessment)\b|\bassessment (is )?required\b"#, "Skills test"),
+    (#"\b(cover letter (is )?(required|must be (included|attached|submitted))|(include|attach|submit|upload) (a |your )?cover letter|cover letters? (are )?required)\b"#, "Cover letter"),
+    (#"\b(hirevue|spark hire|one[- ]way video|recorded video (interview|responses?)|video (interview|assessment) (is )?required|record (a |short )?video)\b"#, "Recorded video interview"),
     (#"\b(talent (pool|community|pipeline)|pipeline (role|requisition|posting|position)|evergreen (role|requisition|posting|position)|future (openings|opportunities|positions|needs)|not (an|a currently) (active|open) (opening|position|role)|always accepting applications|continuously accepting)\b"#, "Talent pool (not a specific opening)"),
 ])
 

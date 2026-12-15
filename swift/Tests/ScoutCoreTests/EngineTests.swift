@@ -175,6 +175,32 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(r.newJobs, 12); XCTAssertEqual(r.searches, 1); XCTAssertEqual(r.scamsBlocked, 4)
         XCTAssertEqual(r.impersonated.first?.name, "Amazon")
         XCTAssertTrue(r.headline.contains("3 applications"))
+        // Time spent and energy check-ins.
+        st.tracker["a"]?.minutes = 12; st.tracker["b"]?.minutes = 20
+        st.energyLog[dayKey(now)] = 5; st.energyLog[dayKey(now.addingTimeInterval(-86400))] = 4; st.energyLog[dayKey(now.addingTimeInterval(-2 * 86400))] = 1
+        st.energyLog[dayKey(now.addingTimeInterval(-9 * 86400))] = 3   // too long ago
+        let r2 = weekReport(st, history: [h], now: now)
+        XCTAssertEqual(r2.minutesSpent, 32); XCTAssertEqual(r2.timedApps, 2); XCTAssertEqual(r2.averageMinutes, 16)
+        XCTAssertEqual(r2.energy.count, 3); XCTAssertEqual(r2.drainedDays, 2)
+        XCTAssertEqual(r2.energy.last?.level, 5)
+        XCTAssertTrue(r2.headline.contains("32 min applying"))
+    }
+
+    func testEffort() {
+        var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
+        XCTAssertEqual(effortOf(quick).level, 1)
+        XCTAssertEqual(effortOf(quick).label, "Quick apply")
+        var hard = Job(id: "h", title: "Claims Processor", company: "B"); hard.applyMins = 25; hard.applyVia = "Workday"
+        hard.reqs = jobRequirements("Please attach a cover letter. Candidates complete a HireVue video interview and must pass a typing test.")
+        XCTAssertTrue(hard.reqs.other.contains("Cover letter"))
+        XCTAssertTrue(hard.reqs.other.contains("Recorded video interview"))
+        XCTAssertEqual(effortOf(hard).level, 3)
+        XCTAssertGreaterThan(effortOf(hard).minutes, 60)
+        var mid = Job(id: "m", title: "Data Entry", company: "C"); mid.applyMins = 20
+        XCTAssertEqual(effortOf(mid).level, 1)
+        mid.reqs.other = ["Skills test"]
+        XCTAssertEqual(effortOf(mid).level, 2)
+        XCTAssertEqual(durationText(200), "3 h 20 min"); XCTAssertEqual(durationText(45), "45 min"); XCTAssertEqual(durationText(120), "2 h")
     }
 
     func testAlerts() {
