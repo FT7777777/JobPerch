@@ -819,3 +819,104 @@ struct InterviewTimeSheet: View {
         }
     }
 }
+
+/// What the jobs in your latest search say about each kind of work.
+struct InsightsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let jobs = model.results.filter { !model.isHidden($0) }
+        let m = marketInsights(jobs)
+        let mine = Set(model.state.resumeProfile?.categories.prefix(3).map { $0 } ?? [])
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Job market insights").font(.sLargeTitle.bold())
+                        Text("From the \(m.total) jobs in your latest search").font(.sCallout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                if m.total == 0 {
+                    Text("Run a search first, then come back to see typical pay and more for each kind of job.").foregroundStyle(.secondary)
+                } else {
+                    HStack(spacing: 12) {
+                        tile(hourlyText(m.medianPay), "typical pay", .green)
+                        tile("\(m.healthShare)%", "with health insurance", .pink)
+                        tile("\(m.noDegreeShare)%", "no degree needed", .teal)
+                        tile("\(m.quickShare)%", "quick to apply", .orange)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("By job type").font(.sTitle3.bold())
+                        Text("Typical pay is the middle of the jobs that list pay; the range is the middle half. Click a type to see its jobs.")
+                            .font(.sCaption).foregroundStyle(.secondary)
+                        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                            GridRow {
+                                Text("Job type"); Text("Jobs"); Text("Typical pay"); Text("Range"); Text("Health ins."); Text("No degree"); Text("Daytime")
+                            }
+                            .font(.sCaption.bold()).foregroundStyle(.secondary)
+                            Divider().gridCellColumns(7)
+                            ForEach(m.types) { t in
+                                GridRow {
+                                    Button {
+                                        var x = model.settings; x.filterCategories = [t.category]; model.settings = x
+                                        model.page = .jobs; dismiss()
+                                    } label: {
+                                        HStack(spacing: 4) {
+                                            if mine.contains(t.category) { Image(systemName: "star.fill").foregroundStyle(.yellow).help("Matches your resume") }
+                                            Text(t.category).lineLimit(1)
+                                        }
+                                    }
+                                    .buttonStyle(.link)
+                                    Text("\(t.jobs)").monospacedDigit()
+                                    Text(hourlyText(t.medianPay)).foregroundStyle(.green).monospacedDigit()
+                                    Text(t.withPay >= 3 ? hourlyText(t.lowPay).replacingOccurrences(of: "/hr", with: "") + "–" + hourlyText(t.highPay) : "—")
+                                        .foregroundStyle(.secondary).monospacedDigit()
+                                    Text("\(t.share(t.healthInsurance))%").monospacedDigit()
+                                    Text("\(t.share(t.noDegree))%").monospacedDigit()
+                                    Text("\(t.share(t.dayHours))%").monospacedDigit()
+                                }
+                                .font(.sCallout)
+                            }
+                        }
+                    }
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+
+                    if !m.topPayers.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Best-paying companies").font(.sTitle3.bold())
+                            ForEach(m.topPayers) { c in
+                                HStack {
+                                    Button(c.company) { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.companySheet = CompanyRef(name: c.company) } }
+                                        .buttonStyle(.link)
+                                    Spacer()
+                                    Text(hourlyText(c.medianPay, yearly: true)).foregroundStyle(.green).monospacedDigit()
+                                    Text("· \(c.jobs) job\(c.jobs == 1 ? "" : "s")").foregroundStyle(.secondary)
+                                }
+                                .font(.sCallout)
+                            }
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                    }
+                    Text("Health insurance, degree and hours come from what postings say, so the real numbers may be a little higher. Use typical pay as a guide when a job asks for your pay expectations.")
+                        .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(24)
+        }
+        .frame(width: 820, height: 680)
+        .background { AppBackdrop() }
+    }
+
+    private func tile(_ value: String, _ label: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.system(size: 22 * TextScale.factor, weight: .bold, design: .rounded)).foregroundStyle(color)
+            Text(label).font(.sCaption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 10)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        .glassCard(cornerRadius: 12)
+    }
+}

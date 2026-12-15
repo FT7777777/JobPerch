@@ -506,6 +506,8 @@ final class AppModel {
         center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }
 
+    /// Shows Job market insights.
+    var showInsights = false
     /// Shows the Your week summary.
     var showWeek = false
     /// The last 7 days, next to the 7 before.

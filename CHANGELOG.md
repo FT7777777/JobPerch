@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.3 — Dec 14, 2026
+- **Job market insights**, from the jobs in your latest search (click Insights under the job count on Jobs, or Search › Job Market Insights…):
+  - overall typical pay, and how many jobs come with health insurance, need no degree, or are quick to apply
+  - for each job type: how many jobs, typical pay and the usual range, health insurance, no degree, and daytime hours (no nights or weekends). Types that match your resume get a star; click one to see its jobs.
+  - the best-paying companies, with yearly pay for full-time work; click one to see its page
+- Handy for deciding which kinds of jobs are worth your energy, and for knowing what to say when a job asks for your pay expectations.
+
 ## 2.3.2 — Dec 14, 2026
 - **Interviews on your calendar.** On Applied, an application marked Interview has **Set interview time**: pick the date, time and length, and paste the meeting link or phone number. **Save and add to Calendar** opens it in the Mac's Calendar app (one click to add), with an alert an hour before. Setting a time also marks the application as Interview.
 - **A reminder an hour before** each interview, pointing you to your prep.

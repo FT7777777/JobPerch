@@ -640,7 +640,12 @@ struct FilterBar: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(count) jobs").font(.sTitle2.bold())
-                    Text("\(companies) companies · \(new) new").font(.sCallout).foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text("\(companies) companies · \(new) new").font(.sCallout).foregroundStyle(.secondary)
+                        Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }
+                            .buttonStyle(.link).font(.sCallout)
+                            .help("Typical pay, benefits and more for each job type in your search")
+                    }
                 }
                 Spacer()
                 Picker(selection: model.binding(\.sortBy)) {

@@ -205,6 +205,27 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(companyResearchLinks("Acme").count, 6)
     }
 
+    func testInsights() {
+        func job(_ id: String, _ cat: String, _ pay: Double, _ company: String, health: Bool = false, degree: String = "No degree required") -> Job {
+            var j = Job(id: id, title: "Agent", company: company); j.category = cat; j.payHourly = pay; j.degree = degree
+            if health { j.reqs.benefits = ["Health insurance"] }
+            return j
+        }
+        let jobs = [job("1", Cat.chat, 16, "A", health: true), job("2", Cat.chat, 18, "B"), job("3", Cat.chat, 20, "C", health: true), job("4", Cat.chat, 0, "D"),
+                    job("5", Cat.health, 22, "E", degree: "Degree required"), job("6", Cat.health, 24, "E")]
+        let m = marketInsights(jobs)
+        XCTAssertEqual(m.total, 6)
+        XCTAssertEqual(m.types.first?.category, Cat.chat)
+        let chat = m.types.first { $0.category == Cat.chat }!
+        XCTAssertEqual(chat.jobs, 4); XCTAssertEqual(chat.withPay, 3)
+        XCTAssertEqual(chat.medianPay, 18); XCTAssertEqual(chat.lowPay, 17); XCTAssertEqual(chat.highPay, 19)
+        XCTAssertEqual(chat.share(chat.healthInsurance), 50)
+        XCTAssertEqual(m.topPayers.first?.company, "E"); XCTAssertEqual(m.topPayers.first?.medianPay, 23)
+        XCTAssertEqual(m.noDegreeShare, 83)
+        XCTAssertEqual(hourlyText(18), "$18/hr"); XCTAssertEqual(hourlyText(18.5, yearly: true), "$18.50/hr (~$38k/yr)")
+        XCTAssertEqual(marketInsights([]).total, 0)
+    }
+
     func testEffort() {
         var quick = Job(id: "q", title: "Chat Agent", company: "A"); quick.applyMins = 6; quick.applyVia = "Lever"
         XCTAssertEqual(effortOf(quick).level, 1)

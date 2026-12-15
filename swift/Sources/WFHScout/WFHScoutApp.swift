@@ -58,6 +58,7 @@ struct WFHScoutApp: App {
                 Button(model.state.resumeName.isEmpty ? "Add Your Resume…" : "Replace Your Resume…") { model.pickingResume = true }
                     .keyboardShortcut("u", modifiers: [.command, .shift])
                 Button("Your Week…") { model.page = .applied; model.showWeek = true }
+                Button("Job Market Insights…") { model.page = .jobs; model.showInsights = true }
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
@@ -226,6 +227,7 @@ struct ContentView: View {
             }
         }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
+        .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(isPresented: Binding(get: { model.showWeek }, set: { model.showWeek = $0 })) { WeekReportView().environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(item: Binding(get: { model.interviewSheet }, set: { model.interviewSheet = $0 })) { r in InterviewTimeSheet(id: r.id).environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(item: Binding(get: { model.resumeFit }, set: { model.resumeFit = $0 })) { _ in ResumeFitSheet().environment(model).modifier(AppLook(s: model.settings)) }
