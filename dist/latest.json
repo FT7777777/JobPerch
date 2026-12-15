@@ -1,7 +1,7 @@
 {
- "version": "2.2.5",
- "notes": "**Filter by requirements.** Filters \u203a Requirements can now:   - **Hide jobs that won't work on a Mac** (on by default, since WFHbook runs on a Mac; turn it off if you also have a Windows PC)   - show **only jobs with health insurance**   - **hide night and overnight shifts**   - **hide jobs that need weekends**   - **hide independent contractor (1099) jobs**",
- "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "27c1ddbd73b88d97a6c34400407f1810bb59849436f51090766560e9e5172574",
- "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
+ "version": "2.2.6",
+ "notes": "**Bigger, easier-to-read text.** All text is now a little larger by default (15 pt instead of 13 pt), and the small grey captions grew the most. Settings \u203a Appearance \u203a Text size now really works: Small, Normal, Large and Extra large change every word in WFHbook. (Before, macOS ignored that setting.) Getting ready for the move to a new GitHub address (FT7777777/WFHbook): updates and the shared company list are now checked at both the new and the old address, so updates keep arriving whatever happens.",
+ "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
+ "sha256": "2ebc2a3702e4f0d347cf9d6139e594a1c65559a7fc0afe26da7fd6a1ca4603f9",
+ "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
