@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.1 — Dec 14, 2026
+- **Answers to the questions every application asks**, ready to paste: Tell us about yourself, Why do you want to work for us?, Describe your relevant experience, Tell us about a time you helped a difficult customer, Your strengths, Why remote?, Your home office setup, When can you start?, Salary expectations and Why are you leaving?
+- Copy any of them from a job's … menu › **Copy an answer**, or from Apply mode. Each copy is filled in for that job: the company, the job title, your name, your years and kind of experience (from your resume), your matching skills and the job's schedule.
+- **Salary expectations** works out a number: around three-quarters of the way up the posted range (for example "around $21 an hour" for $18–$22), the posted pay when there's no range, or the typical pay for similar jobs when none is posted.
+- Make the answers your own in **Settings › Answers**. Start from WFHbook's draft or write your own; the "difficult customer" answer has blanks (___) for your own story.
+
 ## 2.3.0 — Dec 14, 2026
 Time and energy: job hunting is tiring work, and WFHbook now helps you spend your energy where it counts.
 - **Effort per job.** Every job shows how much an application will take before you start: **Quick apply**, **Medium effort** or **Draining**, with the minutes. It counts the length of the hiring site's form, plus skills or typing tests, required cover letters and recorded video interviews (like HireVue), which WFHbook now spots in postings. Details list what goes into it.

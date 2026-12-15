@@ -353,6 +353,12 @@ final class AppModel {
         store.persistSoon(); reload()
     }
 
+    /// An answer to a common application question, filled in for this job.
+    func answer(_ q: ApplicationQuestion, for j: Job) -> String {
+        fillAnswer(q, saved: settings.answers[q.key],
+                   AnswerContext(job: j, profile: state.resumeProfile, details: settings.myDetails, typicalHourly: typicalPay[j.category] ?? 0))
+    }
+
     /// Today's energy check-in (1 fresh … 5 drained), if any.
     var todayEnergy: Int? { state.energyLog[dayKey()] }
     func setEnergy(_ level: Int) {

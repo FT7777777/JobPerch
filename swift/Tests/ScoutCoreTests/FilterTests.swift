@@ -152,6 +152,32 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(jobRequirements("We are hiring 20 agents to start on January 5.").other.contains { $0.hasPrefix("Talent pool") })
     }
 
+    func testAnswers() {
+        var p = ResumeProfile(); p.years = 6; p.categories = [Cat.health, Cat.service]; p.skills = ["Epic", "Excel", "Salesforce"]
+        var j = Job(id: "1", title: "Medical Billing Specialist", company: "Peach Health"); j.pay = "$18–$22/hr"; j.skills = ["Epic", "Excel"]
+        j.reqs.schedule = ["Monday–Friday", "Day shift", "40 hrs/week"]
+        let c = AnswerContext(job: j, profile: p, details: ["name": "Jordan Smith"])
+        let q = { (k: String) in applicationQuestions.first { $0.key == k }! }
+        let tell = fillAnswer(q("tell"), saved: nil, c)
+        XCTAssertTrue(tell.contains("I'm Jordan Smith"))
+        XCTAssertTrue(tell.contains("6 years of experience in healthcare admin & billing and customer service & support"))
+        XCTAssertTrue(tell.contains("Medical Billing Specialist position at Peach Health"))
+        XCTAssertFalse(tell.contains("{"))
+        XCTAssertTrue(fillAnswer(q("experience"), saved: nil, c).contains("Epic and Excel"))
+        XCTAssertTrue(fillAnswer(q("availability"), saved: nil, c).contains("Monday through Friday and Day shift"))
+        let salary = fillAnswer(q("salary"), saved: nil, c)
+        XCTAssertTrue(salary.contains("$18–$22 an hour"))
+        XCTAssertTrue(salary.contains("$21 an hour"))
+        // Your own words win, still filled in.
+        XCTAssertEqual(fillAnswer(q("why_company"), saved: "I love {company}.", c), "I love Peach Health.")
+        // No resume: still reads naturally.
+        let bare = fillAnswer(q("tell"), saved: nil, AnswerContext(job: j, profile: nil, details: [:]))
+        XCTAssertTrue(bare.contains("hands-on experience"))
+        XCTAssertFalse(bare.contains("{"))
+        XCTAssertTrue(salaryAsk(pay: "", typicalHourly: 18.4).contains("$18.50 an hour"))
+        XCTAssertTrue(salaryAsk(pay: "$45,000–$55,000/yr", typicalHourly: 0).contains("$53,000 a year"))
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")

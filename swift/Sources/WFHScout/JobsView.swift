@@ -356,6 +356,7 @@ struct JobRow: View {
                                 Text("Add them in Settings › My details")
                             }
                         }
+                        AnswersMenu(job: j)
                         Button("Copy a cover note") { copyText(coverNote(j, model)); model.tally(Counter.coverNotes); model.show("Cover note copied. Paste it and make it yours") }
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
@@ -957,6 +958,7 @@ struct ApplyModeView: View {
                     Button { next() } label: { Label("Skip", systemImage: "forward") }.keyboardShortcut(.rightArrow, modifiers: [])
                     Button { model.markApplied(j); applied += 1; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
+                    AnswersMenu(job: j).fixedSize()
                     Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square").font(.sHeadline) }
                         .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                 }
@@ -1207,5 +1209,26 @@ struct RequirementsSection: View {
                 }
             }
         }
+    }
+}
+
+/// Copies an answer to a common application question, filled in for this job.
+struct AnswersMenu: View {
+    @Environment(AppModel.self) private var model
+    let job: Job
+    var body: some View {
+        Menu {
+            ForEach(applicationQuestions) { q in
+                Button(q.question) {
+                    copyText(model.answer(q, for: job))
+                    model.show(q.draft.contains("___") && (model.settings.answers[q.key] ?? "").isEmpty
+                               ? "Answer copied. Fill in the blanks (___) with your own story"
+                               : "Answer copied. Paste it into the application")
+                }
+            }
+            Divider()
+            SettingsLink { Text("Edit my answers… (Settings › Answers)") }
+        } label: { Label("Copy an answer", systemImage: "text.bubble") }
+        .help("Answers to the questions applications ask, filled in for \(job.company)")
     }
 }

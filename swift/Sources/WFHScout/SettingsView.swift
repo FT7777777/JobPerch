@@ -17,6 +17,7 @@ struct SettingsView: View {
             BehaviorSettings().tabItem { Label("Apply & links", systemImage: "cursorarrow.click") }
             ResumeSettings().tabItem { Label("Resume", systemImage: "doc.text") }
             MyDetailsSettings().tabItem { Label("My details", systemImage: "person.text.rectangle") }
+            AnswersSettings().tabItem { Label("Answers", systemImage: "text.bubble") }
             ComfortSettings().tabItem { Label("Comfort & data", systemImage: "sparkles") }
         }
         if embedded { tabs.padding(16) } else { tabs.frame(width: 760, height: 620) }
@@ -494,4 +495,41 @@ struct MyDetailsSettings: View {
     private func binding(_ key: String) -> Binding<String> {
         Binding(get: { model.settings.myDetails[key] ?? "" }, set: { v in var x = model.settings; x.myDetails[key] = v; model.settings = x })
     }
+}
+
+/// Your answers to the questions applications ask. Empty answers use WFHbook's draft.
+struct AnswersSettings: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Form {
+            Section {
+                Text("Write each answer once and copy it into any application from the job's … menu › Copy an answer. Leave one empty to use WFHbook's draft. These are filled in for each job: {company}, {title}, {name}, {years} of experience, {experience}, {skills} and {schedule}; the salary answer works out {ask} from the job's posted pay. Your answers stay on this Mac.")
+                    .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(applicationQuestions) { q in
+                Section(q.question) {
+                    let mine = model.settings.answers[q.key] ?? ""
+                    ZStack(alignment: .topLeading) {
+                        TextEditor(text: binding(q.key)).font(.sBody).frame(minHeight: 80)
+                        if mine.isEmpty {
+                            Text(q.draft).font(.sBody).foregroundStyle(.tertiary).padding(.horizontal, 5).padding(.vertical, 1).allowsHitTesting(false)
+                        }
+                    }
+                    HStack {
+                        if mine.isEmpty {
+                            Button("Start from the draft") { set(q.key, q.draft) }
+                            Text(q.draft.contains("___") ? "Fill in the blanks (___) with a real moment of yours." : "Using WFHbook's draft.").font(.sCaption).foregroundStyle(.secondary)
+                        } else {
+                            Button("Go back to the draft") { set(q.key, "") }
+                        }
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+    private func binding(_ key: String) -> Binding<String> {
+        Binding(get: { model.settings.answers[key] ?? "" }, set: { set(key, $0) })
+    }
+    private func set(_ key: String, _ v: String) { var x = model.settings; x.answers[key] = v; model.settings = x }
 }
