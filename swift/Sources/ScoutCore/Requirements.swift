@@ -183,3 +183,20 @@ public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
     }
     return nil
 }
+
+// MARK: - Searching within jobs
+
+private func squashText(_ s: String) -> String {
+    String(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }.map(Character.init))
+}
+
+/// Does a job match what was typed in the search box? Every word must appear somewhere: title, company, pay, location,
+/// summary, skills, job type, requirements, schedule, setup or benefits. Punctuation is ignored ("401k" finds "401(k)").
+public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
+    let words = squashText(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+    guard !words.isEmpty else { return true }
+    let r = j.reqs
+    let hay = squashText(([j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet] + j.skills
+        + r.experience + r.schedule + r.setup + r.other + r.benefits).joined(separator: " "))
+    return words.allSatisfy { hay.contains($0) }
+}

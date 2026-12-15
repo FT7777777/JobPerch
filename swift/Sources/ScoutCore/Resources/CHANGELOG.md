@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.18 — Dec 15, 2026
+- **A smarter search box.** The search at the top of Jobs now looks through each job's summary, skills, requirements, schedule and benefits as well as its title, company and pay, so you can type things like "spanish", "401k", "no experience", "weekends" or "Epic". Every word you type has to match, and punctuation doesn't matter ("401k" finds "401(k)").
+
 ## 2.3.17 — Dec 15, 2026
 - **"Applied here before."** Jobs at companies you've already applied to say when ("Applied here 5 days ago"), and if it looks like the very same job, reposted, it says "Applied to this job 5 days ago" in orange. Clicking Apply on a job you already applied to in the last 30 days gives you a heads-up too. Applying twice to the same role can look careless to a recruiter.
 - **Saved jobs don't get forgotten:** Today reminds you about jobs you saved 4 or more days ago and haven't applied to yet, before they close.

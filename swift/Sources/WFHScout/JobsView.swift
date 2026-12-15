@@ -57,7 +57,7 @@ struct JobsView: View {
         .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
         .onKeyPress(phases: .down) { press in handleKey(press, ordered, proxy) }
         }
-        .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Filter by title, company or pay")
+        .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Search jobs: title, company, skills, benefits…")
         .sheet(item: $applyQueue) { q in
             ApplyModeView(queue: q.jobs).environment(model).modifier(AppLook(s: model.settings))
         }
@@ -162,7 +162,7 @@ struct JobsView: View {
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             if j.stars < s.minStars { return false }
             if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
-            if !q.isEmpty && !(j.title + " " + j.company + " " + j.pay + " " + j.location).lowercased().contains(q) { return false }
+            if !q.isEmpty && !jobMatchesQuery(j, q) { return false }
             return true
         }
         switch s.sortBy {

@@ -178,6 +178,20 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(salaryAsk(pay: "$45,000–$55,000/yr", typicalHourly: 0).contains("$53,000 a year"))
     }
 
+    func testJobSearchBox() {
+        var j = Job(id: "1", title: "Customer Care Representative", company: "Acme Health"); j.pay = "$18/hr"; j.skills = ["Epic"]
+        j.reqs = jobRequirements("Bilingual Spanish preferred. No experience required. Health insurance and 401(k). Weekends required.")
+        XCTAssertTrue(jobMatchesQuery(j, "acme"))
+        XCTAssertTrue(jobMatchesQuery(j, "Spanish"))
+        XCTAssertTrue(jobMatchesQuery(j, "401k"))
+        XCTAssertTrue(jobMatchesQuery(j, "no experience"))
+        XCTAssertTrue(jobMatchesQuery(j, "care weekends"))
+        XCTAssertTrue(jobMatchesQuery(j, "epic"))
+        XCTAssertFalse(jobMatchesQuery(j, "french"))
+        XCTAssertFalse(jobMatchesQuery(j, "acme french"), "every word has to match")
+        XCTAssertTrue(jobMatchesQuery(j, "  "))
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")
