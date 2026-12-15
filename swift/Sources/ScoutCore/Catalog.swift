@@ -40,11 +40,12 @@ public enum Catalog {
         let st = store.state
         guard st.settings.useCatalog else { return [] }
         if !force, let t = st.catalogUpdated, Date().timeIntervalSince(t) < 20 * 3600 { return [] }
-        var found: CatalogFile?
+        var found: (data: Data, file: CatalogFile)?
         for url in remoteURLs {
-            if let d = try? await Net.data(url), let c = try? JSONDecoder().decode(CatalogFile.self, from: d) { found = c; break }
+            if let d = try? await Net.data(url), let c = try? JSONDecoder().decode(CatalogFile.self, from: d) { found = (d, c); break }
         }
-        guard let cat = found else { return [] }
+        guard let f = found else { return [] }
+        let d = f.data, cat = f.file
         try? d.write(to: localFile(store), options: .atomic)
         var added: [String] = []
         store.write { cs, state, _ in
