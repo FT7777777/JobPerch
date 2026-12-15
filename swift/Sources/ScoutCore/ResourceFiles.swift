@@ -1,6 +1,6 @@
 import Foundation
 
-/// Finds files shipped with the app. Inside "WFH Scout.app" they live in Contents/Resources/WFHScout_ScoutCore.bundle;
+/// Finds files shipped with the app. Inside "WFHbook.app" they live in Contents/Resources/WFHScout_ScoutCore.bundle;
 /// in tests they're found through Bundle.module. (Bundle.module alone looks at the app's top level and would crash.)
 enum ResourceFiles {
     static func url(_ name: String, _ ext: String) -> URL? {

@@ -13,7 +13,7 @@ struct CheckJobView: View {
                               link: model.checkLink, company: model.checkCompany)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Got a job offer by text, email or message? Paste it here and WFH Scout checks it for the signs of a job scam. Nothing you paste leaves your Mac.")
+                Text("Got a job offer by text, email or message? Paste it here and WFHbook checks it for the signs of a job scam. Nothing you paste leaves your Mac.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -69,7 +69,7 @@ struct CheckJobView: View {
                 Button("Don't include") { model.checkPageText = "" }.buttonStyle(.link)
             } else {
                 Button { Task { await readPage() } } label: { Label("Read the link's page too", systemImage: "doc.text.magnifyingglass") }
-                    .help("WFH Scout downloads the page's text (nothing is clicked or submitted) and checks the whole posting")
+                    .help("WFHbook downloads the page's text (nothing is clicked or submitted) and checks the whole posting")
                 if readFailed { Text("Couldn't read that page. Some sites only show jobs in a browser.").font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
@@ -177,7 +177,7 @@ private struct ResultCard: View {
     private func copyReport() {
         let l = look
         let title = l.2, advice = l.3
-        var lines = ["WFH Scout job check: \(title)", advice]
+        var lines = ["WFHbook job check: \(title)", advice]
         if !result.redFlags.isEmpty { lines.append(""); lines.append("Warning signs:"); lines += result.redFlags.map { "• " + $0 } }
         if !goodSigns.isEmpty { lines.append(""); lines.append("Good signs:"); lines += goodSigns.map { "• " + $0 } }
         if !result.links.isEmpty { lines.append(""); lines.append("Links: " + result.links.joined(separator: ", ")) }

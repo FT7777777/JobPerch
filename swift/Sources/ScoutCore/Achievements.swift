@@ -298,9 +298,9 @@ private let allDefs: [Def] = {
     d += family("sites", "Searching", "safari", [1, 10, 25, 50, 100, 250], names: ["Explorer of the Web", "Site Hopper", "Browser Pro", "Net Caster", "Everywhere at Once", "Omnipresent"],
                 { "Open \(plural($0, "job site search", "job site searches")) from More Job Sites" }, { $0.counters[Counter.sitesOpened] ?? 0 })
     d += family("discovered", "Your setup", "binoculars", [1, 10, 50, 100, 500], names: ["Trailfinder", "Scout's Honor", "Cartographer", "Pioneer", "Discoverer"],
-                { "Have WFH Scout find \(plural($0, "new company", "new companies")) on its own" }, { $0.counters[Counter.discovered] ?? 0 })
+                { "Have WFHbook find \(plural($0, "new company", "new companies")) on its own" }, { $0.counters[Counter.discovered] ?? 0 })
     d += family("boardsfound", "Your setup", "list.bullet.rectangle.portrait", [1, 3, 10], names: ["New Board", "Board Collector", "Board Baron"],
-                { "Have WFH Scout find \(plural($0, "new job board")) on its own" }, { $0.counters[Counter.boardsFound] ?? 0 })
+                { "Have WFHbook find \(plural($0, "new job board")) on its own" }, { $0.counters[Counter.boardsFound] ?? 0 })
     d += family("systems", "Applying", "square.grid.3x3", [2, 3, 5, 8, 12], names: ["Two Systems", "System Savvy", "Portal Pro", "Platform Master", "Seen Them All"],
                 { "Apply through \($0) different hiring systems or job boards" }, { $0.systems })
     d += family("weekstreak", "Streaks", "calendar.badge.plus", [2, 4, 8, 12, 26, 52], names: ["Two Good Weeks", "Month of Effort", "Two-Month Run", "Quarter Strong", "Half-Year Habit", "Year-Round Hustle"],

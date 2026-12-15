@@ -107,7 +107,7 @@ struct AlertsSection: View {
                 Button { editing = JobAlert(name: "New alert", minStars: 4) } label: { Label("New alert", systemImage: "bell.badge") }
                     .buttonStyle(.borderedProminent)
             }
-            Text("After every search, WFH Scout tells you about new jobs that match an alert, even when the app is in the background.")
+            Text("After every search, WFHbook tells you about new jobs that match an alert, even when the app is in the background.")
                 .font(.callout).foregroundStyle(.secondary)
             if model.settings.alerts.isEmpty {
                 Text("No alerts yet. Click New alert to make one.").foregroundStyle(.secondary).padding(14)

@@ -170,7 +170,7 @@ final class AppModel {
         // Update first (it may restart the app), then the shared list, then a search if results are old.
         if let v = UserDefaults.standard.string(forKey: "justUpdatedTo") {
             UserDefaults.standard.removeObject(forKey: "justUpdatedTo")
-            if v == AppInfo.version { show("Updated to WFH Scout \(v) ✓") }
+            if v == AppInfo.version { show("Updated to WFHbook \(v) ✓") }
         }
         lastUpdateCheck = Date()
         update = await updater.check()
@@ -225,7 +225,7 @@ final class AppModel {
         if settings.searchDoneSound { play(settings.searchSound) }
         checkAlerts()
         if settings.notify && settings.notifySearchDone && newCount == 0 && !NSApp.isActive {
-            notify(title: "Search finished", body: "\(total) jobs in WFH Scout, no new ones this time.")
+            notify(title: "Search finished", body: "\(total) jobs in WFHbook, no new ones this time.")
         }
         if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
         // Look for new employers and job boards in the background (at most once a day).
@@ -247,7 +247,7 @@ final class AppModel {
         let top = fresh.max { $0.stars < $1.stars } ?? first
         let c = UNMutableNotificationContent()
         c.title = "\(fresh.count) new remote job\(fresh.count == 1 ? "" : "s")"
-        c.body = top.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in WFH Scout"
+        c.body = top.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in WFHbook"
         if settings.notifySound { c.sound = .default }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
@@ -397,7 +397,7 @@ final class AppModel {
         guard let fire = Calendar.current.date(from: when), fire > Date() else { return }
         let c = UNMutableNotificationContent()
         c.title = today == 0 ? "No applications yet today" : "\(goal - today) more to reach today's goal"
-        c.body = "You've applied to \(today) of \(goal) today. Open WFH Scout to find a few good ones."
+        c.body = "You've applied to \(today) of \(goal) today. Open WFHbook to find a few good ones."
         if settings.notifySound { c.sound = .default }
         center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
     }
@@ -562,7 +562,7 @@ final class AppModel {
         if searching { scanner.stop() }
         store.persist()   // nothing is lost when the app reopens
         store.autoBackup("Before update to \(update.latest)")   // and a full backup, just in case
-        show("Updating WFH Scout to \(update.latest)…")
+        show("Updating WFHbook to \(update.latest)…")
         let st = store
         if let why = await updater.install(update, log: { st.log($0) }) {
             show("Couldn't update right now: \(why). It'll try again later.")

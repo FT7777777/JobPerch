@@ -90,15 +90,15 @@ struct Updater: Sendable {
         guard run(exe.path, ["--self-test"], timeout: 60) == 0 else { return fail("the new version didn't pass its start-up test") }
         // 5. Swap, keeping the old copy as a backup.
         let current = URL(fileURLWithPath: Bundle.main.bundlePath)
-        var target = current.path.hasPrefix("/Applications/") ? current : URL(fileURLWithPath: "/Applications/WFH Scout.app")
+        var target = current.path.hasPrefix("/Applications/") ? current : URL(fileURLWithPath: "/Applications/" + AppInfo.appFile)
         let backupDir = Store.defaultDir().appendingPathComponent("previous-version")
         try? fm.removeItem(at: backupDir)
         try? fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
-        let backup = backupDir.appendingPathComponent("WFH Scout.app")
+        let backup = backupDir.appendingPathComponent(AppInfo.appFile)
         if !fm.isWritableFile(atPath: target.deletingLastPathComponent().path) {
             let mine = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
             try? fm.createDirectory(at: mine, withIntermediateDirectories: true)
-            target = mine.appendingPathComponent("WFH Scout.app")
+            target = mine.appendingPathComponent(AppInfo.appFile)
         }
         if fm.fileExists(atPath: target.path) {
             do { try fm.moveItem(at: target, to: backup) } catch { return fail("couldn't move the current version aside") }
@@ -151,11 +151,12 @@ enum SelfInstall {
     @MainActor
     static func runIfNeeded() -> Bool {
         let path = Bundle.main.bundlePath
+        if renameIfNeeded(path) { return true }
         guard !path.hasPrefix("/Applications/") else { cleanup(); return false }
         let fromDisk = path.hasPrefix("/Volumes/") || path.contains("AppTranslocation") || path.contains("/Downloads/") || path.contains("/Desktop/")
         guard fromDisk else { return false }
         let fm = FileManager.default
-        let target = "/Applications/WFH Scout.app"
+        let target = "/Applications/" + AppInfo.appFile
         let trash = fm.temporaryDirectory.appendingPathComponent("old-\(UUID().uuidString).app").path
         if fm.fileExists(atPath: target) { try? fm.moveItem(atPath: target, toPath: trash) }
         guard run("/usr/bin/ditto", [path, target]) == 0 else { return false }
@@ -164,23 +165,55 @@ enum SelfInstall {
         return true
     }
 
-    /// Ejects a mounted WFH Scout installer and moves the old "Remote Job Finder" app to the Trash.
+    /// The app used to be called WFH Scout, and older copies install updates under that name.
+    /// Renames "WFH Scout.app" to "WFHbook.app" where it sits, keeps the morning search pointing at it, and reopens.
+    @MainActor
+    static func renameIfNeeded(_ path: String) -> Bool {
+        let fm = FileManager.default
+        let here = URL(fileURLWithPath: path)
+        guard here.lastPathComponent == "WFH Scout.app", fm.isWritableFile(atPath: here.deletingLastPathComponent().path) else { return false }
+        let target = here.deletingLastPathComponent().appendingPathComponent(AppInfo.appFile)
+        if fm.fileExists(atPath: target.path) { try? fm.trashItem(at: target, resultingItemURL: nil) }
+        guard (try? fm.moveItem(at: here, to: target)) != nil else { return false }
+        MorningSearch.repoint(to: target)
+        relaunch(target)
+        return true
+    }
+
+    /// Ejects a mounted WFHbook (or WFH Scout) installer and moves the old "Remote Job Finder" app to the Trash.
     static func cleanup() {
         Task.detached {
             let fm = FileManager.default
-            for v in (try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? [] where v.hasPrefix("WFH Scout") || v.hasPrefix("WFH_SCOUT") {
+            for v in (try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? [] where v.hasPrefix("WFHbook") || v.hasPrefix("WFH Scout") || v.hasPrefix("WFH_SCOUT") {
                 run("/usr/sbin/diskutil", ["eject", "/Volumes/" + v])
             }
-            let old = URL(fileURLWithPath: "/Applications/Remote Job Finder.app")
-            if fm.fileExists(atPath: old.path) { try? fm.trashItem(at: old, resultingItemURL: nil) }
+            let me = URL(fileURLWithPath: Bundle.main.bundlePath).standardizedFileURL.path
+            for path in ["/Applications/Remote Job Finder.app", "/Applications/WFH Scout.app"] where path != me {
+                let old = URL(fileURLWithPath: path)
+                if fm.fileExists(atPath: old.path) { try? fm.trashItem(at: old, resultingItemURL: nil) }
+            }
         }
     }
 }
 
-/// A search each morning even when WFH Scout is closed (a LaunchAgent opens it quietly, searches, notifies and quits).
+/// A search each morning even when WFHbook is closed (a LaunchAgent opens it quietly, searches, notifies and quits).
 enum MorningSearch {
     static let label = "com.fahad.wfhscout.autosearch"
     static var plist: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(label).plist") }
+
+    /// After the app moves (the WFHbook rename), points an existing morning search at its new place.
+    static func repoint(to app: URL) {
+        guard let d = try? Data(contentsOf: plist),
+              var dict = (try? PropertyListSerialization.propertyList(from: d, format: nil)) as? [String: Any],
+              var args = dict["ProgramArguments"] as? [String], !args.isEmpty else { return }
+        args[0] = app.appendingPathComponent("Contents/MacOS/WFHScout").path
+        dict["ProgramArguments"] = args
+        guard let out = try? PropertyListSerialization.data(fromPropertyList: dict, format: .xml, options: 0) else { return }
+        let uid = getuid()
+        run("/bin/launchctl", ["bootout", "gui/\(uid)/\(label)"])
+        try? out.write(to: plist)
+        run("/bin/launchctl", ["bootstrap", "gui/\(uid)", plist.path])
+    }
 
     static func set(_ time: String) {
         let uid = getuid()
@@ -188,7 +221,8 @@ enum MorningSearch {
         try? FileManager.default.removeItem(at: plist)
         guard time != "off", let colon = time.firstIndex(of: ":"),
               let h = Int(time[..<colon]), let m = Int(time[time.index(after: colon)...]) else { return }
-        let exe = "/Applications/WFH Scout.app/Contents/MacOS/WFHScout"
+        let exe = Bundle.main.bundlePath.hasPrefix("/Applications/") || Bundle.main.bundlePath.contains("/Applications/")
+            ? Bundle.main.bundlePath + "/Contents/MacOS/WFHScout" : "/Applications/" + AppInfo.appFile + "/Contents/MacOS/WFHScout"
         let dict: [String: Any] = [
             "Label": label, "ProgramArguments": [exe, "--auto-search"],
             "StartCalendarInterval": ["Hour": h, "Minute": m], "RunAtLoad": false,
@@ -208,7 +242,7 @@ enum MorningSearch {
             if store.settings.notify && newCount > 0 {
                 let c = UNMutableNotificationContent()
                 c.title = "\(newCount) new remote job\(newCount == 1 ? "" : "s")"
-                c.body = first.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in WFH Scout"
+                c.body = first.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in WFHbook"
                 UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { _ in done.signal() }
             } else { done.signal() }
         }

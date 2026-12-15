@@ -1,6 +1,6 @@
 import Foundation
 
-// The saved data uses the same JSON files and field names as the earlier (Go) version of WFH Scout,
+// The saved data uses the same JSON files and field names as the earlier (Go) version of WFHbook,
 // so switching versions keeps your companies, applications, history and settings.
 
 public struct Company: Codable, Identifiable, Hashable, Sendable {
@@ -17,7 +17,7 @@ public struct Company: Codable, Identifiable, Hashable, Sendable {
     public var lastNote: String = ""
     public var lastFound: Int = 0
     public var lastCheck: Date?
-    /// How this company was added: "" (built in or by you), "auto" (found by WFH Scout), "catalog" (shared list).
+    /// How this company was added: "" (built in or by you), "auto" (found by WFHbook), "catalog" (shared list).
     public var origin: String = ""
 
     public init(id: String, name: String, group: String, url: String, enabled: Bool = true, origin: String = "") {
@@ -337,7 +337,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var notifyAchievements: Bool = true
     /// Notify when a search finishes even without new jobs.
     public var notifySearchDone: Bool = false
-    /// Volume for WFH Scout's sounds.
+    /// Volume for WFHbook's sounds.
     public var soundVolume: Double = 0.8
     /// Keep the Mac from sleeping during a search.
     public var keepAwake: Bool = true

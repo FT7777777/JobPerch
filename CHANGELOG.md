@@ -1,6 +1,9 @@
-# WFH Scout releases
+# WFHbook releases (formerly WFH Scout)
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
+
+## 2.2.0 — Dec 14, 2026
+- **WFH Scout is now WFHbook.** Same app, new name. It updates and renames itself (in Applications and the Dock), and your companies, applications, saved jobs, resume, settings and achievements all come along. If you set up the morning search, it keeps running.
 
 ## 2.1.9 — Dec 14, 2026
 - Adding your resume is now easy to find: an **Add your resume** button on the Jobs page, on the welcome card and at the bottom of the sidebar, plus Search › Add Your Resume… (⇧⌘U). Or just **drag your resume file onto the WFH Scout window**. PDF, Word, RTF and text files all work, and it stays on your Mac.

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="WFH Scout icon">
+  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="WFHbook icon">
 </p>
 
-<h1 align="center">WFH Scout</h1>
+<h1 align="center">WFHbook</h1>
 
 <p align="center">
   <b>Find real, paid remote jobs you can apply for from your state, straight from employers' own career sites.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download WFH Scout</b></a> ·
+  <a href="https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download WFHbook</b></a> ·
   <a href="https://github.com/FT7777777/WFH-Scout/releases">All releases</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
@@ -26,14 +26,14 @@
 
 ---
 
-## Why WFH Scout
+## Why WFHbook
 
-Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. WFH Scout goes straight to the source: it checks **over 1,000 employers' own hiring systems** and **17 free remote job boards**, then keeps only jobs that are:
+Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. WFHbook goes straight to the source: it checks **over 1,000 employers' own hiring systems** and **17 free remote job boards**, then keeps only jobs that are:
 
 - ✅ **Fully remote and open to US residents in your state.** Jobs limited to other states or other countries (like Canada) are left out.
 - 💵 **Paid, recent and still open.** Pay has to be listed. Senior and manager roles are skipped unless you want them.
 - 🛡️ **Real.** Scam signs are filtered out: messaging-app or text interviews, check deposits, equipment purchases, fees, form or chat links, look-alike brands, "tasks for commission" schemes and too-good-to-be-true pay. Each job shows whether its employer is **verified**.
-- 🔍 **Check a Job.** Got an offer by text, email or WhatsApp? Paste it in and WFH Scout tells you if it looks like a scam, and why.
+- 🔍 **Check a Job.** Got an offer by text, email or WhatsApp? Paste it in and WFHbook tells you if it looks like a scam, and why.
 
 It covers 23 job types, with a focus on **call and contact centers, chat and email support, customer service, data entry and admin, and healthcare, insurance and banking work**. Employers include banks and credit unions, insurers and health plans, and contact-center companies like Concentrix, Teleperformance, TTEC, Alorica and TELUS Digital.
 
@@ -69,17 +69,17 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 ## Install
 
-1. [Download the DMG](https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg), open it and double-click **WFH Scout**. It moves itself to Applications.
+1. [Download the DMG](https://github.com/FT7777777/WFH-Scout/raw/main/dist/WFHScout.dmg), open it and double-click **WFHbook**. It moves itself to Applications.
 2. **First time only:** if macOS says it can't check the app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Click **Find Remote Jobs**. That's it.
 
-**Updates install themselves.** WFH Scout checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**.
+**Updates install themselves.** WFHbook checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[1,000+ employer<br/>hiring systems] --> S{WFH Scout}
+    A[1,000+ employer<br/>hiring systems] --> S{WFHbook}
     B[17 remote<br/>job boards] --> S
     S -->|traces each listing<br/>to the employer| C[Checks: remote for your state,<br/>pay listed, recent, open,<br/>no scam signs]
     C --> D[⭐ Rated jobs<br/>on your Mac]
@@ -104,9 +104,9 @@ flowchart LR
 
 **Is it really free?** Yes. No account, no subscription, no ads.
 
-**Is my data private?** Yes. Everything (your applications, saved jobs, resume skills, details) stays on your Mac, in *Library › Application Support › WFH Scout*. The app only contacts employers' hiring sites, job boards and GitHub (for updates and the shared list).
+**Is my data private?** Yes. Everything (your applications, saved jobs, resume skills, details) stays on your Mac, in *Library › Application Support › WFHbook*. The app only contacts employers' hiring sites, job boards and GitHub (for updates and the shared list).
 
-**Does it apply for me?** No. It finds and checks jobs and opens the employer's application page. You apply yourself, and WFH Scout helps you track it.
+**Does it apply for me?** No. It finds and checks jobs and opens the employer's application page. You apply yourself, and WFHbook helps you track it.
 
 **Why can't it search LinkedIn or Indeed directly?** Those sites don't allow apps to read their listings. **Quick searches** open them in your browser, already searched for you.
 
@@ -125,4 +125,4 @@ Releases are built and tested on GitHub Actions ([`swift.yml`](.github/workflows
 
 ## Trademarks
 
-Company and job-site names are used only to identify employers and sites. WFH Scout isn't affiliated with or endorsed by any of them, and it doesn't use their logos.
+Company and job-site names are used only to identify employers and sites. WFHbook isn't affiliated with or endorsed by any of them, and it doesn't use their logos.

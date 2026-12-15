@@ -2,12 +2,12 @@ import Foundation
 
 // MARK: - Discovery on this Mac
 //
-// After searches, WFH Scout looks for new employers and job boards by itself, with no help from GitHub:
+// After searches, WFHbook looks for new employers and job boards by itself, with no help from GitHub:
 //  • Employers seen on job boards whose listings couldn't be traced: it guesses their hiring-system name
 //    (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Breezy), and adds the company if that system
 //    has several openings including US-remote ones.
 //  • Employers whose listings lead to their own careers site: it opens the site to see which hiring system runs it
-//    (Workday, iCIMS, Phenom, UKG and the others WFH Scout reads) and adds the company, so all its jobs get searched.
+//    (Workday, iCIMS, Phenom, UKG and the others WFHbook reads) and adds the company, so all its jobs get searched.
 //  • Job boards: it reads the feed a job site announces on its home page or tries the usual feed addresses (on job
 //    sites it comes across and a starter list), and keeps a feed only if it really lists jobs with a company for each.
 // What it has tried is remembered (discovery.json) and tried again after 30 days, since things change.
@@ -104,7 +104,7 @@ public enum Discovery {
         for n in candidates { st.triedTokens[n.lowercased()] = Date() }
 
         // 1b. Listings that lead to an employer's own careers site: open it and see which hiring system it runs on
-        //     (Workday, iCIMS, Phenom, UKG and the rest WFH Scout can read), so all their jobs can be searched directly.
+        //     (Workday, iCIMS, Phenom, UKG and the rest WFHbook can read), so all their jobs can be searched directly.
         let tried = Set(candidates.map { $0.lowercased() })
         var sites: [String: String] = [:]   // company -> careers link
         for j in results where readers[j.source] == nil && !j.company.isEmpty && !j.followUrl.isEmpty && j.applyVia.isEmpty {
@@ -225,7 +225,7 @@ public enum Discovery {
                 failing[cs[i].id] = since
                 if now.timeIntervalSince(since) > 60 * 86400 {
                     cs[i].enabled = false
-                    cs[i].lastNote = "Switched off by WFH Scout: its careers site stopped working for 2 months. Turn it back on any time."
+                    cs[i].lastNote = "Switched off by WFHbook: its careers site stopped working for 2 months. Turn it back on any time."
                     off.append(cs[i].name)
                     failing[cs[i].id] = nil
                 }

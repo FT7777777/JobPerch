@@ -4,7 +4,7 @@ import Foundation
 //
 // Careers sites put a standard description of each job in their pages (schema.org "JobPosting") so Google can list
 // it. That standard has been stable for over a decade and is used whatever hiring system a site runs, so reading it
-// lets WFH Scout search employers whose system it has never heard of, including systems that don't exist yet.
+// lets WFHbook search employers whose system it has never heard of, including systems that don't exist yet.
 
 private let reLDJSON = Rx(#"(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>"#)
 private let reAnyHref = Rx(#"(?i)href\s*=\s*["']([^"'#]+)["']"#)

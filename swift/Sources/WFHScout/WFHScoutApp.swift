@@ -41,7 +41,7 @@ struct WFHScoutApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        Window("WFH Scout", id: "main") {
+        Window("WFHbook", id: "main") {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 980, minHeight: 640)
@@ -61,7 +61,7 @@ struct WFHScoutApp: App {
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFH Scout is up to date (\(AppInfo.version))") } } }
+                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFHbook is up to date (\(AppInfo.version))") } } }
             }
         }
         SwiftUI.Settings {

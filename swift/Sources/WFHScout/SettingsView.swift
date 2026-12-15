@@ -41,7 +41,7 @@ struct GeneralSettings: View {
                 TextField("Never show these companies", text: wordsBinding(model.binding(\.blockedCompanies)))
             }
             Section("Job list view") {
-                Toggle("Remember sorting, grouping and filters when WFH Scout reopens", isOn: model.binding(\.rememberView))
+                Toggle("Remember sorting, grouping and filters when WFHbook reopens", isOn: model.binding(\.rememberView))
                 Button("Reset sorting, grouping and filters now") { model.resetView() }.disabled(!model.settings.viewIsCustom)
             }
             Section("Narrow the list (instant, no new search)") {
@@ -77,7 +77,7 @@ struct SearchSettings: View {
     var body: some View {
         Form {
             Section("Automatic searches") {
-                Picker("While WFH Scout is open", selection: model.binding(\.openSearchHours)) {
+                Picker("While WFHbook is open", selection: model.binding(\.openSearchHours)) {
                     Text("Off").tag(0); Text("Every hour").tag(1); Text("Every 2 hours").tag(2); Text("Every 4 hours").tag(4)
                     Text("Every 8 hours").tag(8); Text("Once a day").tag(24)
                 }
@@ -98,7 +98,7 @@ struct SearchSettings: View {
                 }.pickerStyle(.radioGroup)
             }
             Section("Updates") {
-                Toggle("Install updates automatically when WFH Scout opens", isOn: model.binding(\.autoUpdate))
+                Toggle("Install updates automatically when WFHbook opens", isOn: model.binding(\.autoUpdate))
                 LabeledContent("Version", value: AppInfo.version)
                 Button("Check for updates now") {
                     Task {
@@ -118,7 +118,7 @@ struct SourcesSettings: View {
         Form {
             Section("Finding new companies and job boards") {
                 Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
-                Text("Works without GitHub: WFH Scout checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
+                Text("Works without GitHub: WFHbook checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Look now") {
                     Task {
@@ -368,7 +368,7 @@ struct ComfortSettings: View {
             }
         }.formStyle(.grouped)
         .fileExporter(isPresented: $exporting, document: backupDoc, contentType: .json,
-                      defaultFilename: "WFH Scout backup \(Date().formatted(.iso8601.year().month().day()))") { r in
+                      defaultFilename: "WFHbook backup \(Date().formatted(.iso8601.year().month().day()))") { r in
             if case .success = r { model.show("Backup saved") }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
@@ -382,7 +382,7 @@ struct ComfortSettings: View {
             Button("Restore", role: .destructive) {
                 guard let d = pendingRestore else { return }
                 do { try model.store.restore(d); model.reload(); model.show("Backup restored") }
-                catch { model.show("That file isn't a WFH Scout backup") }
+                catch { model.show("That file isn't a WFHbook backup") }
                 pendingRestore = nil
             }
         } message: {
@@ -405,7 +405,7 @@ struct ResumeSettings: View {
     var body: some View {
         Form {
             Section("Resume match") {
-                Text("Add your resume and each job shows which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFH Scout window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
+                Text("Add your resume and each job shows which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFHbook window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
                 if !model.state.resumeName.isEmpty {
                     LabeledContent("Resume", value: model.state.resumeName)
                     Text(model.state.resumeSkills.joined(separator: ", ")).font(.caption)

@@ -127,7 +127,7 @@ struct AppliedView: View {
         }
         .sheet(item: $prep) { p in InterviewPrepView(id: p.id) }
         .fileExporter(isPresented: $exporting, document: CSVDoc(text: exportKind == .workSearch ? workSearchCSV(rows) : csv(rows)), contentType: .commaSeparatedText,
-                      defaultFilename: exportKind == .workSearch ? "Work search log" : "WFH Scout applications") { r in
+                      defaultFilename: exportKind == .workSearch ? "Work search log" : "WFHbook applications") { r in
             if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
         }
     }

@@ -411,7 +411,7 @@ struct FlowChips: View {
                 if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
                 if s.showVerified {
                     if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
-                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFH Scout couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFHbook couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
                 }
                 if s.showCompetition {
                     let c = competition(j)
@@ -459,7 +459,7 @@ struct JobDetails: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Is it real?").font(.caption.bold())
                 Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.caption).foregroundStyle(.secondary)
-                Text("• Passed WFH Scout's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.caption).foregroundStyle(.secondary)
+                Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.caption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 let c = competition(j)
@@ -772,12 +772,12 @@ struct FlowLayout: Layout {
     }
 }
 
-/// Shown before the first search: what WFH Scout does, in three steps.
+/// Shown before the first search: what WFHbook does, in three steps.
 struct WelcomeCard: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Welcome to WFH Scout").font(.largeTitle.bold())
+            Text("Welcome to WFHbook").font(.largeTitle.bold())
             Text("Real remote jobs you can apply for from \(Home.name), straight from employers' own career sites.")
                 .font(.title3).foregroundStyle(.secondary)
             step(1, "magnifyingglass", "Click Find Remote Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")

@@ -13,7 +13,7 @@ struct JobSite: Identifiable {
 
 private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
 
-/// A Google search of one site, for sites without a search address WFH Scout can fill in. Keeps working when sites redesign.
+/// A Google search of one site, for sites without a search address WFHbook can fill in. Keeps working when sites redesign.
 func siteSearchURL(_ host: String, _ q: String, _ days: Int) -> String {
     let recent = days <= 1 ? "&tbs=qdr:d" : days <= 7 ? "&tbs=qdr:w" : days <= 31 ? "&tbs=qdr:m" : ""
     let words = q.lowercased().contains("remote") ? q : q + " remote"
@@ -88,7 +88,7 @@ let jobSites: [JobSite] = [
     JobSite(name: "Remote.io", icon: "wifi", color: .teal, note: "Remote-only") { q, d in siteSearchURL("remote.io", q, d) },
 ]
 
-/// Opens job sites WFH Scout can't read, already searched for your keywords.
+/// Opens job sites WFHbook can't read, already searched for your keywords.
 struct JobSitesView: View {
     @Environment(AppModel.self) private var model
     private let quick = ["remote", "call center", "customer service", "chat support", "data entry", "contact center", "virtual assistant",
@@ -100,7 +100,7 @@ struct JobSitesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("These sites don't let apps read their listings, so WFH Scout opens them in your browser, already searched for you.")
+                    Text("These sites don't let apps read their listings, so WFHbook opens them in your browser, already searched for you.")
                         .foregroundStyle(.secondary)
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -156,7 +156,7 @@ struct JobSitesView: View {
                 if !found.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("Job sites WFH Scout found", systemImage: "sparkle.magnifyingglass").font(.headline)
+                            Label("Job sites WFHbook found", systemImage: "sparkle.magnifyingglass").font(.headline)
                             Spacer()
                             Button { for h in found { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } } label: {
                                 Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
@@ -178,7 +178,7 @@ struct JobSitesView: View {
                     .padding(16).glassCard()
                 }
                 QuickTopicsEditor()
-                Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFH Scout will check it on every search.")
+                Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFHbook will check it on every search.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .padding(20)

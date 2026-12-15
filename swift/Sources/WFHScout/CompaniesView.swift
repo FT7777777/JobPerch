@@ -222,7 +222,7 @@ struct AddCompaniesView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("WFH Scout adds companies by itself", systemImage: "wand.and.stars").font(.headline)
+                    Label("WFHbook adds companies by itself", systemImage: "wand.and.stars").font(.headline)
                     Text("Every day it downloads a shared list of employers that post US remote jobs. A robot checks each one first: its hiring site works, it has several openings, it posts on more than one job board, its listings show pay and pass the scam checks, and its website isn't brand new. Employers you find on job boards are added automatically too. You can change all of this in Settings › Companies & sources.")
                         .foregroundStyle(.secondary)
                 }.padding(16).glassCard()
@@ -277,7 +277,7 @@ func nameFromURL(_ u: String) -> String {
 
 private extension String { var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) } }
 
-/// Shows what WFH Scout has found on its own, and lets you look now.
+/// Shows what WFHbook has found on its own, and lets you look now.
 struct DiscoveryPanel: View {
     @Environment(AppModel.self) private var model
     @State private var running = false
