@@ -1,7 +1,7 @@
 {
- "version": "2.3.10",
- "notes": "**Achievement popups.** Every new achievement now slides in at the top right, game style, with its badge, name and what you did. When several unlock at once they show one after another, each leaving on its own after a few seconds; click one to open Achievements. Completing a whole category or Hall of Fame still gets the big celebration. (Celebrations are switched on for everyone with this update.) **Icons for job types and industries:** each of the 23 job types and 12 industries has its own symbol, on job tags, group headings, Filters, alerts, the resume screen and Insights. Jobs also show their industry next to their job type. **Click anywhere to close.** Clicking anywhere on an open job, details included, now closes it.",
+ "version": "2.3.11",
+ "notes": "Faster searches: **Companies with nothing for you are skipped for 6 hours.** A company that had no matching jobs in the last 6 hours isn't checked again until then, which is usually most of them. If you change your job types, dates, state or pay, every company is checked again right away. To check them all every time, turn on Settings \u203a Searching \u203a Re-check every company on every search. **More at once:** 40 companies at a time (64 on Fast), and job board listings are traced to the employer 16 at a time instead of 10. **Slow sites don't hold things up:** career sites that failed last time go last and get 25 seconds instead of 60, every site gets a little less time to answer, and more connections are allowed to shared hiring systems.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "38bbc881829856f297d756c16feb37ad2693d1bac980cad7c6a6fbca1b9ee037",
+ "sha256": "a32ce1615cab47c5f354fc2913bd61976361303dfe89427a9b2a213d3c82134b",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
