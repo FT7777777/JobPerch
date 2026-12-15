@@ -1,7 +1,7 @@
 {
- "version": "2.2.4",
- "notes": "**Requirements & schedule for every job.** WFHbook now reads each full posting during the search and sums it up in a new section of a job's Details:   - **Experience:** \"1+ year of experience (call center)\", \"No experience needed\", \"Entry level\"   - **Schedule:** Monday\u2013Friday, day, evening or night shifts, weekends, exact hours (\"10 AM\u20136:30 PM ET\") and hours per week   - **Your setup:** your own computer or equipment provided, wired or high-speed internet and its speed, a quiet workspace, and whether it **won't work on a Mac** or needs a Windows PC   - **Also needed:** typing speed, languages, background check, drug test, 18 or older, licenses and certifications, independent contractor (1099)   - **Benefits:** health, dental and vision insurance, 401(k), paid time off, paid training, bonuses, home office stipend, paid weekly, or \"No benefits\" The most important of these show right in the job list, like \"Won't work on a Mac\", \"Your own computer\" or \"Night shift\", with deal-breakers in orange. Jobs found from now on get this; jobs already in your list fill in after your next search.",
+ "version": "2.2.5",
+ "notes": "**Filter by requirements.** Filters \u203a Requirements can now:   - **Hide jobs that won't work on a Mac** (on by default, since WFHbook runs on a Mac; turn it off if you also have a Windows PC)   - show **only jobs with health insurance**   - **hide night and overnight shifts**   - **hide jobs that need weekends**   - **hide independent contractor (1099) jobs**",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "d34d4c5e67b7ac215a95134c064c0cb6f842bf52945c49a322d400028319df4a",
+ "sha256": "27c1ddbd73b88d97a6c34400407f1810bb59849436f51090766560e9e5172574",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
