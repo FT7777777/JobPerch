@@ -1,7 +1,7 @@
 {
- "version": "2.3.12",
- "notes": "A smoother, tidier app: **Faster to use.** Top picks and Today's plan used to re-score every job tens of thousands of times whenever anything changed; each job is now scored once and remembered, and so are its resume match and verified-employer check. The job list is grouped once per refresh instead of twice, and reminders are rescheduled a moment after you stop clicking instead of on every click. Saving, marking applied, checking in and scrolling should all feel snappier, especially with a long list. **A tidier Jobs bar.** It was eight controls squeezed into one row; now the job count, Low energy, Filters and Apply mode sit on top, with Sort, Group, Resume and the keyboard keys on a second row. **A tidier Applied page.** The numbers and the buttons (Your week, Compare offers, Export) each get their own row, and the Status column shows just the status, the one date that matters (\"\ud83d\udcc5 Tue Dec 16, 10:00 AM\" or \"Answer by Dec 20\") and a \u22ef menu with Prepare, interview time, Add to Calendar, thank-you note and offer details.",
+ "version": "2.3.13",
+ "notes": "**Today**, a new first page for starting your day:   - a greeting, today's applications against your goal (with a progress ring), this week and your streak   - the energy check-in   - **Coming up:** interviews in the next 3 days (with Join and Prepare), offers waiting for your answer, and applications ready for a follow-up   - **Today's plan:** the jobs picked for you today, with their effort and match, and Start today's plan   - **New since your last search:** the best 3 new jobs, with Apply, and a link to all new jobs   - when you last searched, with Search now WFHbook now opens to Today (change it in Settings \u203a Appearance \u203a Open the app to).",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "48e7cd30d0f2e38002557d7789bf7c3e3b913aefc5152739a6d3fedeba8a5633",
+ "sha256": "dc3d167b052b5d31c708dee50b57dd9c68fafc8a71480a2d27e95df8b51fb5ce",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
