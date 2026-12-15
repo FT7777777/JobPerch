@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.2.6 — Dec 14, 2026
+- **Bigger, easier-to-read text.** All text is now a little larger by default (15 pt instead of 13 pt), and the small grey captions grew the most. Settings › Appearance › Text size now really works: Small, Normal, Large and Extra large change every word in WFHbook. (Before, macOS ignored that setting.)
+- Getting ready for the move to a new GitHub address (FT7777777/WFHbook): updates and the shared company list are now checked at both the new and the old address, so updates keep arriving whatever happens.
+
 ## 2.2.5 — Dec 14, 2026
 - **Filter by requirements.** Filters › Requirements can now:
   - **Hide jobs that won't work on a Mac** (on by default, since WFHbook runs on a Mac; turn it off if you also have a Windows PC)

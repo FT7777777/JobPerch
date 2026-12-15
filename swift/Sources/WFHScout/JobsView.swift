@@ -185,42 +185,42 @@ struct ProgressCard: View {
                 HStack(spacing: 14) {
                     ProgressView().controlSize(.large)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Searching for remote jobs… \(pct)%").font(.title2.bold())
+                        Text("Searching for remote jobs… \(pct)%").font(.sTitle2.bold())
                         Text(p.current.isEmpty ? p.message : "Checking " + p.current)
                             .foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("\(p.found)").font(.largeTitle.bold().monospacedDigit()).contentTransition(.numericText())
-                        Text("jobs found so far").font(.caption).foregroundStyle(.secondary)
+                        Text("\(p.found)").font(.sLargeTitle.bold().monospacedDigit()).contentTransition(.numericText())
+                        Text("jobs found so far").font(.sCaption).foregroundStyle(.secondary)
                     }
                     Button(role: .destructive) { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }
                         .controlSize(.large)
                 }
                 ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).controlSize(.large)
                 Text("\(p.done) of \(p.total) companies and job boards checked. New jobs appear below as they're found, and you can keep working.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.sCallout).foregroundStyle(.secondary)
             } else {
                 HStack(spacing: 14) {
                     Button { model.search() } label: {
                         Label("Find Remote Jobs", systemImage: "magnifyingglass")
-                            .font(.title3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
+                            .font(.sTitle3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.extraLarge)
                     .help("Search every company and job board for new remote jobs (⌘R)")
                     VStack(alignment: .leading, spacing: 2) {
                         if let last = model.state.lastScan {
                             HStack(spacing: 8) {
-                                Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.headline)
+                                Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.sHeadline)
                                 Button { model.page = .history } label: { Label("Past searches", systemImage: "clock.arrow.circlepath") }
-                                    .buttonStyle(.link).font(.callout)
+                                    .buttonStyle(.link).font(.sCallout)
                                     .help("See and reopen your last 30 searches")
                             }
                         } else {
-                            Text("You haven't searched yet").font(.headline)
+                            Text("You haven't searched yet").font(.sHeadline)
                         }
                         Text(p.message.isEmpty ? "Checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes." : p.message)
-                            .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                            .font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
                     }
                     Spacer()
                 }
@@ -239,8 +239,8 @@ struct JobSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Circle().fill(categoryColor(title) == .gray ? Color.accentColor : categoryColor(title)).frame(width: 10, height: 10)
-                Text(title).font(.title2.bold())
-                Text("\(jobs.count)").font(.callout.bold().monospacedDigit()).padding(.horizontal, 8).padding(.vertical, 2)
+                Text(title).font(.sTitle2.bold())
+                Text("\(jobs.count)").font(.sCallout.bold().monospacedDigit()).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.15), in: Capsule())
             }
             .padding(.top, 6)
@@ -266,7 +266,7 @@ struct StarsView: View {
                     .font(.system(size: size))
                     .foregroundStyle(v >= 0.5 ? (stars >= 4.5 ? Color.yellow : Color.orange) : Color.secondary.opacity(0.5))
             }
-            Text(stars.formatted(.number.precision(.fractionLength(0...1)))).font(.caption.bold()).foregroundStyle(.secondary).padding(.leading, 4)
+            Text(stars.formatted(.number.precision(.fractionLength(0...1)))).font(.sCaption.bold()).foregroundStyle(.secondary).padding(.leading, 4)
         }
     }
 }
@@ -280,7 +280,7 @@ struct Chip: View {
             if let icon { Image(systemName: icon) }
             Text(text)
         }
-        .font(.footnote)
+        .font(.sFootnote)
         .padding(.horizontal, 8).padding(.vertical, 3)
         .foregroundStyle(color == .secondary ? Color.primary.opacity(0.8) : color)
         .background(color.opacity(color == .secondary ? 0.12 : 0.15), in: Capsule())
@@ -302,30 +302,30 @@ struct JobRow: View {
                 if s.showCompanyBadges { CompanyBadge(name: j.company, size: 30).padding(.top, 2) }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(j.title).font(.title3.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                        if j.isNew { Text("NEW").font(.caption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
-                        if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.caption.bold()).foregroundStyle(.green) }
+                        Text(j.title).font(.sTitle3.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        if j.isNew { Text("NEW").font(.sCaption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
+                        if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.sCaption.bold()).foregroundStyle(.green) }
                         if let more = model.listCache.repeats[j.id], more > 0 {
-                            Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.caption.bold())
+                            Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.sCaption.bold())
                                 .padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.15), in: Capsule())
                                 .help("\(j.company) posted this same job \(more + 1) times (for example in different states or teams). Shown once to keep the list tidy.")
                         }
                     }
                     HStack(spacing: 6) {
                         Button { model.companySheet = CompanyRef(name: j.company) } label: {
-                            Text(j.company).font(.body.weight(.medium)).underline(false)
+                            Text(j.company).font(.sBody.weight(.medium)).underline(false)
                         }
                         .buttonStyle(.plain).help("See everything about \(j.company)")
                         .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
-                        if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.caption).help("A favorite company") }
-                        if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption).help("One of your companies") }
+                        if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.sCaption).help("A favorite company") }
+                        if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.sCaption).help("One of your companies") }
                         if s.showLocation { Text("· " + j.location).foregroundStyle(.secondary).lineLimit(1) }
                         if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
                     }
-                    .font(.callout)
+                    .font(.sCallout)
                     if !applied, let prior = model.recentApplication(at: j.company) {
                         Label("You applied here \(prior.applied.formatted(.relative(presentation: .named))) (\(prior.job.title))", systemImage: "arrow.uturn.backward.circle")
-                            .font(.caption).foregroundStyle(.orange).lineLimit(1)
+                            .font(.sCaption).foregroundStyle(.orange).lineLimit(1)
                             .help("Many employers review one application per person at a time. Applying to several of their jobs at once can look less focused, so pick the best fit.")
                     }
                 }
@@ -362,13 +362,13 @@ struct JobRow: View {
                 }
             }
             if s.showSummaries && !j.summary.isEmpty && !s.compactRows {
-                Text(j.summary).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                Text(j.summary).font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
             }
             FlowChips(job: j, showCategory: showCategory)
-            if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red) }
+            if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }
             if expanded { JobDetails(job: j) }
             Button(expanded ? "Less" : "Details") { withAnimation { expanded.toggle() } }
-                .buttonStyle(.link).font(.caption)
+                .buttonStyle(.link).font(.sCaption)
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.85 : 1)
@@ -424,7 +424,7 @@ struct FlowChips: View {
             FlowLayout(spacing: 14) {
                 ForEach(facts(j, s)) { f in
                     Label(f.text, systemImage: f.icon)
-                        .font(.callout)
+                        .font(.sCallout)
                         .foregroundStyle(f.color)
                 }
             }
@@ -454,31 +454,31 @@ struct JobDetails: View {
     var body: some View {
         let j = job
         VStack(alignment: .leading, spacing: 8) {
-            if !j.snippet.isEmpty { Text(j.snippet).font(.callout).textSelection(.enabled) }
+            if !j.snippet.isEmpty { Text(j.snippet).font(.sCallout).textSelection(.enabled) }
             if model.settings.showSkills, let m = model.match(j) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Resume match: \(m.percent)%").font(.caption.bold())
-                    ForEach(m.good, id: \.self) { Label($0, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green) }
-                    ForEach(m.gaps, id: \.self) { Label($0, systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
+                    Text("Resume match: \(m.percent)%").font(.sCaption.bold())
+                    ForEach(m.good, id: \.self) { Label($0, systemImage: "checkmark.circle.fill").font(.sCaption).foregroundStyle(.green) }
+                    ForEach(m.gaps, id: \.self) { Label($0, systemImage: "exclamationmark.circle").font(.sCaption).foregroundStyle(.orange) }
                 }
             } else if model.settings.showSkills && !model.state.resumeName.isEmpty {
                 Button { model.pickingResume = true } label: { Label("Add your resume again to see your match %", systemImage: "doc.badge.plus") }
-                    .buttonStyle(.link).font(.caption)
+                    .buttonStyle(.link).font(.sCaption)
             }
             if model.settings.showSkills && !j.skills.isEmpty {
                 let mine = Set(model.state.resumeSkills)
                 let have = j.skills.filter { mine.contains($0) }, missing = j.skills.filter { !mine.contains($0) }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(mine.isEmpty ? "Skills this job asks for" : "Resume fit: \(have.count) of \(j.skills.count) skills").font(.caption.bold())
+                    Text(mine.isEmpty ? "Skills this job asks for" : "Resume fit: \(have.count) of \(j.skills.count) skills").font(.sCaption.bold())
                     FlowLayout(spacing: 6) {
                         ForEach(have.prefix(12), id: \.self) { Chip(text: "✓ " + $0, color: .green) }
                         ForEach(missing.prefix(12), id: \.self) { Chip(text: $0, color: mine.isEmpty ? .secondary : .orange) }
                     }
                     if !mine.isEmpty && !missing.isEmpty {
-                        Text("Orange skills aren't on your resume. If you have them, mention them in your application.").font(.caption2).foregroundStyle(.secondary)
+                        Text("Orange skills aren't on your resume. If you have them, mention them in your application.").font(.sCaption2).foregroundStyle(.secondary)
                     } else if mine.isEmpty {
                         Button { model.pickingResume = true } label: { Label("Add your resume to see which of these you already have", systemImage: "doc.badge.plus") }
-                            .buttonStyle(.link).font(.caption)
+                            .buttonStyle(.link).font(.sCaption)
                     }
                 }
             }
@@ -486,33 +486,33 @@ struct JobDetails: View {
             if j.payHourly > 0, let typical = model.typicalPay[j.category], typical > 0 {
                 let diff = (j.payHourly - typical) / typical * 100
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Pay compared with similar jobs").font(.caption.bold())
+                    Text("Pay compared with similar jobs").font(.sCaption.bold())
                     Text(abs(diff) < 3 ? "About typical for \(j.category) jobs ($\(typical.formatted(.number.precision(.fractionLength(2))))/hr)."
                          : "\(Int(abs(diff).rounded()))% \(diff > 0 ? "above" : "below") the typical $\(typical.formatted(.number.precision(.fractionLength(2))))/hr for \(j.category) jobs.")
-                        .font(.caption).foregroundStyle(diff >= 3 ? Color.green : diff <= -3 ? Color.orange : Color.secondary)
+                        .font(.sCaption).foregroundStyle(diff >= 3 ? Color.green : diff <= -3 ? Color.orange : Color.secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Is it real?").font(.caption.bold())
-                Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.caption).foregroundStyle(.secondary)
-                Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.caption).foregroundStyle(.secondary)
+                Text("Is it real?").font(.sCaption.bold())
+                Text("• " + (verification(j) ?? "Employer not verified: be careful before sharing personal details")).font(.sCaption).foregroundStyle(.secondary)
+                Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.sCaption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 let c = competition(j)
-                Text("Competition: \(c.level) (estimate)").font(.caption.bold())
-                ForEach(c.why, id: \.self) { Text("• " + $0).font(.caption).foregroundStyle(.secondary) }
-                Text("Hiring sites don't share how many people applied, so this is an estimate.").font(.caption2).foregroundStyle(.tertiary)
+                Text("Competition: \(c.level) (estimate)").font(.sCaption.bold())
+                ForEach(c.why, id: \.self) { Text("• " + $0).font(.sCaption).foregroundStyle(.secondary) }
+                Text("Hiring sites don't share how many people applied, so this is an estimate.").font(.sCaption2).foregroundStyle(.tertiary)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Why \(j.stars.formatted()) stars").font(.caption.bold())
-                ForEach(j.starWhy, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
+                Text("Why \(j.stars.formatted()) stars").font(.sCaption.bold())
+                ForEach(j.starWhy, id: \.self) { Text($0).font(.sCaption).foregroundStyle(.secondary) }
             }
             HStack {
                 if !j.followUrl.isEmpty && j.followUrl != j.url { Button("Open the original listing") { model.open(j.url) }.buttonStyle(.link) }
                 Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }.buttonStyle(.link)
                 Button("Copy a cover note") { copyText(coverNote(j, model)); model.tally(Counter.coverNotes); model.show("Cover note copied. Paste it and make it yours") }.buttonStyle(.link)
                     .help("A short, ready-to-edit note for this job, using your details and matching skills")
-            }.font(.caption)
+            }.font(.sCaption)
         }
         .padding(10)
         .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
@@ -566,7 +566,7 @@ struct FiltersPanel: View {
             Toggle("Search my companies", isOn: model.binding(\.useSaved))
             Toggle("Search job boards", isOn: model.binding(\.useFeeds))
             HStack {
-                Text("Job types, state and dates apply to the next search.").font(.caption).foregroundStyle(.secondary)
+                Text("Job types, state and dates apply to the next search.").font(.sCaption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Search now") { model.search() }.disabled(model.searching)
             }
@@ -616,8 +616,8 @@ struct FilterBar: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(count) jobs").font(.title2.bold())
-                    Text("\(companies) companies · \(new) new").font(.callout).foregroundStyle(.secondary)
+                    Text("\(count) jobs").font(.sTitle2.bold())
+                    Text("\(companies) companies · \(new) new").font(.sCallout).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Picker(selection: model.binding(\.sortBy)) {
@@ -647,7 +647,7 @@ struct FilterBar: View {
                     ForEach(chips, id: \.label) { chip in
                         Button { update(chip.clear) } label: {
                             HStack(spacing: 4) { Text(chip.label); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                                .font(.callout).padding(.horizontal, 10).padding(.vertical, 4)
+                                .font(.sCallout).padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(Color.accentColor.opacity(0.15), in: Capsule())
                         }
                         .buttonStyle(.plain).help("Remove this filter")
@@ -722,7 +722,7 @@ struct FiltersPopover: View {
                 }
                 .formStyle(.grouped)
                 HStack {
-                    Text("Changes show instantly. No new search needed.").font(.caption).foregroundStyle(.secondary)
+                    Text("Changes show instantly. No new search needed.").font(.sCaption).foregroundStyle(.secondary)
                     Spacer()
                     Button("Reset view") { model.resetView() }
                 }
@@ -755,7 +755,7 @@ struct SavedView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AlertsSection()
-                Text("Saved to apply later").font(.title2.bold()).padding(.top, 8)
+                Text("Saved to apply later").font(.sTitle2.bold()).padding(.top, 8)
                 if saved.isEmpty {
                     Text("Click the bookmark on any job to save it here. Saved jobs stay even after new searches.")
                         .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
@@ -765,19 +765,19 @@ struct SavedView: View {
                             JobRow(job: sj.job, showCategory: true)
                             let stillOpen = model.results.contains { $0.id == sj.id }
                             HStack(spacing: 8) {
-                                Text("Saved " + sj.saved.formatted(.relative(presentation: .named))).font(.caption2).foregroundStyle(.secondary)
+                                Text("Saved " + sj.saved.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
                                 if model.state.lastScan != nil {
-                                    if stillOpen { Label("Still open", systemImage: "checkmark.circle").font(.caption2).foregroundStyle(.green) }
-                                    else { Label("May have closed (not in your latest search)", systemImage: "exclamationmark.triangle").font(.caption2).foregroundStyle(.orange) }
+                                    if stillOpen { Label("Still open", systemImage: "checkmark.circle").font(.sCaption2).foregroundStyle(.green) }
+                                    else { Label("May have closed (not in your latest search)", systemImage: "exclamationmark.triangle").font(.sCaption2).foregroundStyle(.orange) }
                                 }
-                                if model.isApplied(sj.job) { Label("Applied", systemImage: "checkmark.seal.fill").font(.caption2).foregroundStyle(.green) }
+                                if model.isApplied(sj.job) { Label("Applied", systemImage: "checkmark.seal.fill").font(.sCaption2).foregroundStyle(.green) }
                             }
                             .padding(.horizontal, 14).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
                             if sj.id != saved.last?.id { Divider() }
                         }
                     }.glassCard()
                 }
-                Text("Favorite companies").font(.title2.bold()).padding(.top, 8)
+                Text("Favorite companies").font(.sTitle2.bold()).padding(.top, 8)
                 if favs.isEmpty {
                     Text("Right-click a job (or use the heart on My Companies) to favorite a company. Their jobs show first and can be filtered with Favorites.")
                         .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
@@ -788,7 +788,7 @@ struct SavedView: View {
                             let open = model.results.filter { $0.company.lowercased() == f }.count
                             HStack {
                                 CompanyBadge(name: name)
-                                Text(name).font(.headline)
+                                Text(name).font(.sHeadline)
                                 Text(open == 0 ? "no open jobs right now" : "\(open) open job\(open == 1 ? "" : "s")").foregroundStyle(.secondary)
                                 Spacer()
                                 Button("Unfavorite") { model.toggleFavorite(name) }
@@ -833,9 +833,9 @@ struct WelcomeCard: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Welcome to WFHbook").font(.largeTitle.bold())
+            Text("Welcome to WFHbook").font(.sLargeTitle.bold())
             Text("Real remote jobs you can apply for from \(Home.name), straight from employers' own career sites.")
-                .font(.title3).foregroundStyle(.secondary)
+                .font(.sTitle3).foregroundStyle(.secondary)
             step(1, "magnifyingglass", "Click Find Remote Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
             step(2, "star", "Pick the best ones", "Jobs are rated up to 6 stars. Use Filters to narrow the list, and the bookmark to save jobs for later.")
             step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
@@ -843,19 +843,19 @@ struct WelcomeCard: View {
                 ResumeButton().controlSize(.large)
                 Text(model.state.resumeName.isEmpty ? "Optional: add your resume (or drag it onto this window) to see how well every job matches you."
                                                     : "Your resume is in: every job shows its match %.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.sCallout).foregroundStyle(.secondary)
             }
-            Text("Tip: in Settings (⌘,) choose your state, job types and how strict the scam filter is.").font(.callout).foregroundStyle(.secondary)
+            Text("Tip: in Settings (⌘,) choose your state, job types and how strict the scam filter is.").font(.sCallout).foregroundStyle(.secondary)
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading).glassCard()
     }
     private func step(_ n: Int, _ icon: String, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Text("\(n)").font(.title2.bold()).foregroundStyle(.white)
+            Text("\(n)").font(.sTitle2.bold()).foregroundStyle(.white)
                 .frame(width: 40, height: 40)
                 .background(LinearGradient(colors: [.teal, .blue], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Label(title, systemImage: icon).font(.title3.bold())
+                Label(title, systemImage: icon).font(.sTitle3.bold())
                 Text(text).foregroundStyle(.secondary)
             }
         }
@@ -891,9 +891,9 @@ struct ApplyModeView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Apply mode").font(.title2.bold())
+                Text("Apply mode").font(.sTitle2.bold())
                 Spacer()
-                Text(index < queue.count ? "\(index + 1) of \(queue.count)" : "Done").font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+                Text(index < queue.count ? "\(index + 1) of \(queue.count)" : "Done").font(.sHeadline.monospacedDigit()).foregroundStyle(.secondary)
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             .padding(18)
@@ -905,14 +905,14 @@ struct ApplyModeView: View {
                         HStack(alignment: .top, spacing: 14) {
                             CompanyBadge(name: j.company, size: 48)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(j.title).font(.largeTitle.bold()).fixedSize(horizontal: false, vertical: true)
-                                Text(j.company).font(.title3).foregroundStyle(.secondary)
+                                Text(j.title).font(.sLargeTitle.bold()).fixedSize(horizontal: false, vertical: true)
+                                Text(j.company).font(.sTitle3).foregroundStyle(.secondary)
                             }
                             Spacer()
                             StarsView(stars: j.stars)
                         }
                         FlowChips(job: j, showCategory: true)
-                        if !j.summary.isEmpty { Text(j.summary).font(.title3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                        if !j.summary.isEmpty { Text(j.summary).font(.sTitle3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                         if !j.snippet.isEmpty { Text(j.snippet).foregroundStyle(.secondary).lineLimit(8) }
                         if opened {
                             Label("Applied on their site? Click Mark applied & next, or Skip if you didn't.", systemImage: "info.circle")
@@ -929,18 +929,18 @@ struct ApplyModeView: View {
                     Button { next() } label: { Label("Skip", systemImage: "forward") }.keyboardShortcut(.rightArrow, modifiers: [])
                     Button { model.markApplied(j); applied += 1; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
-                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square").font(.headline) }
+                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square").font(.sHeadline) }
                         .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                 }
                 .controlSize(.large)
                 .padding(18)
                 Text("Keys: Return = Apply · A = Mark applied & next · → = Skip · S = Save · H = Hide · Esc = Close")
-                    .font(.caption).foregroundStyle(.secondary).padding(.bottom, 12)
+                    .font(.sCaption).foregroundStyle(.secondary).padding(.bottom, 12)
             } else {
                 VStack(spacing: 14) {
                     Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundStyle(.green)
-                    Text("All done!").font(.largeTitle.bold())
-                    Text("You applied to \(applied) job\(applied == 1 ? "" : "s") in this session.").font(.title3).foregroundStyle(.secondary)
+                    Text("All done!").font(.sLargeTitle.bold())
+                    Text("You applied to \(applied) job\(applied == 1 ? "" : "s") in this session.").font(.sTitle3).foregroundStyle(.secondary)
                     Button("Close") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1031,7 +1031,7 @@ struct TopPicks: View {
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Top picks for you", systemImage: "sparkles").font(.title3.bold()).foregroundStyle(.yellow)
+                    Label("Top picks for you", systemImage: "sparkles").font(.sTitle3.bold()).foregroundStyle(.yellow)
                     Spacer()
                     Button { var x = model.settings; x.showTopPicks = false; model.settings = x } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless).help("Hide Top picks (turn back on in Settings › Appearance)")
@@ -1041,12 +1041,12 @@ struct TopPicks: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 8) {
                                 CompanyBadge(name: j.company, size: 26)
-                                Text(j.company).font(.callout.weight(.medium)).lineLimit(1)
+                                Text(j.company).font(.sCallout.weight(.medium)).lineLimit(1)
                             }
-                            Text(j.title).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            Text(j.title).font(.sHeadline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 6) {
                                 StarsView(stars: j.stars)
-                                if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.caption.bold()).foregroundStyle(.green).lineLimit(1) }
+                                if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.sCaption.bold()).foregroundStyle(.green).lineLimit(1) }
                             }
                             Spacer(minLength: 0)
                             HStack {
@@ -1103,7 +1103,7 @@ struct ResumeFitSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: "person.text.rectangle.fill").font(.system(size: 36)).foregroundStyle(.teal)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Your resume is in").font(.title2.bold())
+                    Text("Your resume is in").font(.sTitle2.bold())
                     Text(summary(p)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -1111,18 +1111,18 @@ struct ResumeFitSheet: View {
                 Text("WFHbook couldn't spot job titles it knows in your resume, so it will match jobs on your skills. Every job now shows a match %.")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Jobs like the ones you've had").font(.headline)
+                Text("Jobs like the ones you've had").font(.sHeadline)
                 ForEach(types, id: \.self) { t in
                     Toggle(isOn: Binding(get: { picked.contains(t) }, set: { if $0 { picked.insert(t) } else { picked.remove(t) } })) {
                         HStack {
                             Text(t)
-                            if model.settings.categories.contains(t) { Text("already searched").font(.caption).foregroundStyle(.secondary) }
+                            if model.settings.categories.contains(t) { Text("already searched").font(.sCaption).foregroundStyle(.secondary) }
                         }
                     }
                     .toggleStyle(.checkbox)
                 }
             }
-            Text("Every job now shows how well it matches your resume, and you can sort by Best match.").font(.callout).foregroundStyle(.secondary)
+            Text("Every job now shows how well it matches your resume, and you can sort by Best match.").font(.sCallout).foregroundStyle(.secondary)
             HStack {
                 Button("Not now") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -1155,20 +1155,20 @@ struct RequirementsSection: View {
     let reqs: JobReqs
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Requirements & schedule").font(.caption.bold())
+            Text("Requirements & schedule").font(.sCaption.bold())
             row("Experience", "person.badge.clock", reqs.experience, .teal)
             row("Schedule", "clock", reqs.schedule, .blue)
             row("Your setup", "desktopcomputer", reqs.setup, .indigo)
             row("Also needed", "checklist", reqs.other, .purple)
             row("Benefits", "heart.text.square", reqs.benefits, .green)
-            Text("Read from the posting. Always confirm details on the employer's page.").font(.caption2).foregroundStyle(.secondary)
+            Text("Read from the posting. Always confirm details on the employer's page.").font(.sCaption2).foregroundStyle(.secondary)
         }
     }
 
     @ViewBuilder private func row(_ title: String, _ icon: String, _ items: [String], _ color: Color) -> some View {
         if !items.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Label(title, systemImage: icon).font(.caption).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
+                Label(title, systemImage: icon).font(.sCaption).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
                 FlowLayout(spacing: 6) {
                     ForEach(items, id: \.self) { t in
                         let warn = t.contains("Mac") || t.contains("Windows") || t == "No benefits" || t.contains("1099")

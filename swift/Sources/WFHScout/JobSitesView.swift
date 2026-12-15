@@ -105,7 +105,7 @@ struct JobSitesView: View {
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                         TextField("Keywords, e.g. call center", text: model.binding(\.siteKeywords))
-                            .textFieldStyle(.roundedBorder).font(.title3)
+                            .textFieldStyle(.roundedBorder).font(.sTitle3)
                         Picker("Posted within", selection: model.binding(\.siteDays)) {
                             Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("1 month").tag(30)
                         }.frame(width: 190)
@@ -120,7 +120,7 @@ struct JobSitesView: View {
                     HStack(spacing: 10) {
                         Button { openAll("remote", s.siteDays, count: jobSites.count) } label: {
                             Label("Remote jobs on all \(jobSites.count) sites", systemImage: "globe.americas.fill")
-                                .font(.headline).padding(.horizontal, 6).padding(.vertical, 2)
+                                .font(.sHeadline).padding(.horizontal, 6).padding(.vertical, 2)
                         }
                         .buttonStyle(.borderedProminent).controlSize(.large)
                         .help("Opens every site below, searched for remote jobs in the US")
@@ -136,12 +136,12 @@ struct JobSitesView: View {
                     ForEach(jobSites) { site in
                         Button { open(site, q, s.siteDays) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: site.icon).font(.title2).foregroundStyle(.white)
+                                Image(systemName: site.icon).font(.sTitle2).foregroundStyle(.white)
                                     .frame(width: 44, height: 44)
                                     .background(LinearGradient(colors: [site.color, site.color.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(site.name).font(.headline).foregroundStyle(.primary)
-                                    Text(site.note).font(.caption).foregroundStyle(.secondary)
+                                    Text(site.name).font(.sHeadline).foregroundStyle(.primary)
+                                    Text(site.note).font(.sCaption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.up.right.square").foregroundStyle(.secondary)
@@ -156,14 +156,14 @@ struct JobSitesView: View {
                 if !found.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("Job sites WFHbook found", systemImage: "sparkle.magnifyingglass").font(.headline)
+                            Label("Job sites WFHbook found", systemImage: "sparkle.magnifyingglass").font(.sHeadline)
                             Spacer()
                             Button { for h in found { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } } label: {
                                 Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
                             }
                         }
                         Text("Job sites it came across that it can't read. Each opens a Google search of that site for your keywords. Right-click one to remove it.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.sCaption).foregroundStyle(.secondary)
                         FlowLayout(spacing: 8) {
                             ForEach(found, id: \.self) { h in
                                 Button { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } label: {
@@ -179,7 +179,7 @@ struct JobSitesView: View {
                 }
                 QuickTopicsEditor()
                 Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFHbook will check it on every search.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sCaption).foregroundStyle(.secondary)
             }
             .padding(20)
         }
@@ -211,8 +211,8 @@ struct QuickTopicsEditor: View {
     @State private var newTopic = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Quick searches in the sidebar").font(.headline)
-            Text("Each topic appears in the sidebar. Click it to search every site above (or just one) for that topic.").font(.caption).foregroundStyle(.secondary)
+            Text("Quick searches in the sidebar").font(.sHeadline)
+            Text("Each topic appears in the sidebar. Click it to search every site above (or just one) for that topic.").font(.sCaption).foregroundStyle(.secondary)
             FlowLayout(spacing: 6) {
                 ForEach(model.settings.quickTopics, id: \.self) { t in
                     HStack(spacing: 4) {

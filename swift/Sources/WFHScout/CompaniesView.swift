@@ -12,7 +12,7 @@ struct CompaniesView: View {
         let list = filtered
         VStack(spacing: 0) {
             HStack {
-                Button { model.page = .add } label: { Label("Add Companies", systemImage: "plus.circle.fill").font(.headline) }
+                Button { model.page = .add } label: { Label("Add Companies", systemImage: "plus.circle.fill").font(.sHeadline) }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .help("Add employers by link, a pasted list or your bookmarks")
                 Spacer()
@@ -47,7 +47,7 @@ struct CompaniesView: View {
                             if c.origin == "auto" { Chip(text: "found automatically", color: .blue) }
                             if c.origin == "catalog" { Chip(text: "shared list", color: .blue) }
                         }
-                        Text(c.group).font(.caption).foregroundStyle(.secondary)
+                        Text(c.group).font(.sCaption).foregroundStyle(.secondary)
                     }
                 }.width(min: 220, ideal: 300)
                 TableColumn("Job system") { c in Text(c.ats.isEmpty ? "—" : c.ats).foregroundStyle(.secondary) }.width(110)
@@ -113,7 +113,7 @@ struct StatusCell: View {
             case "unsupported": Chip(text: "Can't read", color: .orange)
             default: Chip(text: "Not checked yet")
             }
-            if !c.lastNote.isEmpty { Text(c.lastNote).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+            if !c.lastNote.isEmpty { Text(c.lastNote).font(.sCaption).foregroundStyle(.secondary).lineLimit(2) }
         }
     }
 }
@@ -132,7 +132,7 @@ struct EditCompanySheet: View {
             TextField("Careers link", text: $url)
             TextField("Group", text: $group)
             Text("Tip: paste a link from the company's job listings that contains myworkdayjobs.com, greenhouse.io, lever.co, ashbyhq.com, icims.com, oraclecloud.com, smartrecruiters.com or workable.com — those can always be read.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.sCaption).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)
         .frame(width: 480)
@@ -167,7 +167,7 @@ struct AddCompaniesView: View {
                 Button { model.page = .companies } label: { Label("Back to My Companies", systemImage: "chevron.left") }
                     .buttonStyle(.link)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Add one company").font(.title3.bold())
+                    Text("Add one company").font(.sTitle3.bold())
                     HStack {
                         TextField("Company name", text: $name).frame(width: 220)
                         TextField("Careers page link (https://…)", text: $url)
@@ -185,15 +185,15 @@ struct AddCompaniesView: View {
                         }.buttonStyle(.borderedProminent)
                     }
                     if testing { ProgressView().controlSize(.small) }
-                    if !testResult.isEmpty { Text(testResult).font(.callout) }
+                    if !testResult.isEmpty { Text(testResult).font(.sCallout) }
                 }
                 .padding(16).glassCard()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Paste a list or import bookmarks").font(.title3.bold())
+                    Text("Paste a list or import bookmarks").font(.sTitle3.bold())
                     Text("Paste careers links (one per line, optionally \"Name – link\"), or import a bookmarks file from Raindrop, Chrome or Safari.")
                         .foregroundStyle(.secondary)
-                    TextEditor(text: $pasted).font(.callout.monospaced()).frame(height: 140).scrollContentBackground(.hidden)
+                    TextEditor(text: $pasted).font(.sCallout.monospaced()).frame(height: 140).scrollContentBackground(.hidden)
                         .padding(6).background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
                     HStack {
                         Button("Add all") {
@@ -207,12 +207,12 @@ struct AddCompaniesView: View {
 
                 if !model.state.suggestions.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Employers found on job boards").font(.title3.bold())
+                        Text("Employers found on job boards").font(.sTitle3.bold())
                         ForEach(model.state.suggestions, id: \.url) { s in
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(s.company).bold()
-                                    Text("\(s.jobs) matching job(s), e.g. \(s.example) · \(s.ats)").font(.caption).foregroundStyle(.secondary)
+                                    Text("\(s.jobs) matching job(s), e.g. \(s.example) · \(s.ats)").font(.sCaption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Button("Add") { _ = model.addCompany(name: s.company, url: s.url, group: "Found on job boards") }
@@ -222,7 +222,7 @@ struct AddCompaniesView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("WFHbook adds companies by itself", systemImage: "wand.and.stars").font(.headline)
+                    Label("WFHbook adds companies by itself", systemImage: "wand.and.stars").font(.sHeadline)
                     Text("Every day it downloads a shared list of employers that post US remote jobs. A robot checks each one first: its hiring site works, it has several openings, it posts on more than one job board, its listings show pay and pass the scam checks, and its website isn't brand new. Employers you find on job boards are added automatically too. You can change all of this in Settings › Companies & sources.")
                         .foregroundStyle(.secondary)
                 }.padding(16).glassCard()
@@ -287,15 +287,15 @@ struct DiscoveryPanel: View {
         let auto = model.companies.filter { $0.origin == "auto" }.count
         let shared = model.companies.filter { $0.origin == "catalog" }.count
         HStack(spacing: 14) {
-            Image(systemName: "binoculars.fill").font(.title2).foregroundStyle(.white)
+            Image(systemName: "binoculars.fill").font(.sTitle2).foregroundStyle(.white)
                 .frame(width: 44, height: 44)
                 .background(LinearGradient(colors: [.teal, .blue], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
             VStack(alignment: .leading, spacing: 3) {
-                Text("Finds companies and job boards on its own").font(.headline)
+                Text("Finds companies and job boards on its own").font(.sHeadline)
                 Text("\(auto) companies found on job boards · \(shared) from the shared list · \(sum.boards.count) job board\(sum.boards.count == 1 ? "" : "s") found on this Mac · \(sum.checkedCompanies + sum.checkedSites) checked so far")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.sCallout).foregroundStyle(.secondary)
                 Text(sum.lastRun.map { "Last looked " + $0.formatted(.relative(presentation: .named)) + ". Looks again after your searches." } ?? "Looks after your next search.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sCaption).foregroundStyle(.secondary)
             }
             Spacer()
             Button {

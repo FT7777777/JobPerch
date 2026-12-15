@@ -19,7 +19,7 @@ struct CheckJobView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ZStack(alignment: .topLeading) {
                         TextEditor(text: $m.checkText)
-                            .font(.body).scrollContentBackground(.hidden).padding(6)
+                            .font(.sBody).scrollContentBackground(.hidden).padding(6)
                             .frame(minHeight: 150, maxHeight: 260)
                         if model.checkText.isEmpty {
                             Text("Paste the message or job post here…")
@@ -78,11 +78,11 @@ struct CheckJobView: View {
             } else {
                 Button { Task { await readPage() } } label: { Label("Read the link's page too", systemImage: "doc.text.magnifyingglass") }
                     .help("WFHbook downloads the page's text (nothing is clicked or submitted) and checks the whole posting")
-                if readFailed { Text("Couldn't read that page. Some sites only show jobs in a browser.").font(.caption).foregroundStyle(.secondary) }
+                if readFailed { Text("Couldn't read that page. Some sites only show jobs in a browser.").font(.sCaption).foregroundStyle(.secondary) }
             }
             Spacer()
         }
-        .font(.callout)
+        .font(.sCallout)
     }
 
     private func readPage() async {
@@ -112,13 +112,13 @@ private struct ResultCard: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: icon).font(.system(size: 34)).foregroundStyle(color)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.title2.bold())
+                    Text(title).font(.sTitle2.bold())
                     Text(advice).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !result.redFlags.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Warning signs").font(.headline)
+                    Text("Warning signs").font(.sHeadline)
                     ForEach(result.redFlags, id: \.self) { f in
                         Label { Text(f).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                     }
@@ -127,7 +127,7 @@ private struct ResultCard: View {
             let good = goodSigns
             if !good.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(result.redFlags.isEmpty ? "Good signs" : "Also noticed").font(.headline)
+                    Text(result.redFlags.isEmpty ? "Good signs" : "Also noticed").font(.sHeadline)
                     ForEach(good, id: \.self) { g in
                         Label { Text(g).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
                     }
@@ -135,7 +135,7 @@ private struct ResultCard: View {
             }
             if let name = result.claimedEmployer, let site = result.officialSites.first {
                 Text("Real \(name) jobs are only on \(result.officialSites.joined(separator: " or ")) (or a hiring site those link to). Look the job up there yourself instead of using links in a message.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Button { model.open("https://www.google.com/search?q=" + enc("\(name) careers remote site:\(site)")) } label: {
                     Label("Find real \(name) jobs", systemImage: "magnifyingglass")
                 }.buttonStyle(.borderedProminent)
@@ -220,7 +220,7 @@ private struct TipsCard: View {
             }
             .padding(.top, 8)
         } label: {
-            Text("How to spot a job scam").font(.headline)
+            Text("How to spot a job scam").font(.sHeadline)
         }
         .padding(14).glassCard()
     }

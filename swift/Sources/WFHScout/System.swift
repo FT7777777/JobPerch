@@ -20,17 +20,22 @@ struct UpdateInfo: Sendable {
 /// a test run of the new copy before anything is replaced, the previous version kept as a backup,
 /// a fallback to ~/Applications if /Applications can't be written, and reopening only after this copy has quit.
 struct Updater: Sendable {
-    var manifestURL: String { "https://raw.githubusercontent.com/\(AppInfo.repo)/main/dist/latest.json" }
-    var releaseAPI: String { "https://api.github.com/repos/\(AppInfo.repo)/releases/latest" }
+    func manifestURL(_ repo: String) -> String { "https://raw.githubusercontent.com/\(repo)/main/dist/latest.json" }
+    func releaseAPI(_ repo: String) -> String { "https://api.github.com/repos/\(repo)/releases/latest" }
 
     func check() async -> UpdateInfo {
         var best = UpdateInfo()
-        if let j = try? await Net.json(manifestURL + "?t=\(Int(Date().timeIntervalSince1970))") {
-            best.latest = j["version"].string; best.notes = j["notes"].string
+        // The repo's latest.json, at the new address and the old one; the newest wins.
+        for repo in AppInfo.repos {
+            guard let j = try? await Net.json(manifestURL(repo) + "?t=\(Int(Date().timeIntervalSince1970))") else { continue }
+            let v = j["version"].string
+            guard !v.isEmpty, !j["url"].string.isEmpty, isNewer(v, than: best.latest.isEmpty ? "0" : best.latest) else { continue }
+            best.latest = v; best.notes = j["notes"].string
             best.zip = j["url"].string; best.sha256 = j["sha256"].string; best.dmg = j["dmg"].string
         }
         // The release page is a second source (and can be newer if the first is cached).
-        if let r = try? await Net.json(releaseAPI, headers: ["Accept": "application/vnd.github+json"]) {
+        for repo in AppInfo.repos {
+            guard let r = try? await Net.json(releaseAPI(repo), headers: ["Accept": "application/vnd.github+json"]) else { continue }
             let v = r["tag_name"].string.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
             if !v.isEmpty, !v.contains("-"), isNewer(v, than: best.latest.isEmpty ? "0" : best.latest) {
                 for a in r["assets"].array where a["name"].string == "WFHScout.zip" {

@@ -165,7 +165,7 @@ struct ContentView: View {
                 }
                 QuickSearchesSection()
             }
-            .navigationSplitViewColumnWidth(min: 190, ideal: 210)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 235)
             .safeAreaInset(edge: .bottom) { SidebarFooter() }
             .onAppear {
                 guard !startApplied else { return }
@@ -205,7 +205,7 @@ struct ContentView: View {
             if model.resumeDropTarget {
                 VStack(spacing: 10) {
                     Image(systemName: "doc.badge.plus").font(.system(size: 44)).foregroundStyle(.teal)
-                    Text("Drop your resume to add it").font(.title2.bold())
+                    Text("Drop your resume to add it").font(.sTitle2.bold())
                     Text("PDF, Word, RTF or text. It stays on your Mac.").foregroundStyle(.secondary)
                 }
                 .padding(36).glassCard(cornerRadius: 20)
@@ -247,21 +247,21 @@ struct SidebarFooter: View {
             }
             if model.state.resumeName.isEmpty {
                 Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
-                    .buttonStyle(.borderless).foregroundStyle(.teal).font(.callout.weight(.semibold))
+                    .buttonStyle(.borderless).foregroundStyle(.teal).font(.sCallout.weight(.semibold))
                     .help("See which jobs fit you. You can also drag your resume file onto this window.")
             } else {
-                Label(model.state.resumeName, systemImage: "doc.text.fill").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Label(model.state.resumeName, systemImage: "doc.text.fill").font(.sCaption).foregroundStyle(.secondary).lineLimit(1)
                     .help("Your resume (\(model.state.resumeSkills.count) skills). Replace it from the Search menu or the Jobs page.")
             }
             if model.settings.dailyGoal > 0 { GoalRing() }
             HStack(spacing: 6) {
                 Text("\(model.stats.today)").bold(); Text("today").foregroundStyle(.secondary)
                 Text("\(model.stats.week)").bold(); Text("this week").foregroundStyle(.secondary)
-            }.font(.caption)
-            if model.stats.streak > 1 { Label("\(model.stats.streak)-day streak", systemImage: "flame.fill").font(.caption).foregroundStyle(.orange) }
+            }.font(.sCaption)
+            if model.stats.streak > 1 { Label("\(model.stats.streak)-day streak", systemImage: "flame.fill").font(.sCaption).foregroundStyle(.orange) }
             Text(model.state.lastScan.map { "Last search " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never searched yet")
-                .font(.caption2).foregroundStyle(.secondary)
-            Text("Version \(AppInfo.version)").font(.caption2).foregroundStyle(.tertiary)
+                .font(.sCaption2).foregroundStyle(.secondary)
+            Text("Version \(AppInfo.version)").font(.sCaption2).foregroundStyle(.tertiary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -293,8 +293,8 @@ struct CelebrateView: View {
                 Image(systemName: a.icon).font(.system(size: 44, weight: .semibold)).foregroundStyle(.white)
                     .symbolEffect(.bounce, value: a.id)
             }
-            Text(a.id == overallBadgeID ? "Hall of Fame: you did it all!" : isCompletionBadge(a.id) ? "Category complete!" : "Achievement unlocked").font(.caption.bold()).foregroundStyle(.secondary).textCase(.uppercase)
-            Text(a.name).font(.title.bold())
+            Text(a.id == overallBadgeID ? "Hall of Fame: you did it all!" : isCompletionBadge(a.id) ? "Category complete!" : "Achievement unlocked").font(.sCaption.bold()).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(a.name).font(.sTitle.bold())
             Text(a.desc).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button(a.id == overallBadgeID ? "Legendary!" : isCompletionBadge(a.id) ? "Awesome!" : "Nice!") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
         }
@@ -346,7 +346,8 @@ struct AppLook: ViewModifier {
     let s: ScoutSettings
     func body(content: Content) -> some View {
         content
-            .dynamicTypeSize(s.textSize == "small" ? .small : s.textSize == "large" ? .xLarge : s.textSize == "xlarge" ? .xxxLarge : .large)
+            .font(.sBody)                       // text without its own style
+            .id(TextScale.set(s.textSize))      // redraw everything when the size changes
             .preferredColorScheme(s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
             .environment(\.solidCards, s.reduceGlass)
             .tint(appAccent(s.accent))
@@ -362,10 +363,10 @@ struct SidebarSearchProgress: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Searching… \(pct)%").font(.caption.bold())
+                Text("Searching… \(pct)%").font(.sCaption.bold())
             }
             ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
-            Text("\(p.found) jobs found so far").font(.caption2).foregroundStyle(.secondary)
+            Text("\(p.found) jobs found so far").font(.sCaption2).foregroundStyle(.secondary)
         }
         .padding(.bottom, 4)
     }
@@ -515,14 +516,43 @@ struct GoalRing: View {
                     .stroke(AngularGradient(colors: [.teal, .green, .teal], center: .center), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.spring, value: f)
-                Image(systemName: done >= goal ? "checkmark" : "target").font(.caption.bold()).foregroundStyle(done >= goal ? Color.green : .secondary)
+                Image(systemName: done >= goal ? "checkmark" : "target").font(.sCaption.bold()).foregroundStyle(done >= goal ? Color.green : .secondary)
             }
             .frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text(done >= goal ? "Goal met!" : "\(done) of \(goal) today").font(.callout.bold())
-                Text(done >= goal ? "Nice work" : "Daily goal").font(.caption).foregroundStyle(.secondary)
+                Text(done >= goal ? "Goal met!" : "\(done) of \(goal) today").font(.sCallout.bold())
+                Text(done >= goal ? "Nice work" : "Daily goal").font(.sCaption).foregroundStyle(.secondary)
             }
         }
         .help("Your daily application goal. Change it in Settings › Comfort & data.")
     }
+}
+
+/// Text sizes that really change with Settings › Appearance › Text size. (macOS ignores iPhone-style Dynamic Type,
+/// so the app's text styles are sized here: Normal is a little bigger than the Mac's standard 13 pt for easier reading.)
+enum TextScale {
+    nonisolated(unsafe) static var factor: CGFloat = 1.15
+    /// Sets the size for a setting and returns it (used as a view id, so the window redraws when it changes).
+    @discardableResult static func set(_ setting: String) -> String {
+        factor = ["small": 1.0, "normal": 1.15, "large": 1.3, "xlarge": 1.5][setting] ?? 1.15
+        return setting
+    }
+}
+
+extension Font {
+    private static func scaled(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: (size * TextScale.factor * 2).rounded() / 2, weight: weight)
+    }
+    static var sLargeTitle: Font { scaled(26) }
+    static var sTitle: Font { scaled(22) }
+    static var sTitle2: Font { scaled(17) }
+    static var sTitle3: Font { scaled(15) }
+    static var sHeadline: Font { scaled(13, .semibold) }
+    static var sBody: Font { scaled(13) }
+    static var sCallout: Font { scaled(12) }
+    static var sSubheadline: Font { scaled(11.5) }
+    static var sFootnote: Font { scaled(11) }
+    /// Captions are a little larger than the Mac's 10 pt: small grey text is the hardest to read.
+    static var sCaption: Font { scaled(10.5) }
+    static var sCaption2: Font { scaled(10) }
 }

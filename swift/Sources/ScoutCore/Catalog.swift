@@ -24,7 +24,7 @@ public struct CatalogCompany: Codable, Sendable {
 }
 
 public enum Catalog {
-    public static var remoteURL: String { "https://raw.githubusercontent.com/\(AppInfo.repo)/main/catalog/catalog.json" }
+    public static var remoteURLs: [String] { AppInfo.repos.map { "https://raw.githubusercontent.com/\($0)/main/catalog/catalog.json" } }
 
     static func localFile(_ store: Store) -> URL { store.dir.appendingPathComponent("catalog.json") }
 
@@ -40,7 +40,11 @@ public enum Catalog {
         let st = store.state
         guard st.settings.useCatalog else { return [] }
         if !force, let t = st.catalogUpdated, Date().timeIntervalSince(t) < 20 * 3600 { return [] }
-        guard let d = try? await Net.data(remoteURL), let cat = try? JSONDecoder().decode(CatalogFile.self, from: d) else { return [] }
+        var found: CatalogFile?
+        for url in remoteURLs {
+            if let d = try? await Net.data(url), let c = try? JSONDecoder().decode(CatalogFile.self, from: d) { found = c; break }
+        }
+        guard let cat = found else { return [] }
         try? d.write(to: localFile(store), options: .atomic)
         var added: [String] = []
         store.write { cs, state, _ in

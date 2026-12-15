@@ -20,7 +20,7 @@ struct CompanySheet: View {
             HStack(spacing: 14) {
                 CompanyBadge(name: name, size: 52)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(name).font(.largeTitle.bold())
+                    Text(name).font(.sLargeTitle.bold())
                     HStack(spacing: 8) {
                         if let v = verified { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
                         else if company != nil { Chip(text: "Checked on every search", color: .teal, icon: "building.2") }
@@ -70,7 +70,7 @@ struct CompanySheet: View {
 
                     // Jobs
                     if !jobs.isEmpty {
-                        Text("Open jobs").font(.title2.bold())
+                        Text("Open jobs").font(.sTitle2.bold())
                         VStack(spacing: 0) {
                             ForEach(jobs) { j in
                                 JobRow(job: j, showCategory: true)
@@ -88,7 +88,7 @@ struct CompanySheet: View {
     }
 
     private func fact(_ icon: String, _ text: String) -> some View {
-        Label(text, systemImage: icon).font(.callout)
+        Label(text, systemImage: icon).font(.sCallout)
     }
 }
 
@@ -102,13 +102,13 @@ struct AlertsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Job alerts").font(.title2.bold())
+                Text("Job alerts").font(.sTitle2.bold())
                 Spacer()
                 Button { editing = JobAlert(name: "New alert", minStars: 4) } label: { Label("New alert", systemImage: "bell.badge") }
                     .buttonStyle(.borderedProminent)
             }
             Text("After every search, WFHbook tells you about new jobs that match an alert, even when the app is in the background.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.sCallout).foregroundStyle(.secondary)
             if model.settings.alerts.isEmpty {
                 Text("No alerts yet. Click New alert to make one.").foregroundStyle(.secondary).padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading).glassCard()
@@ -121,8 +121,8 @@ struct AlertsSection: View {
                                 .help(a.enabled ? "On: you'll be told about new matches" : "Off")
                             Image(systemName: "bell.fill").foregroundStyle(a.enabled ? Color.yellow : Color.secondary)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(a.name).font(.headline)
-                                Text(a.summary).font(.callout).foregroundStyle(.secondary)
+                                Text(a.name).font(.sHeadline)
+                                Text(a.summary).font(.sCallout).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if n.new > 0 { Chip(text: "\(n.new) new", color: .green, icon: "sparkles") }
@@ -167,7 +167,7 @@ struct AlertEditor: View {
     var body: some View {
         let n = model.results.filter { alert.matches($0, profile: model.state.resumeProfile) }.count
         VStack(alignment: .leading, spacing: 12) {
-            Text("Job alert").font(.title2.bold())
+            Text("Job alert").font(.sTitle2.bold())
             Form {
                 TextField("Name", text: $alert.name)
                 TextField("Title words (any of them, comma-separated)", text: Binding(

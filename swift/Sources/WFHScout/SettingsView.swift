@@ -119,7 +119,7 @@ struct SourcesSettings: View {
             Section("Finding new companies and job boards") {
                 Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
                 Text("Works without GitHub: WFHbook checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sCaption).foregroundStyle(.secondary)
                 Button("Look now") {
                     Task {
                         let r = await Discovery.run(model.store, force: true)
@@ -166,7 +166,7 @@ struct SafetySettings: View {
             Section("Real employers") {
                 Toggle("Only show jobs from verified employers", isOn: model.binding(\.onlyVerified))
                 Text("Verified means the job is on the company's own hiring site, or the listing links straight to it. Job-board listings that use a big brand's name (Amazon, Walmart, CVS…) without going to that brand's own site are always left out.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sCaption).foregroundStyle(.secondary)
             }
             Section("Scam filter") {
                 Picker("How strict", selection: model.binding(\.scamLevel)) {
@@ -175,7 +175,7 @@ struct SafetySettings: View {
                     Text("Strict — any warning sign").tag("strict")
                 }.pickerStyle(.radioGroup)
                 Text("Checks job-board listings for interviews over Telegram or WhatsApp, check deposits, buying equipment, fees, reshipping, personal email recruiters, made-up pay ranges, entry-level pay bait and nameless companies.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sCaption).foregroundStyle(.secondary)
                 Toggle("Job-board listings must lead to the company's own application page", isOn: model.binding(\.requireDirectLink))
             }
             Section("Companies you marked as not a scam") {
@@ -207,7 +207,7 @@ struct StarSettings: View {
                     model.settings = x
                 }
             }
-            Text("Changing these re-rates your current results right away.").font(.caption).foregroundStyle(.secondary)
+            Text("Changing these re-rates your current results right away.").font(.sCaption).foregroundStyle(.secondary)
         }.formStyle(.grouped)
     }
     private func weight(_ label: String, _ kp: WritableKeyPath<ScoutSettings, Double>) -> some View {
@@ -235,6 +235,7 @@ struct AppearanceSettings: View {
             Picker("Text size", selection: model.binding(\.textSize)) {
                 Text("Small").tag("small"); Text("Normal").tag("normal"); Text("Large").tag("large"); Text("Extra large").tag("xlarge")
             }.pickerStyle(.segmented)
+            Text("Changes the size of all text in WFHbook.").font(.sCaption).foregroundStyle(.secondary)
             Picker("Background", selection: model.binding(\.backdrop)) {
                 Text("Deep ocean (darker)").tag("deep"); Text("Soft tint (lighter)").tag("soft")
             }.pickerStyle(.segmented)
@@ -281,7 +282,7 @@ struct BehaviorSettings: View {
             }
             Section {
                 Button("Reset all settings…", role: .destructive) { confirmReset = true }
-                Text("Keeps your state, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.caption).foregroundStyle(.secondary)
+                Text("Keeps your state, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.sCaption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -408,7 +409,7 @@ struct ResumeSettings: View {
                 Text("Add your resume and each job shows a match % and which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFHbook window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
                 if !model.state.resumeName.isEmpty {
                     LabeledContent("Resume", value: model.state.resumeName)
-                    Text(model.state.resumeSkills.joined(separator: ", ")).font(.caption)
+                    Text(model.state.resumeSkills.joined(separator: ", ")).font(.sCaption)
                 }
                 HStack {
                     Button(model.state.resumeName.isEmpty ? "Choose resume…" : "Replace resume…") { importing = true }
@@ -467,14 +468,14 @@ struct MyDetailsSettings: View {
         Form {
             Section {
                 Text("Save these once, then copy them into application forms from any job's … menu › Copy my details. They stay on this Mac and are never sent anywhere.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.sCallout).foregroundStyle(.secondary)
             }
             Section {
                 ForEach(myDetailFields, id: \.key) { f in
                     if f.key == "pitch" || f.key == "why" {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(f.label)
-                            TextEditor(text: binding(f.key)).font(.body).frame(minHeight: 60)
+                            TextEditor(text: binding(f.key)).font(.sBody).frame(minHeight: 60)
                                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.secondary.opacity(0.3)))
                         }
                     } else {

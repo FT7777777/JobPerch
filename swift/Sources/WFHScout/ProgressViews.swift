@@ -76,7 +76,7 @@ struct AppliedView: View {
                     TableColumn("Job") { t in
                         VStack(alignment: .leading) {
                             Button(t.job.title) { model.open(t.job.applyURL) }.buttonStyle(.link)
-                            Text(t.job.company).font(.caption).foregroundStyle(.secondary)
+                            Text(t.job.company).font(.sCaption).foregroundStyle(.secondary)
                         }
                     }.width(min: 220, ideal: 320)
                     TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green) }.width(130)
@@ -90,10 +90,10 @@ struct AppliedView: View {
                                     Button("I followed up") { model.markFollowedUp(t.job.id) }
                                     Button("Remind me in 3 days") { model.snoozeFollowUp(t.job.id, days: 3) }
                                     Button("Remind me in a week") { model.snoozeFollowUp(t.job.id, days: 7) }
-                                } label: { Label("Follow up", systemImage: "bell.fill").font(.caption.bold()).foregroundStyle(.orange) }
+                                } label: { Label("Follow up", systemImage: "bell.fill").font(.sCaption.bold()).foregroundStyle(.orange) }
                                 .menuStyle(.borderlessButton).fixedSize()
                             } else if t.followedUp {
-                                Label("Followed up", systemImage: "checkmark").font(.caption).foregroundStyle(.secondary)
+                                Label("Followed up", systemImage: "checkmark").font(.sCaption).foregroundStyle(.secondary)
                             }
                         }
                     }.width(130)
@@ -104,12 +104,12 @@ struct AppliedView: View {
                             }.labelsHidden()
                             if t.status == "Interview" {
                                 Button { prep = PrepRef(id: t.job.id); model.tally(Counter.prepOpened) } label: {
-                                    Label("Prepare", systemImage: "list.bullet.clipboard").font(.caption)
+                                    Label("Prepare", systemImage: "list.bullet.clipboard").font(.sCaption)
                                 }
                                 .buttonStyle(.link)
                                 .help("Practice questions for this kind of job, a checklist for remote interviews, and your notes")
                                 Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied. Send it the same day as your interview") } label: {
-                                    Label("Thank-you note", systemImage: "envelope").font(.caption)
+                                    Label("Thank-you note", systemImage: "envelope").font(.sCaption)
                                 }
                                 .buttonStyle(.link)
                                 .help("Copy a short thank-you email to send after your interview")
@@ -177,8 +177,8 @@ struct StatTile: View {
     var color: Color = .accentColor
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(value)").font(.system(.title, design: .rounded).bold()).foregroundStyle(color).contentTransition(.numericText())
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text("\(value)").font(.system(size: 22 * TextScale.factor, weight: .regular, design: .rounded).bold()).foregroundStyle(color).contentTransition(.numericText())
+            Text(label).font(.sCaption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
@@ -206,7 +206,7 @@ struct AchievementsView: View {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AchievementsHeader()
                 if !nextUp.isEmpty {
-                    Text("Almost there").font(.headline)
+                    Text("Almost there").font(.sHeadline)
                     BadgeGrid(list: nextUp)
                 }
                 HStack {
@@ -241,14 +241,14 @@ struct AchievementsHeader: View {
         let st = model.stats
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(got) of \(all) achievements").font(.title2.bold())
+                Text("\(got) of \(all) achievements").font(.sTitle2.bold())
                 Spacer()
-                Text("\(pct)%").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
+                Text("\(pct)%").font(.sTitle3.monospacedDigit()).foregroundStyle(.secondary)
                 ResetAchievementsButton().buttonStyle(.borderless).padding(.leading, 8)
             }
             ProgressView(value: Double(got), total: Double(max(all, 1)))
             Text("\(st.total) applications · best day \(st.bestDay) · longest streak \(st.longestStreak) days · \(st.searches) searches")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.sCallout).foregroundStyle(.secondary)
         }
         .padding(16)
         .glassCard()
@@ -275,14 +275,14 @@ struct AchievementGroupSection: View {
             let done = inGroup.filter { $0.unlocked != nil }.count
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(group).font(.title3.bold())
+                    Text(group).font(.sTitle3.bold())
                     Text("\(done) / \(inGroup.count)").foregroundStyle(.secondary)
                     if group != completionGroup && done == inGroup.count {
-                        Label("Complete", systemImage: "checkmark.seal.fill").font(.callout.bold()).foregroundStyle(.purple)
+                        Label("Complete", systemImage: "checkmark.seal.fill").font(.sCallout.bold()).foregroundStyle(.purple)
                     }
                     if group == completionGroup {
                         Text("Finish every badge in a category to earn its completion badge, and all of them for Hall of Fame.")
-                            .font(.callout).foregroundStyle(.secondary)
+                            .font(.sCallout).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.top, 6)
@@ -329,16 +329,16 @@ struct BadgeView: View {
                         .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 }
                 Spacer()
-                if a.tier > 1 { Text(tierName(a.tier)).font(.caption2.bold()).foregroundStyle(.secondary) }
+                if a.tier > 1 { Text(tierName(a.tier)).font(.sCaption2.bold()).foregroundStyle(.secondary) }
             }
-            Text(a.name).font(.headline).lineLimit(2)
-            Text(a.desc).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(a.name).font(.sHeadline).lineLimit(2)
+            Text(a.desc).font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if let d = a.unlocked {
-                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(Color.accentColor)
+                Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.sCaption2).foregroundStyle(Color.accentColor)
             } else {
                 ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
-                Text("\(a.have) / \(a.goal)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                Text("\(a.have) / \(a.goal)").font(.sCaption2.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
@@ -373,7 +373,7 @@ struct HistoryView: View {
                 Button { model.page = .jobs } label: { Label("Back to Jobs", systemImage: "chevron.left") }
                     .buttonStyle(.link)
                 HStack {
-                    Text("Your last 30 searches").font(.title2.bold())
+                    Text("Your last 30 searches").font(.sTitle2.bold())
                     Spacer()
                     Button("Clear history", role: .destructive) { confirmClear = true }.disabled(model.history.isEmpty)
                 }
@@ -384,15 +384,15 @@ struct HistoryView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(h.started.formatted(date: .abbreviated, time: .shortened)).bold()
                                 Text("\(Int(h.finished.timeIntervalSince(h.started)) / 60) min \(Int(h.finished.timeIntervalSince(h.started)) % 60) sec\(h.stopped ? " · stopped early" : "")")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.sCaption).foregroundStyle(.secondary)
                             }.frame(width: 180, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(h.found) jobs").bold(); Text("\(h.new) new").font(.caption).foregroundStyle(.secondary)
+                                Text("\(h.found) jobs").bold(); Text("\(h.new) new").font(.sCaption).foregroundStyle(.secondary)
                             }.frame(width: 90, alignment: .leading)
                             Text("\(h.companies) companies, \(h.boards) job boards\n\(h.types) job types, last \(h.days >= 365 ? "any time" : "\(h.days) days")")
-                                .font(.caption).foregroundStyle(.secondary).frame(width: 190, alignment: .leading)
+                                .font(.sCaption).foregroundStyle(.secondary).frame(width: 190, alignment: .leading)
                             Text(h.filtered.sorted { $0.value > $1.value }.map { "\($0.value) \($0.key)" }.joined(separator: ", "))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.sCaption).foregroundStyle(.secondary)
                             Spacer()
                             Button("View") { model.viewingHistory = h; openJobs() }
                             if !h.leftOut.isEmpty {
@@ -401,7 +401,7 @@ struct HistoryView: View {
                         }
                         if expanded == h.id {
                             Text("Left out as likely scams or closed listings. If a company is real, click Not a scam and its jobs will show next time.")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.sCaption).foregroundStyle(.secondary)
                             ForEach(h.leftOut, id: \.self) { x in
                                 HStack {
                                     LeftOutText(x: x)
@@ -436,7 +436,7 @@ struct LeftOutText: View {
                 Text(x.title).bold()
                 Text("· \(company) · \(x.source)").foregroundStyle(.secondary)
             }
-            Text(x.reason).font(.caption).foregroundStyle(.secondary)
+            Text(x.reason).font(.sCaption).foregroundStyle(.secondary)
         }
     }
 }
@@ -460,7 +460,7 @@ struct ActivityChart: View {
         let total = d.reduce(0) { $0 + $1.count }
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Last two weeks").font(.headline)
+                Text("Last two weeks").font(.sHeadline)
                 Text("\(total) application\(total == 1 ? "" : "s") · \(d.filter { goal > 0 && $0.count >= goal }.count) goal day\(d.filter { goal > 0 && $0.count >= goal }.count == 1 ? "" : "s")")
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -475,7 +475,7 @@ struct ActivityChart: View {
                     RuleMark(y: .value("Goal", goal))
                         .foregroundStyle(.orange.opacity(0.8))
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        .annotation(position: .top, alignment: .leading) { Text("Goal \(goal)").font(.caption2).foregroundStyle(.orange) }
+                        .annotation(position: .top, alignment: .leading) { Text("Goal \(goal)").font(.sCaption2).foregroundStyle(.orange) }
                 }
             }
             .chartXAxis { AxisMarks(values: .stride(by: .day, count: 2)) { _ in AxisValueLabel(format: .dateTime.month(.abbreviated).day()) } }
@@ -507,7 +507,7 @@ struct InterviewPrepView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Get ready for your interview").font(.title2.bold())
+                        Text("Get ready for your interview").font(.sTitle2.bold())
                         Text("\(t.job.title) at \(t.job.company)").foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -523,20 +523,20 @@ struct InterviewPrepView: View {
                             Button { copyText(thankYouNote(t, model)); model.tally(Counter.thankYous); model.show("Thank-you note copied") } label: { Label("Copy thank-you note", systemImage: "envelope") }
                         }
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Practice out loud").font(.headline)
+                            Text("Practice out loud").font(.sHeadline)
                             Text("Answer each one in about a minute: what happened, what you did, and how it turned out. Tick the ones you've practiced.")
-                                .font(.callout).foregroundStyle(.secondary)
+                                .font(.sCallout).foregroundStyle(.secondary)
                             ForEach(Array(questions.enumerated()), id: \.offset) { i, q in
                                 Toggle(isOn: Binding(get: { practiced.contains(i) }, set: { if $0 { practiced.insert(i) } else { practiced.remove(i) } })) {
                                     Text(q).strikethrough(practiced.contains(i), color: .secondary)
                                 }
                                 .toggleStyle(.checkbox)
                             }
-                            Text("\(practiced.count) of \(questions.count) practiced").font(.caption).foregroundStyle(.secondary)
+                            Text("\(practiced.count) of \(questions.count) practiced").font(.sCaption).foregroundStyle(.secondary)
                         }
                         .padding(14).glassCard()
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Before the interview").font(.headline)
+                            Text("Before the interview").font(.sHeadline)
                             ForEach(Array(InterviewPrep.checklist.enumerated()), id: \.offset) { i, item in
                                 Toggle(item, isOn: Binding(get: { done.contains(i) }, set: { if $0 { done.insert(i) } else { done.remove(i) } }))
                                     .toggleStyle(.checkbox)
@@ -544,11 +544,11 @@ struct InterviewPrepView: View {
                         }
                         .padding(14).glassCard()
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Your notes").font(.headline)
+                            Text("Your notes").font(.sHeadline)
                             Text("Interview time, who you're meeting, answers you want to remember. Saved with this application.")
-                                .font(.callout).foregroundStyle(.secondary)
+                                .font(.sCallout).foregroundStyle(.secondary)
                             TextEditor(text: Binding(get: { model.state.tracker[id]?.notes ?? "" }, set: { model.updateTracked(id, notes: $0) }))
-                                .font(.body).frame(minHeight: 110)
+                                .font(.sBody).frame(minHeight: 110)
                                 .scrollContentBackground(.hidden)
                                 .padding(6).background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                         }
