@@ -1,7 +1,7 @@
 {
- "version": "2.2.7",
- "notes": "**Your week:** a summary of your last 7 days next to the week before. Open it with the Your week button on Applied, or Search \u203a Your Week\u2026   - applications (and whether you're up or down), interviews and offers, days you met your goal, your best day, the companies and job types you applied to   - new jobs your searches found, applications waiting for a follow-up   - **scams blocked**, and which employers scammers pretended to be (like \"Amazon (4)\"), so you know whose name to be wary of   - a Copy summary button A short \"Your week\" notification arrives Sunday evenings. Turn it off in Settings, under Daily goal.",
+ "version": "2.2.8",
+ "notes": "**Ghost job warnings.** Some postings stay up for months, or are taken down and reposted again and again, without anyone really being hired. WFHbook now remembers when it first saw each job at each company, even when it's reposted as a new listing, and marks jobs listed 45 days or more with an orange \"Listed 60 days\". It also spots **talent pool** postings, which collect applications for \"future opportunities\" rather than a job open today. Details explain what it means, Top picks steer away from these jobs, and Filters \u203a Requirements can **hide likely ghost jobs**. WFHbook uses the last 60 days it already remembers, so warnings show up from your next search, not six weeks from now.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "4dbf629ec670b8935724984da10f691dd5a6148fde90918c49d72b28b16eb089",
+ "sha256": "4de020557d704db5c457ea40f2ede1343f206ae3dc24184290af14f4c9265ed5",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
