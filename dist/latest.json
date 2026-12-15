@@ -1,7 +1,7 @@
 {
- "version": "2.3.3",
- "notes": "**Job market insights**, from the jobs in your latest search (click Insights under the job count on Jobs, or Search \u203a Job Market Insights\u2026):   - overall typical pay, and how many jobs come with health insurance, need no degree, or are quick to apply   - for each job type: how many jobs, typical pay and the usual range, health insurance, no degree, and daytime hours (no nights or weekends). Types that match your resume get a star; click one to see its jobs.   - the best-paying companies, with yearly pay for full-time work; click one to see its page Handy for deciding which kinds of jobs are worth your energy, and for knowing what to say when a job asks for your pay expectations.",
+ "version": "2.3.4",
+ "notes": "**Offers.** An application marked Offer has **Offer details** on Applied: the pay they actually offered (it can differ from the posting), your start date and when they need an answer. You get a reminder the morning before your answer is due. **Compare offers** (on Applied once you have one): pay per hour and per year, benefits, employee or contractor, schedule, equipment, resume match, start date and deadline, side by side, with the strongest value in each row in green. It also flags things worth asking about, like a contractor (1099) job costing you more in taxes, a posting that doesn't mention health insurance, or using your own computer.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "77ee62905e72e813ad82bef9e139bdfe7c132ab093eb04565ae9e5a4a29070c9",
+ "sha256": "5dd3fa929bbb98899fcae6a762c792a7cfc5dc58036ebfed9609b9a4cdabe40a",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
