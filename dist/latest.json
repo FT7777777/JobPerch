@@ -1,7 +1,7 @@
 {
- "version": "2.3.6",
- "notes": "**\"Did you apply?\"** When you come back to WFHbook after clicking Apply on a job, a banner asks whether you applied, and how long it's been. **Yes, mark applied** tracks it (with the time it took), **Not yet** asks again next time, and **I skipped it** lets it go. No more forgetting to mark jobs applied. (It stays out of the way in Apply mode, and doesn't appear if Settings marks jobs applied as soon as you click Apply.)",
+ "version": "2.3.7",
+ "notes": "**Keyboard shortcuts for the job list:** \u2191 and \u2193 move between jobs (the selected one is outlined and scrolled into view), Space opens or closes its details, Return applies, S saves it, H hides it (and moves to the next job) and C opens the company's page. Clicking a job selects it too, so you can mix clicking and keys. A reminder of the keys sits under the filter bar.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "c7a6b584d76ffeb8beda38dc6a5b25e2a9c2425c12ce3ad47a2c2b72776c3209",
+ "sha256": "2507677cb214c787257bc47afaba367634b5774b8d8766b28f48bd548842177e",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
