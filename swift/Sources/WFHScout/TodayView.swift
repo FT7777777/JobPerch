@@ -70,7 +70,11 @@ struct TodayView: View {
         let offers = model.offers.filter { $0.offerDeadline != nil }
         let follow = model.followUps
         let saved = model.staleSaved
-        if !interviews.isEmpty || !offers.isEmpty || !follow.isEmpty || !saved.isEmpty {
+        let closing = model.results.filter { j in
+            guard let d = daysUntilClose(j) else { return false }
+            return d >= 0 && d <= 3 && !model.isApplied(j) && !model.isHidden(j)
+        }.sorted { ($0.closes ?? .distantFuture) < ($1.closes ?? .distantFuture) }
+        if !interviews.isEmpty || !offers.isEmpty || !follow.isEmpty || !saved.isEmpty || !closing.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Coming up", systemImage: "bell.badge").font(.sTitle3.bold())
                 ForEach(interviews, id: \.job.id) { t in
@@ -87,6 +91,13 @@ struct TodayView: View {
                     row(icon: "gift.fill", color: .green, title: "Offer from \(t.job.company)",
                         detail: "Answer by " + (t.offerDeadline?.formatted(.dateTime.weekday(.wide).month().day()) ?? "")) {
                         Button { model.page = .applied; model.showOffers = true } label: { Label("Compare offers", systemImage: "rectangle.split.3x1") }
+                    }
+                }
+                if !closing.isEmpty {
+                    row(icon: "hourglass.bottomhalf.filled", color: .orange,
+                        title: "\(closing.count) job\(closing.count == 1 ? " closes" : "s close") in the next 3 days",
+                        detail: closing.prefix(3).map { "\($0.title) at \($0.company)" }.joined(separator: " · ")) {
+                        Button { var x = model.settings; x.sortBy = "closing"; model.settings = x; model.page = .jobs } label: { Label("Show them", systemImage: "arrow.right") }
                     }
                 }
                 if !saved.isEmpty {

@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.19 — Dec 15, 2026
+- **Application deadlines.** When a posting says when applications close ("Apply by December 20", "Deadline: Jan 5", "Applications close 12/20"), WFHbook picks out the date. Jobs closing within two weeks say so ("Closes in 2 days", in orange when it's 3 days or less), Today lists jobs closing in the next 3 days, and you can sort by **Closing soon**. Deadlines fill in from your next search.
+
 ## 2.3.18 — Dec 15, 2026
 - **A smarter search box.** The search at the top of Jobs now looks through each job's summary, skills, requirements, schedule and benefits as well as its title, company and pay, so you can type things like "spanish", "401k", "no experience", "weekends" or "Epic". Every word you type has to match, and punctuation doesn't matter ("401k" finds "401(k)").
 

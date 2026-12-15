@@ -200,3 +200,30 @@ public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
         + r.experience + r.schedule + r.setup + r.other + r.benefits).joined(separator: " "))
     return words.allSatisfy { hay.contains($0) }
 }
+
+// MARK: - Application deadlines
+
+private let reDeadline = Rx(#"(?i)\b(apply by|apply before|applications? (are |is )?(due|accepted (until|through)|will (be accepted|close)|close[sd]?|closing)|(application )?deadline( to apply)?( is)?|closing date|posting (closes|close date|end date|expires|will close)|job (posting )?(closes|expires)|open until|accepting applications (until|through)|this (position|role|posting) (closes|will close))\b[^.\n]{0,60}"#)
+
+/// The date a posting says applications close, if it says one (within the next 4 months).
+public func closingDate(_ desc: String, now: Date = Date()) -> Date? {
+    let text = String(desc.prefix(25_000))
+    guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
+    for phrase in reDeadline.all(text).prefix(4) {
+        let ns = phrase as NSString
+        for m in detector.matches(in: phrase, options: [], range: NSRange(location: 0, length: ns.length)) {
+            guard var d = m.date else { continue }
+            // "Dec 20" with no year: the next Dec 20.
+            if d < now.addingTimeInterval(-86400 * 30), let next = Calendar.current.date(byAdding: .year, value: 1, to: d) { d = next }
+            if d > now.addingTimeInterval(-86400 * 2) && d < now.addingTimeInterval(86400 * 120) { return d }
+        }
+    }
+    return nil
+}
+
+/// Whole days until a job closes (0 = today, negative = already closed), or nil when no deadline is known.
+public func daysUntilClose(_ j: Job, now: Date = Date()) -> Int? {
+    guard let c = j.closes else { return nil }
+    let cal = Calendar.current
+    return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: c)).day
+}

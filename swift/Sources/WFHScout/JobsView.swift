@@ -109,7 +109,7 @@ struct JobsView: View {
         case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
         default:
             let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
-                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first"][s.sortBy] ?? "All jobs"
+                         "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first", "closing": "Closing soonest first"][s.sortBy] ?? "All jobs"
             return [ListSection(title: label, jobs: jobs)]
         }
     }
@@ -191,6 +191,16 @@ struct JobsView: View {
             let x = a.applyMins == 0 ? 999 : a.applyMins, y = b.applyMins == 0 ? 999 : b.applyMins
             return x != y ? x < y : moreStars(a, b)
         }
+        case "closing":
+            // Soonest deadline first; jobs without one keep their star order after.
+            list.sort { a, b in
+                switch (a.closes, b.closes) {
+                case let (x?, y?): return x < y
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default: return moreStars(a, b)
+                }
+            }
         case "match":
             if model.state.resumeProfile != nil {
                 let pct = Dictionary(list.map { ($0.id, model.match($0)?.percent ?? 0) }, uniquingKeysWith: { a, _ in a })
@@ -471,6 +481,12 @@ func facts(_ j: Job, _ s: ScoutSettings) -> [JobFact] {
         }
     }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    // A deadline from the posting: worth acting on when it's close.
+    if let d = daysUntilClose(j), d <= 14 {
+        f.append(JobFact(icon: "hourglass.bottomhalf.filled",
+                         text: d < 0 ? "Applications may have closed" : d == 0 ? "Closes today" : d == 1 ? "Closes tomorrow" : "Closes in \(d) days",
+                         color: d < 0 ? .secondary : d <= 3 ? .orange : plain))
+    }
     // You've applied at this company before (a different job, or this one): say when.
     if !model.isApplied(j), let prev = lastApplicationAt(company: j.company, in: Array(model.state.tracker.values), excluding: j.id) {
         let same = sameJobApplied(j, in: [prev]) != nil
@@ -738,7 +754,7 @@ struct FilterBar: View {
             HStack(spacing: 10) {
                 Picker(selection: model.binding(\.sortBy)) {
                     Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
-                    Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick")
+                    Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick"); Text("Closing soon").tag("closing")
                     Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
                 } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
                 .fixedSize()

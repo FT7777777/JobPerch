@@ -266,7 +266,7 @@ struct AppearanceSettings: View {
             Toggle("Show repeat postings (same job, same company) as one row", isOn: model.binding(\.collapseRepeats))
             Toggle("Celebrate new achievements", isOn: model.binding(\.showCelebrations))
             Picker("Sort jobs by", selection: model.binding(\.sortBy)) {
-                Text("Most stars (all types together)").tag("stars"); Text("Best match for my resume").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Company A–Z").tag("company")
+                Text("Most stars (all types together)").tag("stars"); Text("Best match for my resume").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Closing soonest").tag("closing"); Text("Company A–Z").tag("company")
             }
         }.formStyle(.grouped)
     }

@@ -39,7 +39,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     j.saved = saved; j.category = cat; j.location = shortLocation(loc); j.scope = scope; j.pay = pay
     j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc), inPersonNote(r.desc)].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
-    j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc)
+    j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc); j.closes = closingDate(r.desc)
     if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
     return (j, "")
 }

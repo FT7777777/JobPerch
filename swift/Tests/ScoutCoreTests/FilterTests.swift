@@ -192,6 +192,19 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testClosingDate() {
+        let cal = Calendar.current
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 12))!
+        func day(_ d: Date?) -> DateComponents? { d.map { cal.dateComponents([.year, .month, .day], from: $0) } }
+        XCTAssertEqual(day(closingDate("Great team. Applications close on December 20, 2026. Apply today!", now: now)), DateComponents(year: 2026, month: 12, day: 20))
+        XCTAssertEqual(day(closingDate("Deadline to apply: January 5", now: now)), DateComponents(year: 2027, month: 1, day: 5), "no year means the next one")
+        XCTAssertNil(closingDate("Founded in 1999, we serve customers on December 20 every year.", now: now), "a date without a deadline word")
+        XCTAssertNil(closingDate("Apply now!", now: now))
+        var j = Job(id: "x", title: "A", company: "B")
+        j.closes = closingDate("Applications close on December 17, 2026.", now: now)
+        XCTAssertEqual(daysUntilClose(j, now: now), 2)
+    }
+
     func testLocation() {
         XCTAssertEqual(locationCheck("Remote - US", remoteFlag: false), "US-wide")
         XCTAssertEqual(locationCheck("Remote - Georgia", remoteFlag: false), "Georgia")
