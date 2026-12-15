@@ -196,8 +196,14 @@ public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
     let words = squashText(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
     guard !words.isEmpty else { return true }
     let r = j.reqs
-    let hay = squashText(([j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet] + j.skills
-        + r.experience + r.schedule + r.setup + r.other + r.benefits).joined(separator: " "))
+    var parts: [String] = [j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet]
+    parts.append(contentsOf: j.skills)
+    parts.append(contentsOf: r.experience)
+    parts.append(contentsOf: r.schedule)
+    parts.append(contentsOf: r.setup)
+    parts.append(contentsOf: r.other)
+    parts.append(contentsOf: r.benefits)
+    let hay = squashText(parts.joined(separator: " "))
     return words.allSatisfy { hay.contains($0) }
 }
 
