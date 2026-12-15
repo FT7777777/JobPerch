@@ -544,6 +544,17 @@ struct ActivityChart: View {
                     .foregroundStyle(.secondary)
                 Spacer()
             }
+            // The build check runs on a Mac with no graphics card, where Swift Charts can't draw.
+            if UITest.on {
+                Text("(chart)").frame(height: 120)
+            } else {
+                chart(d)
+            }
+        }
+        .padding(14).glassCard()
+    }
+
+    private func chart(_ d: [Day]) -> some View {
             Chart {
                 ForEach(d) { day in
                     BarMark(x: .value("Day", day.date, unit: .day), y: .value("Applications", day.count))
@@ -559,8 +570,6 @@ struct ActivityChart: View {
             }
             .chartXAxis { AxisMarks(values: .stride(by: .day, count: 2)) { _ in AxisValueLabel(format: .dateTime.month(.abbreviated).day()) } }
             .frame(height: 120)
-        }
-        .padding(14).glassCard()
     }
 }
 
