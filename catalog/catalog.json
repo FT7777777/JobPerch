@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-15T02:49:42Z",
+ "updated": "2026-12-15T09:20:33Z",
  "companies": [
   {
    "name": "1mind",
@@ -53,62 +53,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "66degrees",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/66degrees",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/66degrees",
-   "token": "66degrees",
-   "openings": 16,
-   "usRemote": 2,
-   "reputation": 60,
-   "signals": [
-    "16 openings",
-    "seen on earlier days"
-   ],
-   "website": "66degrees.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "6sense",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/6sense",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/6sense",
-   "token": "6sense",
-   "openings": 38,
-   "usRemote": 18,
-   "reputation": 85,
-   "signals": [
-    "posts on 3 job boards",
-    "38 openings",
-    "lists pay",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "8am",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/affinipay1",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/affinipay1",
-   "token": "affinipay1",
-   "openings": 34,
-   "usRemote": 21,
-   "reputation": 60,
-   "signals": [
-    "34 openings",
-    "seen on earlier days"
-   ],
-   "website": "404-tpa-276.mktoweb.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -191,11 +135,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AbbVie",
    "token": "AbbVie",
-   "openings": 2103,
-   "usRemote": 31,
+   "openings": 2096,
+   "usRemote": 36,
    "reputation": 60,
    "signals": [
-    "2103 openings",
+    "2096 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -209,11 +153,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/abbvie",
    "token": "abbvie",
-   "openings": 2103,
-   "usRemote": 31,
+   "openings": 2096,
+   "usRemote": 36,
    "reputation": 60,
    "signals": [
-    "2103 openings",
+    "2096 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -293,60 +237,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Acadia Pharmaceuticals Inc.",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/acadiapharmaceuticals",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/acadiapharmaceuticals",
-   "token": "acadiapharmaceuticals",
-   "openings": 33,
-   "usRemote": 14,
-   "reputation": 60,
-   "signals": [
-    "33 openings",
-    "seen on earlier days"
-   ],
-   "website": "ir.acadia.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "ACCEL Schools",
-   "group": "Education",
-   "url": "https://boards.greenhouse.io/accelschools",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/accelschools",
-   "token": "accelschools",
-   "openings": 238,
-   "usRemote": 3,
-   "reputation": 60,
-   "signals": [
-    "238 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "AccuWeather Careers",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/accuweather",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/accuweather",
-   "token": "accuweather",
-   "openings": 18,
-   "usRemote": 7,
-   "reputation": 60,
-   "signals": [
-    "18 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "act digital",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/altersolutions",
@@ -379,24 +269,6 @@
     "seen on earlier days"
    ],
    "website": "alter-solutions.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "AcuityMD",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/acuitymd",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/acuitymd",
-   "token": "acuitymd",
-   "openings": 12,
-   "usRemote": 10,
-   "reputation": 60,
-   "signals": [
-    "12 openings",
-    "seen on earlier days"
-   ],
-   "website": "acuitymd.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -437,24 +309,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Adaptive Biotechnologies",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/adaptivebiotechnologies",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/adaptivebiotechnologies",
-   "token": "adaptivebiotechnologies",
-   "openings": 25,
-   "usRemote": 19,
-   "reputation": 60,
-   "signals": [
-    "25 openings",
-    "seen on earlier days"
-   ],
-   "website": "investors.adaptivebiotech.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "adaptive-innovations",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/adaptive-innovations",
@@ -469,24 +323,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Addepar",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/addepar1",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/addepar1",
-   "token": "addepar1",
-   "openings": 108,
-   "usRemote": 15,
-   "reputation": 60,
-   "signals": [
-    "108 openings",
-    "seen on earlier days"
-   ],
-   "website": "addepar.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -587,12 +423,12 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AECOM2",
    "token": "AECOM2",
-   "openings": 5909,
+   "openings": 5906,
    "usRemote": 10,
    "reputation": 85,
    "signals": [
     "posts on 2 job boards",
-    "5909 openings",
+    "5906 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -619,62 +455,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Afresh",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/Afresh",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/Afresh",
-   "token": "Afresh",
-   "openings": 11,
-   "usRemote": 7,
-   "reputation": 70,
-   "signals": [
-    "11 openings",
-    "lists pay",
-    "seen on earlier days"
-   ],
-   "website": "afresh.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Afresh",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/afresh",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/afresh",
-   "token": "afresh",
-   "openings": 11,
-   "usRemote": 7,
-   "reputation": 70,
-   "signals": [
-    "11 openings",
-    "lists pay",
-    "seen on earlier days"
-   ],
-   "website": "afresh.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "AFRY",
-   "group": "Shared list",
-   "url": "https://jobs.smartrecruiters.com/AFRY",
-   "ats": "SmartRecruiters",
-   "atsUrl": "https://jobs.smartrecruiters.com/AFRY",
-   "token": "AFRY",
-   "openings": 940,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "940 openings",
-    "seen on earlier days"
-   ],
-   "website": "afry.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "agent",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/agent",
@@ -693,58 +473,23 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Agility Robotics",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/agilityrobotics",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/agilityrobotics",
-   "token": "agilityrobotics",
-   "openings": 59,
-   "usRemote": 13,
-   "reputation": 60,
-   "signals": [
-    "59 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn.prod.website-files.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "AHEAD",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.lever.co/thinkahead",
    "ats": "Lever",
    "atsUrl": "https://jobs.lever.co/thinkahead",
    "token": "thinkahead",
-   "openings": 113,
+   "openings": 114,
    "usRemote": 52,
-   "reputation": 80,
+   "reputation": 85,
    "signals": [
-    "113 openings",
+    "114 openings",
     "lists pay",
-    "website ahead.com registered 27+ years ago"
+    "website ahead.com registered 27+ years ago",
+    "seen on earlier days"
    ],
    "website": "ahead.com",
    "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Air",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/air",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/air",
-   "token": "air",
-   "openings": 43,
-   "usRemote": 10,
-   "reputation": 60,
-   "signals": [
-    "43 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
   {
@@ -754,11 +499,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/airapps",
    "token": "airapps",
-   "openings": 462,
-   "usRemote": 366,
+   "openings": 454,
+   "usRemote": 358,
    "reputation": 60,
    "signals": [
-    "462 openings",
+    "454 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -802,24 +547,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Airspace",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/airspace",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/airspace",
-   "token": "airspace",
-   "openings": 22,
-   "usRemote": 11,
-   "reputation": 60,
-   "signals": [
-    "22 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "airwallex",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/airwallex",
@@ -838,24 +565,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Akido",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/akidolabs",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/akidolabs",
-   "token": "akidolabs",
-   "openings": 32,
-   "usRemote": 2,
-   "reputation": 60,
-   "signals": [
-    "32 openings",
-    "seen on earlier days"
-   ],
-   "website": "akidolabs.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "alan",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/alan",
@@ -867,42 +576,6 @@
    "reputation": 60,
    "signals": [
     "132 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Alarm.com",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/alarmcom",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/alarmcom",
-   "token": "alarmcom",
-   "openings": 94,
-   "usRemote": 4,
-   "reputation": 60,
-   "signals": [
-    "94 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Albedo",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/albedo",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/albedo",
-   "token": "albedo",
-   "openings": 12,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "12 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -957,24 +630,6 @@
    "reputation": 60,
    "signals": [
     "22 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Algolia",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/algolia",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/algolia",
-   "token": "algolia",
-   "openings": 24,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "24 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -1054,35 +709,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Alloy",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/alloy",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/alloy",
-   "token": "alloy",
-   "openings": 30,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "30 openings",
-    "seen on earlier days"
-   ],
-   "website": "use.alloy.co",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "allwyn-corp",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/allwyn-corp",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/allwyn-corp",
    "token": "allwyn-corp",
-   "openings": 14,
+   "openings": 13,
    "usRemote": 10,
    "reputation": 60,
    "signals": [
-    "14 openings",
+    "13 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -1104,24 +741,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "ALO",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/aloyoga",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/aloyoga",
-   "token": "aloyoga",
-   "openings": 431,
-   "usRemote": 8,
-   "reputation": 60,
-   "signals": [
-    "431 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn.builder.io",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -1313,11 +932,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AmrefHealthAfrica4",
    "token": "AmrefHealthAfrica4",
-   "openings": 19,
+   "openings": 18,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "19 openings",
+    "18 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -1397,6 +1016,41 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Antenna",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/antenna",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/antenna",
+   "token": "antenna",
+   "openings": 6,
+   "usRemote": 2,
+   "reputation": 63,
+   "signals": [
+    "6 openings",
+    "website antenna.live registered 7+ years ago"
+   ],
+   "website": "antenna.live",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Anthropic",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/anthropic",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/anthropic",
+   "token": "anthropic",
+   "openings": 718,
+   "usRemote": 58,
+   "reputation": 55,
+   "signals": [
+    "718 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "antithesis",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/antithesis",
@@ -1412,6 +1066,25 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Antora Energy",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/antora",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/antora",
+   "token": "antora",
+   "openings": 45,
+   "usRemote": 7,
+   "reputation": 80,
+   "signals": [
+    "45 openings",
+    "lists pay",
+    "website antoraenergy.com registered 7+ years ago"
+   ],
+   "website": "antoraenergy.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1469,6 +1142,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Apaleo",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/apaleo",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/apaleo",
+   "token": "apaleo",
+   "openings": 13,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "apaleo.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Apex Clean Energy",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/ApexCleanEnergy",
@@ -1484,6 +1174,24 @@
    ],
    "website": "apexcleanenergy.com",
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Apex Companies",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/apexcompanies",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/apexcompanies",
+   "token": "apexcompanies",
+   "openings": 153,
+   "usRemote": 12,
+   "reputation": 65,
+   "signals": [
+    "153 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1541,21 +1249,57 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "AppLovin",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/applovin",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/applovin",
+   "token": "applovin",
+   "openings": 34,
+   "usRemote": 1,
+   "reputation": 70,
+   "signals": [
+    "34 openings",
+    "website applovin.com registered 15+ years ago"
+   ],
+   "website": "applovin.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Applus IDIADA",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/ApplusIDIADA1",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/ApplusIDIADA1",
    "token": "ApplusIDIADA1",
-   "openings": 208,
+   "openings": 209,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "208 openings",
+    "209 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Apptronik",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/apptronik",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/apptronik",
+   "token": "apptronik",
+   "openings": 79,
+   "usRemote": 1,
+   "reputation": 70,
+   "signals": [
+    "79 openings",
+    "website cdn.prod.website-files.com registered 7+ years ago"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1595,6 +1339,41 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Arbor Energy",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/arborenergy",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/arborenergy",
+   "token": "arborenergy",
+   "openings": 26,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "26 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Archer",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/archer56",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/archer56",
+   "token": "archer56",
+   "openings": 81,
+   "usRemote": 2,
+   "reputation": 70,
+   "signals": [
+    "81 openings",
+    "website archer.com registered 28+ years ago"
+   ],
+   "website": "archer.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "archive",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/archive",
@@ -1603,10 +1382,9 @@
    "token": "archive",
    "openings": 4,
    "usRemote": 4,
-   "reputation": 63,
+   "reputation": 53,
    "signals": [
     "4 openings",
-    "lists pay",
     "seen on earlier days"
    ],
    "website": null,
@@ -1668,6 +1446,58 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Arize AI",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/arizeai",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/arizeai",
+   "token": "arizeai",
+   "openings": 15,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Arlo Solutions LLC",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/arlosolutionsllc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/arlosolutionsllc",
+   "token": "arlosolutionsllc",
+   "openings": 17,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Armada",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/armada",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/armada",
+   "token": "armada",
+   "openings": 31,
+   "usRemote": 19,
+   "reputation": 70,
+   "signals": [
+    "31 openings",
+    "website armada.ai registered 9+ years ago"
+   ],
+   "website": "armada.ai",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "armadin",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/armadin",
@@ -1683,6 +1513,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "ArmorCode Inc.",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/armorcode",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/armorcode",
+   "token": "armorcode",
+   "openings": 12,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1722,6 +1569,24 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Array",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/array",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/array",
+   "token": "array",
+   "openings": 16,
+   "usRemote": 12,
+   "reputation": 70,
+   "signals": [
+    "16 openings",
+    "website dev.visualwebsiteoptimizer.com registered 17+ years ago"
+   ],
+   "website": "dev.visualwebsiteoptimizer.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "array-behavioral-care",
    "group": "Health insurance & healthcare",
    "url": "https://jobs.ashbyhq.com/array-behavioral-care",
@@ -1746,15 +1611,33 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/arrive",
    "token": "arrive",
-   "openings": 69,
+   "openings": 68,
    "usRemote": 25,
    "reputation": 60,
    "signals": [
-    "69 openings",
+    "68 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Art of Problem Solving",
+   "group": "Education",
+   "url": "https://boards.greenhouse.io/artofproblemsolving",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/artofproblemsolving",
+   "token": "artofproblemsolving",
+   "openings": 78,
+   "usRemote": 6,
+   "reputation": 70,
+   "signals": [
+    "78 openings",
+    "website artofproblemsolving.com registered 24+ years ago"
+   ],
+   "website": "artofproblemsolving.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1812,17 +1695,35 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Ascend Partner Firms",
+   "group": "Finance & banking",
+   "url": "https://boards.greenhouse.io/ascendtogether",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/ascendtogether",
+   "token": "ascendtogether",
+   "openings": 100,
+   "usRemote": 11,
+   "reputation": 70,
+   "signals": [
+    "100 openings",
+    "website images.squarespace-cdn.com registered 7+ years ago"
+   ],
+   "website": "images.squarespace-cdn.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Ashby",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/Ashby",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Ashby",
    "token": "Ashby",
-   "openings": 63,
-   "usRemote": 44,
+   "openings": 62,
+   "usRemote": 43,
    "reputation": 70,
    "signals": [
-    "63 openings",
+    "62 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -1837,11 +1738,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/ashby",
    "token": "ashby",
-   "openings": 63,
-   "usRemote": 44,
+   "openings": 62,
+   "usRemote": 43,
    "reputation": 70,
    "signals": [
-    "63 openings",
+    "62 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -1865,6 +1766,40 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "AssemblyAI",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/assemblyai",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/assemblyai",
+   "token": "assemblyai",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "AssetWatch, Inc.",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/assetwatch",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/assetwatch",
+   "token": "assetwatch",
+   "openings": 17,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -1958,6 +1893,24 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "At-Bay",
+   "group": "Insurance",
+   "url": "https://boards.greenhouse.io/atbayjobs",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/atbayjobs",
+   "token": "atbayjobs",
+   "openings": 22,
+   "usRemote": 8,
+   "reputation": 70,
+   "signals": [
+    "22 openings",
+    "website at-bay.com registered 9+ years ago"
+   ],
+   "website": "at-bay.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "ataraxis-ai",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/ataraxis-ai",
@@ -1976,6 +1929,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Atari",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/atariinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/atariinc",
+   "token": "atariinc",
+   "openings": 16,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "atlan",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/atlan",
@@ -1983,7 +1953,7 @@
    "atsUrl": "https://jobs.ashbyhq.com/atlan",
    "token": "atlan",
    "openings": 10,
-   "usRemote": 3,
+   "usRemote": 4,
    "reputation": 60,
    "signals": [
     "10 openings",
@@ -2048,6 +2018,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Attain",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/attain",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/attain",
+   "token": "attain",
+   "openings": 15,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "atticus",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/atticus",
@@ -2081,6 +2068,24 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "AttoTude",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/attotude",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/attotude",
+   "token": "attotude",
+   "openings": 17,
+   "usRemote": 2,
+   "reputation": 70,
+   "signals": [
+    "17 openings",
+    "website cdn.prod.website-files.com registered 7+ years ago"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2126,11 +2131,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/auror",
    "token": "auror",
-   "openings": 13,
-   "usRemote": 12,
+   "openings": 14,
+   "usRemote": 13,
    "reputation": 60,
    "signals": [
-    "13 openings",
+    "14 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -2193,16 +2198,16 @@
   },
   {
    "name": "Avery Dennison",
-   "group": "Tech & SaaS (support, sales, ops)",
+   "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/AveryDennison",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/AveryDennison",
    "token": "AveryDennison",
-   "openings": 418,
+   "openings": 422,
    "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "418 openings",
+    "422 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -2270,15 +2275,32 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/axelera",
    "token": "axelera",
-   "openings": 19,
+   "openings": 20,
    "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "19 openings",
+    "20 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Axiom Talent Platform",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/axiomtalentplatform",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/axiomtalentplatform",
+   "token": "axiomtalentplatform",
+   "openings": 191,
+   "usRemote": 33,
+   "reputation": 55,
+   "signals": [
+    "191 openings"
+   ],
+   "website": "axiomlaw.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2300,6 +2322,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Axios",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/axios",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/axios",
+   "token": "axios",
+   "openings": 43,
+   "usRemote": 32,
+   "reputation": 55,
+   "signals": [
+    "43 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "axle-careers",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/axle-careers",
@@ -2315,6 +2354,58 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Axon",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/axon",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/axon",
+   "token": "axon",
+   "openings": 468,
+   "usRemote": 31,
+   "reputation": 55,
+   "signals": [
+    "468 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Axonius",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/axonius",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/axonius",
+   "token": "axonius",
+   "openings": 19,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Aya Healthcare Inc.",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/ayahealthcare",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/ayahealthcare",
+   "token": "ayahealthcare",
+   "openings": 54,
+   "usRemote": 24,
+   "reputation": 70,
+   "signals": [
+    "54 openings",
+    "website ayalocums.com registered 8+ years ago"
+   ],
+   "website": "ayalocums.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2342,15 +2433,49 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/backmarket",
    "token": "backmarket",
-   "openings": 26,
-   "usRemote": 21,
+   "openings": 27,
+   "usRemote": 22,
    "reputation": 60,
    "signals": [
-    "26 openings",
+    "27 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "bagelbrands",
+   "group": "Shared list",
+   "url": "https://bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
+   "ats": "Workday",
+   "atsUrl": "https://bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
+   "token": "bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
+   "openings": 935,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "935 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "BarkleyOKRP",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/barkleyokrp",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/barkleyokrp",
+   "token": "barkleyokrp",
+   "openings": 23,
+   "usRemote": 11,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2444,21 +2569,55 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "BaubleBar",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/baublebar",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/baublebar",
+   "token": "baublebar",
+   "openings": 12,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": "fonts.shopifycdn.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "BayWa AG",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/BayWaAG",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/BayWaAG",
    "token": "BayWaAG",
-   "openings": 792,
+   "openings": 795,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "792 openings",
+    "795 openings",
     "seen on earlier days"
    ],
    "website": "baywa.com",
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Beacon Biosignals",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/beaconbiosignals",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/beaconbiosignals",
+   "token": "beaconbiosignals",
+   "openings": 15,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2552,17 +2711,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "BerlinRosen",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/berlinrosen",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/berlinrosen",
+   "token": "berlinrosen",
+   "openings": 17,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Bertelsmann-Jobs",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/Bertelsmann-Jobs",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Bertelsmann-Jobs",
    "token": "Bertelsmann-Jobs",
-   "openings": 1015,
-   "usRemote": 3,
+   "openings": 1002,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "1015 openings",
+    "1002 openings",
     "seen on earlier days"
    ],
    "website": "bertelsmann.de",
@@ -2576,11 +2752,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/BESIX",
    "token": "BESIX",
-   "openings": 372,
+   "openings": 359,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "372 openings",
+    "359 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -2594,11 +2770,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Betsol",
    "token": "Betsol",
-   "openings": 26,
+   "openings": 25,
    "usRemote": 3,
    "reputation": 70,
    "signals": [
-    "26 openings",
+    "25 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -2622,6 +2798,57 @@
    ],
    "website": "beumergroup.com",
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Beyond Finance",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/beyondfinance",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/beyondfinance",
+   "token": "beyondfinance",
+   "openings": 22,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "22 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "BigID",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/bigid",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/bigid",
+   "token": "bigid",
+   "openings": 14,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "14 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Billtrust US Careers",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/billtrust",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/billtrust",
+   "token": "billtrust",
+   "openings": 17,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2661,17 +2888,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "BitGo",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/bitgo",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/bitgo",
+   "token": "bitgo",
+   "openings": 48,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "48 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "bjakcareer",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/bjakcareer",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/bjakcareer",
    "token": "bjakcareer",
-   "openings": 1543,
-   "usRemote": 977,
+   "openings": 1542,
+   "usRemote": 976,
    "reputation": 60,
    "signals": [
-    "1543 openings",
+    "1542 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -2685,15 +2929,32 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/black-forest-labs",
    "token": "black-forest-labs",
-   "openings": 16,
+   "openings": 15,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "16 openings",
+    "15 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Blackbird Health",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/blackbirdhealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/blackbirdhealth",
+   "token": "blackbirdhealth",
+   "openings": 104,
+   "usRemote": 27,
+   "reputation": 55,
+   "signals": [
+    "104 openings"
+   ],
+   "website": "blackbirdhealth.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2730,6 +2991,40 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "BlackSky",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/blacksky",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/blacksky",
+   "token": "blacksky",
+   "openings": 31,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": "blacksky.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Blake Willson Group",
+   "group": "Finance & banking",
+   "url": "https://boards.greenhouse.io/blakewillsongroup",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/blakewillsongroup",
+   "token": "blakewillsongroup",
+   "openings": 17,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": "blakewillsongroup.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2841,6 +3136,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Blue Rose Research",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/blueroseresearch",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/blueroseresearch",
+   "token": "blueroseresearch",
+   "openings": 12,
+   "usRemote": 12,
+   "reputation": 55,
+   "signals": [
+    "12 openings"
+   ],
+   "website": "blueroseresearch.org",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "blue-energy",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/blue-energy",
@@ -2856,6 +3168,24 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Blueprint Technologies",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/bpcs",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/bpcs",
+   "token": "bpcs",
+   "openings": 17,
+   "usRemote": 11,
+   "reputation": 65,
+   "signals": [
+    "17 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -2877,34 +3207,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "boliden",
-   "group": "Shared list",
-   "url": "https://boliden.wd3.myworkdayjobs.com/sv-SE/BolidenJobs",
-   "ats": "Workday",
-   "atsUrl": "https://boliden.wd3.myworkdayjobs.com/sv-SE/BolidenJobs",
-   "token": "boliden.wd3.myworkdayjobs.com/sv-SE/BolidenJobs",
-   "openings": 52,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "52 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "Bosch Group",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/BoschGroup",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/BoschGroup",
    "token": "BoschGroup",
-   "openings": 5095,
-   "usRemote": 1,
+   "openings": 5046,
+   "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "5095 openings",
+    "5046 openings",
     "seen on earlier days"
    ],
    "website": "dock.ui.bosch.tech",
@@ -2918,11 +3231,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/boschgroup",
    "token": "boschgroup",
-   "openings": 5095,
-   "usRemote": 1,
+   "openings": 5046,
+   "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "5095 openings",
+    "5046 openings",
     "seen on earlier days"
    ],
    "website": "dock.ui.bosch.tech",
@@ -2936,11 +3249,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Bosch-HomeComfort",
    "token": "Bosch-HomeComfort",
-   "openings": 155,
+   "openings": 154,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "155 openings",
+    "154 openings",
     "seen on earlier days"
    ],
    "website": "bosch.com",
@@ -2963,6 +3276,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Boulevard",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/boulevard",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/boulevard",
+   "token": "boulevard",
+   "openings": 10,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3002,6 +3332,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Braze",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/braze",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/braze",
+   "token": "braze",
+   "openings": 397,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "397 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "bridgepoint-consulting",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/bridgepoint-consulting",
@@ -3035,23 +3382,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Britive",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/britive",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/britive",
-   "token": "britive",
-   "openings": 14,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "14 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3091,75 +3421,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "browardcollege",
-   "group": "Shared list",
-   "url": "https://browardcollege.wd5.myworkdayjobs.com/en-US/FT",
-   "ats": "Workday",
-   "atsUrl": "https://browardcollege.wd5.myworkdayjobs.com/en-US/FT",
-   "token": "browardcollege.wd5.myworkdayjobs.com/en-US/FT",
-   "openings": 42,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "42 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Budderfly",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/budderfly",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/budderfly",
-   "token": "budderfly",
-   "openings": 26,
-   "usRemote": 17,
-   "reputation": 55,
-   "signals": [
-    "26 openings"
-   ],
-   "website": "js.hscollectedforms.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Bugcrowd",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/bugcrowd",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/bugcrowd",
-   "token": "bugcrowd",
-   "openings": 13,
-   "usRemote": 8,
-   "reputation": 65,
-   "signals": [
-    "13 openings",
-    "lists pay"
-   ],
-   "website": "bugcrowd.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Built Technologies",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/getbuilt",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/getbuilt",
-   "token": "getbuilt",
-   "openings": 18,
-   "usRemote": 7,
-   "reputation": 55,
-   "signals": [
-    "18 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "bunch",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/bunch",
@@ -3175,57 +3436,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Buynomics",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/buynomics",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/buynomics",
-   "token": "buynomics",
-   "openings": 20,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "20 openings"
-   ],
-   "website": "buynomics.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Buzz Solutions",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/buzzsolutions",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/buzzsolutions",
-   "token": "buzzsolutions",
-   "openings": 11,
-   "usRemote": 10,
-   "reputation": 55,
-   "signals": [
-    "11 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Bybit",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/bybit",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/bybit",
-   "token": "bybit",
-   "openings": 167,
-   "usRemote": 3,
-   "reputation": 55,
-   "signals": [
-    "167 openings"
-   ],
-   "website": "bybit.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3355,23 +3565,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Capital Technology Group",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/capitaltg",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/capitaltg",
-   "token": "capitaltg",
-   "openings": 14,
-   "usRemote": 7,
-   "reputation": 55,
-   "signals": [
-    "14 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "cardless",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/cardless",
@@ -3387,23 +3580,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "CareDx, Inc.",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/caredxinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/caredxinc",
-   "token": "caredxinc",
-   "openings": 58,
-   "usRemote": 7,
-   "reputation": 55,
-   "signals": [
-    "58 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3425,34 +3601,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Catapult Sports",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/catapultsports",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/catapultsports",
-   "token": "catapultsports",
-   "openings": 18,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "18 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "CD PROJEKT RED",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/CDPROJEKTRED",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/CDPROJEKTRED",
    "token": "CDPROJEKTRED",
-   "openings": 63,
+   "openings": 60,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "63 openings",
+    "60 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -3466,32 +3625,15 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/cdprojektred",
    "token": "cdprojektred",
-   "openings": 63,
+   "openings": 60,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "63 openings",
+    "60 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Censys",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/censys",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/censys",
-   "token": "censys",
-   "openings": 20,
-   "usRemote": 14,
-   "reputation": 55,
-   "signals": [
-    "20 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3519,11 +3661,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/cerebras",
    "token": "cerebras",
-   "openings": 113,
-   "usRemote": 94,
+   "openings": 114,
+   "usRemote": 95,
    "reputation": 60,
    "signals": [
-    "113 openings",
+    "114 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -3567,24 +3709,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Chainguard",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/chainguard",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/chainguard",
-   "token": "chainguard",
-   "openings": 93,
-   "usRemote": 65,
-   "reputation": 65,
-   "signals": [
-    "93 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "chambercardio",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/chambercardio",
@@ -3621,34 +3745,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Charlie Health Behavioral Health Operations",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/charliehealthbehavioralhealthoperations",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/charliehealthbehavioralhealthoperations",
-   "token": "charliehealthbehavioralhealthoperations",
-   "openings": 18,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "18 openings"
-   ],
-   "website": "cmp.osano.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "Check Point Software Technologies",
-   "group": "Tech & SaaS (support, sales, ops)",
+   "group": "Health insurance & healthcare",
    "url": "https://jobs.smartrecruiters.com/CheckPointSoftwareTechnologies2",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/CheckPointSoftwareTechnologies2",
    "token": "CheckPointSoftwareTechnologies2",
-   "openings": 247,
-   "usRemote": 45,
+   "openings": 251,
+   "usRemote": 48,
    "reputation": 60,
    "signals": [
-    "247 openings",
+    "251 openings",
     "seen on earlier days"
    ],
    "website": "cdn.cookielaw.org",
@@ -3680,50 +3787,15 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/checkout.com",
    "token": "checkout.com",
-   "openings": 158,
+   "openings": 157,
    "usRemote": 20,
    "reputation": 60,
    "signals": [
-    "158 openings",
+    "157 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Checkr",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/checkr",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/checkr",
-   "token": "checkr",
-   "openings": 33,
-   "usRemote": 4,
-   "reputation": 65,
-   "signals": [
-    "33 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Chronograph",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/chronograph",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/chronograph",
-   "token": "chronograph",
-   "openings": 13,
-   "usRemote": 2,
-   "reputation": 55,
-   "signals": [
-    "13 openings"
-   ],
-   "website": "help.chronograph.pe",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3742,41 +3814,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "CircleCI",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/circleci",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/circleci",
-   "token": "circleci",
-   "openings": 17,
-   "usRemote": 11,
-   "reputation": 65,
-   "signals": [
-    "17 openings",
-    "lists pay"
-   ],
-   "website": "support.circleci.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Clariti Cloud Inc.",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/clariticloudinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/clariticloudinc",
-   "token": "clariticloudinc",
-   "openings": 15,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "15 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3813,57 +3850,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "CLEAR - Corporate",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/clear",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/clear",
-   "token": "clear",
-   "openings": 60,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "60 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "ClearGov",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/cleargov",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/cleargov",
-   "token": "cleargov",
-   "openings": 11,
-   "usRemote": 8,
-   "reputation": 55,
-   "signals": [
-    "11 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Cleo (US)",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/cleo",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/cleo",
-   "token": "cleo",
-   "openings": 10,
-   "usRemote": 9,
-   "reputation": 55,
-   "signals": [
-    "10 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -3909,12 +3895,12 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/clickhouse",
    "token": "clickhouse",
-   "openings": 212,
+   "openings": 210,
    "usRemote": 119,
    "reputation": 85,
    "signals": [
     "posts on 2 job boards",
-    "212 openings",
+    "210 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -3979,23 +3965,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "CloudSEK",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/cloudsek",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/cloudsek",
-   "token": "cloudsek",
-   "openings": 16,
-   "usRemote": 2,
-   "reputation": 55,
-   "signals": [
-    "16 openings"
-   ],
-   "website": "cloudsek.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "cocodelivery",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/cocodelivery",
@@ -4014,23 +3983,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Code and Theory",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/codeandtheory",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/codeandtheory",
-   "token": "codeandtheory",
-   "openings": 48,
-   "usRemote": 13,
-   "reputation": 55,
-   "signals": [
-    "48 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "code-metal",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/code-metal",
@@ -4046,23 +3998,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "CodePath",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/codepath",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/codepath",
-   "token": "codepath",
-   "openings": 11,
-   "usRemote": 10,
-   "reputation": 55,
-   "signals": [
-    "11 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -4144,11 +4079,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/coface",
    "token": "coface",
-   "openings": 228,
+   "openings": 227,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "228 openings",
+    "227 openings",
     "seen on earlier days"
    ],
    "website": "coface.com",
@@ -4162,11 +4097,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Coface",
    "token": "Coface",
-   "openings": 228,
+   "openings": 227,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "228 openings",
+    "227 openings",
     "seen on earlier days"
    ],
    "website": "coface.com",
@@ -4216,11 +4151,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Cohere",
    "token": "Cohere",
-   "openings": 114,
-   "usRemote": 86,
+   "openings": 118,
+   "usRemote": 87,
    "reputation": 60,
    "signals": [
-    "114 openings",
+    "118 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -4234,32 +4169,15 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/cohere",
    "token": "cohere",
-   "openings": 114,
-   "usRemote": 86,
+   "openings": 118,
+   "usRemote": 87,
    "reputation": 60,
    "signals": [
-    "114 openings",
+    "118 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Cohere Health",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/coherehealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/coherehealth",
-   "token": "coherehealth",
-   "openings": 60,
-   "usRemote": 3,
-   "reputation": 55,
-   "signals": [
-    "60 openings"
-   ],
-   "website": "coherehealth.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -4449,11 +4367,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/ContinentalGroupSectorContiTech",
    "token": "ContinentalGroupSectorContiTech",
-   "openings": 630,
+   "openings": 631,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "630 openings",
+    "631 openings",
     "seen on earlier days"
    ],
    "website": "continental-industry.com",
@@ -4587,24 +4505,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Crunchtime",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/zenput",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/zenput",
-   "token": "zenput",
-   "openings": 15,
-   "usRemote": 1,
-   "reputation": 70,
-   "signals": [
-    "15 openings",
-    "website crunchtime.com registered 30+ years ago"
-   ],
-   "website": "crunchtime.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "Crusoe",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/Crusoe",
@@ -4701,11 +4601,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/cuspai",
    "token": "cuspai",
-   "openings": 27,
-   "usRemote": 25,
+   "openings": 28,
+   "usRemote": 26,
    "reputation": 60,
    "signals": [
-    "27 openings",
+    "28 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -4827,11 +4727,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/ddn",
    "token": "ddn",
-   "openings": 45,
+   "openings": 49,
    "usRemote": 22,
    "reputation": 60,
    "signals": [
-    "45 openings",
+    "49 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -4899,12 +4799,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/deepgram",
    "token": "deepgram",
-   "openings": 40,
-   "usRemote": 32,
-   "reputation": 70,
+   "openings": 39,
+   "usRemote": 31,
+   "reputation": 60,
    "signals": [
-    "40 openings",
-    "lists pay",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -4918,12 +4817,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Deepgram",
    "token": "Deepgram",
-   "openings": 40,
-   "usRemote": 32,
-   "reputation": 70,
+   "openings": 39,
+   "usRemote": 31,
+   "reputation": 60,
    "signals": [
-    "40 openings",
-    "lists pay",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -4955,11 +4853,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/DeliveryHero",
    "token": "DeliveryHero",
-   "openings": 803,
+   "openings": 793,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "803 openings",
+    "793 openings",
     "seen on earlier days"
    ],
    "website": "deliveryhero.com",
@@ -4973,11 +4871,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/DeloitteNZ",
    "token": "DeloitteNZ",
-   "openings": 81,
+   "openings": 82,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "81 openings",
+    "82 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -5298,11 +5196,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/doctolib",
    "token": "doctolib",
-   "openings": 120,
-   "usRemote": 117,
+   "openings": 124,
+   "usRemote": 120,
    "reputation": 60,
    "signals": [
-    "120 openings",
+    "124 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -5389,11 +5287,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/DrReddysLaboratoriesLimited",
    "token": "DrReddysLaboratoriesLimited",
-   "openings": 133,
-   "usRemote": 2,
+   "openings": 137,
+   "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "133 openings",
+    "137 openings",
     "seen on earlier days"
    ],
    "website": "drreddys.com",
@@ -5445,10 +5343,9 @@
    "token": "dnb",
    "openings": 80,
    "usRemote": 3,
-   "reputation": 75,
+   "reputation": 60,
    "signals": [
     "80 openings",
-    "website dnb.com registered 32+ years ago",
     "seen on earlier days"
    ],
    "website": "dnb.com",
@@ -5588,11 +5485,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/EgisGroup",
    "token": "EgisGroup",
-   "openings": 1599,
+   "openings": 1594,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "1599 openings",
+    "1594 openings",
     "seen on earlier days"
    ],
    "website": "jobs.egis-group.com",
@@ -5606,11 +5503,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/egisgroup",
    "token": "egisgroup",
-   "openings": 1599,
+   "openings": 1594,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "1599 openings",
+    "1594 openings",
     "seen on earlier days"
    ],
    "website": "jobs.egis-group.com",
@@ -5862,11 +5759,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/embedding-vc",
    "token": "embedding-vc",
-   "openings": 49,
-   "usRemote": 18,
+   "openings": 47,
+   "usRemote": 17,
    "reputation": 60,
    "signals": [
-    "49 openings",
+    "47 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -5898,11 +5795,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Endava",
    "token": "Endava",
-   "openings": 180,
+   "openings": 178,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "180 openings",
+    "178 openings",
     "seen on earlier days"
    ],
    "website": "endava.com",
@@ -5916,11 +5813,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/endava",
    "token": "endava",
-   "openings": 180,
+   "openings": 178,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "180 openings",
+    "178 openings",
     "seen on earlier days"
    ],
    "website": "endava.com",
@@ -5952,11 +5849,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/enpal",
    "token": "enpal",
-   "openings": 188,
-   "usRemote": 33,
+   "openings": 186,
+   "usRemote": 32,
    "reputation": 60,
    "signals": [
-    "188 openings",
+    "186 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -6006,11 +5903,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Ergomed",
    "token": "Ergomed",
-   "openings": 116,
+   "openings": 110,
    "usRemote": 67,
    "reputation": 60,
    "signals": [
-    "116 openings",
+    "110 openings",
     "seen on earlier days"
    ],
    "website": "ergomedgroup.com",
@@ -6042,11 +5939,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/EtihadAirways5",
    "token": "EtihadAirways5",
-   "openings": 69,
+   "openings": 70,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "69 openings",
+    "70 openings",
     "seen on earlier days"
    ],
    "website": "careers.etihad.com",
@@ -6060,11 +5957,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Eurofins",
    "token": "Eurofins",
-   "openings": 2675,
+   "openings": 2665,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "2675 openings",
+    "2665 openings",
     "seen on earlier days"
    ],
    "website": "eurofins.com",
@@ -6078,11 +5975,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/eurofins",
    "token": "eurofins",
-   "openings": 2675,
+   "openings": 2665,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "2675 openings",
+    "2665 openings",
     "seen on earlier days"
    ],
    "website": "eurofins.com",
@@ -6168,11 +6065,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/expeditors",
    "token": "expeditors",
-   "openings": 574,
+   "openings": 578,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "574 openings",
+    "578 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -6181,16 +6078,16 @@
   },
   {
    "name": "eye-security",
-   "group": "Shared list",
+   "group": "Insurance",
    "url": "https://jobs.ashbyhq.com/eye-security",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/eye-security",
    "token": "eye-security",
-   "openings": 27,
+   "openings": 26,
    "usRemote": 13,
    "reputation": 60,
    "signals": [
-    "27 openings",
+    "26 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -6240,11 +6137,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/fal-ai",
    "token": "fal-ai",
-   "openings": 56,
+   "openings": 55,
    "usRemote": 12,
    "reputation": 60,
    "signals": [
-    "56 openings",
+    "55 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -6522,6 +6419,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Fleetworthy",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/bestpass",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/bestpass",
+   "token": "bestpass",
+   "openings": 18,
+   "usRemote": 9,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Flex",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.lever.co/Flex",
@@ -6530,9 +6444,10 @@
    "token": "Flex",
    "openings": 32,
    "usRemote": 25,
-   "reputation": 60,
+   "reputation": 70,
    "signals": [
     "32 openings",
+    "lists pay",
     "seen on earlier days"
    ],
    "website": "flex.one",
@@ -6810,6 +6725,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "G-P",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/globalizationpartners",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/globalizationpartners",
+   "token": "globalizationpartners",
+   "openings": 44,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "44 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "G2",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/G2",
@@ -6918,23 +6850,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "gatewaystaff",
-   "group": "Shared list",
-   "url": "https://gatewaystaff.wd5.myworkdayjobs.com/gwc",
-   "ats": "Workday",
-   "atsUrl": "https://gatewaystaff.wd5.myworkdayjobs.com/gwc",
-   "token": "gatewaystaff.wd5.myworkdayjobs.com/gwc",
-   "openings": 35,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "35 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "gc-ai",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/gc-ai",
@@ -6959,49 +6874,15 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/gen-digital",
    "token": "gen-digital",
-   "openings": 70,
+   "openings": 69,
    "usRemote": 54,
    "reputation": 60,
    "signals": [
-    "70 openings",
+    "69 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "GeneDx",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/genedx",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/genedx",
-   "token": "genedx",
-   "openings": 14,
-   "usRemote": 11,
-   "reputation": 55,
-   "signals": [
-    "14 openings"
-   ],
-   "website": "cdn.prod.website-files.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "General Assembly",
-   "group": "Education",
-   "url": "https://boards.greenhouse.io/generalassembly",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/generalassembly",
-   "token": "generalassembly",
-   "openings": 22,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "22 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7020,57 +6901,6 @@
    ],
    "website": "generaldynamics.uk.com",
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "generalmotors",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://generalmotors.wd5.myworkdayjobs.com/careers_gm",
-   "ats": "Workday",
-   "atsUrl": "https://generalmotors.wd5.myworkdayjobs.com/careers_gm",
-   "token": "generalmotors.wd5.myworkdayjobs.com/careers_gm",
-   "openings": 587,
-   "usRemote": 16,
-   "reputation": 55,
-   "signals": [
-    "587 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Genius Sports",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/geniussports",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/geniussports",
-   "token": "geniussports",
-   "openings": 32,
-   "usRemote": 3,
-   "reputation": 55,
-   "signals": [
-    "32 openings"
-   ],
-   "website": "geniussports.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Geotab",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/geotab",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/geotab",
-   "token": "geotab",
-   "openings": 54,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "54 openings"
-   ],
-   "website": "careers.geotab.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7098,11 +6928,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Gerresheimer",
    "token": "Gerresheimer",
-   "openings": 146,
+   "openings": 145,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "146 openings",
+    "145 openings",
     "seen on earlier days"
    ],
    "website": "gerresheimer.com",
@@ -7110,17 +6940,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "gevernova",
+   "name": "gFiber",
    "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://gevernova.wd5.myworkdayjobs.com/only_confidential_executive_recruiting",
-   "ats": "Workday",
-   "atsUrl": "https://gevernova.wd5.myworkdayjobs.com/only_confidential_executive_recruiting",
-   "token": "gevernova.wd5.myworkdayjobs.com/only_confidential_executive_recruiting",
-   "openings": 1428,
-   "usRemote": 11,
+   "url": "https://boards.greenhouse.io/googlefiber",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/googlefiber",
+   "token": "googlefiber",
+   "openings": 79,
+   "usRemote": 22,
    "reputation": 55,
    "signals": [
-    "1428 openings"
+    "79 openings"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -7160,6 +6990,41 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "GiveDirectly",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/givedirectly",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/givedirectly",
+   "token": "givedirectly",
+   "openings": 24,
+   "usRemote": 14,
+   "reputation": 55,
+   "signals": [
+    "24 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Glean",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/gleanwork",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gleanwork",
+   "token": "gleanwork",
+   "openings": 108,
+   "usRemote": 30,
+   "reputation": 65,
+   "signals": [
+    "108 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7217,6 +7082,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Glydways",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/glydways",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/glydways",
+   "token": "glydways",
+   "openings": 10,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "goaly",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/goaly",
@@ -7232,6 +7114,41 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "GOAT Group",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/goatgroup",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/goatgroup",
+   "token": "goatgroup",
+   "openings": 10,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": "goatgroup.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Gong.io",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/gongio",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gongio",
+   "token": "gongio",
+   "openings": 69,
+   "usRemote": 6,
+   "reputation": 65,
+   "signals": [
+    "69 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7253,6 +7170,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "GoStudent",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/gostudent",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gostudent",
+   "token": "gostudent",
+   "openings": 21,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "21 openings"
+   ],
+   "website": "cdn.brutal.ai",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "GR8-TECH",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/GR8-TECH",
@@ -7268,6 +7202,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Gradial",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/gradial",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gradial",
+   "token": "gradial",
+   "openings": 25,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": "gradial.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7331,15 +7282,32 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/graymatter-robotics",
    "token": "graymatter-robotics",
-   "openings": 16,
+   "openings": 18,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "16 openings",
+    "18 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Green Thumb",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/greenthumbindustries",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/greenthumbindustries",
+   "token": "greenthumbindustries",
+   "openings": 235,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "235 openings"
+   ],
+   "website": "risecannabis.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7415,6 +7383,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Groupon",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/groupon",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/groupon",
+   "token": "groupon",
+   "openings": 23,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": "grouponcareers.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "grow-therapy",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/grow-therapy",
@@ -7451,6 +7436,75 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Gr\u00fcns",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/gruns",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gruns",
+   "token": "gruns",
+   "openings": 23,
+   "usRemote": 17,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Guidelight Health",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/guidelighthealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/guidelighthealth",
+   "token": "guidelighthealth",
+   "openings": 32,
+   "usRemote": 4,
+   "reputation": 55,
+   "signals": [
+    "32 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "GuidePoint Security",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/guidepointsecurity",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/guidepointsecurity",
+   "token": "guidepointsecurity",
+   "openings": 93,
+   "usRemote": 73,
+   "reputation": 55,
+   "signals": [
+    "93 openings"
+   ],
+   "website": "d10lpsik1i8c69.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Gusto, Inc.",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/gusto",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/gusto",
+   "token": "gusto",
+   "openings": 85,
+   "usRemote": 17,
+   "reputation": 65,
+   "signals": [
+    "85 openings",
+    "lists pay"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "hackerone",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/hackerone",
@@ -7467,6 +7521,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "HackerRank Careers",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/hackerrank",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/hackerrank",
+   "token": "hackerrank",
+   "openings": 29,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "29 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7488,6 +7559,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Halcyon",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/halcyon",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/halcyon",
+   "token": "halcyon",
+   "openings": 13,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "halcyon.ai",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "halter",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/halter",
@@ -7496,10 +7584,9 @@
    "token": "halter",
    "openings": 245,
    "usRemote": 103,
-   "reputation": 70,
+   "reputation": 60,
    "signals": [
     "245 openings",
-    "lists pay",
     "seen on earlier days"
    ],
    "website": null,
@@ -7543,17 +7630,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Harness",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/harnessinc",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/harnessinc",
+   "token": "harnessinc",
+   "openings": 58,
+   "usRemote": 13,
+   "reputation": 55,
+   "signals": [
+    "58 openings"
+   ],
+   "website": "cdn.prod.website-files.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "harvey",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/harvey",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/harvey",
    "token": "harvey",
-   "openings": 344,
-   "usRemote": 285,
+   "openings": 339,
+   "usRemote": 281,
    "reputation": 60,
    "signals": [
-    "344 openings",
+    "339 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -7594,6 +7698,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Hazel Health",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/hazel",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/hazel",
+   "token": "hazel",
+   "openings": 19,
+   "usRemote": 19,
+   "reputation": 55,
+   "signals": [
+    "19 openings"
+   ],
+   "website": "hazel.co",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7651,17 +7772,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "healthverity",
+   "group": "Shared list",
+   "url": "https://boards.greenhouse.io/healthverity",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/healthverity",
+   "token": "healthverity",
+   "openings": 15,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "15 openings"
+   ],
+   "website": "healthverity.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "HealthX Partners",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/HealthXPartners",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/HealthXPartners",
    "token": "HealthXPartners",
-   "openings": 31,
-   "usRemote": 5,
+   "openings": 32,
+   "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "31 openings",
+    "32 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -7675,11 +7813,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/heidihealth.com.au",
    "token": "heidihealth.com.au",
-   "openings": 27,
-   "usRemote": 18,
+   "openings": 28,
+   "usRemote": 19,
    "reputation": 60,
    "signals": [
-    "27 openings",
+    "28 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -7702,6 +7840,57 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "helloheart",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/helloheart",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/helloheart",
+   "token": "helloheart",
+   "openings": 31,
+   "usRemote": 22,
+   "reputation": 55,
+   "signals": [
+    "31 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "herselfhealth",
+   "group": "Health insurance & healthcare",
+   "url": "https://boards.greenhouse.io/herselfhealth",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/herselfhealth",
+   "token": "herselfhealth",
+   "openings": 25,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "heygen",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://boards.greenhouse.io/heygen",
+   "ats": "Greenhouse",
+   "atsUrl": "https://boards.greenhouse.io/heygen",
+   "token": "heygen",
+   "openings": 20,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": "heygen.com",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -7765,11 +7954,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/hims-and-hers",
    "token": "hims-and-hers",
-   "openings": 143,
+   "openings": 142,
    "usRemote": 46,
    "reputation": 60,
    "signals": [
-    "143 openings",
+    "142 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -7783,11 +7972,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/hinge-health",
    "token": "hinge-health",
-   "openings": 73,
-   "usRemote": 73,
+   "openings": 74,
+   "usRemote": 74,
    "reputation": 60,
    "signals": [
-    "73 openings",
+    "74 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -7945,11 +8134,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/hostinger",
    "token": "hostinger",
-   "openings": 31,
-   "usRemote": 29,
+   "openings": 30,
+   "usRemote": 28,
    "reputation": 60,
    "signals": [
-    "31 openings",
+    "30 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -8108,7 +8297,7 @@
    "atsUrl": "https://jobs.smartrecruiters.com/IFS1",
    "token": "IFS1",
    "openings": 238,
-   "usRemote": 14,
+   "usRemote": 13,
    "reputation": 60,
    "signals": [
     "238 openings",
@@ -8179,11 +8368,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/INDEGENELIMITED",
    "token": "INDEGENELIMITED",
-   "openings": 19,
+   "openings": 20,
    "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "19 openings",
+    "20 openings",
     "seen on earlier days"
    ],
    "website": "indegene.com",
@@ -8233,11 +8422,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Inetum2",
    "token": "Inetum2",
-   "openings": 1683,
-   "usRemote": 5,
+   "openings": 1684,
+   "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "1683 openings",
+    "1684 openings",
     "seen on earlier days"
    ],
    "website": "inetum.com",
@@ -8251,11 +8440,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/inetum2",
    "token": "inetum2",
-   "openings": 1683,
-   "usRemote": 5,
+   "openings": 1684,
+   "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "1683 openings",
+    "1684 openings",
     "seen on earlier days"
    ],
    "website": "inetum.com",
@@ -8323,11 +8512,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/InformaGroupPlc",
    "token": "InformaGroupPlc",
-   "openings": 168,
-   "usRemote": 3,
+   "openings": 163,
+   "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "168 openings",
+    "163 openings",
     "seen on earlier days"
    ],
    "website": "informa.com",
@@ -8353,17 +8542,51 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "insmed",
+   "group": "Health insurance & healthcare",
+   "url": "https://insmed.wd504.myworkdayjobs.com/en-US/EXTERNAL",
+   "ats": "Workday",
+   "atsUrl": "https://insmed.wd504.myworkdayjobs.com/en-US/EXTERNAL",
+   "token": "insmed.wd504.myworkdayjobs.com/en-US/EXTERNAL",
+   "openings": 71,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "71 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "insmed",
+   "group": "Health insurance & healthcare",
+   "url": "https://insmed.wd504.myworkdayjobs.com/external",
+   "ats": "Workday",
+   "atsUrl": "https://insmed.wd504.myworkdayjobs.com/external",
+   "token": "insmed.wd504.myworkdayjobs.com/external",
+   "openings": 71,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "71 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "IntegriChain",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/IntegriChain1",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/IntegriChain1",
    "token": "IntegriChain1",
-   "openings": 40,
-   "usRemote": 19,
+   "openings": 39,
+   "usRemote": 18,
    "reputation": 60,
    "signals": [
-    "40 openings",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": "integrichain.com",
@@ -8413,11 +8636,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/intuitive",
    "token": "intuitive",
-   "openings": 854,
+   "openings": 848,
    "usRemote": 23,
    "reputation": 60,
    "signals": [
-    "854 openings",
+    "848 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -8431,11 +8654,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/INXInternationalInkCo",
    "token": "INXInternationalInkCo",
-   "openings": 59,
+   "openings": 58,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "59 openings",
+    "58 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -8449,11 +8672,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/IQEQ",
    "token": "IQEQ",
-   "openings": 101,
+   "openings": 105,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "101 openings",
+    "105 openings",
     "seen on earlier days"
    ],
    "website": "consent.cookiebot.com",
@@ -8557,11 +8780,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/JACOBSDOUWEEGBERTS",
    "token": "JACOBSDOUWEEGBERTS",
-   "openings": 156,
+   "openings": 155,
    "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "156 openings",
+    "155 openings",
     "seen on earlier days"
    ],
    "website": "careers.jacobsdouweegberts.com",
@@ -8629,11 +8852,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/jellyfishcareers",
    "token": "jellyfishcareers",
-   "openings": 61,
-   "usRemote": 54,
+   "openings": 62,
+   "usRemote": 55,
    "reputation": 60,
    "signals": [
-    "61 openings",
+    "62 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -8683,11 +8906,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/JYSK",
    "token": "JYSK",
-   "openings": 2962,
+   "openings": 2957,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "2962 openings",
+    "2957 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -8948,17 +9171,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "kohls",
+   "group": "Retail & e-commerce",
+   "url": "https://kohls.wd504.myworkdayjobs.com/kohlscareers",
+   "ats": "Workday",
+   "atsUrl": "https://kohls.wd504.myworkdayjobs.com/kohlscareers",
+   "token": "kohls.wd504.myworkdayjobs.com/kohlscareers",
+   "openings": 1156,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "1156 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Konecranes",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/Konecranes",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Konecranes",
    "token": "Konecranes",
-   "openings": 409,
+   "openings": 411,
    "usRemote": 9,
    "reputation": 60,
    "signals": [
-    "409 openings",
+    "411 openings",
     "seen on earlier days"
    ],
    "website": "konecranes.careers",
@@ -8972,11 +9212,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/kong",
    "token": "kong",
-   "openings": 138,
+   "openings": 137,
    "usRemote": 79,
    "reputation": 60,
    "signals": [
-    "138 openings",
+    "137 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9026,11 +9266,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/KOSTALGroup",
    "token": "KOSTALGroup",
-   "openings": 106,
+   "openings": 107,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "106 openings",
+    "107 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9134,11 +9374,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Kronospan",
    "token": "Kronospan",
-   "openings": 380,
+   "openings": 382,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "380 openings",
+    "382 openings",
     "seen on earlier days"
    ],
    "website": "kronospan.com",
@@ -9188,11 +9428,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/lambda",
    "token": "lambda",
-   "openings": 113,
-   "usRemote": 106,
+   "openings": 112,
+   "usRemote": 105,
    "reputation": 60,
    "signals": [
-    "113 openings",
+    "112 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9327,24 +9567,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Legion Intelligence",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/yurtsai",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/yurtsai",
-   "token": "yurtsai",
-   "openings": 8,
-   "usRemote": 3,
-   "reputation": 58,
-   "signals": [
-    "8 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "legora",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/legora",
@@ -9387,11 +9609,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/lemfi",
    "token": "lemfi",
-   "openings": 30,
-   "usRemote": 26,
+   "openings": 29,
+   "usRemote": 25,
    "reputation": 60,
    "signals": [
-    "30 openings",
+    "29 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9423,11 +9645,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/LendiGroup1",
    "token": "LendiGroup1",
-   "openings": 71,
+   "openings": 74,
    "usRemote": 4,
    "reputation": 60,
    "signals": [
-    "71 openings",
+    "74 openings",
     "seen on earlier days"
    ],
    "website": "lendigroup.com.au",
@@ -9513,11 +9735,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/LGCGroup",
    "token": "LGCGroup",
-   "openings": 88,
+   "openings": 87,
    "usRemote": 11,
    "reputation": 60,
    "signals": [
-    "88 openings",
+    "87 openings",
     "seen on earlier days"
    ],
    "website": "lgcgroup.com",
@@ -9621,11 +9843,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/LinkedIn3",
    "token": "LinkedIn3",
-   "openings": 223,
-   "usRemote": 3,
+   "openings": 220,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "223 openings",
+    "220 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9639,11 +9861,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/linkedin3",
    "token": "linkedin3",
-   "openings": 223,
-   "usRemote": 3,
+   "openings": 220,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "223 openings",
+    "220 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -9963,11 +10185,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/M-KOPA",
    "token": "M-KOPA",
-   "openings": 38,
+   "openings": 39,
    "usRemote": 15,
    "reputation": 60,
    "signals": [
-    "38 openings",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10084,24 +10306,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Mantra Health",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/mantrahealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mantrahealth",
-   "token": "mantrahealth",
-   "openings": 19,
-   "usRemote": 18,
-   "reputation": 60,
-   "signals": [
-    "19 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "manychat",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/manychat",
@@ -10126,11 +10330,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Mapbox",
    "token": "Mapbox",
-   "openings": 38,
+   "openings": 39,
    "usRemote": 19,
    "reputation": 60,
    "signals": [
-    "38 openings",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10144,29 +10348,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/mapbox",
    "token": "mapbox",
-   "openings": 38,
+   "openings": 39,
    "usRemote": 19,
    "reputation": 60,
    "signals": [
-    "38 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "MariaDB plc",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mariadbplc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mariadbplc",
-   "token": "mariadbplc",
-   "openings": 24,
-   "usRemote": 14,
-   "reputation": 60,
-   "signals": [
-    "24 openings",
+    "39 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10192,24 +10378,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Mark43",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mark43",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mark43",
-   "token": "mark43",
-   "openings": 40,
-   "usRemote": 9,
-   "reputation": 60,
-   "signals": [
-    "40 openings",
-    "seen on earlier days"
-   ],
-   "website": "mark43.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "marqeta-inc",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/marqeta-inc",
@@ -10221,24 +10389,6 @@
    "reputation": 60,
    "signals": [
     "23 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Martell Ventures",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/martellgrowthsolutions",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/martellgrowthsolutions",
-   "token": "martellgrowthsolutions",
-   "openings": 10,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "10 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10282,42 +10432,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Material Bank",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/MaterialBank",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/MaterialBank",
-   "token": "MaterialBank",
-   "openings": 11,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": "materialbank.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Material Bank",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/materialbank",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/materialbank",
-   "token": "materialbank",
-   "openings": 11,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": "materialbank.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "matter-intelligence",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/matter-intelligence",
@@ -10347,42 +10461,6 @@
    "reputation": 60,
    "signals": [
     "52 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Maven Clinic 1099 Provider Network",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/mavenclinicproviders",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mavenclinicproviders",
-   "token": "mavenclinicproviders",
-   "openings": 17,
-   "usRemote": 17,
-   "reputation": 60,
-   "signals": [
-    "17 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "May Mobility",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/maymobility",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/maymobility",
-   "token": "maymobility",
-   "openings": 35,
-   "usRemote": 16,
-   "reputation": 60,
-   "signals": [
-    "35 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10444,42 +10522,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Meade",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/meadeengineeringinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/meadeengineeringinc",
-   "token": "meadeengineeringinc",
-   "openings": 13,
-   "usRemote": 8,
-   "reputation": 60,
-   "signals": [
-    "13 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Medsien",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/medsien",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/medsien",
-   "token": "medsien",
-   "openings": 31,
-   "usRemote": 12,
-   "reputation": 60,
-   "signals": [
-    "31 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "meow",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/meow",
@@ -10498,42 +10540,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Mercer Advisors",
-   "group": "Finance & banking",
-   "url": "https://boards.greenhouse.io/merceradvisors",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/merceradvisors",
-   "token": "merceradvisors",
-   "openings": 98,
-   "usRemote": 30,
-   "reputation": 60,
-   "signals": [
-    "98 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "MERGE",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/mergeworld",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mergeworld",
-   "token": "mergeworld",
-   "openings": 13,
-   "usRemote": 7,
-   "reputation": 60,
-   "signals": [
-    "13 openings",
-    "seen on earlier days"
-   ],
-   "website": "mergeworld.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "meridianlink",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/meridianlink",
@@ -10548,24 +10554,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mesh",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mesh",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mesh",
-   "token": "mesh",
-   "openings": 27,
-   "usRemote": 5,
-   "reputation": 60,
-   "signals": [
-    "27 openings",
-    "seen on earlier days"
-   ],
-   "website": "meshconnect.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -10624,35 +10612,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Metro Vein Centers",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/metroveincenters",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/metroveincenters",
-   "token": "metroveincenters",
-   "openings": 51,
-   "usRemote": 8,
-   "reputation": 60,
-   "signals": [
-    "51 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "METRO/MAKRO",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/METROMAKRO",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/METROMAKRO",
    "token": "METROMAKRO",
-   "openings": 1499,
+   "openings": 1504,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "1499 openings",
+    "1504 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10692,24 +10662,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Midi Health",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/midihealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/midihealth",
-   "token": "midihealth",
-   "openings": 49,
-   "usRemote": 25,
-   "reputation": 60,
-   "signals": [
-    "49 openings",
-    "seen on earlier days"
-   ],
-   "website": "joinmidi.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -10768,53 +10720,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "MinIO",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/minio",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/minio",
-   "token": "minio",
-   "openings": 43,
-   "usRemote": 32,
-   "reputation": 60,
-   "signals": [
-    "43 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Minitab",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/minitab",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/minitab",
-   "token": "minitab",
-   "openings": 27,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "27 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "MioDottore",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/MioDottore",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/MioDottore",
    "token": "MioDottore",
-   "openings": 20,
-   "usRemote": 19,
+   "openings": 19,
+   "usRemote": 18,
    "reputation": 60,
    "signals": [
-    "20 openings",
+    "19 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10833,42 +10749,6 @@
    "reputation": 60,
    "signals": [
     "16 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mirakl",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/Mirakl",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/Mirakl",
-   "token": "Mirakl",
-   "openings": 22,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "22 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mirakl",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mirakl",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mirakl",
-   "token": "mirakl",
-   "openings": 22,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "22 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -10900,11 +10780,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Miratech1",
    "token": "Miratech1",
-   "openings": 391,
-   "usRemote": 26,
+   "openings": 392,
+   "usRemote": 27,
    "reputation": 60,
    "signals": [
-    "391 openings",
+    "392 openings",
     "seen on earlier days"
    ],
    "website": "miratechgroup.com",
@@ -10918,32 +10798,14 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/miratech1",
    "token": "miratech1",
-   "openings": 391,
-   "usRemote": 26,
+   "openings": 392,
+   "usRemote": 27,
    "reputation": 60,
    "signals": [
-    "391 openings",
+    "392 openings",
     "seen on earlier days"
    ],
    "website": "miratechgroup.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mirum Pharmaceuticals",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/mirumpharmaceuticals",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mirumpharmaceuticals",
-   "token": "mirumpharmaceuticals",
-   "openings": 30,
-   "usRemote": 4,
-   "reputation": 60,
-   "signals": [
-    "30 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -10966,24 +10828,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "MissionOne Media",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/missiononemedia",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/missiononemedia",
-   "token": "missiononemedia",
-   "openings": 10,
-   "usRemote": 9,
-   "reputation": 60,
-   "signals": [
-    "10 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "mistral.ai",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/mistral.ai",
@@ -10995,24 +10839,6 @@
    "reputation": 60,
    "signals": [
     "295 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mitratech",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mitratech",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mitratech",
-   "token": "mitratech",
-   "openings": 25,
-   "usRemote": 12,
-   "reputation": 60,
-   "signals": [
-    "25 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11038,62 +10864,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Mixpanel",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mixpanel",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mixpanel",
-   "token": "mixpanel",
-   "openings": 42,
-   "usRemote": 6,
-   "reputation": 85,
-   "signals": [
-    "posts on 2 job boards",
-    "42 openings",
-    "lists pay",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "MKS2 Technologies",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mks2technologies",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mks2technologies",
-   "token": "mks2technologies",
-   "openings": 49,
-   "usRemote": 3,
-   "reputation": 60,
-   "signals": [
-    "49 openings",
-    "seen on earlier days"
-   ],
-   "website": "sklartechnology.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mochi Health",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/mochihealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mochihealth",
-   "token": "mochihealth",
-   "openings": 11,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "modal",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/modal",
@@ -11112,53 +10882,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Mode Mobile",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/modemobile",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/modemobile",
-   "token": "modemobile",
-   "openings": 20,
-   "usRemote": 20,
-   "reputation": 60,
-   "signals": [
-    "20 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn.prod.website-files.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Modena Allergy + Asthma",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/modenaallergyasthma",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/modenaallergyasthma",
-   "token": "modenaallergyasthma",
-   "openings": 30,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "30 openings",
-    "seen on earlier days"
-   ],
-   "website": "modena-health.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "mollie",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/mollie",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/mollie",
    "token": "mollie",
-   "openings": 47,
-   "usRemote": 20,
+   "openings": 46,
+   "usRemote": 19,
    "reputation": 60,
    "signals": [
-    "47 openings",
+    "46 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11172,47 +10906,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Mollie",
    "token": "Mollie",
-   "openings": 47,
-   "usRemote": 20,
+   "openings": 46,
+   "usRemote": 19,
    "reputation": 60,
    "signals": [
-    "47 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Momentum Life Sciences",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/momentumlifesciences",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/momentumlifesciences",
-   "token": "momentumlifesciences",
-   "openings": 18,
-   "usRemote": 14,
-   "reputation": 60,
-   "signals": [
-    "18 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Moniepoint",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/moniepoint",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/moniepoint",
-   "token": "moniepoint",
-   "openings": 74,
-   "usRemote": 16,
-   "reputation": 60,
-   "signals": [
-    "74 openings",
+    "46 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11249,24 +10947,6 @@
    "reputation": 60,
    "signals": [
     "31 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Mood Health",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/moodhealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/moodhealth",
-   "token": "moodhealth",
-   "openings": 20,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "20 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11316,11 +10996,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/MotelOne",
    "token": "MotelOne",
-   "openings": 124,
+   "openings": 122,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "124 openings",
+    "122 openings",
     "seen on earlier days"
    ],
    "website": "web.cmp.usercentrics.eu",
@@ -11328,39 +11008,21 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Movers+Shakers",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/moversshakers",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/moversshakers",
-   "token": "moversshakers",
-   "openings": 25,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "25 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "MrBeast",
+   "name": "Motive",
    "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/mrbeastyoutube",
+   "url": "https://boards.greenhouse.io/gomotive",
    "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mrbeastyoutube",
-   "token": "mrbeastyoutube",
-   "openings": 79,
-   "usRemote": 4,
-   "reputation": 60,
+   "atsUrl": "https://boards.greenhouse.io/gomotive",
+   "token": "gomotive",
+   "openings": 181,
+   "usRemote": 82,
+   "reputation": 65,
    "signals": [
-    "79 openings",
-    "seen on earlier days"
+    "181 openings",
+    "lists pay"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -11370,11 +11032,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/msxinternational",
    "token": "msxinternational",
-   "openings": 479,
+   "openings": 478,
    "usRemote": 7,
    "reputation": 60,
    "signals": [
-    "479 openings",
+    "478 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11406,11 +11068,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/mudflap",
    "token": "mudflap",
-   "openings": 25,
-   "usRemote": 24,
+   "openings": 26,
+   "usRemote": 25,
    "reputation": 60,
    "signals": [
-    "25 openings",
+    "26 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11454,24 +11116,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Muon Space",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/muonspace",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/muonspace",
-   "token": "muonspace",
-   "openings": 117,
-   "usRemote": 16,
-   "reputation": 60,
-   "signals": [
-    "117 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "mural",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/mural",
@@ -11486,42 +11130,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "My Technology, Inc.",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/mytechnologyinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/mytechnologyinc",
-   "token": "mytechnologyinc",
-   "openings": 12,
-   "usRemote": 5,
-   "reputation": 60,
-   "signals": [
-    "12 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Myriad360",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/myriad360",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/myriad360",
-   "token": "myriad360",
-   "openings": 35,
-   "usRemote": 28,
-   "reputation": 60,
-   "signals": [
-    "35 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn.prod.website-files.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -11562,42 +11170,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "NABIS",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/nabis",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nabis",
-   "token": "nabis",
-   "openings": 13,
-   "usRemote": 1,
-   "reputation": 60,
-   "signals": [
-    "13 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Nadia Care",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/nadiacare",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nadiacare",
-   "token": "nadiacare",
-   "openings": 19,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "19 openings",
-    "seen on earlier days"
-   ],
-   "website": "nadiacare.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "Nagarro",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/nagarro1",
@@ -11605,7 +11177,7 @@
    "atsUrl": "https://jobs.smartrecruiters.com/nagarro1",
    "token": "nagarro1",
    "openings": 633,
-   "usRemote": 23,
+   "usRemote": 24,
    "reputation": 60,
    "signals": [
     "633 openings",
@@ -11623,49 +11195,13 @@
    "atsUrl": "https://jobs.smartrecruiters.com/Nagarro1",
    "token": "Nagarro1",
    "openings": 633,
-   "usRemote": 23,
+   "usRemote": 24,
    "reputation": 60,
    "signals": [
     "633 openings",
     "seen on earlier days"
    ],
    "website": "nagarro.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Nametag",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/nametag",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nametag",
-   "token": "nametag",
-   "openings": 11,
-   "usRemote": 8,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Narvar",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/narvar",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/narvar",
-   "token": "narvar",
-   "openings": 6,
-   "usRemote": 3,
-   "reputation": 53,
-   "signals": [
-    "6 openings",
-    "seen on earlier days"
-   ],
-   "website": "corp.narvar.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -11678,47 +11214,10 @@
    "token": "Nash",
    "openings": 24,
    "usRemote": 19,
-   "reputation": 60,
+   "reputation": 70,
    "signals": [
     "24 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Natera",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/natera",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/natera",
-   "token": "natera",
-   "openings": 207,
-   "usRemote": 55,
-   "reputation": 85,
-   "signals": [
-    "posts on 2 job boards",
-    "207 openings",
     "lists pay",
-    "seen on earlier days"
-   ],
-   "website": "natera.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "National Life Insurance Company",
-   "group": "Insurance",
-   "url": "https://boards.greenhouse.io/nationallifeinsurancecompany",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nationallifeinsurancecompany",
-   "token": "nationallifeinsurancecompany",
-   "openings": 83,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "83 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11744,35 +11243,17 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Nava PBC",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/navapbc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/navapbc",
-   "token": "navapbc",
-   "openings": 19,
-   "usRemote": 19,
-   "reputation": 60,
-   "signals": [
-    "19 openings",
-    "seen on earlier days"
-   ],
-   "website": "navapbc.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "NBCUniversal",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/nbcuniversal3",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/nbcuniversal3",
    "token": "nbcuniversal3",
-   "openings": 444,
+   "openings": 445,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "444 openings",
+    "445 openings",
     "seen on earlier days"
    ],
    "website": "nbcuniversal.com",
@@ -11786,11 +11267,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/NBCUniversal3",
    "token": "NBCUniversal3",
-   "openings": 444,
+   "openings": 445,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "444 openings",
+    "445 openings",
     "seen on earlier days"
    ],
    "website": "nbcuniversal.com",
@@ -11816,56 +11297,20 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "nCino, Inc.",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/ncinoinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/ncinoinc",
-   "token": "ncinoinc",
-   "openings": 21,
-   "usRemote": 3,
-   "reputation": 60,
-   "signals": [
-    "21 openings",
-    "seen on earlier days"
-   ],
-   "website": "ncino.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "neara",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/neara",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/neara",
    "token": "neara",
-   "openings": 48,
-   "usRemote": 45,
+   "openings": 47,
+   "usRemote": 44,
    "reputation": 60,
    "signals": [
-    "48 openings",
+    "47 openings",
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Nebius",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/nebius",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nebius",
-   "token": "nebius",
-   "openings": 331,
-   "usRemote": 27,
-   "reputation": 60,
-   "signals": [
-    "331 openings",
-    "seen on earlier days"
-   ],
-   "website": "careers.nebius.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -11895,11 +11340,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/neko-health",
    "token": "neko-health",
-   "openings": 109,
-   "usRemote": 65,
+   "openings": 108,
+   "usRemote": 64,
    "reputation": 60,
    "signals": [
-    "109 openings",
+    "108 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -11943,41 +11388,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "neo-gg",
-   "group": "Shared list",
-   "url": "https://apply.workable.com/neo-gg",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/neo-gg",
-   "token": "neo-gg",
-   "openings": 27,
-   "usRemote": 3,
-   "reputation": 55,
-   "signals": [
-    "27 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Neo4j",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/neo4j",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/neo4j",
-   "token": "neo4j",
-   "openings": 58,
-   "usRemote": 14,
-   "reputation": 60,
-   "signals": [
-    "58 openings",
-    "seen on earlier days"
-   ],
-   "website": "relatedb.ai",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "neofinancial",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/neofinancial",
@@ -11992,24 +11402,6 @@
     "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Neros Technologies",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/nerostechnologies",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nerostechnologies",
-   "token": "nerostechnologies",
-   "openings": 108,
-   "usRemote": 2,
-   "reputation": 60,
-   "signals": [
-    "108 openings",
-    "seen on earlier days"
-   ],
-   "website": "cdn.prod.website-files.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -12056,11 +11448,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Netcompany1",
    "token": "Netcompany1",
-   "openings": 187,
-   "usRemote": 2,
+   "openings": 190,
+   "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "187 openings",
+    "190 openings",
     "seen on earlier days"
    ],
    "website": "netcompany.com",
@@ -12074,68 +11466,14 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/netcompany1",
    "token": "netcompany1",
-   "openings": 187,
-   "usRemote": 2,
-   "reputation": 60,
-   "signals": [
-    "187 openings",
-    "seen on earlier days"
-   ],
-   "website": "netcompany.com",
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Netcraft",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/netcraft",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/netcraft",
-   "token": "netcraft",
-   "openings": 10,
+   "openings": 190,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "10 openings",
+    "190 openings",
     "seen on earlier days"
    ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "NetDocuments",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/netdocuments",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/netdocuments",
-   "token": "netdocuments",
-   "openings": 11,
-   "usRemote": 6,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "NetEase Games",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/neteasegames",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/neteasegames",
-   "token": "neteasegames",
-   "openings": 29,
-   "usRemote": 2,
-   "reputation": 60,
-   "signals": [
-    "29 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
+   "website": "netcompany.com",
    "firstSeen": "2026-12-14",
    "checked": "2026-12-15"
   },
@@ -12146,11 +11484,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/netgear",
    "token": "netgear",
-   "openings": 47,
+   "openings": 48,
    "usRemote": 10,
    "reputation": 60,
    "signals": [
-    "47 openings",
+    "48 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12209,23 +11547,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "newcode",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://apply.workable.com/newcode",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/newcode",
-   "token": "newcode",
-   "openings": 17,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "17 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -12429,24 +11750,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "nogigiddy",
-   "group": "Shared list",
-   "url": "https://apply.workable.com/nogigiddy",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/nogigiddy",
-   "token": "nogigiddy",
-   "openings": 367,
-   "usRemote": 10,
-   "reputation": 65,
-   "signals": [
-    "367 openings",
-    "lists pay"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "nooks",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/nooks",
@@ -12537,73 +11840,21 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "NPR",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/nationalpublicradioinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/nationalpublicradioinc",
-   "token": "nationalpublicradioinc",
-   "openings": 11,
-   "usRemote": 3,
-   "reputation": 60,
-   "signals": [
-    "11 openings",
-    "seen on earlier days"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "nrgco",
-   "group": "Shared list",
-   "url": "https://apply.workable.com/nrgco",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/nrgco",
-   "token": "nrgco",
-   "openings": 41,
-   "usRemote": 2,
-   "reputation": 55,
-   "signals": [
-    "41 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "nubank",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/nubank",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/nubank",
    "token": "nubank",
-   "openings": 94,
+   "openings": 95,
    "usRemote": 73,
    "reputation": 60,
    "signals": [
-    "94 openings",
+    "95 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "nuovophotography",
-   "group": "Travel & hospitality",
-   "url": "https://apply.workable.com/nuovophotography",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/nuovophotography",
-   "token": "nuovophotography",
-   "openings": 22,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "22 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -12679,40 +11930,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "ohagan-meyer",
-   "group": "Shared list",
-   "url": "https://apply.workable.com/ohagan-meyer",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/ohagan-meyer",
-   "token": "ohagan-meyer",
-   "openings": 60,
-   "usRemote": 3,
-   "reputation": 55,
-   "signals": [
-    "60 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "omilia-natural-language-solutions-ua-ltd",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://apply.workable.com/omilia-natural-language-solutions-ua-ltd",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/omilia-natural-language-solutions-ua-ltd",
-   "token": "omilia-natural-language-solutions-ua-ltd",
-   "openings": 18,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "18 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "omnea",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/omnea",
@@ -12737,11 +11954,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/omni",
    "token": "omni",
-   "openings": 27,
-   "usRemote": 22,
+   "openings": 28,
+   "usRemote": 23,
    "reputation": 60,
    "signals": [
-    "27 openings",
+    "28 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12773,11 +11990,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/onhires",
    "token": "onhires",
-   "openings": 36,
-   "usRemote": 14,
+   "openings": 40,
+   "usRemote": 17,
    "reputation": 60,
    "signals": [
-    "36 openings",
+    "40 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12827,11 +12044,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/openai",
    "token": "openai",
-   "openings": 903,
-   "usRemote": 615,
+   "openings": 906,
+   "usRemote": 617,
    "reputation": 60,
    "signals": [
-    "903 openings",
+    "906 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12845,11 +12062,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/OpenAI",
    "token": "OpenAI",
-   "openings": 903,
-   "usRemote": 615,
+   "openings": 906,
+   "usRemote": 617,
    "reputation": 60,
    "signals": [
-    "903 openings",
+    "906 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12881,11 +12098,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/openart",
    "token": "openart",
-   "openings": 31,
-   "usRemote": 30,
+   "openings": 30,
+   "usRemote": 29,
    "reputation": 60,
    "signals": [
-    "31 openings",
+    "30 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -12965,23 +12182,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "organox",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://apply.workable.com/organox",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/organox",
-   "token": "organox",
-   "openings": 26,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "26 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "originhq",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/originhq",
@@ -12997,23 +12197,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "osa",
-   "group": "Shared list",
-   "url": "https://apply.workable.com/osa",
-   "ats": "Workable",
-   "atsUrl": "https://apply.workable.com/osa",
-   "token": "osa",
-   "openings": 21,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "21 openings"
-   ],
-   "website": "d2y4rc9q318ytb.cloudfront.net",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -13144,23 +12327,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "pacvue",
-   "group": "Retail & e-commerce",
-   "url": "https://boards.greenhouse.io/pacvue",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/pacvue",
-   "token": "pacvue",
-   "openings": 27,
-   "usRemote": 16,
-   "reputation": 55,
-   "signals": [
-    "27 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "paddle",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/paddle",
@@ -13194,57 +12360,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "pairteam",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/pairteam",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/pairteam",
-   "token": "pairteam",
-   "openings": 12,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "12 openings"
-   ],
-   "website": "pairteam.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "pallet",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/pallet",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/pallet",
-   "token": "pallet",
-   "openings": 22,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "22 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "palmettocleantech",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/palmettocleantech",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/palmettocleantech",
-   "token": "palmettocleantech",
-   "openings": 23,
-   "usRemote": 6,
-   "reputation": 55,
-   "signals": [
-    "23 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -13309,11 +12424,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/pennylane",
    "token": "pennylane",
-   "openings": 208,
-   "usRemote": 94,
+   "openings": 209,
+   "usRemote": 95,
    "reputation": 60,
    "signals": [
-    "208 openings",
+    "209 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -13491,11 +12606,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Playtech",
    "token": "Playtech",
-   "openings": 96,
-   "usRemote": 8,
+   "openings": 97,
+   "usRemote": 9,
    "reputation": 60,
    "signals": [
-    "96 openings",
+    "97 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -13509,11 +12624,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/playtech",
    "token": "playtech",
-   "openings": 96,
-   "usRemote": 8,
+   "openings": 97,
+   "usRemote": 9,
    "reputation": 60,
    "signals": [
-    "96 openings",
+    "97 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -13583,9 +12698,10 @@
    "token": "pointclickcare",
    "openings": 79,
    "usRemote": 54,
-   "reputation": 60,
+   "reputation": 70,
    "signals": [
     "79 openings",
+    "lists pay",
     "seen on earlier days"
    ],
    "website": "pointclickcare.com",
@@ -13671,11 +12787,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/preply",
    "token": "preply",
-   "openings": 122,
-   "usRemote": 122,
+   "openings": 123,
+   "usRemote": 123,
    "reputation": 60,
    "signals": [
-    "122 openings",
+    "123 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -13906,11 +13022,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/qlub",
    "token": "qlub",
-   "openings": 28,
+   "openings": 32,
    "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "28 openings",
+    "32 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -13996,11 +13112,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/RVAllgemeineVersicherungenAG",
    "token": "RVAllgemeineVersicherungenAG",
-   "openings": 1228,
+   "openings": 1229,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "1228 openings",
+    "1229 openings",
     "seen on earlier days"
    ],
    "website": "app.usercentrics.eu",
@@ -14104,11 +13220,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/RedBull",
    "token": "RedBull",
-   "openings": 1114,
+   "openings": 1106,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "1114 openings",
+    "1106 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14248,11 +13364,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/RentokilInitial1",
    "token": "RentokilInitial1",
-   "openings": 155,
+   "openings": 160,
    "usRemote": 9,
    "reputation": 60,
    "signals": [
-    "155 openings",
+    "160 openings",
     "seen on earlier days"
    ],
    "website": "careers.rentokil-initial.com",
@@ -14374,11 +13490,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/REXEL1",
    "token": "REXEL1",
-   "openings": 768,
-   "usRemote": 4,
+   "openings": 766,
+   "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "768 openings",
+    "766 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14428,11 +13544,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/riveron",
    "token": "riveron",
-   "openings": 58,
+   "openings": 57,
    "usRemote": 41,
    "reputation": 60,
    "signals": [
-    "58 openings",
+    "57 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14519,11 +13635,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/RRDonnelley",
    "token": "RRDonnelley",
-   "openings": 615,
-   "usRemote": 9,
+   "openings": 616,
+   "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "615 openings",
+    "616 openings",
     "seen on earlier days"
    ],
    "website": "rrd.com",
@@ -14681,11 +13797,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/saronic",
    "token": "saronic",
-   "openings": 319,
-   "usRemote": 9,
+   "openings": 318,
+   "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "319 openings",
+    "318 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14753,11 +13869,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Scalian",
    "token": "Scalian",
-   "openings": 794,
+   "openings": 793,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "794 openings",
+    "793 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14917,11 +14033,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/sereact",
    "token": "sereact",
-   "openings": 48,
-   "usRemote": 23,
+   "openings": 47,
+   "usRemote": 22,
    "reputation": 60,
    "signals": [
-    "48 openings",
+    "47 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -14971,13 +14087,14 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/SGS",
    "token": "SGS",
-   "openings": 3380,
-   "usRemote": 11,
-   "reputation": 80,
+   "openings": 3370,
+   "usRemote": 10,
+   "reputation": 85,
    "signals": [
     "posts on 2 job boards",
-    "3380 openings",
-    "lists pay"
+    "3370 openings",
+    "lists pay",
+    "seen on earlier days"
    ],
    "website": "sgs.com",
    "firstSeen": "2026-12-15",
@@ -14990,13 +14107,14 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/sgs",
    "token": "sgs",
-   "openings": 3380,
-   "usRemote": 11,
-   "reputation": 80,
+   "openings": 3370,
+   "usRemote": 10,
+   "reputation": 85,
    "signals": [
     "posts on 2 job boards",
-    "3380 openings",
-    "lists pay"
+    "3370 openings",
+    "lists pay",
+    "seen on earlier days"
    ],
    "website": "sgs.com",
    "firstSeen": "2026-12-15",
@@ -15029,9 +14147,10 @@
    "token": "SibyllineLtd",
    "openings": 19,
    "usRemote": 2,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "19 openings"
+    "19 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -15044,11 +14163,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/Sierra",
    "token": "Sierra",
-   "openings": 198,
+   "openings": 199,
    "usRemote": 15,
    "reputation": 70,
    "signals": [
-    "198 openings",
+    "199 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -15065,9 +14184,10 @@
    "token": "sigmasoftware2",
    "openings": 64,
    "usRemote": 26,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "64 openings"
+    "64 openings",
+    "seen on earlier days"
    ],
    "website": "career.sigma.software",
    "firstSeen": "2026-12-15",
@@ -15082,9 +14202,10 @@
    "token": "Signode",
    "openings": 53,
    "usRemote": 2,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "53 openings"
+    "53 openings",
+    "seen on earlier days"
    ],
    "website": "signode.com",
    "firstSeen": "2026-12-15",
@@ -15099,9 +14220,10 @@
    "token": "signode",
    "openings": 48,
    "usRemote": 13,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "48 openings"
+    "48 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -15114,11 +14236,12 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/SikaAG",
    "token": "SikaAG",
-   "openings": 704,
+   "openings": 694,
    "usRemote": 7,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "704 openings"
+    "694 openings",
+    "seen on earlier days"
    ],
    "website": "offshore.sika.com",
    "firstSeen": "2026-12-15",
@@ -15151,9 +14274,10 @@
    "token": "silverein",
    "openings": 113,
    "usRemote": 4,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "113 openings"
+    "113 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -15175,6 +14299,23 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "SIXT",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/SIXT",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/SIXT",
+   "token": "SIXT",
+   "openings": 701,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "701 openings"
+   ],
+   "website": "cdn.sixt.jobs",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -15203,7 +14344,7 @@
    "atsUrl": "https://jobs.ashbyhq.com/skylo",
    "token": "skylo",
    "openings": 26,
-   "usRemote": 16,
+   "usRemote": 17,
    "reputation": 60,
    "signals": [
     "26 openings",
@@ -15232,6 +14373,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "SmartDev",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://jobs.smartrecruiters.com/smartdev1",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/smartdev1",
+   "token": "smartdev1",
+   "openings": 10,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": "smartdev.vn",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "snyk",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/snyk",
@@ -15250,6 +14408,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Sobi",
+   "group": "Health insurance & healthcare",
+   "url": "https://jobs.smartrecruiters.com/Sobi",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/Sobi",
+   "token": "Sobi",
+   "openings": 84,
+   "usRemote": 57,
+   "reputation": 55,
+   "signals": [
+    "84 openings"
+   ],
+   "website": "sobi.com",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Sobinco",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://sobinco.recruitee.com",
@@ -15258,9 +14433,10 @@
    "token": "sobinco",
    "openings": 11,
    "usRemote": 1,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "11 openings"
+    "11 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -15285,6 +14461,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "SOCOTEC",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/Socotec",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/Socotec",
+   "token": "Socotec",
+   "openings": 733,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "733 openings"
+   ],
+   "website": "socotec.fr",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "socure",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/socure",
@@ -15303,17 +14496,51 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "Sodexo",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/Sodexo",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/Sodexo",
+   "token": "Sodexo",
+   "openings": 149,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "149 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "Sodexo Canada Ltd",
+   "group": "Shared list",
+   "url": "https://jobs.smartrecruiters.com/SodexoCanadaLtd",
+   "ats": "SmartRecruiters",
+   "atsUrl": "https://jobs.smartrecruiters.com/SodexoCanadaLtd",
+   "token": "SodexoCanadaLtd",
+   "openings": 387,
+   "usRemote": 8,
+   "reputation": 55,
+   "signals": [
+    "387 openings"
+   ],
+   "website": "sodexo.ca",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Software Mind",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.smartrecruiters.com/softwaremind",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/softwaremind",
    "token": "softwaremind",
-   "openings": 54,
-   "usRemote": 13,
+   "openings": 56,
+   "usRemote": 16,
    "reputation": 60,
    "signals": [
-    "54 openings",
+    "56 openings",
     "seen on earlier days"
    ],
    "website": "softwaremind.com",
@@ -15381,11 +14608,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/somfygroup",
    "token": "somfygroup",
-   "openings": 145,
+   "openings": 144,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "145 openings",
+    "144 openings",
     "seen on earlier days"
    ],
    "website": "browsehappy.com",
@@ -15401,9 +14628,10 @@
    "token": "somniosoftware",
    "openings": 10,
    "usRemote": 9,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "10 openings"
+    "10 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -15434,11 +14662,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/span",
    "token": "span",
-   "openings": 41,
+   "openings": 42,
    "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "41 openings",
+    "42 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -15626,6 +14854,57 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "stethoscope-sa",
+   "group": "Health insurance & healthcare",
+   "url": "https://apply.workable.com/stethoscope-sa",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/stethoscope-sa",
+   "token": "stethoscope-sa",
+   "openings": 23,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "23 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "stio",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/stio",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/stio",
+   "token": "stio",
+   "openings": 17,
+   "usRemote": 3,
+   "reputation": 55,
+   "signals": [
+    "17 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "stitch-consulting-services-inc",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/stitch-consulting-services-inc",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/stitch-consulting-services-inc",
+   "token": "stitch-consulting-services-inc",
+   "openings": 13,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Structube",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/Structube1",
@@ -15698,6 +14977,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "sumble-inc",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/sumble-inc",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/sumble-inc",
+   "token": "sumble-inc",
+   "openings": 10,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "10 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "suno",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/suno",
@@ -15740,11 +15036,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/supabase",
    "token": "supabase",
-   "openings": 81,
-   "usRemote": 63,
+   "openings": 80,
+   "usRemote": 62,
    "reputation": 70,
    "signals": [
-    "81 openings",
+    "80 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -15777,15 +15073,49 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/superpower",
    "token": "superpower",
-   "openings": 26,
-   "usRemote": 9,
+   "openings": 24,
+   "usRemote": 8,
    "reputation": 60,
    "signals": [
-    "26 openings",
+    "24 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "supportyourapp",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/supportyourapp",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/supportyourapp",
+   "token": "supportyourapp",
+   "openings": 84,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "84 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "surglobal",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/surglobal",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/surglobal",
+   "token": "surglobal",
+   "openings": 16,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "16 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -15825,6 +15155,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "sweat-pants-agency",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/sweat-pants-agency",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/sweat-pants-agency",
+   "token": "sweat-pants-agency",
+   "openings": 39,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "39 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "swisselect ag",
    "group": "Shared list",
    "url": "https://swisselect.recruitee.com",
@@ -15833,11 +15180,29 @@
    "token": "swisselect",
    "openings": 23,
    "usRemote": 3,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "23 openings"
+    "23 openings",
+    "seen on earlier days"
    ],
    "website": "swisselect.ch",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "symmetrio",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/symmetrio",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/symmetrio",
+   "token": "symmetrio",
+   "openings": 61,
+   "usRemote": 2,
+   "reputation": 55,
+   "signals": [
+    "61 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
    "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
@@ -15848,11 +15213,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/SyngentaGroup",
    "token": "SyngentaGroup",
-   "openings": 478,
+   "openings": 477,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "478 openings",
+    "477 openings",
     "seen on earlier days"
    ],
    "website": "jobs.syngenta.com",
@@ -15886,9 +15251,10 @@
    "token": "skkarriere",
    "openings": 46,
    "usRemote": 1,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "46 openings"
+    "46 openings",
+    "seen on earlier days"
    ],
    "website": "suedkurier-medienhaus.de",
    "firstSeen": "2026-12-15",
@@ -15955,11 +15321,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Talan",
    "token": "Talan",
-   "openings": 448,
+   "openings": 446,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "448 openings",
+    "446 openings",
     "seen on earlier days"
    ],
    "website": "talan.com",
@@ -15973,15 +15339,32 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/talan",
    "token": "talan",
-   "openings": 448,
+   "openings": 446,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "448 openings",
+    "446 openings",
     "seen on earlier days"
    ],
    "website": "talan.com",
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "talentpluto",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/talentpluto",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/talentpluto",
+   "token": "talentpluto",
+   "openings": 76,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "76 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -16003,6 +15386,23 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "team-architects",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/team-architects",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/team-architects",
+   "token": "team-architects",
+   "openings": 18,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "18 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "Teamwork Corporate",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/TeamworkCorporate",
@@ -16021,21 +15421,72 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "techfirefly",
+   "group": "Health insurance & healthcare",
+   "url": "https://apply.workable.com/techfirefly",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/techfirefly",
+   "token": "techfirefly",
+   "openings": 30,
+   "usRemote": 6,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": null,
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "teicservices",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/teicservices",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/teicservices",
+   "token": "teicservices",
+   "openings": 25,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "25 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "tekion",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/tekion",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/tekion",
    "token": "tekion",
-   "openings": 79,
+   "openings": 81,
    "usRemote": 17,
    "reputation": 60,
    "signals": [
-    "79 openings",
+    "81 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "telemedi",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/telemedi",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/telemedi",
+   "token": "telemedi",
+   "openings": 83,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "83 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -16093,17 +15544,34 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "terabase-energy",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/terabase-energy",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/terabase-energy",
+   "token": "terabase-energy",
+   "openings": 33,
+   "usRemote": 7,
+   "reputation": 55,
+   "signals": [
+    "33 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "terac",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/terac",
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/terac",
    "token": "terac",
-   "openings": 51,
-   "usRemote": 43,
+   "openings": 52,
+   "usRemote": 44,
    "reputation": 60,
    "signals": [
-    "51 openings",
+    "52 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16165,6 +15633,40 @@
    "checked": "2026-12-15"
   },
   {
+   "name": "tetrascience",
+   "group": "Tech & SaaS (support, sales, ops)",
+   "url": "https://apply.workable.com/tetrascience",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/tetrascience",
+   "token": "tetrascience",
+   "openings": 20,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "20 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "texashealthaction",
+   "group": "Health insurance & healthcare",
+   "url": "https://apply.workable.com/texashealthaction",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/texashealthaction",
+   "token": "texashealthaction",
+   "openings": 13,
+   "usRemote": 1,
+   "reputation": 55,
+   "signals": [
+    "13 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
    "name": "teya",
    "group": "Shared list",
    "url": "https://jobs.ashbyhq.com/teya",
@@ -16207,12 +15709,12 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/TheNielsenCompany",
    "token": "TheNielsenCompany",
-   "openings": 121,
+   "openings": 117,
    "usRemote": 10,
    "reputation": 85,
    "signals": [
     "posts on 2 job boards",
-    "121 openings",
+    "117 openings",
     "lists pay",
     "seen on earlier days"
    ],
@@ -16236,6 +15738,40 @@
    ],
    "website": "wonderful.com",
    "firstSeen": "2026-12-14",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "the-boutique-coo",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/the-boutique-coo",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/the-boutique-coo",
+   "token": "the-boutique-coo",
+   "openings": 30,
+   "usRemote": 10,
+   "reputation": 55,
+   "signals": [
+    "30 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
+   "checked": "2026-12-15"
+  },
+  {
+   "name": "the-brydon-group",
+   "group": "Shared list",
+   "url": "https://apply.workable.com/the-brydon-group",
+   "ats": "Workable",
+   "atsUrl": "https://apply.workable.com/the-brydon-group",
+   "token": "the-brydon-group",
+   "openings": 11,
+   "usRemote": 5,
+   "reputation": 55,
+   "signals": [
+    "11 openings"
+   ],
+   "website": "d2y4rc9q318ytb.cloudfront.net",
+   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -16353,11 +15889,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Tomra",
    "token": "Tomra",
-   "openings": 175,
+   "openings": 174,
    "usRemote": 6,
    "reputation": 60,
    "signals": [
-    "175 openings",
+    "174 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16391,11 +15927,9 @@
    "token": "toptal",
    "openings": 22,
    "usRemote": 10,
-   "reputation": 100,
+   "reputation": 75,
    "signals": [
-    "posts on 2 job boards",
     "22 openings",
-    "lists pay",
     "website toptal.com registered 16+ years ago",
     "seen on earlier days"
    ],
@@ -16519,11 +16053,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/trust-wallet",
    "token": "trust-wallet",
-   "openings": 10,
-   "usRemote": 9,
-   "reputation": 60,
+   "openings": 6,
+   "usRemote": 6,
+   "reputation": 53,
    "signals": [
-    "10 openings",
+    "6 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16537,11 +16071,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/trustly",
    "token": "trustly",
-   "openings": 45,
-   "usRemote": 29,
+   "openings": 44,
+   "usRemote": 28,
    "reputation": 60,
    "signals": [
-    "45 openings",
+    "44 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16555,11 +16089,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/TurnerTownsend",
    "token": "TurnerTownsend",
-   "openings": 3599,
+   "openings": 3600,
    "usRemote": 11,
    "reputation": 60,
    "signals": [
-    "3599 openings",
+    "3600 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16573,11 +16107,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/turnertownsend",
    "token": "turnertownsend",
-   "openings": 3599,
+   "openings": 3600,
    "usRemote": 11,
    "reputation": 60,
    "signals": [
-    "3599 openings",
+    "3600 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16664,11 +16198,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/uipath",
    "token": "uipath",
-   "openings": 105,
+   "openings": 107,
    "usRemote": 51,
    "reputation": 60,
    "signals": [
-    "105 openings",
+    "107 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16720,10 +16254,9 @@
    "token": "unio-digital",
    "openings": 5,
    "usRemote": 1,
-   "reputation": 68,
+   "reputation": 53,
    "signals": [
     "5 openings",
-    "website unio.digital registered 10+ years ago",
     "seen on earlier days"
    ],
    "website": "unio.digital",
@@ -16755,11 +16288,11 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/united-talent-agency",
    "token": "united-talent-agency",
-   "openings": 41,
+   "openings": 40,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "41 openings",
+    "40 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -16809,11 +16342,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/UniversityHealthNetwork",
    "token": "UniversityHealthNetwork",
-   "openings": 142,
+   "openings": 140,
    "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "142 openings",
+    "140 openings",
     "seen on earlier days"
    ],
    "website": "uhn.ca",
@@ -16827,11 +16360,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/UniversityOfNotreDame",
    "token": "UniversityOfNotreDame",
-   "openings": 43,
+   "openings": 41,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "43 openings",
+    "41 openings",
     "seen on earlier days"
    ],
    "website": "static.nd.edu",
@@ -17098,11 +16631,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/VeoliaEnvironnementSA",
    "token": "VeoliaEnvironnementSA",
-   "openings": 2655,
-   "usRemote": 3,
+   "openings": 2648,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "2655 openings",
+    "2648 openings",
     "seen on earlier days"
    ],
    "website": "veolia.com",
@@ -17116,11 +16649,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/veoliaenvironnementsa",
    "token": "veoliaenvironnementsa",
-   "openings": 2655,
-   "usRemote": 3,
+   "openings": 2648,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "2655 openings",
+    "2648 openings",
     "seen on earlier days"
    ],
    "website": "veolia.com",
@@ -17152,50 +16685,15 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/VERBUNDAG",
    "token": "VERBUNDAG",
-   "openings": 44,
+   "openings": 43,
    "usRemote": 3,
    "reputation": 60,
    "signals": [
-    "44 openings",
+    "43 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Verkada",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/verkada",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/verkada",
-   "token": "verkada",
-   "openings": 349,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "349 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Vestwell",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/vestwell",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/vestwell",
-   "token": "vestwell",
-   "openings": 38,
-   "usRemote": 4,
-   "reputation": 70,
-   "signals": [
-    "38 openings",
-    "website vestwell.com registered 14+ years ago"
-   ],
-   "website": "vestwell.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -17217,24 +16715,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Veterinary Emergency Group (VEG)",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/veterinaryemergencygroupst",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/veterinaryemergencygroupst",
-   "token": "veterinaryemergencygroupst",
-   "openings": 1238,
-   "usRemote": 4,
-   "reputation": 70,
-   "signals": [
-    "1238 openings",
-    "website veg.com registered 31+ years ago"
-   ],
-   "website": "veg.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "vetsez",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://vetsez.breezy.hr",
@@ -17250,40 +16730,6 @@
    ],
    "website": "vetsez.com",
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Via",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/via",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/via",
-   "token": "via",
-   "openings": 176,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "176 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "VIA",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/via99",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/via99",
-   "token": "via99",
-   "openings": 16,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "16 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -17347,33 +16793,15 @@
    "ats": "Recruitee",
    "atsUrl": "https://virtual7jobs.recruitee.com",
    "token": "virtual7jobs",
-   "openings": 19,
-   "usRemote": 15,
+   "openings": 18,
+   "usRemote": 14,
    "reputation": 60,
    "signals": [
-    "19 openings",
+    "18 openings",
     "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Vital Farms",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/vitalfarms",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/vitalfarms",
-   "token": "vitalfarms",
-   "openings": 9,
-   "usRemote": 1,
-   "reputation": 63,
-   "signals": [
-    "9 openings",
-    "website cdn.privacy-mgmt.com registered 6+ years ago"
-   ],
-   "website": "cdn.privacy-mgmt.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -17403,9 +16831,10 @@
    "token": "voleon",
    "openings": 60,
    "usRemote": 56,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "60 openings"
+    "60 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17418,11 +16847,12 @@
    "ats": "Ashby",
    "atsUrl": "https://jobs.ashbyhq.com/volta",
    "token": "volta",
-   "openings": 49,
-   "usRemote": 36,
-   "reputation": 55,
+   "openings": 48,
+   "usRemote": 35,
+   "reputation": 60,
    "signals": [
-    "49 openings"
+    "48 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17437,9 +16867,10 @@
    "token": "voltai.careers",
    "openings": 29,
    "usRemote": 3,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "29 openings"
+    "29 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17454,61 +16885,10 @@
    "token": "voodoo",
    "openings": 100,
    "usRemote": 50,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "100 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Vox Media Group",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/voxmedia",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/voxmedia",
-   "token": "voxmedia",
-   "openings": 23,
-   "usRemote": 1,
-   "reputation": 70,
-   "signals": [
-    "23 openings",
-    "website voxmedia.com registered 15+ years ago"
-   ],
-   "website": "voxmedia.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Voyager Technologies, Inc.",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/voyagertechnologiesinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/voyagertechnologiesinc",
-   "token": "voyagertechnologiesinc",
-   "openings": 194,
-   "usRemote": 38,
-   "reputation": 55,
-   "signals": [
-    "194 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "VulnCheck",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/vulncheck",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/vulncheck",
-   "token": "vulncheck",
-   "openings": 11,
-   "usRemote": 2,
-   "reputation": 55,
-   "signals": [
-    "11 openings"
+    "100 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17523,10 +16903,11 @@
    "token": "vultr",
    "openings": 65,
    "usRemote": 46,
-   "reputation": 65,
+   "reputation": 70,
    "signals": [
     "65 openings",
-    "lists pay"
+    "lists pay",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17539,11 +16920,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/VuoriInc",
    "token": "VuoriInc",
-   "openings": 276,
+   "openings": 275,
    "usRemote": 5,
    "reputation": 60,
    "signals": [
-    "276 openings",
+    "275 openings",
     "seen on earlier days"
    ],
    "website": "vuoriclothing.com",
@@ -17557,11 +16938,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/VusionGroupSA",
    "token": "VusionGroupSA",
-   "openings": 58,
+   "openings": 59,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "58 openings",
+    "59 openings",
     "seen on earlier days"
    ],
    "website": null,
@@ -17577,10 +16958,11 @@
    "token": "vynca",
    "openings": 47,
    "usRemote": 46,
-   "reputation": 65,
+   "reputation": 70,
    "signals": [
     "47 openings",
-    "lists pay"
+    "lists pay",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17611,11 +16993,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/wabtec",
    "token": "wabtec",
-   "openings": 684,
-   "usRemote": 3,
+   "openings": 687,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "684 openings",
+    "687 openings",
     "seen on earlier days"
    ],
    "website": "wabteccorp.com",
@@ -17629,11 +17011,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/Wabtec",
    "token": "Wabtec",
-   "openings": 684,
-   "usRemote": 3,
+   "openings": 687,
+   "usRemote": 2,
    "reputation": 60,
    "signals": [
-    "684 openings",
+    "687 openings",
     "seen on earlier days"
    ],
    "website": "wabteccorp.com",
@@ -17649,28 +17031,12 @@
    "token": "warp",
    "openings": 22,
    "usRemote": 1,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "22 openings"
+    "22 openings",
+    "seen on earlier days"
    ],
    "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Watchmaker Genomics",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/watchmakergenomics",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/watchmakergenomics",
-   "token": "watchmakergenomics",
-   "openings": 19,
-   "usRemote": 8,
-   "reputation": 55,
-   "signals": [
-    "19 openings"
-   ],
-   "website": "watchmakergenomics.com",
    "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
@@ -17683,9 +17049,10 @@
    "token": "watershed",
    "openings": 44,
    "usRemote": 15,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "44 openings"
+    "44 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17700,9 +17067,10 @@
    "token": "Watershed",
    "openings": 44,
    "usRemote": 15,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "44 openings"
+    "44 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17717,26 +17085,10 @@
    "token": "watney",
    "openings": 24,
    "usRemote": 2,
-   "reputation": 55,
+   "reputation": 60,
    "signals": [
-    "24 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Wave",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/wavemm1",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/wavemm1",
-   "token": "wavemm1",
-   "openings": 72,
-   "usRemote": 6,
-   "reputation": 55,
-   "signals": [
-    "72 openings"
+    "24 openings",
+    "seen on earlier days"
    ],
    "website": null,
    "firstSeen": "2026-12-15",
@@ -17776,24 +17128,6 @@
    ],
    "website": "wavestone.com",
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Waymo",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/waymo",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/waymo",
-   "token": "waymo",
-   "openings": 331,
-   "usRemote": 3,
-   "reputation": 70,
-   "signals": [
-    "331 openings",
-    "website waymo.com registered 26+ years ago"
-   ],
-   "website": "waymo.com",
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -17869,37 +17203,19 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "WEKA",
+   "name": "Wellhub",
    "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/wekatest",
+   "url": "https://boards.greenhouse.io/gympass",
    "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/wekatest",
-   "token": "wekatest",
-   "openings": 58,
-   "usRemote": 10,
+   "atsUrl": "https://boards.greenhouse.io/gympass",
+   "token": "gympass",
+   "openings": 73,
+   "usRemote": 7,
    "reputation": 55,
    "signals": [
-    "58 openings"
+    "73 openings"
    ],
-   "website": "support.weka.io",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "WelbeHealth",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/welbehealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/welbehealth",
-   "token": "welbehealth",
-   "openings": 108,
-   "usRemote": 12,
-   "reputation": 70,
-   "signals": [
-    "108 openings",
-    "website welbehealth.com registered 11+ years ago"
-   ],
-   "website": "welbehealth.com",
+   "website": null,
    "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
@@ -17910,11 +17226,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/WesternDigital",
    "token": "WesternDigital",
-   "openings": 360,
+   "openings": 356,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "360 openings",
+    "356 openings",
     "seen on earlier days"
    ],
    "website": "westerndigital.com",
@@ -17928,11 +17244,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/westerndigital",
    "token": "westerndigital",
-   "openings": 360,
+   "openings": 356,
    "usRemote": 1,
    "reputation": 60,
    "signals": [
-    "360 openings",
+    "356 openings",
     "seen on earlier days"
    ],
    "website": "westerndigital.com",
@@ -18085,108 +17401,21 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "WithCoverage",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/withcoverage",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/withcoverage",
-   "token": "withcoverage",
-   "openings": 34,
-   "usRemote": 2,
-   "reputation": 55,
-   "signals": [
-    "34 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Wiz, Inc.",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/wizinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/wizinc",
-   "token": "wizinc",
-   "openings": 79,
-   "usRemote": 19,
-   "reputation": 55,
-   "signals": [
-    "79 openings"
-   ],
-   "website": "docs.wiz.io",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "WNS Global Services",
    "group": "Shared list",
    "url": "https://jobs.smartrecruiters.com/WNSGlobalServices144",
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/WNSGlobalServices144",
    "token": "WNSGlobalServices144",
-   "openings": 374,
-   "usRemote": 21,
+   "openings": 377,
+   "usRemote": 18,
    "reputation": 60,
    "signals": [
-    "374 openings",
+    "377 openings",
     "seen on earlier days"
    ],
    "website": "wnscareers.com",
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Wonderschool",
-   "group": "Education",
-   "url": "https://boards.greenhouse.io/wonderschool",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/wonderschool",
-   "token": "wonderschool",
-   "openings": 44,
-   "usRemote": 5,
-   "reputation": 70,
-   "signals": [
-    "44 openings",
-    "website wonderschool.com registered 22+ years ago"
-   ],
-   "website": "wonderschool.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Woolpert",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/woolpert",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/woolpert",
-   "token": "woolpert",
-   "openings": 93,
-   "usRemote": 25,
-   "reputation": 70,
-   "signals": [
-    "93 openings",
-    "website woolpert.com registered 33+ years ago"
-   ],
-   "website": "woolpert.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Workit Health",
-   "group": "Health insurance & healthcare",
-   "url": "https://boards.greenhouse.io/workithealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/workithealth",
-   "token": "workithealth",
-   "openings": 15,
-   "usRemote": 11,
-   "reputation": 55,
-   "signals": [
-    "15 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -18214,11 +17443,11 @@
    "ats": "SmartRecruiters",
    "atsUrl": "https://jobs.smartrecruiters.com/WorldWildlifeFundInc1",
    "token": "WorldWildlifeFundInc1",
-   "openings": 52,
+   "openings": 51,
    "usRemote": 14,
    "reputation": 60,
    "signals": [
-    "52 openings",
+    "51 openings",
     "seen on earlier days"
    ],
    "website": "worldwildlife.org",
@@ -18244,25 +17473,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Wunderkind",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/wunderkind",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/wunderkind",
-   "token": "wunderkind",
-   "openings": 15,
-   "usRemote": 10,
-   "reputation": 73,
-   "signals": [
-    "15 openings",
-    "lists pay",
-    "website wunderkindads.com registered 1+ years ago"
-   ],
-   "website": "wunderkindads.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "wynd-labs",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/wynd-labs",
@@ -18281,24 +17491,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Xealth",
-   "group": "Shared list",
-   "url": "https://boards.greenhouse.io/xealth",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/xealth",
-   "token": "xealth",
-   "openings": 4,
-   "usRemote": 3,
-   "reputation": 63,
-   "signals": [
-    "4 openings",
-    "website xealth.com registered 20+ years ago"
-   ],
-   "website": "xealth.com",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "xero",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/xero",
@@ -18314,23 +17506,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Xometry Europe",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/xometryeurope",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/xometryeurope",
-   "token": "xometryeurope",
-   "openings": 33,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "33 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -18406,109 +17581,6 @@
    "checked": "2026-12-15"
   },
   {
-   "name": "Yext",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/yext",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/yext",
-   "token": "yext",
-   "openings": 33,
-   "usRemote": 1,
-   "reputation": 55,
-   "signals": [
-    "33 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "YipitData",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/yipitdata",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/yipitdata",
-   "token": "yipitdata",
-   "openings": 40,
-   "usRemote": 30,
-   "reputation": 65,
-   "signals": [
-    "40 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Yoodli AI Roleplays",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/yoodliinc",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/yoodliinc",
-   "token": "yoodliinc",
-   "openings": 16,
-   "usRemote": 5,
-   "reputation": 55,
-   "signals": [
-    "16 openings"
-   ],
-   "website": "yoodli.ai",
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "You.com",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/youcom",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/youcom",
-   "token": "youcom",
-   "openings": 10,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "10 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "zeppelin",
-   "group": "Shared list",
-   "url": "https://zeppelin.wd3.myworkdayjobs.com/de-DE/careers",
-   "ats": "Workday",
-   "atsUrl": "https://zeppelin.wd3.myworkdayjobs.com/de-DE/careers",
-   "token": "zeppelin.wd3.myworkdayjobs.com/de-DE/careers",
-   "openings": 349,
-   "usRemote": 16,
-   "reputation": 55,
-   "signals": [
-    "349 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Zeta Global",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/zetaglobal",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/zetaglobal",
-   "token": "zetaglobal",
-   "openings": 97,
-   "usRemote": 26,
-   "reputation": 55,
-   "signals": [
-    "97 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
    "name": "ziina",
    "group": "Tech & SaaS (support, sales, ops)",
    "url": "https://jobs.ashbyhq.com/ziina",
@@ -18524,23 +17596,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Zinnia",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/zinnia",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/zinnia",
-   "token": "zinnia",
-   "openings": 22,
-   "usRemote": 4,
-   "reputation": 55,
-   "signals": [
-    "22 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   },
   {
@@ -18561,59 +17616,6 @@
    ],
    "website": null,
    "firstSeen": "2026-12-14",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "ZipRecruiter",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/ziprecruiter",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/ziprecruiter",
-   "token": "ziprecruiter",
-   "openings": 47,
-   "usRemote": 21,
-   "reputation": 55,
-   "signals": [
-    "47 openings"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Zscaler",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/zscaler",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/zscaler",
-   "token": "zscaler",
-   "openings": 350,
-   "usRemote": 84,
-   "reputation": 65,
-   "signals": [
-    "350 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
-   "checked": "2026-12-15"
-  },
-  {
-   "name": "Zuora",
-   "group": "Tech & SaaS (support, sales, ops)",
-   "url": "https://boards.greenhouse.io/zuora",
-   "ats": "Greenhouse",
-   "atsUrl": "https://boards.greenhouse.io/zuora",
-   "token": "zuora",
-   "openings": 46,
-   "usRemote": 7,
-   "reputation": 65,
-   "signals": [
-    "46 openings",
-    "lists pay"
-   ],
-   "website": null,
-   "firstSeen": "2026-12-15",
    "checked": "2026-12-15"
   }
  ],
