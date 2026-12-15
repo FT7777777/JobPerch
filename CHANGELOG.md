@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.16 — Dec 15, 2026
+- **Fixed: WFHbook could quit when opening.** Adding the Today page made 10 pages, and the shortcut for a tenth page (⌘10) can't exist, which could stop the app while building its menus. ⌘1–⌘9 now go to the first nine pages.
+
 ## 2.3.15 — Dec 15, 2026
 - **What's working** (on Applied): your own interview rates by job type, by where you applied (the company's own site or a job board), by resume match, by effort and by how soon you applied after a job was posted, with the best group in each marked. It shows where your time pays off.
 - **"No response" status** for applications that went quiet. When applications have had no reply for 30 days, Applied offers to mark them all in one click, so your list stays about the jobs still in play.

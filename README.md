@@ -33,36 +33,51 @@ Remote job boards are full of expired posts, jobs you can't apply for from your 
 - ✅ **Fully remote and open to US residents in your state.** Jobs limited to other states or other countries (like Canada) are left out.
 - 💵 **Paid, recent and still open.** Pay has to be listed. Senior and manager roles are skipped unless you want them.
 - 🛡️ **Real.** Scam signs are filtered out: messaging-app or text interviews, check deposits, equipment purchases, fees, form or chat links, look-alike brands, "tasks for commission" schemes and too-good-to-be-true pay. Each job shows whether its employer is **verified**.
-- 🎯 **Resume match.** Add your resume and every job shows a match %, with jobs that fit you sorted to the top.
-- 🔍 **Check a Job.** Got an offer by text, email or WhatsApp? Paste it in and WFHbook tells you if it looks like a scam, and why.
+- 🎯 **A fit for you.** Add your resume and every job shows a match %, with jobs that fit you sorted to the top.
+- 👻 **Worth your time.** Jobs that have been posted for months, or "talent pool" posts with no real opening, are marked as likely ghost jobs.
+- 🔍 **Checked for you.** Got an offer by text, email or WhatsApp? Paste it into **Check a Job** and WFHbook tells you if it looks like a scam, and why.
 
 It covers 23 job types, with a focus on **call and contact centers, chat and email support, customer service, data entry and admin, and healthcare, insurance and banking work**. Employers include banks and credit unions, insurers and health plans, and contact-center companies like Concentrix, Teleperformance, TTEC, Alorica and TELUS Digital.
 
 ## Features
 
+### ☀️ Today
+- **One page to start your day:** your goal and streak, an energy check-in, interviews and offer deadlines coming up, follow-ups due, and the best new jobs since your last search.
+- **Today's plan:** your best jobs for today, as many as you have left for your daily goal, one at a time in Apply mode. On a tired day it picks only quick applications.
+
 ### 🔎 Find
-- **One click** searches every company and job board, usually in 1–2 minutes, with results appearing as they're found.
-- **Top picks for you:** the 3 best new jobs right now.
-- **Filter, sort and group** by job type, industry, full- or part-time, pay, stars, competition and time to apply. Your view is remembered.
-- **Job alerts** tell you about new jobs that match your saved searches.
-- **Quick searches** open LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and 20 more in your browser, already searched.
+- **One click** searches every company and job board, with results appearing as they're found. Companies that had nothing for you in the last few hours are skipped, so repeat searches are quick.
+- **Top picks for you** and **job alerts** for your saved searches, including "only jobs that match my resume 75% or better".
+- **Filter, sort and group** by job type, industry, pay, stars, resume match, competition, effort and more. Every job type and industry has its own icon.
+- **Requirement filters:** hide jobs that won't work on a Mac, night shifts, weekends, contractor (1099) jobs or likely ghost jobs, or show only jobs with health insurance.
+- **Low-energy mode** shows only quick applications.
+- **Job market insights:** typical pay and the usual range for each job type, how many jobs come with health insurance or need no degree, and the best-paying companies.
+- **Quick searches** open LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs and more in your browser, already searched.
 
 ### ⭐ Judge
-- **6-star rating** for company reputation, pay, degree needed, how real it looks and fit.
-- **Verified employer** tag and **company pages** with all of a company's open jobs.
-- **Competition estimate** (Low, Medium or High) with the reasons.
-- **Resume fit:** which of the job's skills your resume covers.
+- **Requirements & schedule** read from each full posting: experience, shifts and hours, your setup (your own computer or equipment provided, internet speed, Mac or Windows), typing speed, languages, background checks and benefits.
+- **Effort per job:** Quick apply, Medium effort or Draining, counting the form, tests, cover letters and video interviews.
+- **6-star rating**, **verified employer** tag, **competition estimate** and **resume match %** with the reasons.
+- **Ghost job warnings** for jobs listed 45 days or more (reposts included) and talent pool posts.
+- **Company pages** with all of a company's open jobs, plus one-click research: employee reviews on Glassdoor and Indeed, Reddit, Better Business Bureau complaints and scam reports.
 
 ### ✍️ Apply
-- **Apply mode:** go through jobs one at a time with keyboard shortcuts.
-- **Apply** opens the employer's own page, not a job-board middleman.
-- **Copy a cover note** and **My details** (name, email, LinkedIn…) for quick form filling.
-- **Save for later** and **favorite companies.**
+- **Apply mode:** go through jobs one at a time. **Apply** opens the employer's own page, not a job-board middleman.
+- **"Did you apply?"** When you come back from an application, WFHbook asks, so nothing goes untracked.
+- **Ready-made answers** to the questions every application asks (tell us about yourself, why us, salary expectations and more), filled in for each job from your resume. Edit them once in Settings › Answers.
+- **Cover notes**, **My details** for quick form filling, **Save for later** and **favorite companies**.
+- **Keyboard-friendly:** ↑ ↓ to move, Space for details, Return to apply.
 
-### 📈 Track
-- **Applied tracker** with statuses, notes, follow-up reminders and a spreadsheet export.
-- **Daily goal** with a progress ring and an evening reminder.
-- **Two-week activity chart** and **over 500 achievements**, with a completion badge for every category and Hall of Fame for finishing them all.
+### 🗓️ Interviews and offers
+- **Interview times** go to your Mac's Calendar in one click, with a reminder an hour before and a prep page with practice questions.
+- **Thank-you and follow-up emails**, ready to copy.
+- **Offers side by side:** pay per hour and per year, benefits, employee or contractor, schedule and equipment, with a reminder before your answer is due.
+
+### 📈 Track and learn
+- **Applied tracker** with statuses (including No response), notes, time spent per application, follow-up reminders, and a spreadsheet or unemployment work-search log export.
+- **Your week:** applications, interviews, time spent, energy and scams blocked, next to the week before, with a Sunday summary.
+- **What's working:** your own interview rates by job type, where you applied, resume match, effort and how soon you applied.
+- **Daily goal**, energy check-ins and **over 500 achievements**, with game-style popups, a completion badge for every category and Hall of Fame for finishing them all.
 
 ### 🤖 Grows by itself
 - Finds new employers and job boards **on your Mac** after searches, and checks them before adding them.
@@ -72,9 +87,9 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 1. [Download the DMG](https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg), open it and double-click **WFHbook**. It moves itself to Applications.
 2. **First time only:** if macOS says it can't check the app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
-3. Click **Find Remote Jobs**. That's it.
+3. Add your resume (drag it onto the window) and click **Find Remote Jobs**. That's it.
 
-**Updates install themselves.** WFHbook checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**.
+**Updates install themselves.** WFHbook checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**. After an update, a **What's new** window shows what changed (also in Help › What's New in WFHbook).
 
 ## How it works
 
@@ -97,17 +112,20 @@ flowchart LR
 |---|---|
 | ⌘R | Find remote jobs |
 | ⌘. | Stop a search |
-| ⌘1 – ⌘8 | Switch pages |
+| ⌘1 – ⌘9 | Switch pages |
+| ⇧⌘K | Check a job for scams |
+| ⇧⌘U | Add or replace your resume |
 | ⌘, | Settings |
+| ↑ ↓ · Space · Return · S · H · C | In the job list: Move · Details · Apply · Save · Hide · Company page |
 | Return · A · → · S · H | In Apply mode: Apply · Mark applied & next · Skip · Save · Hide |
 
 ## Questions
 
 **Is it really free?** Yes. No account, no subscription, no ads.
 
-**Is my data private?** Yes. Everything (your applications, saved jobs, resume skills, details) stays on your Mac, in *Library › Application Support › WFHbook*. The app only contacts employers' hiring sites, job boards and GitHub (for updates and the shared list).
+**Is my data private?** Yes. Everything (your applications, saved jobs, resume details, answers, energy check-ins) stays on your Mac, in *Library › Application Support › WFH Scout* (the folder kept the app's old name). The app only contacts employers' hiring sites, job boards and GitHub (for updates and the shared list).
 
-**Does it apply for me?** No. It finds and checks jobs and opens the employer's application page. You apply yourself, and WFHbook helps you track it.
+**Does it apply for me?** No. It finds and checks jobs, opens the employer's application page and gives you ready-made answers to paste. You apply yourself, and WFHbook helps you track it.
 
 **Why can't it search LinkedIn or Indeed directly?** Those sites don't allow apps to read their listings. **Quick searches** open them in your browser, already searched for you.
 

@@ -241,8 +241,9 @@ struct ContentView: View {
         }
         .background {
             // ⌘1…⌘7 jump between pages.
-            ForEach(Array(SidebarItem.allCases.enumerated()), id: \.offset) { i, item in
-                Button("") { model.page = item }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command).hidden()
+            // ⌘1–⌘9 for the first nine pages (there's no ⌘10: a two-digit key can't be a shortcut, and would crash).
+            ForEach(Array(SidebarItem.allCases.prefix(9).enumerated()), id: \.offset) { i, item in
+                Button("") { model.page = item }.keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: .command).hidden()
             }
         }
         .sheet(item: Binding(get: { model.celebrate }, set: { model.celebrate = $0 })) { a in CelebrateView(a: a) }
