@@ -165,3 +165,55 @@ public func industryOf(_ group: String) -> String {
     if g.contains("energy") || g.contains("utilit") || g.contains("solar") || g.contains("home") || g.contains("security") || g.contains("real estate") { return "Home, energy & services" }
     return "Other"
 }
+
+// MARK: - Icons
+
+/// An SF Symbol for each job type.
+public func categoryIcon(_ cat: String) -> String {
+    switch cat {
+    case Cat.data: return "keyboard"
+    case Cat.service: return "person.2.fill"
+    case Cat.callCenter: return "headphones"
+    case Cat.chat: return "bubble.left.and.bubble.right.fill"
+    case Cat.health: return "cross.case.fill"
+    case Cat.insClaim: return "doc.text.magnifyingglass"
+    case Cat.it: return "desktopcomputer"
+    case Cat.sales: return "chart.line.uptrend.xyaxis"
+    case Cat.accounting: return "dollarsign.circle.fill"
+    case Cat.finance: return "building.columns.fill"
+    case Cat.hr: return "person.crop.rectangle.stack.fill"
+    case Cat.marketing: return "megaphone.fill"
+    case Cat.writing: return "pencil.line"
+    case Cat.design: return "paintpalette.fill"
+    case Cat.project: return "list.bullet.clipboard.fill"
+    case Cat.education: return "graduationcap.fill"
+    case Cat.translation: return "character.bubble.fill"
+    case Cat.legal: return "scale.3d"
+    case Cat.logistics: return "shippingbox.fill"
+    case Cat.ai: return "cpu"
+    case Cat.tech: return "chevron.left.forwardslash.chevron.right"
+    case Cat.clinical: return "stethoscope"
+    case Cat.realEstate: return "house.fill"
+    case Cat.extra: return "text.magnifyingglass"
+    default: return "briefcase.fill"
+    }
+}
+
+/// An SF Symbol for each industry.
+public func industryIcon(_ industry: String) -> String {
+    switch industry {
+    case "Call centers & outsourcing": return "phone.connection.fill"
+    case "Banking & finance": return "banknote.fill"
+    case "Insurance": return "umbrella.fill"
+    case "Healthcare": return "cross.fill"
+    case "Tech & telecom": return "antenna.radiowaves.left.and.right"
+    case "Retail & e-commerce": return "cart.fill"
+    case "Travel & transportation": return "airplane"
+    case "Education": return "book.fill"
+    case "Government & nonprofit": return "building.columns"
+    case "Home, energy & services": return "bolt.house.fill"
+    case "Staffing": return "person.3.fill"
+    case "Translation": return "globe"
+    default: return "building.2"
+    }
+}

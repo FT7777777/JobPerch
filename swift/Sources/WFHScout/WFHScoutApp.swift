@@ -195,6 +195,7 @@ struct ContentView: View {
         }
         .overlay(alignment: .bottom) { ToastView() }
         .overlay(alignment: .top) { ApplyCheckBanner() }
+        .overlay(alignment: .topTrailing) { AchievementPopup() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.appBecameActive() }
         .fileImporter(isPresented: Binding(get: { model.pickingResume }, set: { model.pickingResume = $0 }), allowedContentTypes: AppModel.resumeTypes) { r in
             if let u = try? r.get() { model.importResume(u) }
@@ -596,6 +597,50 @@ struct ApplyCheckBanner: View {
             .frame(maxWidth: 760)
             .padding(.top, 12).padding(.horizontal, 20)
             .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+}
+
+/// A new achievement sliding in at the top right, game style. Several show one after another; each leaves on its own.
+struct AchievementPopup: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let a = model.achievementPopups.first {
+            let more = model.achievementPopups.count - 1 + model.extraPopups
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 48, height: 48).shadow(color: .black.opacity(0.25), radius: 6, y: 2)
+                    Image(systemName: a.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
+                        .symbolEffect(.bounce, value: a.id)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("🏆 Achievement unlocked").font(.sCaption.bold()).foregroundStyle(.yellow).textCase(.uppercase)
+                    Text(a.name).font(.sHeadline)
+                    Text(a.desc).font(.sCaption).foregroundStyle(.secondary).lineLimit(2)
+                    if more > 0 { Text("+\(more) more").font(.sCaption2.bold()).foregroundStyle(.secondary) }
+                }
+                .frame(maxWidth: 260, alignment: .leading)
+            }
+            .padding(14)
+            .glassCard(cornerRadius: 16)
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(LinearGradient(colors: tierColors(a.tier), startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
+            .padding(.top, 14).padding(.trailing, 18)
+            .id(a.id)
+            .transition(.move(edge: .trailing).combined(with: .opacity))
+            .onTapGesture {
+                model.page = .achievements
+                withAnimation { model.achievementPopups.removeAll(); model.extraPopups = 0 }
+            }
+            .help("Click to see your achievements")
+            .task(id: a.id) {
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeIn(duration: 0.3)) {
+                    if !model.achievementPopups.isEmpty { model.achievementPopups.removeFirst() }
+                    if model.achievementPopups.isEmpty { model.extraPopups = 0 }
+                }
+            }
         }
     }
 }

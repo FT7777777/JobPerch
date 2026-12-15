@@ -104,6 +104,9 @@ final class AppModel {
     var stats = Stats()
     var toast: String?
     var celebrate: Achievement?
+    /// New achievements waiting to slide in, one at a time, and how many more were earned than shown.
+    var achievementPopups: [Achievement] = []
+    var extraPopups = 0
     var viewingHistory: HistoryEntry?
     var update = UpdateInfo()
 
@@ -163,12 +166,13 @@ final class AppModel {
                 notify(title: a.fresh.count == 1 ? "Achievement unlocked: \(a.fresh[0].name)" : "\(a.fresh.count) achievements unlocked",
                        body: a.fresh.count == 1 ? a.fresh[0].desc : a.fresh.prefix(3).map(\.name).joined(separator: ", "))
             }
-            if !settings.showCelebrations { }
-            // One new badge, or a completion badge among several, gets the big celebration (the overall badge first).
-            else if a.fresh.count == 1 || a.fresh.contains(where: { isCompletionBadge($0.id) }) {
-                celebrate = a.fresh.first { $0.id == overallBadgeID } ?? a.fresh.first { isCompletionBadge($0.id) } ?? a.fresh.first
+            if settings.showCelebrations {
+                // Completing a category (or Hall of Fame) gets the big celebration; every other badge slides in as a popup.
+                if let big = a.fresh.first(where: { $0.id == overallBadgeID }) ?? a.fresh.first(where: { isCompletionBadge($0.id) }) { celebrate = big }
+                let small = a.fresh.filter { !isCompletionBadge($0.id) }.sorted { $0.tier > $1.tier }
+                withAnimation(.spring(duration: 0.4)) { achievementPopups.append(contentsOf: small.prefix(6)) }
+                if small.count > 6 { extraPopups += small.count - 6 }
             }
-            else { show("🏆 \(a.fresh.count) achievements unlocked — see Achievements") }
         }
     }
 

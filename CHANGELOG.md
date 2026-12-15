@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.10 — Dec 15, 2026
+- **Achievement popups.** Every new achievement now slides in at the top right, game style, with its badge, name and what you did. When several unlock at once they show one after another, each leaving on its own after a few seconds; click one to open Achievements. Completing a whole category or Hall of Fame still gets the big celebration. (Celebrations are switched on for everyone with this update.)
+- **Icons for job types and industries:** each of the 23 job types and 12 industries has its own symbol, on job tags, group headings, Filters, alerts, the resume screen and Insights. Jobs also show their industry next to their job type.
+- **Click anywhere to close.** Clicking anywhere on an open job, details included, now closes it.
+
 ## 2.3.9 — Dec 15, 2026
 - **Today's plan.** Top picks has a **Start today's 4** button: your best jobs for today, as many as you have left to reach your daily goal (5 if you don't use a goal), one at a time in Apply mode. They're chosen for resume match, stars, verified employers, low competition and freshness, and likely ghost jobs are left out.
 - On a tired day (you checked in tired or drained, or Low-energy mode is on) it picks only quick applications. When you've met today's goal, Top picks says so 🎉.

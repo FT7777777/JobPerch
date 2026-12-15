@@ -200,9 +200,9 @@ struct AlertEditor: View {
                 Section("Job types (none = any)") {
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
                         ForEach(model.settings.categories, id: \.self) { c in
-                            Toggle(c, isOn: Binding(get: { alert.categories.contains(c) }, set: { on in
+                            Toggle(isOn: Binding(get: { alert.categories.contains(c) }, set: { on in
                                 if on { alert.categories.append(c) } else { alert.categories.removeAll { $0 == c } }
-                            })).toggleStyle(.checkbox)
+                            })) { Label(c, systemImage: categoryIcon(c)) }.toggleStyle(.checkbox)
                         }
                     }
                 }

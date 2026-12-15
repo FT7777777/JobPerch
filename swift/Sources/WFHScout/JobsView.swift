@@ -285,7 +285,13 @@ struct JobSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Circle().fill(categoryColor(title) == .gray ? Color.accentColor : categoryColor(title)).frame(width: 10, height: 10)
+                if Categories.all.contains(title) || title == Cat.extra {
+                    Image(systemName: categoryIcon(title)).font(.sTitle3).foregroundStyle(categoryColor(title))
+                } else if industries.contains(title) {
+                    Image(systemName: industryIcon(title)).font(.sTitle3).foregroundStyle(Color.accentColor)
+                } else {
+                    Circle().fill(categoryColor(title) == .gray ? Color.accentColor : categoryColor(title)).frame(width: 10, height: 10)
+                }
                 Text(title).font(.sTitle2.bold())
                 Text("\(jobs.count)").font(.sCallout.bold().monospacedDigit()).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.15), in: Capsule())
@@ -419,10 +425,7 @@ struct JobRow: View {
             }
             FlowChips(job: j, showCategory: showCategory)
             if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }
-            if expanded {
-                // Clicks inside the details (reading, selecting text) don't close them.
-                JobDetails(job: j).contentShape(Rectangle()).onTapGesture {}
-            }
+            if expanded { JobDetails(job: j) }   // a click anywhere on the job, details included, closes them
             Button(expanded ? "Less" : "Details") { model.selectedJob = j.id; model.toggleExpanded(j.id) }
                 .buttonStyle(.link).font(.sCaption)
         }
@@ -506,7 +509,9 @@ struct FlowChips: View {
                     Chip(text: "\(m.percent)% match", color: m.percent >= 75 ? .green : m.percent >= 50 ? .teal : .orange, icon: "person.text.rectangle")
                         .help((["How well this job fits your resume:"] + m.good.map { "✓ " + $0 } + m.gaps.map { "• " + $0 }).joined(separator: "\n"))
                 }
-                if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: "tag") }
+                if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: categoryIcon(j.category)) }
+                let ind = model.industry(of: j)
+                if ind != "Other" && model.settings.groupBy != "industry" { Chip(text: ind, color: .secondary, icon: industryIcon(ind)) }
                 if s.showVerified {
                     if let v = verification(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
                     else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFHbook couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
@@ -621,11 +626,11 @@ struct FiltersPanel: View {
                     }.buttonStyle(.link)
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading) {
                         ForEach(Categories.all, id: \.self) { c in
-                            Toggle(c, isOn: Binding(get: { s.categories.contains(c) }, set: { on in
+                            Toggle(isOn: Binding(get: { s.categories.contains(c) }, set: { on in
                                 var x = model.settings
                                 if on { x.categories.append(c) } else { x.categories.removeAll { $0 == c } }
                                 model.settings = x
-                            })).toggleStyle(.checkbox)
+                            })) { Label(c, systemImage: categoryIcon(c)) }.toggleStyle(.checkbox)
                         }
                     }
                 }
@@ -829,11 +834,14 @@ struct FiltersPopover: View {
     private func checkboxes(_ items: [String], _ key: WritableKeyPath<ScoutSettings, [String]>) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(items, id: \.self) { item in
-                Toggle(item, isOn: Binding(get: { model.settings[keyPath: key].contains(item) }, set: { on in
+                Toggle(isOn: Binding(get: { model.settings[keyPath: key].contains(item) }, set: { on in
                     var x = model.settings
                     if on { if !x[keyPath: key].contains(item) { x[keyPath: key].append(item) } } else { x[keyPath: key].removeAll { $0 == item } }
                     model.settings = x
-                })).toggleStyle(.checkbox)
+                })) {
+                    Label(item, systemImage: industries.contains(item) ? industryIcon(item) : categoryIcon(item))
+                }
+                .toggleStyle(.checkbox)
             }
         }
     }
@@ -1237,7 +1245,7 @@ struct ResumeFitSheet: View {
                 ForEach(types, id: \.self) { t in
                     Toggle(isOn: Binding(get: { picked.contains(t) }, set: { if $0 { picked.insert(t) } else { picked.remove(t) } })) {
                         HStack {
-                            Text(t)
+                            Label(t, systemImage: categoryIcon(t))
                             if model.settings.categories.contains(t) { Text("already searched").font(.sCaption).foregroundStyle(.secondary) }
                         }
                     }

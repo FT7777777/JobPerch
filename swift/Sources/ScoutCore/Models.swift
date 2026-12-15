@@ -410,7 +410,7 @@ public struct Settings: Codable, Hashable, Sendable {
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
-        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
     public init(from d: Decoder) throws {
@@ -470,6 +470,7 @@ public struct Settings: Codable, Hashable, Sendable {
         showApplyTime = v(.showApplyTime, base.showApplyTime)
         showSkills = v(.showSkills, base.showSkills)
         showCelebrations = v(.showCelebrations, base.showCelebrations)
+        if !v(.v2310, false) { showCelebrations = true }   // 2.3.10: achievement popups for everyone
         highlightNewHours = v(.highlightNewHours, base.highlightNewHours)
         callCenterFirst = v(.callCenterFirst, base.callCenterFirst)
         favoritesFirst = v(.favoritesFirst, true); onlyFavorites = v(.onlyFavorites, false); showCompetition = v(.showCompetition, true)
@@ -551,7 +552,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(autoHideAppliedDays, forKey: .autoHideAppliedDays)
         try c.encode(textSize, forKey: .textSize)
         try c.encode(appearance, forKey: .appearance)
-        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208); try c.encode(true, forKey: .v238)
+        try c.encode(backdrop, forKey: .backdrop); try c.encode(true, forKey: .v208); try c.encode(true, forKey: .v238); try c.encode(true, forKey: .v2310)
         try c.encode(reduceGlass, forKey: .reduceGlass)
         try c.encode(showCompanyBadges, forKey: .showCompanyBadges)
         try c.encode(showStars, forKey: .showStars)

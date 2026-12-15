@@ -876,7 +876,7 @@ struct InsightsView: View {
                                     } label: {
                                         HStack(spacing: 4) {
                                             if mine.contains(t.category) { Image(systemName: "star.fill").foregroundStyle(.yellow).help("Matches your resume") }
-                                            Text(t.category).lineLimit(1)
+                                            Label(t.category, systemImage: categoryIcon(t.category)).lineLimit(1)
                                         }
                                     }
                                     .buttonStyle(.link)
