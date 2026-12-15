@@ -150,6 +150,7 @@ struct JobsView: View {
             if s.hideNoMac && j.reqs.windowsOnly { return false }
             if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
             if s.hideNights && j.reqs.nights { return false }
+            if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
             if s.hideWeekends && j.reqs.weekends { return false }
             if s.hide1099 && j.reqs.contractor { return false }
             if s.hideGhost && ghostHint(j) != nil { return false }
@@ -802,6 +803,7 @@ struct FilterBar: View {
         if s.onlyVerified { c.append(FilterChip(label: "Verified employers") { $0.onlyVerified = false }) }
         if s.onlyHealthInsurance { c.append(FilterChip(label: "With health insurance") { $0.onlyHealthInsurance = false }) }
         if s.hideNights { c.append(FilterChip(label: "No night shifts") { $0.hideNights = false }) }
+        if s.hideOddHours { c.append(FilterChip(label: "Hours 7 AM–7 PM") { $0.hideOddHours = false }) }
         if s.hideWeekends { c.append(FilterChip(label: "No weekends") { $0.hideWeekends = false }) }
         if s.hide1099 { c.append(FilterChip(label: "No 1099 contractor jobs") { $0.hide1099 = false }) }
         if s.hideGhost { c.append(FilterChip(label: "No likely ghost jobs") { $0.hideGhost = false }) }
@@ -840,6 +842,7 @@ struct FiltersPopover: View {
                         Toggle("Hide jobs that won't work on a Mac", isOn: model.binding(\.hideNoMac))
                         Toggle("Only jobs with health insurance", isOn: model.binding(\.onlyHealthInsurance))
                         Toggle("Hide night and overnight shifts", isOn: model.binding(\.hideNights))
+                        Toggle("Hide jobs that start before 7 AM or end after 7 PM my time", isOn: model.binding(\.hideOddHours))
                         Toggle("Hide jobs that need weekends", isOn: model.binding(\.hideWeekends))
                         Toggle("Hide independent contractor (1099) jobs", isOn: model.binding(\.hide1099))
                         Toggle("Hide likely ghost jobs (listed 45+ days, or talent pools)", isOn: model.binding(\.hideGhost))
