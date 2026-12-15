@@ -1,7 +1,7 @@
 {
- "version": "2.2.3",
- "notes": "**Show only jobs that fit you:** Filters \u203a Resume match hides jobs below 50%, 60%, 70% or 80%. **Alerts that know your resume:** any job alert can now ask for a minimum match (\"70% or better\"). Adding a resume also creates a **Strong matches for me** alert (75%+), so you hear about the jobs that really fit. Change or delete it on the Saved page. **Top picks use your match %:** the three picks above your job list now lean toward jobs that fit your resume.",
+ "version": "2.2.4",
+ "notes": "**Requirements & schedule for every job.** WFHbook now reads each full posting during the search and sums it up in a new section of a job's Details:   - **Experience:** \"1+ year of experience (call center)\", \"No experience needed\", \"Entry level\"   - **Schedule:** Monday\u2013Friday, day, evening or night shifts, weekends, exact hours (\"10 AM\u20136:30 PM ET\") and hours per week   - **Your setup:** your own computer or equipment provided, wired or high-speed internet and its speed, a quiet workspace, and whether it **won't work on a Mac** or needs a Windows PC   - **Also needed:** typing speed, languages, background check, drug test, 18 or older, licenses and certifications, independent contractor (1099)   - **Benefits:** health, dental and vision insurance, 401(k), paid time off, paid training, bonuses, home office stipend, paid weekly, or \"No benefits\" The most important of these show right in the job list, like \"Won't work on a Mac\", \"Your own computer\" or \"Night shift\", with deal-breakers in orange. Jobs found from now on get this; jobs already in your list fill in after your next search.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.zip",
- "sha256": "6c9b9f87fd5522ecfa9eb0a369df382388e7757a3c5fc849fb0202738db8e4f4",
+ "sha256": "d34d4c5e67b7ac215a95134c064c0cb6f842bf52945c49a322d400028319df4a",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/WFHScout.dmg"
 }
