@@ -9,6 +9,28 @@ public func inPersonNote(_ desc: String) -> String {
     reInPersonDesc.matches(desc, lower: LowerText(desc)) ? "Some in-person time (training or office visits): check the location before applying" : ""
 }
 
+private let hybridLabel = Rx(#"(?i)\bhybrid\b"#)
+private let officeLabel = Rx(#"(?i)\b(on[- ]?site|in[- ](the )?office|in[- ]person|office[- ]based)\b"#)
+private let officeRequirement = Rx(#"(?i)\b((this )?(role|position|job) is (an? |fully |100% )?|must (work|report) |(fully|100%) )(on[- ]?site|in[- ](the )?office|in[- ]person)\b|\b(on[- ]?site|in[- ]office) (role|position|job|only)\b|\b(5|five) days (a|per) week in (the )?office\b"#)
+private let hybridSchedule = Rx(#"(?i)\bhybrid (work|arrangement|schedule|model|role|position|job)\b|\b(one|two|three|four|[1-4]) days (a |per |each )?week(ly)? (in|on)[- ](the )?(office|site)\b|\bin[- ]office [1-4] days\b"#)
+
+/// Keep unknown arrangements out of office searches. A city alone proves no attendance requirement.
+func postingMode(_ r: Raw) -> WorkMode? {
+    let label = r.workplace.replacingOccurrences(of: "_", with: " ") + " " + r.location + " " + r.title
+    if hybridLabel.matches(r.workplace) { return .hybrid }
+    if officeLabel.matches(r.workplace.replacingOccurrences(of: "_", with: " ")) { return .office }
+    if hybridLabel.matches(label) { return .hybrid }
+    if officeLabel.matches(label) { return .office }
+    let lower = LowerText(r.desc)
+    if (lower.contains("hybrid") || lower.contains("days")) && hybridSchedule.matches(r.desc) { return .hybrid }
+    if (lower.contains("office") || lower.contains("site") || lower.contains("person")) && officeRequirement.matches(r.desc) { return .office }
+    if reHybridDesc.matches(r.desc) {
+        // Commuting distance and temporary remote work alone do not establish a hybrid schedule.
+        return hybridLabel.matches(r.desc) ? .hybrid : nil
+    }
+    return r.remote || reRemote.matches(label) || reStrongRemote.matches(r.desc, lower: lower) ? .remote : nil
+}
+
 /// Decides whether a posting is a match. Returns the job, or the reason it was left out.
 public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, settings st: Settings, isBoard: Bool) -> (Job?, String) {
     var r = r0
@@ -16,15 +38,19 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     guard let cat = sc.category(r.title), sc.cats.contains(cat) || cat == Cat.extra else { return (nil, "not one of your job types") }
     if !sc.recent(r.posted) { return (nil, "older than your date range") }
     var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
-    // A blank location is already supported by locationCheck for remote jobs.
-    // Never override its rejection of an explicitly hybrid or on-site workplace.
-    guard let scope = locationCheck(loc, remoteFlag: r.remote, workplace: r.workplace) else { return (nil, "not open to your state") }
-    if titleExcludesHome(r.title) { return (nil, "not open to your state") }
-    // From here on many checks read the posting: prepare it once for the pattern engine, for all of them.
     r.desc = Rx.prepare(r.desc)
+    guard let mode = postingMode(r), st.workModes.contains(mode) else { return (nil, "not open to your state") }
+    let scope: String
+    if mode == .remote {
+        guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace) else { return (nil, "not open to your state") }
+        scope = region
+    } else {
+        guard statesIn(loc).contains(st.homeState) else { return (nil, "not open to your state") }
+        scope = Home.name
+    }
+    if titleExcludesHome(r.title) { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
     if excludesHomeState(r.desc) { return (nil, "not open to your state") }
-    if reHybridDesc.matches(r.desc) { return (nil, "hybrid") }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
@@ -47,9 +73,10 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if belowMinimumPay(pay, minimum: st.minPayHourly) { return (nil, "below your minimum pay") }
     if loc.isEmpty { loc = "Remote" }
     var j = Job(id: r.id, title: r.title.trimmed, company: company)
+    j.workMode = mode
     j.scamPts = scam.score
     j.saved = saved; j.category = cat; j.location = shortLocation(loc); j.scope = scope; j.pay = pay
-    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc), inPersonNote(r.desc)].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
+    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
     j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc); j.closes = closingDate(r.desc); j.asks = requirementItems(r.desc)
     if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
@@ -130,7 +157,7 @@ public final class Scanner: @unchecked Sendable {
         if why.hasPrefix("possible scam") { group = "possible scams" }
         else if why.hasPrefix("closed") { group = "closed or expired" }
         else if why == "older than your date range" { group = "too old" }
-        else if why == "not open to your state" || why == "hybrid" { group = "not fully remote for you" }
+        else if why == "not open to your state" || why == "hybrid" { group = "outside selected location or work arrangement" }
         else if why == "not open to US residents" { group = "outside the US" }
         else if why == "no pay listed" { group = "no pay listed" }
         else if why == "below your minimum pay" { group = "below minimum pay" }
@@ -176,7 +203,7 @@ public final class Scanner: @unchecked Sendable {
             !(reuse && c.lastStatus == "nomatch" && (c.lastCheck ?? .distantPast) > skipCut)
         }
         let skipped = enabled.count - comps.count
-        let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) } : []
+        let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) && $0.supports(st.workModes) } : []
         update { $0.total = comps.count + boards.count
                  $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
@@ -264,7 +291,7 @@ public final class Scanner: @unchecked Sendable {
             rate(&j, direct: true, weights: st)
             add(j); n += 1
         }
-        status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching remote jobs right now", n)
+        status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching jobs right now", n)
     }
 
     private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
@@ -344,7 +371,7 @@ public final class Scanner: @unchecked Sendable {
         store.write { cs, state, results in
             var dedup = Set<String>()
             for var j in sorted {
-                let key = j.company.trimmed.lowercased() + "|" + j.title.lowercased()
+                let key = j.listingKey
                 if dedup.contains(key) || dedup.contains(j.id) { continue }
                 if let t = state.seen[j.id] {
                     if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
@@ -362,7 +389,7 @@ public final class Scanner: @unchecked Sendable {
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.
-            let listedNow = Set(final.map { $0.company.trimmed.lowercased() + "|" + $0.title.lowercased() })
+            let listedNow = Set(final.map { $0.listingKey })
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
             final.sort { a, b in
                 if a.stars != b.stars { return a.stars > b.stars }
@@ -373,7 +400,7 @@ public final class Scanner: @unchecked Sendable {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
-                for job in results {
+                for job in results where st.workModes.contains(job.workMode) && (job.workMode == .remote || job.scope == Home.name) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if let why = cachedResultIssue(job, now: started) {
                         let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"
@@ -428,7 +455,7 @@ public final class Scanner: @unchecked Sendable {
         store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
                                       boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
                                       stopped: stopped, jobs: final, leftOut: leftOut))
-        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application"]
+        let parts = ["possible scams", "closed or expired", "too old", "outside selected location or work arrangement", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
         let secs = Int(finished.timeIntervalSince(started))
         update {
@@ -500,7 +527,7 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
 func mergePartialResults(_ fresh: [Job], previous: [Job], rejected: Set<String> = []) -> [Job] {
     var final = fresh
-    func key(_ j: Job) -> String { j.company.trimmed.lowercased() + "|" + j.title.lowercased() }
+    func key(_ j: Job) -> String { j.listingKey }
     var ids = Set(fresh.map(\.id))
     var keys = Set(fresh.map(key))
     for var j in previous {
@@ -529,7 +556,7 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 
 /// The settings that decide which jobs a search keeps. When they change, every company is checked again.
 func searchKey(_ s: Settings) -> String {
-    [AppInfo.version, s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+    [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
      s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
 }
 

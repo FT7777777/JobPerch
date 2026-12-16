@@ -420,5 +420,88 @@
    "posted": "pubDate",
    "url": "link"
   }
+ },
+ {
+  "name": "The Muse (local)",
+  "url": "https://www.themuse.com/api/public/jobs?page={page}&location={state}&category={q}",
+  "queries": [
+   "Customer Service",
+   "Administration and Office",
+   "Healthcare",
+   "Insurance"
+  ],
+  "pages": [
+   0,
+   1,
+   2
+  ],
+  "items": "results",
+  "fields": {
+   "id": "id",
+   "title": "name",
+   "company": "company.name",
+   "location": "locations.*.name",
+   "desc": "contents",
+   "posted": "publication_date",
+   "url": "refs.landing_page"
+  },
+  "remote": false,
+  "localOnly": true
+ },
+ {
+  "name": "USAJOBS (local)",
+  "url": "https://data.usajobs.gov/api/search?LocationName={state}&ResultsPerPage=100&Keyword={q}",
+  "queries": [
+   "customer service",
+   "contact center",
+   "administrative",
+   "claims",
+   "medical records",
+   "data"
+  ],
+  "headers": {
+   "Host": "data.usajobs.gov",
+   "User-Agent": "{setting:usajobsEmail}",
+   "Authorization-Key": "{setting:usajobsKey}"
+  },
+  "requires": [
+   "usajobsKey",
+   "usajobsEmail"
+  ],
+  "items": "SearchResult.SearchResultItems",
+  "isEmployerSite": true,
+  "fields": {
+   "id": "MatchedObjectDescriptor.PositionID",
+   "title": "MatchedObjectDescriptor.PositionTitle",
+   "company": "MatchedObjectDescriptor.OrganizationName|MatchedObjectDescriptor.DepartmentName",
+   "location": "MatchedObjectDescriptor.PositionLocationDisplay",
+   "desc": "MatchedObjectDescriptor.UserArea.Details.JobSummary",
+   "posted": "MatchedObjectDescriptor.PublicationStartDate",
+   "url": "MatchedObjectDescriptor.PositionURI",
+   "payMin": "MatchedObjectDescriptor.PositionRemuneration.0.MinimumRange",
+   "payMax": "MatchedObjectDescriptor.PositionRemuneration.0.MaximumRange",
+   "payPeriod": "MatchedObjectDescriptor.PositionRemuneration.0.RateIntervalCode"
+  },
+  "remote": false,
+  "localOnly": true
+ },
+ {
+  "name": "Jobs Every Hour",
+  "url": "https://jobseveryhour.com/api/v1/{q}.json",
+  "queries": [
+   "latest",
+   "remote"
+  ],
+  "remote": false,
+  "items": "jobs",
+  "fields": {
+   "title": "title",
+   "company": "company",
+   "location": "location",
+   "remote": "remote",
+   "pay": "salary",
+   "posted": "posted",
+   "url": "url"
+  }
  }
 ]

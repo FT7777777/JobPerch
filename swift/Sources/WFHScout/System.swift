@@ -176,9 +176,10 @@ enum SelfInstall {
     static func renameIfNeeded(_ path: String) -> Bool {
         let fm = FileManager.default
         let here = URL(fileURLWithPath: path)
-        guard here.lastPathComponent == "WFH Scout.app", fm.isWritableFile(atPath: here.deletingLastPathComponent().path) else { return false }
+        guard AppInfo.legacyAppFiles.contains(here.lastPathComponent), here.lastPathComponent != AppInfo.appFile, fm.isWritableFile(atPath: here.deletingLastPathComponent().path) else { return false }
         let target = here.deletingLastPathComponent().appendingPathComponent(AppInfo.appFile)
-        if fm.fileExists(atPath: target.path) { try? fm.trashItem(at: target, resultingItemURL: nil) }
+        // Never discard an existing installation to make room for a rename.
+        guard !fm.fileExists(atPath: target.path) else { return false }
         guard (try? fm.moveItem(at: here, to: target)) != nil else { return false }
         MorningSearch.repoint(to: target)
         relaunch(target)

@@ -9,5 +9,6 @@ public enum AppInfo {
     public static let repos = [repo, oldRepo]
     public static let name = "WFHbook"
     /// The app's file name in Applications.
-    public static let appFile = "WFHbook.app"
+    public static let appFile = name + ".app"
+    public static let legacyAppFiles = ["WFH Scout.app", "WFHbook.app"]
 }

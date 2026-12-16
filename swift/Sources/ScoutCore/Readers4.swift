@@ -127,7 +127,7 @@ func str(_ j: J) -> String {
         guard sc.recent(posted) else { return }
         progress(title)
         let loc = [str(j["multi_location"]), str(j["location"]), str(j["cityStateCountry"])].first { !$0.isEmpty } ?? ""
-        let wp = [str(j["remote"]), str(j["workplaceType"]), str(j["locationType"])].first { !$0.isEmpty } ?? ""
+        let wp = [str(j["workplaceType"]), str(j["locationType"]), str(j["remote"])].first { !$0.isEmpty } ?? ""
         let link = base + "/job/" + id
         var desc = str(j["descriptionTeaser"])
         if let page = try? await Net.cachedText(link) {

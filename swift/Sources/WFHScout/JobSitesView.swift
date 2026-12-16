@@ -14,10 +14,32 @@ struct JobSite: Identifiable {
 private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
 
 /// A Google search of one site, for sites without a search address WFHbook can fill in. Keeps working when sites redesign.
-func siteSearchURL(_ host: String, _ q: String, _ days: Int) -> String {
+func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode> = [.remote]) -> String {
     let recent = days <= 1 ? "&tbs=qdr:d" : days <= 7 ? "&tbs=qdr:w" : days <= 31 ? "&tbs=qdr:m" : ""
-    let words = q.lowercased().contains("remote") ? q : q + " remote"
-    return "https://www.google.com/search?q=" + enc("site:\(host) \(words)") + recent
+    let query = q.trimmingCharacters(in: .whitespacesAndNewlines)
+    let topic = ["remote", "work from home"].contains(query.lowercased()) ? "" : query
+    var options: [String] = []
+    if modes.contains(.remote) { options.append("remote") }
+    if modes.contains(.hybrid) { options.append("hybrid \"\(Home.name)\"") }
+    if modes.contains(.office) { options.append("(\"on-site\" OR \"in-office\" OR onsite) \"\(Home.name)\"") }
+    let words = topic + " jobs (" + options.joined(separator: " OR ") + ")"
+    return "https://www.google.com/search?q=" + enc(host.isEmpty ? words : "site:\(host) \(words)") + recent
+}
+
+extension JobSite {
+    var remoteOnly: Bool { note.hasPrefix("Remote-only") || name == "Virtual Vocations" }
+
+    func searchURL(_ q: String, _ days: Int, _ modes: Set<WorkMode>) -> String {
+        if modes == [.remote] || remoteOnly { return url(q.isEmpty ? "jobs" : q, days) }
+        let base = URLComponents(string: url("", days))
+        let target = base?.queryItems?.first(where: { $0.name == "q" })?.value ?? ""
+        let domain = target.hasPrefix("site:") ? String(target.dropFirst(5).prefix { !$0.isWhitespace }) : (base?.host ?? "")
+        return siteSearchURL(name == "Google Jobs" ? "" : domain, q, days, modes: modes)
+    }
+}
+
+func availableSites(_ modes: Set<WorkMode>) -> [JobSite] {
+    jobSites.filter { modes.contains(.remote) || !$0.remoteOnly }
 }
 
 let jobSites: [JobSite] = [
@@ -86,6 +108,16 @@ let jobSites: [JobSite] = [
     JobSite(name: "HigherEdJobs", icon: "graduationcap", color: .cyan, note: "Colleges and universities") { q, d in siteSearchURL("higheredjobs.com", q, d) },
     JobSite(name: "Health eCareers", icon: "cross.case", color: .green, note: "Healthcare, incl. billing and coding") { q, d in siteSearchURL("healthecareers.com", q, d) },
     JobSite(name: "Remote.io", icon: "wifi", color: .teal, note: "Remote-only") { q, d in siteSearchURL("remote.io", q, d) },
+    JobSite(name: "Handshake", icon: "graduationcap", color: .blue, note: "Students and early careers") { q, d in siteSearchURL("joinhandshake.com/jobs", q, d) },
+    JobSite(name: "The Muse", icon: "briefcase", color: .purple, note: "Company profiles and jobs") { q, d in siteSearchURL("themuse.com/jobs", q, d) },
+    JobSite(name: "Robert Half", icon: "person.2", color: .red, note: "Office, finance and support") { q, d in siteSearchURL("roberthalf.com/us/en/jobs", q, d) },
+    JobSite(name: "Randstad", icon: "person.3", color: .blue, note: "Operations and administration") { q, d in siteSearchURL("randstadusa.com/jobs", q, d) },
+    JobSite(name: "Kelly", icon: "briefcase", color: .green, note: "Staffing and customer service") { q, d in siteSearchURL("kellyservices.com", q, d) },
+    JobSite(name: "InsuranceJobs", icon: "shield", color: .indigo, note: "Insurance and claims") { q, d in siteSearchURL("insurancejobs.com", q, d) },
+    JobSite(name: "Work for Good", icon: "heart", color: .pink, note: "Nonprofits and community work") { q, d in siteSearchURL("workforgood.org", q, d) },
+    JobSite(name: "YubHub", icon: "globe", color: .teal, note: "Jobs from employer sites") { q, d in siteSearchURL("yubhub.co", q, d) },
+    JobSite(name: "AARP Job Board", icon: "person.2", color: .orange, note: "Experienced workers") { q, d in siteSearchURL("jobs.aarp.org", q, d) },
+    JobSite(name: "SchoolSpring", icon: "books.vertical", color: .blue, note: "Education and school support") { q, d in siteSearchURL("schoolspring.com", q, d) },
 ]
 
 /// Opens job sites WFHbook can't read, already searched for your keywords.
@@ -96,11 +128,13 @@ struct JobSitesView: View {
 
     var body: some View {
         let s = model.settings
+        let sites = availableSites(s.workModes)
         let q = s.siteKeywords.trimmingCharacters(in: .whitespaces)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("These sites don't let apps read their listings, so WFHbook opens them in your browser, already searched for you.")
+                    WorkModePicker().disabled(model.searching)
+                    Text("Opens browser searches. Hybrid and in-office searches use your state and site-specific Google results. Check each listing for the actual schedule.")
                         .foregroundStyle(.secondary)
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -118,13 +152,7 @@ struct JobSitesView: View {
                         }
                     }
                     HStack(spacing: 10) {
-                        Button { openAll("remote", s.siteDays, count: jobSites.count) } label: {
-                            Label("Remote jobs on all \(jobSites.count) sites", systemImage: "globe.americas.fill")
-                                .font(.sHeadline).padding(.horizontal, 6).padding(.vertical, 2)
-                        }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
-                        .help("Opens every site below, searched for remote jobs in the US")
-                        Button { openAll(q, s.siteDays, count: jobSites.count) } label: { Label("“\(q.isEmpty ? "remote" : q)” on all sites", systemImage: "rectangle.stack.badge.plus") }
+                        Button { openAll(q, s.siteDays, count: sites.count) } label: { Label("“\(q.isEmpty ? "jobs" : q)” on all sites", systemImage: "rectangle.stack.badge.plus") }
                             .controlSize(.large)
                         Button { openAll(q, s.siteDays, count: 5) } label: { Label("Top 5 only", systemImage: "5.circle") }
                             .controlSize(.large)
@@ -133,7 +161,7 @@ struct JobSitesView: View {
                 .padding(16).glassCard()
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 14)], spacing: 14) {
-                    ForEach(jobSites) { site in
+                    ForEach(sites) { site in
                         Button { open(site, q, s.siteDays) } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: site.icon).font(.sTitle2).foregroundStyle(.white)
@@ -141,7 +169,7 @@ struct JobSitesView: View {
                                     .background(LinearGradient(colors: [site.color, site.color.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(site.name).font(.sHeadline).foregroundStyle(.primary)
-                                    Text(site.note).font(.sCaption).foregroundStyle(.secondary)
+                                    Text(s.workModes == [.remote] || site.remoteOnly ? site.note : "Search with selected arrangements").font(.sCaption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.up.right.square").foregroundStyle(.secondary)
@@ -149,7 +177,7 @@ struct JobSitesView: View {
                             .padding(12).frame(maxWidth: .infinity).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).glassCard(cornerRadius: 14)
-                        .help("Search \(site.name) for “\(q.isEmpty ? "remote" : q)”")
+                        .help("Search \(site.name) for “\(q.isEmpty ? "jobs" : q)”")
                     }
                 }
                 let found = Discovery.foundSites(model.store).filter { h in !jobSites.contains { $0.url("x", 7).contains(h) } }
@@ -158,7 +186,7 @@ struct JobSitesView: View {
                         HStack {
                             Label("Job sites WFHbook found", systemImage: "sparkle.magnifyingglass").font(.sHeadline)
                             Spacer()
-                            Button { for h in found { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } } label: {
+                            Button { for h in found { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes)) } } label: {
                                 Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
                             }
                         }
@@ -166,11 +194,11 @@ struct JobSitesView: View {
                             .font(.sCaption).foregroundStyle(.secondary)
                         FlowLayout(spacing: 8) {
                             ForEach(found, id: \.self) { h in
-                                Button { model.open(siteSearchURL(h, q.isEmpty ? "remote" : q, s.siteDays)) } label: {
+                                Button { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes)) } label: {
                                     Label(h, systemImage: "arrow.up.right.square")
                                 }
                                 .buttonStyle(.bordered)
-                                .help("Search \(h) for “\(q.isEmpty ? "remote" : q)”")
+                                .help("Search \(h) for “\(q.isEmpty ? "jobs" : q)”")
                                 .contextMenu { Button("Remove") { Discovery.removeSite(h, model.store); model.reload() } }
                             }
                         }
@@ -186,8 +214,7 @@ struct JobSitesView: View {
     }
 
     private func open(_ site: JobSite, _ q: String, _ days: Int) {
-        let q = q.isEmpty ? "remote" : q
-        model.open(site.url(q, days))
+        model.open(site.searchURL(q, days, model.settings.workModes))
         model.store.write { _, s, _ in s.bump(Counter.sitesOpened) }
         model.store.persistSoon()
     }
@@ -197,11 +224,12 @@ struct JobSitesView: View {
 
     /// Opens several sites at once (also used by the Jobs toolbar button).
     @MainActor static func openSites(_ model: AppModel, _ q: String, _ days: Int, count: Int = jobSites.count) {
-        let q = q.trimmingCharacters(in: .whitespaces).isEmpty ? "remote" : q
-        for site in jobSites.prefix(count) { model.open(site.url(q, days)) }
-        model.store.write { _, s, _ in s.bump(Counter.sitesOpened, by: min(count, jobSites.count)) }
+        let modes = model.settings.workModes
+        let sites = availableSites(modes).prefix(count)
+        for site in sites { model.open(site.searchURL(q, days, modes)) }
+        model.store.write { _, s, _ in s.bump(Counter.sitesOpened, by: sites.count) }
         model.store.persistSoon(); model.reload()
-        model.show("Opened \(min(count, jobSites.count)) job sites in your browser")
+        model.show("Opened \(sites.count) job sites in your browser")
     }
 }
 

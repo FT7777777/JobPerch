@@ -5,7 +5,7 @@
 <h1 align="center">WFHbook</h1>
 
 <p align="center">
-  <b>Find real, paid remote jobs you can apply for from your state, straight from employers' own career sites.</b><br>
+  <b>Find remote, hybrid and in-office jobs open to people in your state, straight from employers' own career sites.</b><br>
   A free, native Mac app.
 </p>
 
@@ -28,9 +28,9 @@
 
 ## Why WFHbook
 
-Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. WFHbook goes straight to the source: it checks **over 1,000 employers' own hiring systems** and **17 free remote job boards**, then keeps only jobs that are:
+Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. WFHbook goes straight to the source: it checks **over 1,000 employers' own hiring systems** and job boards, then keeps only jobs that are:
 
-- ✅ **Fully remote and open to US residents in your state.** Jobs limited to other states or other countries (like Canada) are left out.
+- ✅ **Choose Remote, Hybrid, In-office or any combination.** Remote is selected by default. Hybrid and in-office jobs must list your state and show evidence of the work arrangement. Check the city before applying.
 - 💵 **Paid, recent and still open.** Pay has to be listed. Senior and manager roles are skipped unless you want them.
 - 🛡️ **Real.** Scam signs are filtered out: messaging-app or text interviews, check deposits, equipment purchases, fees, form or chat links, look-alike brands, "tasks for commission" schemes and too-good-to-be-true pay. Each job shows whether its employer is **verified**.
 - 🎯 **A fit for you.** Add your resume and every job shows a match %, with jobs that fit you sorted to the top.
@@ -87,7 +87,9 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 1. [Download the DMG](https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg), open it and double-click **WFHbook**. It moves itself to Applications.
 2. **First time only:** if macOS says it can't check the app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
-3. Add your resume (drag it onto the window) and click **Find Remote Jobs**. That's it.
+3. Add your resume (drag it onto the window) and choose your work arrangements on Jobs, then click **Find Jobs**. Run it again after expanding your search.
+
+**Sources.** Jobs Every Hour provides [recent openings](https://jobseveryhour.com/). Local searches include The Muse and USAJOBS (when configured). The Job Sites page opens additional web searches, where results may include other schedules.
 
 **Updates install themselves.** WFHbook checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**. After an update, a **What's new** window shows what changed (also in Help › What's New in WFHbook).
 
@@ -96,8 +98,8 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 ```mermaid
 flowchart LR
     A[1,000+ employer<br/>hiring systems] --> S{WFHbook}
-    B[17 remote<br/>job boards] --> S
-    S -->|traces each listing<br/>to the employer| C[Checks: remote for your state,<br/>pay listed, recent, open,<br/>no scam signs]
+    B[Job boards] --> S
+    S -->|traces each listing<br/>to the employer| C[Checks: work arrangement and state,<br/>pay listed, recent, open,<br/>no scam signs]
     C --> D[⭐ Rated jobs<br/>on your Mac]
     S -.->|after searches| E[Finds new employers<br/>and job boards]
     E -.-> A
@@ -110,7 +112,7 @@ flowchart LR
 
 | Shortcut | Does |
 |---|---|
-| ⌘R | Find remote jobs |
+| ⌘R | Find jobs |
 | ⌘. | Stop a search |
 | ⌘1 – ⌘9 | Switch pages |
 | ⇧⌘K | Check a job for scams |

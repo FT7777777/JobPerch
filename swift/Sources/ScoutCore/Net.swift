@@ -87,10 +87,10 @@ public enum Net {
         return dir.appendingPathComponent(h)
     }
 
-    public static func cachedData(_ url: String, headers: [String: String] = [:]) async throws -> Data {
+    public static func cachedData(_ url: String, headers: [String: String] = [:], ttl: TimeInterval? = nil) async throws -> Data {
         if let f = cacheFile(url),
            let attrs = try? FileManager.default.attributesOfItem(atPath: f.path),
-           let m = attrs[.modificationDate] as? Date, Date().timeIntervalSince(m) < detailTTL,
+           let m = attrs[.modificationDate] as? Date, Date().timeIntervalSince(m) < (ttl ?? detailTTL),
            let d = try? Data(contentsOf: f) {
             return d
         }

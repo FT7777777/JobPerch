@@ -97,6 +97,7 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
         if loc.isEmpty { loc = [l["city"].string, l["region"].string, l["country"].string.uppercased()].joined(separator: ", ") }
         var r = Raw(id: "sr:" + j["id"].string, title: j["name"].string)
         r.location = loc; r.remote = l["remote"].bool; r.desc = desc
+        r.workplace = l["workplaceType"].string + " " + j["workplaceType"].string
         r.posted = parseAnyTime(j["releasedDate"].string)
         let pu = d?["postingUrl"].string ?? ""
         r.url = pu.isEmpty ? "https://jobs.smartrecruiters.com/\(co)/\(j["id"].string)" : pu

@@ -56,7 +56,7 @@ struct WFHScoutApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Search") {
-                Button("Find Remote Jobs") { model.search() }.keyboardShortcut("r").disabled(model.searching)
+                Button("Find Jobs") { model.search() }.keyboardShortcut("r").disabled(model.searching)
                 Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.searching)
                 Divider()
                 Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.searching)
@@ -503,7 +503,7 @@ struct SearchingToolbarButton: View {
                 Image(systemName: "stop.fill")
             }
         }
-        .help("Searching for remote jobs. Click to stop.")
+        .help("Searching for jobs. Click to stop.")
     }
 }
 
@@ -594,18 +594,18 @@ struct QuickSearchesSection: View {
         Section(isExpanded: $expanded) {
             ForEach(model.settings.quickTopics, id: \.self) { topic in
                 Menu {
-                    Button("All \(jobSites.count) sites") { JobSitesView.openSites(model, topic, model.settings.siteDays) }
+                    Button("All \(availableSites(model.settings.workModes).count) sites") { JobSitesView.openSites(model, topic, model.settings.siteDays) }
                     Button("Top 5 sites") { JobSitesView.openSites(model, topic, model.settings.siteDays, count: 5) }
                     Divider()
-                    ForEach(jobSites) { site in
-                        Button(site.name) { model.open(site.url(topic, model.settings.siteDays)); model.store.write { _, s, _ in s.bump(Counter.sitesOpened) } }
+                    ForEach(availableSites(model.settings.workModes)) { site in
+                        Button(site.name) { model.open(site.searchURL(topic, model.settings.siteDays, model.settings.workModes)); model.store.write { _, s, _ in s.bump(Counter.sitesOpened) } }
                     }
                 } label: {
                     Label(topic.capitalized, systemImage: icon(topic))
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
-                .help("Search outside job sites for “\(topic)” remote jobs, in your browser")
+                .help("Search outside job sites for “\(topic)” jobs, in your browser")
             }
         } header: {
             Text("Search other job sites")

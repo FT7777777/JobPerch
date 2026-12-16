@@ -219,7 +219,7 @@ public func searchWords(_ query: String) -> [String] {
 /// Everything a search looks through for one job, lowercased and without punctuation. Worth keeping per job.
 public func jobSearchText(_ j: Job) -> String {
     let r = j.reqs
-    var parts: [String] = [j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet, j.degree, j.jobType]
+    var parts: [String] = [j.title, j.company, j.pay, j.location, j.workMode.rawValue, j.category, j.summary, j.snippet, j.degree, j.jobType]
     parts.append(contentsOf: j.skills)
     parts.append(contentsOf: r.experience)
     parts.append(contentsOf: r.schedule)

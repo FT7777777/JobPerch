@@ -42,7 +42,7 @@ struct JobsView: View {
                 } else if jobs.isEmpty {
                     ContentUnavailableView(model.results.isEmpty ? "No jobs yet" : "No jobs match",
                                            systemImage: "magnifyingglass",
-                                           description: Text(model.results.isEmpty ? "Click Find Remote Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Your filters hide every job. Remove a filter chip above, or click Reset view."))
+                                           description: Text(model.results.isEmpty ? "Click Find Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "No results match. Run Find Jobs after changing work arrangements, or adjust your filters."))
                         .padding(.top, 40)
                 } else {
                     if grouped {
@@ -171,7 +171,7 @@ struct ProgressCard: View {
                     .frame(width: 52, height: 52)
                     .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.86), value: fraction)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Discovering remote jobs · \(pct)%").font(.sTitle2.bold())
+                        Text("Finding jobs · \(pct)%").font(.sTitle2.bold())
                         Text(p.current.isEmpty ? p.message : "Checking " + p.current)
                             .foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                     }
@@ -199,11 +199,11 @@ struct ProgressCard: View {
             } else {
                 HStack(spacing: 14) {
                     Button { model.search() } label: {
-                        Label("Find Remote Jobs", systemImage: "magnifyingglass")
+                        Label("Find Jobs", systemImage: "magnifyingglass")
                             .font(.sTitle3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                    .help("Search every company and job board for new remote jobs (⌘R). You can also pull down firmly from the top of the Jobs page, then release.")
+                    .help("Search every company and job board for new jobs (⌘R). You can also pull down firmly from the top of the Jobs page, then release.")
                     VStack(alignment: .leading, spacing: 2) {
                         if let last = model.state.lastScan {
                             HStack(spacing: 8) {
@@ -221,6 +221,7 @@ struct ProgressCard: View {
                     Spacer()
                 }
             }
+            WorkModePicker().disabled(p.running)
         }
         .padding(18).modernPanel(tint: .blue)
         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
@@ -355,6 +356,10 @@ struct JobRow: View {
                         if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.sCaption).help("One of your companies") }
                     }
                     HStack(spacing: 6) {
+                        if j.source == "Jobs Every Hour", let source = URL(string: "https://jobseveryhour.com/") {
+                            Link("Jobs Every Hour", destination: source).font(.sCaption)
+                        }
+                        Text(j.workMode.rawValue).font(.sCaption.bold()).foregroundStyle(Color.accentColor)
                         if s.showLocation && !j.location.isEmpty { Text(j.location).foregroundStyle(.secondary).lineLimit(1).help([j.location, j.scope, j.note].filter { !$0.isEmpty }.joined(separator: "\n")) }
                         if s.showStars { StarsView(stars: j.stars).help(j.starWhy.isEmpty ? "Job fit rating based on available listing details. Open Details to review the requirements." : j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
                     }
@@ -456,7 +461,7 @@ struct JobRow: View {
 /// Hover content stays local and uses the facts already loaded for this job.
 private func jobHoverSummary(_ job: Job) -> String {
     var lines = [job.title, job.company]
-    lines += [job.pay, job.jobType, job.location, job.scope].filter { !$0.isEmpty }
+    lines += [job.pay, job.jobType, job.workMode.rawValue, job.location, job.scope].filter { !$0.isEmpty }
     let summary = job.summary.isEmpty ? job.snippet : job.summary
     if !summary.isEmpty { lines.append(String(summary.prefix(600))) }
     if !job.note.isEmpty { lines.append(job.note) }
@@ -521,7 +526,7 @@ struct JobFact: Identifiable {
     let plain = Color.primary.opacity(0.8)
     if s.showPay && !j.pay.isEmpty { f.append(JobFact(icon: "dollarsign.circle", text: payText(j, s.payDisplay), color: .green)) }
     if !j.jobType.isEmpty { f.append(JobFact(icon: "briefcase", text: j.jobType, color: plain)) }
-    if s.showLocation { f.append(JobFact(icon: "house", text: j.scope.isEmpty ? "Remote" : "Remote · " + j.scope, color: plain)) }
+    if s.showLocation { f.append(JobFact(icon: j.workMode == .remote ? "house" : "building.2", text: j.workMode.rawValue + (j.scope.isEmpty ? "" : " · " + j.scope), color: plain)) }
     if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
     if s.showApplyTime {
         let e = effortOf(j)
@@ -695,6 +700,30 @@ struct JobDetails: View {
     }
 }
 
+struct WorkModePicker: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let modes = model.settings.workModes
+        HStack(spacing: 14) {
+            ForEach(WorkMode.allCases, id: \.self) { mode in
+                Toggle(mode.rawValue, isOn: Binding(get: { modes.contains(mode) }, set: { on in
+                    var next = model.settings
+                    if on {
+                        next.workModes.insert(mode)
+                        if mode != .remote { next.onlyUSWide = false }
+                    } else if next.workModes.count > 1 {
+                        next.workModes.remove(mode)
+                    }
+                    model.settings = next
+                }))
+                .toggleStyle(.checkbox)
+                .disabled(modes == [mode])
+                .help(modes == [mode] ? "Select another arrangement before clearing this one." : "Run Find Jobs to include newly selected arrangements.")
+            }
+        }
+    }
+}
+
 /// Everything that decides which jobs a search finds and shows.
 struct FiltersPanel: View {
     @Environment(AppModel.self) private var model
@@ -704,6 +733,9 @@ struct FiltersPanel: View {
             Picker("I live in", selection: model.binding(\.homeState)) {
                 ForEach(usStates, id: \.code) { Text($0.name).tag($0.code) }
             }
+            LabeledContent("Work arrangement") { WorkModePicker().disabled(model.searching) }
+            Text("Hybrid and in-office jobs must list your state. Check the city before applying.")
+                .font(.sCaption).foregroundStyle(.secondary)
             Picker("Posted within", selection: model.binding(\.days)) {
                 Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
             }
@@ -1078,9 +1110,9 @@ struct WelcomeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Welcome to WFHbook").font(.sLargeTitle.bold())
-            Text("Real remote jobs you can apply for from \(Home.name), straight from employers' own career sites.")
+            Text("Jobs open to applicants in \(Home.name), straight from employers' own career sites.")
                 .font(.sTitle3).foregroundStyle(.secondary)
-            step(1, "magnifyingglass", "Click Find Remote Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
+            step(1, "magnifyingglass", "Click Find Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
             step(2, "star", "Pick the best ones", "Jobs are rated up to 6 stars. Use Filters to narrow the list, and the bookmark to save jobs for later.")
             step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
             HStack(spacing: 12) {
@@ -1239,7 +1271,7 @@ struct ApplyModeView: View {
     let skills = j.skills.filter { mine.contains($0) }.prefix(3)
     let name = (d["name"] ?? "").trimmingCharacters(in: .whitespaces)
     var lines: [String] = ["Dear \(j.company) Hiring Team,", ""]
-    lines.append("I'm excited to apply for the \(j.title) position. I work well remotely and take pride in clear, friendly communication and reliable follow-through.")
+    lines.append("I'm excited to apply for the \(j.title) position. I take pride in clear, friendly communication and reliable follow-through.")
     if !skills.isEmpty {
         lines.append("My experience with \(skills.joined(separator: ", ")) lines up well with what you're looking for.")
     }

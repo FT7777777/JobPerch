@@ -60,7 +60,8 @@ struct GeneralSettings: View {
                     }
                 }
                 Toggle("Hide jobs that don't say full-time, part-time…", isOn: model.binding(\.hideUnknownType))
-                Toggle("Only jobs open to the whole US", isOn: model.binding(\.onlyUSWide))
+                LabeledContent("Work arrangement") { WorkModePicker().disabled(model.searching) }
+                Toggle("Only jobs open to the whole US", isOn: model.binding(\.onlyUSWide)).disabled(model.settings.workModes != [.remote])
                 Picker("Hide jobs that take longer to apply than", selection: model.binding(\.maxApplyMinutes)) {
                     Text("Any length").tag(0); Text("10 minutes").tag(10); Text("15 minutes").tag(15); Text("20 minutes").tag(20); Text("30 minutes").tag(30)
                 }
@@ -414,7 +415,7 @@ struct ComfortSettings: View {
                 Button("Open the log") { NSWorkspace.shared.open(model.store.dir.appendingPathComponent("log.txt")) }
             }
             Section("Keyboard shortcuts") {
-                LabeledContent("Find remote jobs", value: "⌘R")
+                LabeledContent("Find jobs", value: "⌘R")
                 LabeledContent("Stop a search", value: "⌘.")
                 LabeledContent("Go to Jobs, Saved, More Job Sites, Companies, Add, Applied, Achievements, History", value: "⌘1 – ⌘8")
                 LabeledContent("Settings window", value: "⌘,")

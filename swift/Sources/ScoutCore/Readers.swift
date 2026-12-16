@@ -22,10 +22,12 @@ public final class ScanContext: @unchecked Sendable {
     let extra: Rx?
     let exclude: Rx?
     let senior: Bool
+    let workModes: Set<WorkMode>
     let words: [String]
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
+        workModes = st.workModes
         self.now = now
         cats = Set(st.categories)
         cutoff = (st.days >= 365 || st.days <= 0) ? nil : Calendar.current.date(byAdding: .day, value: -st.days, to: now)
@@ -40,11 +42,14 @@ public final class ScanContext: @unchecked Sendable {
         words = firsts + st.extraKeywords + rest
     }
 
-    /// Search words: "remote" first, then call/contact center (so every company is asked), then each job type's words.
     func terms(_ max: Int) -> [String] {
-        var out = ["remote"]
-        var seen: Set<String> = ["remote"]
-        let priority = ["work from home"] + words.filter { $0 == "call center" || $0 == "contact center" }
+        var out: [String] = []
+        if workModes.contains(.remote) { out.append("remote") }
+        if workModes.contains(.hybrid) { out.append("hybrid") }
+        if workModes.contains(.office) { out.append("on-site") }
+        out = Array(out.prefix(max))
+        var seen = Set(out)
+        let priority = (workModes.contains(.remote) ? ["work from home"] : []) + words.filter { $0 == "call center" || $0 == "contact center" }
         for w in priority + words where out.count < max && !seen.contains(w.lowercased()) {
             seen.insert(w.lowercased()); out.append(w)
         }
@@ -226,10 +231,11 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
         return posts.count
     }
     // The first call checks that the site answers at all.
-    let n = try await search("remote", 0)
+    let first = sc.terms(1).first ?? "remote"
+    let n = try await search(first, 0)
     var plan: [(String, Int)] = []
-    if n == 20 { for pg in 1..<8 { plan.append(("remote", pg)) } }
-    for q in sc.terms(24) where q != "remote" { plan.append((q, 0)) }
+    if n == 20 { for pg in 1..<8 { plan.append((first, pg)) } }
+    for q in sc.terms(24) where q != first { plan.append((q, 0)) }
     let fixedPlan = plan
     await parallel(4, fixedPlan.count) { i in _ = try? await search(fixedPlan[i].0, fixedPlan[i].1) }
 

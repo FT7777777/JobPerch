@@ -32,6 +32,11 @@ public struct SourceSpec: Codable, Hashable, Sendable {
     public var enabled: Bool?
     public var note: String?
 
+    public var localOnly: Bool?
+    func supports(_ modes: Set<WorkMode>) -> Bool {
+        if localOnly == true { return modes.contains(.office) || modes.contains(.hybrid) }
+        return !isRemote || modes.contains(.remote)
+    }
     var isRemote: Bool { remote ?? true }
 }
 
@@ -64,7 +69,7 @@ private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
 }
 
 private func fill(_ t: String, q: String, page: Int, settings: Settings, days: Int, encode: Bool = true, rawQ: Bool = false) -> String {
-    var s = t
+    var s = t.replacingOccurrences(of: "{state}", with: esc(Home.name))
     let enc: (String) -> String = { encode ? ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) : $0 }
     s = s.replacingOccurrences(of: "{q}", with: rawQ ? q : enc(q))
     s = s.replacingOccurrences(of: "{page}", with: String(page))
@@ -91,8 +96,11 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
     var out: [BoardJob] = []
     var firstErr: Error?
     var seen = Set<String>()
+    if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
     for q0 in queries {
-        let q = (spec.queryPrefix ?? "") + q0
+        let prefix = spec.queryPrefix ?? ""
+        let broaden = !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
+        let q = broaden ? q0 : prefix + q0
         for page in pages {
             let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
@@ -106,7 +114,13 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                     let obj = (try? JSONSerialization.jsonObject(with: Data(b.utf8))) ?? [String: Any]()
                     items = path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
                 default:
-                    items = path(try await Net.json(u, headers: headers), spec.items ?? "").array
+                    if URL(string: u)?.host == "jobseveryhour.com" {
+                        let data = try await Net.cachedData(u, ttl: 3600)
+                        guard let json = J(data: data) else { throw ReplyError() }
+                        items = path(json, spec.items ?? "").array
+                    } else {
+                        items = path(try await Net.json(u, headers: headers), spec.items ?? "").array
+                    }
                 }
             } catch {
                 if firstErr == nil { firstErr = error }
@@ -129,12 +143,11 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 seen.insert(key)
                 let desc = stripHTML(str(field(item, spec, "desc")))
                 var loc = str(field(item, spec, "location"))
-                if loc.isEmpty { loc = spec.defaultLocation ?? "Remote" }
+                if loc.isEmpty { loc = spec.defaultLocation ?? (spec.isRemote ? "Remote" : "") }
                 var remote = spec.isRemote
                 if !remote {
                     // Boards that mix office and remote jobs: decide from the listing.
                     remote = reTextRemote.matches(title + " " + loc + " " + String(desc.prefix(1500)))
-                    if !remote { continue }
                 }
                 if let p = spec.locationPrefix, !reRemote.matches(loc) { loc = p + loc }
                 var pay = ""
@@ -151,7 +164,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                     if pay.isEmpty { pay = parsePay(str(field(item, spec, "pay"))) }
                 }
                 var r = Raw(id: key, title: title)
-                r.location = loc; r.remote = remote; r.desc = desc
+                r.workplace = str(field(item, spec, "workplace"))
+                r.location = loc; r.remote = remote || field(item, spec, "remote").bool; r.desc = desc
                 r.posted = parseAnyTime(str(field(item, spec, "posted")))
                 r.url = link; r.pay = pay
                 out.append(BoardJob(raw: r, company: company.trimmed, source: spec.name))
@@ -279,7 +293,7 @@ public func builtInSources() -> [SourceSpec] {
 
 /// Hosts of job boards: a listing whose link stays on one of these hasn't reached the employer yet.
 public let jobBoardHosts: Set<String> = [
-    "remotive.com", "himalayas.app", "remoteok.com", "remoteok.io", "jobicy.com", "themuse.com", "weworkremotely.com",
+    "jobseveryhour.com", "remotive.com", "himalayas.app", "remoteok.com", "remoteok.io", "jobicy.com", "themuse.com", "weworkremotely.com",
     "workingnomads.com", "arbeitnow.com", "adzuna.com", "jooble.org", "indeed.com", "linkedin.com", "ziprecruiter.com",
     "glassdoor.com", "simplyhired.com", "monster.com", "careerbuilder.com", "flexjobs.com", "dice.com", "snagajob.com",
     "talent.com", "lensa.com", "jobgether.com", "remote.co", "dynamitejobs.com", "nodesk.co", "jobspresso.co", "justremote.co",

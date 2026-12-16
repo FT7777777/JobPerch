@@ -36,6 +36,8 @@ extension AppModel {
         var list = all.filter { j in
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
             if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
+            if !s.workModes.contains(j.workMode) { return false }
+            if j.workMode != .remote && j.scope != Home.name { return false }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
@@ -123,7 +125,7 @@ extension AppModel {
             var seen: [String: String] = [:]   // key -> id of the kept job
             var kept: [Job] = []
             for j in list {
-                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " }
+                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " } + j.workLocationKey
                 if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }
             }
             list = kept

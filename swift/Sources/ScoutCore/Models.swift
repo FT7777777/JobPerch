@@ -54,6 +54,12 @@ public struct Company: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+public enum WorkMode: String, CaseIterable, Codable, Sendable {
+    case remote = "Remote"
+    case hybrid = "Hybrid"
+    case office = "In-office"
+}
+
 public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var title: String
@@ -62,6 +68,11 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var source = ""
     public var category = ""
     public var location = ""
+    public var workMode: WorkMode = .remote
+    public var workLocationKey: String {
+        workMode == .remote ? "" : "|" + workMode.rawValue + "|" + location.trimmed.lowercased()
+    }
+    var listingKey: String { company.trimmed.lowercased() + "|" + title.lowercased() + workLocationKey }
     public var scope = ""
     public var pay = ""
     public var degree = ""
@@ -97,7 +108,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public init(id: String, title: String, company: String) { self.id = id; self.title = title; self.company = company }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, company, saved, source, category, location, scope, pay, degree, note, posted, url
+        case id, title, company, saved, source, category, location, scope, workMode, pay, degree, note, posted, url
         case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks
     }
     public init(from d: Decoder) throws {
@@ -105,6 +116,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         func s(_ k: CodingKeys) throws -> String { try c.decodeIfPresent(String.self, forKey: k) ?? "" }
         id = try s(.id); title = try s(.title); company = try s(.company)
         saved = try c.decodeIfPresent(Bool.self, forKey: .saved) ?? false
+        workMode = try c.decodeIfPresent(WorkMode.self, forKey: .workMode) ?? .remote
         source = try s(.source); category = try s(.category); location = try s(.location); scope = try s(.scope)
         pay = try s(.pay); degree = try s(.degree); note = try s(.note); url = try s(.url)
         posted = try c.decodeIfPresent(GoDate.self, forKey: .posted)?.date
@@ -127,6 +139,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         var c = e.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id); try c.encode(title, forKey: .title); try c.encode(company, forKey: .company)
         try c.encode(saved, forKey: .saved); try c.encode(source, forKey: .source); try c.encode(category, forKey: .category)
+        try c.encode(workMode, forKey: .workMode)
         try c.encode(location, forKey: .location); try c.encode(scope, forKey: .scope); try c.encode(pay, forKey: .pay)
         try c.encode(degree, forKey: .degree); try c.encode(note, forKey: .note); try c.encode(url, forKey: .url)
         try c.encode(GoDate(posted), forKey: .posted); try c.encode(isNew, forKey: .isNew)
@@ -223,6 +236,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var autoUpdate = true
     public var excludeWords: [String] = []
     public var extraKeywords: [String] = []
+    public var workModes: Set<WorkMode> = [.remote]
     public var minPayHourly: Double = 0
     public var notify = true
     public var includeSenior = false
@@ -435,7 +449,7 @@ public struct Settings: Codable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
-             minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
+             workModes, minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
@@ -451,6 +465,8 @@ public struct Settings: Codable, Hashable, Sendable {
         usajobsKey = v(.usajobsKey, ""); usajobsEmail = v(.usajobsEmail, "")
         requirePay = v(.requirePay, base.requirePay); autoUpdate = v(.autoUpdate, true)
         excludeWords = v(.excludeWords, []); extraKeywords = v(.extraKeywords, [])
+        workModes = v(.workModes, base.workModes)
+        if workModes.isEmpty { workModes = base.workModes }
         minPayHourly = v(.minPayHourly, 0); notify = v(.notify, true); includeSenior = v(.includeSenior, false)
         adzunaId = v(.adzunaId, ""); adzunaKey = v(.adzunaKey, ""); joobleKey = v(.joobleKey, "")
         trustCompanies = v(.trustCompanies, []); homeState = v(.homeState, "GA")
@@ -560,6 +576,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(usajobsKey, forKey: .usajobsKey); try c.encode(usajobsEmail, forKey: .usajobsEmail)
         try c.encode(requirePay, forKey: .requirePay); try c.encode(autoUpdate, forKey: .autoUpdate)
         try c.encode(excludeWords, forKey: .excludeWords); try c.encode(extraKeywords, forKey: .extraKeywords)
+        try c.encode(workModes, forKey: .workModes)
         try c.encode(minPayHourly, forKey: .minPayHourly); try c.encode(notify, forKey: .notify)
         try c.encode(includeSenior, forKey: .includeSenior)
         try c.encode(adzunaId, forKey: .adzunaId); try c.encode(adzunaKey, forKey: .adzunaKey); try c.encode(joobleKey, forKey: .joobleKey)
