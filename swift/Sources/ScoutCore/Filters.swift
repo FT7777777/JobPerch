@@ -45,6 +45,8 @@ public func foreignOnly(location: String, desc: String, pay: String) -> Bool {
 let reStateLimit = Rx(#"(?i)(eligible states|following states|must (reside|live) in|residents? of|approved states|hiring in the following|states? (we|where we) (can )?hire|not able to hire in|cannot hire in)"#, anyOf: ["state", "reside", "live in", "resident", "hiring", "hire"])
 private let reNationwide = Rx(#"(?i)(any|all|anywhere in the) (us|u\.s\.|united states|states)|nationwide|us[- ]remote|remote[- ,(]+(us|usa|united states)\b"#)
 
+private let reLocationOnly = Rx(#"(?i)\bonly\b"#)
+
 /// US state codes mentioned in a location string.
 func statesIn(_ loc: String) -> Set<String> {
     var found = Set<String>()
@@ -78,7 +80,7 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
         let h = Home.state
         if st.contains(h) { return st.count == 1 ? Home.name : "\(st.count) states (incl. \(h))" }
         // A list of several states without yours means you can't apply, even with a generic "US-Remote" tag.
-        if st.count >= 2 || Rx(#"(?i)\bonly\b"#).matches(loc) { return nil }
+        if st.count >= 2 || reLocationOnly.matches(loc) { return nil }
         return reNationwide.matches(loc) ? "US-wide" : nil
     }
     if (reForeign.matches(loc) || reForeignPlace.matches(loc)) && !reUS.matches(loc) { return nil }
@@ -308,7 +310,7 @@ public func parseWorkdayPosted(_ s: String, now: Date = Date()) -> Date? {
     if l.contains("today") { return now }
     if l.contains("yesterday") { return cal.date(byAdding: .day, value: -1, to: now) }
     if let g = reRelativePosted.groups(l), let n = Int(g[1]) {
-        let units: [String: Calendar.Component] = ["minute": .minute, "hour": .hour, "day": .day, "week": .week, "month": .month]
+        let units: [String: Calendar.Component] = ["minute": .minute, "hour": .hour, "day": .day, "week": .weekOfYear, "month": .month]
         if let unit = units[g[3]] {
             // "30+ days" means older than 30 days, not exactly 30.
             return cal.date(byAdding: unit, value: -(n + (g[2].isEmpty ? 0 : 1)), to: now)
