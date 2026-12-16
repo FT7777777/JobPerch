@@ -55,6 +55,37 @@ func usRemote(_ loc: String, _ remoteFlag: Bool = false) -> Bool {
     return !foreignOnly(loc)
 }
 
+/// Evidence of US hiring also qualifies employers with hybrid and office openings.
+/// Read location fields only, never company descriptions or job titles.
+func explicitUSLocation(_ text: String) -> Bool {
+    if foreignOnly(text) { return false }
+    if reUS.matches(text) { return true }
+    return Rx(#",\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b"#).matches(text)
+}
+
+final class USOpeningStore: @unchecked Sendable {
+    private var counts: [String: Int] = [:]
+    private let lock = NSLock()
+    func keep(_ h: Hit, _ jobs: [J]) {
+        func strings(_ value: Any?) -> [String] {
+            if let value = value as? String { return [value] }
+            if let values = value as? [Any] { return values.flatMap { strings($0) } }
+            if let object = value as? J { return object.values.flatMap { strings($0) } }
+            return []
+        }
+        let count = jobs.filter { job in
+            let fields = [job["location"], job["locations"], job["locationsText"],
+                          dict(job["categories"])["location"], job["country"], job["city"]]
+            return explicitUSLocation(fields.flatMap { strings($0) }.joined(separator: ", "))
+        }.count
+        lock.lock(); counts[h.key] = count; lock.unlock()
+    }
+    func get(_ h: Hit) -> Int {
+        lock.lock(); defer { lock.unlock() }; return counts[h.key] ?? 0
+    }
+}
+let usOpenings = USOpeningStore()
+
 /// Sample job titles per board, used to work out each company's industry.
 final class TitleStore: @unchecked Sendable {
     private var titles: [String: [String]] = [:]
@@ -80,6 +111,7 @@ func verify(_ h: Hit) -> (name: String?, total: Int, usRemote: Int) {
         let all = dict(jget(api, json: ["appliedFacets": [String: Any](), "limit": 20, "offset": 0, "searchText": ""]))
         let rem = dict(jget(api, json: ["appliedFacets": [String: Any](), "limit": 20, "offset": 0, "searchText": "remote"]))
         let posts = dicts(rem["jobPostings"])
+        usOpenings.keep(h, dicts(all["jobPostings"]) + posts)
         sampleTitles.keep(h, (dicts(all["jobPostings"]) + posts).map { str($0["title"]) })
         let usr = count(posts) { j in
             let rt = str(j["remoteType"])
@@ -93,37 +125,44 @@ func verify(_ h: Hit) -> (name: String?, total: Int, usRemote: Int) {
     case "Greenhouse":
         let jobs = dicts(dict(jget("https://boards-api.greenhouse.io/v1/boards/\(tok)/jobs"))["jobs"])
         let meta = dict(jget("https://boards-api.greenhouse.io/v1/boards/\(tok)"))
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["title"]) })
         let name = str(meta["name"])
         return (name.isEmpty ? nil : name, jobs.count, count(jobs) { usRemote(str(dict($0["location"])["name"])) })
     case "Lever":
         let jobs = dicts(jget("https://api.lever.co/v0/postings/\(tok)?mode=json"))
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["text"]) })
         return (nil, jobs.count, count(jobs) { usRemote(str(dict($0["categories"])["location"]), str($0["workplaceType"]) == "remote") })
     case "Ashby":
         let jobs = dicts(dict(jget("https://api.ashbyhq.com/posting-api/job-board/\(tok)"))["jobs"])
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["title"]) })
         return (nil, jobs.count, count(jobs) { usRemote(str($0["location"]), truthy($0["isRemote"])) })
     case "Workable":
         let d = dict(jget("https://apply.workable.com/api/v3/accounts/\(tok)/jobs",
                           json: ["query": "", "location": [Any](), "department": [Any](), "worktype": [Any](), "remote": [Any]()]))
         let jobs = dicts(d["results"])
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["title"]) })
         return (nil, d["total"] != nil ? int(d["total"]) : jobs.count, count(jobs) { usRemote(str(dict($0["location"])["country"]), truthy($0["remote"])) })
     case "SmartRecruiters":
         let d = dict(jget("https://api.smartrecruiters.com/v1/companies/\(tok)/postings?limit=100"))
         let jobs = dicts(d["content"])
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["name"]) })
         let name = jobs.first.map { str(dict($0["company"])["name"]) } ?? ""
         return (name.isEmpty ? nil : name, d["totalFound"] != nil ? int(d["totalFound"]) : jobs.count,
                 count(jobs) { usRemote(str(dict($0["location"])["fullLocation"]), truthy(dict($0["location"])["remote"])) })
     case "Recruitee":
         let jobs = dicts(dict(jget("https://\(tok).recruitee.com/api/offers/"))["offers"])
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["title"]) })
         let name = jobs.first.map { str($0["company_name"]) } ?? ""
         return (name.isEmpty ? nil : name, jobs.count, count(jobs) { usRemote(str($0["location"]), truthy($0["remote"])) })
     case "Breezy":
         let jobs = dicts(jget("https://\(tok).breezy.hr/json"))
+        usOpenings.keep(h, jobs)
         sampleTitles.keep(h, jobs.map { str($0["name"]) })
         return (nil, jobs.count, count(jobs) { usRemote(str(dict($0["location"])["name"]), truthy(dict($0["location"])["is_remote"])) })
     default:

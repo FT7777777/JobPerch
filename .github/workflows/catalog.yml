@@ -2,6 +2,9 @@
 name: Shared company list
 
 on:
+  push:
+    branches: [main]
+    paths: [tools/Sources/scout-tools/Hiring.swift, tools/Sources/scout-tools/Discover.swift]
   schedule:
     - cron: "41 */6 * * *"     # every 6 hours
   workflow_dispatch:
@@ -31,7 +34,7 @@ jobs:
           echo "After:  $(jq '.companies|length' catalog/catalog.json) companies, $(jq '.sources|length' catalog/catalog.json) extra boards"
           jq -r '.companies[] | "\(.name)  \(.ats)  \(.openings) openings  rep \(.reputation)  \(.group)"' catalog/catalog.json | head -40
       - name: Save the list
-        if: github.event_name == 'schedule' || inputs.save != 'no'
+        if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.save != 'no'
         run: |
           git config user.name "wfh-scout-bot"
           git config user.email "wfh-scout-bot@users.noreply.github.com"

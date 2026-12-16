@@ -3,7 +3,7 @@ import Foundation
 // Grows JobPerch's shared list (catalog/catalog.json). Runs every 6 hours on GitHub Actions.
 //
 // 1. Reads free remote job boards and traces each listing to the employer's own hiring system.
-// 2. Keeps employers whose hiring system answers, that have several openings, and at least one US-remote job.
+// 2. Keeps employers whose hiring system answers, that have several openings, and evidence of US hiring across work arrangements.
 // 3. Tests candidate job boards and lists only the ones that return jobs.
 // 4. Re-checks catalog companies and drops ones whose hiring system stopped working.
 
@@ -225,7 +225,10 @@ let candidateSources: [J] = [
      "fields": ["id": "guid|link", "title": "title", "company": "job_listing:company", "desc": "description", "posted": "pubDate", "url": "link"]],
 ]
 
-let seedBoards = ["https://jobspresso.co", "https://remote.co", "https://nodesk.co", "https://www.realworkfromanywhere.com",
+let seedBoards = ["https://www.governmentjobs.com", "https://www.roberthalf.com", "https://www.randstadusa.com",
+    "https://jobs.aarp.org", "https://www.schoolspring.com", "https://joinhandshake.com",
+    "https://www.insurancejobs.com", "https://www.workforgood.org",
+    "https://jobspresso.co", "https://remote.co", "https://nodesk.co", "https://www.realworkfromanywhere.com",
     "https://remotefirstjobs.com", "https://dynamitejobs.com", "https://authenticjobs.com", "https://www.virtualvocations.com",
     "https://remoteleaf.com", "https://www.workingnomads.com", "https://justremote.co", "https://remotive.com", "https://www.remotehub.com",
     "https://jobgether.com", "https://www.flexjobs.com", "https://remoteyeah.com", "https://www.skipthedrive.com", "https://www.remotejobs.org",
@@ -367,7 +370,7 @@ func discover() {
         let url = boardURL(h)
         let fallback = h.ats == "Workday" ? (h.token.split(separator: ".").first.map(String.init) ?? h.token) : h.token
         let name = (r.name.flatMap { $0.isEmpty ? nil : $0 } ?? (given.isEmpty ? fallback : given)).trimmingCharacters(in: .whitespaces)
-        if r.total < 3 || r.usRemote < 1 || reGeneric.matches(name) { continue }        // established employers with US-remote openings
+        if r.total < 3 || (r.usRemote < 1 && usOpenings.get(h) < 1) || reGeneric.matches(name) { continue }        // Keep the reputation checks for all work arrangements.
         if foreignOnly(name) || url.contains("-CA/") || url.hasSuffix("-CA") { continue }   // "Sodexo Canada Ltd", ".../fr-CA/NAV_Careers"
         if known.contains(name.lowercased()) || known.contains(url.lowercased()) { continue }   // already built into the app
         let sig = signals[name.lowercased()] ?? signals[(found[h] ?? "").lowercased()] ?? Signals()
@@ -380,7 +383,7 @@ func discover() {
         let (score, why, host) = rep
         if score < 50 { continue }
         keep[e.url] = ["name": e.name, "group": industryGroup(sampleTitles.get(e.hit)), "url": e.url, "ats": e.hit.ats, "atsUrl": e.url, "token": e.hit.token,
-                       "openings": e.total, "usRemote": e.usr, "reputation": score, "signals": why, "website": null(host),
+                       "openings": e.total, "usRemote": e.usr, "usLocated": usOpenings.get(e.hit), "reputation": score, "signals": why, "website": null(host),
                        "firstSeen": truthy(e.prev["firstSeen"]) ? str(e.prev["firstSeen"]) : today(), "checked": today()]
     }
     log("\(keep.count) companies kept")
