@@ -555,6 +555,27 @@ struct ApplicationBrowserView: View {
     @FocusState private var editingAddress: Bool
     @FocusState private var editingFind: Bool
 
+    private var addressSuggestions: [BrowserAddressSuggestion] {
+        guard session.persistent, editingAddress, addressText != session.address.absoluteString else { return [] }
+        return browserAddressSuggestions(query: addressText, bookmarks: bookmarks.entries,
+                                         history: model.settings.rememberBrowserHistory ? history.entries : [])
+    }
+
+    private func openAddress(_ text: String) {
+        guard let url = parsedApplicationBrowserAddress(text) else {
+            session.message = "Enter a valid HTTPS address or choose a local suggestion."
+            return
+        }
+        editingAddress = false
+        addressText = url.absoluteString
+        session.navigate(url.absoluteString)
+    }
+
+    private func cancelAddressEditing() {
+        addressText = session.address.absoluteString
+        editingAddress = false
+    }
+
     private func toggleFocusMode() {
         focusMode.toggle()
         if focusMode {
@@ -660,9 +681,15 @@ struct ApplicationBrowserView: View {
                         }
                     TextField("HTTPS address", text: $addressText)
                         .textFieldStyle(.plain).focused($editingAddress)
-                        .onSubmit { session.navigate(addressText); editingAddress = false }
+                        .onSubmit { openAddress(addressText) }
+                        .onExitCommand { cancelAddressEditing() }
                         .accessibilityLabel("Website address")
-                    Button { session.navigate(addressText); editingAddress = false } label: {
+                    if editingAddress && !addressText.isEmpty {
+                        Button { addressText = "" } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.plain).foregroundStyle(.secondary)
+                            .help("Clear address to find a saved page")
+                    }
+                    Button { openAddress(addressText) } label: {
                         Image(systemName: "arrow.right.circle")
                     }.buttonStyle(.plain).help("Go to address")
                 }
@@ -797,6 +824,39 @@ struct ApplicationBrowserView: View {
                     .keyboardShortcut("f", modifiers: .command).help("Find on page (⌘F)")
             }
             .padding(12)
+            if !addressSuggestions.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Local suggestions").font(.sCaption.bold()).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Dismiss") { cancelAddressEditing() }
+                            .buttonStyle(.plain).font(.sCaption)
+                    }
+                    ForEach(addressSuggestions) { item in
+                        Button {
+                            openAddress(item.url)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: item.isBookmark ? "bookmark.fill" : "clock")
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 18)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.title).font(.sCallout.weight(.medium)).lineLimit(1)
+                                    Text(item.url).font(.sCaption).foregroundStyle(.secondary)
+                                        .lineLimit(1).truncationMode(.middle)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "arrow.up.left").foregroundStyle(.secondary)
+                            }.padding(.vertical, 4).contentShape(Rectangle())
+                        }.buttonStyle(.plain).help("Open " + item.url)
+                    }
+                    Text("Suggestions come from this Mac only. No address-bar searches are sent to a search engine.")
+                        .font(.sCaption2).foregroundStyle(.secondary)
+                }
+                .padding(10)
+                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, 12).padding(.bottom, 8)
+            }
             if showFind {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -825,7 +885,7 @@ struct ApplicationBrowserView: View {
                 if session.trackerProtectionUpdating {
                     ProgressView().controlSize(.small).help("Preparing optional tracker protection")
                 } else if session.trackerProtectionEnabled {
-                    Label("Trackers blocked", systemImage: "shield.lefthalf.filled")
+                    Label("Protection on", systemImage: "shield.lefthalf.filled")
                         .foregroundStyle(.teal)
                         .help("Lightweight rules are enabled, not a count of blocked requests.")
                 }
@@ -943,7 +1003,10 @@ struct ApplicationBrowserView: View {
             showDetails = initialShowDetails
         }
         .background {
-            Button("") { editingAddress = true }.keyboardShortcut("l", modifiers: .command).hidden()
+            Button("") {
+                editingAddress = true
+                addressText = ""
+            }.keyboardShortcut("l", modifiers: .command).hidden()
             Button("") { session.webView.reload() }.keyboardShortcut("r", modifiers: .command).hidden()
             Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
             Button("") { session.setZoom(session.zoom - 0.1) }.keyboardShortcut("-", modifiers: .command).hidden()

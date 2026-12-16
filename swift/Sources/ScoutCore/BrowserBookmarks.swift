@@ -17,7 +17,7 @@ public func updatedBrowserBookmarks(_ entries: [BrowserBookmark], url: URL, name
 }
 
 public func matchingBrowserBookmarks(_ entries: [BrowserBookmark], query: String) -> [BrowserBookmark] {
-    let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+    let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
     return entries.filter { entry in
         terms.allSatisfy { term in
             entry.name.localizedCaseInsensitiveContains(term) || entry.url.localizedCaseInsensitiveContains(term)

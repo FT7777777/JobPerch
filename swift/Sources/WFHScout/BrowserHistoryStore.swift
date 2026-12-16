@@ -12,7 +12,12 @@ final class BrowserHistoryStore: ObservableObject {
         if let data = try? Data(contentsOf: file),
            let saved = try? JSONDecoder().decode([BrowserHistoryEntry].self, from: data) {
             let cutoff = Date().addingTimeInterval(-90 * 86_400)
-            entries = Array(saved.filter { $0.visited >= cutoff }.prefix(300))
+            var seen = Set<String>()
+            entries = Array(saved.sorted { $0.visited > $1.visited }.filter { item in
+                guard item.visited >= cutoff, let url = URL(string: item.url),
+                      browserHistoryAddress(url) == item.url else { return false }
+                return seen.insert(item.url).inserted
+            }.prefix(300))
             // Remove expired records from disk on startup, not just from the UI.
             if entries != saved, let pruned = try? JSONEncoder().encode(entries) {
                 try? pruned.write(to: file, options: .atomic)

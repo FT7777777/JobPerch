@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.15 — Dec 16, 2026
+- **Local address suggestions.** Search bookmarked career portals and recent browsing history as you type in the address bar. Prioritize bookmarks, deduplicate results, and show up to five matches. Command-L opens a blank address field for quick navigation; Escape restores the current address.
+- **Privacy-aware navigation.** Private windows show no saved suggestions; disabled history is excluded from suggestions. No search engine requests or remote autocomplete. Revalidate saved URLs and discard expired, duplicate or unsafe history records on startup.
+- **Clearer protection status.** Label enabled rules as Protection on instead of implying a request has actually been blocked.
+- Added suggestion ordering, filtering and privacy regression tests. macOS build validation remains required.
+
 ## 2.4.14 — Dec 16, 2026
 - **Manage website data.** Search stored WebKit website records in Settings → Apply & links, select specific records, and remove them without clearing all website data or browsing history. Explicit confirmation warns that live application windows must close before deletion.
 - **Session information.** Click the address-bar globe or private-session indicator to see the current website, session mode, tracker protection status and browser settings shortcut.
