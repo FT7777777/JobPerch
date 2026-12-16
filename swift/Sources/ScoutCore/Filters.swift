@@ -91,11 +91,19 @@ private let reHiringExclusion = Rx(#"(?i)\b(?:cannot|can not|can't|can’t|unabl
 public func excludesHomeState(_ desc: String) -> Bool {
     let lower = desc.lowercased()
     guard lower.contains("hire") || lower.contains("employ") else { return false }
-    guard let r = reHiringExclusion.firstRange(desc) else { return false }
-    let end = desc.index(r.upperBound, offsetBy: 240, limitedBy: desc.endIndex) ?? desc.endIndex
-    let tail = desc[r.upperBound..<end]
-    let list = String(tail.prefix { !".;!?\n".contains($0) })
-    return statesIn(list).contains(Home.state)
+    let ns = desc as NSString
+    for match in reHiringExclusion.re.matches(in: desc, range: NSRange(location: 0, length: ns.length)) {
+        guard let r = Range(match.range, in: desc) else { continue }
+        let end = desc.index(r.upperBound, offsetBy: 240, limitedBy: desc.endIndex) ?? desc.endIndex
+        let tail = desc[r.upperBound..<end]
+        var list = String(tail.prefix { !".;!?\n".contains($0) })
+        // Don't interpret a later contrast ("but we hire in Georgia") as part of the exclusion.
+        if let contrast = list.range(of: #"(?i)\b(?:but|however|although|except that|we hire|we employ)\b"#, options: .regularExpression) {
+            list = String(list[..<contrast.lowerBound])
+        }
+        if statesIn(list).contains(Home.state) { return true }
+    }
+    return false
 }
 
 /// A warning when the description limits which states can apply and yours isn't mentioned.
