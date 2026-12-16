@@ -16,7 +16,7 @@ enum UITest {
         func shot(_ name: String) {
             guard let dir = shots else { return }
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            guard let w = NSApp.windows.first(where: { $0.isVisible && $0.attachedSheet != nil }) ?? NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil && $0.frame.width > 500 }) else { return }
+            guard let w = NSApp.windows.first(where: { $0.isVisible && $0.attachedSheet != nil }) ?? NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil && $0.frame.width > 500 }) else { return }
             shotNumber += 1
             let safe = name.replacingOccurrences(of: "[^A-Za-z0-9]+", with: "-", options: .regularExpression)
             for (suffix, win) in [("", w), ("-sheet", w.attachedSheet)] {
@@ -63,6 +63,49 @@ enum UITest {
             ("What's new", { model.openWhatsNew() }, { model.whatsNew = [] }),
         ]
         for (name, open, close) in sheets { step("window \(name)"); open(); await pause(); shot("window \(name)"); close(); await pause(0.5) }
+        step("application browser lifecycle")
+        if let job = model.results.first(where: { !model.isApplied($0) }) {
+            var browserSettings = model.settings
+            browserSettings.useApplicationBrowser = true
+            browserSettings.rememberBrowserSessions = true
+            browserSettings.markAppliedOnApply = false
+            browserSettings.browserConfirmClose = false
+            model.settings = browserSettings
+            model.apply(job)
+            await pause()
+            guard let normal = model.openApplicationEntries.first(where: { $0.job.id == job.id && $0.persistent }),
+                  model.hasDefaultApplicationWindow(job) else {
+                print("ui-test: remembered browser did not open"); exit(1)
+            }
+            shot("application browser")
+            model.apply(job)
+            await pause(0.3)
+            guard model.openApplicationEntries.filter({ $0.job.id == job.id }).count == 1 else {
+                print("ui-test: duplicate remembered browser"); exit(1)
+            }
+            model.applyPrivately(job)
+            await pause()
+            guard let privateEntry = model.openApplicationEntries.first(where: { $0.job.id == job.id && !$0.persistent }),
+                  model.openApplicationEntries.filter({ $0.job.id == job.id }).count == 2 else {
+                print("ui-test: private browser did not open independently"); exit(1)
+            }
+            shot("private application browser")
+            model.closeApplication(privateEntry.id)
+            await pause()
+            guard model.openApplicationEntries.contains(where: { $0.id == normal.id }),
+                  !model.openApplicationEntries.contains(where: { $0.id == privateEntry.id }) else {
+                print("ui-test: private browser close affected another window"); exit(1)
+            }
+            model.resumeApplication(normal.id)
+            await pause(0.3)
+            model.closeApplication(normal.id)
+            await pause()
+            guard model.openApplicationEntries.isEmpty, !model.isApplied(job) else {
+                print("ui-test: browser cleanup or application tracking failed"); exit(1)
+            }
+        } else {
+            print("ui-test: no available sample job for browser test"); exit(1)
+        }
         step("achievement popup")
         if let a = achievements(&model.state).all.first(where: { $0.unlocked == nil }) { model.achievementPopups = [a] }
         await pause()

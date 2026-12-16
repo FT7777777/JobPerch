@@ -2,6 +2,15 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testFileUploadOrigins() {
+        XCTAssertEqual(browserUploadOriginHost(scheme: "https", host: "uploads.example.com", port: 443), "uploads.example.com")
+        XCTAssertEqual(browserUploadOriginHost(scheme: "https", host: "example.com", port: 0), "example.com")
+        XCTAssertNil(browserUploadOriginHost(scheme: "http", host: "example.com", port: 80))
+        XCTAssertNil(browserUploadOriginHost(scheme: "https", host: "localhost", port: 443))
+        XCTAssertNil(browserUploadOriginHost(scheme: "https", host: "example.com", port: 8443))
+        XCTAssertNil(browserUploadOriginHost(scheme: "null", host: "", port: 0))
+    }
+
     func testRecoveryAddress() throws {
         let current = try XCTUnwrap(URL(string: "https://example.com/current"))
         let requested = try XCTUnwrap(URL(string: "https://example.com/request"))

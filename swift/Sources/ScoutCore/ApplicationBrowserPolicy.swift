@@ -88,3 +88,17 @@ public func applicationBrowserBlankPopupAddress(_ url: URL) -> Bool {
 public func browserRecoveryAddress(reported: URL?, requested: URL?, current: URL) -> URL? {
     [reported, requested, Optional(current)].compactMap { $0 }.first(where: applicationBrowserURLAllowed)
 }
+
+
+/// Identify the actual requesting frame for a file picker, not just the
+/// top-level page. Reject insecure and unsupported origins.
+public func browserUploadOriginHost(scheme: String, host: String, port: Int) -> String? {
+    guard scheme.lowercased() == "https", port == 0 || port == 443,
+          !host.isEmpty else { return nil }
+    var components = URLComponents()
+    components.scheme = "https"
+    components.host = host
+    if port != 0 { components.port = port }
+    guard let url = components.url, applicationBrowserURLAllowed(url) else { return nil }
+    return url.host
+}

@@ -207,7 +207,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         isPopup = suppliedConfiguration != nil
         let configuration = suppliedConfiguration ?? WKWebViewConfiguration()
         if suppliedConfiguration == nil {
-            configuration.websiteDataStore = persistent ? .default() : .nonPersistent()
+            // Release UI smoke tests must never touch a user's browser cookies.
+            configuration.websiteDataStore = persistent && !UITest.on ? .default() : .nonPersistent()
             // Route script requests to the UI delegate, which rejects them
             // unless this specific application window has opted in.
             configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
@@ -231,7 +232,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         ]
         // WebKit itself navigates a new popup to its requested URL. Starting
         // another load here would break opener-based authentication flows.
-        if !isPopup {
+        if !isPopup && !UITest.on {
             initialNavigationPending = true
             if blockTrackers { setTrackerProtection(true) }
             else { startInitialNavigationIfNeeded() }
@@ -586,7 +587,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     // a WFHbook system or password dialog.
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        guard let window = webView.window, !closed else { completionHandler(); return }
+        guard let window = webView.window, !closed, window.attachedSheet == nil else { completionHandler(); return }
         let alert = NSAlert()
         alert.messageText = "Message from " + frame.securityOrigin.host
         alert.informativeText = String(message.prefix(2000))
@@ -596,7 +597,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        guard let window = webView.window, !closed else { completionHandler(false); return }
+        guard let window = webView.window, !closed, window.attachedSheet == nil else { completionHandler(false); return }
         let alert = NSAlert()
         alert.messageText = "Request from " + frame.securityOrigin.host
         alert.informativeText = String(message.prefix(2000))
@@ -607,14 +608,23 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let origin = frame.securityOrigin
+        guard !closed, let window = webView.window, window.attachedSheet == nil,
+              let host = browserUploadOriginHost(scheme: origin.protocol, host: origin.host, port: origin.port) else {
+            message = "File upload blocked: the requesting website is unsupported or another dialog is open."
+            completionHandler(nil)
+            return
+        }
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        panel.message = "Choose files to upload to this application."
-        if let window = webView.window {
-            panel.beginSheetModal(for: window) { result in completionHandler(result == .OK ? panel.urls : nil) }
-        } else { completionHandler(nil) }
+        panel.message = "Choose files to share with " + host + ". Only select documents you intend to send to this website."
+        panel.prompt = "Choose files"
+        panel.beginSheetModal(for: window) { [weak self] result in
+            guard let self, !self.closed else { completionHandler(nil); return }
+            completionHandler(result == .OK ? panel.urls : nil)
+        }
     }
 }
 
