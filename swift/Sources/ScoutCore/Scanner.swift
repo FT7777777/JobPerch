@@ -29,18 +29,13 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
     let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
-    // One scam check: it decides whether a board listing is dropped, and becomes the job's score.
+    if company.trimmed.isEmpty { return (nil, "possible scam: missing employer name") }
+    if let why = unsafeApplicationLink(r.url) { return (nil, "possible scam: " + why) }
+    // One scam check supplies warnings and filtering for all feed sources.
     let scam = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
-    // A board can copy a trusted name. Keep the override for ordinary scoring only.
-    if isBoard {
-        guard !company.trimmed.isEmpty, let url = URL(string: r.url), url.scheme?.lowercased() == "https",
-              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else {
-            return (nil, "possible scam: missing employer or unsafe application link")
-        }
-        if let warning = scam.why.first(where: { $0 == privateCodeWarning || $0 == earningsWarning }) {
-            return (nil, "possible scam: " + warning)
-        }
-    }
+    // Critical requests must be blocked regardless of source or trusted company name.
+    if let warning = criticalScamWarning(scam.why) { return (nil, "possible scam: " + warning) }
+    // Trusted names can still override ordinary board scoring, never critical checks.
     if isBoard && !trusted {
         let limit = st.scamLevel == "relaxed" ? 5 : st.scamLevel == "strict" ? 2 : 3
         if scam.score >= limit { return (nil, "possible scam: " + scam.why.joined(separator: ", ")) }
@@ -79,6 +74,7 @@ public final class Scanner: @unchecked Sendable {
     private var _live: [Job] = []
     private var counts: [String: Int] = [:]
     private var left: [LeftOut] = []
+    private var rejectedResults = Set<String>()
     private var found: [String: Suggestion] = [:]
     private var task: Task<Void, Never>?
 
@@ -116,7 +112,7 @@ public final class Scanner: @unchecked Sendable {
         lock.lock()
         if _progress.running { lock.unlock(); return false }
         _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
-        _live = []; counts = [:]; left = []; found = [:]
+        _live = []; counts = [:]; left = []; found = [:]; rejectedResults = []
         // Publish the task while holding the lock, so Stop cannot miss a just-started search.
         task = Task.detached(priority: .userInitiated) { [self] in
             await run(problemsOnly: problemsOnly)
@@ -143,12 +139,16 @@ public final class Scanner: @unchecked Sendable {
 
     private func noteLeftOut(_ r: Raw, _ company: String, _ source: String, _ why: String) {
         guard why.hasPrefix("possible scam") || why.hasPrefix("closed") else { return }
-        lock.lock(); if left.count < 300 { left.append(LeftOut(title: r.title, company: company, url: r.url, source: source, reason: why)) }; lock.unlock()
+        lock.lock()
+        rejectedResults.insert(resultSafetyKey(company: company, title: r.title))
+        if left.count < 300 { left.append(LeftOut(title: r.title, company: company, url: r.url, source: source, reason: why)) }; lock.unlock()
     }
 
     /// Keeps a blocked job-board listing (a big brand's name without its hiring site) for the weekly report and Left out list.
     private func noteBlocked(_ j: Job, _ source: String, _ why: String) {
-        lock.lock(); if left.count < 300 { left.append(LeftOut(title: j.title, company: j.company, url: j.url, source: source, reason: why)) }; lock.unlock()
+        lock.lock()
+        rejectedResults.insert(resultSafetyKey(company: j.company, title: j.title))
+        if left.count < 300 { left.append(LeftOut(title: j.title, company: j.company, url: j.url, source: source, reason: why)) }; lock.unlock()
     }
 
     private func run(problemsOnly: Bool) async {
@@ -281,7 +281,7 @@ public final class Scanner: @unchecked Sendable {
                 j.followUrl = j.url
             } else if let d = await directApplyLink(j.url) {
                 // A big brand's name on a listing that doesn't go to that brand's own hiring site is a classic scam.
-                if let why = impersonation(company: j.company, applyLink: d.url) {
+                if let why = unsafeApplicationLink(d.url) ?? impersonation(company: j.company, applyLink: d.url) {
                     countReason("possible scam: " + why)
                     noteBlocked(j, spec.name, "possible scam: " + why)
                     return
@@ -289,12 +289,17 @@ public final class Scanner: @unchecked Sendable {
                 j.followUrl = d.url
                 if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
                 // Only add the employer when the hiring site really is theirs (not a staffing agency or look-alike).
-                if !j.saved, let board = companyBoardLink(d.url), readers[board.ats] != nil, linkMatchesCompany(d.url, j.company) {
+                if !j.saved, j.scamPts == 0, let board = companyBoardLink(d.url), readers[board.ats] != nil, linkMatchesCompany(d.url, j.company) {
                     noteFound(j, board)
                 }
             } else if st.requireDirectLink {
                 // Apply has to go straight to the employer, so listings that can't be traced are left out.
                 countReason("no direct company link")
+                return
+            }
+            if let why = unsafeApplicationLink(j.applyURL) {
+                countReason("possible scam: " + why)
+                noteBlocked(j, spec.name, "possible scam: " + why)
                 return
             }
             guard !Task.isCancelled else { return }
@@ -323,7 +328,7 @@ public final class Scanner: @unchecked Sendable {
             if dateA != dateB { return dateA > dateB }
             return a.id < b.id
         }
-        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; let filtered = counts; let leftOut = left; lock.unlock()
+        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; lock.unlock()
         var added: [String] = []
         var final: [Job] = []
         var newCount = 0
@@ -356,7 +361,21 @@ public final class Scanner: @unchecked Sendable {
                 return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
             }
             if stopped || problemsOnly {
-                final = mergePartialResults(final, previous: results)
+                // Never restore a result rejected in this scan, including when the visible
+                // Left out list reached its display cap. Recheck stored snippets as well.
+                var retained: [Job] = []
+                for job in results {
+                    if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
+                    if let why = cachedResultIssue(job, now: started) {
+                        let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"
+                        filtered[group, default: 0] += 1
+                        if leftOut.count < 300 {
+                            leftOut.append(LeftOut(title: job.title, company: job.company, url: job.applyURL,
+                                                  source: job.source, reason: why))
+                        }
+                    } else { retained.append(job) }
+                }
+                final = mergePartialResults(final, previous: retained, rejected: rejected)
             }
             newCount = final.filter(\.isNew).count
             results = final
@@ -414,14 +433,45 @@ public final class Scanner: @unchecked Sendable {
     }
 }
 
+/// Used for old copies only. A newly evaluated, eligible copy remains available.
+func resultSafetyKey(company: String, title: String) -> String {
+    company.trimmed.lowercased() + "|" + cleanTitle(title).trimmed.lowercased()
+}
+
+func criticalScamWarning(_ reasons: [String]) -> String? {
+    reasons.first { $0 == privateCodeWarning || $0 == earningsWarning }
+}
+
+/// Reject concealed or unusable destinations before displaying an application link.
+func unsafeApplicationLink(_ link: String) -> String? {
+    guard let url = URL(string: link), url.scheme?.lowercased() == "https",
+          let host = url.host, !host.isEmpty else { return "missing or non-HTTPS application link" }
+    guard url.user == nil, url.password == nil else { return "application link conceals its destination with an @ sign" }
+    guard url.port == nil || url.port == 443 else { return "application link uses an unusual port" }
+    return nil
+}
+
+/// Stored snippets cannot replace a full recheck, but must not revive known warning signs.
+func cachedResultIssue(_ job: Job, now: Date) -> String? {
+    if let deadline = job.closes, deadline < now { return "closed: application deadline has passed" }
+    let closed = closedReason(job.snippet)
+    if !closed.isEmpty { return "closed: " + closed }
+    if let why = unsafeApplicationLink(job.applyURL) { return "possible scam: " + why }
+    let score = scamScore(title: job.title, desc: job.snippet, company: job.company,
+                          pay: job.pay, category: job.category)
+    if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
+    return nil
+}
+
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
-func mergePartialResults(_ fresh: [Job], previous: [Job]) -> [Job] {
+func mergePartialResults(_ fresh: [Job], previous: [Job], rejected: Set<String> = []) -> [Job] {
     var final = fresh
     func key(_ j: Job) -> String { j.company.trimmed.lowercased() + "|" + j.title.lowercased() }
     var ids = Set(fresh.map(\.id))
     var keys = Set(fresh.map(key))
     for var j in previous {
         let k = key(j)
+        guard !rejected.contains(resultSafetyKey(company: j.company, title: j.title)) else { continue }
         guard !ids.contains(j.id), !keys.contains(k) else { continue }
         ids.insert(j.id); keys.insert(k)
         j.isNew = false
