@@ -242,6 +242,17 @@ public func payHourly(_ pay: String) -> Double {
     return (v * 100).rounded() / 100
 }
 
+/// A known salary ceiling can rule a job out even when the minimum is unknown.
+public func belowMinimumPay(_ pay: String, minimum: Double) -> Bool {
+    guard minimum > 0 else { return false }
+    if pay.lowercased().hasPrefix("up to ") {
+        let maximum = payHourly(String(pay.dropFirst(6)))
+        return maximum > 0 && maximum < minimum
+    }
+    let low = payHourly(pay)
+    return low > 0 && low < minimum
+}
+
 // MARK: - Degree
 
 private let reDegreeReq = Rx(#"(?i)(bachelor'?s?|associate'?s? degree|b\.?a\.?/b\.?s\.?|4[- ]year degree|college degree|degree (is )?required|degree in)"#)
