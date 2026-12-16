@@ -31,10 +31,19 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
     // One scam check: it decides whether a board listing is dropped, and becomes the job's score.
     let scam = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
+    // A board can copy a trusted name. Keep the override for ordinary scoring only.
+    if isBoard {
+        guard !company.trimmed.isEmpty, let url = URL(string: r.url), url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else {
+            return (nil, "possible scam: missing employer or unsafe application link")
+        }
+        if let warning = scam.why.first(where: { $0 == privateCodeWarning || $0 == earningsWarning }) {
+            return (nil, "possible scam: " + warning)
+        }
+    }
     if isBoard && !trusted {
         let limit = st.scamLevel == "relaxed" ? 5 : st.scamLevel == "strict" ? 2 : 3
         if scam.score >= limit { return (nil, "possible scam: " + scam.why.joined(separator: ", ")) }
-        if company.isEmpty || !r.url.hasPrefix("https://") { return (nil, "possible scam: no real company or link") }
     }
     if pay.isEmpty && st.requirePay { return (nil, "no pay listed") }
     if belowMinimumPay(pay, minimum: st.minPayHourly) { return (nil, "below your minimum pay") }
