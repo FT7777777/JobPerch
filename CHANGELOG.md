@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.33 — Dec 16, 2026
+- **Download recovery.** Explicitly retry failed or canceled downloads when an eligible original GET request is known. Retry starts a new download and requires a fresh save destination; never replay a POST or overwrite an existing file. Response-only downloads without a known GET are not automatically retried.
+- **Download details.** Show source host, expected size when supplied, completed file sizes and moved/missing-file indicators. Retry is available in both main and secondary windows.
+- **Dialog safety.** Reject overlapping save sheets and cancel late retry callbacks after closure. Retry URLs remain in memory only.
+- Native macOS compilation and download testing remain pending.
+
 ## 2.4.32 — Dec 16, 2026
 - **Organized browsing history.** Group saved pages by visit day, filter by today, last seven days or last 30 days, and display matching counts.
 - **History quick actions.** Open a saved page separately, bookmark it, copy its sanitized address or remove it.

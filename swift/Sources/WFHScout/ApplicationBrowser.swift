@@ -119,10 +119,37 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published private(set) var downloadStatus: String?
     @Published private(set) var completedDownload: URL?
     @Published private(set) var recentDownloads: [BrowserCompletedDownload] = []
+    @Published private(set) var downloadExpectedBytes: Int64?
+    @Published private(set) var downloadSourceHost: String?
+    @Published private(set) var canRetryDownload = false
+    private var retryDownloadURL: URL?
+    private var retryDownloadToken: UUID?
+
+    func retryDownload() {
+        guard !closed, !downloading, canRetryDownload, let url = retryDownloadURL,
+              applicationBrowserURLAllowed(url) else { return }
+        let token = UUID()
+        retryDownloadToken = token
+        canRetryDownload = false
+        downloading = true
+        downloadStatus = "Requesting download again…"
+        webView.startDownload(using: URLRequest(url: url)) { [weak self] download in
+            guard let self, !self.closed, self.retryDownloadToken == token else {
+                download.cancel { _ in }
+                return
+            }
+            self.retryDownloadToken = nil
+            self.beginDownload(download, retryURL: url)
+        }
+    }
 
     func dismissDownloadStatus() {
         guard !downloading else { return }
         downloadStatus = nil
+        retryDownloadURL = nil
+        canRetryDownload = false
+        downloadExpectedBytes = nil
+        downloadSourceHost = nil
     }
 
     func clearRecentDownloads() {
@@ -331,6 +358,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         popup = nil
         popupToken = nil
         hasPopup = false
+        retryDownloadToken = nil
+        retryDownloadURL = nil
+        canRetryDownload = false
         activeDownload?.cancel { _ in }
         activeDownload = nil
         observations.removeAll()
@@ -412,22 +442,29 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func cancelDownload() {
-        guard let download = activeDownload else { return }
+        guard downloading else { return }
+        retryDownloadToken = nil
+        let download = activeDownload
         activeDownload = nil
         downloading = false
         downloadDestination = nil
+        canRetryDownload = retryDownloadURL != nil
         downloadStatus = "Download canceled."
-        download.cancel { _ in }
+        download?.cancel { _ in }
     }
 
-    private func beginDownload(_ download: WKDownload) {
-        guard !closed, activeDownload == nil else {
+    private func beginDownload(_ download: WKDownload, retryURL: URL? = nil) {
+        guard !closed, activeDownload == nil, retryDownloadToken == nil else {
             download.cancel { _ in }
             if !closed { message = "Finish or cancel the current download first." }
             return
         }
         activeDownload = download
         downloading = true
+        retryDownloadURL = retryURL
+        canRetryDownload = false
+        downloadExpectedBytes = nil
+        downloadSourceHost = retryURL?.host
         completedDownload = nil
         downloadDestination = nil
         downloadStatus = "Choose where to save the file."
@@ -435,7 +472,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        beginDownload(download)
+        let request = navigationAction.request
+        let retryURL = request.url.flatMap { url in
+            browserSeparateGETAllowed(url: url, method: request.httpMethod,
+                                      hasBody: request.httpBody != nil || request.httpBodyStream != nil) ? url : nil
+        }
+        beginDownload(download, retryURL: retryURL)
     }
 
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
@@ -445,15 +487,19 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
                   suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
         guard !closed, activeDownload === download, let url = response.url,
-              applicationBrowserURLAllowed(url), let window = webView.window else {
+              applicationBrowserURLAllowed(url), let window = webView.window,
+              window.attachedSheet == nil else {
             completionHandler(nil)
             if activeDownload === download {
                 activeDownload = nil
                 downloading = false
-                downloadStatus = "Unsupported download destination."
+                downloadStatus = "Download unavailable: unsupported destination or another dialog is open."
+                canRetryDownload = retryDownloadURL != nil
             }
             return
         }
+        downloadSourceHost = url.host
+        downloadExpectedBytes = response.expectedContentLength > 0 ? response.expectedContentLength : nil
         let panel = NSSavePanel()
         panel.nameFieldStringValue = safeApplicationDownloadName(suggestedFilename)
         panel.canCreateDirectories = true
@@ -468,6 +514,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 self.activeDownload = nil
                 self.downloading = false
                 self.downloadStatus = "Download canceled."
+                self.canRetryDownload = self.retryDownloadURL != nil
                 return
             }
             // WKDownload requires a destination that does not exist. Never delete
@@ -477,6 +524,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 self.activeDownload = nil
                 self.downloading = false
                 self.downloadStatus = "Choose a new filename; the existing file was not changed."
+                self.canRetryDownload = self.retryDownloadURL != nil
                 return
             }
             self.downloadDestination = target
@@ -491,6 +539,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
               let url = request.url, applicationBrowserURLAllowed(url) else {
             if activeDownload === download {
                 downloadStatus = "Download blocked: unsupported redirect destination."
+                retryDownloadURL = nil
+                canRetryDownload = false
                 activeDownload = nil
                 downloading = false
                 downloadDestination = nil
@@ -510,6 +560,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             if recentDownloads.count > 20 { recentDownloads.removeLast(recentDownloads.count - 20) }
         }
         downloadStatus = "Download complete."
+        retryDownloadURL = nil
+        canRetryDownload = false
         downloading = false
         activeDownload = nil
         downloadDestination = nil
@@ -517,7 +569,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         guard !closed, activeDownload === download else { return }
-        downloadStatus = "Download failed. Try again or use your external browser."
+        canRetryDownload = retryDownloadURL != nil
+        downloadStatus = canRetryDownload ? "Download failed. Retry to choose a new destination." : "Download failed. Try the original link again or use your external browser."
         downloading = false
         activeDownload = nil
         downloadDestination = nil
@@ -1341,6 +1394,8 @@ struct ApplicationBrowserView: View {
                 if session.downloading {
                     ProgressView().controlSize(.small)
                     Button("Cancel download") { session.cancelDownload() }
+                } else if session.canRetryDownload {
+                    Button("Retry download") { session.retryDownload() }
                 } else if let file = session.completedDownload {
                     Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([file])

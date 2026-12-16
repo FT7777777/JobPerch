@@ -5,6 +5,10 @@ struct BrowserCompletedDownload: Identifiable {
     let id = UUID()
     let file: URL
     let completedAt = Date()
+    var sizeLabel: String? {
+        guard let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize else { return nil }
+        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    }
 }
 
 /// Session-local file references only; never opens or deletes downloaded files.
@@ -20,12 +24,25 @@ struct BrowserDownloadsPanel: View {
                 Button("Clear list") { session.clearRecentDownloads() }
                     .disabled(session.recentDownloads.isEmpty)
             }
-            if session.downloading {
-                HStack {
-                    ProgressView().controlSize(.small)
-                    Text(session.downloadStatus ?? "Downloading…").font(.sCallout)
-                    Spacer()
-                    Button("Cancel") { session.cancelDownload() }
+            if let status = session.downloadStatus {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        if session.downloading { ProgressView().controlSize(.small) }
+                        Text(status).font(.sCallout)
+                        Spacer()
+                        if session.downloading {
+                            Button("Cancel") { session.cancelDownload() }
+                        } else if session.canRetryDownload {
+                            Button("Retry") { session.retryDownload() }
+                        }
+                    }
+                    if let host = session.downloadSourceHost {
+                        Text("From " + host).font(.sCaption).foregroundStyle(.secondary)
+                    }
+                    if let bytes = session.downloadExpectedBytes, session.downloading {
+                        Text("Expected size: " + ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
+                            .font(.sCaption).foregroundStyle(.secondary)
+                    }
                 }
             }
             if session.recentDownloads.isEmpty {
@@ -41,8 +58,11 @@ struct BrowserDownloadsPanel: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.file.lastPathComponent)
                                         .font(.sCallout.weight(.medium)).lineLimit(2)
-                                    Text(item.completedAt.formatted(date: .omitted, time: .shortened))
+                                    Text(item.completedAt.formatted(date: .omitted, time: .shortened) + (item.sizeLabel.map { " · " + $0 } ?? ""))
                                         .font(.sCaption).foregroundStyle(.secondary)
+                                    if !FileManager.default.fileExists(atPath: item.file.path) {
+                                        Text("File moved or removed").font(.sCaption).foregroundStyle(.secondary)
+                                    }
                                 }
                                 Spacer()
                                 Button {

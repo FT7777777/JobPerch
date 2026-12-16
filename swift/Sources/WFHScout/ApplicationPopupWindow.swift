@@ -142,6 +142,8 @@ private struct ApplicationPopupView: View {
                     Spacer()
                     if session.downloading {
                         Button("Cancel") { session.cancelDownload() }
+                    } else if session.canRetryDownload {
+                        Button("Retry download") { session.retryDownload() }
                     } else if let file = session.completedDownload {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
                     }
