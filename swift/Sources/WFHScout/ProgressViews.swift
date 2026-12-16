@@ -64,7 +64,6 @@ struct AppliedView: View {
                 }
                 .padding(12).glassCard().padding(.horizontal, 16).padding(.bottom, 8)
             }
-            EnergyCheckIn().padding(.horizontal, 16).padding(.bottom, 8)
             if !all.isEmpty {
                 ActivityChart(tracked: all, goal: model.settings.dailyGoal)
                     .padding(.horizontal, 16).padding(.bottom, 10)
@@ -127,8 +126,8 @@ struct AppliedView: View {
                             Button(t.job.title) { model.open(t.job.applyURL) }.buttonStyle(.link)
                             Text(t.job.company).font(.sCaption).foregroundStyle(.secondary)
                         }
-                    }.width(min: 220, ideal: 320)
-                    TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green) }.width(130)
+                    }.width(min: 180, ideal: 260)
+                    TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green).lineLimit(2) }.width(min: 70, ideal: 100)
                     TableColumn("Time") { t in
                         Menu(t.minutes.map { durationText($0) } ?? "—") {
                             ForEach([5, 10, 15, 20, 30, 45, 60, 90], id: \.self) { m in Button(durationText(m)) { model.setMinutes(t.job.id, m) } }
@@ -137,7 +136,7 @@ struct AppliedView: View {
                         }
                         .menuStyle(.borderlessButton).fixedSize()
                         .help("How long this application took. Timed automatically from Apply to Mark applied; click to correct it.")
-                    }.width(80)
+                    }.width(70)
                     TableColumn("Applied") { t in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.applied.formatted(date: .abbreviated, time: .omitted))
@@ -154,7 +153,7 @@ struct AppliedView: View {
                                 Label("Followed up", systemImage: "checkmark").font(.sCaption).foregroundStyle(.secondary)
                             }
                         }
-                    }.width(130)
+                    }.width(min: 100, ideal: 115)
                     TableColumn("Status") { t in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
@@ -193,10 +192,10 @@ struct AppliedView: View {
                                 Text("Answer by " + d.formatted(.dateTime.month(.abbreviated).day())).font(.sCaption).foregroundStyle(.orange)
                             }
                         }
-                    }.width(min: 170, ideal: 190)
+                    }.width(min: 160, ideal: 180)
                     TableColumn("Notes") { t in
                         TextField("Notes", text: Binding(get: { t.notes }, set: { model.updateTracked(t.job.id, notes: $0) }))
-                    }
+                    }.width(min: 90, ideal: 160)
                     TableColumn("") { t in
                         Button(role: .destructive) { model.unmarkApplied(t.job) } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
                     }.width(30)
@@ -524,6 +523,8 @@ struct LeftOutText: View {
 struct ActivityChart: View {
     let tracked: [Tracked]
     let goal: Int
+    /// Folding the chart leaves more room for the list of applications.
+    @AppStorage("activityChartShown") private var shown = true
     private struct Day: Identifiable { let date: Date; let count: Int; var id: Date { date } }
     private var days: [Day] {
         let cal = Calendar.current
@@ -539,13 +540,19 @@ struct ActivityChart: View {
         let total = d.reduce(0) { $0 + $1.count }
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                Button { withAnimation(.snappy) { shown.toggle() } } label: {
+                    Image(systemName: "chevron.right").rotationEffect(.degrees(shown ? 90 : 0)).font(.sCaption.bold())
+                }
+                .buttonStyle(.borderless).help(shown ? "Hide the chart" : "Show the chart")
                 Text("Last two weeks").font(.sHeadline)
                 Text("\(total) application\(total == 1 ? "" : "s") · \(d.filter { goal > 0 && $0.count >= goal }.count) goal day\(d.filter { goal > 0 && $0.count >= goal }.count == 1 ? "" : "s")")
                     .foregroundStyle(.secondary)
                 Spacer()
             }
             // The build check runs on a Mac with no graphics card, where Swift Charts can't draw.
-            if UITest.on {
+            if !shown {
+                EmptyView()
+            } else if UITest.on {
                 Text("(chart)").frame(height: 120)
             } else {
                 chart(d)

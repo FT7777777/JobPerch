@@ -325,6 +325,10 @@ struct StarsView: View {
     let stars: Double
     var size: CGFloat = 12
     var body: some View {
+        // No rating yet (a company WFHbook hasn't scored): show nothing rather than six empty stars and a 0.
+        if stars > 0 { rating }
+    }
+    private var rating: some View {
         HStack(spacing: 1) {
             ForEach(0..<6, id: \.self) { i in
                 let v = stars - Double(i)
@@ -387,7 +391,7 @@ struct JobRow: View {
                         .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
                         if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.sCaption).help("A favorite company") }
                         if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.sCaption).help("One of your companies") }
-                        if s.showLocation { Text("· " + j.location).foregroundStyle(.secondary).lineLimit(1) }
+                        if s.showLocation && !j.location.isEmpty { Text("· " + j.location).foregroundStyle(.secondary).lineLimit(1) }
                         if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
                     }
                     .font(.sCallout)
@@ -481,7 +485,7 @@ struct JobFact: Identifiable {
     let plain = Color.primary.opacity(0.8)
     if s.showPay && !j.pay.isEmpty { f.append(JobFact(icon: "dollarsign.circle", text: payText(j, s.payDisplay), color: .green)) }
     if !j.jobType.isEmpty { f.append(JobFact(icon: "briefcase", text: j.jobType, color: plain)) }
-    if s.showLocation { f.append(JobFact(icon: "house", text: "Remote · " + j.scope, color: plain)) }
+    if s.showLocation { f.append(JobFact(icon: "house", text: j.scope.isEmpty ? "Remote" : "Remote · " + j.scope, color: plain)) }
     if !j.degree.isEmpty { f.append(JobFact(icon: "graduationcap", text: j.degree, color: j.degree == "Degree required" ? .orange : plain)) }
     if s.showApplyTime {
         let e = effortOf(j)
@@ -789,10 +793,7 @@ struct FilterBar: View {
                 .fixedSize()
                 ResumeButton()
                 Spacer(minLength: 8)
-                if count > 0 {
-                    Text("↑ ↓ move · Space details · Return apply · S save · H hide · C company")
-                        .font(.sCaption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.tail)
-                }
+                if count > 0 { ShortcutsButton() }
             }
             if activeCount > 0 {
                 FlowLayout(spacing: 6) {
@@ -1373,5 +1374,32 @@ struct AnswersMenu: View {
             SettingsLink { Text("Edit my answers… (Settings › Answers)") }
         } label: { Label("Copy an answer", systemImage: "text.bubble") }
         .help("Answers to the questions applications ask, filled in for \(job.company)")
+    }
+}
+
+/// The job list's keyboard shortcuts, in a popover rather than a line that gets cut off in narrow windows.
+struct ShortcutsButton: View {
+    @State private var open = false
+    private let keys: [(String, String)] = [
+        ("↑ ↓", "Move between jobs"), ("Space", "Show or hide details"), ("Return", "Apply"),
+        ("S", "Save for later"), ("H", "Hide the job"), ("C", "About the company"),
+    ]
+    var body: some View {
+        Button { open.toggle() } label: { Label("Shortcuts", systemImage: "keyboard") }
+            .buttonStyle(.borderless).foregroundStyle(.secondary).font(.sCaption)
+            .help("Keyboard shortcuts for the job list")
+            .popover(isPresented: $open, arrowEdge: .bottom) {
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                    ForEach(keys, id: \.0) { k in
+                        GridRow {
+                            Text(k.0).font(.sCallout.monospaced().bold())
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
+                            Text(k.1).font(.sCallout)
+                        }
+                    }
+                }
+                .padding(16)
+            }
     }
 }

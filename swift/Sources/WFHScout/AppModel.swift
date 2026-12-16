@@ -230,8 +230,11 @@ final class AppModel {
                 // Completing a category (or Hall of Fame) gets the big celebration; every other badge slides in as a popup.
                 if let big = a.fresh.first(where: { $0.id == overallBadgeID }) ?? a.fresh.first(where: { isCompletionBadge($0.id) }) { celebrate = big }
                 let small = a.fresh.filter { !isCompletionBadge($0.id) }.sorted { $0.tier > $1.tier }
-                withAnimation(.spring(duration: 0.4)) { achievementPopups.append(contentsOf: small.prefix(6)) }
-                if small.count > 6 { extraPopups += small.count - 6 }
+                // One or two show one at a time; more than that show as a single popup that names the best one,
+                // so a burst of badges doesn't cover the window for a minute.
+                let shown = small.count <= 2 ? small.count : 1
+                withAnimation(.spring(duration: 0.4)) { achievementPopups.append(contentsOf: small.prefix(shown)) }
+                extraPopups += small.count - shown
             }
         }
     }

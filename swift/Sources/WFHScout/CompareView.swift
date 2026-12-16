@@ -65,6 +65,7 @@ struct CompareView: View {
                             .padding(.vertical, 14)
                         }
                     }
+                    Divider().gridCellUnsizedAxes(.horizontal)
                     ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
                         GridRow {
                             Label(r.label, systemImage: r.icon).font(.sCallout.weight(.semibold)).foregroundStyle(.secondary)
@@ -80,7 +81,7 @@ struct CompareView: View {
                             }
                         }
                         .padding(.vertical, 10)
-                        .background(i % 2 == 0 ? Color.secondary.opacity(0.07) : .clear)
+                        if i < rows.count - 1 { Divider().gridCellUnsizedAxes(.horizontal) }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -94,7 +95,7 @@ struct CompareView: View {
             }
             .padding(16)
         }
-        .frame(minWidth: 760, idealWidth: 900, minHeight: 520, idealHeight: 680)
+        .frame(minWidth: 820, idealWidth: 960, minHeight: 600, idealHeight: 760)
         .onChange(of: model.compareList.count) { _, n in if n < 2 { dismiss() } }
     }
 }

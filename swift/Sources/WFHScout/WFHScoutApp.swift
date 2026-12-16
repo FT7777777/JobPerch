@@ -496,7 +496,7 @@ struct QuickSearchesSection: View {
                 .help("Search outside job sites for “\(topic)” remote jobs, in your browser")
             }
         } header: {
-            Text("Quick searches · browser")
+            Text("Search other job sites")
         }
     }
     private func icon(_ t: String) -> String {
@@ -611,10 +611,10 @@ struct AchievementPopup: View {
                         .symbolEffect(.bounce, value: a.id)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("🏆 Achievement unlocked").font(.sCaption.bold()).foregroundStyle(.yellow).textCase(.uppercase)
+                    Text(more > 0 ? "🏆 \(more + 1) achievements unlocked" : "🏆 Achievement unlocked").font(.sCaption.bold()).foregroundStyle(.yellow).textCase(.uppercase)
                     Text(a.name).font(.sHeadline)
                     Text(a.desc).font(.sCaption).foregroundStyle(.secondary).lineLimit(2)
-                    if more > 0 { Text("+\(more) more").font(.sCaption2.bold()).foregroundStyle(.secondary) }
+                    if more > 0 { Text("Click to see them all").font(.sCaption2.bold()).foregroundStyle(.secondary) }
                 }
                 .frame(maxWidth: 260, alignment: .leading)
             }
