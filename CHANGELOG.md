@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.5 — Dec 16, 2026
+- **Native application downloads.** WebKit downloads use a macOS Save dialog, sanitized suggested filenames, cancellation and Show in Finder. Existing files are not overwritten or automatically opened. One download per application window; closing the window cancels active downloads.
+- **Better page recovery.** Clearer connection, timeout and certificate failure messages, a Retry action that never automatically replays a form submission, and external-browser fallback wording.
+- **Popup protection.** Unsolicited new-window requests no longer replace the current application form. User-clicked HTTPS GET links can continue in the current window; unsupported authentication popups may require an external browser.
+- Adds filename sanitization tests. Retains browser defaults, sessions, privacy and application controls.
+
 ## 2.4.4 — Dec 16, 2026
 - **Open in External Browser.** Replaces the Safari-only action everywhere, including Jobs, Today, Top Picks, Apply Mode and the embedded browser. Uses the external browser preference in Settings → Apply & links.
 - Safari remains the initial external browser choice; choose Chrome, Firefox, Edge, Brave, Arc or the macOS default instead. If the chosen browser is unavailable, use the macOS default.

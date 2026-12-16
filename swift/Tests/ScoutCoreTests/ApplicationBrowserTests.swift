@@ -24,6 +24,14 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertFalse(decoded.useApplicationBrowser)
     }
 
+    func testSafeDownloadNames() {
+        XCTAssertEqual(safeApplicationDownloadName("application.pdf"), "application.pdf")
+        XCTAssertEqual(safeApplicationDownloadName("../resume.pdf"), "_resume.pdf")
+        XCTAssertEqual(safeApplicationDownloadName("..."), "download")
+        XCTAssertFalse(safeApplicationDownloadName("folder\\file.txt").contains("\\"))
+        XCTAssertLessThanOrEqual(safeApplicationDownloadName(String(repeating: "a", count: 200)).count, 180)
+    }
+
     func testNavigationRestrictions() throws {
         for link in ["https://careers.example.com/job", "https://login.example.org:443/"] {
             XCTAssertTrue(applicationBrowserURLAllowed(try XCTUnwrap(URL(string: link))))

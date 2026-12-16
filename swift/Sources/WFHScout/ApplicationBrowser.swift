@@ -44,7 +44,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
 }
 
 @MainActor
-final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     let webView: WKWebView
     let originalURL: URL
     let persistent: Bool
@@ -57,6 +57,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published private(set) var zoom = 1.0
     @Published private(set) var pageTitle = ""
     @Published var message: String?
+    @Published private(set) var downloadStatus: String?
+    @Published private(set) var completedDownload: URL?
+    @Published private(set) var downloading = false
+    private var activeDownload: WKDownload?
+    private var downloadDestination: URL?
+    private var failedAddress: URL?
     private var observations: [NSKeyValueObservation] = []
     private var closed = false
 
@@ -96,6 +102,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func shutdown() {
         closed = true
+        activeDownload?.cancel { _ in }
+        activeDownload = nil
         observations.removeAll()
         webView.stopLoading()
         webView.navigationDelegate = nil
@@ -127,6 +135,103 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         webView.load(URLRequest(url: url))
     }
 
+    func retryPage() {
+        guard !closed else { return }
+        // Retry a URL as a normal GET; never automatically replay a form POST.
+        navigate((failedAddress ?? address).absoluteString)
+    }
+
+    func cancelDownload() {
+        guard let download = activeDownload else { return }
+        activeDownload = nil
+        downloading = false
+        downloadDestination = nil
+        downloadStatus = "Download canceled."
+        download.cancel { _ in }
+    }
+
+    private func beginDownload(_ download: WKDownload) {
+        guard !closed, activeDownload == nil else {
+            download.cancel { _ in }
+            if !closed { message = "Finish or cancel the current download first." }
+            return
+        }
+        activeDownload = download
+        downloading = true
+        completedDownload = nil
+        downloadDestination = nil
+        downloadStatus = "Choose where to save the file."
+        download.delegate = self
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        beginDownload(download)
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        beginDownload(download)
+    }
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        guard !closed, activeDownload === download, let url = response.url,
+              applicationBrowserURLAllowed(url), let window = webView.window else {
+            completionHandler(nil)
+            if activeDownload === download {
+                activeDownload = nil
+                downloading = false
+                downloadStatus = "Unsupported download destination."
+            }
+            return
+        }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = safeApplicationDownloadName(suggestedFilename)
+        panel.canCreateDirectories = true
+        panel.message = "Save a file from " + (url.host ?? "this website") + ". Only open files you trust."
+        panel.beginSheetModal(for: window) { [weak self] result in
+            guard let self, !self.closed, self.activeDownload === download else {
+                completionHandler(nil)
+                return
+            }
+            guard result == .OK, let target = panel.url else {
+                completionHandler(nil)
+                self.activeDownload = nil
+                self.downloading = false
+                self.downloadStatus = "Download canceled."
+                return
+            }
+            // WKDownload requires a destination that does not exist. Never delete
+            // an existing user file to make room for a new download.
+            guard !FileManager.default.fileExists(atPath: target.path) else {
+                completionHandler(nil)
+                self.activeDownload = nil
+                self.downloading = false
+                self.downloadStatus = "Choose a new filename; the existing file was not changed."
+                return
+            }
+            self.downloadDestination = target
+            self.downloadStatus = "Downloading " + target.lastPathComponent + "…"
+            completionHandler(target)
+        }
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard !closed, activeDownload === download else { return }
+        completedDownload = downloadDestination
+        downloadStatus = "Download complete."
+        downloading = false
+        activeDownload = nil
+        downloadDestination = nil
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        guard !closed, activeDownload === download else { return }
+        downloadStatus = "Download failed. Try again or use your external browser."
+        downloading = false
+        activeDownload = nil
+        downloadDestination = nil
+    }
+
     func refreshState() {
         guard !closed else { return }
         loadProgress = min(1, max(0, webView.estimatedProgress))
@@ -146,7 +251,18 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 decisionHandler(.cancel)
                 return
             }
+            if action.shouldPerformDownload {
+                decisionHandler(.download)
+                return
+            }
             if action.targetFrame == nil {
+                // Do not replace an in-progress form with an unsolicited popup.
+                guard action.navigationType == .linkActivated,
+                      (action.request.httpMethod ?? "GET").uppercased() == "GET" else {
+                    message = "This site requested a separate window. Use your external browser if the sign-in or application cannot continue."
+                    decisionHandler(.cancel)
+                    return
+                }
                 decisionHandler(.cancel)
                 webView.load(action.request)
                 return
@@ -163,9 +279,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 decisionHandler(.cancel)
                 return
             }
-            if !response.canShowMIMEType {
-                message = "This file cannot be displayed here. Open in your external browser to download it."
-                decisionHandler(.cancel)
+            if !response.canShowMIMEType || (response.response as? HTTPURLResponse)?
+                .value(forHTTPHeaderField: "Content-Disposition")?
+                .lowercased().hasPrefix("attachment") == true {
+                decisionHandler(.download)
                 return
             }
         }
@@ -174,6 +291,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         message = nil
+        failedAddress = nil
         refreshState()
         loading = true
     }
@@ -186,7 +304,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         loading = false
-        message = "The web page stopped responding. Reload to recover or open in Safari."
+        message = "The web page stopped responding. Retry or open in your external browser."
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
@@ -194,8 +312,21 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private func failed(_ error: Error) {
         refreshState()
         loading = false
-        if (error as NSError).code != NSURLErrorCancelled {
-            message = "The page could not be loaded. Try again or open in Safari."
+        let ns = error as NSError
+        if ns.code != NSURLErrorCancelled {
+            if let url = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
+               applicationBrowserURLAllowed(url) { failedAddress = url }
+            switch ns.code {
+            case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
+                message = "The internet connection was interrupted. Retry when connected."
+            case NSURLErrorTimedOut:
+                message = "The website took too long to respond. Retry or use your external browser."
+            case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
+                 NSURLErrorSecureConnectionFailed:
+                message = "A secure connection could not be established. Do not enter personal information until the site is safe."
+            default:
+                message = "The page could not be loaded. Retry or use your external browser."
+            }
         }
     }
 
@@ -399,8 +530,24 @@ struct ApplicationBrowserView: View {
                 HStack {
                     Label(message, systemImage: "info.circle").font(.sCallout)
                     Spacer()
+                    Button("Retry") { session.retryPage() }
                     Button("Dismiss") { session.message = nil }
                 }.padding(10).background(Color.orange.opacity(0.12))
+            }
+            if let status = session.downloadStatus {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle")
+                    Text(status).font(.sCallout)
+                    Spacer()
+                    if session.downloading {
+                        ProgressView().controlSize(.small)
+                        Button("Cancel download") { session.cancelDownload() }
+                    } else if let file = session.completedDownload {
+                        Button("Show in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([file])
+                        }
+                    }
+                }.padding(10).background(Color.accentColor.opacity(0.08))
             }
             Divider()
             HStack(spacing: 0) {

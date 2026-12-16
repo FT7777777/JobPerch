@@ -13,3 +13,14 @@ public func applicationBrowserURLAllowed(_ url: URL) -> Bool {
         host == $0 || host.hasSuffix("." + $0)
     }
 }
+
+ 
+/// Server-provided filenames are untrusted. Use a single safe path component,
+/// and keep the file's extension where possible without using hidden names.
+public func safeApplicationDownloadName(_ suggested: String) -> String {
+    let separators = CharacterSet(charactersIn: "/\\:").union(.controlCharacters)
+    let name = suggested.components(separatedBy: separators).joined(separator: "_")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+        .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    return name.isEmpty ? "download" : String(name.prefix(180))
+}
