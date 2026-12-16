@@ -85,6 +85,19 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     return "US-wide"
 }
 
+// Only reject explicit hiring exclusions, not a general mention of a state.
+private let reHiringExclusion = Rx(#"(?i)\b(?:cannot|can not|can't|can’t|unable to|not able to|do not|don't|don’t) (?:currently )?(?:hire|employ) (?:candidates |employees |applicants |residents )?(?:in|from|of) (?:the following states:? )?"#)
+
+public func excludesHomeState(_ desc: String) -> Bool {
+    let lower = desc.lowercased()
+    guard lower.contains("hire") || lower.contains("employ") else { return false }
+    guard let r = reHiringExclusion.firstRange(desc) else { return false }
+    let end = desc.index(r.upperBound, offsetBy: 240, limitedBy: desc.endIndex) ?? desc.endIndex
+    let tail = desc[r.upperBound..<end]
+    let list = String(tail.prefix { !".;!?\n".contains($0) })
+    return statesIn(list).contains(Home.state)
+}
+
 /// A warning when the description limits which states can apply and yours isn't mentioned.
 public func stateNote(_ desc: String) -> String {
     guard reStateLimit.hints?.contains(where: LowerText(desc).contains) ?? true, let r = reStateLimit.firstRange(desc) else { return "" }
