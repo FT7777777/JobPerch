@@ -520,6 +520,20 @@ final class FilterTests: XCTestCase {
         XCTAssertNotNil(parseWorkdayPosted("Posted 3 Days Ago"))
     }
 
+    func testPartialSearchKeepsUniqueResults() {
+        var fresh = Job(id: "fresh", title: "Support Agent", company: "Acme")
+        fresh.isNew = true
+        var older = Job(id: "older", title: "support agent", company: "ACME")
+        older.isNew = true
+        var retained = Job(id: "retained", title: "Claims Processor", company: "Beta")
+        retained.isNew = true
+        let merged = mergePartialResults([fresh], previous: [older, retained, retained, fresh])
+        XCTAssertEqual(merged.map(\.id), ["fresh", "retained"])
+        XCTAssertTrue(merged[0].isNew)
+        XCTAssertFalse(merged[1].isNew)
+        XCTAssertEqual(mergePartialResults([], previous: [retained, retained]).count, 1)
+    }
+
     func testPostingDatesAndSearchCache() {
         let now = Date(timeIntervalSince1970: 1_797_408_000)
         let cal = Calendar.current
