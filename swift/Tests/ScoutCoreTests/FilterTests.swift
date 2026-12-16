@@ -192,6 +192,30 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testCompareJobs() {
+        let et = TimeZone(identifier: "America/New_York")!
+        let now = Date(timeIntervalSince1970: 1_765_800_000)
+        var a = Job(id: "a", title: "CSR", company: "A"); a.pay = "$18/hr"; a.payHourly = 18
+        a.reqs = jobRequirements("Hours 9am-5pm Eastern. Health insurance and 401(k). Typing 40 WPM.")
+        a.listedSince = now.addingTimeInterval(-2 * 86400)
+        var b = Job(id: "b", title: "CSR", company: "B"); b.pay = "$22/hr"; b.payHourly = 22
+        b.reqs = jobRequirements("Hours 11am-7pm Eastern. Paid time off. Typing 60 WPM.")
+        b.listedSince = now.addingTimeInterval(-40 * 86400)
+        let rows = compareJobs([a, b], matches: [80, 55], myWPM: 45, tz: et, now: now)
+        func row(_ l: String) -> CompareRow? { rows.first { $0.label == l } }
+        XCTAssertEqual(row("Pay")?.best, [1])
+        XCTAssertEqual(row("Resume match")?.values, ["80%", "55%"])
+        XCTAssertEqual(row("Resume match")?.best, [0])
+        XCTAssertEqual(row("Benefits")?.best, [0])
+        XCTAssertEqual(row("Listed for")?.values, ["2 days", "40 days"])
+        XCTAssertEqual(row("Listed for")?.best, [0])
+        XCTAssertEqual(row("Typing speed")?.values, ["Needs 40 WPM ✓", "Needs 60 WPM (you: 45)"])
+        // A tie has no winner, and rows with nothing to show are left out.
+        XCTAssertEqual(winners([3, 3]), [])
+        XCTAssertEqual(winners([nil, 5]), [])
+        XCTAssertNil(compareJobs([a, b], now: now).first { $0.label == "Resume match" })
+    }
+
     func testTypingSpeed() {
         // Read from a posting.
         XCTAssertEqual(typingNeeded(jobRequirements("Must type at least 45 WPM with high accuracy.")), 45)

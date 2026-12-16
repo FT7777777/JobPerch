@@ -21,6 +21,7 @@ enum UITest {
             ("Your week", { model.showWeek = true }, { model.showWeek = false }),
             ("Insights", { model.showInsights = true }, { model.showInsights = false }),
             ("Typing test", { model.showTypingTest = true }, { model.showTypingTest = false }),
+            ("Compare jobs", { model.compareIDs = Array(model.results.prefix(3).map(\.id)); model.showCompare = true }, { model.showCompare = false; model.compareIDs = [] }),
             ("Offers", { model.showOffers = true }, { model.showOffers = false }),
             ("Offer details", { model.offerSheet = OfferRef(id: tracked.first { $0.status == "Offer" }?.job.id ?? "") }, { model.offerSheet = nil }),
             ("Interview time", { model.interviewSheet = InterviewRef(id: tracked.first { $0.status == "Interview" }?.job.id ?? "") }, { model.interviewSheet = nil }),

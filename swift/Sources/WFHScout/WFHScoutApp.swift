@@ -699,6 +699,7 @@ struct WindowOverlays: ViewModifier {
         .overlay(alignment: .bottom) { ToastView() }
         .overlay(alignment: .top) { ApplyCheckBanner() }
         .overlay(alignment: .topTrailing) { AchievementPopup() }
+        .overlay(alignment: .bottomTrailing) { CompareBar() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.appBecameActive() }
         .background {
             // ⌘1…⌘7 jump between pages.
@@ -753,6 +754,7 @@ struct WindowSheets: ViewModifier {
         }
         .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
         .sheet(isPresented: Binding(get: { model.showTypingTest }, set: { model.showTypingTest = $0 })) { TypingTestView().environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(isPresented: Binding(get: { model.showCompare }, set: { model.showCompare = $0 })) { CompareView().environment(model).modifier(AppLook(s: model.settings)) }
     }
 }
 

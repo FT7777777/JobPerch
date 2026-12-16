@@ -409,6 +409,11 @@ struct JobRow: View {
                     }
                     .controlSize(.large)
                     .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
+                    Button { model.toggleCompare(j) } label: {
+                        Image(systemName: model.isComparing(j) ? "rectangle.split.3x1.fill" : "rectangle.split.3x1")
+                    }
+                    .controlSize(.large)
+                    .help(model.isComparing(j) ? "Picked for comparing — click to remove" : "Compare side by side (pick 2 or 3 jobs)")
                     Menu {
                         Button(applied ? "Mark as not applied" : "Mark as applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
                         Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
@@ -456,6 +461,7 @@ struct JobRow: View {
             Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
             Divider()
             Button(applied ? "Not applied" : "Mark applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
+            Button(model.isComparing(j) ? "Remove from Compare" : "Add to Compare") { model.toggleCompare(j) }
             Button("Hide") { model.hide(j) }
             Button("Check for scams") { model.checkForScams(j) }
             Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string) }

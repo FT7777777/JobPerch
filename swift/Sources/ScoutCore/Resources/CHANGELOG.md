@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.23 — Dec 15, 2026
+- **Compare jobs side by side.** Click the new compare button on a job (next to Save), or right-click → Add to Compare, for 2 or 3 jobs. Then click **Compare** in the bar at the bottom of the window. You'll see pay, resume match, hours in your time, effort to apply, experience, benefits, setup, typing speed, deadlines and how long each has been listed, one row each. The better answer in each row is marked in green, and you can apply or save right from there.
+
 ## 2.3.22 — Dec 15, 2026
 - **Typing test.** Many data entry and support jobs ask for a typing speed ("45+ WPM"). Take a 1-minute test in WFHbook (Search menu → Typing Test, or from Filters). Letters turn green or red as you type, and the result counts only correct characters, the way employers do. Save it as your speed.
 - **Typing speed on every job.** Once your speed is saved, jobs that ask for one show "Your typing speed is enough" in green, or "Needs 60 WPM (you type 45)" in orange. A new filter hides jobs that need faster typing than yours.

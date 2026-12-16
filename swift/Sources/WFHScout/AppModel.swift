@@ -666,6 +666,28 @@ final class AppModel {
     var showInsights = false
     var showTypingTest = false
 
+    // MARK: compare jobs
+
+    /// Jobs picked for side-by-side comparison (up to 3), oldest pick first.
+    var compareIDs: [String] = []
+    var showCompare = false
+
+    func isComparing(_ j: Job) -> Bool { compareIDs.contains(j.id) }
+
+    func toggleCompare(_ j: Job) {
+        if let i = compareIDs.firstIndex(of: j.id) { compareIDs.remove(at: i); return }
+        if compareIDs.count >= 3 { compareIDs.removeFirst(); show("You can compare up to 3 jobs: replaced the first one you picked") }
+        compareIDs.append(j.id)
+        if compareIDs.count == 2 { show("Ready to compare: click Compare at the bottom of the window") }
+    }
+
+    /// The picked jobs, found in your current results, Saved or Applied.
+    var compareList: [Job] {
+        compareIDs.compactMap { id in
+            results.first { $0.id == id } ?? state.savedJobs[id]?.job ?? state.tracker[id]?.job
+        }
+    }
+
     /// Saves your typing speed; jobs that ask for more are marked (and can be hidden).
     func setTypingSpeed(_ wpm: Int) {
         var s = state.settings; s.myWPM = max(0, wpm); saveSettings(s)
