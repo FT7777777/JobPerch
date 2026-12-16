@@ -126,6 +126,7 @@ public final class Scanner: @unchecked Sendable {
         else if why == "not open to US residents" { group = "outside the US" }
         else if why == "no pay listed" { group = "no pay listed" }
         else if why == "below your minimum pay" { group = "below minimum pay" }
+        else if why == "not one of your job types" { group = "outside selected job types" }
         else if why == "no direct company link" { group = "no link to the company's own application" }
         else { return }
         lock.lock(); counts[group, default: 0] += 1; lock.unlock()
@@ -166,7 +167,8 @@ public final class Scanner: @unchecked Sendable {
         let add: @Sendable (Job) -> Void = { [self] j in
             let n = jobs.with { $0.append(j); return $0.count }
             lock.withLock { _live.append(j) }
-            update { $0.found = n }
+            // Parallel callbacks can arrive out of order; live progress never moves backward.
+            update { $0.found = max($0.found, n) }
         }
         // Job boards start first (they take longest), then companies, 32 at a time.
         // Companies that found jobs last time go before the rest so results show up sooner.
@@ -345,8 +347,7 @@ public final class Scanner: @unchecked Sendable {
                 return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
             }
             if stopped || problemsOnly {
-                let have = Set(final.map(\.id))
-                for var j in results where !have.contains(j.id) { j.isNew = false; final.append(j) }
+                final = mergePartialResults(final, previous: results)
             }
             newCount = final.filter(\.isNew).count
             results = final
@@ -390,7 +391,7 @@ public final class Scanner: @unchecked Sendable {
         store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
                                       boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
                                       stopped: stopped, jobs: final, leftOut: leftOut))
-        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "below minimum pay", "no link to the company's own application"]
+        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
         let secs = Int(finished.timeIntervalSince(started))
         update {
@@ -402,6 +403,22 @@ public final class Scanner: @unchecked Sendable {
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
+}
+
+/// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
+func mergePartialResults(_ fresh: [Job], previous: [Job]) -> [Job] {
+    var final = fresh
+    func key(_ j: Job) -> String { j.company.trimmed.lowercased() + "|" + j.title.lowercased() }
+    var ids = Set(fresh.map(\.id))
+    var keys = Set(fresh.map(key))
+    for var j in previous {
+        let k = key(j)
+        guard !ids.contains(j.id), !keys.contains(k) else { continue }
+        ids.insert(j.id); keys.insert(k)
+        j.isNew = false
+        final.append(j)
+    }
+    return final
 }
 
 public struct TimeoutError: Error {}
