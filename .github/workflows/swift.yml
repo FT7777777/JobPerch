@@ -62,7 +62,16 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         # Opens the real app with sample data in a throwaway folder, visits every page and the main windows, and quits.
         # A crash, or no clean exit within 3 minutes, stops the release here.
+        env:
+          WFH_SHOTS: ${{ runner.temp }}/screens
         run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
+      - name: Save screenshots of each page
+        if: steps.guard.outputs.skip != 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.runner }}
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
