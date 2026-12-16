@@ -3,6 +3,8 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.3.35 — Dec 16, 2026
+- **Smoother search progress.** The live results counter no longer moves backward when parallel checks finish out of order.
+- **Cleaner interrupted searches.** Stopping or retrying a partial search preserves unique previous results without bringing back duplicates; search summaries also count exclusions outside selected job types.
 - **More reliable posting dates.** Reads minutes, hours, weeks and months ago, rejects malformed numeric timestamps and excludes postings dated implausibly far in the future.
 - **More accurate state eligibility and search refresh.** Explicit single-state restrictions override a generic US-remote label; upgrading the app or changing trusted employers invalidates the old search cache.
 - **Better duplicate handling.** Prefer employer hiring-system listings over job-board copies, and keep eligible results when an older duplicate is discarded.
