@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.38 — Dec 16, 2026
+- **Stricter employer verification.** A hiring-platform account or matching website name no longer earns an employer badge by itself. Badges require a matching known employer website and no recorded scam warning. Legitimate companies outside the known list can appear unverified.
+- **Clearer application sources.** Source labels describe where a listing was found without claiming that the employer owns the account.
+- **Hidden destination warnings.** Check a Job warns about common shortened URLs and unusual application-link ports.
+- **More precise results.** A clean text check and plausible pay no longer imply that an offer is authentic. Matching hiring-platform names explicitly say account ownership remains unverified.
+- Includes the pending salary, search and scam improvements from 2.3.32–2.3.37.
+
 ## 2.3.37 — Dec 16, 2026
 - **Stronger employer checks.** A name in a job title, redirect URL or unrelated hiring account no longer counts as an employer match. Check a Job warns about links that disguise the destination with an @ sign.
 - **New scam warnings.** WFHbook flags requests to hand over login codes or pay to unlock earnings. These checks stay on for job-board listings even when the company name is on your trusted list.
