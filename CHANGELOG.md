@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.29 — Dec 16, 2026
+- **Separate page browsing.** Command-click or middle-click an eligible GET link in the main application page to open it separately without replacing the application form. Browser tools can also open the current address separately. Private sessions share only their own temporary website data store with the child.
+- **Secondary browser navigation.** Back, forward, stop/retry and copy-address controls; clearer private window titles; confirmation before canceling an active download by closing the window.
+- **Safety.** One secondary window per application remains supported. Never replay a POST or copy its request body when opening a separate page. Explicit secondary pages do not receive a script opener.
+- Added GET navigation regression tests. Native compilation and real website validation remain pending.
+
 ## 2.4.28 — Dec 16, 2026
 - **Clearer website errors.** Identify HTTP authentication, access, missing-page, rate-limit and server errors without treating successful HTTP responses as failures. Keep the employer's actual error page visible and avoid recording failed pages as successful history visits.
 - **Privacy-conscious diagnostics.** Copy a short report with website host, status, error code and basic session settings, excluding complete URLs, page titles, cookies and forms.

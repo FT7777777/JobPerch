@@ -141,3 +141,10 @@ public func browserScriptPopupPermissionAllowed(authorizedHost: String?, scheme:
           let source = browserUploadOriginHost(scheme: scheme, host: host, port: port) else { return false }
     return source.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) == authorizedHost
 }
+
+
+/// Separate user-opened links are GET-only. Never replay a submission or
+/// transfer a request body from an unfinished application.
+public func browserSeparateGETAllowed(url: URL, method: String?, hasBody: Bool) -> Bool {
+    applicationBrowserURLAllowed(url) && method?.uppercased() == "GET" && !hasBody
+}

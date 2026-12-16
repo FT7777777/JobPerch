@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testSeparatePageOnlyAllowsSafeGET() throws {
+        let link = try XCTUnwrap(URL(string: "https://example.com/benefits"))
+        XCTAssertTrue(browserSeparateGETAllowed(url: link, method: "GET", hasBody: false))
+        XCTAssertFalse(browserSeparateGETAllowed(url: link, method: "POST", hasBody: true))
+        XCTAssertFalse(browserSeparateGETAllowed(url: link, method: "GET", hasBody: true))
+        XCTAssertFalse(browserSeparateGETAllowed(url: link, method: nil, hasBody: false))
+        let unsafe = try XCTUnwrap(URL(string: "http://example.com/"))
+        XCTAssertFalse(browserSeparateGETAllowed(url: unsafe, method: "GET", hasBody: false))
+    }
+
     func testScriptPopupPermissionIsHostScoped() throws {
         let current = try XCTUnwrap(URL(string: "https://careers.example.com/jobs"))
         let host = applicationBrowserPopupPermissionHost(current)

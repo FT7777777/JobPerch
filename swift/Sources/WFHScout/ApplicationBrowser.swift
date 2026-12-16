@@ -227,6 +227,44 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func hidePopup() { popup?.window?.orderOut(nil) }
 
+    /// A deliberately opened GET page shares this window's website data store,
+    /// including its ephemeral store in private mode. It has no script opener.
+    func openSeparatePage(_ url: URL) {
+        guard !closed, !isPopup, applicationBrowserURLAllowed(url) else { return }
+        guard popup == nil else {
+            message = "A separate window is already open. Close it before opening another page."
+            showPopup()
+            return
+        }
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = webView.configuration.websiteDataStore
+        let child = ApplicationWebSession(url: url, persistent: persistent,
+                                          suppliedConfiguration: configuration, onExternal: onExternal,
+                                          onVisit: { _ in })
+        // Share the already-compiled optional rule list without sharing a
+        // user-content controller or introducing a script bridge.
+        if let rules = trackerRules {
+            child.webView.configuration.userContentController.add(rules)
+            child.trackerProtectionEnabled = true
+        }
+        installPopup(child)
+        child.navigate(url.absoluteString)
+    }
+
+    private func installPopup(_ child: ApplicationWebSession) {
+        let token = UUID()
+        let controller = ApplicationPopupWindow(session: child) { [weak self] in
+            guard let self, self.popupToken == token else { return }
+            self.popup = nil
+            self.popupToken = nil
+            self.hasPopup = false
+        }
+        popup = controller
+        popupToken = token
+        hasPopup = true
+        showPopup()
+    }
+
     private func permitsPopupNavigation(_ url: URL) -> Bool {
         applicationBrowserURLAllowed(url) ||
             (isPopup && !popupHasCommittedHTTPS && applicationBrowserBlankPopupAddress(url))
@@ -529,6 +567,15 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 decisionHandler(.download)
                 return
             }
+            if action.targetFrame?.isMainFrame == true, !isPopup,
+               action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+               action.modifierFlags.contains(.command) || action.buttonNumber == 2,
+               browserSeparateGETAllowed(url: url, method: action.request.httpMethod,
+                                         hasBody: action.request.httpBody != nil || action.request.httpBodyStream != nil) {
+                decisionHandler(.cancel)
+                openSeparatePage(url)
+                return
+            }
             if action.targetFrame == nil {
                 guard !closed, !isPopup, popup == nil else {
                     message = "Separate window blocked. Close the current popup, enable sign-in popups in browser tools, or use your external browser."
@@ -557,17 +604,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         let child = ApplicationWebSession(url: url, persistent: persistent,
                                           suppliedConfiguration: configuration, onExternal: onExternal,
                                           onVisit: { _ in })
-        let token = UUID()
-        let controller = ApplicationPopupWindow(session: child) { [weak self] in
-            guard let self, self.popupToken == token else { return }
-            self.popup = nil
-            self.popupToken = nil
-            self.hasPopup = false
-        }
-        popup = controller
-        popupToken = token
-        hasPopup = true
-        showPopup()
+        installPopup(child)
         return child.webView
     }
 
@@ -1135,6 +1172,9 @@ struct ApplicationBrowserView: View {
                 Button("Actual size") { session.setZoom(1) }
                 Divider()
                 Button("Copy current address") { copyText(session.address.absoluteString) }
+                Button("Open current page separately") { session.openSeparatePage(session.address) }
+                    .disabled(session.hasPopup || session.trackerProtectionUpdating)
+                Text("Command-click a link to open it separately without leaving the application.")
                 Button("Reload without cache") { requestPageReset(.withoutCache) }
                 Button("Retry as a fresh page") { requestPageReset(.freshPage) }
                 Divider()

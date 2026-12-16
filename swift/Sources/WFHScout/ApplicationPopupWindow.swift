@@ -8,6 +8,7 @@ import WebKit
 final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
     private let session: ApplicationWebSession
     private let onClose: () -> Void
+    private var confirmingClose = false
 
     init(session: ApplicationWebSession, onClose: @escaping () -> Void) {
         self.session = session
@@ -16,7 +17,7 @@ final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
                               styleMask: [.titled, .closable, .resizable, .miniaturizable],
                               backing: .buffered, defer: false)
         window.identifier = NSUserInterfaceItemIdentifier("WFHbook.ApplicationPopup")
-        window.title = "Application website — separate window"
+        window.title = session.persistent ? "Application website — separate window" : "Private application — separate window"
         window.minSize = NSSize(width: 480, height: 380)
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: ApplicationPopupView(session: session))
@@ -26,6 +27,22 @@ final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard session.downloading else { return true }
+        guard !confirmingClose, sender.attachedSheet == nil else { return false }
+        confirmingClose = true
+        let alert = NSAlert()
+        alert.messageText = "Close and cancel the download?"
+        alert.informativeText = "An active download will be canceled."
+        alert.addButton(withTitle: "Keep open")
+        alert.addButton(withTitle: "Close window")
+        alert.beginSheetModal(for: sender) { [weak self, weak sender] result in
+            self?.confirmingClose = false
+            if result == .alertSecondButtonReturn { sender?.close() }
+        }
+        return false
+    }
 
     func windowWillClose(_ notification: Notification) {
         session.shutdown()
@@ -62,9 +79,30 @@ private struct ApplicationPopupView: View {
                 Text(session.waitingForPopupDestination ? "Waiting for sign-in site" : (session.address.host ?? "Website"))
                     .font(.headline).lineLimit(1).textSelection(.enabled)
             }.padding(12)
-            Text(session.address.absoluteString).font(.caption)
-                .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12)
+            HStack(spacing: 8) {
+                Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
+                    .disabled(!session.canGoBack).help("Back")
+                    .keyboardShortcut("[", modifiers: .command)
+                Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
+                    .disabled(!session.canGoForward).help("Forward")
+                    .keyboardShortcut("]", modifiers: .command)
+                Button {
+                    if session.loading { session.stopPage() }
+                    else { confirmRetry = true }
+                } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
+                    .disabled(session.waitingForPopupDestination)
+                    .help(session.loading ? "Stop" : "Retry page")
+                Text(session.address.absoluteString).font(.caption)
+                    .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { copyText(session.address.absoluteString) } label: { Image(systemName: "doc.on.doc") }
+                    .help("Copy page address").disabled(session.waitingForPopupDestination)
+            }.padding(.horizontal, 12)
+                .confirmationDialog("Retry this page?", isPresented: $confirmRetry) {
+                    Button("Retry page") { session.retryPage() }
+                } message: {
+                    Text("Unsaved information may be lost. The page will be requested again without replaying a form submission.")
+                }
             Label(session.waitingForPopupDestination
                   ? "Waiting for an HTTPS destination. Do not enter credentials on a blank page."
                   : "Verify the website before entering credentials. Your original application remains open.",
@@ -85,11 +123,6 @@ private struct ApplicationPopupView: View {
                         Button("Dismiss") { session.dismissPageMessage() }
                     }
                 }.padding(8)
-                    .confirmationDialog("Retry this page?", isPresented: $confirmRetry) {
-                        Button("Retry page") { session.retryPage() }
-                    } message: {
-                        Text("Unsaved information may be lost. The page will be requested again without replaying a form submission.")
-                    }
             }
             if let status = session.downloadStatus {
                 HStack {
