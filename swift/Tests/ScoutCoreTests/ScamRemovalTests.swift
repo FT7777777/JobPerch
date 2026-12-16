@@ -1,0 +1,64 @@
+import XCTest
+@testable import ScoutCore
+
+final class ScamRemovalTests: XCTestCase {
+    func testCriticalRequestsBlockedFromTrustedAndDirectSources() {
+        var settings = Settings()
+        settings.requirePay = false
+        settings.categories = Categories.all
+        settings.trustCompanies = ["Acme"]
+        settings.scamLevel = "relaxed"
+        let context = ScanContext(settings: settings)
+        var raw = Raw(id: "critical", title: "Customer Service Representative")
+        raw.remote = true
+        raw.workplace = "remote"
+        raw.url = "https://example.com/jobs/1"
+        for text in ["Send us your verification code", "Pay a fee to withdraw your earnings"] {
+            raw.desc = text
+            for board in [true, false] {
+                let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)
+                XCTAssertNil(result.0)
+                XCTAssertTrue(result.1.hasPrefix("possible scam:"), result.1)
+            }
+        }
+        raw.desc = "Answer customer questions from home."
+        XCTAssertNotNil(evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false).0)
+    }
+
+    func testRejectedOldResultCannotReturnAfterPartialSearch() {
+        let old = Job(id: "old", title: "Support Agent", company: "Acme")
+        let other = Job(id: "other", title: "Claims Processor", company: "Acme")
+        let approved = Job(id: "approved", title: "Support Agent", company: "Acme")
+        let rejected: Set<String> = [resultSafetyKey(company: " ACME ", title: "Support Agent")]
+        XCTAssertEqual(mergePartialResults([], previous: [old, other], rejected: rejected).map(\.id), ["other"])
+        XCTAssertEqual(mergePartialResults([approved], previous: [old, other], rejected: rejected).map(\.id), ["approved", "other"])
+    }
+
+    func testCachedScamsAndExpiredJobsAreRemoved() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var job = Job(id: "cached", title: "Support Agent", company: "Acme")
+        job.url = "https://example.com/jobs/1"
+        XCTAssertNil(cachedResultIssue(job, now: now))
+        job.snippet = "Pay a fee to withdraw your earnings"
+        XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("possible scam:") == true)
+        job.snippet = "This position has been filled."
+        XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("closed:") == true)
+        job.snippet = ""
+        job.closes = now.addingTimeInterval(-60)
+        XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("closed:") == true)
+        job.closes = now.addingTimeInterval(3600)
+        XCTAssertNil(cachedResultIssue(job, now: now))
+    }
+
+    func testResolvedDestinationsCannotHideUnsafeLinks() {
+        for link in ["https://company.example@evil.example/apply",
+                     "http://example.com/job", "https://example.com:8443/job", ""] {
+            XCTAssertNotNil(unsafeApplicationLink(link), link)
+        }
+        XCTAssertNil(unsafeApplicationLink("https://example.com:443/jobs/1"))
+        var job = Job(id: "resolved", title: "Support", company: "Acme")
+        job.url = "https://example.com/jobs/1"
+        job.followUrl = "https://example.com@evil.example/"
+        XCTAssertNotNil(cachedResultIssue(job, now: Date()))
+    }
+}
