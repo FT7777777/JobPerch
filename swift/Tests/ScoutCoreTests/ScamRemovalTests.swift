@@ -13,7 +13,9 @@ final class ScamRemovalTests: XCTestCase {
         raw.remote = true
         raw.workplace = "remote"
         raw.url = "https://example.com/jobs/1"
-        for text in ["Send us your verification code", "Pay a fee to withdraw your earnings"] {
+        for text in ["Send us your verification code", "Pay a fee to withdraw your earnings",
+                     "Use your personal bank account to receive company payments",
+                     "Send us the gift card redemption codes"] {
             raw.desc = text
             for board in [true, false] {
                 let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)
@@ -23,6 +25,19 @@ final class ScamRemovalTests: XCTestCase {
         }
         raw.desc = "Answer customer questions from home."
         XCTAssertNotNil(evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false).0)
+    }
+
+    func testNormalEquipmentAndSafetyNoticesAreNotCriticalScams() {
+        let title = "Customer Service Representative"
+        for text in ["We will send you a laptop and headset.",
+                     "Never use your personal bank account to receive company payments.",
+                     "We will never ask you to send us the gift card redemption codes."] {
+            let result = scamScore(title: title, desc: text, company: "Acme", pay: "", category: Cat.service)
+            XCTAssertNil(criticalScamWarning(result.why), text)
+            XCTAssertFalse(result.why.contains("equipment payment setup"), text)
+        }
+        let bad = scamScore(title: title, desc: "We will send you a check.", company: "Acme", pay: "", category: Cat.service)
+        XCTAssertTrue(bad.why.contains("equipment payment setup"))
     }
 
     func testRejectedOldResultCannotReturnAfterPartialSearch() {
@@ -40,6 +55,10 @@ final class ScamRemovalTests: XCTestCase {
         job.url = "https://example.com/jobs/1"
         XCTAssertNil(cachedResultIssue(job, now: now))
         job.snippet = "Pay a fee to withdraw your earnings"
+        XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("possible scam:") == true)
+        job.snippet = "Use your personal bank account to process company payments"
+        XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("possible scam:") == true)
+        job.snippet = "Email us the gift card PINs"
         XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("possible scam:") == true)
         job.snippet = "This position has been filled."
         XCTAssertTrue(cachedResultIssue(job, now: now)?.hasPrefix("closed:") == true)

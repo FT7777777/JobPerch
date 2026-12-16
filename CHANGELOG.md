@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.44 — Dec 16, 2026
+- **Critical fraud screening.** Explicit requests to route business funds through your personal bank account or share gift card redemption codes are now blocked across all sources, including trusted employers and retained search results.
+- **Fewer false equipment warnings.** A promise to send a laptop or computer alone no longer triggers the equipment-payment warning; checks and requests for upfront payment still do.
+- Adds regression coverage for fraudulent requests, cached results, legitimate equipment and common safety notices. Includes pending 2.3.32–2.3.43 improvements.
+
 ## 2.3.43 — Dec 16, 2026
 - **Titles and companies stand out.** Job titles are larger and bold, company names have their own prominent line, and location and rating sit underneath. Company badges are larger, with matching typography improvements in Top Picks and Apply mode.
 - **More information on hover.** Job cards show fuller summaries and source details. Company names show verification context. Pay, dates, location, application effort and source labels explain their meaning.
