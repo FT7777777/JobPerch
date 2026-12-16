@@ -53,7 +53,11 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertTrue(applicationBrowserPopupAllowed(url, userAction: true, allowScripts: false))
         XCTAssertFalse(applicationBrowserPopupAllowed(url, userAction: false, allowScripts: false))
         XCTAssertTrue(applicationBrowserPopupAllowed(url, userAction: false, allowScripts: true))
-        for address in ["about:blank", "http://example.com", "https://localhost/"] {
+        let blank = try XCTUnwrap(URL(string: "about:blank"))
+        XCTAssertTrue(applicationBrowserPopupAllowed(blank, userAction: false, allowScripts: true))
+        XCTAssertFalse(applicationBrowserPopupAllowed(blank, userAction: true, allowScripts: false))
+        XCTAssertFalse(applicationBrowserURLAllowed(blank))
+        for address in ["about:blank#other", "about:srcdoc", "data:text/html,test", "http://example.com", "https://localhost/"] {
             XCTAssertFalse(applicationBrowserPopupAllowed(try XCTUnwrap(URL(string: address)), userAction: true, allowScripts: true))
         }
     }

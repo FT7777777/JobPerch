@@ -31,10 +31,10 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
                               backing: .buffered, defer: false)
         window.title = "Apply · " + job.company
         window.minSize = NSSize(width: 760, height: 520)
-        window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: content)
-        window.center()
+        if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
+        window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
         super.init(window: window)
         window.delegate = self
     }
@@ -46,6 +46,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         if window?.isMiniaturized == true { window?.deminiaturize(nil) }
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
+        session.showPopup()
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -82,7 +83,28 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var closed = false
     private let isPopup: Bool
     private var popup: ApplicationPopupWindow?
+    private var popupToken: UUID?
+    private var popupHasCommittedHTTPS = false
+    @Published private(set) var hasPopup = false
     @Published var allowScriptPopups = false
+
+    var waitingForPopupDestination: Bool {
+        isPopup && applicationBrowserBlankPopupAddress(address)
+    }
+
+    func showPopup() {
+        guard let popup else { return }
+        if popup.window?.isMiniaturized == true { popup.window?.deminiaturize(nil) }
+        popup.showWindow(nil)
+        popup.window?.makeKeyAndOrderFront(nil)
+    }
+
+    func hidePopup() { popup?.window?.orderOut(nil) }
+
+    private func permitsPopupNavigation(_ url: URL) -> Bool {
+        applicationBrowserURLAllowed(url) ||
+            (isPopup && !popupHasCommittedHTTPS && applicationBrowserBlankPopupAddress(url))
+    }
 
     init(url: URL, persistent: Bool, suppliedConfiguration: WKWebViewConfiguration? = nil,
          onVisit: @escaping (URL) -> Void) {
@@ -94,7 +116,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         let configuration = suppliedConfiguration ?? WKWebViewConfiguration()
         if suppliedConfiguration == nil {
             configuration.websiteDataStore = persistent ? .default() : .nonPersistent()
-            configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+            // Route script requests to the UI delegate, which rejects them
+            // unless this specific application window has opted in.
+            configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
         }
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
@@ -130,6 +154,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         closed = true
         popup?.close()
         popup = nil
+        popupToken = nil
+        hasPopup = false
         activeDownload?.cancel { _ in }
         activeDownload = nil
         observations.removeAll()
@@ -268,7 +294,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         guard !closed else { return }
         loadProgress = min(1, max(0, webView.estimatedProgress))
         pageTitle = webView.title ?? ""
-        if let url = webView.url, applicationBrowserURLAllowed(url) { address = url }
+        if let url = webView.url, permitsPopupNavigation(url) { address = url }
         canGoBack = webView.canGoBack
         canGoForward = webView.canGoForward
         loading = webView.isLoading
@@ -278,7 +304,16 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         // Check top-level destinations and new windows, including redirects.
         if action.targetFrame?.isMainFrame != false {
-            guard let url = action.request.url, applicationBrowserURLAllowed(url) else {
+            guard let url = action.request.url else {
+                decisionHandler(.cancel)
+                return
+            }
+            let explicit = action.navigationType == .linkActivated || action.navigationType == .formSubmitted
+            let scriptAllowed = allowScriptPopups && action.sourceFrame.isMainFrame
+            let permitted = action.targetFrame == nil
+                ? applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: scriptAllowed)
+                : permitsPopupNavigation(url)
+            guard permitted else {
                 message = "This navigation was blocked. The application browser only opens supported HTTPS addresses."
                 decisionHandler(.cancel)
                 return
@@ -288,9 +323,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 return
             }
             if action.targetFrame == nil {
-                let explicit = action.navigationType == .linkActivated || action.navigationType == .formSubmitted
-                guard !closed, !isPopup, popup == nil,
-                      applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: allowScriptPopups) else {
+                guard !closed, !isPopup, popup == nil else {
                     message = "Separate window blocked. Close the current popup, enable sign-in popups in browser tools, or use your external browser."
                     decisionHandler(.cancel)
                     return
@@ -305,9 +338,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         let explicit = navigationAction.navigationType == .linkActivated || navigationAction.navigationType == .formSubmitted
+        let scriptAllowed = allowScriptPopups && navigationAction.sourceFrame.isMainFrame
         guard !closed, !isPopup, popup == nil, navigationAction.targetFrame == nil,
               let url = navigationAction.request.url,
-              applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: allowScriptPopups) else {
+              applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: scriptAllowed) else {
             message = "Separate window blocked. Use your external browser if needed."
             return nil
         }
@@ -315,12 +349,17 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         // website data store, including a private parent's ephemeral session.
         let child = ApplicationWebSession(url: url, persistent: persistent,
                                           suppliedConfiguration: configuration, onVisit: { _ in })
+        let token = UUID()
         let controller = ApplicationPopupWindow(session: child) { [weak self] in
-            self?.popup = nil
+            guard let self, self.popupToken == token else { return }
+            self.popup = nil
+            self.popupToken = nil
+            self.hasPopup = false
         }
         popup = controller
-        controller.showWindow(nil)
-        controller.window?.makeKeyAndOrderFront(nil)
+        popupToken = token
+        hasPopup = true
+        showPopup()
         return child.webView
     }
 
@@ -331,7 +370,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if response.isForMainFrame {
-            guard let url = response.response.url, applicationBrowserURLAllowed(url) else {
+            guard let url = response.response.url, permitsPopupNavigation(url) else {
                 message = "An unsupported application destination was blocked."
                 decisionHandler(.cancel)
                 return
@@ -352,7 +391,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         refreshState()
         loading = true
     }
-    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { refreshState() }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if isPopup, let url = webView.url, applicationBrowserURLAllowed(url) {
+            popupHasCommittedHTTPS = true
+        }
+        refreshState()
+    }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refreshState()
         loading = false
@@ -484,10 +528,16 @@ struct ApplicationBrowserView: View {
                     .keyboardShortcut("w", modifiers: .command)
                     .help("Close application browser and return to WFHbook (⌘W)")
                 Button {
+                    session.hidePopup()
                     session.webView.window?.orderOut(nil)
                     model.returnToJobWorkspace()
                 } label: { Label("Keep open", systemImage: "rectangle.on.rectangle") }
                     .help("Return to the job list without closing this application or discarding its form")
+                if session.hasPopup {
+                    Button { session.showPopup() } label: {
+                        Image(systemName: "rectangle.on.rectangle")
+                    }.help("Bring the sign-in window forward")
+                }
                 if model.openApplicationJobs.count > 1 {
                     ApplicationWindowMenu(compact: true)
                 }
@@ -647,6 +697,9 @@ struct ApplicationBrowserView: View {
                     Button("Reload without cache") { session.webView.reloadFromOrigin() }
                     Divider()
                     Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
+                    if session.hasPopup {
+                        Button("Show sign-in window") { session.showPopup() }
+                    }
                     Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
                     Button("Open original job in external browser") {
                         model.openApplicationInExternalBrowser(session.originalURL, job: job)

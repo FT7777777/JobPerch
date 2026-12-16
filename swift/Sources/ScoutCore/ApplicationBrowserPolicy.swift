@@ -61,5 +61,12 @@ public func applicationBrowserHasInternationalHost(_ url: URL) -> Bool {
 /// Separate windows require an eligible HTTPS destination and either an
 /// explicit navigation action or the user's per-window opt-in.
 public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowScripts: Bool) -> Bool {
-    applicationBrowserURLAllowed(url) && (userAction || allowScripts)
+    if applicationBrowserBlankPopupAddress(url) { return allowScripts }
+    return applicationBrowserURLAllowed(url) && (userAction || allowScripts)
+}
+
+/// Only the exact empty bootstrap page is supported. It is not a valid main
+/// application address and is permitted solely inside an opted-in child.
+public func applicationBrowserBlankPopupAddress(_ url: URL) -> Bool {
+    url.absoluteString == "about:blank"
 }

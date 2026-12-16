@@ -45,13 +45,15 @@ private struct ApplicationPopupView: View {
                     Label("Close window", systemImage: "xmark.circle")
                 }.buttonStyle(.borderedProminent).keyboardShortcut("w", modifiers: .command)
                 Spacer()
-                Text(session.address.host ?? "Website")
+                Text(session.waitingForPopupDestination ? "Waiting for sign-in site" : (session.address.host ?? "Website"))
                     .font(.headline).lineLimit(1).textSelection(.enabled)
             }.padding(12)
             Text(session.address.absoluteString).font(.caption)
                 .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12)
-            Label("Verify the website before entering credentials. Your original application remains open.",
+            Label(session.waitingForPopupDestination
+                  ? "Waiting for an HTTPS destination. Do not enter credentials on a blank page."
+                  : "Verify the website before entering credentials. Your original application remains open.",
                   systemImage: "exclamationmark.shield")
                 .font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(12)

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.12 — Dec 16, 2026
+- **More compatible sign-in windows.** Site-requested popup opt-in now reaches WebKit's delegate policy. Explicitly opted-in main-frame requests can start with the exact about:blank bootstrap page before navigating to an eligible HTTPS site. Main application windows, nested popups and unsupported final destinations remain blocked.
+- **Popup management.** Bring an active sign-in window forward from the toolbar, hide it with Keep open, and restore it with the original application. Close callbacks are matched by identity to avoid stale window references.
+- **Window restoration.** Restore the saved browser frame before centering a new window.
+- Expanded regression tests for blank bootstrap and disallowed popup destinations. Native macOS compilation and real-world authentication testing are still required.
+
 ## 2.4.11 — Dec 16, 2026
 - **Separate sign-in and website windows.** Eligible HTTPS popup requests now open in a native child window using WebKit's supplied configuration, preserving the opener and its website session without replacing the original application form.
 - **Bounded popup behavior.** One child window per application, no nested popups. Site-requested script popups require per-window opt-in in browser tools and are still subject to WebKit's popup policies. Unsupported destinations, including blank bootstrap windows, remain blocked.
