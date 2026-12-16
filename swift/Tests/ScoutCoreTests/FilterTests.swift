@@ -467,6 +467,17 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(unrealisticPay("$80,000–$140,000/yr"))
     }
 
+    func testMinimumPayWithSalaryCeilings() {
+        XCTAssertTrue(belowMinimumPay("Up to $18/hr", minimum: 20))
+        XCTAssertFalse(belowMinimumPay("Up to $25/hr", minimum: 20))
+        XCTAssertFalse(belowMinimumPay("Up to $20/hr", minimum: 20))
+        XCTAssertTrue(belowMinimumPay("Up to $31,200/yr", minimum: 20))
+        XCTAssertTrue(belowMinimumPay("$18–$25/hr", minimum: 20))
+        XCTAssertFalse(belowMinimumPay("$20–$25/hr", minimum: 20))
+        XCTAssertFalse(belowMinimumPay("", minimum: 20))
+        XCTAssertFalse(belowMinimumPay("Up to $18/hr", minimum: 0))
+    }
+
     func testMalformedAndMaximumOnlyPay() {
         XCTAssertEqual(formatRange(.nan, 25, interval: "hour"), "")
         XCTAssertEqual(formatRange(20, .infinity, interval: "hour"), "")
