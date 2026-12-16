@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.31 — Dec 16, 2026
+- **Searches are much faster.** Checking each posting (whether it's open to US residents, scam signs, requirements, state limits, in-person days and more) now takes about a seventh of the time. In a test with 3,000 postings it dropped from about 25 seconds to under 4.
+  - Postings from a job board or a big employer are now checked on all of your Mac's processor cores at once, not one at a time. Macs with more cores gain the most.
+  - The check for jobs open only outside the US was the slowest step. It now first looks for a place name (Canada, the UK, India…) and skips the rest when there isn't one, which makes it 25 times faster. The state-limit, in-person and requirements checks work the same way now.
+  - Each posting gets one scam check instead of two.
+- Hiding a job and other clicks feel quicker too: the list updates in about a third of the time it took two versions ago.
+
 ## 2.3.30 — Dec 16, 2026
 - **Faster all around.** Measured with 3,000 jobs:
   - **Searching for jobs:** reading each posting (scam checks, skills, requirements) takes about 40% less work. The scam check is twice as fast, and finding skills is 3 times faster. Each check now skips postings that don't contain any of its key words, and each posting is converted for the pattern engine once instead of once per check.
