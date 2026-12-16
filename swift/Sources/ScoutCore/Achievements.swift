@@ -148,7 +148,7 @@ private func family(_ key: String, _ group: String, _ icon: String, _ goals: [In
                       "favapplied", "lowcomp", "checks", "followups", "covernotes",
                       "prep", "thanks", "applymode"].contains(key)
                      || key.hasPrefix("type-") || key.hasPrefix("pay")
-        let g = easier ? max(1, (originalGoal + 1) / 2) : originalGoal
+        let g = easier ? max(1, (originalGoal + 2) / 3) : originalGoal
         let name = i < names.count ? names[i] : "\(base) \(roman(i + 1))"
         return Def(id: "\(key)-\(originalGoal)", icon: icon, name: name, desc: desc(g), goal: g, group: group, tier: i + 1, have: have)
     }
@@ -183,9 +183,9 @@ private let allDefs: [Def] = {
         d.append(Def(id: id, icon: icon, name: name, desc: desc, goal: goal, group: group, tier: tier, have: have))
     }
     orig("search1", "magnifyingglass", "First Scout", "Run your first search", 1, "Searching", 1, { $0.searches })
-    orig("search10", "safari", "Regular Scout", "Run 10 searches", 10, "Searching", 3, { $0.searches })
-    orig("search50", "antenna.radiowaves.left.and.right", "Dedicated Scout", "Run 50 searches", 50, "Searching", 5, { $0.searches })
-    orig("search100", "mountain.2", "Master Scout", "Run 100 searches", 100, "Searching", 6, { $0.searches })
+    orig("search10", "safari", "Regular Scout", "Run 5 searches", 5, "Searching", 3, { $0.searches })
+    orig("search50", "antenna.radiowaves.left.and.right", "Dedicated Scout", "Run 15 searches", 15, "Searching", 5, { $0.searches })
+    orig("search100", "mountain.2", "Master Scout", "Run 30 searches", 30, "Searching", 6, { $0.searches })
     orig("app1", "paperplane", "Shot Taken", "Apply to your first job", 1, "Applying", 1, { $0.total })
     orig("app5", "hand.raised", "High Five", "Apply to 5 jobs", 5, "Applying", 3, { $0.total })
     orig("app10", "10.circle", "Ten Down", "Apply to 10 jobs", 10, "Applying", 4, { $0.total })
@@ -389,6 +389,32 @@ private let allDefs: [Def] = {
                 names: ["Ready to Talk", "Building Confidence", "Prepared and Present"],
                 { "Add notes to at least \($0) applications and open interview preparation at least \($0) times" },
                 { min($0.notes, $0.counters[Counter.prepOpened] ?? 0) })
+
+    // Small routines and flexible days use existing counters and application history.
+    d += family("path-organized", "Applying", "note.text", [1, 2, 4],
+                names: ["Keeping Track","Clear Records","Follow-Up Ready"],
+                { "Add notes to at least \($0) applications and follow up on at least \($0) applications" }, { min($0.notes, $0.followUps) })
+    d += family("path-checksave", "Staying safe", "checkmark.shield", [1, 2, 4],
+                names: ["Check Before You Leap","Careful Choices","Thoughtful Shortlist"],
+                { "Use Check a Job at least \($0) times and save at least \($0) jobs" }, { min($0.counters[Counter.jobChecks] ?? 0, $0.counters[Counter.saved] ?? 0) })
+    d += family("path-favorites", "Your setup", "heart", [1, 2, 4],
+                names: ["Know Your Options","Personal Picks","Your Kind of Work"],
+                { "Favorite at least \($0) companies and save at least \($0) jobs" }, { min($0.counters[Counter.favorited] ?? 0, $0.counters[Counter.saved] ?? 0) })
+    d += family("path-personal", "Applying", "envelope.open", [1, 2, 4],
+                names: ["Make It Personal","A Little Extra","Personal Approach"],
+                { "Copy at least \($0) cover notes and apply to at least \($0) jobs" }, { min($0.counters[Counter.coverNotes] ?? 0, $0.total) })
+    d += family("path-courtesy", "Interviews & offers", "envelope", [1, 2, 4],
+                names: ["Good Preparation","Ready and Grateful","Thoughtful Candidate"],
+                { "Open interview preparation at least \($0) times and copy at least \($0) thank-you notes" }, { min($0.counters[Counter.prepOpened] ?? 0, $0.counters[Counter.thankYous] ?? 0) })
+    d += family("path-plan", "Your setup", "bookmark", [1, 2, 4],
+                names: ["A Simple Plan","Getting Organized","Plans in Motion"],
+                { "Save at least \($0) jobs and add notes to at least \($0) applications" }, { min($0.counters[Counter.saved] ?? 0, $0.notes) })
+    d += family("path-steady", "Big days", "sun.max", [3, 4, 7],
+                names: ["Your Own Pace","Room to Breathe","Progress Over Time"],
+                { "Apply on \($0) different days, with breaks allowed" }, { $0.activeDays })
+    d += family("path-explore", "Searching", "safari", [1, 2, 4],
+                names: ["Look Around","Wider View","More Possibilities"],
+                { "Run at least \($0) searches and open at least \($0) searches in More Job Sites" }, { min($0.searches, $0.counters[Counter.sitesOpened] ?? 0) })
     return d
 }()
 
@@ -406,12 +432,12 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         if isNew { fresh.append(a) }
         all.append(a)
     }
-    // Category milestones require five badges. Existing completion unlocks stay earned.
+    // Category milestones require three badges. Existing completion unlocks stay earned.
     var completions: [Achievement] = []
     for (g, c) in completionBadges {
         let inGroup = all.filter { $0.group == g }
         guard !inGroup.isEmpty else { continue }
-        let target = min(5, inGroup.count)
+        let target = min(3, inGroup.count)
         let earned = inGroup.filter { $0.unlocked != nil }.count
         let id = "complete-" + slug(g)
         var when = state.unlocked[id]
@@ -426,7 +452,7 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
     var when = state.unlocked[overallBadgeID]
     var overallNew = false
     if when == nil && done >= completions.count { when = now; state.unlocked[overallBadgeID] = now; overallNew = true }
-    let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn 5 badges in every category",
+    let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn 3 badges in every category",
                               goal: completions.count, have: min(done, completions.count), unlocked: when, group: completionGroup, tier: 11)
     if overallNew { fresh.append(overall) }
     return ([overall] + completions + all, fresh)
