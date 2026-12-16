@@ -56,7 +56,7 @@ struct WFHScoutApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Search") {
-                Button("Find Jobs") { model.search() }.keyboardShortcut("r").disabled(model.searching)
+                Button(model.settings.searchButtonTitle) { model.search() }.keyboardShortcut("r").disabled(model.searching)
                 Button("Stop Search") { model.stop() }.keyboardShortcut(".").disabled(!model.searching)
                 Divider()
                 Button("Re-check Companies With Problems") { model.search(problemsOnly: true) }.disabled(model.searching)

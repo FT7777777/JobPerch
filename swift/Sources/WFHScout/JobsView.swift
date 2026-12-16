@@ -42,7 +42,7 @@ struct JobsView: View {
                 } else if jobs.isEmpty {
                     ContentUnavailableView(model.results.isEmpty ? "No jobs yet" : "No jobs match",
                                            systemImage: "magnifyingglass",
-                                           description: Text(model.results.isEmpty ? "Click Find Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "No results match. Run Find Jobs after changing work arrangements, or adjust your filters."))
+                                           description: Text(model.results.isEmpty ? "Click \(model.settings.searchButtonTitle) above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "No results match. Run a new search after changing work arrangements, or adjust your filters."))
                         .padding(.top, 40)
                 } else {
                     if grouped {
@@ -199,8 +199,9 @@ struct ProgressCard: View {
             } else {
                 HStack(spacing: 14) {
                     Button { model.search() } label: {
-                        Label("Find Jobs", systemImage: "magnifyingglass")
-                            .font(.sTitle3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
+                        Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass")
+                            .font(.sTitle3.bold()).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 10).padding(.vertical, 4)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.extraLarge)
                     .help("Search every company and job board for new jobs (⌘R). You can also pull down firmly from the top of the Jobs page, then release.")
@@ -718,7 +719,7 @@ struct WorkModePicker: View {
                 }))
                 .toggleStyle(.checkbox)
                 .disabled(modes == [mode])
-                .help(modes == [mode] ? "Select another arrangement before clearing this one." : "Run Find Jobs to include newly selected arrangements.")
+                .help(modes == [mode] ? "Select another arrangement before clearing this one." : "Run a new search to include newly selected arrangements.")
             }
         }
     }
@@ -776,7 +777,7 @@ struct FiltersPanel: View {
             HStack {
                 Text("Job types, state and dates apply to the next search.").font(.sCaption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Search now") { model.search() }.disabled(model.searching)
+                Button(model.settings.searchButtonTitle) { model.search() }.disabled(model.searching)
             }
         }
         .formStyle(.grouped)
@@ -1112,7 +1113,7 @@ struct WelcomeCard: View {
             Text("Welcome to JobPerch").font(.sLargeTitle.bold())
             Text("Jobs open to applicants in \(Home.name), straight from employers' own career sites.")
                 .font(.sTitle3).foregroundStyle(.secondary)
-            step(1, "magnifyingglass", "Click Find Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
+            step(1, "magnifyingglass", "Click " + model.settings.searchButtonTitle, "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
             step(2, "star", "Pick the best ones", "Jobs are rated up to 6 stars. Use Filters to narrow the list, and the bookmark to save jobs for later.")
             step(3, "checkmark.circle", "Apply and keep track", "Apply opens the employer's own page. Mark jobs as applied to track them and earn achievements.")
             HStack(spacing: 12) {

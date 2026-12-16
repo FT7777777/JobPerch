@@ -4,6 +4,7 @@ Every version installs itself automatically. To install fresh, download the late
 
 ## 2.5.0 — Dec 16, 2026
 - **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.
+- **Search button follows your choices.** Its label names the selected work arrangements and shows Find All Jobs when all three are selected.
 - **Choose where you work.** Select Remote, Hybrid, In-office or any combination on Jobs, then click Find Jobs. Remote stays selected by default. Hybrid and in-office postings must list your state. Check the city before applying.
 - **More places to search.** Added 16 employers, 10 browser searches, Jobs Every Hour feeds and state searches for The Muse and USAJOBS. Automatic discovery uses your work arrangements and state.
 - **Distinct listings.** Keep openings with the same employer and title separate when work arrangements or office locations differ.

@@ -237,6 +237,12 @@ public struct Settings: Codable, Hashable, Sendable {
     public var excludeWords: [String] = []
     public var extraKeywords: [String] = []
     public var workModes: Set<WorkMode> = [.remote]
+    public var searchButtonTitle: String {
+        let selected = WorkMode.allCases.filter { workModes.contains($0) }
+        if selected.count == WorkMode.allCases.count { return "Find All Jobs" }
+        if selected.isEmpty { return "Find Jobs" }
+        return "Find " + selected.map(\.rawValue).joined(separator: " & ") + " Jobs"
+    }
     public var minPayHourly: Double = 0
     public var notify = true
     public var includeSenior = false
