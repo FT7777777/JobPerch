@@ -394,6 +394,8 @@ func tierColors(_ tier: Int) -> [Color] {
 
 struct BadgeView: View {
     let a: Achievement
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
     var body: some View {
         let on = a.unlocked != nil
         VStack(alignment: .leading, spacing: 8) {
@@ -423,6 +425,9 @@ struct BadgeView: View {
         .padding(14)
         .glassCard()
         .opacity(on ? 1 : 0.75)
+        .scaleEffect(hovering && !reduceMotion ? 1.025 : 1)
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.68), value: hovering)
+        .onHover { hovering = $0 }
         .help(a.desc)
     }
 

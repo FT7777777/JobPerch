@@ -296,6 +296,7 @@ struct JobRow: View {
     let job: Job
     let showCategory: Bool
     @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var expanded: Bool { model.expandedJobs.contains(job.id) }
 
     var body: some View {
@@ -346,11 +347,13 @@ struct JobRow: View {
                         .help("Open the application link in your browser.\n" + j.applyURL)
                     Button { model.toggleSaved(j) } label: {
                         Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
+                            .symbolEffect(.bounce, value: !reduceMotion && model.isSaved(j))
                     }
                     .controlSize(.large)
                     .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
                     Button { model.toggleCompare(j) } label: {
                         Image(systemName: model.isComparing(j) ? "rectangle.split.3x1.fill" : "rectangle.split.3x1")
+                            .symbolEffect(.bounce, value: !reduceMotion && model.isComparing(j))
                     }
                     .controlSize(.large)
                     .help(model.isComparing(j) ? "Picked for comparing — click to remove" : "Compare side by side (pick 2 or 3 jobs)")
@@ -394,6 +397,9 @@ struct JobRow: View {
         .contentShape(Rectangle())
         // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
         .onTapGesture { model.selectedJob = j.id; model.toggleExpanded(j.id) }
+        .scaleEffect(hovering && !expanded && !reduceMotion ? 1.004 : 1)
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.70), value: hovering)
+        .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.78), value: expanded)
         .onHover { hovering = $0 }
         .help(jobHoverSummary(j) + "\n\nClick to " + (expanded ? "hide" : "show") + " job details.")
         .contextMenu {

@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import ScoutCore
 
 typealias ScoutSettings = ScoutCore.Settings
@@ -180,6 +181,8 @@ struct PageHeader: View {
 /// Big, easy-to-click sidebar rows: the icon in a colored rounded square, like System Settings.
 struct SidebarRow: View {
     let item: SidebarItem
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
     var body: some View {
         let f: CGFloat = TextScale.factor
         let side: CGFloat = 30 * f
@@ -189,15 +192,20 @@ struct SidebarRow: View {
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
+                .scaleEffect(hovering && !reduceMotion ? 1.08 : 1)
+                .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.60), value: hovering)
             Text(item.rawValue).font(.sTitle3.weight(.medium))
         }
         .padding(.vertical, 5)
+        .onHover { hovering = $0 }
     }
 }
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var startApplied = false
+    @State private var headerVisible = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationSplitView {
@@ -238,10 +246,29 @@ struct ContentView: View {
 
     private var detail: some View {
         VStack(spacing: 0) {
-            PageHeader(item: model.page)
+            if headerVisible {
+                PageHeader(item: model.page)
+                    .transition(reduceMotion ? .identity : .offset(y: -16).combined(with: .opacity))
+                    .zIndex(1)
+            }
             pageContent
+                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+                .background {
+                    PageScrollMonitor { show in
+                        guard show != headerVisible else { return }
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.73)) {
+                            headerVisible = show
+                        }
+                    }
+                    .id(model.page)
+                }
+        }
+        .onChange(of: model.page) { _, _ in
+            // A new destination always starts with its own visible title.
+            headerVisible = true
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .background { AppBackdrop() }
         .navigationTitle(model.page.rawValue)
         .navigationSubtitle(model.page.subtitle)

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.46 — Dec 16, 2026
+- **More room while scrolling.** The large page heading springs out of the way when you deliberately scroll down and returns when you scroll up in the main scrollable content. New pages start with the header visible; toolbar and sidebar remain accessible.
+- **Bouncier interactions.** Sidebar icons and achievement cards gently spring on hover; job rows animate detail expansion and hover; bookmark and compare symbols bounce on changes. Native scroll elasticity is used when content overflows.
+- Respects macOS Reduce Motion for the added visual animations. Direction thresholds ignore small reversals, horizontal gestures and momentum; wheel and trackpad input are supported. Includes pending 2.3.32–2.3.45 improvements.
+
 ## 2.3.45 — Dec 16, 2026
 - **Safer application destinations.** Search screening now excludes common URL shorteners, IP-address and local-host destinations, known chat and form links, and link aggregators rather than treating them as employer application sites. Trusted employers do not bypass these checks.
 - **Consistent safety warnings.** Check a Job uses the same destination checks and explains why you should look up the vacancy on the employer's own careers page. Automatically discovered companies and retained search results also use the shared checks.
