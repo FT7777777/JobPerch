@@ -32,6 +32,22 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertLessThanOrEqual(safeApplicationDownloadName(String(repeating: "a", count: 200)).count, 180)
     }
 
+    func testAddressEntryAndHostChanges() throws {
+        XCTAssertEqual(parsedApplicationBrowserAddress(" careers.example.com/jobs ")?.absoluteString,
+                       "https://careers.example.com/jobs")
+        for entry in ["http://example.com", "javascript:alert(1)", "file:///tmp/a",
+                      "example.com\\other", "example.com/a b", "example.com@other.com",
+                      "example..com", "example.0x7f000001", "example.local"] {
+            XCTAssertNil(parsedApplicationBrowserAddress(entry), entry)
+        }
+        let original = try XCTUnwrap(URL(string: "https://careers.example.com/jobs"))
+        let same = try XCTUnwrap(URL(string: "https://CAREERS.example.com/other"))
+        let other = try XCTUnwrap(URL(string: "https://login.example.com/"))
+        XCTAssertFalse(applicationBrowserHostChanged(from: original, to: same))
+        XCTAssertTrue(applicationBrowserHostChanged(from: original, to: other))
+        XCTAssertTrue(applicationBrowserHasInternationalHost(try XCTUnwrap(URL(string: "https://xn--bcher-kva.example.com/"))))
+    }
+
     func testNavigationRestrictions() throws {
         for link in ["https://careers.example.com/job", "https://login.example.org:443/"] {
             XCTAssertTrue(applicationBrowserURLAllowed(try XCTUnwrap(URL(string: link))))

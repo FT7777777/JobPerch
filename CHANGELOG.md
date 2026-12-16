@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.8 — Dec 16, 2026
+- **Clearer destination awareness.** Show the original and current hosts when an application redirects to a different host or uses a punycode hostname. These are informational warnings, not a determination of fraud.
+- **Safer address entry.** Accept public-looking HTTPS hostnames and reject ambiguous schemes, malformed labels, local domains and confusing backslash/whitespace input.
+- **Window navigation list.** Revisit previous or forward pages without searching stored history. The list is in-memory only, including in private sessions.
+- **Protect unfinished applications.** Confirm before returning to the original page from a different URL. Replace the misleading lock icon with a session indicator.
+- Added address parsing and host-change regression tests. All prior browser settings, external browser selection and automatic updates remain.
+
 ## 2.4.7 — Dec 16, 2026
 - **Browser bookmarks.** Save, name, search, update and remove up to 200 career portal bookmarks separately from saved jobs. Bookmarks stay on this Mac; private windows cannot access them. Common authentication paths are excluded and query strings/fragments removed.
 - **Privacy management.** Clear bookmarks separately in Settings. Expired browsing history is pruned from disk at startup. Clearing website data and history does not erase bookmarks.

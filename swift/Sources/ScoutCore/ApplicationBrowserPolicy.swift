@@ -7,9 +7,18 @@ public func applicationBrowserURLAllowed(_ url: URL) -> Bool {
           url.port == nil || url.port == 443,
           let raw = url.host?.lowercased() else { return false }
     let host = raw.trimmingCharacters(in: CharacterSet(charactersIn: "."))
-    guard host.contains("."), !host.contains(":"),
-          let suffix = host.split(separator: ".").last, !suffix.allSatisfy({ $0.isNumber }) else { return false }
-    return !["localhost", "local", "internal", "home.arpa"].contains {
+    let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+    let asciiLetters = Set("abcdefghijklmnopqrstuvwxyz")
+    let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789-")
+    guard host.utf8.count <= 253, labels.count >= 2,
+          let suffix = labels.last, suffix.contains(where: { asciiLetters.contains($0) }),
+          !suffix.hasPrefix("0x"),
+          labels.allSatisfy({ label in
+              !label.isEmpty && label.utf8.count <= 63 &&
+              label.first != "-" && label.last != "-" &&
+              label.allSatisfy { allowed.contains($0) }
+          }) else { return false }
+    return !["localhost", "local", "internal", "home.arpa", "onion", "test", "invalid"].contains {
         host == $0 || host.hasSuffix("." + $0)
     }
 }
@@ -23,4 +32,27 @@ public func safeApplicationDownloadName(_ suggested: String) -> String {
         .trimmingCharacters(in: .whitespacesAndNewlines)
         .trimmingCharacters(in: CharacterSet(charactersIn: "."))
     return name.isEmpty ? "download" : String(name.prefix(180))
+}
+
+
+/// Accept a bare hostname or an explicit HTTPS address. Never interpret
+/// another scheme, whitespace, or a backslash as an implicit web destination.
+public func parsedApplicationBrowserAddress(_ text: String) -> URL? {
+    let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !raw.isEmpty, !raw.contains("\\"),
+          raw.rangeOfCharacter(from: .whitespacesAndNewlines.union(.controlCharacters)) == nil else { return nil }
+    let candidate = raw.lowercased().hasPrefix("https://") ? raw : "https://" + raw
+    guard let url = URL(string: candidate), applicationBrowserURLAllowed(url) else { return nil }
+    return url
+}
+
+/// An exact host comparison is intentionally conservative: a different host
+/// is not necessarily unsafe, but the applicant should notice the change.
+public func applicationBrowserHostChanged(from original: URL, to current: URL) -> Bool {
+    guard let first = original.host?.lowercased(), let second = current.host?.lowercased() else { return true }
+    return first.trimmingCharacters(in: CharacterSet(charactersIn: ".")) != second.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+}
+
+public func applicationBrowserHasInternationalHost(_ url: URL) -> Bool {
+    (url.host ?? "").lowercased().split(separator: ".").contains { $0.hasPrefix("xn--") }
 }

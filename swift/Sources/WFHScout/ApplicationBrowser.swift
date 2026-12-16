@@ -139,12 +139,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func navigate(_ text: String) {
-        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: raw.contains("://") ? raw : "https://" + raw),
-              applicationBrowserURLAllowed(url) else {
-            message = "Enter a supported HTTPS website address."
+        guard !closed, let url = parsedApplicationBrowserAddress(text) else {
+            message = "Enter a valid HTTPS address. Other URL schemes and local destinations are not supported."
             return
         }
+        message = nil
         webView.load(URLRequest(url: url))
     }
 
@@ -243,6 +242,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         downloading = false
         activeDownload = nil
         downloadDestination = nil
+    }
+
+    func goToHistoryItem(_ item: WKBackForwardListItem) {
+        guard !closed, applicationBrowserURLAllowed(item.url) else { return }
+        webView.go(to: item)
     }
 
     func refreshState() {
@@ -400,6 +404,8 @@ struct ApplicationBrowserView: View {
     @State private var historyQuery = ""
     @State private var addressText = ""
     @State private var showFind = false
+    @State private var showNavigationHistory = false
+    @State private var confirmReturnToJob = false
     @State private var findQuery = ""
     @State private var findStatus = ""
     @FocusState private var editingAddress: Bool
@@ -452,7 +458,8 @@ struct ApplicationBrowserView: View {
                 } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
                     .help(session.loading ? "Stop loading" : "Reload")
                 HStack(spacing: 7) {
-                    Image(systemName: session.persistent ? "lock" : "eye.slash").foregroundStyle(.secondary)
+                    Image(systemName: session.persistent ? "globe" : "eye.slash").foregroundStyle(.secondary)
+                        .help(session.persistent ? "Website sessions enabled" : "Private browsing")
                     TextField("HTTPS address", text: $addressText)
                         .textFieldStyle(.plain).focused($editingAddress)
                         .onSubmit { session.navigate(addressText); editingAddress = false }
@@ -463,8 +470,48 @@ struct ApplicationBrowserView: View {
                 }
                 .padding(8).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
                 .help(session.address.absoluteString)
-                Button { session.navigate(session.originalURL.absoluteString) } label: { Image(systemName: "house") }
+                Button {
+                    if session.address != session.originalURL { confirmReturnToJob = true }
+                    else { session.retryPage() }
+                } label: { Image(systemName: "house") }
                     .help("Return to the original job application")
+                    .confirmationDialog("Return to the original application?", isPresented: $confirmReturnToJob) {
+                        Button("Return to original page") { session.navigate(session.originalURL.absoluteString) }
+                    } message: {
+                        Text("Unsaved information on the current webpage may be lost.")
+                    }
+                Button { showNavigationHistory.toggle() } label: { Image(systemName: "list.bullet") }
+                    .disabled(!session.canGoBack && !session.canGoForward)
+                    .help("Back and forward page list")
+                    .popover(isPresented: $showNavigationHistory) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("This window’s pages").font(.sTitle3.bold())
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    ForEach(Array(session.webView.backForwardList.backList.reversed().enumerated()), id: \.offset) { entry in
+                                        Button {
+                                            session.goToHistoryItem(entry.element)
+                                            showNavigationHistory = false
+                                        } label: {
+                                            Label(entry.element.title ?? entry.element.url.host ?? "Previous page", systemImage: "arrow.uturn.backward")
+                                                .lineLimit(1)
+                                        }.buttonStyle(.plain)
+                                    }
+                                    Label(session.pageTitle.isEmpty ? "Current page" : session.pageTitle, systemImage: "circle.fill")
+                                        .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
+                                    ForEach(Array(session.webView.backForwardList.forwardList.enumerated()), id: \.offset) { entry in
+                                        Button {
+                                            session.goToHistoryItem(entry.element)
+                                            showNavigationHistory = false
+                                        } label: {
+                                            Label(entry.element.title ?? entry.element.url.host ?? "Next page", systemImage: "arrow.uturn.forward")
+                                                .lineLimit(1)
+                                        }.buttonStyle(.plain)
+                                    }
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }.padding(14).frame(width: 340, height: 280)
+                    }
                 Button {
                     bookmarkName = session.address.host ?? ""
                     showBookmarks.toggle()
@@ -561,6 +608,20 @@ struct ApplicationBrowserView: View {
             }
             .font(.sCaption).foregroundStyle(.secondary)
             .padding(.horizontal, 12).padding(.bottom, 6)
+            if applicationBrowserHostChanged(from: session.originalURL, to: session.address) ||
+                applicationBrowserHasInternationalHost(session.address) {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.shield").foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Check the destination: " + (session.address.host ?? "Unknown host"))
+                            .font(.sCallout.bold()).textSelection(.enabled)
+                        Text("Original application: " + (session.originalURL.host ?? "Unknown host") + ". Hiring services may redirect to another domain. Verify the site before entering passwords or personal information.")
+                            .font(.sCaption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.09))
+            }
             if let message = session.message {
                 HStack {
                     Label(message, systemImage: "info.circle").font(.sCallout)
