@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.36 — Dec 16, 2026
+- **Clearer salary ranges.** WFHbook reads $80–100k as $80,000 to $100,000 a year and treats “Max” and “As much as” as pay ceilings when filtering jobs.
+- **More accurate annual estimates.** Biweekly pay uses 26 checks a year, twice-monthly pay uses 24, and daily rates use 260 workdays. Hourly rates labeled “hr” stay hourly.
+- Includes the pending search improvements from 2.3.32 through 2.3.35, including better state eligibility, duplicate removal, posting dates, search progress and cancellation.
+
 ## 2.3.35 — Dec 16, 2026
 - **Smoother search progress.** The live results counter no longer moves backward when parallel checks finish out of order.
 - **Cleaner interrupted searches.** Stopping or retrying a partial search preserves unique previous results without bringing back duplicates; search summaries also count exclusions outside selected job types.
