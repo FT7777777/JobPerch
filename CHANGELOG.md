@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.19 — Dec 16, 2026
+- **Adaptive browser toolbar.** Narrow windows use compact icon labels for secondary application actions and page tools, while the Back to jobs button stays labeled. Full labels return in wider windows. Controls retain tooltips and accessibility labels.
+- **More usable address bar.** Prioritize address-field width, clearly outline the active field and use a compact, scrollable suggestion list to avoid crowding the application.
+- **Cleaner visual hierarchy.** Separate application actions from website navigation with a subtle toolbar background and divider. Preserve existing shortcuts and browser functionality.
+- Native macOS build and layout testing remain pending.
+
 ## 2.4.18 — Dec 16, 2026
 - **Protect unfinished forms.** Confirm reload, bypass-cache reload and fresh-page retry actions by default when a page is loaded. Change this preference in Settings.
 - **Safer window closing.** Warn before closing a browser with an active download or sign-in popup. Optionally confirm closing any unfinished application; normal closing remains quick by default. Window-switcher close actions use the same confirmation.

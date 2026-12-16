@@ -581,6 +581,8 @@ struct ApplicationBrowserView: View {
     let initialShowDetails: Bool
     @State private var showDetails = true
     @State private var focusMode = false
+    @State private var toolbarWidth: CGFloat = 1050
+    private var compactToolbar: Bool { toolbarWidth < 1080 }
     @State private var detailWidth: CGFloat = 245
     @State private var dragStartWidth: CGFloat?
     @State private var showHistory = false
@@ -669,10 +671,10 @@ struct ApplicationBrowserView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: compactToolbar ? 6 : 12) {
                 Button {
                     session.webView.window?.performClose(nil)
-                } label: { Label("Back to jobs", systemImage: "xmark.circle.fill") }
+                } label: { Label("Back to jobs", systemImage: "xmark.circle.fill").fixedSize() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut("w", modifiers: .command)
                     .help("Close application browser and return to WFHbook (⌘W)")
@@ -680,7 +682,11 @@ struct ApplicationBrowserView: View {
                     session.hidePopup()
                     session.webView.window?.orderOut(nil)
                     model.returnToJobWorkspace()
-                } label: { Label("Keep open", systemImage: "rectangle.on.rectangle") }
+                } label: {
+                    Label("Keep open", systemImage: "rectangle.on.rectangle")
+                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                }
+                    .accessibilityLabel("Keep application open")
                     .help("Return to the job list without closing this application or discarding its form")
                 if session.hasPopup {
                     Button { session.showPopup() } label: {
@@ -695,12 +701,17 @@ struct ApplicationBrowserView: View {
                     toggleFocusMode()
                 } label: {
                     Label(focusMode ? "Exit focus" : "Focus", systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
                 }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
                 .help("Toggle distraction-free application view (⌘⇧F)")
                 Button {
                     model.openApplicationInExternalBrowser(session.externalAddress, job: job)
-                } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
+                } label: {
+                    Label("Open in External Browser", systemImage: "arrow.up.right.square")
+                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                }
+                    .accessibilityLabel("Open in external browser")
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
                 Button { showDownloads.toggle() } label: {
                     Image(systemName: session.downloading ? "arrow.down.circle.fill" : "arrow.down.circle")
@@ -722,10 +733,17 @@ struct ApplicationBrowserView: View {
                         .environment(model)
                 }
                 Button { model.markApplied(job) } label: {
-                    Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: "checkmark.circle")
+                    Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: model.isApplied(job) ? "checkmark.circle.fill" : "checkmark.circle")
+                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
                 }.disabled(model.isApplied(job))
-            }.padding(.horizontal, 12).padding(.top, 12)
-            HStack(spacing: 10) {
+                    .help(model.isApplied(job) ? "Already marked applied" : "Mark this job as applied")
+                    .accessibilityLabel(model.isApplied(job) ? "Already applied" : "Mark applied")
+            }
+            .controlSize(.regular)
+            .padding(.horizontal, 12).padding(.vertical, 9)
+            .background(Color.secondary.opacity(0.05))
+            Divider()
+            HStack(spacing: compactToolbar ? 6 : 10) {
                 Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
                     .disabled(!session.canGoBack).help("Back (⌘[)")
                     .keyboardShortcut("[", modifiers: .command)
@@ -778,7 +796,15 @@ struct ApplicationBrowserView: View {
                         Image(systemName: "arrow.right.circle")
                     }.buttonStyle(.plain).help("Go to address")
                 }
-                .padding(8).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+                .padding(8)
+                .background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 9)
+                        .strokeBorder(editingAddress ? Color.accentColor.opacity(0.8) : Color.secondary.opacity(0.12), lineWidth: editingAddress ? 1.5 : 1)
+                        .allowsHitTesting(false)
+                }
+                .frame(minWidth: 170)
+                .layoutPriority(2)
                 .help(session.address.absoluteString)
                 if !focusMode {
                 Button {
@@ -901,7 +927,10 @@ struct ApplicationBrowserView: View {
                     Button("Open original job in external browser") {
                         model.openApplicationInExternalBrowser(session.originalURL, job: job)
                     }
-                } label: { Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass") }
+                } label: {
+                    Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass")
+                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                }
                     .fixedSize()
                     .help("Page zoom and browser tools")
                 Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
@@ -921,6 +950,8 @@ struct ApplicationBrowserView: View {
                         Button("Dismiss") { cancelAddressEditing() }
                             .buttonStyle(.plain).font(.sCaption)
                     }
+                    ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
                     ForEach(addressSuggestions) { item in
                         Button {
                             openAddress(item.url)
@@ -939,6 +970,8 @@ struct ApplicationBrowserView: View {
                             }.padding(.vertical, 4).contentShape(Rectangle())
                         }.buttonStyle(.plain).help("Open " + item.url)
                     }
+                    }
+                    }.frame(maxHeight: 150)
                     Text("Suggestions come from this Mac only. No address-bar searches are sent to a search engine.")
                         .font(.sCaption2).foregroundStyle(.secondary)
                 }
@@ -1095,6 +1128,13 @@ struct ApplicationBrowserView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear { toolbarWidth = geometry.size.width }
+                    .onChange(of: geometry.size.width) { _, width in toolbarWidth = width }
+            }
+        }
         .onAppear {
             addressText = session.address.absoluteString
             showDetails = initialShowDetails
@@ -1216,5 +1256,18 @@ private struct BrowserBookmarksPanel: View {
             Text("Saved only on this Mac. Query strings and fragments are omitted, so some application links may need to be reopened from the original job.")
                 .font(.sCaption).foregroundStyle(.secondary)
         }.padding(16).frame(width: 370, height: 400)
+    }
+}
+
+
+/// A single toolbar control keeps its identity and keyboard shortcut as the
+/// window resizes; narrow windows display icons rather than clipped titles.
+private struct BrowserToolbarLabelStyle: LabelStyle {
+    let compact: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon
+            if !compact { configuration.title.lineLimit(1) }
+        }.fixedSize(horizontal: true, vertical: false)
     }
 }
