@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.40 — Dec 16, 2026
+- **24 more achievements.** New routines reward notes and follow-ups, checked offers and saved jobs, favorites, cover notes, interview preparation and broader searches. Flexible activity-day badges allow breaks.
+- **Even easier targets.** The badge families eased in 2.3.39 now require one third of their original activity, rounded up. Short List needs 2 saved jobs. Regular Scout needs 5 searches, Dedicated Scout 15 and Master Scout 30.
+- **Three badges per category.** Category milestones now need any 3 badges. Earn all category milestones for Hall of Fame.
+- Existing earned badges and dates stay intact, and past activity counts toward new awards.
+- Includes the pending achievement, search, salary and employer-verification improvements from 2.3.32–2.3.39.
+
 ## 2.3.39 — Dec 16, 2026
 - **20 new achievements.** Earn awards for early searches, applying on separate days, shortlisting, taking notes, checking offers and interview preparation. Existing activity counts.
 - **Easier targets.** Many searching, saving, application, job-type, pay and preparation badges now need roughly half the previous activity, rounded up. Original badge IDs and earned dates stay intact.
