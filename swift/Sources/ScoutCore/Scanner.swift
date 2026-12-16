@@ -306,6 +306,7 @@ public final class Scanner: @unchecked Sendable {
                 let first = [state.firstListed[key], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
                 state.firstListed[key] = first
                 j.listedSince = first
+                rate(&j, direct: readers[j.source] != nil, weights: st)   // again, now that it's known how long it's been listed
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.

@@ -192,6 +192,36 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testStarParts() {
+        let et = TimeZone(identifier: "America/New_York")!
+        let now = Date(timeIntervalSince1970: 1_765_800_000)
+        // A strong job: good pay, benefits, from the employer, no degree, daytime hours, open everywhere.
+        var good = Job(id: "g", title: "Claims Specialist", company: "Acme"); good.pay = "$24/hr"; good.payHourly = 24
+        good.degree = "No degree required"; good.scope = "US-wide"; good.jobType = "Full-time"; good.listedSince = now
+        good.reqs = jobRequirements("Hours 9am-5pm Eastern. Health insurance, 401(k) and paid time off. 1 year of experience.")
+        rate(&good, direct: true, tz: et, now: now)
+        XCTAssertEqual(good.stars, 5.5)
+        // No listed pay is average, not zero.
+        var noPay = good; noPay.pay = ""; noPay.payHourly = 0
+        let pay = starParts(noPay, direct: true, tz: et, now: now).first { $0.name == "Pay & benefits" }
+        XCTAssertEqual(pay?.points, 1.25)
+        XCTAssertEqual(pay?.bad, ["Pay not listed"])
+        // A weak one: board-only, 1099, degree and 3 years needed, Windows only, late hours, listed for 60 days.
+        var weak = Job(id: "w", title: "Support Agent", company: "B"); weak.pay = "$14/hr"; weak.payHourly = 14
+        weak.degree = "Bachelor's degree required"; weak.scope = "3 states"; weak.listedSince = now.addingTimeInterval(-60 * 86400)
+        weak.reqs = jobRequirements("Independent contractor (1099). Hours 11am-7pm Pacific. Windows PC required, Mac computers are not supported. 3+ years of experience.")
+        let parts = starParts(weak, direct: false, tz: et, now: now)
+        func part(_ n: String) -> StarPart? { parts.first { $0.name == n } }
+        XCTAssertEqual(part("Requirements")?.points, 0)
+        XCTAssertTrue(part("Requirements")?.bad.contains("Needs a Windows PC") == true)
+        XCTAssertTrue(part("Real job")?.bad.contains("Listed for 60 days") == true)
+        XCTAssertTrue(part("Fits your life")?.bad.contains("Independent contractor (1099)") == true)
+        XCTAssertTrue(part("Fits your life")?.bad.contains("Hours: 2–10 PM your time") == true)
+        rate(&weak, direct: false, tz: et, now: now)
+        XCTAssertLessThanOrEqual(weak.stars, 1.5)
+        XCTAssertTrue(weak.starWhy.first?.hasPrefix("Pay & benefits: ") == true)
+    }
+
     func testRetiredCatalogCompanies() {
         func co(_ id: String, _ name: String, _ url: String, _ origin: String = "catalog") -> Company {
             Company(id: id, name: name, group: "Shared list", url: url, enabled: true, origin: origin)

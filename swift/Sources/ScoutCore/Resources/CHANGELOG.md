@@ -2,6 +2,17 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.27 — Dec 16, 2026
+- **Better star ratings.** Stars now come from five things you'd actually ask about a job:
+  - **Pay & benefits** (up to 2): listed pay, health insurance and other benefits. Most postings don't list pay, so a missing amount now counts as average, not as zero. Good jobs that leave pay out no longer sink to the bottom.
+  - **Employer** (1): one of your companies, the employer's own hiring site, or only a job board.
+  - **Real job** (1): scam warning signs, talent pools, and jobs listed 45+ days take points off.
+  - **Requirements** (1): no degree, little experience, and working on a Mac count in its favor.
+  - **Fits your life** (1): open to your state, hours between 7 AM and 7 PM your time, and a regular job rather than 1099 or temp.
+- **See why.** A job's details now show each part as a small bar, with ✓ for what helped and ✗ for what didn't.
+- **Always up to date.** Stars are worked out again each time WFHbook opens, so a job that has been listed for weeks loses its shine as it ages.
+- Settings › Stars explains the parts, and the sliders are named after them.
+
 ## 2.3.26 — Dec 16, 2026
 - **Faster searches: the shared list tidies itself.** WFHbook used to keep every company the shared list ever gave it, including ones whose hiring page closed, duplicate copies of the same company (one had 7), and Canadian employers whose "Remote" means remote in Canada. Now, when the daily list arrives, WFHbook removes shared-list companies the list has dropped. It never touches companies you added yourself, or any company you've favorited, saved a job from, or applied to.
 - **A better shared list.** The robot that builds it now uses the same location rules as the app (Canadian provinces and cities, "must live in Canada" and so on), so employers that only hire outside the US stay off the list.

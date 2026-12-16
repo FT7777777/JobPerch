@@ -234,7 +234,8 @@ public final class Store: @unchecked Sendable {
             if j.summary.isEmpty && !j.snippet.isEmpty { j.summary = summaryOf(j.snippet) }
             if j.jobType.isEmpty { j.jobType = jobTypeOf(j.title, j.snippet) }
             if j.applyMins == 0, readers[j.source] != nil { j.applyVia = j.source; j.applyMins = applyMinutes(j.source) }
-            if j.stars == 0 || _state.starsVersion < starsVersion { rate(&j, direct: readers[j.source] != nil, weights: _state.settings) }
+            // Rated again each time: how long a job has been listed (a ghost-job sign) changes from day to day.
+            rate(&j, direct: readers[j.source] != nil, weights: _state.settings)
             _results[i] = j
         }
         _state.starsVersion = starsVersion

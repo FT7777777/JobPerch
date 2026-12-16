@@ -641,10 +641,7 @@ struct JobDetails: View {
                 ForEach(c.why, id: \.self) { Text("• " + $0).font(.sCaption).foregroundStyle(.secondary) }
                 Text("Hiring sites don't share how many people applied, so this is an estimate.").font(.sCaption2).foregroundStyle(.tertiary)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Why \(j.stars.formatted()) stars").font(.sCaption.bold())
-                ForEach(j.starWhy, id: \.self) { Text($0).font(.sCaption).foregroundStyle(.secondary) }
-            }
+            StarBreakdown(job: j)
             HStack {
                 if !j.followUrl.isEmpty && j.followUrl != j.url { Button("Open the original listing") { model.open(j.url) }.buttonStyle(.link) }
                 Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }.buttonStyle(.link)
@@ -1401,5 +1398,43 @@ struct ShortcutsButton: View {
                 }
                 .padding(16)
             }
+    }
+}
+
+/// Why a job has its stars: each part as a small bar, with what helped (✓) and what didn't (✗).
+struct StarBreakdown: View {
+    let job: Job
+    var body: some View {
+        let parts = starParts(job, direct: readers[job.source] != nil)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("Why \(job.stars.formatted()) stars").font(.sCaption.bold())
+                StarsView(stars: job.stars, size: 10)
+            }
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+                ForEach(parts) { p in
+                    GridRow(alignment: .top) {
+                        Text(p.name).font(.sCaption.weight(.semibold)).frame(width: 110, alignment: .leading)
+                        ProgressView(value: p.points, total: p.max)
+                            .tint(p.points >= p.max * 0.75 ? .green : p.points >= p.max * 0.4 ? .orange : .red)
+                            .frame(width: 70)
+                            .padding(.top, 5)
+                        VStack(alignment: .leading, spacing: 1) {
+                            ForEach(p.good, id: \.self) { Label($0, systemImage: "checkmark").foregroundStyle(.green) }
+                            ForEach(p.bad, id: \.self) { Label($0, systemImage: "xmark").foregroundStyle(.orange) }
+                        }
+                        .font(.sCaption)
+                        .labelStyle(TightLabel())
+                    }
+                }
+            }
+            Text("Change how much each part counts in Settings › Stars.").font(.sCaption2).foregroundStyle(.tertiary)
+        }
+    }
+}
+
+private struct TightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) { configuration.icon.font(.sCaption2.bold()); configuration.title }
     }
 }

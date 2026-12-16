@@ -57,48 +57,107 @@ public func summaryOf(_ snippet: String) -> String {
 // MARK: - Stars
 
 /// Bump when the rating rules change so saved jobs are rated again.
-public let starsVersion = 2
+public let starsVersion = 3
 
-/// 0–6 stars from five things that matter when picking where to apply:
-/// Company (≤1.25), Pay (≤2), Degree (≤1), Real (≤1), Fit (≤0.75).
-public func rate(_ j: inout Job, direct: Bool, weights w: Settings? = nil) {
-    var why: [String] = []
-    func add(_ pts: Double, _ max: Double, _ label: String) -> Double {
-        why.append("\(label): \(fmtPts(pts)) of \(fmtPts(max))"); return pts
+/// One part of a job's star rating, with what helped and what didn't.
+public struct StarPart: Sendable, Equatable, Identifiable {
+    public let name: String
+    public let points: Double
+    public let max: Double
+    public let good: [String]
+    public let bad: [String]
+    public var id: String { name }
+}
+
+private let reYears = Rx(#"(\d+)\+? years?"#)
+
+/// The five parts of a job's rating (6 points in all): Pay & benefits (2), Employer (1), Real job (1),
+/// Requirements (1) and Fits your life (1). `direct` means the job came straight from the employer's hiring system.
+public func starParts(_ j: Job, direct: Bool, tz: TimeZone = .current, now: Date = Date()) -> [StarPart] {
+    var parts: [StarPart] = []
+    let r = j.reqs
+
+    // Pay & benefits. Not listing pay is common, so it counts as average rather than as nothing.
+    do {
+        var good: [String] = [], bad: [String] = []
+        let h = j.payHourly
+        var pts: Double
+        if h <= 0 { pts = 0.5; bad.append("Pay not listed") }
+        else {
+            pts = h < 15 ? 0.25 : h < 18 ? 0.5 : h < 21 ? 0.75 : h < 25 ? 1.0 : 1.25
+            if h < 15 { bad.append("Low pay (\(j.pay))") } else { good.append("Lists pay: \(j.pay)") }
+        }
+        if r.healthInsurance { pts += 0.5; good.append("Health insurance") }
+        let other = r.benefits.filter { $0 != "Health insurance" }
+        if !other.isEmpty { pts += 0.25; good.append(other.prefix(3).joined(separator: ", ")) }
+        if r.benefits.isEmpty { bad.append("No benefits mentioned") }
+        parts.append(StarPart(name: "Pay & benefits", points: min(pts, 2), max: 2, good: good, bad: bad))
     }
-    var total = 0.0
-    var comp = 0.25
-    if j.saved { comp = 1.25 } else if direct { comp = 1.0 } else if !j.followUrl.isEmpty { comp = 0.75 }
-    total += add(comp, 1.25, "Company")
 
-    let h = j.payHourly
-    let pay: Double = h <= 0 ? 0 : h < 15 ? 0.25 : h < 17 ? 0.5 : h < 19 ? 0.75 : h < 22 ? 1.0 : h < 26 ? 1.25 : h < 32 ? 1.5 : h < 40 ? 1.75 : 2
-    total += add(pay, 2, "Pay")
+    // Employer: how close the listing is to the company itself.
+    do {
+        if j.saved { parts.append(StarPart(name: "Employer", points: 1, max: 1, good: ["One of your companies"], bad: [])) }
+        else if direct { parts.append(StarPart(name: "Employer", points: 0.75, max: 1, good: ["From the employer's own hiring site"], bad: [])) }
+        else if !j.followUrl.isEmpty { parts.append(StarPart(name: "Employer", points: 0.5, max: 1, good: ["Traced to the employer's own site"], bad: [])) }
+        else { parts.append(StarPart(name: "Employer", points: 0.25, max: 1, good: [], bad: ["Only on a job board"])) }
+    }
 
-    let d = j.degree.lowercased()
-    var deg = 0.5
-    if d.contains("no degree") { deg = 1 } else if d.contains("required") && !d.contains("not") { deg = 0 }
-    total += add(deg, 1, "Degree")
+    // Real job: no scam or ghost-job signs.
+    do {
+        var pts = 1.0, good: [String] = [], bad: [String] = []
+        if j.scamPts > 0 { pts -= 0.5 * Double(j.scamPts); bad.append("\(j.scamPts) scam warning sign\(j.scamPts == 1 ? "" : "s")") }
+        if r.other.contains(where: { $0.hasPrefix("Talent pool") }) { pts -= 0.5; bad.append("Talent pool: maybe no opening right now") }
+        else if daysListed(j, now: now) >= 45 { pts -= 0.5; bad.append("Listed for \(daysListed(j, now: now)) days") }
+        if !direct && j.followUrl.isEmpty { pts -= 0.25; bad.append("Couldn't confirm it on the employer's site") }
+        if bad.isEmpty { good.append("No scam or ghost-job signs") }
+        parts.append(StarPart(name: "Real job", points: max(0, pts), max: 1, good: good, bad: bad))
+    }
 
-    var real = direct ? 1.0 : (!j.followUrl.isEmpty ? 0.75 : 0.25)
-    real = max(0, real - 0.5 * Double(j.scamPts))
-    total += add(real, 1, "Real")
+    // Requirements you can likely meet.
+    do {
+        var pts = 0.0, good: [String] = [], bad: [String] = []
+        let d = j.degree.lowercased()
+        if d.contains("no degree") { pts += 0.5; good.append("No degree needed") }
+        else if d.contains("required") && !d.contains("not") { bad.append("Degree required") }
+        else { pts += 0.25 }
+        let years = r.experience.compactMap { reYears.groups($0).flatMap { Int($0[1]) } }.max() ?? 0
+        if years >= 3 { bad.append("Needs \(years)+ years of experience") }
+        else { pts += 0.25; if years <= 1 { good.append(years == 0 ? "No experience asked for" : "Only a year of experience") } }
+        if r.windowsOnly { bad.append("Needs a Windows PC") } else { pts += 0.25 }
+        parts.append(StarPart(name: "Requirements", points: pts, max: 1, good: good, bad: bad))
+    }
 
-    var fit = 0.0
-    if j.note.isEmpty { fit += 0.25 }
-    if let p = j.posted, Date().timeIntervalSince(p) < 48 * 3600 { fit += 0.25 }
-    if j.scope == "US-wide" || j.scope == Home.name { fit += 0.25 }
-    total += add(fit, 0.75, "Fit")
+    // Fits your life: open to you, hours in your day, a real employee job, nothing flagged.
+    do {
+        var pts = 0.0, good: [String] = [], bad: [String] = []
+        if j.scope == "US-wide" || j.scope == Home.name || j.scope.contains("(incl.") { pts += 0.25; good.append("Open to your state") }
+        else { bad.append("Only open in some states") }
+        let y = yourHours(r.schedule, in: tz, on: now)
+        if r.nights { bad.append("Night shifts") }
+        else if let y, y.early || y.late { bad.append("Hours: \(y.text)") }
+        else { pts += 0.25; if y != nil || !r.schedule.isEmpty { good.append("Daytime hours") } }
+        if r.contractor || ["Contract", "Temporary", "Seasonal"].contains(j.jobType) { bad.append(r.contractor ? "Independent contractor (1099)" : j.jobType) }
+        else { pts += 0.25 }
+        if j.note.isEmpty { pts += 0.25 } else { bad.append(j.note) }
+        parts.append(StarPart(name: "Fits your life", points: pts, max: 1, good: good, bad: bad))
+    }
+    return parts
+}
 
+/// 0–6 stars, in half stars, from `starParts`. Your weights in Settings make each part count more or less.
+public func rate(_ j: inout Job, direct: Bool, weights w: Settings? = nil, tz: TimeZone = .current, now: Date = Date()) {
+    let parts = starParts(j, direct: direct, tz: tz, now: now)
+    var total = parts.reduce(0) { $0 + $1.points }
     if let w {
-        // Your weights: each part counts more or less, then the total is scaled back to 6.
-        let parts = [comp, pay, deg, real, fit], maxes = [1.25, 2, 1, 1, 0.75]
-        let ws = [w.weightCompany, w.weightPay, w.weightDegree, w.weightReal, w.weightFit].map { max(0, $0) }
-        let top = zip(maxes, ws).map(*).reduce(0, +)
-        if top > 0 { total = zip(parts, ws).map(*).reduce(0, +) / top * 6 }
+        // Same order as the parts: Pay & benefits, Employer, Real job, Requirements, Fits your life.
+        let ws = [w.weightPay, w.weightCompany, w.weightReal, w.weightDegree, w.weightFit].map { max(0, $0) }
+        let top = zip(parts.map(\.max), ws).map(*).reduce(0, +)
+        if top > 0 { total = zip(parts.map(\.points), ws).map(*).reduce(0, +) / top * 6 }
     }
     j.stars = min(6, (total * 2).rounded() / 2)
-    j.starWhy = why
+    j.starWhy = parts.map { p in
+        "\(p.name): \(fmtPts(p.points)) of \(fmtPts(p.max))" + (p.good + p.bad).map { " · " + $0 }.joined()
+    }
 }
 
 func fmtPts(_ p: Double) -> String {

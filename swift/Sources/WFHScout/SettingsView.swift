@@ -199,12 +199,16 @@ struct StarSettings: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Form {
+            Section("How stars work") {
+                Text("Every job gets up to 6 stars from five parts: pay & benefits (up to 2), and employer, real job, requirements and fits your life (up to 1 each). Pay that isn't listed counts as average, since most postings leave it out. Open a job's details to see what helped and what didn't.")
+                    .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             Section("How much each part counts") {
-                weight("Company reputation", \.weightCompany)
-                weight("Pay", \.weightPay)
-                weight("No degree needed", \.weightDegree)
-                weight("How real the listing is", \.weightReal)
-                weight("Fit (open to your state, fresh)", \.weightFit)
+                weight("Pay & benefits (pay, health insurance, other benefits)", \.weightPay)
+                weight("Employer (your companies, the employer's own site)", \.weightCompany)
+                weight("Real job (no scam or ghost-job signs)", \.weightReal)
+                weight("Requirements (degree, experience, works on a Mac)", \.weightDegree)
+                weight("Fits your life (your state, daytime hours, employee not 1099)", \.weightFit)
                 Button("Reset to normal") {
                     var x = model.settings
                     x.weightCompany = 1; x.weightPay = 1; x.weightDegree = 1; x.weightReal = 1; x.weightFit = 1
