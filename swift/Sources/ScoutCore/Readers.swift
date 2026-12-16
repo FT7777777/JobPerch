@@ -66,7 +66,10 @@ public final class ScanContext: @unchecked Sendable {
     }
 
     func recent(_ d: Date?) -> Bool {
-        guard let d, let cutoff else { return true }
+        guard let d else { return true }
+        // Tolerate time-zone and feed clock differences, but not impossible future postings.
+        guard d <= now.addingTimeInterval(2 * 86400) else { return false }
+        guard let cutoff else { return true }
         return d >= cutoff
     }
 }
