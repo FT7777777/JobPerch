@@ -135,6 +135,14 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var requestedAddress: URL?
     private var currentNavigation: WKNavigation?
     @Published private(set) var pageFailure = false
+    @Published private(set) var httpStatus: Int?
+    @Published private(set) var failureCode: String?
+
+    var diagnostics: String {
+        browserDiagnosticSummary(host: externalAddress.host, status: httpStatus,
+                                 failureCode: failureCode, privateSession: !persistent,
+                                 trackerProtection: trackerProtectionEnabled)
+    }
     var externalAddress: URL { failedAddress ?? requestedAddress ?? address }
     private var observations: [NSKeyValueObservation] = []
     private var closed = false
@@ -322,6 +330,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         pageFailure = false
         failedAddress = nil
         requestedAddress = url
+        httpStatus = nil
+        failureCode = nil
         currentNavigation = webView.load(URLRequest(url: url))
     }
 
@@ -567,6 +577,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        guard !closed else { decisionHandler(.cancel); return }
         if response.isForMainFrame {
             guard let url = response.response.url, permitsPopupNavigation(url) else {
                 message = "An unsupported application destination was blocked."
@@ -579,6 +590,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 decisionHandler(.download)
                 return
             }
+            httpStatus = (response.response as? HTTPURLResponse)?.statusCode
         }
         decisionHandler(.allow)
     }
@@ -589,6 +601,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         message = nil
         failedAddress = nil
         pageFailure = false
+        httpStatus = nil
+        failureCode = nil
         refreshState()
         loading = true
     }
@@ -606,7 +620,13 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         pageFailure = false
         refreshState()
         loading = false
-        if persistent, let url = webView.url { onVisit(url) }
+        if let status = httpStatus, let explanation = browserHTTPProblem(status) {
+            pageFailure = true
+            failedAddress = webView.url.flatMap { applicationBrowserURLAllowed($0) ? $0 : nil }
+            message = explanation
+        } else if persistent, let url = webView.url {
+            onVisit(url)
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -616,6 +636,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         requestedAddress = nil
         loading = false
         pageFailure = true
+        failureCode = "Web content process stopped"
         message = "The web page stopped responding. Retry or open in your external browser."
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(navigation, error) }
@@ -635,6 +656,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                                                requested: requestedAddress, current: address)
         requestedAddress = nil
         pageFailure = true
+        // Only known error domains and numeric codes are exposed; never include
+        // localized error descriptions, which may contain sensitive URLs.
+        failureCode = ns.domain == NSURLErrorDomain ? "Network error \(ns.code)" : "Web page error \(ns.code)"
         if ns.domain == NSURLErrorDomain {
             switch ns.code {
             case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
@@ -1271,6 +1295,10 @@ struct ApplicationBrowserView: View {
                         model.openApplicationInExternalBrowser(session.externalAddress, job: job)
                     }
                 }
+                if session.pageFailure {
+                    Button("Copy diagnostics") { copyText(session.diagnostics) }
+                        .help("Copy host and error status only; no full URL, cookies or form data")
+                }
                 Button("Dismiss") { session.dismissPageMessage() }
             }.padding(10).background(Color.orange.opacity(0.12))
         }
@@ -1420,6 +1448,11 @@ struct ApplicationBrowserView: View {
                     Button("Done") { showCompatibility = false }
                 }
                 Text(session.address.host ?? "Application website").font(.sHeadline).textSelection(.enabled)
+                if let status = session.httpStatus {
+                    Text("HTTP status: \(status)").font(.sCaption).foregroundStyle(.secondary)
+                }
+                Button("Copy browser diagnostics") { copyText(session.diagnostics) }
+                    .help("Copies only host, status and basic browser settings")
                 Text("If a portal fails to load or sign in, try these options one at a time. They apply only to this window.")
                     .font(.sCaption).foregroundStyle(.secondary)
                 Toggle("Block common trackers", isOn: Binding(

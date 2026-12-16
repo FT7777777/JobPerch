@@ -38,6 +38,7 @@ final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
 private struct ApplicationPopupView: View {
     @ObservedObject var session: ApplicationWebSession
     @State private var showDownloads = false
+    @State private var confirmRetry = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -72,7 +73,23 @@ private struct ApplicationPopupView: View {
                 .frame(maxWidth: .infinity, alignment: .leading).padding(12)
             if session.loading { ProgressView(value: session.loadProgress).progressViewStyle(.linear) }
             if let message = session.message {
-                Text(message).font(.callout).foregroundStyle(.orange).padding(8)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(message).font(.callout).foregroundStyle(.orange)
+                    HStack {
+                        if session.pageFailure && session.canOpenExternally {
+                            Button("Retry…") { confirmRetry = true }
+                            Button("External browser") { session.openExternally() }
+                            Button("Copy diagnostics") { copyText(session.diagnostics) }
+                        }
+                        Spacer()
+                        Button("Dismiss") { session.dismissPageMessage() }
+                    }
+                }.padding(8)
+                    .confirmationDialog("Retry this page?", isPresented: $confirmRetry) {
+                        Button("Retry page") { session.retryPage() }
+                    } message: {
+                        Text("Unsaved information may be lost. The page will be requested again without replaying a form submission.")
+                    }
             }
             if let status = session.downloadStatus {
                 HStack {

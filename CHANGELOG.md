@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.28 — Dec 16, 2026
+- **Clearer website errors.** Identify HTTP authentication, access, missing-page, rate-limit and server errors without treating successful HTTP responses as failures. Keep the employer's actual error page visible and avoid recording failed pages as successful history visits.
+- **Privacy-conscious diagnostics.** Copy a short report with website host, status, error code and basic session settings, excluding complete URLs, page titles, cookies and forms.
+- **Sign-in window recovery.** Retry a failed popup with a fresh GET after confirmation, open externally, or copy diagnostics.
+- Added HTTP status and diagnostic summary regression tests. Native macOS validation remains pending.
+
 ## 2.4.27 — Dec 16, 2026
 - **Website compatibility panel.** Adjust optional tracker rules and site-requested sign-in popup permissions in one place, retry without cache, or open the page in the configured external browser.
 - **Scoped popup permission.** Script-requested popups require an explicit opt-in for the exact current HTTPS host and main frame. Permission expires when the host changes or the window closes. Direct user-activated links keep their existing behavior.
