@@ -1,7 +1,7 @@
 {
- "version": "2.3.22",
- "notes": "**Typing test.** Many data entry and support jobs ask for a typing speed (\"45+ WPM\"). Take a 1-minute test in WFHbook (Search menu \u2192 Typing Test, or from Filters). Letters turn green or red as you type, and the result counts only correct characters, the way employers do. Save it as your speed. **Typing speed on every job.** Once your speed is saved, jobs that ask for one show \"Your typing speed is enough\" in green, or \"Needs 60 WPM (you type 45)\" in orange. A new filter hides jobs that need faster typing than yours.",
+ "version": "2.3.23",
+ "notes": "**Compare jobs side by side.** Click the new compare button on a job (next to Save), or right-click \u2192 Add to Compare, for 2 or 3 jobs. Then click **Compare** in the bar at the bottom of the window. You'll see pay, resume match, hours in your time, effort to apply, experience, benefits, setup, typing speed, deadlines and how long each has been listed, one row each. The better answer in each row is marked in green, and you can apply or save right from there.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "7f11a522b92d9b8b445dcecc30b26ef35ce8dfa99a01999bcc0584a27f56f34a",
+ "sha256": "0b27ef310168878dc9cf268a69b9724f5c1357839ffe95a1bf0d6c572acc3d25",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
