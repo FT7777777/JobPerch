@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import WebKit
+import ScoutCore
 
 /// A bounded child window for sign-in and employer portal flows. The parent
 /// owns this controller and closes it when the application is closed.
@@ -75,6 +76,17 @@ private struct ApplicationPopupView: View {
                 }.disabled(!session.canOpenExternally)
                     .help("Open this page in your preferred external browser")
                     .accessibilityLabel("Open in external browser")
+                Menu {
+                    Button("Zoom in") { session.stepZoom(1) }.disabled(session.zoom >= 2)
+                    Button("Zoom out") { session.stepZoom(-1) }.disabled(session.zoom <= 0.5)
+                    Button("Actual size") { session.setZoom(1) }
+                    Divider()
+                    ForEach(browserPageZoomPresets, id: \.self) { preset in
+                        Button("\(Int((preset * 100).rounded()))%") { session.setZoom(preset) }
+                    }
+                } label: {
+                    Text("\(Int((session.zoom * 100).rounded()))%")
+                }.help("Page zoom")
                 Spacer()
                 Text(session.waitingForPopupDestination ? "Waiting for sign-in site" : (session.address.host ?? "Website"))
                     .font(.headline).lineLimit(1).textSelection(.enabled)
@@ -143,6 +155,11 @@ private struct ApplicationPopupView: View {
             Divider()
             ApplicationWebSurface(session: session)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background {
+            Button("") { session.stepZoom(1) }.keyboardShortcut("+", modifiers: .command).hidden()
+            Button("") { session.stepZoom(-1) }.keyboardShortcut("-", modifiers: .command).hidden()
+            Button("") { session.setZoom(1) }.keyboardShortcut("0", modifiers: .command).hidden()
         }
     }
 }

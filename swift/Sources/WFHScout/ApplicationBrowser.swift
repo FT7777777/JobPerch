@@ -247,6 +247,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             child.webView.configuration.userContentController.add(rules)
             child.trackerProtectionEnabled = true
         }
+        child.setZoom(zoom)
         installPopup(child)
         child.navigate(url.absoluteString)
     }
@@ -349,8 +350,23 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func setZoom(_ value: Double) {
-        zoom = min(2, max(0.5, value))
+        guard !closed else { return }
+        zoom = browserPageZoom(value)
         webView.pageZoom = CGFloat(zoom)
+    }
+
+    func stepZoom(_ direction: Int) {
+        setZoom(browserNextPageZoom(zoom, direction: direction))
+    }
+
+    func reloadPage(ignoreCache: Bool = false) {
+        guard !closed, !waitingForPopupDestination else { return }
+        initialNavigationPending = false
+        if pageFailure || webView.url == nil {
+            loadAddress(externalAddress, ignoreCache: ignoreCache)
+        } else {
+            currentNavigation = ignoreCache ? webView.reloadFromOrigin() : webView.reload()
+        }
     }
 
     func navigate(_ text: String) {
@@ -362,7 +378,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         loadAddress(url)
     }
 
-    private func loadAddress(_ url: URL) {
+    private func loadAddress(_ url: URL, ignoreCache: Bool = false) {
         guard !closed, applicationBrowserURLAllowed(url) else { return }
         message = nil
         pageFailure = false
@@ -370,12 +386,14 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         requestedAddress = url
         httpStatus = nil
         failureCode = nil
-        currentNavigation = webView.load(URLRequest(url: url))
+        let request = URLRequest(url: url, cachePolicy: ignoreCache ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy)
+        currentNavigation = webView.load(request)
     }
 
     func retryPage() {
         guard !closed else { return }
         // Retry as a normal GET, never automatically replay a form POST.
+        initialNavigationPending = false
         loadAddress(externalAddress)
     }
 
@@ -604,6 +622,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         let child = ApplicationWebSession(url: url, persistent: persistent,
                                           suppliedConfiguration: configuration, onExternal: onExternal,
                                           onVisit: { _ in })
+        child.setZoom(zoom)
         installPopup(child)
         return child.webView
     }
@@ -817,11 +836,9 @@ struct ApplicationBrowserView: View {
     private func performPageReset(_ action: PageReset) {
         switch action {
         case .reload:
-            if session.webView.url == nil { session.retryPage() }
-            else { session.webView.reload() }
+            session.reloadPage()
         case .withoutCache:
-            if session.webView.url == nil { session.retryPage() }
-            else { session.webView.reloadFromOrigin() }
+            session.reloadPage(ignoreCache: true)
         case .freshPage:
             session.retryPage()
         }
@@ -1167,8 +1184,17 @@ struct ApplicationBrowserView: View {
                     }.padding(16).frame(width: 360, height: 400)
                 }
             Menu {
-                Button("Zoom in") { session.setZoom(session.zoom + 0.1) }.disabled(session.zoom >= 2)
-                Button("Zoom out") { session.setZoom(session.zoom - 0.1) }.disabled(session.zoom <= 0.5)
+                Menu("Page zoom") {
+                    ForEach(browserPageZoomPresets, id: \.self) { preset in
+                        Button {
+                            session.setZoom(preset)
+                        } label: {
+                            Label("\(Int((preset * 100).rounded()))%", systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
+                        }
+                    }
+                }
+                Button("Zoom in") { session.stepZoom(1) }.disabled(session.zoom >= 2)
+                Button("Zoom out") { session.stepZoom(-1) }.disabled(session.zoom <= 0.5)
                 Button("Actual size") { session.setZoom(1) }
                 Divider()
                 Button("Copy current address") { copyText(session.address.absoluteString) }
@@ -1476,8 +1502,8 @@ struct ApplicationBrowserView: View {
             Button("") { returnToPage() }.keyboardShortcut("l", modifiers: [.command, .shift]).hidden()
             Button("") { requestPageReset(.reload) }.keyboardShortcut("r", modifiers: .command).hidden()
             Button("") { requestPageReset(.withoutCache) }.keyboardShortcut("r", modifiers: [.command, .shift]).hidden()
-            Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
-            Button("") { session.setZoom(session.zoom - 0.1) }.keyboardShortcut("-", modifiers: .command).hidden()
+            Button("") { session.stepZoom(1) }.keyboardShortcut("+", modifiers: .command).hidden()
+            Button("") { session.stepZoom(-1) }.keyboardShortcut("-", modifiers: .command).hidden()
             Button("") { session.setZoom(1) }.keyboardShortcut("0", modifiers: .command).hidden()
         }
         .sheet(isPresented: $showCompatibility) {

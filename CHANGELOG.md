@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.30 — Dec 16, 2026
+- **Page zoom presets.** Ten steps from 50% to 200%, consistent keyboard shortcuts in main and secondary windows, and inherited zoom for newly opened related windows.
+- **Reload reliability.** Centralize reload and cache-bypass actions, clear pending initial navigation before retry, and retry a failed destination using GET instead of refreshing an unrelated loaded page.
+- Added regression tests for zoom bounds, non-finite values and preset navigation. Native macOS validation remains pending.
+
 ## 2.4.29 — Dec 16, 2026
 - **Separate page browsing.** Command-click or middle-click an eligible GET link in the main application page to open it separately without replacing the application form. Browser tools can also open the current address separately. Private sessions share only their own temporary website data store with the child.
 - **Secondary browser navigation.** Back, forward, stop/retry and copy-address controls; clearer private window titles; confirmation before canceling an active download by closing the window.
