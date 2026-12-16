@@ -102,3 +102,27 @@ public func browserUploadOriginHost(scheme: String, host: String, port: Int) -> 
     guard let url = components.url, applicationBrowserURLAllowed(url) else { return nil }
     return url.host
 }
+
+
+/// Permit only a single explicit email recipient. Reject extra recipients,
+/// attachments and unexpected mail headers. Subject/body may be prefilled
+/// by the website; the user reviews them in their email client.
+public func browserMailRecipient(_ url: URL) -> String? {
+    guard url.scheme?.lowercased() == "mailto", url.absoluteString.utf8.count <= 4096,
+          let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          parts.host == nil, parts.fragment == nil else { return nil }
+    let recipient = parts.path
+    let pieces = recipient.split(separator: "@", omittingEmptySubsequences: false)
+    guard pieces.count == 2, !pieces[0].isEmpty,
+          recipient.rangeOfCharacter(from: .whitespacesAndNewlines.union(.controlCharacters)) == nil,
+          !recipient.contains(","), !recipient.contains(";"), !recipient.contains("<"), !recipient.contains(">"),
+          browserUploadOriginHost(scheme: "https", host: String(pieces[1]), port: 443) != nil else { return nil }
+    var seen = Set<String>()
+    for item in parts.queryItems ?? [] {
+        let key = item.name.lowercased()
+        guard ["subject", "body"].contains(key), seen.insert(key).inserted else { return nil }
+        if key == "subject", let value = item.value,
+           value.rangeOfCharacter(from: .controlCharacters) != nil { return nil }
+    }
+    return recipient
+}

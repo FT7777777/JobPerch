@@ -2,6 +2,15 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testEmailLinks() throws {
+        XCTAssertEqual(browserMailRecipient(try XCTUnwrap(URL(string: "mailto:jobs@example.com?subject=Application"))), "jobs@example.com")
+        for link in ["mailto:jobs@example.com?bcc=other@example.com", "mailto:jobs@example.com,other@example.com",
+                     "mailto:jobs@example.com?subject=hello%0D%0ABcc:other@example.com",
+                     "mailto:jobs@localhost", "https://example.com"] {
+            XCTAssertNil(browserMailRecipient(try XCTUnwrap(URL(string: link))), link)
+        }
+    }
+
     func testFileUploadOrigins() {
         XCTAssertEqual(browserUploadOriginHost(scheme: "https", host: "uploads.example.com", port: 443), "uploads.example.com")
         XCTAssertEqual(browserUploadOriginHost(scheme: "https", host: "example.com", port: 0), "example.com")

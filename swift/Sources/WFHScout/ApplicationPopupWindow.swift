@@ -52,6 +52,11 @@ private struct ApplicationPopupView: View {
                     .popover(isPresented: $showDownloads) {
                         BrowserDownloadsPanel(session: session)
                     }
+                Button { session.openExternally() } label: {
+                    Image(systemName: "arrow.up.right.square")
+                }.disabled(!session.canOpenExternally)
+                    .help("Open this page in your preferred external browser")
+                    .accessibilityLabel("Open in external browser")
                 Spacer()
                 Text(session.waitingForPopupDestination ? "Waiting for sign-in site" : (session.address.host ?? "Website"))
                     .font(.headline).lineLimit(1).textSelection(.enabled)

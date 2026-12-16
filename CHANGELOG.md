@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.25 — Dec 16, 2026
+- **External browser fallback in sign-in windows.** Open an eligible popup destination using the browser selected in Settings, without closing the original application.
+- **Email links.** Explicit clicks on supported single-recipient email links can open the system email app after confirmation. Unexpected headers and extra recipients are blocked; nothing is sent automatically.
+- **Permission and download safety.** Deny embedded camera/microphone capture and direct users to their external browser for interviews. Check download redirect destinations before allowing them.
+- Added regression tests for email links. Native macOS compilation and real-world compatibility remain pending.
+
 ## 2.4.24 — Dec 16, 2026
 - **Keyboard address suggestions.** Use up/down arrows to highlight local suggestions, Return to open the selection, and Escape to cancel. Selection remains bounded and resets when the query changes.
 - **Find-on-page improvements.** Ignore outdated search responses, clear stale results after navigation, show a searching state, and support Command-G / Command-Shift-G while the find bar is open.

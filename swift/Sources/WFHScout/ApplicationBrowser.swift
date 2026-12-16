@@ -25,7 +25,10 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         // Private windows get a fresh memory-only checklist, never the saved one.
         let applicationProgress = persistent ? model.browserApplicationProgress : BrowserApplicationProgressStore(directory: nil)
         let session = ApplicationWebSession(url: url, persistent: persistent,
-                                            blockTrackers: model.settings.browserBlockTrackers) { [weak model] address in
+                                            blockTrackers: model.settings.browserBlockTrackers,
+                                            onExternal: { [weak model] address in
+            model?.openApplicationInExternalBrowser(address, job: job)
+        }) { [weak model] address in
             guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
                   model?.settings.rememberBrowserSessions == true else { return }
             history.record(address)
@@ -97,6 +100,14 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     let originalURL: URL
     let persistent: Bool
     private let onVisit: (URL) -> Void
+    private let onExternal: (URL) -> Void
+
+    var canOpenExternally: Bool { applicationBrowserURLAllowed(externalAddress) }
+
+    func openExternally() {
+        guard !closed, canOpenExternally else { return }
+        onExternal(externalAddress)
+    }
     @Published private(set) var address: URL
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
@@ -199,11 +210,13 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     init(url: URL, persistent: Bool, blockTrackers: Bool = false,
          suppliedConfiguration: WKWebViewConfiguration? = nil,
+         onExternal: @escaping (URL) -> Void = { _ in },
          onVisit: @escaping (URL) -> Void) {
         originalURL = url
         address = url
         self.persistent = persistent
         self.onVisit = onVisit
+        self.onExternal = onExternal
         isPopup = suppliedConfiguration != nil
         let configuration = suppliedConfiguration ?? WKWebViewConfiguration()
         if suppliedConfiguration == nil {
@@ -390,6 +403,22 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         }
     }
 
+    func download(_ download: WKDownload, willPerformHTTPRedirection response: HTTPURLResponse,
+                  newRequest request: URLRequest, decisionHandler: @escaping (WKDownload.RedirectPolicy) -> Void) {
+        guard !closed, activeDownload === download,
+              let url = request.url, applicationBrowserURLAllowed(url) else {
+            if activeDownload === download {
+                downloadStatus = "Download blocked: unsupported redirect destination."
+                activeDownload = nil
+                downloading = false
+                downloadDestination = nil
+            }
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
     func downloadDidFinish(_ download: WKDownload) {
         guard !closed, activeDownload === download else { return }
         completedDownload = downloadDestination
@@ -436,6 +465,25 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 decisionHandler(.cancel)
                 return
             }
+            if url.scheme?.lowercased() == "mailto" {
+                decisionHandler(.cancel)
+                guard action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+                      let recipient = browserMailRecipient(url),
+                      let window = webView.window, window.attachedSheet == nil else {
+                    message = "Unsupported email link blocked."
+                    return
+                }
+                let alert = NSAlert()
+                alert.messageText = "Open your email app?"
+                alert.informativeText = "The website requested an email to " + recipient + ". Review the recipient and any draft before sending."
+                alert.addButton(withTitle: "Open email app")
+                alert.addButton(withTitle: "Cancel")
+                alert.beginSheetModal(for: window) { [weak self] result in
+                    guard let self, !self.closed, result == .alertFirstButtonReturn else { return }
+                    if !NSWorkspace.shared.open(url) { self.message = "Could not open the email app." }
+                }
+                return
+            }
             let explicit = action.navigationType == .linkActivated || action.navigationType == .formSubmitted
             let scriptAllowed = allowScriptPopups && action.sourceFrame.isMainFrame
             let permitted = action.targetFrame == nil
@@ -476,7 +524,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         // The supplied configuration preserves the opener and the existing
         // website data store, including a private parent's ephemeral session.
         let child = ApplicationWebSession(url: url, persistent: persistent,
-                                          suppliedConfiguration: configuration, onVisit: { _ in })
+                                          suppliedConfiguration: configuration, onExternal: onExternal,
+                                          onVisit: { _ in })
         let token = UUID()
         let controller = ApplicationPopupWindow(session: child) { [weak self] in
             guard let self, self.popupToken == token else { return }
@@ -579,6 +628,17 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             }
         } else {
             message = "The website could not be displayed. Retry or use your external browser."
+        }
+    }
+
+    // Interviews and camera/microphone assessments belong in the user's
+    // external browser. The embedded app does not request capture privileges.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.deny)
+        if !closed {
+            message = "Camera and microphone access is disabled in WFHbook. Open this page in your external browser for interviews or assessments."
         }
     }
 
