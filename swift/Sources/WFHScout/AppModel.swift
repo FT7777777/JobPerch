@@ -930,6 +930,29 @@ final class AppModel {
     }
 
     @ObservationIgnored private var applicationWindows: [String: ApplicationBrowserWindow] = [:]
+    /// Live windows only. Form contents are never serialized into job records.
+    private(set) var openApplicationJobs: [Job] = []
+
+    func resumeApplication(_ id: String) {
+        guard let controller = applicationWindows[id] else { return }
+        controller.bringForward()
+    }
+
+    func closeApplication(_ id: String) {
+        applicationWindows[id]?.close()
+    }
+
+    func returnToJobWorkspace() {
+        // Prefer the main workspace or an existing Apply Mode sheet over
+        // another application window. The user's page and scroll remain intact.
+        if let target = NSApp.windows.first(where: { window in
+            window.isVisible && window.canBecomeKey && !window.isMiniaturized &&
+            !applicationWindows.values.contains(where: { $0.window === window }) &&
+            window.styleMask.contains(.resizable)
+        }) {
+            (target.attachedSheet ?? target).makeKeyAndOrderFront(nil)
+        }
+    }
     @ObservationIgnored lazy var browserHistory = BrowserHistoryStore(directory: store.dir)
     var clearingBrowserData = false
 
@@ -944,6 +967,7 @@ final class AppModel {
         // Close all embedded pages before removing cookies and other website data.
         for controller in Array(applicationWindows.values) { controller.close() }
         applicationWindows.removeAll()
+        openApplicationJobs.removeAll()
         ApplicationWebSession.clearWebsiteData { [weak self] in
             guard let self else { return }
             self.clearingBrowserData = false
@@ -969,18 +993,20 @@ final class AppModel {
     }
 
     private func showApplicationBrowser(_ job: Job, url: URL) {
-        if let existing = applicationWindows[job.id] {
-            existing.showWindow(nil)
-            existing.window?.makeKeyAndOrderFront(nil)
+        if let existing = applicationWindows[job.id], !existing.isClosed {
+            existing.bringForward()
             return
         }
-        let controller = ApplicationBrowserWindow(job: job, url: url, model: self) { [weak self] in
-            guard let self, self.applicationWindows[job.id]?.window?.isVisible != true else { return }
+        let token = UUID()
+        let controller = ApplicationBrowserWindow(job: job, url: url, model: self, token: token) { [weak self] in
+            guard let self, self.applicationWindows[job.id]?.token == token else { return }
             self.applicationWindows.removeValue(forKey: job.id)
+            self.openApplicationJobs.removeAll { $0.id == job.id }
         }
         applicationWindows[job.id] = controller
-        controller.showWindow(nil)
-        controller.window?.makeKeyAndOrderFront(nil)
+        openApplicationJobs.removeAll { $0.id == job.id }
+        openApplicationJobs.insert(job, at: 0)
+        controller.bringForward()
     }
 
     private func warnAboutRepeatApplication(_ j: Job) {
@@ -998,7 +1024,7 @@ final class AppModel {
                 show("This application address is not a supported HTTPS link")
                 return
             }
-            if applicationWindows[j.id] == nil { applyStarted[j.id] = Date() }
+            if applicationWindows[j.id] == nil || applicationWindows[j.id]?.isClosed == true { applyStarted[j.id] = Date() }
             showApplicationBrowser(j, url: url)
         } else {
             applyStarted[j.id] = Date()

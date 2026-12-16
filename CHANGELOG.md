@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.6 — Dec 16, 2026
+- **Keep open.** Return to the job workspace without destroying a live application page. Back to jobs and ⌘W still close the browser normally.
+- **Open applications switcher.** The main sidebar shows the count of live application windows, and the browser toolbar offers a switcher when multiple applications are open. Reopen or close a specific window. Job cards say Resume when an embedded application is already open.
+- **Window lifecycle.** Reuse open windows, restore minimized windows and protect replacement windows from delayed close callbacks. Clearing browser data also clears the live window list.
+- Live forms remain in memory while their window is kept open; no form fields or credentials are serialized. Closing the window or quitting WFHbook still discards unsaved form state. Existing browser preferences and persistent cookie controls are unchanged.
+
 ## 2.4.5 — Dec 16, 2026
 - **Native application downloads.** WebKit downloads use a macOS Save dialog, sanitized suggested filenames, cancellation and Show in Finder. Existing files are not overwritten or automatically opened. One download per application window; closing the window cancels active downloads.
 - **Better page recovery.** Clearer connection, timeout and certificate failure messages, a Retry action that never automatically replays a form submission, and external-browser fallback wording.

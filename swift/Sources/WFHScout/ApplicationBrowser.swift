@@ -9,8 +9,11 @@ import ScoutCore
 final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     private let onClose: () -> Void
     private let session: ApplicationWebSession
-    init(job: Job, url: URL, model: AppModel, onClose: @escaping () -> Void) {
+    let token: UUID
+    private(set) var isClosed = false
+    init(job: Job, url: URL, model: AppModel, token: UUID, onClose: @escaping () -> Void) {
         self.onClose = onClose
+        self.token = token
         let history = model.browserHistory
         let persistent = model.settings.rememberBrowserSessions
         let session = ApplicationWebSession(url: url, persistent: persistent) { [weak model] address in
@@ -35,7 +38,15 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    func bringForward() {
+        guard !isClosed else { return }
+        if window?.isMiniaturized == true { window?.deminiaturize(nil) }
+        showWindow(nil)
+        window?.makeKeyAndOrderFront(nil)
+    }
+
     func windowWillClose(_ notification: Notification) {
+        isClosed = true
         session.shutdown()
         // Keep the controller alive until this delegate callback returns.
         let close = onClose
@@ -406,7 +417,14 @@ struct ApplicationBrowserView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut("w", modifiers: .command)
                     .help("Close application browser and return to WFHbook (⌘W)")
-                Text(job.company).font(.sHeadline).lineLimit(1)
+                Button {
+                    session.webView.window?.orderOut(nil)
+                    model.returnToJobWorkspace()
+                } label: { Label("Keep open", systemImage: "rectangle.on.rectangle") }
+                    .help("Return to the job list without closing this application or discarding its form")
+                if model.openApplicationJobs.count > 1 {
+                    ApplicationWindowMenu(compact: true)
+                }
                 Spacer(minLength: 8)
                 Button {
                     model.openApplicationInExternalBrowser(session.address, job: job)
@@ -594,5 +612,37 @@ struct ApplicationBrowserView: View {
             if !editingAddress { addressText = url.absoluteString }
         }
         .onChange(of: showHistory) { _, shown in if !shown { historyQuery = "" } }
+    }
+}
+
+
+/// Switch between live application windows from the browser or the main sidebar.
+struct ApplicationWindowMenu: View {
+    @Environment(AppModel.self) private var model
+    var compact = false
+    var body: some View {
+        Menu {
+            ForEach(model.openApplicationJobs) { job in
+                Button {
+                    model.resumeApplication(job.id)
+                } label: {
+                    Label(job.title + " · " + job.company,
+                          systemImage: model.isApplied(job) ? "checkmark.circle" : "globe")
+                }
+            }
+            Divider()
+            Menu("Close an application") {
+                ForEach(model.openApplicationJobs) { job in
+                    Button(job.title + " · " + job.company, role: .destructive) {
+                        model.closeApplication(job.id)
+                    }
+                }
+            }
+        } label: {
+            Label(compact ? "\(model.openApplicationJobs.count)" : "Open applications (\(model.openApplicationJobs.count))",
+                  systemImage: "rectangle.stack")
+                .font(.sCallout.weight(.medium))
+        }
+        .help("Switch to an open application, including forms kept open while browsing jobs")
     }
 }

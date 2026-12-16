@@ -363,7 +363,7 @@ struct JobRow: View {
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {
                     Button { model.apply(j) } label: {
-                        Label(applied ? "Apply again" : "Apply", systemImage: "arrow.up.right.square.fill")
+                        Label(applied ? "Apply again" : (s.useApplicationBrowser && model.openApplicationJobs.contains(where: { $0.id == j.id }) ? "Resume" : "Apply"), systemImage: "arrow.up.right.square.fill")
                             .font(.sHeadline).frame(minWidth: 96)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)

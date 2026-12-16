@@ -342,6 +342,10 @@ struct SidebarFooter: View {
             if model.searching {
                 SidebarSearchProgress()
             }
+            if !model.openApplicationJobs.isEmpty {
+                ApplicationWindowMenu()
+                    .padding(.bottom, 3)
+            }
             if model.state.resumeName.isEmpty {
                 Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
                     .buttonStyle(.borderless).foregroundStyle(.teal).font(.sCallout.weight(.semibold))
