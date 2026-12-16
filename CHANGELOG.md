@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.24 — Dec 16, 2026
+- **Keyboard address suggestions.** Use up/down arrows to highlight local suggestions, Return to open the selection, and Escape to cancel. Selection remains bounded and resets when the query changes.
+- **Find-on-page improvements.** Ignore outdated search responses, clear stale results after navigation, show a searching state, and support Command-G / Command-Shift-G while the find bar is open.
+- Added regression coverage for suggestion selection boundaries. Native keyboard and browser validation remain pending.
+
 ## 2.4.23 — Dec 16, 2026
 - **Safer file uploads.** Native file pickers identify the requesting HTTPS frame, reject unsupported origins, and avoid overlapping sheets. Alert and confirmation dialogs also avoid overlapping native sheets.
 - **Browser release smoke test.** Exercise remembered and private application window creation, resume, duplicate prevention, independent closing and cleanup on both macOS runners. Capture browser screenshots during validation. Test mode uses temporary website storage and skips initial network navigation; real website behavior still requires manual validation.

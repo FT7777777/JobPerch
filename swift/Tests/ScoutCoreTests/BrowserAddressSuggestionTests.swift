@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserAddressSuggestionTests: XCTestCase {
+    func testKeyboardSelectionIsBounded() {
+        XCTAssertNil(browserSuggestionSelection(current: nil, direction: 1, count: 0))
+        XCTAssertEqual(browserSuggestionSelection(current: nil, direction: 1, count: 5), 0)
+        XCTAssertEqual(browserSuggestionSelection(current: nil, direction: -1, count: 5), 4)
+        XCTAssertEqual(browserSuggestionSelection(current: 4, direction: 1, count: 5), 4)
+        XCTAssertEqual(browserSuggestionSelection(current: 0, direction: -1, count: 5), 0)
+        XCTAssertEqual(browserSuggestionSelection(current: 2, direction: -1, count: 5), 1)
+        XCTAssertEqual(browserSuggestionSelection(current: 8, direction: 1, count: 2), 0)
+    }
+
     func testBookmarksFirstAndNoDuplicateAddresses() {
         let now = Date()
         let saved = BrowserBookmark(url: "https://careers.example.com/jobs", name: "Example careers")

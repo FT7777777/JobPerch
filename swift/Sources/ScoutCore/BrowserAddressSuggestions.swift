@@ -33,3 +33,14 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     }
     return result
 }
+
+
+/// Return nil when there are no suggestions; otherwise move through the
+/// bounded selection without ever indexing past the current result list.
+public func browserSuggestionSelection(current: Int?, direction: Int, count: Int) -> Int? {
+    guard count > 0 else { return nil }
+    guard let current, (0..<count).contains(current) else {
+        return direction < 0 ? count - 1 : 0
+    }
+    return min(count - 1, max(0, current + (direction < 0 ? -1 : 1)))
+}

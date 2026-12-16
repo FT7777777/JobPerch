@@ -654,6 +654,8 @@ struct ApplicationBrowserView: View {
     @State private var bookmarkName = ""
     @State private var historyQuery = ""
     @State private var addressText = ""
+    @State private var selectedSuggestion: Int?
+    @State private var findGeneration = UUID()
     @State private var showFind = false
     @State private var showApplicationTools = false
     @State private var applicationDrafts = BrowserDraftWorkspace()
@@ -701,35 +703,63 @@ struct ApplicationBrowserView: View {
                                          history: model.settings.rememberBrowserHistory ? history.entries : [])
     }
 
+    private func moveAddressSelection(_ direction: Int) -> KeyPress.Result {
+        let count = addressSuggestions.count
+        guard count > 0 else { return .ignored }
+        selectedSuggestion = browserSuggestionSelection(current: selectedSuggestion, direction: direction, count: count)
+        return .handled
+    }
+
+    private func submitAddress() {
+        let suggestions = addressSuggestions
+        if let index = selectedSuggestion, suggestions.indices.contains(index) {
+            openAddress(suggestions[index].url)
+        } else {
+            openAddress(addressText)
+        }
+    }
+
     private func openAddress(_ text: String) {
         guard let url = parsedApplicationBrowserAddress(text) else {
             session.message = "Enter a valid HTTPS address or choose a local suggestion."
             return
         }
         editingAddress = false
+        selectedSuggestion = nil
         addressText = url.absoluteString
         session.navigate(url.absoluteString)
     }
 
     private func cancelAddressEditing() {
         addressText = session.address.absoluteString
+        selectedSuggestion = nil
         editingAddress = false
     }
 
     private func toggleFocusMode() {
         focusMode.toggle()
         if focusMode {
-            showFind = false
-            editingFind = false
-            editingAddress = false
+            closeFind()
+            cancelAddressEditing()
         }
+    }
+
+    private func closeFind() {
+        findGeneration = UUID()
+        showFind = false
+        editingFind = false
+        findStatus = ""
     }
 
     private func find(backwards: Bool = false) {
         let query = findQuery
-        guard !query.isEmpty else { findStatus = ""; return }
+        findGeneration = UUID()
+        let generation = findGeneration
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { findStatus = ""; return }
+        showFind = true
+        findStatus = "Searching…"
         session.findText(query, backwards: backwards) { found in
-            guard findQuery == query else { return }
+            guard showFind, findGeneration == generation, findQuery == query else { return }
             findStatus = found ? "Match found" : "No matches"
         }
     }
@@ -858,7 +888,9 @@ struct ApplicationBrowserView: View {
                         }
                     TextField("HTTPS address", text: $addressText)
                         .textFieldStyle(.plain).focused($editingAddress)
-                        .onSubmit { openAddress(addressText) }
+                        .onSubmit { submitAddress() }
+                        .onKeyPress(.downArrow) { moveAddressSelection(1) }
+                        .onKeyPress(.upArrow) { moveAddressSelection(-1) }
                         .onExitCommand { cancelAddressEditing() }
                         .accessibilityLabel("Website address")
                     if editingAddress && !addressText.isEmpty {
@@ -866,7 +898,7 @@ struct ApplicationBrowserView: View {
                             .buttonStyle(.plain).foregroundStyle(.secondary)
                             .help("Clear address to find a saved page")
                     }
-                    Button { openAddress(addressText) } label: {
+                    Button { submitAddress() } label: {
                         Image(systemName: "arrow.right.circle")
                     }.buttonStyle(.plain).help("Go to address")
                 }
@@ -1027,7 +1059,7 @@ struct ApplicationBrowserView: View {
                     }
                     ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
-                    ForEach(addressSuggestions) { item in
+                    ForEach(Array(addressSuggestions.enumerated()), id: \.element.id) { index, item in
                         Button {
                             openAddress(item.url)
                         } label: {
@@ -1042,12 +1074,17 @@ struct ApplicationBrowserView: View {
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: "arrow.up.left").foregroundStyle(.secondary)
-                            }.padding(.vertical, 4).contentShape(Rectangle())
+                            }
+                            .padding(.vertical, 4).padding(.horizontal, 6)
+                            .background(selectedSuggestion == index ? Color.accentColor.opacity(0.20) : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 6))
+                            .contentShape(Rectangle())
                         }.buttonStyle(.plain).help("Open " + item.url)
+                            .accessibilityAddTraits(selectedSuggestion == index ? .isSelected : [])
                     }
                     }
                     }.frame(maxHeight: 150)
-                    Text("Suggestions come from this Mac only. No address-bar searches are sent to a search engine.")
+                    Text("↑ ↓ Select · Return Open · Esc Cancel. Suggestions stay on this Mac.")
                         .font(.sCaption2).foregroundStyle(.secondary)
                 }
                 .padding(10)
@@ -1060,13 +1097,17 @@ struct ApplicationBrowserView: View {
                     TextField("Find on page", text: $findQuery)
                         .textFieldStyle(.roundedBorder).focused($editingFind)
                         .onSubmit { find() }
-                        .onChange(of: findQuery) { _, _ in findStatus = "" }
+                        .onChange(of: findQuery) { _, _ in
+                            findGeneration = UUID()
+                            findStatus = ""
+                        }
+                        .onExitCommand { closeFind() }
                     Text(findStatus).font(.sCaption).foregroundStyle(.secondary)
                     Button { find(backwards: true) } label: { Image(systemName: "chevron.up") }
                         .disabled(findQuery.isEmpty).help("Previous match")
                     Button { find() } label: { Image(systemName: "chevron.down") }
                         .disabled(findQuery.isEmpty).help("Next match")
-                    Button { showFind = false; editingFind = false } label: { Image(systemName: "xmark") }
+                    Button { closeFind() } label: { Image(systemName: "xmark") }
                         .help("Close find bar")
                 }.padding(.horizontal, 12).padding(.bottom, 8)
             }
@@ -1234,6 +1275,8 @@ struct ApplicationBrowserView: View {
                 editingAddress = true
                 addressText = ""
             }.keyboardShortcut("l", modifiers: .command).hidden()
+            Button("") { if showFind { find() } }.keyboardShortcut("g", modifiers: .command).hidden()
+            Button("") { if showFind { find(backwards: true) } }.keyboardShortcut("g", modifiers: [.command, .shift]).hidden()
             Button("") { requestPageReset(.reload) }.keyboardShortcut("r", modifiers: .command).hidden()
             Button("") { requestPageReset(.withoutCache) }.keyboardShortcut("r", modifiers: [.command, .shift]).hidden()
             Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
@@ -1246,7 +1289,13 @@ struct ApplicationBrowserView: View {
         } message: {
             Text("Unsaved form information may be lost. A regular reload may ask you to resend a previous request.")
         }
+        .onChange(of: addressText) { _, _ in selectedSuggestion = nil }
+        .onChange(of: editingAddress) { _, focused in
+            if !focused { selectedSuggestion = nil }
+        }
         .onChange(of: session.address) { _, url in
+            findGeneration = UUID()
+            findStatus = ""
             if !editingAddress { addressText = url.absoluteString }
         }
         .onChange(of: showHistory) { _, shown in if !shown { historyQuery = "" } }
