@@ -39,6 +39,21 @@ enum Benchmark {
         time("posting: jobTypeOf x3000") { for _ in 0..<3000 { _ = jobTypeOf("Support Specialist", desc) } }
         time("posting: scamScore x3000") { for _ in 0..<3000 { _ = scamScore(title: "Support Specialist", desc: desc, company: "Acme", pay: "$18/hr", category: Cat.chat) } }
         time("posting: degreeStatus x3000") { for _ in 0..<3000 { _ = degreeStatus(desc) } }
+        // The whole check a search does on each posting, one core at a time and then on all cores.
+        let raws: [Raw] = (0..<3000).map { i in
+            var r = Raw(id: "r\(i)", title: titles[i % 6]); r.desc = desc; r.remote = true; r.location = "Remote, US"
+            r.url = "https://example.com/r/\(i)"; r.pay = "$\(16 + i % 10)/hr"; return r
+        }
+        let sc = ScanContext(settings: model.settings)
+        let st = model.settings
+        var kept = 0
+        time("search: check 3000 postings, one at a time") {
+            kept = raws.filter { evaluate($0, company: "Acme", saved: false, sc: sc, settings: st, isBoard: true).0 != nil }.count
+        }
+        time("search: check 3000 postings, all cores (\(ProcessInfo.processInfo.activeProcessorCount))") {
+            kept = onAllCores(raws.count) { evaluate(raws[$0], company: "Acme", saved: false, sc: sc, settings: st, isBoard: true).0 }.compactMap { $0 }.count
+        }
+        print("bench: (postings kept: \(kept))")
         time("rate 3000 jobs") { for i in jobs.indices { rate(&jobs[i], direct: i % 2 == 0, weights: model.settings) } }
         model.store.write { _, s, r in
             r = jobs

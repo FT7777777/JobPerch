@@ -20,22 +20,26 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if scope == nil && loc.isEmpty && r.remote { scope = "US-wide" }
     guard let scope else { return (nil, "not open to your state") }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
+    // From here on many checks read the posting: prepare it once for the pattern engine, for all of them.
+    r.desc = Rx.prepare(r.desc)
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
     if reHybridDesc.matches(r.desc) { return (nil, "hybrid") }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
     let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
+    // One scam check: it decides whether a board listing is dropped, and becomes the job's score.
+    let scam = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
     if isBoard && !trusted {
-        let why = scamCheck(title: r.title, desc: r.desc, company: company, pay: pay, category: cat, level: st.scamLevel)
-        if !why.isEmpty { return (nil, "possible scam: " + why) }
+        let limit = st.scamLevel == "relaxed" ? 5 : st.scamLevel == "strict" ? 2 : 3
+        if scam.score >= limit { return (nil, "possible scam: " + scam.why.joined(separator: ", ")) }
         if company.isEmpty || !r.url.hasPrefix("https://") { return (nil, "possible scam: no real company or link") }
     }
     if pay.isEmpty && st.requirePay { return (nil, "no pay listed") }
     if st.minPayHourly > 0, payHourly(pay) > 0, payHourly(pay) < st.minPayHourly { return (nil, "below your minimum pay") }
     if loc.isEmpty { loc = "Remote" }
     var j = Job(id: r.id, title: r.title.trimmed, company: company)
-    j.scamPts = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat).score
+    j.scamPts = scam.score
     j.saved = saved; j.category = cat; j.location = shortLocation(loc); j.scope = scope; j.pay = pay
     j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc), inPersonNote(r.desc)].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
@@ -221,8 +225,9 @@ public final class Scanner: @unchecked Sendable {
             status("error", error.localizedDescription, 0); return
         }
         var n = 0
-        for r in raws {
-            let (j0, why) = evaluate(r, company: name, saved: true, sc: sc, settings: st, isBoard: false)
+        // Checking postings is processor work: do a company's postings on all cores at once, then add them in order.
+        let judged = onAllCores(raws.count) { i in evaluate(raws[i], company: name, saved: true, sc: sc, settings: st, isBoard: false) }
+        for (r, (j0, why)) in zip(raws, judged) {
             guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
             j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
             rate(&j, direct: true, weights: st)
@@ -237,8 +242,10 @@ public final class Scanner: @unchecked Sendable {
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
-        for it in items {
-            let (j0, why) = evaluate(it.raw, company: it.company, saved: saved.contains(it.company.lowercased()), sc: sc, settings: st, isBoard: true)
+        let judged = onAllCores(items.count) { i in
+            evaluate(items[i].raw, company: items[i].company, saved: saved.contains(items[i].company.lowercased()), sc: sc, settings: st, isBoard: true)
+        }
+        for (it, (j0, why)) in zip(items, judged) {
             guard let j = j0 else { countReason(why); noteLeftOut(it.raw, it.company, spec.name, why); continue }
             keep.append((it, j))
         }
@@ -394,4 +401,19 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 func searchKey(_ s: Settings) -> String {
     [s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
      s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
+}
+
+
+/// `f(0) … f(n-1)` spread over every processor core, results in order. For processor-heavy work like
+/// checking postings; small batches just run in place.
+public func onAllCores<T>(_ n: Int, _ f: (Int) -> T) -> [T] {
+    if n < 8 { return (0..<n).map(f) }
+    var out = [T?](repeating: nil, count: n)
+    out.withUnsafeMutableBufferPointer { buf in
+        let slots = buf
+        withoutActuallyEscaping(f) { f in
+            DispatchQueue.concurrentPerform(iterations: n) { i in slots[i] = f(i) }   // each index is written by one thread only
+        }
+    }
+    return out.map { $0! }
 }
