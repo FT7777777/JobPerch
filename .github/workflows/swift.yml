@@ -192,6 +192,10 @@ jobs:
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # A queued build may predate additional changes in the same release batch.
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- swift/ CHANGELOG.md; then
+            echo "Newer app changes are waiting; recovery will build the full batch"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$PUBLISH_MODE" = beta ] && gh release view "v$VERSION-beta.${{ github.run_number }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Beta already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -243,6 +247,9 @@ jobs:
             git fetch origin refs/heads/main:refs/remotes/origin/main
             CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
             if [ "$CURRENT" != "$VERSION" ]; then echo "Version superseded; refusing to overwrite a newer update"; exit 1; fi
+            if ! git diff --quiet "$GITHUB_SHA" origin/main -- swift/ CHANGELOG.md; then
+              echo "Newer app changes are waiting; refusing to publish a partial batch"; exit 1
+            fi
             if git rebase origin/main && git push origin HEAD:main; then pushed=true; break; fi
             git rebase --abort || true
             sleep 10
@@ -312,6 +319,10 @@ jobs:
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # A queued build may predate additional changes in the same release batch.
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- swift/ CHANGELOG.md; then
+            echo "Newer app changes are waiting; recovery will build the full batch"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$PUBLISH_MODE" = beta ] && gh release view "v$VERSION-beta.${{ github.run_number }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Beta already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -363,6 +374,9 @@ jobs:
             git fetch origin refs/heads/main:refs/remotes/origin/main
             CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
             if [ "$CURRENT" != "$VERSION" ]; then echo "Version superseded; refusing to overwrite a newer update"; exit 1; fi
+            if ! git diff --quiet "$GITHUB_SHA" origin/main -- swift/ CHANGELOG.md; then
+              echo "Newer app changes are waiting; refusing to publish a partial batch"; exit 1
+            fi
             if git rebase origin/main && git push origin HEAD:main; then pushed=true; break; fi
             git rebase --abort || true
             sleep 10
