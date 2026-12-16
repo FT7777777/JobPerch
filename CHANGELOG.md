@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.0 — Dec 16, 2026
+- **Safari by default.** Existing system-default browser settings migrate to Safari once; other explicitly chosen browsers remain unchanged. You can still pick any external browser in Settings.
+- **Optional application browser (off by default).** Enable in Settings → Apply & links. Apply opens a native WebKit application window with back, forward, reload, visible destination, job details, copy helpers, file upload and manual Mark applied. Ordinary links still use the selected external browser.
+- **Privacy and compatibility.** Temporary website storage, no automatic form submission or injection, HTTPS destination checks, and a one-click Open in Safari fallback. Safari extensions, passwords and existing login sessions are not shared; some hiring sites may require Safari.
+- Tests cover settings migration, round-trip persistence and navigation restrictions. Includes pending 2.3.32–2.3.50 improvements.
+
 ## 2.3.50 — Dec 16, 2026
 - **Saved collection dashboard.** Three colorful count cards summarize shortlisted jobs, favorite companies and applied jobs in Saved. An empty shortlist offers a direct Explore jobs action.
 - **More expressive job rows.** Subtle leading accents distinguish new, saved and applied jobs; details use a labeled capsule button and hover styling.

@@ -929,15 +929,48 @@ final class AppModel {
         }
     }
 
+    @ObservationIgnored private var applicationWindows: [String: ApplicationBrowserWindow] = [:]
+
+    func openApplicationInSafari(_ url: URL, job: Job) {
+        guard applicationBrowserURLAllowed(url) else { show("This application address is not a supported HTTPS link"); return }
+        if !isApplied(job) && !settings.markAppliedOnApply { lastApplyClick = (job, Date()) }
+        if let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") {
+            NSWorkspace.shared.open([url], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
+        } else { NSWorkspace.shared.open(url) }
+    }
+
+    private func showApplicationBrowser(_ job: Job, url: URL) {
+        if let existing = applicationWindows[job.id] {
+            existing.showWindow(nil)
+            existing.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        let controller = ApplicationBrowserWindow(job: job, url: url, model: self) { [weak self] in
+            self?.applicationWindows.removeValue(forKey: job.id)
+        }
+        applicationWindows[job.id] = controller
+        controller.showWindow(nil)
+        controller.window?.makeKeyAndOrderFront(nil)
+    }
+
     /// Apply: opens the employer's page, and marks the job applied if you turned that on.
     func apply(_ j: Job) {
         // A heads-up before applying twice to the same job (often a repost under a new listing).
         if !isApplied(j), let prev = sameJobApplied(j, in: Array(state.tracker.values)) {
             show("Heads up: you applied to \(prev.job.title) at \(prev.job.company) " + prev.applied.formatted(.relative(presentation: .named)) + ". This may be the same job")
         }
-        applyStarted[j.id] = Date()           // times the application, until you mark it applied
-        if !settings.markAppliedOnApply && !isApplied(j) { lastApplyClick = (j, Date()) }
-        open(j.applyURL)
+        if settings.useApplicationBrowser {
+            guard let url = URL(string: j.applyURL), applicationBrowserURLAllowed(url) else {
+                show("This application address is not a supported HTTPS link")
+                return
+            }
+            if applicationWindows[j.id] == nil { applyStarted[j.id] = Date() }
+            showApplicationBrowser(j, url: url)
+        } else {
+            applyStarted[j.id] = Date()
+            if !settings.markAppliedOnApply && !isApplied(j) { lastApplyClick = (j, Date()) }
+            open(j.applyURL)
+        }
         if settings.markAppliedOnApply && !isApplied(j) { markApplied(j) }
     }
 

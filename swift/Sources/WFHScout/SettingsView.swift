@@ -282,7 +282,11 @@ struct BehaviorSettings: View {
     var body: some View {
         Form {
             Section("Applying") {
-                Picker("Open Apply links in", selection: model.binding(\.openLinksWith)) {
+                Toggle("Use the in-app application browser", isOn: model.binding(\.useApplicationBrowser))
+                    .help("Off by default. Opens a separate WebKit window for Apply links only.")
+                Text("Safari keeps your Bitwarden, ad blockers, passwords and existing sign-ins. The optional in-app browser uses a separate temporary session and does not share Safari extensions.")
+                    .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Picker("External browser", selection: model.binding(\.openLinksWith)) {
                     Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")
                     Text("Firefox").tag("firefox"); Text("Microsoft Edge").tag("edge"); Text("Brave").tag("brave"); Text("Arc").tag("arc")
                 }
