@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.39 — Dec 16, 2026
+- **20 new achievements.** Earn awards for early searches, applying on separate days, shortlisting, taking notes, checking offers and interview preparation. Existing activity counts.
+- **Easier targets.** Many searching, saving, application, job-type, pay and preparation badges now need roughly half the previous activity, rounded up. Original badge IDs and earned dates stay intact.
+- **Reachable category milestones.** Earn any five badges in a category for its milestone, then reach every category milestone for Hall of Fame. Previous completion awards stay earned.
+- Includes the pending search, salary and employer-verification improvements from 2.3.32–2.3.38.
+
 ## 2.3.38 — Dec 16, 2026
 - **Stricter employer verification.** A hiring-platform account or matching website name no longer earns an employer badge by itself. Badges require a matching known employer website and no recorded scam warning. Legitimate companies outside the known list can appear unverified.
 - **Clearer application sources.** Source labels describe where a listing was found without claiming that the employer owns the account.
