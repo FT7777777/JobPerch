@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.42 — Dec 16, 2026
+- **Broader employer impersonation checks.** Search screening now uses the known-employer list from Check a Job, including call-center and staffing employers. Legal suffixes such as Inc. and LLC are handled consistently.
+- **More application paths checked.** Company feeds and sources labeled as employer sites now receive destination checks, closing routes that previously skipped impersonation screening.
+- **Automatic companies paused for review.** Automatically discovered entries with unsafe hiring URLs or a known-employer destination mismatch are disabled before searching. The record and explanation remain available so you can correct the link and enable it again. Manually added records are not automatically disabled.
+- **Older results checked too.** Partial-search recovery excludes stored employer links that fail the expanded impersonation checks.
+- Includes the pending improvements from 2.3.32–2.3.41.
+
 ## 2.3.41 — Dec 16, 2026
 - **Critical scam checks on every source.** Requests to hand over login codes or pay to release earnings are excluded from company feeds as well as job boards, even for trusted company names.
 - **Rejected jobs stay out.** Stopping a search or retrying failed sources no longer restores older copies of jobs rejected as suspicious or closed during that scan. This protection continues beyond the 300-item Left out display limit.
