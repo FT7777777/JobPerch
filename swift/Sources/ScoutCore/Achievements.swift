@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Achievements
 //
-// About 300 badges in tiered families (searching, applying, streaks, job types, interviews, pay, timing…).
+// Badges in tiered families (searching, applying, streaks, job types, interviews, pay, timing…).
 // Progress comes from your Applied list, your searches and a few lifetime counters in state.json.
 // The first 17 keep their original ids, so badges earned in earlier versions stay earned.
 
@@ -141,9 +141,16 @@ private struct Def {
 /// Builds one family: a badge per goal, named from `names` (or "<base> <roman numeral>").
 private func family(_ key: String, _ group: String, _ icon: String, _ goals: [Int], names: [String] = [], base: String = "",
                     _ desc: @escaping (Int) -> String, _ have: @escaping @Sendable (Stats) -> Int) -> [Def] {
-    goals.enumerated().map { i, g in
+    goals.enumerated().map { i, originalGoal in
+        // IDs remain tied to the original goal so earned badges survive rebalancing.
+        let easier = ["found", "newjobs", "companies", "nodegree", "direct", "board",
+                      "contact", "notes", "toprated", "perfect", "sites", "saved",
+                      "favapplied", "lowcomp", "checks", "followups", "covernotes",
+                      "prep", "thanks", "applymode"].contains(key)
+                     || key.hasPrefix("type-") || key.hasPrefix("pay")
+        let g = easier ? max(1, (originalGoal + 1) / 2) : originalGoal
         let name = i < names.count ? names[i] : "\(base) \(roman(i + 1))"
-        return Def(id: "\(key)-\(g)", icon: icon, name: name, desc: desc(g), goal: g, group: group, tier: i + 1, have: have)
+        return Def(id: "\(key)-\(originalGoal)", icon: icon, name: name, desc: desc(g), goal: g, group: group, tier: i + 1, have: have)
     }
 }
 
@@ -356,6 +363,32 @@ private let allDefs: [Def] = {
                 { "Apply on \($0) different days of the week" }, { $0.weekdays })
     d += family("comeback", "Streaks", "arrow.uturn.forward.circle", [1, 3, 5], names: ["Comeback Kid", "Back in the Game", "Phoenix"],
                 { "Get back to applying after a week or more off, \(plural($0, "time"))" }, { $0.comebacks })
+
+    // Reachable steps and routines use existing history, so upgrades count past progress.
+    orig("starter-search2", "magnifyingglass", "Finding Your Feet", "Run 2 searches", 2, "Searching", 1, { $0.searches })
+    orig("starter-search3", "safari", "Getting the Hang of It", "Run 3 searches", 3, "Searching", 2, { $0.searches })
+    orig("starter-app2", "paperplane", "Another Door Open", "Apply to 2 jobs", 2, "Applying", 2, { $0.total })
+    orig("starter-active2", "sun.max", "Back Again", "Apply on 2 different days, with breaks allowed", 2, "Big days", 1, { $0.activeDays })
+    orig("starter-week2", "calendar", "A Week in Motion", "Apply to 2 jobs in one week", 2, "Big days", 1, { $0.bestWeek })
+    orig("starter-searchday1", "calendar", "Day One", "Search on your first day", 1, "Searching", 1, { $0.counters[Counter.searchDays] ?? 0 })
+    orig("starter-searchday2", "calendar", "Return Visit", "Search on 2 different days, with breaks allowed", 2, "Searching", 2, { $0.counters[Counter.searchDays] ?? 0 })
+    orig("starter-goal2", "target", "Small Wins Add Up", "Meet your daily goal on 2 days, with breaks allowed", 2, "Streaks", 1, { $0.goalDays })
+    d += family("routine-shortlist", "Your setup", "bookmark.circle", [1, 2, 3],
+                names: ["A Place to Start", "Options Open", "Ready List"],
+                { "Run at least \($0) searches and save at least \($0) jobs" },
+                { min($0.searches, $0.counters[Counter.saved] ?? 0) })
+    d += family("routine-record", "Applying", "note.text", [1, 2, 3],
+                names: ["Paper Trail", "Details Matter", "Organized Effort"],
+                { "Apply to at least \($0) jobs and add notes to at least \($0) applications" },
+                { min($0.total, $0.notes) })
+    d += family("routine-check", "Staying safe", "checkmark.shield", [1, 2, 3],
+                names: ["Pause and Check", "Checking Habit", "Careful Scout"],
+                { "Run at least \($0) searches and use Check a Job at least \($0) times" },
+                { min($0.searches, $0.counters[Counter.jobChecks] ?? 0) })
+    d += family("routine-prepare", "Interviews & offers", "list.bullet.clipboard", [1, 2, 3],
+                names: ["Ready to Talk", "Building Confidence", "Prepared and Present"],
+                { "Add notes to at least \($0) applications and open interview preparation at least \($0) times" },
+                { min($0.notes, $0.counters[Counter.prepOpened] ?? 0) })
     return d
 }()
 
@@ -373,18 +406,19 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         if isNew { fresh.append(a) }
         all.append(a)
     }
-    // Completion badges: one for finishing every badge in a category, and Hall of Fame for all of them.
+    // Category milestones require five badges. Existing completion unlocks stay earned.
     var completions: [Achievement] = []
     for (g, c) in completionBadges {
         let inGroup = all.filter { $0.group == g }
         guard !inGroup.isEmpty else { continue }
+        let target = min(5, inGroup.count)
         let earned = inGroup.filter { $0.unlocked != nil }.count
         let id = "complete-" + slug(g)
         var when = state.unlocked[id]
         var isNew = false
-        if when == nil && earned >= inGroup.count { when = now; state.unlocked[id] = now; isNew = true }
-        let a = Achievement(id: id, icon: c.icon, name: c.name, desc: "Earn all \(inGroup.count) \(g) badges", goal: inGroup.count,
-                            have: min(earned, inGroup.count), unlocked: when, group: completionGroup, tier: 10)
+        if when == nil && earned >= target { when = now; state.unlocked[id] = now; isNew = true }
+        let a = Achievement(id: id, icon: c.icon, name: c.name, desc: "Earn \(target) badges in \(g)", goal: target,
+                            have: min(earned, target), unlocked: when, group: completionGroup, tier: 10)
         if isNew { fresh.append(a) }
         completions.append(a)
     }
@@ -392,7 +426,7 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
     var when = state.unlocked[overallBadgeID]
     var overallNew = false
     if when == nil && done >= completions.count { when = now; state.unlocked[overallBadgeID] = now; overallNew = true }
-    let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn every category's completion badge",
+    let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn 5 badges in every category",
                               goal: completions.count, have: min(done, completions.count), unlocked: when, group: completionGroup, tier: 11)
     if overallNew { fresh.append(overall) }
     return ([overall] + completions + all, fresh)
@@ -400,7 +434,7 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
 
 /// The category whose completion badges live together at the top of the Achievements page.
 public let completionGroup = "Completion"
-/// The overall badge: every category complete.
+/// The overall badge: every category milestone earned.
 public let overallBadgeID = "complete-all"
 /// A completion badge (a category's, or the overall one)?
 public func isCompletionBadge(_ id: String) -> Bool { id.hasPrefix("complete-") }
@@ -411,7 +445,7 @@ private let completionBadges: [(String, (name: String, icon: String))] = [
     ("Big days", ("Big Day Legend", "bolt.fill")), ("Streaks", ("Streak Master", "flame.fill")),
     ("Timing", ("Around the Clock", "clock.fill")), ("Job types", ("Jack of Every Trade", "rainbow")),
     ("Pay", ("Top Earner", "dollarsign.circle.fill")), ("Top jobs", ("Best of the Best", "star.fill")),
-    ("Interviews & offers", ("Interview Icon", "person.wave.2.fill")), ("Staying safe", ("Scam Proof", "shield.fill")),
+    ("Interviews & offers", ("Interview Icon", "person.wave.2.fill")), ("Staying safe", ("Safety Scout", "shield.fill")),
     ("Your setup", ("Fully Loaded", "gearshape.2.fill")),
 ]
 
