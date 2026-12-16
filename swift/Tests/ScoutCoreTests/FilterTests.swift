@@ -412,6 +412,30 @@ final class FilterTests: XCTestCase {
         XCTAssertNotNil(evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false).0)
     }
 
+    func testExplicitHiringExclusions() {
+        Home.set("GA")
+        XCTAssertTrue(excludesHomeState("We cannot hire in California, Georgia, or New York."))
+        XCTAssertTrue(excludesHomeState("We are unable to hire residents of GA, NY and CA."))
+        XCTAssertTrue(excludesHomeState("We cannot hire in TX. We cannot hire in Georgia."))
+        XCTAssertFalse(excludesHomeState("We cannot hire in Texas. Georgia applicants welcome."))
+        XCTAssertFalse(excludesHomeState("We cannot hire in Texas but we hire in Georgia."))
+        XCTAssertFalse(excludesHomeState("We hire in Georgia and Texas."))
+        XCTAssertFalse(excludesHomeState("We serve customers in Georgia."))
+        XCTAssertFalse(excludesHomeState("We cannot hire in West Virginia."))
+        var settings = Settings()
+        settings.requirePay = false
+        settings.categories = Categories.all
+        let context = ScanContext(settings: settings)
+        var raw = Raw(id: "state-exclusion", title: "Customer Service Representative")
+        raw.remote = true
+        raw.location = "Remote - US"
+        raw.url = "https://example.com/jobs/1"
+        raw.desc = "We cannot hire in Georgia."
+        let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false)
+        XCTAssertNil(result.0)
+        XCTAssertEqual(result.1, "not open to your state")
+    }
+
     func testOtherState() {
         Home.set("TX")
         defer { Home.set("GA") }
