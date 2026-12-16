@@ -1,0 +1,47 @@
+name: Recover pending release
+
+# Retry only if the current source version has not been published and no build
+# is already waiting or running. Both Mac runners are started by Swift app.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: wfhbook-release-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Retry unpublished source version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          PUBLISHED=$(jq -r '.version // empty' dist/latest.json)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! [[ "$PUBLISHED" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Cannot read valid version numbers"; exit 1
+          fi
+          if [ "$VERSION" = "$PUBLISHED" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Version $VERSION is already published"; exit 0
+          fi
+          if [ "$(printf '%s\n%s\n' "$VERSION" "$PUBLISHED" | sort -V | tail -1)" != "$VERSION" ]; then
+            echo "Published version is newer than source; no downgrade"; exit 0
+          fi
+          ACTIVE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/swift.yml/runs?branch=main&per_page=100" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$ACTIVE" -gt 0 ]; then
+            echo "Swift app already has $ACTIVE active run(s)"; exit 0
+          fi
+          echo "Requesting a fresh tested release for $VERSION"
+          gh workflow run swift.yml --ref main -f publish=release -R "$GITHUB_REPOSITORY"
