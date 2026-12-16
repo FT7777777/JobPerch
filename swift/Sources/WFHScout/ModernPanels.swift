@@ -127,3 +127,26 @@ struct SessionMetric: View {
         .accessibilityLabel("\(title): \(value)")
     }
 }
+
+ 
+struct CollectionMetric: View {
+    let title: String
+    let count: Int
+    let icon: String
+    let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Image(systemName: icon).font(.sTitle2).foregroundStyle(tint)
+            Text("\(count)").font(.system(size: 29 * TextScale.factor, weight: .bold, design: .rounded))
+                .monospacedDigit().contentTransition(.numericText())
+            Text(title).font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modernPanel(tint: tint)
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.74), value: count)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(count)")
+    }
+}

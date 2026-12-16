@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.50 — Dec 16, 2026
+- **Saved collection dashboard.** Three colorful count cards summarize shortlisted jobs, favorite companies and applied jobs in Saved. An empty shortlist offers a direct Explore jobs action.
+- **More expressive job rows.** Subtle leading accents distinguish new, saved and applied jobs; details use a labeled capsule button and hover styling.
+- **Polished action feedback.** Floating messages now have a distinctive icon, a rounded panel and spring transitions. Existing Undo actions remain available.
+- Refined page icons and active sidebar typography. New motion follows Reduce Motion and existing appearance preferences. Includes pending 2.3.32–2.3.49 improvements.
+
 ## 2.3.49 — Dec 16, 2026
 - **Quick browse filters.** Colorful toggle chips for new jobs, verified employers, favorites, health insurance and likely ghost jobs sit right above the results; the existing filter popover is unchanged.
 - **Apply session makeover.** A modern opportunity card, animated progress, and real counts of applications, saves, skips and hidden jobs make reviewing a list more satisfying. Each new job starts at the top of its card.

@@ -326,6 +326,7 @@ struct JobRow: View {
         let selected = model.selectedJob == j.id
         let applied = model.isApplied(j)
         let s = model.settings
+        let rowTint: Color = applied ? .green : model.isSaved(j) ? .teal : j.isNew ? .accentColor : .clear
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 10) {
                 if s.showCompanyBadges { CompanyBadge(name: j.company, size: 38).padding(.top, 2) }
@@ -408,14 +409,22 @@ struct JobRow: View {
             FlowChips(job: j, showCategory: showCategory)
             if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }
             if expanded { JobDetails(job: j) }   // a click anywhere on the job, details included, closes them
-            Button(expanded ? "Less" : "Details") { model.selectedJob = j.id; model.toggleExpanded(j.id) }
-                .buttonStyle(.link).font(.sCaption)
+            Button { model.selectedJob = j.id; model.toggleExpanded(j.id) } label: {
+                Label(expanded ? "Show less" : "View details", systemImage: expanded ? "chevron.up" : "chevron.down")
+                    .font(.sCaption.weight(.semibold))
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(Color.accentColor.opacity(0.09), in: Capsule())
+            }
+                .buttonStyle(.plain).foregroundStyle(Color.accentColor)
                 .help("Show or hide requirements, resume fit, job source, pay comparisons and application details.")
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.85 : 1)
-        .background(hovering ? Color.primary.opacity(0.05) : .clear, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
+        .background(hovering ? Color.accentColor.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(alignment: .leading) {
+            Capsule().fill(rowTint).frame(width: 3).padding(.vertical, 10).allowsHitTesting(false)
+        }
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2).allowsHitTesting(false))
         .contentShape(Rectangle())
         // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
         .onTapGesture { model.selectedJob = j.id; model.toggleExpanded(j.id) }
@@ -969,11 +978,25 @@ struct SavedView: View {
         let favs = model.state.favoriteCompanies.sorted()
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    CollectionMetric(title: "Shortlisted", count: saved.count, icon: "bookmark.fill", tint: .teal)
+                    CollectionMetric(title: "Favorite companies", count: favs.count, icon: "heart.fill", tint: .pink)
+                    CollectionMetric(title: "Applied from Saved", count: saved.filter { model.isApplied($0.job) }.count,
+                                     icon: "checkmark.circle.fill", tint: .green)
+                }
                 AlertsSection()
                 Text("Saved to apply later").font(.sTitle2.bold()).padding(.top, 8)
                 if saved.isEmpty {
-                    Text("Click the bookmark on any job to save it here. Saved jobs stay even after new searches.")
-                        .foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading).glassCard()
+                    HStack(spacing: 14) {
+                        Image(systemName: "bookmark.circle").font(.system(size: 36)).foregroundStyle(.teal)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Your shortlist starts here").font(.sTitle3.bold())
+                            Text("Bookmark jobs you like. They'll stay here between searches.").foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Explore jobs") { model.page = .jobs }.buttonStyle(.borderedProminent)
+                    }
+                    .padding(18).modernPanel(tint: .teal)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(saved) { sj in

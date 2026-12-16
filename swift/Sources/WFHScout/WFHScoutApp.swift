@@ -166,8 +166,10 @@ struct PageHeader: View {
             Image(systemName: item.icon)
                 .font(.system(size: 22 * f, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 44 * f, height: 44 * f)
-                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 11 * f))
+                .frame(width: 48 * f, height: 48 * f)
+                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 14 * f))
+                .overlay(RoundedRectangle(cornerRadius: 14 * f).strokeBorder(Color.white.opacity(0.18)))
+                .shadow(color: item.color.opacity(0.20), radius: 5, y: 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.rawValue).font(.sLargeTitle.bold())
                 Text(item.subtitle).font(.sCallout).foregroundStyle(.secondary).lineLimit(1)
@@ -181,6 +183,7 @@ struct PageHeader: View {
 /// Big, easy-to-click sidebar rows: the icon in a colored rounded square, like System Settings.
 struct SidebarRow: View {
     let item: SidebarItem
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
     var body: some View {
@@ -194,7 +197,7 @@ struct SidebarRow: View {
                 .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
                 .scaleEffect(hovering && !reduceMotion ? 1.08 : 1)
                 .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.60), value: hovering)
-            Text(item.rawValue).font(.sTitle3.weight(.medium))
+            Text(item.rawValue).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
         }
         .padding(.vertical, 5)
         .onHover { hovering = $0 }
@@ -364,22 +367,32 @@ struct SidebarFooter: View {
 
 struct ToastView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        if let t = model.toast {
-            HStack(spacing: 14) {
-                Text(t)
-                if model.toastUndo != nil {
-                    Button("Undo") { model.undoLast() }
-                        .buttonStyle(.borderedProminent).controlSize(.small)
-                        .keyboardShortcut("z", modifiers: .command)
+        Group {
+            if let t = model.toast {
+                HStack(spacing: 12) {
+                    Image(systemName: model.toastUndo == nil ? "info.circle" : "arrow.uturn.backward.circle")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 34, height: 34)
+                        .background(Color.accentColor.opacity(0.13), in: RoundedRectangle(cornerRadius: 10))
+                        .accessibilityHidden(true)
+                    Text(t).font(.sCallout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                    if model.toastUndo != nil {
+                        Button("Undo") { model.undoLast() }
+                            .buttonStyle(.borderedProminent).controlSize(.small)
+                            .keyboardShortcut("z", modifiers: .command)
+                    }
                 }
+                .padding(12)
+                .frame(maxWidth: 560)
+                .modernPanel(tint: .accentColor)
+                .padding(.horizontal, 18).padding(.bottom, 18)
+                .transition(reduceMotion ? .identity : .move(edge: .bottom).combined(with: .opacity))
             }
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .glassCard(cornerRadius: 14)
-                .padding(.bottom, 18)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .animation(.spring, value: model.toast)
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.76), value: model.toast)
     }
 }
 
