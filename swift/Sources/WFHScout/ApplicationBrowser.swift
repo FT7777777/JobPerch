@@ -23,13 +23,15 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
             history.record(address)
         }
         self.session = session
-        let content = ApplicationBrowserView(job: job, session: session, history: history, bookmarks: bookmarks)
+        let content = ApplicationBrowserView(job: job, session: session, history: history, bookmarks: bookmarks,
+                                             initialShowDetails: model.settings.browserShowJobDetails)
             .environment(model).modifier(AppLook(s: model.settings))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = "Apply · " + job.company
-        window.minSize = NSSize(width: 740, height: 520)
+        window.minSize = NSSize(width: 760, height: 520)
+        window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: content)
         window.center()
@@ -396,7 +398,11 @@ struct ApplicationBrowserView: View {
     @ObservedObject var history: BrowserHistoryStore
     @ObservedObject var bookmarks: BrowserBookmarkStore
     @Environment(AppModel.self) private var model
+    let initialShowDetails: Bool
     @State private var showDetails = true
+    @State private var focusMode = false
+    @State private var detailWidth: CGFloat = 245
+    @State private var dragStartWidth: CGFloat?
     @State private var showHistory = false
     @State private var showBookmarks = false
     @State private var bookmarkQuery = ""
@@ -410,6 +416,15 @@ struct ApplicationBrowserView: View {
     @State private var findStatus = ""
     @FocusState private var editingAddress: Bool
     @FocusState private var editingFind: Bool
+
+    private func toggleFocusMode() {
+        focusMode.toggle()
+        if focusMode {
+            showFind = false
+            editingFind = false
+            editingAddress = false
+        }
+    }
 
     private func find(backwards: Bool = false) {
         let query = findQuery
@@ -439,6 +454,13 @@ struct ApplicationBrowserView: View {
                 }
                 Spacer(minLength: 8)
                 Button {
+                    toggleFocusMode()
+                } label: {
+                    Label(focusMode ? "Exit focus" : "Focus", systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+                .help("Toggle distraction-free application view (⌘⇧F)")
+                Button {
                     model.openApplicationInExternalBrowser(session.externalAddress, job: job)
                 } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
@@ -448,9 +470,11 @@ struct ApplicationBrowserView: View {
             }.padding(.horizontal, 12).padding(.top, 12)
             HStack(spacing: 10) {
                 Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
-                    .disabled(!session.canGoBack).help("Back")
+                    .disabled(!session.canGoBack).help("Back (⌘[)")
+                    .keyboardShortcut("[", modifiers: .command)
                 Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
-                    .disabled(!session.canGoForward).help("Forward")
+                    .disabled(!session.canGoForward).help("Forward (⌘])")
+                    .keyboardShortcut("]", modifiers: .command)
                 Button {
                     if session.loading { session.webView.stopLoading(); session.refreshState() }
                     else if session.webView.url == nil { session.webView.load(URLRequest(url: session.originalURL)) }
@@ -470,6 +494,7 @@ struct ApplicationBrowserView: View {
                 }
                 .padding(8).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
                 .help(session.address.absoluteString)
+                if !focusMode {
                 Button {
                     if session.address != session.originalURL { confirmReturnToJob = true }
                     else { session.retryPage() }
@@ -575,7 +600,11 @@ struct ApplicationBrowserView: View {
                     .fixedSize()
                     .help("Page zoom and browser tools")
                 Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
-                Button { showFind.toggle(); editingFind = showFind } label: { Image(systemName: "magnifyingglass") }
+                }
+                Button {
+                    showFind.toggle()
+                    editingFind = showFind
+                } label: { Image(systemName: "magnifyingglass") }
                     .keyboardShortcut("f", modifiers: .command).help("Find on page (⌘F)")
             }
             .padding(12)
@@ -647,7 +676,7 @@ struct ApplicationBrowserView: View {
             }
             Divider()
             HStack(spacing: 0) {
-                if showDetails {
+                if showDetails && !focusMode {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
                             CompanyBadge(name: job.company, size: 44)
@@ -674,17 +703,42 @@ struct ApplicationBrowserView: View {
                             Text(session.persistent ? "Website sessions are remembered in WFHbook, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
                                 .font(.sCaption).foregroundStyle(.secondary)
                         }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    }.frame(width: 245)
-                    Divider()
+                    }.frame(width: detailWidth)
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.15))
+                        .frame(width: 5)
+                        .contentShape(Rectangle())
+                        .gesture(DragGesture(coordinateSpace: .global)
+                            .onChanged { value in
+                                if dragStartWidth == nil { dragStartWidth = detailWidth }
+                                detailWidth = min(340, max(180, (dragStartWidth ?? detailWidth) + value.translation.width))
+                            }
+                            .onEnded { _ in dragStartWidth = nil })
+                        .onTapGesture(count: 2) { detailWidth = 245 }
+                        .accessibilityLabel("Resize job details")
+                        .accessibilityAdjustableAction { direction in
+                            switch direction {
+                            case .increment: detailWidth = min(340, detailWidth + 20)
+                            case .decrement: detailWidth = max(180, detailWidth - 20)
+                            @unknown default: break
+                            }
+                        }
+                        .help("Drag to resize; double-click to reset")
                 }
                 ApplicationWebSurface(session: session)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .onAppear { addressText = session.address.absoluteString }
+        .onAppear {
+            addressText = session.address.absoluteString
+            showDetails = initialShowDetails
+        }
         .background {
             Button("") { editingAddress = true }.keyboardShortcut("l", modifiers: .command).hidden()
             Button("") { session.webView.reload() }.keyboardShortcut("r", modifiers: .command).hidden()
+            Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
+            Button("") { session.setZoom(session.zoom - 0.1) }.keyboardShortcut("-", modifiers: .command).hidden()
+            Button("") { session.setZoom(1) }.keyboardShortcut("0", modifiers: .command).hidden()
         }
         .onChange(of: session.address) { _, url in
             if !editingAddress { addressText = url.absoluteString }

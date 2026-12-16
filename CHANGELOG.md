@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.9 — Dec 16, 2026
+- **Focus mode.** Hide the job-details pane and secondary browser tools to make more space for long applications. Keep the original live WebKit view, navigation, address, safety warnings, external browser and Back to jobs controls available. Toggle with ⌘⇧F.
+- **Resizable job details.** Drag the divider to adjust the pane from 180 to 340 points; double-click to reset. Accessibility adjustment actions are supported.
+- **Remember browser window size.** macOS frame autosave restores the browser layout. Choose whether new browsers show job details in Settings.
+- **Keyboard navigation.** Command-bracket back/forward and Command-plus/minus/zero page zoom shortcuts complement existing Find, address, reload and close shortcuts.
+- Existing browser defaults, privacy, bookmarks and application tracking are retained.
+
 ## 2.4.8 — Dec 16, 2026
 - **Clearer destination awareness.** Show the original and current hosts when an application redirects to a different host or uses a punycode hostname. These are informational warnings, not a determination of fraud.
 - **Safer address entry.** Accept public-looking HTTPS hostnames and reject ambiguous schemes, malformed labels, local domains and confusing backslash/whitespace input.
