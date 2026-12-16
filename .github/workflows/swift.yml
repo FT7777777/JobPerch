@@ -15,24 +15,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: wfhbook-release-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   PUBLISH_MODE: ${{ github.event_name == 'push' && 'release' || inputs.publish || 'no' }}
 
 jobs:
-  build:
-    # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
-    continue-on-error: true
-    # Asks for an Intel Mac and an Apple Silicon Mac at once, since either kind can be short on capacity.
-    # Both build the universal app; one separate job publishes a validated artifact.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15-intel, macos-15]
-    runs-on: ${{ matrix.runner }}
+  build_intel:
+    # Independently test and build the universal package.
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: swift
@@ -46,7 +35,7 @@ jobs:
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v$VERSION is already out (the other Mac got there first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already out (another runner published first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Toolchain
         if: steps.guard.outputs.skip != 'true'
@@ -79,12 +68,12 @@ jobs:
         if: steps.guard.outputs.skip != 'true' && always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens-${{ matrix.runner }}
+          name: screens-macos-15-intel
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
       - name: Put screenshots on the ui-screens branch
         # Only for test builds (publish = no), so they can be looked at without downloading build files.
-        if: steps.guard.outputs.skip != 'true' && always() && env.PUBLISH_MODE == 'no' && matrix.runner == 'macos-15-intel'
+        if: steps.guard.outputs.skip != 'true' && always() && env.PUBLISH_MODE == 'no'
         working-directory: ${{ runner.temp }}/screens
         run: |
           [ -n "$(ls 2>/dev/null)" ] || exit 0
@@ -100,23 +89,96 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
-          name: WFHScout-swift-${{ matrix.runner }}
+          name: WFHScout-swift-macos-15-intel
           path: |
             swift/dist/WFHScout.dmg
             swift/dist/WFHScout.zip
-  publish:
-    needs: build
-    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == 'release' || inputs.publish == 'beta') }}
+  build_silicon:
+    # Independently test and build the universal package.
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: swift
+    steps:
+      - uses: actions/checkout@v4
+      - name: Already released?
+        id: guard
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$VERSION is already out (another runner published first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Toolchain
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          # Newest Xcode on this Mac (Xcode 26 gives Liquid Glass; older ones still build the app).
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swift --version; xcodebuild -version
+          # The release notes ship inside the app, for its What's new window.
+          cp ../CHANGELOG.md Sources/ScoutCore/Resources/CHANGELOG.md
+      - name: Test
+        if: steps.guard.outputs.skip != 'true'
+        run: swift test
+      - name: Build universal app
+        if: steps.guard.outputs.skip != 'true'
+        run: swift build -c release --arch arm64 --arch x86_64
+      - name: Make app bundle, DMG and zip
+        if: steps.guard.outputs.skip != 'true'
+        run: bash scripts/bundle.sh
+      - name: Check the app window (UI smoke test)
+        if: steps.guard.outputs.skip != 'true'
+        # Opens the real app with sample data in a throwaway folder, visits every page and the main windows, and quits.
+        # A crash, or no clean exit within 3 minutes, stops the release here.
+        env:
+          WFH_SHOTS: ${{ runner.temp }}/screens
+          WFH_BENCH: "1"
+        run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
+      - name: Save screenshots of each page
+        if: steps.guard.outputs.skip != 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-macos-15
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
+      - name: Put screenshots on the ui-screens branch
+        # Only for test builds (publish = no), so they can be looked at without downloading build files.
+        if: steps.guard.outputs.skip != 'true' && always() && env.PUBLISH_MODE == 'no' && false
+        working-directory: ${{ runner.temp }}/screens
+        run: |
+          [ -n "$(ls 2>/dev/null)" ] || exit 0
+          git init -q -b ui-screens . && git add -A
+          git -c user.name="wfh-scout-bot" -c user.email="wfh-scout-bot@users.noreply.github.com" commit -qm "Screens from run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-screens
+      - name: Verify packaged update before publishing
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/wfh-update-check"
+          ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
+          "${RUNNER_TEMP}/wfh-update-check/WFHbook.app/Contents/MacOS/WFHScout" --self-test
+      - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          name: WFHScout-swift-macos-15
+          path: |
+            swift/dist/WFHScout.dmg
+            swift/dist/WFHScout.zip
+  publish_intel:
+    needs: build_intel
+    concurrency:
+      group: wfhbook-stable-publication
+      cancel-in-progress: false
+    if: ${{ !cancelled() && needs.build_intel.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == 'release' || inputs.publish == 'beta') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: WFHScout-swift-*
-          path: validated
-      - name: Select a validated universal build
+      - name: Check whether publication is still needed
         id: ready
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,14 +192,140 @@ jobs:
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          for dir in validated/WFHScout-swift-*; do
-            if [ -s "$dir/WFHScout.dmg" ] && [ -s "$dir/WFHScout.zip" ]; then
-              mkdir -p swift/dist
-              cp "$dir/WFHScout.dmg" "$dir/WFHScout.zip" swift/dist/
-              echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0
-            fi
+          if [ "$PUBLISH_MODE" = beta ] && gh release view "v$VERSION-beta.${{ github.run_number }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Beta already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          name: WFHScout-swift-macos-15-intel
+          path: swift/dist
+      - name: Check downloaded build
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          test -s swift/dist/WFHScout.dmg
+          test -s swift/dist/WFHScout.zip
+      - name: Publish
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          # Publish once, after selecting a validated universal artifact.
+          if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$VERSION is already out."; exit 0
+          fi
+          cp swift/dist/WFHScout.dmg "WFHbook-$VERSION.dmg"
+          if [ "$PUBLISH_MODE" = "beta" ]; then
+            gh release create "v$VERSION-beta.${{ github.run_number }}" "WFHbook-$VERSION.dmg" swift/dist/WFHScout.zip \
+              --title "WFHbook $VERSION beta" --notes "Test build of the native Swift version." --prerelease --target "$GITHUB_SHA"
+            exit 0
+          fi
+          # Release: the files every installed copy updates from, plus a GitHub Release.
+          cp swift/dist/WFHScout.zip dist/WFHScout.zip
+          cp swift/dist/WFHScout.dmg dist/WFHScout.dmg
+          SHA=$(shasum -a 256 dist/WFHScout.zip | cut -d' ' -f1)
+          NOTES=$(awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed 's/^- //' | tr '\n' ' ')
+          BASE="https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/"
+          jq -n --indent 1 --arg v "$VERSION" --arg sha "$SHA" --arg notes "$NOTES" --arg base "$BASE" \
+            '($notes | gsub("^\\s+|\\s+$"; "")) as $n
+             | {version: $v, notes: (if $n == "" then "WFHbook \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
+            > dist/latest.json
+          cat dist/latest.json
+          git config user.name "wfh-scout-bot"
+          git config user.email "wfh-scout-bot@users.noreply.github.com"
+          git add dist/WFHScout.zip dist/WFHScout.dmg dist/latest.json
+          git commit -m "WFHbook $VERSION"
+          pushed=false
+          for i in 1 2 3 4 5; do
+            git fetch origin refs/heads/main:refs/remotes/origin/main
+            CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
+            if [ "$CURRENT" != "$VERSION" ]; then echo "Version superseded; refusing to overwrite a newer update"; exit 1; fi
+            if git rebase origin/main && git push origin HEAD:main; then pushed=true; break; fi
+            git rebase --abort || true
+            sleep 10
           done
-          echo "::error::Neither Mac runner produced a validated universal build"; exit 1
+          [ "$pushed" = true ] || { echo "Could not publish update files"; exit 1; }
+          awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          echo "" >> notes.md
+          echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
+          gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
+      - name: Check the old address still forwards
+        if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
+        working-directory: .
+        run: |
+          # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          for i in $(seq 1 15); do
+            V=$(curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/latest.json?t=$(date +%s)" 2>/dev/null | jq -r .version 2>/dev/null || echo "")
+            if [ "$V" = "$VERSION" ]; then echo "Old address forwards: older copies will get $VERSION"; exit 0; fi
+            sleep 20
+          done
+          A=$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/FT7777777/WFH-Scout/releases/latest" 2>/dev/null | jq -r .tag_name 2>/dev/null || echo "")
+          echo "Old file address gave '$V'; old release address gave '$A'"
+          [ "$A" = "v$VERSION" ] && echo "Older copies will find $VERSION through the release page" || echo "::warning::The old address doesn't lead to $VERSION"
+      - name: Verify the published update
+        if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
+        working-directory: .
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          # Download it the way installed copies do (raw files can take a few minutes to refresh).
+          for i in $(seq 1 30); do
+            curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
+            V=$(jq -r .version latest.json 2>/dev/null || echo "")
+            if [ "$V" = "$VERSION" ]; then
+              URL=$(jq -r .url latest.json)
+              WANT=$(jq -r .sha256 latest.json)
+              curl -fsSL "$URL?t=$(date +%s)" -o got.zip && GOT=$(shasum -a 256 got.zip | cut -d' ' -f1)
+              if [ "$GOT" = "$WANT" ]; then
+                echo "Update $VERSION checksum verified (package self-tested on macOS before publication)" && exit 0
+              fi
+            fi
+            sleep 20
+          done
+          echo "::error::Update $VERSION could not be verified"; exit 1
+
+  publish_silicon:
+    needs: build_silicon
+    concurrency:
+      group: wfhbook-stable-publication
+      cancel-in-progress: false
+    if: ${{ !cancelled() && needs.build_silicon.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == 'release' || inputs.publish == 'beta') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check whether publication is still needed
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if [ "$PUBLISH_MODE" = release ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch origin refs/heads/main:refs/remotes/origin/main
+          CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
+          if [ "$CURRENT" != "$VERSION" ]; then
+            echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$PUBLISH_MODE" = beta ] && gh release view "v$VERSION-beta.${{ github.run_number }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Beta already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          name: WFHScout-swift-macos-15
+          path: swift/dist
+      - name: Check downloaded build
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          test -s swift/dist/WFHScout.dmg
+          test -s swift/dist/WFHScout.zip
       - name: Publish
         if: steps.ready.outputs.ready == 'true'
         working-directory: .
