@@ -31,6 +31,7 @@ final class EngineTests: XCTestCase {
         r.location = "Remote - US"; r.remote = true
         r.desc = "Answer calls from members. Pay range $18 - $21 per hour. High school diploma required. This is a full-time role."
         r.posted = Date()
+        r.url = "https://careers.humana.com/jobs/x1"
         let (j0, why) = evaluate(r, company: "Humana", saved: true, sc: sc, settings: st, isBoard: false)
         XCTAssertEqual(why, "")
         guard var j = j0 else { return XCTFail("no job") }
@@ -103,7 +104,8 @@ final class EngineTests: XCTestCase {
         let st = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
         XCTAssertEqual(st.days, 7); XCTAssertEqual(st.homeState, "TX")
         XCTAssertEqual(st.searchSpeed, "normal"); XCTAssertEqual(st.notifyMinNew, 1); XCTAssertTrue(st.showStars)
-        XCTAssertEqual(st.openLinksWith, "default"); XCTAssertTrue(st.jobTypesShown.isEmpty)
+        XCTAssertTrue(st.useApplicationBrowser)
+        XCTAssertEqual(st.openLinksWith, "safari"); XCTAssertTrue(st.jobTypesShown.isEmpty)
         let again = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(st))
         XCTAssertEqual(again, st)
     }
@@ -136,14 +138,16 @@ final class EngineTests: XCTestCase {
         let completions = r.all.filter { $0.group == completionGroup && $0.id != overallBadgeID }
         XCTAssertEqual(completions.count, achievementGroups.count - 1, "one per category")
         XCTAssertEqual(r.all.first?.goal, completions.count)
-        // Each category's badge counts that category's badges.
+        // Each category can be completed with three badges, or fewer in small groups.
         for c in completions {
             let g = achievementGroups.first { "complete-" + slug($0) == c.id }
             XCTAssertNotNil(g)
-            XCTAssertEqual(c.goal, r.all.filter { $0.group == g }.count)
+            XCTAssertEqual(c.goal, min(3, r.all.filter { $0.group == g }.count))
         }
-        // Earning every badge in a category unlocks its completion badge.
-        for a in r.all where a.group == "Timing" { s.unlocked[a.id] = Date() }
+        let timing = r.all.filter { $0.group == "Timing" }
+        for a in timing.prefix(2) { s.unlocked[a.id] = Date() }
+        XCTAssertNil(achievements(&s).all.first { $0.id == "complete-" + slug("Timing") }?.unlocked)
+        for a in timing.prefix(3) { s.unlocked[a.id] = Date() }
         let r2 = achievements(&s)
         XCTAssertNotNil(r2.all.first { $0.id == "complete-" + slug("Timing") }?.unlocked)
         XCTAssertNil(r2.all.first?.unlocked)

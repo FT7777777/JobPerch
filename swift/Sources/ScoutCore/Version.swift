@@ -20,5 +20,6 @@ public enum AppInfo {
 
     public static let repo = "FT7777777/JobPerch"
     public static let oldRepo = "FT7777777/WFH-Scout"
+    // Both legacy addresses remain available to update and catalog checks.
     public static let repos = [repo, "FT7777777/WFHbook", oldRepo]
 }

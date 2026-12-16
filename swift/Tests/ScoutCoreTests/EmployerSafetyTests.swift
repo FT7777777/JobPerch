@@ -66,9 +66,13 @@ final class EmployerSafetyTests: XCTestCase {
         XCTAssertNil(verification(job), "A matching domain name does not prove ownership")
     }
 
-    func testHiddenDestinationGetsCaution() {
-        for url in ["https://bit.ly/example", "https://tinyurl.com/example",
-                    "https://careers.acme.com:8443/jobs/1",
+    func testHiddenDestinationWarnings() {
+        for url in ["https://bit.ly/example", "https://tinyurl.com/example"] {
+            let result = checkJob(text: "Support Specialist", link: url)
+            XCTAssertEqual(result.verdict, .danger, url)
+            XCTAssertTrue(result.redFlags.contains { $0.contains("shortened link") }, url)
+        }
+        for url in ["https://careers.acme.com:8443/jobs/1",
                     "https://127.0.0.1/job", "https://careers.internal/job"] {
             let result = checkJob(text: "Support Specialist", link: url)
             XCTAssertEqual(result.verdict, .caution, url)
