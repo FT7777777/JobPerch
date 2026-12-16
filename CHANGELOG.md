@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.35 — Dec 16, 2026
+- **Better duplicate handling.** Prefer employer hiring-system listings over job-board copies, and keep eligible results when an older duplicate is discarded.
+- **More accurate salary filters.** A maximum-only salary below your minimum is rejected, while an unknown minimum is not treated as guaranteed pay.
+- **Batched updates.** If newer app changes arrive while a build is queued, the publisher rejects the stale package; the release-recovery workflow can request a fresh build of the complete batch.
+- Includes 2.3.32–2.3.34 improvements: safer salary parsing and answers, responsive search cancellation, stricter hybrid and state eligibility filtering, more informative search summaries, and independent Intel and Apple Silicon build paths with automatic recovery.
+
 ## 2.3.34 — Dec 16, 2026
 - **Better state eligibility.** Jobs that explicitly say the employer cannot hire in your selected state are now excluded, even when their location is advertised as US-wide. Ordinary mentions of your state and contrasting eligibility statements are not treated as exclusions.
 - **Faster release delivery.** Intel and Apple Silicon runners independently build and test a universal app. The first validated build can publish without waiting for the other Mac; publication is serialized to prevent duplicate releases.
