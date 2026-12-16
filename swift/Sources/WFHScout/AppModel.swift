@@ -949,7 +949,7 @@ final class AppModel {
     }
 
     func closeApplication(_ id: String) {
-        applicationWindows[id]?.close()
+        applicationWindows[id]?.window?.performClose(nil)
     }
 
     func returnToJobWorkspace() {

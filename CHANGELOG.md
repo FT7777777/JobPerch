@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.18 — Dec 16, 2026
+- **Protect unfinished forms.** Confirm reload, bypass-cache reload and fresh-page retry actions by default when a page is loaded. Change this preference in Settings.
+- **Safer window closing.** Warn before closing a browser with an active download or sign-in popup. Optionally confirm closing any unfinished application; normal closing remains quick by default. Window-switcher close actions use the same confirmation.
+- **Keyboard control.** Command-Shift-R requests a cache-bypassing reload. Command-R respects reload protection.
+- Added regression coverage for navigation protection preference defaults and persistence. Confirmations do not inspect form contents or claim to detect all unsaved fields. Explicit browser-data deletion still closes windows after its own confirmation.
+
 ## 2.4.17 — Dec 16, 2026
 - **One-click private applications.** Right-click a job and choose Open in private application browser, or open the original job privately from the current browser's privacy menu. This does not change the normal browser preference.
 - **Independent sessions.** A job can have one remembered and one private window simultaneously. Each private window uses its own nonpersistent WebKit store; no cookies or form contents are copied from remembered sessions.

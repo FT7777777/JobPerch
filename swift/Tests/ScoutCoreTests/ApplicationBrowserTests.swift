@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testNavigationProtectionPreferences() throws {
+        var settings = Settings()
+        XCTAssertTrue(settings.browserConfirmReload)
+        XCTAssertFalse(settings.browserConfirmClose)
+        settings.browserConfirmReload = false
+        settings.browserConfirmClose = true
+        let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertFalse(restored.browserConfirmReload)
+        XCTAssertTrue(restored.browserConfirmClose)
+    }
+
     func testDefaultsAndMigration() throws {
         XCTAssertEqual(Settings().openLinksWith, "safari")
         XCTAssertTrue(Settings().useApplicationBrowser)

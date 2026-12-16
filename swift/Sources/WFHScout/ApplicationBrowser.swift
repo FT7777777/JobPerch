@@ -9,12 +9,17 @@ import ScoutCore
 final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     private let onClose: () -> Void
     private let session: ApplicationWebSession
+    private weak var model: AppModel?
+    private let job: Job
+    private var closeConfirmationOpen = false
     let token: UUID
     private(set) var isClosed = false
     init(job: Job, url: URL, model: AppModel, token: UUID, persistent: Bool,
          onClose: @escaping () -> Void) {
         self.onClose = onClose
         self.token = token
+        self.model = model
+        self.job = job
         let history = model.browserHistory
         let bookmarks = model.browserBookmarks
         let session = ApplicationWebSession(url: url, persistent: persistent,
@@ -48,6 +53,30 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
         session.showPopup()
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard !isClosed else { return true }
+        let unfinished = model?.settings.browserConfirmClose == true && model?.isApplied(job) == false
+        guard session.downloading || session.hasPopup || unfinished else { return true }
+        guard !closeConfirmationOpen, sender.attachedSheet == nil else { return false }
+        closeConfirmationOpen = true
+        let alert = NSAlert()
+        alert.messageText = "Close this application?"
+        var details = "Unsaved information on the website may be lost."
+        if session.downloading { details += " The active download will be canceled." }
+        if session.hasPopup { details += " The sign-in window will also close." }
+        alert.informativeText = details
+        alert.addButton(withTitle: "Keep open")
+        alert.addButton(withTitle: "Close application")
+        alert.beginSheetModal(for: sender) { [weak self, weak sender] result in
+            guard let self else { return }
+            self.closeConfirmationOpen = false
+            if result == .alertSecondButtonReturn && !self.isClosed {
+                sender?.close()
+            }
+        }
+        return false
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -566,6 +595,34 @@ struct ApplicationBrowserView: View {
     @State private var showDownloads = false
     @State private var showNavigationHistory = false
     @State private var confirmReturnToJob = false
+    @State private var confirmPageReset = false
+    @State private var pendingPageReset: PageReset = .reload
+
+    private enum PageReset {
+        case reload, withoutCache, freshPage
+    }
+
+    private func performPageReset(_ action: PageReset) {
+        switch action {
+        case .reload:
+            if session.webView.url == nil { session.retryPage() }
+            else { session.webView.reload() }
+        case .withoutCache:
+            if session.webView.url == nil { session.retryPage() }
+            else { session.webView.reloadFromOrigin() }
+        case .freshPage:
+            session.retryPage()
+        }
+    }
+
+    private func requestPageReset(_ action: PageReset) {
+        if model.settings.browserConfirmReload && session.webView.url != nil {
+            pendingPageReset = action
+            confirmPageReset = true
+        } else {
+            performPageReset(action)
+        }
+    }
     @State private var findQuery = ""
     @State private var findStatus = ""
     @FocusState private var editingAddress: Bool
@@ -677,8 +734,7 @@ struct ApplicationBrowserView: View {
                     .keyboardShortcut("]", modifiers: .command)
                 Button {
                     if session.loading { session.webView.stopLoading(); session.refreshState() }
-                    else if session.webView.url == nil { session.webView.load(URLRequest(url: session.originalURL)) }
-                    else { session.webView.reload() }
+                    else { requestPageReset(.reload) }
                 } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
                     .help(session.loading ? "Stop loading" : "Reload")
                 HStack(spacing: 7) {
@@ -826,8 +882,8 @@ struct ApplicationBrowserView: View {
                     Button("Actual size") { session.setZoom(1) }
                     Divider()
                     Button("Copy current address") { copyText(session.address.absoluteString) }
-                    Button("Reload without cache") { session.webView.reloadFromOrigin() }
-                    Button("Retry as a fresh page") { session.retryPage() }
+                    Button("Reload without cache") { requestPageReset(.withoutCache) }
+                    Button("Retry as a fresh page") { requestPageReset(.freshPage) }
                     Divider()
                     Toggle("Block common trackers", isOn: Binding(
                         get: { session.trackerProtectionEnabled },
@@ -947,7 +1003,7 @@ struct ApplicationBrowserView: View {
                 HStack {
                     Label(message, systemImage: "info.circle").font(.sCallout)
                     Spacer()
-                    Button("Retry") { session.retryPage() }
+                    Button("Retry") { requestPageReset(.freshPage) }
                     Button("Dismiss") { session.message = nil }
                 }.padding(10).background(Color.orange.opacity(0.12))
             }
@@ -1048,10 +1104,17 @@ struct ApplicationBrowserView: View {
                 editingAddress = true
                 addressText = ""
             }.keyboardShortcut("l", modifiers: .command).hidden()
-            Button("") { session.webView.reload() }.keyboardShortcut("r", modifiers: .command).hidden()
+            Button("") { requestPageReset(.reload) }.keyboardShortcut("r", modifiers: .command).hidden()
+            Button("") { requestPageReset(.withoutCache) }.keyboardShortcut("r", modifiers: [.command, .shift]).hidden()
             Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
             Button("") { session.setZoom(session.zoom - 0.1) }.keyboardShortcut("-", modifiers: .command).hidden()
             Button("") { session.setZoom(1) }.keyboardShortcut("0", modifiers: .command).hidden()
+        }
+        .confirmationDialog("Reload the application page?", isPresented: $confirmPageReset) {
+            Button("Reload page") { performPageReset(pendingPageReset) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Unsaved form information may be lost. A regular reload may ask you to resend a previous request.")
         }
         .onChange(of: session.address) { _, url in
             if !editingAddress { addressText = url.absoluteString }
