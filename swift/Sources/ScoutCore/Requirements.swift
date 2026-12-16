@@ -200,7 +200,7 @@ public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
     let words = squashText(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
     guard !words.isEmpty else { return true }
     let r = j.reqs
-    var parts: [String] = [j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet]
+    var parts: [String] = [j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet, j.degree, j.jobType]
     parts.append(contentsOf: j.skills)
     parts.append(contentsOf: r.experience)
     parts.append(contentsOf: r.schedule)

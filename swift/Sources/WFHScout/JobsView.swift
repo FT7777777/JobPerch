@@ -5,6 +5,9 @@ struct JobsView: View {
     @Environment(AppModel.self) private var model
     @State private var applyQueue: ApplyQueue?
     @FocusState private var listFocused: Bool
+    /// What's typed in the search box. It's applied a moment after you stop typing, so typing stays quick.
+    @State private var searchText = ""
+    @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
         let s = model.settings
@@ -57,7 +60,19 @@ struct JobsView: View {
         .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
         .onKeyPress(phases: .down) { press in handleKey(press, ordered, proxy) }
         }
-        .searchable(text: model.binding(\.viewQuery), placement: .toolbar, prompt: "Search jobs: title, company, skills, benefits…")
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search jobs")
+        .searchSuggestions { SearchSuggestions(typed: searchText) }
+        .onAppear { searchText = model.settings.viewQuery }
+        .onChange(of: searchText) { _, t in
+            searchTask?.cancel()
+            searchTask = Task {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled, t != model.settings.viewQuery else { return }
+                var s = model.settings; s.viewQuery = t; model.settings = s
+            }
+        }
+        // Cleared somewhere else (the search tag under the filters): show it here too.
+        .onChange(of: model.settings.viewQuery) { _, q in if q != searchText { searchText = q } }
         .sheet(item: $applyQueue) { q in
             ApplyModeView(queue: q.jobs).environment(model).modifier(AppLook(s: model.settings))
         }
@@ -1436,5 +1451,26 @@ struct StarBreakdown: View {
 private struct TightLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) { configuration.icon.font(.sCaption2.bold()); configuration.title }
+    }
+}
+
+/// Suggestions under the search box: matching companies and job titles from your list, then handy searches
+/// (the box also finds skills, benefits and requirements).
+struct SearchSuggestions: View {
+    @Environment(AppModel.self) private var model
+    let typed: String
+    private static let handy: [(String, String)] = [
+        ("health insurance", "cross.case"), ("no degree", "graduationcap"), ("part-time", "clock"), ("full-time", "briefcase"),
+        ("chat", "bubble.left.and.bubble.right"), ("data entry", "keyboard"), ("medical billing", "stethoscope"),
+        ("bilingual", "globe"), ("equipment provided", "desktopcomputer"), ("entry level", "figure.walk"),
+    ]
+    var body: some View {
+        let t = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        let companies = Array(Set(model.results.map(\.company))).filter { t.count >= 2 && $0.lowercased().contains(t) && $0.lowercased() != t }.sorted().prefix(4)
+        let titles = Array(Set(model.results.map(\.title))).filter { t.count >= 2 && $0.lowercased().contains(t) && $0.lowercased() != t }.sorted().prefix(4)
+        let handy = Self.handy.filter { t.isEmpty || ($0.0.hasPrefix(t) && $0.0 != t) }.prefix(t.isEmpty ? 6 : 3)
+        ForEach(Array(companies), id: \.self) { c in Label(c, systemImage: "building.2").searchCompletion(c) }
+        ForEach(Array(titles), id: \.self) { c in Label(c, systemImage: "briefcase").searchCompletion(c) }
+        ForEach(Array(handy), id: \.0) { h in Label(h.0, systemImage: h.1).searchCompletion(h.0) }
     }
 }

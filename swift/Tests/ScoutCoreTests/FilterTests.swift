@@ -192,6 +192,13 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testSearchFindsDegreeAndType() {
+        var j = Job(id: "s", title: "Support Agent", company: "Acme"); j.degree = "No degree required"; j.jobType = "Part-time"
+        XCTAssertTrue(jobMatchesQuery(j, "no degree"))
+        XCTAssertTrue(jobMatchesQuery(j, "part-time"))
+        XCTAssertFalse(jobMatchesQuery(j, "full-time"))
+    }
+
     func testStarParts() {
         let et = TimeZone(identifier: "America/New_York")!
         let now = Date(timeIntervalSince1970: 1_765_800_000)

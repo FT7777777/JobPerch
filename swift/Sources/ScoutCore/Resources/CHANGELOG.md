@@ -12,6 +12,7 @@ Every version installs itself automatically. To install fresh, download the late
 - **See why.** A job's details now show each part as a small bar, with ✓ for what helped and ✗ for what didn't.
 - **Always up to date.** Stars are worked out again each time WFHbook opens, so a job that has been listed for weeks loses its shine as it ages.
 - Settings › Stars explains the parts, and the sliders are named after them.
+- **Search box:** the hint now reads simply "Search jobs" instead of a sentence that got cut off. As you type, it suggests matching companies and job titles from your list, plus handy searches like "health insurance", "no degree" and "part-time". Typing is quicker too, because the list updates a moment after you stop typing instead of on every key.
 
 ## 2.3.26 — Dec 16, 2026
 - **Faster searches: the shared list tidies itself.** WFHbook used to keep every company the shared list ever gave it, including ones whose hiring page closed, duplicate copies of the same company (one had 7), and Canadian employers whose "Remote" means remote in Canada. Now, when the daily list arrives, WFHbook removes shared-list companies the list has dropped. It never touches companies you added yourself, or any company you've favorited, saved a job from, or applied to.
