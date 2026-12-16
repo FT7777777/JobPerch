@@ -182,26 +182,19 @@ public func impersonation(company: String, applyLink: String) -> String? {
 
 /// Where a job came from, in a few words: "Acme's careers site (Greenhouse)", "Found on Remotive → Acme's site", "Found on Remotive".
 public func jobSourceText(_ j: Job) -> String {
-    if readers[j.source] != nil { return "\(j.company)'s careers site (\(j.source))" }
+    if readers[j.source] != nil { return "Hiring page listed for \(j.company) (\(j.source))" }
     let board = j.source.isEmpty ? "a job board" : j.source
     if !j.followUrl.isEmpty && j.followUrl != j.url {
-        let via = j.applyVia.isEmpty || j.applyVia == j.source ? "\(j.company)'s site" : "\(j.company)'s site (\(j.applyVia))"
+        let via = j.applyVia.isEmpty || j.applyVia == j.source ? "application page" : "application page (\(j.applyVia))"
         return "Found on \(board) → \(via)"
     }
     return "Found on \(board)"
 }
 
-/// Why a job's employer counts as verified, or nil if it can't be verified.
+/// A badge requires a known employer's own domain. Hosting a job on a
+/// recognized hiring service or using a matching tenant name does not prove ownership.
 public func verification(_ j: Job) -> String? {
-    let via = j.applyVia.isEmpty ? j.source : j.applyVia
-    if readers[j.source] != nil { return "Posted on \(j.company)'s own hiring site (\(j.source))" }
-    if !j.followUrl.isEmpty, companyBoardLink(j.followUrl) != nil, linkMatchesCompany(j.followUrl, j.company) {
-        return "Links to \(j.company)'s own hiring site (\(via))"
-    }
-    if !j.followUrl.isEmpty, !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company),
-       let h = URL(string: j.followUrl)?.host?.lowercased(),
-       officialEmployers.contains(where: { e in e.domains.contains { h == $0 || h.hasSuffix("." + $0) } }) {
-        return "Links to \(j.company)'s own website"
-    }
-    return nil
+    guard j.scamPts == 0,
+          officialEmployerDestination(j.applyURL, company: j.company) else { return nil }
+    return "Application link matches \(j.company)'s known website. Confirm the vacancy there before sharing information."
 }
