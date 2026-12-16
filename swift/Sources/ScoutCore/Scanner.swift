@@ -28,6 +28,9 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
+    if !isBoard, let why = impersonation(company: company, applyLink: r.url) {
+        return (nil, "possible scam: " + why)
+    }
     let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
     if company.trimmed.isEmpty { return (nil, "possible scam: missing employer name") }
     if let why = unsafeApplicationLink(r.url) { return (nil, "possible scam: " + why) }
@@ -154,6 +157,11 @@ public final class Scanner: @unchecked Sendable {
     private func run(problemsOnly: Bool) async {
         let st = store.settings
         let now = Date()
+        var pausedCompanies = 0
+        store.write { companies, _, _ in
+            pausedCompanies = quarantineAutomaticCompanies(&companies, now: now)
+        }
+        if pausedCompanies > 0 { store.persist() }
         let sc = ScanContext(settings: st, now: now)
         let enabled: [Company] = store.companies.filter { c in
             guard c.enabled else { return false }
@@ -170,7 +178,8 @@ public final class Scanner: @unchecked Sendable {
         let skipped = enabled.count - comps.count
         let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) } : []
         update { $0.total = comps.count + boards.count
-                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…" }
+                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…"
+                 if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
 
         let jobs = Locked([Job]())
         let add: @Sendable (Job) -> Void = { [self] j in
@@ -297,7 +306,7 @@ public final class Scanner: @unchecked Sendable {
                 countReason("no direct company link")
                 return
             }
-            if let why = unsafeApplicationLink(j.applyURL) {
+            if let why = unsafeApplicationLink(j.applyURL) ?? (j.followUrl.isEmpty ? nil : impersonation(company: j.company, applyLink: j.followUrl)) {
                 countReason("possible scam: " + why)
                 noteBlocked(j, spec.name, "possible scam: " + why)
                 return
@@ -433,6 +442,26 @@ public final class Scanner: @unchecked Sendable {
     }
 }
 
+/// Automatic discoveries can be paused reversibly. Manual company records are retained.
+@discardableResult
+func quarantineAutomaticCompanies(_ companies: inout [Company], now: Date) -> Int {
+    var count = 0
+    for index in companies.indices where companies[index].origin == "auto" && companies[index].enabled {
+        let company = companies[index]
+        let destination = company.atsUrl.isEmpty ? company.url : company.atsUrl
+        let mismatch = knownEmployer(named: company.name) == nil ? nil :
+            impersonation(company: company.name, applyLink: destination)
+        guard let reason = unsafeApplicationLink(destination) ?? mismatch else { continue }
+        companies[index].enabled = false
+        companies[index].lastStatus = "error"
+        companies[index].lastNote = "Paused for review: " + reason + ". Check the employer's careers site and correct this link before enabling."
+        companies[index].lastFound = 0
+        companies[index].lastCheck = now
+        count += 1
+    }
+    return count
+}
+
 /// Used for old copies only. A newly evaluated, eligible copy remains available.
 func resultSafetyKey(company: String, title: String) -> String {
     company.trimmed.lowercased() + "|" + cleanTitle(title).trimmed.lowercased()
@@ -457,6 +486,10 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
     let closed = closedReason(job.snippet)
     if !closed.isEmpty { return "closed: " + closed }
     if let why = unsafeApplicationLink(job.applyURL) { return "possible scam: " + why }
+    if !job.followUrl.isEmpty || readers[job.source] != nil,
+       let why = impersonation(company: job.company, applyLink: job.applyURL) {
+        return "possible scam: " + why
+    }
     let score = scamScore(title: job.title, desc: job.snippet, company: job.company,
                           pay: job.pay, category: job.category)
     if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
