@@ -778,9 +778,18 @@ struct FilterBar: View {
             // Top row: what you're looking at, and the main actions.
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(count) jobs").font(.sTitle2.bold())
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text("\(count)").font(.system(size: 27 * TextScale.factor, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                        Text(count == 1 ? "job" : "jobs").font(.sTitle3.weight(.medium)).foregroundStyle(.secondary)
+                    }
                     HStack(spacing: 6) {
-                        Text("\(companies) companies · \(new) new").font(.sCallout).foregroundStyle(.secondary)
+                        Text("\(companies) companies").font(.sCallout).foregroundStyle(.secondary)
+                        if new > 0 {
+                            Text("\(new) new").font(.sCaption.bold()).foregroundStyle(.green)
+                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .background(Color.green.opacity(0.12), in: Capsule())
+                        }
                         Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }
                             .buttonStyle(.link).font(.sCallout)
                             .help("Typical pay, benefits and more for each job type in your search")
@@ -801,7 +810,20 @@ struct FilterBar: View {
                     .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
                     .disabled(count == 0)
             }
-            // Second row: how the list is arranged, and your resume.
+            // Fast, independent filters; the full filter popover remains available.
+            FlowLayout(spacing: 8) {
+                BrowseFilterChip(title: "New", icon: "sparkles", tint: .blue,
+                                 isOn: s.viewOnlyNew) { update { $0.viewOnlyNew.toggle() } }
+                BrowseFilterChip(title: "Verified", icon: "checkmark.shield.fill", tint: .teal,
+                                 isOn: s.onlyVerified) { update { $0.onlyVerified.toggle() } }
+                BrowseFilterChip(title: "Favorites", icon: "heart.fill", tint: .pink,
+                                 isOn: s.onlyFavorites) { update { $0.onlyFavorites.toggle() } }
+                BrowseFilterChip(title: "Health insurance", icon: "cross.case.fill", tint: .green,
+                                 isOn: s.onlyHealthInsurance) { update { $0.onlyHealthInsurance.toggle() } }
+                BrowseFilterChip(title: "No likely ghosts", icon: "clock.badge.checkmark", tint: .indigo,
+                                 isOn: s.hideGhost) { update { $0.hideGhost.toggle() } }
+            }
+            // How the list is arranged, and your resume.
             HStack(spacing: 10) {
                 Picker(selection: model.binding(\.sortBy)) {
                     Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
@@ -832,7 +854,7 @@ struct FilterBar: View {
                 }
             }
         }
-        .padding(14).glassCard()
+        .padding(16).modernPanel(tint: .teal)
     }
 
     private struct FilterChip { let label: String; let clear: (inout ScoutSettings) -> Void }
@@ -1080,17 +1102,35 @@ struct ApplyModeView: View {
     @State private var index = 0
     @State private var opened = false
     @State private var applied = 0
+    @State private var saved = 0
+    @State private var skipped = 0
+    @State private var hidden = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Apply mode").font(.sTitle2.bold())
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("Apply session", systemImage: "rectangle.stack.fill").font(.sTitle2.bold())
+                    Text("One opportunity at a time. Your pace, your call.").font(.sCallout).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Text(index < queue.count ? "\(index + 1) of \(queue.count)" : "Done").font(.sHeadline.monospacedDigit()).foregroundStyle(.secondary)
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             .padding(18)
-            ProgressView(value: Double(min(index, queue.count)), total: Double(max(queue.count, 1))).padding(.horizontal, 18)
+            VStack(spacing: 10) {
+                ProgressView(value: Double(min(index, queue.count)), total: Double(max(queue.count, 1)))
+                    .tint(.teal)
+                HStack(spacing: 8) {
+                    SessionMetric(title: "Applied", value: applied, icon: "checkmark.circle.fill", tint: .green)
+                    SessionMetric(title: "Saved", value: saved, icon: "bookmark.fill", tint: .teal)
+                    SessionMetric(title: "Skipped", value: skipped, icon: "forward.fill", tint: .blue)
+                    SessionMetric(title: "Hidden", value: hidden, icon: "eye.slash", tint: .secondary)
+                }
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 8)
             if index < queue.count {
                 let j = queue[index]
                 ScrollView {
@@ -1112,15 +1152,20 @@ struct ApplyModeView: View {
                                 .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                         }
                     }
-                    .padding(24)
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .modernPanel(tint: .blue)
+                    .padding(16)
                 }
+                .id(j.id)
+                .transition(reduceMotion ? .identity : .opacity)
                 Divider()
                 HStack(spacing: 10) {
-                    Button { model.hide(j); next() } label: { Label("Hide", systemImage: "eye.slash") }.keyboardShortcut("h", modifiers: [])
-                    Button { if !model.isSaved(j) { model.toggleSaved(j) }; next() } label: { Label("Save for later", systemImage: "bookmark") }.keyboardShortcut("s", modifiers: [])
+                    Button { model.hide(j); hidden += 1; next() } label: { Label("Hide", systemImage: "eye.slash") }.keyboardShortcut("h", modifiers: [])
+                    Button { if !model.isSaved(j) { model.toggleSaved(j) }; saved += 1; next() } label: { Label("Save for later", systemImage: "bookmark") }.keyboardShortcut("s", modifiers: [])
                     Spacer()
-                    Button { next() } label: { Label("Skip", systemImage: "forward") }.keyboardShortcut(.rightArrow, modifiers: [])
-                    Button { model.markApplied(j); applied += 1; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
+                    Button { skipped += 1; next() } label: { Label("Skip", systemImage: "forward") }.keyboardShortcut(.rightArrow, modifiers: [])
+                    Button { if !model.isApplied(j) { model.markApplied(j); applied += 1 } else { skipped += 1 }; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
                     AnswersMenu(job: j).fixedSize()
                     Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sTitle3.bold()).frame(minWidth: 120) }
@@ -1133,8 +1178,11 @@ struct ApplyModeView: View {
             } else {
                 VStack(spacing: 14) {
                     Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundStyle(.green)
-                    Text("All done!").font(.sLargeTitle.bold())
-                    Text("You applied to \(applied) job\(applied == 1 ? "" : "s") in this session.").font(.sTitle3).foregroundStyle(.secondary)
+                    Text("Session complete!").font(.sLargeTitle.bold())
+                    Text("You reviewed \(min(index, queue.count)) opportunities and applied to \(applied).")
+                        .font(.sTitle3).foregroundStyle(.secondary)
+                    Text("Saved or skipped a job? That's a useful decision, too.")
+                        .font(.sCallout).foregroundStyle(.secondary)
                     EnergyCheckIn().fixedSize().padding(.vertical, 6)
                     Button("Close") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
                 }
@@ -1147,7 +1195,10 @@ struct ApplyModeView: View {
         .onDisappear { model.applyModeOpen = false; if applied > 0 { model.tally(Counter.applyModeRuns) } }
     }
 
-    private func next() { opened = false; withAnimation { index += 1 } }
+    private func next() {
+        opened = false
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82)) { index += 1 }
+    }
 }
 
 /// A short, editable cover note for a job, built from the job, your matching skills and your saved details.
@@ -1217,7 +1268,7 @@ struct TopPicks: View {
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Top picks for you", systemImage: "sparkles").font(.sTitle3.bold()).foregroundStyle(.yellow)
+                    Label("Top picks for you", systemImage: "sparkles").font(.sTitle3.bold()).foregroundStyle(.orange)
                     Spacer()
                     let p = plan
                     if !p.jobs.isEmpty {
@@ -1250,12 +1301,14 @@ struct TopPicks: View {
                             HStack {
                                 Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
                                     .buttonStyle(.borderedProminent).controlSize(.large)
-                                Button { model.toggleSaved(j) } label: { Image(systemName: "bookmark") }.help("Save for later")
+                                Button { model.toggleSaved(j) } label: {
+                                    Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
+                                }.help(model.isSaved(j) ? "Remove from Saved" : "Save for later")
                             }
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-                        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                        .modernPanel(tint: .blue)
                     }
                 }
             }

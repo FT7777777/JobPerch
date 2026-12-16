@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.49 — Dec 16, 2026
+- **Quick browse filters.** Colorful toggle chips for new jobs, verified employers, favorites, health insurance and likely ghost jobs sit right above the results; the existing filter popover is unchanged.
+- **Apply session makeover.** A modern opportunity card, animated progress, and real counts of applications, saves, skips and hidden jobs make reviewing a list more satisfying. Each new job starts at the top of its card.
+- **Session finish.** See the number of reviewed opportunities and new applications, with no extra credit for already-applied jobs. Skipping is a valid decision.
+- Refined Top Picks cards and search result counts. New animations respect Reduce Motion. Includes pending 2.3.32–2.3.48 improvements.
+
 ## 2.3.48 — Dec 16, 2026
 - **Today dashboard refresh.** A larger goal card and four colorful, springy shortcuts open Jobs, Saved, Check a Job and Achievements with real activity counts.
 - **Live search redesign.** The search panel now uses a circular discovery indicator and an animated gradient progress bar, with the same actual search progress and Stop button.

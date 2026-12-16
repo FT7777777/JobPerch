@@ -67,3 +67,63 @@ struct DashboardTile: View {
         .accessibilityLabel(title + ", " + detail)
     }
 }
+
+ 
+/// A compact, directly toggleable filter with a visible selection state.
+struct BrowseFilterChip: View {
+    let title: String
+    let icon: String
+    let tint: Color
+    let isOn: Bool
+    let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).foregroundStyle(isOn ? Color.white : tint)
+                Text(title).font(.sCallout.weight(.medium))
+                if isOn {
+                    Image(systemName: "checkmark").font(.sCaption2.bold())
+                }
+            }
+            .foregroundStyle(isOn ? Color.white : Color.primary)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(isOn ? tint : tint.opacity(0.09), in: Capsule())
+            .overlay(Capsule().strokeBorder(tint.opacity(isOn ? 0 : 0.2)).allowsHitTesting(false))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.75), value: isOn)
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn ? "On" : "Off")
+        .help(isOn ? "Remove " + title + " filter" : "Filter by " + title)
+    }
+}
+
+/// A session-only count of decisions the user actually made.
+struct SessionMetric: View {
+    let title: String
+    let value: Int
+    let icon: String
+    let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: icon).foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(value)").font(.sTitle3.bold().monospacedDigit())
+                    .contentTransition(.numericText())
+                Text(title).font(.sCaption2).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.76), value: value)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(value)")
+    }
+}
