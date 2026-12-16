@@ -123,6 +123,37 @@ private func onDomain(_ h: String, _ domains: [String]) -> Bool {
     domains.contains { h == $0 || h.hasSuffix("." + $0) }
 }
 
+// A job title, redirect query or arbitrary path cannot identify an employer.
+// Only compare the tenant position for hiring systems whose URL shape we know.
+private func tenantMatches(_ url: URL, _ host: String, _ tokens: [String]) -> Bool {
+    let pathHosts = ["boards.greenhouse.io", "job-boards.greenhouse.io", "boards.eu.greenhouse.io",
+                     "job-boards.eu.greenhouse.io", "jobs.lever.co", "jobs.eu.lever.co",
+                     "jobs.ashbyhq.com", "jobs.smartrecruiters.com", "apply.workable.com", "jobs.jobvite.com"]
+    if pathHosts.contains(host), let first = url.path.split(separator: "/").first {
+        return tokens.contains(squash(String(first)))
+    }
+    if onDomain(host, ["myworkdayjobs.com", "icims.com", "bamboohr.com", "recruitee.com", "breezy.hr"]),
+       let first = host.split(separator: ".").first {
+        return tokens.contains(squash(String(first)))
+    }
+    return false
+}
+
+func employerDestinationMatches(_ link: String, name: String) -> Bool {
+    guard let u = URL(string: link), u.scheme?.lowercased() == "https",
+          u.user == nil, u.password == nil, let h = u.host?.lowercased() else { return false }
+    let key = squash(name)
+    guard key.count >= 3 else { return false }
+    if let e = officialEmployers.first(where: { $0.tokens.contains(key) || squash($0.name) == key }) {
+        return onDomain(h, e.domains) || tenantMatches(u, h, e.tokens)
+    }
+    if onDomain(h, hiringSystemHosts) { return tenantMatches(u, h, [key]) }
+    let labels = h.split(separator: ".")
+    guard labels.count >= 2 else { return false }
+    // Conservative name hint for unknown companies, never proof of ownership.
+    return squash(String(labels[labels.count - 2])) == key
+}
+
 /// Does a link host or email domain carry one of these name tokens? Short tokens (att, ups, …) must be a whole part of the host.
 private func hostHasToken(_ h: String, _ tokens: [String]) -> Bool {
     let parts = h.split(whereSeparator: { $0 == "." || $0 == "-" }).map { squash(String($0)) }
@@ -200,11 +231,19 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
     var linkOK = false
     for l in links {
         guard let h = host(of: l) else { continue }
-        let onHiringSystem = followLink(l) != nil || onDomain(h, hiringSystemHosts)
+        guard let destination = URL(string: l), destination.user == nil, destination.password == nil else {
+            flag(3, "the link hides its destination behind an @ sign. Actual host: \(h)"); total += 3
+            continue
+        }
+        if destination.scheme?.lowercased() != "https" {
+            flag(1, "the link to \(h) does not use HTTPS"); total += 1
+            continue
+        }
+        let onHiringSystem = onDomain(h, hiringSystemHosts)
         if let e = emp {
             if onDomain(h, e.domains) { linkOK = true; r.goodSigns.append("The link is on \(e.name)'s real website (\(h))"); continue }
-            if onHiringSystem && hostHasToken(h + (URL(string: l)?.path ?? ""), e.tokens) { linkOK = true; r.goodSigns.append("The link is \(e.name)'s page on a real hiring system (\(h))"); continue }
-            if isJobBoard(l) { r.goodSigns.append("The link is a job board listing (\(h)), so apply through \(e.name)'s own site to be sure"); continue }
+            if onHiringSystem && tenantMatches(destination, h, e.tokens) { linkOK = true; r.goodSigns.append("The hiring page name matches \(e.name) (\(h))"); continue }
+            if !onHiringSystem && isJobBoard(l) { r.goodSigns.append("The link is a job board listing (\(h)), so apply through \(e.name)'s own site to be sure"); continue }
             flag(3, "says it's from \(e.name), but the link goes to \(h), not \(e.domains[0])"); total += 3
             continue
         }
@@ -213,7 +252,7 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
             flag(3, "\(h) looks like \(look.name)'s site but isn't (theirs is \(look.domains[0]))"); total += 3
             continue
         }
-        if onHiringSystem { linkOK = true; r.goodSigns.append("The link is on a real hiring system (\(h))"); continue }
+        if onHiringSystem { linkOK = true; r.goodSigns.append("The site hosts job applications (\(h)). Confirm the employer separately"); continue }
         if isJobBoard(l) { r.goodSigns.append("The link is a job board listing (\(h))"); continue }
         if !company.isEmpty {
             if linkMatchesCompany(l, company) { linkOK = true; r.goodSigns.append("The link is on a site named after \(company) (\(h))") }
