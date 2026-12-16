@@ -1,5 +1,5 @@
 import XCTest
-import ScoutCore
+@testable import ScoutCore
 
 final class EmployerSafetyTests: XCTestCase {
     func testBrandInWrongDestination() {
@@ -32,5 +32,49 @@ final class EmployerSafetyTests: XCTestCase {
         let warning = "Never send us your verification code. Do not pay a fee to withdraw your earnings."
         let result = scamScore(title: "Assistant", desc: warning, company: "Acme", pay: "", category: "")
         XCTAssertFalse(result.why.contains { $0.contains("private login") || $0.contains("release earnings") })
+    }
+
+    func testVerificationRequiresKnownEmployerDestination() {
+        var job = Job(id: "1", title: "Support Specialist", company: "Amazon")
+        job.url = "https://www.amazon.jobs/en/jobs/123"
+        XCTAssertNotNil(verification(job))
+        job.company = "Acme"
+        XCTAssertNil(verification(job), "An unrelated brand domain cannot verify a company")
+        job.company = "Amazon"
+        for url in ["https://jobs.lever.co/amazon/123",
+                    "https://amazon.jobs.example.org/123",
+                    "https://amazon.jobs@example.org/123",
+                    "http://amazon.jobs/123",
+                    "https://amazon.jobs:8443/123"] {
+            job.followUrl = url
+            XCTAssertNil(verification(job), url)
+        }
+        job.followUrl = ""
+        job.scamPts = 5
+        XCTAssertNil(verification(job), "A genuine link must not override scam warnings")
+    }
+
+    func testHiringPlatformAloneCannotVerifyEmployer() {
+        var job = Job(id: "2", title: "Support", company: "Acme")
+        job.source = "Greenhouse"
+        job.url = "https://boards.greenhouse.io/acme/jobs/1"
+        XCTAssertNil(verification(job))
+        job.followUrl = job.url
+        XCTAssertNil(verification(job))
+        job.source = "Remotive"
+        job.followUrl = "https://careers.acme.com/jobs/1"
+        XCTAssertNil(verification(job), "A matching domain name does not prove ownership")
+    }
+
+    func testHiddenDestinationGetsCaution() {
+        for url in ["https://bit.ly/example", "https://tinyurl.com/example",
+                    "https://careers.acme.com:8443/jobs/1"] {
+            let result = checkJob(text: "Support Specialist", link: url)
+            XCTAssertEqual(result.verdict, .caution, url)
+            XCTAssertFalse(result.redFlags.isEmpty)
+        }
+        let result = checkJob(text: "Support Specialist",
+                              link: "https://bit.ly.example.org/job")
+        XCTAssertFalse(result.redFlags.contains { $0.contains("shortened link") })
     }
 }
