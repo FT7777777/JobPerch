@@ -3,6 +3,8 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.3.35 — Dec 16, 2026
+- **More reliable posting dates.** Reads minutes, hours, weeks and months ago, rejects malformed numeric timestamps and excludes postings dated implausibly far in the future.
+- **More accurate state eligibility and search refresh.** Explicit single-state restrictions override a generic US-remote label; upgrading the app or changing trusted employers invalidates the old search cache.
 - **Better duplicate handling.** Prefer employer hiring-system listings over job-board copies, and keep eligible results when an older duplicate is discarded.
 - **More accurate salary filters.** A maximum-only salary below your minimum is rejected, while an unknown minimum is not treated as guaranteed pay.
 - **Batched updates.** If newer app changes arrive while a build is queued, the publisher rejects the stale package; the release-recovery workflow can request a fresh build of the complete batch.
