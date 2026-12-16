@@ -597,6 +597,7 @@ struct ApplicationBrowserView: View {
     @State private var addressText = ""
     @State private var showFind = false
     @State private var showApplicationTools = false
+    @State private var applicationDrafts = BrowserDraftWorkspace()
     @State private var showSessionInformation = false
     @State private var showDownloads = false
     @State private var showChecklist = false
@@ -743,7 +744,7 @@ struct ApplicationBrowserView: View {
                 .help("Application answers and cover note (⌘⇧A)")
                 .accessibilityLabel("Application answer tools")
                 .popover(isPresented: $showApplicationTools) {
-                    BrowserApplicationTools(job: job)
+                    BrowserApplicationTools(job: job, workspace: $applicationDrafts)
                         .environment(model)
                 }
                 Button { model.markApplied(job) } label: {

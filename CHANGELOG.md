@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.21 — Dec 16, 2026
+- **Improved application assistant.** Preserve separate edited drafts while switching questions and reopening the assistant in the same browser window. Clearly identify edited answers, display word and character counts, and confirm before resetting an individual draft.
+- **Privacy.** Drafts remain in memory only and are discarded when the browser window closes. Existing saved answers are not overwritten.
+- Added regression tests for draft switching, empty edits and isolated reset. Native macOS validation remains pending.
+
 ## 2.4.20 — Dec 16, 2026
 - **Application checklist.** Six manual application steps, visible progress in the job-details pane, and a toolbar panel accessible with Command-Shift-K. Checking submission does not mark the job applied or submit any form.
 - **Personal application notes.** Save up to 2,000 characters of reminders per job. Remembered browser windows share a local checklist store capped at 500 recent jobs; private windows use a separate memory-only store.
