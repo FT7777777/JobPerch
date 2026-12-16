@@ -280,6 +280,7 @@ struct BehaviorSettings: View {
     @Environment(AppModel.self) private var model
     @State private var confirmReset = false
     @State private var confirmClearBrowser = false
+    @State private var confirmClearBookmarks = false
     var body: some View {
         Form {
             Section("Applying") {
@@ -299,6 +300,7 @@ struct BehaviorSettings: View {
                 Toggle("Remember browsing history", isOn: model.binding(\.rememberBrowserHistory))
                 Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Websites decide when their login sessions expire; WFHbook does not save passwords.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Clear browser bookmarks…", role: .destructive) { confirmClearBookmarks = true }
                 Button("Clear browsing history") { model.clearApplicationBrowserHistory() }
                     .disabled(model.clearingBrowserData)
                 Button("Clear website data and history…", role: .destructive) { confirmClearBrowser = true }
@@ -311,10 +313,15 @@ struct BehaviorSettings: View {
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog("Remove all browser bookmarks?", isPresented: $confirmClearBookmarks) {
+            Button("Remove bookmarks", role: .destructive) { model.clearApplicationBrowserBookmarks() }
+        } message: {
+            Text("Removes browser bookmarks only, not saved jobs or application records.")
+        }
         .confirmationDialog("Clear application browser data?", isPresented: $confirmClearBrowser) {
             Button("Clear and sign out of websites", role: .destructive) { model.clearApplicationBrowserData() }
         } message: {
-            Text("Closes embedded application windows and clears their cookies, website storage and browsing history. Safari and your WFHbook job records are not affected.")
+            Text("Closes embedded application windows and clears their cookies, website storage and browsing history. Browser bookmarks, external browsers and job records are not affected.")
         }
         .confirmationDialog("Reset all settings to how they started?", isPresented: $confirmReset) {
             Button("Reset settings", role: .destructive) {

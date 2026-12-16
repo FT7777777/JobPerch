@@ -13,6 +13,10 @@ final class BrowserHistoryStore: ObservableObject {
            let saved = try? JSONDecoder().decode([BrowserHistoryEntry].self, from: data) {
             let cutoff = Date().addingTimeInterval(-90 * 86_400)
             entries = Array(saved.filter { $0.visited >= cutoff }.prefix(300))
+            // Remove expired records from disk on startup, not just from the UI.
+            if entries != saved, let pruned = try? JSONEncoder().encode(entries) {
+                try? pruned.write(to: file, options: .atomic)
+            }
         }
     }
 

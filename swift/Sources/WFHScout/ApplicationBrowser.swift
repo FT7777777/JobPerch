@@ -15,6 +15,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         self.onClose = onClose
         self.token = token
         let history = model.browserHistory
+        let bookmarks = model.browserBookmarks
         let persistent = model.settings.rememberBrowserSessions
         let session = ApplicationWebSession(url: url, persistent: persistent) { [weak model] address in
             guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
@@ -22,7 +23,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
             history.record(address)
         }
         self.session = session
-        let content = ApplicationBrowserView(job: job, session: session, history: history)
+        let content = ApplicationBrowserView(job: job, session: session, history: history, bookmarks: bookmarks)
             .environment(model).modifier(AppLook(s: model.settings))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -74,6 +75,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var activeDownload: WKDownload?
     private var downloadDestination: URL?
     private var failedAddress: URL?
+    var externalAddress: URL { failedAddress ?? address }
     private var observations: [NSKeyValueObservation] = []
     private var closed = false
 
@@ -388,9 +390,13 @@ struct ApplicationBrowserView: View {
     let job: Job
     @ObservedObject var session: ApplicationWebSession
     @ObservedObject var history: BrowserHistoryStore
+    @ObservedObject var bookmarks: BrowserBookmarkStore
     @Environment(AppModel.self) private var model
     @State private var showDetails = true
     @State private var showHistory = false
+    @State private var showBookmarks = false
+    @State private var bookmarkQuery = ""
+    @State private var bookmarkName = ""
     @State private var historyQuery = ""
     @State private var addressText = ""
     @State private var showFind = false
@@ -427,7 +433,7 @@ struct ApplicationBrowserView: View {
                 }
                 Spacer(minLength: 8)
                 Button {
-                    model.openApplicationInExternalBrowser(session.address, job: job)
+                    model.openApplicationInExternalBrowser(session.externalAddress, job: job)
                 } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
                 Button { model.markApplied(job) } label: {
@@ -459,6 +465,17 @@ struct ApplicationBrowserView: View {
                 .help(session.address.absoluteString)
                 Button { session.navigate(session.originalURL.absoluteString) } label: { Image(systemName: "house") }
                     .help("Return to the original job application")
+                Button {
+                    bookmarkName = session.address.host ?? ""
+                    showBookmarks.toggle()
+                } label: { Image(systemName: bookmarks.contains(session.address) && session.persistent ? "bookmark.fill" : "bookmark") }
+                    .disabled(!session.persistent)
+                    .help("Browser bookmarks — separate from saved jobs")
+                    .popover(isPresented: $showBookmarks) {
+                        BrowserBookmarksPanel(session: session, bookmarks: bookmarks,
+                                              query: $bookmarkQuery, name: $bookmarkName,
+                                              isPresented: $showBookmarks)
+                    }
                 Button { showHistory.toggle() } label: { Image(systemName: "clock.arrow.circlepath") }
                     .help("Browsing history").disabled(!session.persistent)
                     .popover(isPresented: $showHistory) {
@@ -612,6 +629,7 @@ struct ApplicationBrowserView: View {
             if !editingAddress { addressText = url.absoluteString }
         }
         .onChange(of: showHistory) { _, shown in if !shown { historyQuery = "" } }
+        .onChange(of: showBookmarks) { _, shown in if !shown { bookmarkQuery = "" } }
     }
 }
 
@@ -644,5 +662,68 @@ struct ApplicationWindowMenu: View {
                 .font(.sCallout.weight(.medium))
         }
         .help("Switch to an open application, including forms kept open while browsing jobs")
+    }
+}
+
+
+/// Browser bookmarks are deliberate, local saves; private windows cannot add or
+/// read them. Store sanitized addresses, not form state, tokens or passwords.
+private struct BrowserBookmarksPanel: View {
+    @ObservedObject var session: ApplicationWebSession
+    @ObservedObject var bookmarks: BrowserBookmarkStore
+    @Binding var query: String
+    @Binding var name: String
+    @Binding var isPresented: Bool
+    @State private var error = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Browser bookmarks", systemImage: "bookmark.fill").font(.sTitle3.bold())
+            if browserHistoryAddress(session.address) != nil {
+                HStack {
+                    TextField("Bookmark name", text: $name).textFieldStyle(.roundedBorder)
+                    Button(bookmarks.contains(session.address) ? "Update" : "Add page") {
+                        if bookmarks.save(session.address, name: name) { error = "" }
+                        else { error = "Could not save bookmark." }
+                    }.buttonStyle(.borderedProminent)
+                }
+            } else {
+                Text("This address cannot be saved because it may contain authentication information.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+            }
+            TextField("Search bookmarks", text: $query).textFieldStyle(.roundedBorder)
+            let matches = matchingBrowserBookmarks(bookmarks.entries, query: query)
+            if matches.isEmpty {
+                Text(bookmarks.entries.isEmpty ? "Bookmark a career portal to revisit it later." : "No matching bookmarks.")
+                    .foregroundStyle(.secondary)
+                Spacer()
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(matches) { item in
+                            HStack {
+                                Button {
+                                    session.navigate(item.url)
+                                    isPresented = false
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(item.name).font(.sHeadline)
+                                        Text(item.url).font(.sCaption).foregroundStyle(.secondary)
+                                            .lineLimit(1).truncationMode(.middle)
+                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                }.buttonStyle(.plain)
+                                Button {
+                                    if !bookmarks.remove(item.id) { error = "Could not remove bookmark." }
+                                } label: { Image(systemName: "trash") }
+                                    .buttonStyle(.borderless).help("Remove bookmark")
+                            }
+                        }
+                    }
+                }
+            }
+            if !error.isEmpty { Text(error).font(.sCaption).foregroundStyle(.red) }
+            Text("Saved only on this Mac. Query strings and fragments are omitted, so some application links may need to be reopened from the original job.")
+                .font(.sCaption).foregroundStyle(.secondary)
+        }.padding(16).frame(width: 370, height: 400)
     }
 }

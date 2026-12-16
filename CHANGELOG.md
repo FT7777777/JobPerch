@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.7 — Dec 16, 2026
+- **Browser bookmarks.** Save, name, search, update and remove up to 200 career portal bookmarks separately from saved jobs. Bookmarks stay on this Mac; private windows cannot access them. Common authentication paths are excluded and query strings/fragments removed.
+- **Privacy management.** Clear bookmarks separately in Settings. Expired browsing history is pruned from disk at startup. Clearing website data and history does not erase bookmarks.
+- **Recovery.** Open in External Browser uses the failed destination when available, rather than the last successfully loaded page.
+- Added bookmark sanitization, deduplication and search regression tests. All previous browser features and settings remain.
+
 ## 2.4.6 — Dec 16, 2026
 - **Keep open.** Return to the job workspace without destroying a live application page. Back to jobs and ⌘W still close the browser normally.
 - **Open applications switcher.** The main sidebar shows the count of live application windows, and the browser toolbar offers a switcher when multiple applications are open. Reopen or close a specific window. Job cards say Resume when an embedded application is already open.
