@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.22 — Dec 15, 2026
+- **Typing test.** Many data entry and support jobs ask for a typing speed ("45+ WPM"). Take a 1-minute test in WFHbook (Search menu → Typing Test, or from Filters). Letters turn green or red as you type, and the result counts only correct characters, the way employers do. Save it as your speed.
+- **Typing speed on every job.** Once your speed is saved, jobs that ask for one show "Your typing speed is enough" in green, or "Needs 60 WPM (you type 45)" in orange. A new filter hides jobs that need faster typing than yours.
+
 ## 2.3.21 — Dec 15, 2026
 - **Hours in your own time.** When a posting gives its hours with a time zone ("9am–5pm Pacific"), WFHbook shows them in your time too: "12–8 PM your time". Shifts that start before 7 AM or end after 7 PM your time are marked in orange, so a late finish doesn't surprise you after you're hired.
 - **Hide hours that don't fit your day.** A new filter, **Hide jobs that start before 7 AM or end after 7 PM my time**, leaves those out of your list. Jobs that don't give their hours stay in.

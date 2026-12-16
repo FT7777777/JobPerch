@@ -664,6 +664,19 @@ final class AppModel {
 
     /// Shows Job market insights.
     var showInsights = false
+    var showTypingTest = false
+
+    /// Saves your typing speed; jobs that ask for more are marked (and can be hidden).
+    func setTypingSpeed(_ wpm: Int) {
+        var s = state.settings; s.myWPM = max(0, wpm); saveSettings(s)
+        show("Typing speed saved: \(wpm) WPM")
+    }
+
+    /// Of the jobs in your list that ask for a typing speed, how many you're fast enough for.
+    func typingJobsCount(upTo wpm: Int) -> (total: Int, fits: Int) {
+        let needs = state.jobs.compactMap { typingNeeded($0.reqs) }
+        return (needs.count, needs.filter { $0 <= wpm }.count)
+    }
     /// Shows the Your week summary.
     var showWeek = false
     /// The last 7 days, next to the 7 before.

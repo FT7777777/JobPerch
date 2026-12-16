@@ -61,6 +61,7 @@ struct WFHScoutApp: App {
                     .keyboardShortcut("u", modifiers: [.command, .shift])
                 Button("Your Week…") { model.page = .applied; model.showWeek = true }
                 Button("Job Market Insights…") { model.page = .jobs; model.showInsights = true }
+                Button("Typing Test…") { model.showTypingTest = true }
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
@@ -751,6 +752,7 @@ struct WindowSheets: ViewModifier {
             WhatsNewView().environment(model).modifier(AppLook(s: model.settings))
         }
         .sheet(isPresented: Binding(get: { model.showInsights }, set: { model.showInsights = $0 })) { InsightsView().environment(model).modifier(AppLook(s: model.settings)) }
+        .sheet(isPresented: Binding(get: { model.showTypingTest }, set: { model.showTypingTest = $0 })) { TypingTestView().environment(model).modifier(AppLook(s: model.settings)) }
     }
 }
 

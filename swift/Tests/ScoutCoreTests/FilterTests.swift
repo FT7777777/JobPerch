@@ -192,6 +192,24 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testTypingSpeed() {
+        // Read from a posting.
+        XCTAssertEqual(typingNeeded(jobRequirements("Must type at least 45 WPM with high accuracy.")), 45)
+        XCTAssertEqual(typingNeeded(jobRequirements("Typing speed of 50+ words per minute required.")), 50)
+        XCTAssertNil(typingNeeded(jobRequirements("Answer calls and update records.")))
+        // Scoring: 60 correct characters in 30 seconds is 12 words in half a minute, so 24 WPM.
+        let target = String(repeating: "abcde ", count: 20)
+        let typed = String(target.prefix(60))
+        XCTAssertEqual(typingScore(target: target, typed: typed, seconds: 30), TypingResult(wpm: 24, accuracy: 100))
+        // Mistakes count against speed and accuracy.
+        let sloppy = String(repeating: "x", count: 10) + String(target.dropFirst(10).prefix(50))
+        let r = typingScore(target: target, typed: sloppy, seconds: 30)
+        XCTAssertEqual(r.wpm, 20)
+        XCTAssertEqual(r.accuracy, 83)
+        XCTAssertEqual(typingScore(target: target, typed: "", seconds: 30).wpm, 0)
+        XCTAssertFalse(typingPassages.isEmpty)
+    }
+
     func testYourHours() {
         let et = TimeZone(identifier: "America/New_York")!, pt = TimeZone(identifier: "America/Los_Angeles")!
         let winter = Date(timeIntervalSince1970: 1_765_800_000)   // mid-December

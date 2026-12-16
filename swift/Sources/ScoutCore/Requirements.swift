@@ -285,3 +285,39 @@ public func yourHours(_ schedule: [String], in tz: TimeZone = .current, on date:
     }
     return nil
 }
+
+// MARK: - Typing speed
+
+private let reTypingLabel = Rx(#"^Typing (\d+)\+ WPM$"#)
+
+/// The typing speed a posting asks for, in words per minute (from its "Typing 45+ WPM" requirement).
+public func typingNeeded(_ r: JobReqs) -> Int? {
+    for o in r.other { if let g = reTypingLabel.groups(o), let n = Int(g[1]) { return n } }
+    return nil
+}
+
+public struct TypingResult: Equatable, Sendable {
+    /// Net words per minute: correctly typed characters ÷ 5, per minute (the usual way employers count).
+    public let wpm: Int
+    /// Share of typed characters that were right, 0–100.
+    public let accuracy: Int
+}
+
+/// Scores a typing test: what you typed against the passage, over how many seconds.
+public func typingScore(target: String, typed: String, seconds: Double) -> TypingResult {
+    let t = Array(target), y = Array(typed)
+    guard !y.isEmpty, seconds > 0 else { return TypingResult(wpm: 0, accuracy: 0) }
+    var correct = 0
+    for i in 0..<min(t.count, y.count) where t[i] == y[i] { correct += 1 }
+    let minutes = max(seconds, 1) / 60
+    let wpm = Int((Double(correct) / 5 / minutes).rounded())
+    return TypingResult(wpm: wpm, accuracy: Int((Double(correct) / Double(y.count) * 100).rounded()))
+}
+
+/// Short, plain passages for the typing test (the kind of text data entry and support jobs involve).
+public let typingPassages = [
+    "Thank you for calling. I can help you with that today. May I have your account number and the name on the account? I see the order shipped on Monday and should arrive by Friday. Is there anything else I can help you with?",
+    "Please enter the patient name, date of birth and insurance member number exactly as they appear on the card. Check the claim for missing codes before you submit it, and note any changes in the comments field.",
+    "The invoice total did not match the purchase order, so I put the payment on hold and sent a note to the vendor. Once they send a corrected invoice, I will update the record and release the payment the same day.",
+    "Customer called about a late delivery. Confirmed the address, checked the tracking number and found the package was held at the local office. Scheduled redelivery for tomorrow and emailed the customer a confirmation.",
+]

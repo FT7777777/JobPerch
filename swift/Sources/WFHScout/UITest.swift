@@ -20,6 +20,7 @@ enum UITest {
         let sheets: [(String, () -> Void, () -> Void)] = [
             ("Your week", { model.showWeek = true }, { model.showWeek = false }),
             ("Insights", { model.showInsights = true }, { model.showInsights = false }),
+            ("Typing test", { model.showTypingTest = true }, { model.showTypingTest = false }),
             ("Offers", { model.showOffers = true }, { model.showOffers = false }),
             ("Offer details", { model.offerSheet = OfferRef(id: tracked.first { $0.status == "Offer" }?.job.id ?? "") }, { model.offerSheet = nil }),
             ("Interview time", { model.interviewSheet = InterviewRef(id: tracked.first { $0.status == "Interview" }?.job.id ?? "") }, { model.interviewSheet = nil }),
@@ -69,7 +70,7 @@ enum UITest {
             }
             s.resumeName = "Resume.pdf"; s.resumeSkills = resume.skills; s.resumeProfile = resume
             s.energyLog[dayKey(now)] = 4
-            s.settings.dailyGoal = 5
+            s.settings.dailyGoal = 5; s.settings.myWPM = 40
         }
         model.store.persist()
         model.reload()
