@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.48 — Dec 16, 2026
+- **Today dashboard refresh.** A larger goal card and four colorful, springy shortcuts open Jobs, Saved, Check a Job and Achievements with real activity counts.
+- **Live search redesign.** The search panel now uses a circular discovery indicator and an animated gradient progress bar, with the same actual search progress and Stop button.
+- **Trophy room.** The achievements overview has a larger completion counter, clearer progress, and next milestones even before you have started earning a badge. Individual cards show the remaining activity.
+- New styling follows the existing app accent, solid-card preferences and Reduce Motion. Includes pending 2.3.32–2.3.47 improvements.
+
 ## 2.3.47 — Dec 16, 2026
 - **Safari-style pull to search.** On Jobs, start a fresh two-finger downward pull at the very top. A circular indicator fills as you pull; release after it says “Release to search” to start a regular remote job scan.
 - **Much less sensitive.** Requires 180 points of deliberate pull, ignores short pulls, mouse-wheel ticks and momentum, and cancels if you reverse below the threshold or make a horizontal gesture. Pulling while a search is running or viewing past results does not start another search.

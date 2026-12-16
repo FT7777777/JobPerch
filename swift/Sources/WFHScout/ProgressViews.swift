@@ -270,10 +270,12 @@ struct AchievementsView: View {
     @State private var group = "All"
 
     private var nextUp: [Achievement] {
-        let open = model.achievements.filter { $0.unlocked == nil && $0.have > 0 }
+        let open = model.achievements.filter { $0.unlocked == nil && $0.goal > 0 && $0.have < $0.goal }
         let sorted = open.sorted { a, b in
             let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
-            return x > y
+            if x != y { return x > y }
+            let leftA = max(0, a.goal - a.have), leftB = max(0, b.goal - b.have)
+            return leftA != leftB ? leftA < leftB : a.id < b.id
         }
         return Array(sorted.prefix(4))
     }
@@ -284,7 +286,11 @@ struct AchievementsView: View {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AchievementsHeader()
                 if !nextUp.isEmpty {
-                    Text("Almost there").font(.sHeadline)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("Next milestones", systemImage: "flag.checkered").font(.sTitle3.bold())
+                        Text("Small wins count. Pick a badge to work toward at your own pace.")
+                            .font(.sCallout).foregroundStyle(.secondary)
+                    }
                     BadgeGrid(list: nextUp)
                 }
                 HStack {
@@ -312,6 +318,7 @@ struct AchievementsView: View {
 
 struct AchievementsHeader: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let all = model.achievements.count
         let got = model.achievements.filter { $0.unlocked != nil }.count
@@ -319,17 +326,23 @@ struct AchievementsHeader: View {
         let st = model.stats
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(got) of \(all) achievements").font(.sTitle2.bold())
+                Label("Your trophy room", systemImage: "trophy.fill").font(.sTitle2.bold()).foregroundStyle(.primary)
                 Spacer()
-                Text("\(pct)%").font(.sTitle3.monospacedDigit()).foregroundStyle(.secondary)
+                Text("\(pct)% complete").font(.sTitle3.monospacedDigit()).foregroundStyle(.secondary)
                 ResetAchievementsButton().buttonStyle(.borderless).padding(.leading, 8)
             }
-            ProgressView(value: Double(got), total: Double(max(all, 1)))
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text("\(got)").font(.system(size: 34 * TextScale.factor, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.72), value: got)
+                Text("of \(all) badges unlocked").font(.sHeadline).foregroundStyle(.secondary)
+            }
+            ProgressView(value: Double(got), total: Double(max(all, 1))).tint(.orange)
             Text("\(st.total) applications · best day \(st.bestDay) · longest streak \(st.longestStreak) days · \(st.searches) searches")
                 .font(.sCallout).foregroundStyle(.secondary)
         }
-        .padding(16)
-        .glassCard()
+        .padding(20)
+        .modernPanel(tint: .orange)
     }
 }
 
@@ -418,7 +431,11 @@ struct BadgeView: View {
                 Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.sCaption2).foregroundStyle(Color.accentColor)
             } else {
                 ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
-                Text("\(a.have) / \(a.goal)").font(.sCaption2.monospacedDigit()).foregroundStyle(.secondary)
+                HStack {
+                    Text("\(a.have) / \(a.goal)").font(.sCaption2.monospacedDigit()).foregroundStyle(.secondary)
+                    Spacer(minLength: 2)
+                    Text("\(max(0, a.goal - a.have)) left").font(.sCaption2.bold()).foregroundStyle(.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)

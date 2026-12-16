@@ -4,6 +4,7 @@ import ScoutCore
 /// One place to start the day: progress, energy, anything urgent, today's plan and the best new jobs.
 struct TodayView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let jobs = model.results.filter { !model.isHidden($0) }
@@ -13,6 +14,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
+                quickActions(freshCount: fresh.count)
                 EnergyCheckIn().padding(14).glassCard()
                 urgent
                 planCard(plan)
@@ -53,14 +55,34 @@ struct TodayView: View {
                     }
                 }
                 .frame(width: 92, height: 92)
-                .animation(.easeInOut, value: done)
+                .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.73), value: done)
             }
             VStack(spacing: 8) {
                 StatTile(value: model.stats.week, label: "this week", color: .teal)
                 StatTile(value: model.stats.streak, label: "day streak", color: .orange)
             }
         }
-        .padding(16).glassCard()
+        .padding(20)
+        .modernPanel(tint: .teal)
+
+    }
+
+    private func quickActions(freshCount: Int) -> some View {
+        let earned = model.achievements.filter { $0.unlocked != nil }.count
+        return HStack(spacing: 12) {
+            DashboardTile(title: "Discover", detail: "\(freshCount) new jobs", icon: "sparkle.magnifyingglass", tint: .blue) {
+                model.page = .jobs
+            }
+            DashboardTile(title: "Shortlist", detail: "\(model.state.savedJobs.count) saved", icon: "bookmark.fill", tint: .teal) {
+                model.page = .saved
+            }
+            DashboardTile(title: "Scam check", detail: "Check an offer", icon: "checkmark.shield.fill", tint: .indigo) {
+                model.page = .check
+            }
+            DashboardTile(title: "Trophy room", detail: "\(earned) earned", icon: "trophy.fill", tint: .orange) {
+                model.page = .achievements
+            }
+        }
     }
 
     // MARK: anything with a time on it
@@ -136,7 +158,7 @@ struct TodayView: View {
     private func planCard(_ plan: (jobs: [Job], tired: Bool)) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Today's plan", systemImage: plan.tired ? "bolt.fill" : "sparkles").font(.sTitle3.bold()).foregroundStyle(.yellow)
+                Label("Today's plan", systemImage: plan.tired ? "bolt.fill" : "sparkles").font(.sTitle3.bold()).foregroundStyle(.orange)
                 Spacer()
                 if !plan.jobs.isEmpty {
                     Button { model.planRequest = plan.jobs; model.page = .jobs } label: {
@@ -168,7 +190,7 @@ struct TodayView: View {
                 }
             }
         }
-        .padding(16).glassCard()
+        .padding(16).modernPanel(tint: .orange)
     }
 
     // MARK: best new jobs

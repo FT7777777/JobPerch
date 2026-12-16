@@ -151,15 +151,27 @@ struct JobsView: View {
 /// The big search button at the top of Jobs, which becomes a live progress panel while searching.
 struct ProgressCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let p = model.progress
-        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
+        let fraction = min(1.0, max(0.0, Double(p.done) / Double(max(p.total, 1))))
+        let pct = Int(fraction * 100)
         VStack(alignment: .leading, spacing: 12) {
             if p.running {
                 HStack(spacing: 14) {
-                    ProgressView().controlSize(.large)
+                    ZStack {
+                        Circle().strokeBorder(Color.accentColor.opacity(0.15), lineWidth: 5)
+                        Circle().trim(from: 0, to: fraction)
+                            .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(2.5)
+                        Image(systemName: "magnifyingglass").font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .frame(width: 52, height: 52)
+                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.86), value: fraction)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Searching for remote jobs… \(pct)%").font(.sTitle2.bold())
+                        Text("Discovering remote jobs · \(pct)%").font(.sTitle2.bold())
                         Text(p.current.isEmpty ? p.message : "Checking " + p.current)
                             .foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                     }
@@ -171,7 +183,17 @@ struct ProgressCard: View {
                     Button(role: .destructive) { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }
                         .controlSize(.large)
                 }
-                ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).controlSize(.large)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.accentColor.opacity(0.13))
+                        Capsule().fill(LinearGradient(colors: [.teal, Color.accentColor], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: geo.size.width * CGFloat(fraction))
+                    }
+                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.86), value: fraction)
+                }
+                .frame(height: 9)
+                .accessibilityLabel("Search progress")
+                .accessibilityValue("\(pct) percent")
                 Text("\(p.done) of \(p.total) companies and job boards checked. New jobs appear below as they're found, and you can keep working.")
                     .font(.sCallout).foregroundStyle(.secondary)
             } else {
@@ -200,8 +222,8 @@ struct ProgressCard: View {
                 }
             }
         }
-        .padding(16).glassCard()
-        .animation(.default, value: p.running)
+        .padding(18).modernPanel(tint: .blue)
+        .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
     }
 }
 
