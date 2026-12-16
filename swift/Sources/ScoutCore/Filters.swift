@@ -177,10 +177,12 @@ public func parsePay(_ text: String) -> String {
     var best: (s: String, score: Int)?
     for m in reMoney.re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
         func g(_ i: Int) -> String { m.range(at: i).location == NSNotFound ? "" : ns.substring(with: m.range(at: i)) }
-        let lo = toNum(g(1), g(2), g(3))
+        var lo = toNum(g(1), g(2), g(3))
         var hi = 0.0
         if !g(4).isEmpty {
             hi = toNum(g(4), g(5), g(6))
+            // A trailing K can apply to both ends, as in $80–100K.
+            if g(3).isEmpty && !g(6).isEmpty && lo < 1000 && hi >= 15000 { lo *= 1000 }
             if !g(3).isEmpty && g(6).isEmpty && hi < 1000 { hi *= 1000 }
         }
         let end = m.range.location + m.range.length
@@ -195,7 +197,7 @@ public func parsePay(_ text: String) -> String {
         func ok(_ v: Double) -> Bool { v == 0 || (hourly ? (v >= 7.25 && v <= 150) : (v >= 15000 && v <= 400000)) }
         if !(hourly || yearly) || lo <= 0 || !ok(lo) || !ok(hi) || (hi != 0 && hi < lo) { continue }
         if after.prefix(15).lowercased().contains("bonus") || reBonusBefore.matches(before) { continue }
-        let ceilingOnly = hi == 0 && before.range(of: #"(?i)\bup to\s*$"#, options: .regularExpression) != nil
+        let ceilingOnly = hi == 0 && before.range(of: #"(?i)\b(?:up\s+to|maximum(?:\s+of)?|max|as much as)\s*:?\s*$"#, options: .regularExpression) != nil
         var s = (ceilingOnly ? "Up to " : "") + fmtMoney(lo, hourly: hourly)
         if hi != 0 && hi != lo { s += "–" + fmtMoney(hi, hourly: hourly) }
         s += hourly ? "/hr" : "/yr"
@@ -224,11 +226,18 @@ public func formatRange(_ lo: Double, _ hi: Double, interval: String) -> String 
 
 /// Formats a range with a period such as "hourly" or "monthly", converting monthly/weekly/daily to yearly.
 public func formatPeriodRange(_ lo: Double, _ hi: Double, period: String) -> String {
-    let p = period.lowercased()
-    if p.contains("hour") { return formatRange(lo, hi, interval: "hour") }
+    let p = period.lowercased().filter { $0.isLetter }
+    if ["hr", "hrs"].contains(p) || p.contains("hour") { return formatRange(lo, hi, interval: "hour") }
+    // Check compound periods before matching "week" or "month".
+    if ["biweekly", "biweek", "fortnight", "fortnightly", "everytwoweeks"].contains(p) {
+        return formatRange(lo * 26, hi * 26, interval: "year")
+    }
+    if ["semimonthly", "semimonth", "twiceamonth"].contains(p) {
+        return formatRange(lo * 24, hi * 24, interval: "year")
+    }
+    if p == "daily" || p.contains("day") { return formatRange(lo * 260, hi * 260, interval: "year") }
     if p.contains("month") { return formatRange(lo * 12, hi * 12, interval: "year") }
     if p.contains("week") { return formatRange(lo * 52, hi * 52, interval: "year") }
-    if p.contains("day") { return formatRange(lo * 260, hi * 260, interval: "year") }
     if p.isEmpty { return formatRange(lo, hi, interval: "") }
     return formatRange(lo, hi, interval: "year")
 }
