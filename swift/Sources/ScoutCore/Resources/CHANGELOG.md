@@ -2,6 +2,17 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.25 — Dec 15, 2026
+- **Cleaner look, from screenshots of every page.**
+  - When several achievements unlock at once, you get one popup ("12 achievements unlocked") instead of a line of them covering the corner of the window for a minute.
+  - The Applied list fits a laptop-size window with no sideways scrolling.
+  - The "Last two weeks" chart can be folded away to make room for your applications, and the energy check-in now lives only on Today.
+  - Jobs with no star rating yet show nothing, instead of six empty stars and a 0.
+  - No more stray "·" after Remote and company names.
+  - The keyboard shortcuts hint in the job list is now a **Shortcuts** button, instead of a line that got cut off.
+  - Job comparison has cleaner rows and a slightly bigger window.
+  - The sidebar's "Quick searches · browser" is now called "Search other job sites".
+
 ## 2.3.24 — Dec 15, 2026
 - **10-key test.** Data entry jobs often ask for a number-pad speed ("8,000 KPH"). The typing test now has a **10-key** mode: key in amounts and account numbers, pressing Enter after each, for one minute. It shows a few lines at a time and counts correct keystrokes per hour, including Enter, the way employers do. Find it in Search → Typing & 10-Key Test.
 - **10-key speed on every job.** Once you save your speed, jobs that ask for one say "Your 10-key speed is enough", or "Needs 10,000 KPH 10-key (you: 8,500)". The typing-speed filter and job comparison cover 10-key too.

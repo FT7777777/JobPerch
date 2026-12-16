@@ -126,7 +126,7 @@ struct AppliedView: View {
                             Button(t.job.title) { model.open(t.job.applyURL) }.buttonStyle(.link)
                             Text(t.job.company).font(.sCaption).foregroundStyle(.secondary)
                         }
-                    }.width(min: 180, ideal: 260)
+                    }.width(min: 170, ideal: 220)
                     TableColumn("Pay") { t in Text(t.job.pay).foregroundStyle(.green).lineLimit(2) }.width(min: 70, ideal: 100)
                     TableColumn("Time") { t in
                         Menu(t.minutes.map { durationText($0) } ?? "—") {
