@@ -155,12 +155,29 @@ func officialEmployerDestination(_ link: String, company: String) -> Bool {
 private let concealedDestinationHosts = ["bit.ly", "tinyurl.com", "t.co", "shorturl.at",
     "cutt.ly", "rb.gy", "is.gd", "buff.ly", "ow.ly"]
 
+/// Match known employer names and legal suffixes without matching unrelated prefixes.
+func knownEmployer(named company: String) -> OfficialEmployer? {
+    func key(_ value: String) -> String {
+        var words = value.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        let suffixes = Set(["inc", "incorporated", "llc", "ltd", "limited", "corp", "corporation"])
+        while let last = words.last, suffixes.contains(last) { words.removeLast() }
+        return words.joined()
+    }
+    let candidate = key(company)
+    guard !candidate.isEmpty else { return nil }
+    return officialEmployers.first { employer in
+        let primaryName = String(employer.name.split(separator: "(").first ?? Substring(employer.name))
+        return key(employer.name) == candidate || key(primaryName) == candidate ||
+            employer.tokens.contains(candidate)
+    }
+}
+
 func employerDestinationMatches(_ link: String, name: String) -> Bool {
     guard let u = URL(string: link), u.scheme?.lowercased() == "https",
           u.user == nil, u.password == nil, let h = u.host?.lowercased() else { return false }
     let key = squash(name)
     guard key.count >= 3 else { return false }
-    if let e = officialEmployers.first(where: { $0.tokens.contains(key) || squash($0.name) == key }) {
+    if let e = knownEmployer(named: name) {
         return onDomain(h, e.domains) || tenantMatches(u, h, e.tokens)
     }
     if onDomain(h, hiringSystemHosts) { return tenantMatches(u, h, [key]) }
