@@ -192,6 +192,15 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testJobSourceText() {
+        var a = Job(id: "a", title: "CSR", company: "Acme"); a.source = "Greenhouse"
+        XCTAssertEqual(jobSourceText(a), "Acme's careers site (Greenhouse)")
+        var b = Job(id: "b", title: "CSR", company: "Acme"); b.source = "Remotive"; b.url = "https://remotive.com/1"
+        XCTAssertEqual(jobSourceText(b), "Found on Remotive")
+        b.followUrl = "https://boards.greenhouse.io/acme/jobs/1"; b.applyVia = "Greenhouse"
+        XCTAssertEqual(jobSourceText(b), "Found on Remotive → Acme's site (Greenhouse)")
+    }
+
     func testSearchFindsDegreeAndType() {
         var j = Job(id: "s", title: "Support Agent", company: "Acme"); j.degree = "No degree required"; j.jobType = "Part-time"
         XCTAssertTrue(jobMatchesQuery(j, "no degree"))

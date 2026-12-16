@@ -546,6 +546,8 @@ struct JobFact: Identifiable {
         }
     }
     if let p = j.posted { f.append(JobFact(icon: "calendar", text: "Posted " + p.formatted(.relative(presentation: .named)), color: plain)) }
+    // Where it came from: the employer's own hiring site, or a job board (and whether it was traced to the employer).
+    f.append(JobFact(icon: readers[j.source] != nil ? "building.2" : "globe", text: jobSourceText(j), color: plain))
     // A deadline from the posting: worth acting on when it's close.
     if let d = daysUntilClose(j), d <= 14 {
         f.append(JobFact(icon: "hourglass.bottomhalf.filled",

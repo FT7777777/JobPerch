@@ -177,6 +177,17 @@ public func impersonation(company: String, applyLink: String) -> String? {
     return linkMatchesCompany(applyLink, brand) ? nil : "claims to be \(company) but doesn't link to its hiring site"
 }
 
+/// Where a job came from, in a few words: "Acme's careers site (Greenhouse)", "Found on Remotive → Acme's site", "Found on Remotive".
+public func jobSourceText(_ j: Job) -> String {
+    if readers[j.source] != nil { return "\(j.company)'s careers site (\(j.source))" }
+    let board = j.source.isEmpty ? "a job board" : j.source
+    if !j.followUrl.isEmpty && j.followUrl != j.url {
+        let via = j.applyVia.isEmpty || j.applyVia == j.source ? "\(j.company)'s site" : "\(j.company)'s site (\(j.applyVia))"
+        return "Found on \(board) → \(via)"
+    }
+    return "Found on \(board)"
+}
+
 /// Why a job's employer counts as verified, or nil if it can't be verified.
 public func verification(_ j: Job) -> String? {
     let via = j.applyVia.isEmpty ? j.source : j.applyVia

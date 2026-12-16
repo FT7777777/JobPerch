@@ -35,6 +35,7 @@ public func compareJobs(_ jobs: [Job], matches: [Int?] = [], myWPM: Int = 0, myK
         add("Resume match", "person.text.rectangle", jobs.indices.map { i in (i < matches.count ? matches[i] : nil).map { "\($0)%" } ?? dash },
             jobs.indices.map { i in (i < matches.count ? matches[i] : nil).map(Double.init) })
     }
+    add("Source", "globe", jobs.map { jobSourceText($0) })
     add("Job type", "briefcase", jobs.map { $0.jobType.isEmpty ? dash : $0.jobType })
     add("Hours", "clock", jobs.map { j in
         let sched = j.reqs.schedule.filter { !$0.hasSuffix("hrs/week") }
