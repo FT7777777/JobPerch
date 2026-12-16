@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.34 — Dec 16, 2026
+- **Better state eligibility.** Jobs that explicitly say the employer cannot hire in your selected state are now excluded, even when their location is advertised as US-wide. Ordinary mentions of your state and contrasting eligibility statements are not treated as exclusions.
+- **Faster release delivery.** Intel and Apple Silicon runners independently build and test a universal app. The first validated build can publish without waiting for the other Mac; publication is serialized to prevent duplicate releases.
+- Adds regression tests for state exclusion clauses and includes the preceding search and salary fixes.
+
 ## 2.3.33 — Dec 16, 2026
 - **More responsive Stop button.** Cancelling a search no longer races its startup; cancelled employer checks avoid recording erroneous failures, and result processing stops sooner.
 - **More accurate remote results.** A blank location no longer lets a remote flag override an explicitly hybrid or on-site workplace.
