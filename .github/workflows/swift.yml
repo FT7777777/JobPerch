@@ -110,13 +110,12 @@ jobs:
           cp swift/dist/WFHScout.dmg dist/WFHScout.dmg
           SHA=$(shasum -a 256 dist/WFHScout.zip | cut -d' ' -f1)
           NOTES=$(awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed 's/^- //' | tr '\n' ' ')
-          python3 - "$VERSION" "$SHA" "$NOTES" <<'PY'
-          import json, sys
-          v, sha, notes = sys.argv[1:4]
-          base = "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/"
-          json.dump({"version": v, "notes": notes.strip() or f"WFHbook {v}", "url": base + "WFHScout.zip", "sha256": sha, "dmg": base + "WFHScout.dmg"},
-                    open("dist/latest.json", "w"), indent=1)
-          PY
+          BASE="https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/"
+          jq -n --indent 1 --arg v "$VERSION" --arg sha "$SHA" --arg notes "$NOTES" --arg base "$BASE" \
+            '($notes | gsub("^\\s+|\\s+$"; "")) as $n
+             | {version: $v, notes: (if $n == "" then "WFHbook \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
+            > dist/latest.json
+          cat dist/latest.json
           git config user.name "wfh-scout-bot"
           git config user.email "wfh-scout-bot@users.noreply.github.com"
           git add dist/WFHScout.zip dist/WFHScout.dmg dist/latest.json
@@ -133,11 +132,11 @@ jobs:
           # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           for i in $(seq 1 15); do
-            V=$(curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/latest.json?t=$(date +%s)" 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "")
+            V=$(curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFH-Scout/main/dist/latest.json?t=$(date +%s)" 2>/dev/null | jq -r .version 2>/dev/null || echo "")
             if [ "$V" = "$VERSION" ]; then echo "Old address forwards: older copies will get $VERSION"; exit 0; fi
             sleep 20
           done
-          A=$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/FT7777777/WFH-Scout/releases/latest" 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['tag_name'])" 2>/dev/null || echo "")
+          A=$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/FT7777777/WFH-Scout/releases/latest" 2>/dev/null | jq -r .tag_name 2>/dev/null || echo "")
           echo "Old file address gave '$V'; old release address gave '$A'"
           [ "$A" = "v$VERSION" ] && echo "Older copies will find $VERSION through the release page" || echo "::warning::The old address doesn't lead to $VERSION"
       - name: Verify the published update
@@ -148,10 +147,10 @@ jobs:
           # Download it the way installed copies do (raw files can take a few minutes to refresh).
           for i in $(seq 1 30); do
             curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
-            V=$(python3 -c "import json;print(json.load(open('latest.json'))['version'])" 2>/dev/null || echo "")
+            V=$(jq -r .version latest.json 2>/dev/null || echo "")
             if [ "$V" = "$VERSION" ]; then
-              URL=$(python3 -c "import json;print(json.load(open('latest.json'))['url'])")
-              WANT=$(python3 -c "import json;print(json.load(open('latest.json'))['sha256'])")
+              URL=$(jq -r .url latest.json)
+              WANT=$(jq -r .sha256 latest.json)
               curl -fsSL "$URL?t=$(date +%s)" -o got.zip && GOT=$(shasum -a 256 got.zip | cut -d' ' -f1)
               if [ "$GOT" = "$WANT" ]; then
                 mkdir -p check && ditto -x -k got.zip check && "check/WFHbook.app/Contents/MacOS/WFHScout" --self-test && echo "Update $VERSION verified" && exit 0

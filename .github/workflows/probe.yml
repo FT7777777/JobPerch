@@ -12,10 +12,12 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      - name: Build the tools
+        run: swift build -c release --package-path tools
       - name: Check employers
-        run: python3 scripts/probe_companies.py
+        run: tools/.build/release/scout-tools probe-companies
       - name: Check job boards
-        run: python3 scripts/probe_boards.py
+        run: tools/.build/release/scout-tools probe-boards
       - name: Save results
         run: |
           git config user.name wfh-scout-bot

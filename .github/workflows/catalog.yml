@@ -1,10 +1,14 @@
-# Grows WFH Scout's shared list of companies and job boards every day (catalog/catalog.json).
+# Grows WFHbook's shared list of companies and job boards (catalog/catalog.json), with the Swift tool in tools/.
 name: Shared company list
 
 on:
   schedule:
     - cron: "41 */6 * * *"     # every 6 hours
   workflow_dispatch:
+    inputs:
+      save:
+        description: "yes = commit the new list; no = only build and report (for testing)"
+        default: "yes"
 
 permissions:
   contents: write
@@ -17,17 +21,22 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Build the tools
+        run: swift --version && swift build -c release --package-path tools
       - name: Find and check companies and job boards
-        run: python3 scripts/discover.py
+        run: tools/.build/release/scout-tools discover
+      - name: Compare with the last list
+        run: |
+          echo "Before: $(git show HEAD:catalog/catalog.json | jq '.companies|length') companies, $(git show HEAD:catalog/catalog.json | jq '.sources|length') extra boards"
+          echo "After:  $(jq '.companies|length' catalog/catalog.json) companies, $(jq '.sources|length' catalog/catalog.json) extra boards"
+          jq -r '.companies[] | "\(.name)  \(.ats)  \(.openings) openings  rep \(.reputation)  \(.group)"' catalog/catalog.json | head -40
       - name: Save the list
+        if: github.event_name == 'schedule' || inputs.save != 'no'
         run: |
           git config user.name "wfh-scout-bot"
           git config user.email "wfh-scout-bot@users.noreply.github.com"
           git add catalog/catalog.json catalog/candidates.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Shared list: $(python3 -c 'import json;d=json.load(open("catalog/catalog.json"));print(len(d["companies"]),"companies,",len(d["sources"]),"extra boards")')"
+          git commit -m "Shared list: $(jq '.companies|length' catalog/catalog.json) companies, $(jq '.sources|length' catalog/catalog.json) extra boards"
           # Other changes may have landed while the robot ran: catch up and retry.
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push && break; sleep 10; done
