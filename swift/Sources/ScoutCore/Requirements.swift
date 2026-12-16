@@ -230,10 +230,14 @@ public func jobSearchText(_ j: Job) -> String {
 private let reDeadline = Rx(#"(?i)\b(apply by|apply before|applications? (are |is )?(due|accepted (until|through)|will (be accepted|close)|close[sd]?|closing)|(application )?deadline( to apply)?( is)?|closing date|posting (closes|close date|end date|expires|will close)|job (posting )?(closes|expires)|open until|accepting applications (until|through)|this (position|role|posting) (closes|will close))\b[^.\n]{0,60}"#)
 
 /// The date a posting says applications close, if it says one (within the next 4 months).
+/// Made once: creating a date detector is slow, and it's safe to share.
+nonisolated(unsafe) private let dateDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue)
+
 public func closingDate(_ desc: String, now: Date = Date()) -> Date? {
     let text = String(desc.prefix(25_000))
-    guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
-    for phrase in reDeadline.all(text).prefix(4) {
+    let phrases = reDeadline.all(text).prefix(4)
+    guard !phrases.isEmpty, let detector = dateDetector else { return nil }   // most postings have no deadline
+    for phrase in phrases {
         let ns = phrase as NSString
         for m in detector.matches(in: phrase, options: [], range: NSRange(location: 0, length: ns.length)) {
             guard var d = m.date else { continue }

@@ -30,6 +30,15 @@ enum Benchmark {
                 return j
             }
         }
+        // Each step of reading a posting, 3000 times.
+        time("posting: snippet x3000") { for _ in 0..<3000 { _ = snippet(desc) } }
+        time("posting: jobRequirements x3000") { for _ in 0..<3000 { _ = jobRequirements(desc) } }
+        time("posting: requirementItems x3000") { for _ in 0..<3000 { _ = requirementItems(desc) } }
+        time("posting: closingDate x3000") { for _ in 0..<3000 { _ = closingDate(desc) } }
+        time("posting: findSkills x3000") { for _ in 0..<3000 { _ = findSkills(desc) } }
+        time("posting: jobTypeOf x3000") { for _ in 0..<3000 { _ = jobTypeOf("Support Specialist", desc) } }
+        time("posting: scamScore x3000") { for _ in 0..<3000 { _ = scamScore(title: "Support Specialist", desc: desc, company: "Acme", pay: "$18/hr", category: Cat.chat) } }
+        time("posting: degreeStatus x3000") { for _ in 0..<3000 { _ = degreeStatus(desc) } }
         time("rate 3000 jobs") { for i in jobs.indices { rate(&jobs[i], direct: i % 2 == 0, weights: model.settings) } }
         model.store.write { _, s, r in
             r = jobs
@@ -37,6 +46,9 @@ enum Benchmark {
         }
         time("save everything") { model.store.persist() }
         time("reload", 5) { model.reload() }
+        model.reloadTimings = true
+        model.reload()
+        model.reloadTimings = false
         time("achievements") { var st = model.state; _ = achievements(&st) }
         time("stats") { _ = computeStats(model.state) }
         time("job list (filter and sort)", 5) { _ = model.filteredJobs(model.results, model.settings) }

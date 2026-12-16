@@ -200,25 +200,38 @@ final class AppModel {
 
     // MARK: loading
 
+    /// Prints how long each part of `reload` takes (for the benchmark).
+    @ObservationIgnored var reloadTimings = false
+
     func reload() {
+        var mark = Date()
+        func lap(_ what: String) {
+            guard reloadTimings else { return }
+            print(String(format: "bench: reload part: %@ %.1f ms", what, Date().timeIntervalSince(mark) * 1000)); mark = Date()
+        }
         let (c, s, r) = store.read { ($0, $1, $2) }
         companies = c; state = s; results = r
+        lap("read and publish")
         var ind: [String: String] = [:]
         for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
         industryByCompany = ind
         var byType: [String: [Double]] = [:]
         for j in r where j.payHourly > 0 { byType[j.category, default: []].append(j.payHourly) }
         typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
+        lap("industries and typical pay")
         reloads += 1
         scheduleRemindersSoon()
         favoriteSet = Set(s.favoriteCompanies)
         updateDockBadge()
+        lap("reminders, favorites, dock badge")
         let h = store.history()
         if h.count != history.count || h.first?.id != history.first?.id { history = h }
+        lap("history")
         var st = state
         let a = ScoutCore.achievements(&st)
         achievements = a.all
         stats = computeStats(st)
+        lap("achievements and stats")
         if !a.fresh.isEmpty {
             store.write { _, s, _ in s.unlocked = st.unlocked }
             store.persist()
@@ -597,7 +610,8 @@ final class AppModel {
     }
 
     func updateDockBadge() {
-        let n = results.filter { $0.isNew && state.hidden[$0.id] == nil }.count
+        let hidden = state.hidden
+        let n = results.filter { $0.isNew && hidden[$0.id] == nil }.count
         NSApp?.dockTile.badgeLabel = (settings.dockBadge && n > 0) ? "\(n)" : nil
     }
 
