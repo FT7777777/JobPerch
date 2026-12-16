@@ -394,7 +394,16 @@ func discover() {
     }
     log("working new boards: \(sources.map { str($0["name"]) })")
 
-    let companies = keep.values.sorted { str($0["name"]).lowercased() < str($1["name"]).lowercased() }
+    // One entry per company: the same board spelled with different capitals ("AbbVie", "abbvie"), or a company with
+    // several Workday sites, would otherwise be searched more than once. Keep the board with the most openings.
+    var best: [String: J] = [:]
+    for c in keep.values {
+        let k = str(c["name"]).lowercased()
+        if let b = best[k], int(b["openings"]) >= int(c["openings"]) { continue }
+        best[k] = c
+    }
+    log("\(keep.count - best.count) duplicate boards left out")
+    let companies = best.values.sorted { str($0["name"]).lowercased() < str($1["name"]).lowercased() }
     let catalog: J = ["version": 1, "updated": nowStamp(), "companies": companies, "sources": sources,
                       "disabledSources": old["disabledSources"] ?? [Any]()]
     writeJSON(catalog, catalogPath)

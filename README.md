@@ -104,7 +104,7 @@ flowchart LR
 ```
 
 - **Company reputation (0–100, must be 50 or more):** listings on several boards, number of openings, pay shown, website age (sites under a year old are rejected), and zero tolerance for scam signs.
-- **Shared list:** a robot on GitHub ([`scripts/discover.py`](scripts/discover.py)) searches job boards and the public web index for employers' hiring pages, checks each one, and labels its industry. Its results are in [`catalog/catalog.json`](catalog/catalog.json).
+- **Shared list:** a robot on GitHub ([`tools/`](tools), written in Swift like the app) searches job boards and the public web index for employers' hiring pages, checks each one, and labels its industry. Its results are in [`catalog/catalog.json`](catalog/catalog.json).
 
 ## Keyboard shortcuts
 
@@ -136,11 +136,12 @@ flowchart LR
 | Folder | What's in it |
 |---|---|
 | [`swift/`](swift) | The app (SwiftUI) and its engine, ScoutCore. Run the tests with `cd swift && swift test`. |
-| [`scripts/`](scripts) | The discovery robot and the employer and job-board checkers. |
+| [`tools/`](tools) | The shared-list robot and the employer and job-board checkers, in Swift: `swift run --package-path tools scout-tools discover` (or `probe-companies`, `probe-boards`). |
+| [`scripts/`](scripts) | Employers and job boards waiting to be checked by `probe-companies` and `probe-boards`. |
 | [`catalog/`](catalog) | The shared company and job-board list the robot keeps up to date. |
 | [`dist/`](dist) | The current DMG, the update zip and `latest.json`, which installed copies check. |
 
-Releases are built and tested on GitHub Actions ([`swift.yml`](.github/workflows/swift.yml)). Running it with **publish: release** builds a universal app, tests it, posts the DMG, creates a GitHub Release, and checks that the update downloads and starts.
+Everything is Swift. Releases are built and tested on GitHub Actions ([`swift.yml`](.github/workflows/swift.yml)). Running it with **publish: release** builds a universal app, tests it, posts the DMG, creates a GitHub Release, and checks that the update downloads and starts.
 
 ## Trademarks
 
