@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.10 — Dec 16, 2026
+- **Application answer workspace.** Open from the browser toolbar, sidebar or ⌘⇧A, even in focus mode. Search common application questions, select a job-specific draft, review and edit it, and deliberately copy it to the clipboard. Includes an editable cover note and one-click copying of saved personal details.
+- **Review before copying.** Drafts are clearly labeled and users are reminded to verify experience, availability and other claims. Incomplete story placeholders are flagged. Edits stay local to the open panel and do not overwrite saved answers or automatically fill or submit forms.
+- **Job details.** Display the selected resume name and available employer verification information. Added copy/open original application link actions to browser tools, independently of the current page.
+- Existing navigation, history, bookmarks, login sessions, privacy and external browser selection remain intact.
+
 ## 2.4.9 — Dec 16, 2026
 - **Focus mode.** Hide the job-details pane and secondary browser tools to make more space for long applications. Keep the original live WebKit view, navigation, address, safety warnings, external browser and Back to jobs controls available. Toggle with ⌘⇧F.
 - **Resizable job details.** Drag the divider to adjust the pane from 180 to 340 points; double-click to reset. Accessibility adjustment actions are supported.

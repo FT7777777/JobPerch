@@ -410,6 +410,7 @@ struct ApplicationBrowserView: View {
     @State private var historyQuery = ""
     @State private var addressText = ""
     @State private var showFind = false
+    @State private var showApplicationTools = false
     @State private var showNavigationHistory = false
     @State private var confirmReturnToJob = false
     @State private var findQuery = ""
@@ -464,6 +465,16 @@ struct ApplicationBrowserView: View {
                     model.openApplicationInExternalBrowser(session.externalAddress, job: job)
                 } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
+                Button { showApplicationTools.toggle() } label: {
+                    Image(systemName: "text.bubble")
+                }
+                .keyboardShortcut("a", modifiers: [.command, .shift])
+                .help("Application answers and cover note (⌘⇧A)")
+                .accessibilityLabel("Application answer tools")
+                .popover(isPresented: $showApplicationTools) {
+                    BrowserApplicationTools(job: job)
+                        .environment(model)
+                }
                 Button { model.markApplied(job) } label: {
                     Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: "checkmark.circle")
                 }.disabled(model.isApplied(job))
@@ -596,6 +607,11 @@ struct ApplicationBrowserView: View {
                     Divider()
                     Button("Copy current address") { copyText(session.address.absoluteString) }
                     Button("Reload without cache") { session.webView.reloadFromOrigin() }
+                    Divider()
+                    Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
+                    Button("Open original job in external browser") {
+                        model.openApplicationInExternalBrowser(session.originalURL, job: job)
+                    }
                 } label: { Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass") }
                     .fixedSize()
                     .help("Page zoom and browser tools")
@@ -693,7 +709,20 @@ struct ApplicationBrowserView: View {
                                     Text("Add details in Settings")
                                 }
                             }
-                            Button { copyText(coverNote(job, model)); model.tally(Counter.coverNotes) } label: { Label("Copy cover note", systemImage: "doc.on.doc") }
+                            Button { showApplicationTools = true } label: {
+                                Label("Answers & cover note", systemImage: "text.bubble")
+                            }
+                            if !model.state.resumeName.isEmpty {
+                                Label(model.state.resumeName, systemImage: "doc.text")
+                                    .font(.sCaption).lineLimit(2)
+                                    .foregroundStyle(.secondary)
+                                    .help("Choose the original resume file on your Mac when the website asks for an upload.")
+                            }
+                            if let verified = model.verified(job) {
+                                Label("Employer verification available", systemImage: "checkmark.shield")
+                                    .font(.sCaption).foregroundStyle(.teal)
+                                    .help(verified)
+                            }
                             Button { if !model.isSaved(job) { model.toggleSaved(job) } } label: {
                                 Label(model.isSaved(job) ? "Saved" : "Save job", systemImage: "bookmark")
                             }.disabled(model.isSaved(job))
