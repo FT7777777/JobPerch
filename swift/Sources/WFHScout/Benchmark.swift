@@ -38,6 +38,16 @@ enum Benchmark {
         time("posting: findSkills x3000") { for _ in 0..<3000 { _ = findSkills(desc) } }
         time("posting: jobTypeOf x3000") { for _ in 0..<3000 { _ = jobTypeOf("Support Specialist", desc) } }
         time("posting: scamScore x3000") { for _ in 0..<3000 { _ = scamScore(title: "Support Specialist", desc: desc, company: "Acme", pay: "$18/hr", category: Cat.chat) } }
+        let pdesc = Rx.prepare(desc)
+        time("posting: foreignOnly x3000") { for _ in 0..<3000 { _ = foreignOnly(location: "Remote, US Chat Support Agent", desc: pdesc, pay: "$18/hr") } }
+        time("posting: closedReason x3000") { for _ in 0..<3000 { _ = closedReason(pdesc) } }
+        time("posting: parsePay x3000") { for _ in 0..<3000 { _ = parsePay(pdesc) } }
+        time("posting: stateNote x3000") { for _ in 0..<3000 { _ = stateNote(pdesc) } }
+        time("posting: inPersonNote x3000") { for _ in 0..<3000 { _ = inPersonNote(pdesc) } }
+        time("posting: locationCheck x3000") { for _ in 0..<3000 { _ = locationCheck("Remote, US", remoteFlag: true) } }
+        time("posting: summaryOf x3000") { let sn = snippet(desc); for _ in 0..<3000 { _ = summaryOf(sn) } }
+        time("posting: scamScore (prepared) x3000") { for _ in 0..<3000 { _ = scamScore(title: "Support Specialist", desc: pdesc, company: "Acme", pay: "$18/hr", category: Cat.chat) } }
+        time("posting: jobRequirements (prepared) x3000") { for _ in 0..<3000 { _ = jobRequirements(pdesc) } }
         time("posting: degreeStatus x3000") { for _ in 0..<3000 { _ = degreeStatus(desc) } }
         // The whole check a search does on each posting, one core at a time and then on all cores.
         let raws: [Raw] = (0..<3000).map { i in
