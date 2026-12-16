@@ -930,6 +930,26 @@ final class AppModel {
     }
 
     @ObservationIgnored private var applicationWindows: [String: ApplicationBrowserWindow] = [:]
+    @ObservationIgnored lazy var browserHistory = BrowserHistoryStore(directory: store.dir)
+    var clearingBrowserData = false
+
+    func clearApplicationBrowserHistory() {
+        if browserHistory.clear() { show("Application browser history cleared") }
+        else { show("Could not clear browser history") }
+    }
+
+    func clearApplicationBrowserData() {
+        guard !clearingBrowserData else { return }
+        clearingBrowserData = true
+        // Close all embedded pages before removing cookies and other website data.
+        for controller in Array(applicationWindows.values) { controller.close() }
+        applicationWindows.removeAll()
+        ApplicationWebSession.clearWebsiteData { [weak self] in
+            guard let self else { return }
+            self.clearingBrowserData = false
+            self.show(self.browserHistory.clear() ? "Browser history and website data cleared" : "Website data cleared; history could not be removed")
+        }
+    }
 
     func openApplicationInSafari(_ url: URL, job: Job) {
         guard applicationBrowserURLAllowed(url) else { show("This application address is not a supported HTTPS link"); return }
@@ -960,6 +980,7 @@ final class AppModel {
             show("Heads up: you applied to \(prev.job.title) at \(prev.job.company) " + prev.applied.formatted(.relative(presentation: .named)) + ". This may be the same job")
         }
         if settings.useApplicationBrowser {
+            guard !clearingBrowserData else { show("Browser data is being cleared. Try again shortly."); return }
             guard let url = URL(string: j.applyURL), applicationBrowserURLAllowed(url) else {
                 show("This application address is not a supported HTTPS link")
                 return

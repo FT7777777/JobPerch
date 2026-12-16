@@ -1,0 +1,38 @@
+import Foundation
+import SwiftUI
+import ScoutCore
+
+@MainActor
+final class BrowserHistoryStore: ObservableObject {
+    @Published private(set) var entries: [BrowserHistoryEntry] = []
+    private let file: URL
+
+    init(directory: URL) {
+        file = directory.appendingPathComponent("application-browser-history.json")
+        if let data = try? Data(contentsOf: file),
+           let saved = try? JSONDecoder().decode([BrowserHistoryEntry].self, from: data) {
+            let cutoff = Date().addingTimeInterval(-90 * 86_400)
+            entries = Array(saved.filter { $0.visited >= cutoff }.prefix(300))
+        }
+    }
+
+    func record(_ url: URL) {
+        let next = updatedBrowserHistory(entries, visit: url)
+        guard next != entries else { return }
+        do {
+            let data = try JSONEncoder().encode(next)
+            try data.write(to: file, options: .atomic)
+            entries = next
+        } catch {
+            // History is optional; failure must not interrupt the application.
+        }
+    }
+
+    func clear() -> Bool {
+        do {
+            if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+            entries = []
+            return true
+        } catch { return false }
+    }
+}

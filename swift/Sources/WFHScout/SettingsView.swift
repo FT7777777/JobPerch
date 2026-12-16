@@ -279,12 +279,13 @@ struct AppearanceSettings: View {
 struct BehaviorSettings: View {
     @Environment(AppModel.self) private var model
     @State private var confirmReset = false
+    @State private var confirmClearBrowser = false
     var body: some View {
         Form {
             Section("Applying") {
                 Toggle("Use the in-app application browser", isOn: model.binding(\.useApplicationBrowser))
                     .help("Off by default. Opens a separate WebKit window for Apply links only.")
-                Text("Safari keeps your Bitwarden, ad blockers, passwords and existing sign-ins. The optional in-app browser uses a separate temporary session and does not share Safari extensions.")
+                Text("Safari keeps your Bitwarden, ad blockers and existing sign-ins. The in-app browser has its own website sessions and does not share Safari extensions.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Picker("External browser", selection: model.binding(\.openLinksWith)) {
                     Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")
@@ -292,12 +293,28 @@ struct BehaviorSettings: View {
                 }
                 Toggle("Mark a job as applied when I click Apply", isOn: model.binding(\.markAppliedOnApply))
             }
+            Section("Application browser privacy") {
+                Toggle("Remember website logins and sessions", isOn: model.binding(\.rememberBrowserSessions))
+                Toggle("Remember browsing history", isOn: model.binding(\.rememberBrowserHistory))
+                Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Websites decide when their login sessions expire; WFHbook does not save passwords.")
+                    .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Clear browsing history") { model.clearApplicationBrowserHistory() }
+                    .disabled(model.clearingBrowserData)
+                Button("Clear website data and history…", role: .destructive) { confirmClearBrowser = true }
+                    .disabled(model.clearingBrowserData)
+                if model.clearingBrowserData { ProgressView().controlSize(.small) }
+            }
             Section {
                 Button("Reset all settings…", role: .destructive) { confirmReset = true }
                 Text("Keeps your state, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.sCaption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog("Clear application browser data?", isPresented: $confirmClearBrowser) {
+            Button("Clear and sign out of websites", role: .destructive) { model.clearApplicationBrowserData() }
+        } message: {
+            Text("Closes embedded application windows and clears their cookies, website storage and browsing history. Safari and your WFHbook job records are not affected.")
+        }
         .confirmationDialog("Reset all settings to how they started?", isPresented: $confirmReset) {
             Button("Reset settings", role: .destructive) {
                 let old = model.settings

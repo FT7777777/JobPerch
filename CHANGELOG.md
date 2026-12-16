@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.1 — Dec 16, 2026
+- **Remember website sessions.** The optional application browser now shares its own persistent WebKit cookies and site storage across windows and launches. It does not save passwords or share Safari sessions. Turn off Remember website logins and sessions for private new windows.
+- **Local history.** Revisit up to 300 recent pages from the toolbar history popover. Query strings, fragments and common authentication paths are omitted; older entries are pruned. Private windows do not record history.
+- **Better navigation.** Editable HTTPS address, return-to-job button, native back/forward gestures, page zoom and web-process recovery message.
+- **Privacy controls.** Clear history or clear all embedded website data and history (closes application windows and signs out of their sites). Safari remains the default and the embedded browser stays off by default.
+- Adds history and settings regression tests. Site login persistence depends on site policies; Safari remains the fallback. Includes pending 2.3.32–2.4.0 improvements.
+
 ## 2.4.0 — Dec 16, 2026
 - **Safari by default.** Existing system-default browser settings migrate to Safari once; other explicitly chosen browsers remain unchanged. You can still pick any external browser in Settings.
 - **Optional application browser (off by default).** Enable in Settings → Apply & links. Apply opens a native WebKit application window with back, forward, reload, visible destination, job details, copy helpers, file upload and manual Mark applied. Ordinary links still use the selected external browser.

@@ -3,15 +3,21 @@ import AppKit
 import WebKit
 import ScoutCore
 
-/// Each application gets its own native window and temporary website session.
+/// Each application gets its own native window, sharing website sessions only when enabled.
 /// No page scripting bridge, credential injection, or automatic form submission.
 @MainActor
 final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     private let onClose: () -> Void
     init(job: Job, url: URL, model: AppModel, onClose: @escaping () -> Void) {
         self.onClose = onClose
-        let session = ApplicationWebSession(url: url)
-        let content = ApplicationBrowserView(job: job, session: session)
+        let history = model.browserHistory
+        let persistent = model.settings.rememberBrowserSessions
+        let session = ApplicationWebSession(url: url, persistent: persistent) { [weak model] address in
+            guard persistent, model?.settings.rememberBrowserHistory == true,
+                  model?.settings.rememberBrowserSessions == true else { return }
+            history.record(address)
+        }
+        let content = ApplicationBrowserView(job: job, session: session, history: history)
             .environment(model).modifier(AppLook(s: model.settings))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -38,21 +44,44 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
 final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
     let originalURL: URL
+    let persistent: Bool
+    private let onVisit: (URL) -> Void
     @Published private(set) var address: URL
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
     @Published private(set) var loading = false
     @Published var message: String?
 
-    init(url: URL) {
+    init(url: URL, persistent: Bool, onVisit: @escaping (URL) -> Void) {
         originalURL = url
         address = url
+        self.persistent = persistent
+        self.onVisit = onVisit
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .nonPersistent()
+        configuration.websiteDataStore = persistent ? .default() : .nonPersistent()
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
+        webView.allowsBackForwardNavigationGestures = true
+        webView.allowsMagnification = true
+        webView.load(URLRequest(url: url))
+    }
+
+    static func clearWebsiteData(completion: @escaping @MainActor () -> Void) {
+        WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+                                                modifiedSince: .distantPast) {
+            Task { @MainActor in completion() }
+        }
+    }
+
+    func navigate(_ text: String) {
+        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: raw.contains("://") ? raw : "https://" + raw),
+              applicationBrowserURLAllowed(url) else {
+            message = "Enter a supported HTTPS website address."
+            return
+        }
         webView.load(URLRequest(url: url))
     }
 
@@ -104,7 +133,16 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         loading = true
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { refreshState() }
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { refreshState(); loading = false }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        refreshState()
+        loading = false
+        if persistent, let url = webView.url { onVisit(url) }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loading = false
+        message = "The web page stopped responding. Reload to recover or open in Safari."
+    }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
 
@@ -138,8 +176,12 @@ struct ApplicationWebSurface: NSViewRepresentable {
 struct ApplicationBrowserView: View {
     let job: Job
     @ObservedObject var session: ApplicationWebSession
+    @ObservedObject var history: BrowserHistoryStore
     @Environment(AppModel.self) private var model
     @State private var showDetails = true
+    @State private var showHistory = false
+    @State private var addressText = ""
+    @FocusState private var editingAddress: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -155,14 +197,52 @@ struct ApplicationBrowserView: View {
                 } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
                     .help(session.loading ? "Stop loading" : "Reload")
                 HStack(spacing: 7) {
-                    Image(systemName: "globe").foregroundStyle(.secondary)
-                    Text(session.address.host ?? "").font(.sHeadline).lineLimit(1)
-                    Text(session.address.absoluteString).font(.sCaption).foregroundStyle(.secondary).lineLimit(1)
-                        .truncationMode(.middle).textSelection(.enabled)
-                    Spacer(minLength: 0)
+                    Image(systemName: session.persistent ? "lock" : "eye.slash").foregroundStyle(.secondary)
+                    TextField("HTTPS address", text: $addressText)
+                        .textFieldStyle(.plain).focused($editingAddress)
+                        .onSubmit { session.navigate(addressText); editingAddress = false }
+                        .accessibilityLabel("Website address")
+                    Button { session.navigate(addressText); editingAddress = false } label: {
+                        Image(systemName: "arrow.right.circle")
+                    }.buttonStyle(.plain).help("Go to address")
                 }
                 .padding(8).background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
                 .help(session.address.absoluteString)
+                Button { session.navigate(session.originalURL.absoluteString) } label: { Image(systemName: "house") }
+                    .help("Return to the original job application")
+                Button { showHistory.toggle() } label: { Image(systemName: "clock.arrow.circlepath") }
+                    .help("Browsing history").disabled(!session.persistent)
+                    .popover(isPresented: $showHistory) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text("Browser history").font(.sTitle3.bold())
+                                Spacer()
+                                Button("Clear") { model.clearApplicationBrowserHistory() }.disabled(history.entries.isEmpty)
+                            }
+                            if history.entries.isEmpty {
+                                Text("No saved browsing history.").foregroundStyle(.secondary)
+                            } else {
+                                ScrollView {
+                                    LazyVStack(alignment: .leading, spacing: 10) {
+                                        ForEach(history.entries) { entry in
+                                            Button {
+                                                session.navigate(entry.url)
+                                                showHistory = false
+                                            } label: {
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
+                                                    Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
+                                                    Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
+                                                }.frame(maxWidth: .infinity, alignment: .leading)
+                                            }.buttonStyle(.plain).help(entry.url)
+                                        }
+                                    }
+                                }
+                            }
+                            Text("Query strings, fragments and common sign-in pages are omitted. Some pages may need to be reopened from the original job.")
+                                .font(.sCaption).foregroundStyle(.secondary)
+                        }.padding(16).frame(width: 360, height: 400)
+                    }
                 Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
                 Button { model.openApplicationInSafari(session.address, job: job) } label: {
                     Label("Open in Safari", systemImage: "safari")
@@ -203,7 +283,7 @@ struct ApplicationBrowserView: View {
                             Button { model.markApplied(job) } label: {
                                 Label(model.isApplied(job) ? "Marked applied" : "Mark applied", systemImage: "checkmark.circle")
                             }.buttonStyle(.borderedProminent).tint(.green).disabled(model.isApplied(job))
-                            Text("Separate temporary browser session. Safari extensions and sign-ins are not shared. Open in Safari if a login, CAPTCHA or download fails.")
+                            Text(session.persistent ? "Website sessions are remembered in WFHbook, not Safari. Websites may expire logins. Open in Safari if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
                                 .font(.sCaption).foregroundStyle(.secondary)
                         }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     }.frame(width: 245)
@@ -212,6 +292,13 @@ struct ApplicationBrowserView: View {
                 ApplicationWebSurface(session: session)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+        }
+        .onAppear { addressText = session.address.absoluteString }
+        .onChange(of: session.address) { _, url in
+            if !editingAddress { addressText = url.absoluteString }
+        }
+        .onChange(of: editingAddress) { _, focused in
+            if !focused { addressText = session.address.absoluteString }
         }
     }
 }
