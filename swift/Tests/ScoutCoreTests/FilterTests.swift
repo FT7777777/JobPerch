@@ -520,6 +520,31 @@ final class FilterTests: XCTestCase {
         XCTAssertNotNil(parseWorkdayPosted("Posted 3 Days Ago"))
     }
 
+    func testPostingDatesAndSearchCache() {
+        let now = Date(timeIntervalSince1970: 1_797_408_000)
+        let cal = Calendar.current
+        XCTAssertEqual(parseWorkdayPosted("Posted 2 Hours Ago", now: now), cal.date(byAdding: .hour, value: -2, to: now))
+        XCTAssertEqual(parseWorkdayPosted("Posted 15 Minutes Ago", now: now), cal.date(byAdding: .minute, value: -15, to: now))
+        XCTAssertEqual(parseWorkdayPosted("Posted 2 Weeks Ago", now: now), cal.date(byAdding: .weekOfYear, value: -2, to: now))
+        XCTAssertEqual(parseWorkdayPosted("Posted 30+ Days Ago", now: now), cal.date(byAdding: .day, value: -31, to: now))
+        XCTAssertEqual(parseAnyTime("1765353600000"), parseAnyTime("1765353600"))
+        XCTAssertNil(parseAnyTime("999999999999999"))
+        XCTAssertNil(parseAnyTime("-1"))
+        var st = Settings()
+        st.days = 3
+        let sc = ScanContext(settings: st, now: now)
+        XCTAssertTrue(sc.recent(nil))
+        XCTAssertTrue(sc.recent(now))
+        XCTAssertFalse(sc.recent(now.addingTimeInterval(3 * 86400)))
+        XCTAssertFalse(sc.recent(now.addingTimeInterval(-5 * 86400)))
+        let key = searchKey(st)
+        st.trustCompanies = ["Acme"]
+        XCTAssertNotEqual(searchKey(st), key)
+        XCTAssertTrue(searchKey(st).contains(AppInfo.version))
+        XCTAssertNil(locationCheck("Remote US - Texas only", remoteFlag: true))
+        XCTAssertNotNil(locationCheck("Remote US - Georgia only", remoteFlag: true))
+    }
+
     func testOutsideUS() {
         XCTAssertTrue(foreignOnly(location: "Toronto, ON", desc: "", pay: ""))
         XCTAssertTrue(foreignOnly(location: "Remote - British Columbia", desc: "", pay: ""))
