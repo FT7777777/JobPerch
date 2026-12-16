@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testScriptPopupPermissionIsHostScoped() throws {
+        let current = try XCTUnwrap(URL(string: "https://careers.example.com/jobs"))
+        let host = applicationBrowserPopupPermissionHost(current)
+        XCTAssertTrue(browserScriptPopupPermissionAllowed(authorizedHost: host, scheme: "https", host: "careers.example.com", port: 443, current: current))
+        XCTAssertFalse(browserScriptPopupPermissionAllowed(authorizedHost: host, scheme: "https", host: "login.example.com", port: 443, current: current))
+        XCTAssertFalse(browserScriptPopupPermissionAllowed(authorizedHost: host, scheme: "http", host: "careers.example.com", port: 80, current: current))
+        XCTAssertFalse(browserScriptPopupPermissionAllowed(authorizedHost: nil, scheme: "https", host: "careers.example.com", port: 443, current: current))
+        let other = try XCTUnwrap(URL(string: "https://other.example.com/"))
+        XCTAssertFalse(browserScriptPopupPermissionAllowed(authorizedHost: host, scheme: "https", host: "careers.example.com", port: 443, current: other))
+    }
+
     func testEmailLinks() throws {
         XCTAssertEqual(browserMailRecipient(try XCTUnwrap(URL(string: "mailto:jobs@example.com?subject=Application"))), "jobs@example.com")
         for link in ["mailto:jobs@example.com?bcc=other@example.com", "mailto:jobs@example.com,other@example.com",

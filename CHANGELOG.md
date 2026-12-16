@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.27 — Dec 16, 2026
+- **Website compatibility panel.** Adjust optional tracker rules and site-requested sign-in popup permissions in one place, retry without cache, or open the page in the configured external browser.
+- **Scoped popup permission.** Script-requested popups require an explicit opt-in for the exact current HTTPS host and main frame. Permission expires when the host changes or the window closes. Direct user-activated links keep their existing behavior.
+- **Tracker rule precision.** Match tracker host boundaries more narrowly rather than accidentally matching text in unrelated URLs.
+- Added regression tests for popup permission scope and tracker host boundaries. Native compilation and real-world validation remain pending.
+
 ## 2.4.26 — Dec 16, 2026
 - **Browser maintainability.** Split the large SwiftUI browser body into independently type-checked toolbar, suggestions, find, status, notices and content sections. This reduces type-checker complexity without intentionally recreating the live web view.
 - **Stable autocomplete selection.** Select suggestions by URL identity instead of row position so a changed history list cannot silently switch the selected destination.

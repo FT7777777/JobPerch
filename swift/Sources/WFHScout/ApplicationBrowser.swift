@@ -143,7 +143,23 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var popupToken: UUID?
     private var popupHasCommittedHTTPS = false
     @Published private(set) var hasPopup = false
-    @Published var allowScriptPopups = false
+    @Published private(set) var scriptPopupHost: String?
+    var allowsScriptPopupsHere: Bool {
+        guard let host = scriptPopupHost else { return false }
+        return applicationBrowserPopupPermissionHost(address) == host
+    }
+
+    func setScriptPopupPermission(_ enabled: Bool) {
+        guard !closed, !isPopup else { return }
+        scriptPopupHost = enabled ? applicationBrowserPopupPermissionHost(address) : nil
+    }
+
+    private func permitsScriptPopup(from frame: WKFrameInfo) -> Bool {
+        let origin = frame.securityOrigin
+        return frame.isMainFrame && browserScriptPopupPermissionAllowed(
+            authorizedHost: scriptPopupHost, scheme: origin.protocol,
+            host: origin.host, port: origin.port, current: address)
+    }
     @Published private(set) var trackerProtectionEnabled = false
     @Published private(set) var trackerProtectionUpdating = false
     private var trackerRules: WKContentRuleList?
@@ -450,7 +466,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         guard !closed else { return }
         loadProgress = min(1, max(0, webView.estimatedProgress))
         pageTitle = webView.title ?? ""
-        if let url = webView.url, permitsPopupNavigation(url) { address = url }
+        if let url = webView.url, permitsPopupNavigation(url) {
+            if let host = scriptPopupHost, applicationBrowserPopupPermissionHost(url) != host {
+                scriptPopupHost = nil
+            }
+            address = url
+        }
         canGoBack = webView.canGoBack
         canGoForward = webView.canGoForward
         loading = webView.isLoading
@@ -485,7 +506,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 return
             }
             let explicit = action.navigationType == .linkActivated || action.navigationType == .formSubmitted
-            let scriptAllowed = allowScriptPopups && action.sourceFrame.isMainFrame
+            let scriptAllowed = permitsScriptPopup(from: action.sourceFrame)
             let permitted = action.targetFrame == nil
                 ? applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: scriptAllowed)
                 : permitsPopupNavigation(url)
@@ -514,7 +535,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         let explicit = navigationAction.navigationType == .linkActivated || navigationAction.navigationType == .formSubmitted
-        let scriptAllowed = allowScriptPopups && navigationAction.sourceFrame.isMainFrame
+        let scriptAllowed = permitsScriptPopup(from: navigationAction.sourceFrame)
         guard !closed, !isPopup, popup == nil, navigationAction.targetFrame == nil,
               let url = navigationAction.request.url,
               applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: scriptAllowed) else {
@@ -720,6 +741,7 @@ struct ApplicationBrowserView: View {
     @State private var showApplicationTools = false
     @State private var applicationDrafts = BrowserDraftWorkspace()
     @State private var showSessionInformation = false
+    @State private var showCompatibility = false
     @State private var showDownloads = false
     @State private var showChecklist = false
     @State private var showNavigationHistory = false
@@ -1097,7 +1119,12 @@ struct ApplicationBrowserView: View {
                     set: { session.setTrackerProtection($0) }))
                     .disabled(session.trackerProtectionUpdating || session.hasPopup)
                 Text("Protection changes apply to subsequent requests. Reload if needed; unsaved form contents may be lost.")
-                Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
+                Toggle("Allow sign-in popups for this website", isOn: Binding(
+                    get: { session.allowsScriptPopupsHere },
+                    set: { session.setScriptPopupPermission($0) }))
+                Text("Popup permission expires when the main page changes host or closes.")
+                Divider()
+                Button("Website compatibility…") { showCompatibility = true }
                 if session.hasPopup {
                     Button("Show sign-in window") { session.showPopup() }
                 }
@@ -1384,6 +1411,37 @@ struct ApplicationBrowserView: View {
             Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
             Button("") { session.setZoom(session.zoom - 0.1) }.keyboardShortcut("-", modifiers: .command).hidden()
             Button("") { session.setZoom(1) }.keyboardShortcut("0", modifiers: .command).hidden()
+        }
+        .sheet(isPresented: $showCompatibility) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Label("Website compatibility", systemImage: "wrench.and.screwdriver").font(.sTitle2.bold())
+                    Spacer()
+                    Button("Done") { showCompatibility = false }
+                }
+                Text(session.address.host ?? "Application website").font(.sHeadline).textSelection(.enabled)
+                Text("If a portal fails to load or sign in, try these options one at a time. They apply only to this window.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+                Toggle("Block common trackers", isOn: Binding(
+                    get: { session.trackerProtectionEnabled }, set: { session.setTrackerProtection($0) }))
+                    .disabled(session.trackerProtectionUpdating || session.hasPopup)
+                Toggle("Allow site-requested sign-in popups", isOn: Binding(
+                    get: { session.allowsScriptPopupsHere }, set: { session.setScriptPopupPermission($0) }))
+                Text("Popup permission is limited to the current HTTPS host and expires when you leave it. No settings disable certificate checks.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+                if session.trackerProtectionUpdating { ProgressView("Preparing protection…").controlSize(.small) }
+                Divider()
+                Button("Retry without cache…") {
+                    showCompatibility = false
+                    DispatchQueue.main.async { requestPageReset(.withoutCache) }
+                }.disabled(session.trackerProtectionUpdating)
+                Button("Open in external browser") {
+                    showCompatibility = false
+                    session.openExternally()
+                }.disabled(!session.canOpenExternally)
+                Text("Reloading may discard unsaved form fields. External browsers use their own cookies and extensions.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+            }.padding(20).frame(width: 420)
         }
         .confirmationDialog("Reload the application page?", isPresented: $confirmPageReset) {
             Button("Reload page") { performPageReset(pendingPageReset) }

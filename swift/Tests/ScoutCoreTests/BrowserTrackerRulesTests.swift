@@ -15,6 +15,20 @@ final class BrowserTrackerRulesTests: XCTestCase {
         }
     }
 
+    func testTrackerHostBoundaries() throws {
+        let rules = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(applicationBrowserTrackerRulesJSON().utf8)) as? [[String: Any]])
+        let trigger = try XCTUnwrap(rules.first?["trigger"] as? [String: Any])
+        let regex = try NSRegularExpression(pattern: try XCTUnwrap(trigger["url-filter"] as? String))
+        func matches(_ text: String) -> Bool {
+            regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        }
+        XCTAssertTrue(matches("https://ads.doubleclick.net/path"))
+        XCTAssertTrue(matches("https://doubleclick.net?x=1"))
+        XCTAssertFalse(matches("https://doubleclick.net.example.com/"))
+        XCTAssertFalse(matches("https://example.com/path/doubleclick.net"))
+        XCTAssertFalse(matches("https://example.com?x=.doubleclick.net/"))
+    }
+
     func testPreferenceDefaultsOffAndPersists() throws {
         var settings = Settings()
         XCTAssertFalse(settings.browserBlockTrackers)

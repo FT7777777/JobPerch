@@ -126,3 +126,18 @@ public func browserMailRecipient(_ url: URL) -> String? {
     }
     return recipient
 }
+
+
+/// An opt-in applies to the exact eligible host, never a sibling subdomain.
+public func applicationBrowserPopupPermissionHost(_ url: URL) -> String? {
+    guard applicationBrowserURLAllowed(url) else { return nil }
+    return url.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+}
+
+public func browserScriptPopupPermissionAllowed(authorizedHost: String?, scheme: String,
+                                               host: String, port: Int, current: URL) -> Bool {
+    guard let authorizedHost,
+          applicationBrowserPopupPermissionHost(current) == authorizedHost,
+          let source = browserUploadOriginHost(scheme: scheme, host: host, port: port) else { return false }
+    return source.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) == authorizedHost
+}

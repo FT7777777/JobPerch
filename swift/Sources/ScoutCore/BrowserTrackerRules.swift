@@ -9,7 +9,7 @@ public func applicationBrowserTrackerRulesJSON() -> String {
         let escaped = host.replacingOccurrences(of: ".", with: "\\.")
         return [
             "trigger": [
-                "url-filter": "^https?://([^/]+\\.)?" + escaped + "([/:]|$)",
+                "url-filter": "^https?://([a-z0-9-]+\\.)*" + escaped + "([/:?]|$)",
                 "load-type": ["third-party"],
                 "resource-type": ["image", "script", "raw"]
             ],
