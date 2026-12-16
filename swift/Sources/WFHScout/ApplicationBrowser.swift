@@ -11,12 +11,12 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     private let session: ApplicationWebSession
     let token: UUID
     private(set) var isClosed = false
-    init(job: Job, url: URL, model: AppModel, token: UUID, onClose: @escaping () -> Void) {
+    init(job: Job, url: URL, model: AppModel, token: UUID, persistent: Bool,
+         onClose: @escaping () -> Void) {
         self.onClose = onClose
         self.token = token
         let history = model.browserHistory
         let bookmarks = model.browserBookmarks
-        let persistent = model.settings.rememberBrowserSessions
         let session = ApplicationWebSession(url: url, persistent: persistent,
                                             blockTrackers: model.settings.browserBlockTrackers) { [weak model] address in
             guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
@@ -30,7 +30,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
-        window.title = "Apply · " + job.company
+        window.title = (persistent ? "Apply · " : "Private application · ") + job.company
         window.minSize = NSSize(width: 760, height: 520)
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: content)
@@ -699,6 +699,10 @@ struct ApplicationBrowserView: View {
                                     .font(.sCaption).foregroundStyle(.secondary)
                                 Text("Tracker protection: " + (session.trackerProtectionEnabled ? "On" : "Off"))
                                     .font(.sCaption)
+                                if session.persistent {
+                                    Button("Open original job privately") { model.applyPrivately(job) }
+                                        .help("Open a separate session without copying cookies or form contents")
+                                }
                                 Text("Website storage is separate from Safari and other external browsers.")
                                     .font(.sCaption).foregroundStyle(.secondary)
                                 SettingsLink { Text("Manage browser settings…") }
@@ -834,6 +838,9 @@ struct ApplicationBrowserView: View {
                     if session.hasPopup {
                         Button("Show sign-in window") { session.showPopup() }
                     }
+                    if session.persistent {
+                        Button("Open original job privately") { model.applyPrivately(job) }
+                    }
                     Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
                     Button("Open original job in external browser") {
                         model.openApplicationInExternalBrowser(session.originalURL, job: job)
@@ -905,6 +912,9 @@ struct ApplicationBrowserView: View {
             }
             HStack {
                 Image(systemName: session.persistent ? "globe" : "eye.slash")
+                if !session.persistent {
+                    Text("Private").font(.sCaption.bold()).foregroundStyle(.purple)
+                }
                 Text(session.pageTitle.isEmpty ? (session.address.host ?? "Application") : session.pageTitle)
                     .lineLimit(1)
                 Spacer()
@@ -1058,19 +1068,19 @@ struct ApplicationWindowMenu: View {
     var compact = false
     var body: some View {
         Menu {
-            ForEach(model.openApplicationJobs) { job in
+            ForEach(model.openApplicationEntries) { entry in
                 Button {
-                    model.resumeApplication(job.id)
+                    model.resumeApplication(entry.id)
                 } label: {
-                    Label(job.title + " · " + job.company,
-                          systemImage: model.isApplied(job) ? "checkmark.circle" : "globe")
+                    Label(entry.job.title + " · " + entry.job.company + (entry.persistent ? "" : " · Private"),
+                          systemImage: entry.persistent ? "globe" : "eye.slash")
                 }
             }
             Divider()
             Menu("Close an application") {
-                ForEach(model.openApplicationJobs) { job in
-                    Button(job.title + " · " + job.company, role: .destructive) {
-                        model.closeApplication(job.id)
+                ForEach(model.openApplicationEntries) { entry in
+                    Button(entry.job.title + " · " + entry.job.company + (entry.persistent ? "" : " · Private"), role: .destructive) {
+                        model.closeApplication(entry.id)
                     }
                 }
             }

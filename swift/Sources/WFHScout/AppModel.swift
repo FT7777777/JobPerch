@@ -931,7 +931,17 @@ final class AppModel {
 
     @ObservationIgnored private var applicationWindows: [String: ApplicationBrowserWindow] = [:]
     /// Live windows only. Form contents are never serialized into job records.
-    private(set) var openApplicationJobs: [Job] = []
+    private(set) var openApplicationEntries: [ApplicationWindowEntry] = []
+    var openApplicationJobs: [Job] { openApplicationEntries.map(\.job) }
+
+    func hasDefaultApplicationWindow(_ job: Job) -> Bool {
+        let id = applicationWindowKey(job, persistent: settings.rememberBrowserSessions)
+        return openApplicationEntries.contains { $0.id == id }
+    }
+
+    private func applicationWindowKey(_ job: Job, persistent: Bool) -> String {
+        (persistent ? "remembered:" : "private:") + job.id
+    }
 
     func resumeApplication(_ id: String) {
         guard let controller = applicationWindows[id] else { return }
@@ -975,7 +985,7 @@ final class AppModel {
         // before deletion so pages cannot recreate removed data mid-operation.
         for controller in Array(applicationWindows.values) { controller.close() }
         applicationWindows.removeAll()
-        openApplicationJobs.removeAll()
+        openApplicationEntries.removeAll()
         return true
     }
 
@@ -1005,20 +1015,34 @@ final class AppModel {
         open(url.absoluteString)
     }
 
-    private func showApplicationBrowser(_ job: Job, url: URL) {
-        if let existing = applicationWindows[job.id], !existing.isClosed {
+    func applyPrivately(_ job: Job) {
+        guard !clearingBrowserData else { show("Browser data is being cleared."); return }
+        guard let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) else {
+            show("This application address is not a supported HTTPS link")
+            return
+        }
+        warnAboutRepeatApplication(job)
+        if applyStarted[job.id] == nil { applyStarted[job.id] = Date() }
+        showApplicationBrowser(job, url: url, persistent: false)
+        if settings.markAppliedOnApply && !isApplied(job) { markApplied(job) }
+    }
+
+    private func showApplicationBrowser(_ job: Job, url: URL, persistent: Bool) {
+        let key = applicationWindowKey(job, persistent: persistent)
+        if let existing = applicationWindows[key], !existing.isClosed {
             existing.bringForward()
             return
         }
         let token = UUID()
-        let controller = ApplicationBrowserWindow(job: job, url: url, model: self, token: token) { [weak self] in
-            guard let self, self.applicationWindows[job.id]?.token == token else { return }
-            self.applicationWindows.removeValue(forKey: job.id)
-            self.openApplicationJobs.removeAll { $0.id == job.id }
+        let controller = ApplicationBrowserWindow(job: job, url: url, model: self, token: token,
+                                                   persistent: persistent) { [weak self] in
+            guard let self, self.applicationWindows[key]?.token == token else { return }
+            self.applicationWindows.removeValue(forKey: key)
+            self.openApplicationEntries.removeAll { $0.id == key }
         }
-        applicationWindows[job.id] = controller
-        openApplicationJobs.removeAll { $0.id == job.id }
-        openApplicationJobs.insert(job, at: 0)
+        applicationWindows[key] = controller
+        openApplicationEntries.removeAll { $0.id == key }
+        openApplicationEntries.insert(ApplicationWindowEntry(id: key, job: job, persistent: persistent), at: 0)
         controller.bringForward()
     }
 
@@ -1037,8 +1061,9 @@ final class AppModel {
                 show("This application address is not a supported HTTPS link")
                 return
             }
-            if applicationWindows[j.id] == nil || applicationWindows[j.id]?.isClosed == true { applyStarted[j.id] = Date() }
-            showApplicationBrowser(j, url: url)
+            let persistent = settings.rememberBrowserSessions
+            if applyStarted[j.id] == nil { applyStarted[j.id] = Date() }
+            showApplicationBrowser(j, url: url, persistent: persistent)
         } else {
             applyStarted[j.id] = Date()
             if !settings.markAppliedOnApply && !isApplied(j) { lastApplyClick = (j, Date()) }
@@ -1152,3 +1177,11 @@ struct ResumeFitRef: Identifiable { let id = UUID() }
 struct InterviewRef: Identifiable { let id: String }
 struct OfferRef: Identifiable { let id: String }
 struct CompanyRef: Identifiable { let name: String; var id: String { name } }
+
+
+/// One job may have a remembered window and a separate private window.
+struct ApplicationWindowEntry: Identifiable {
+    let id: String
+    let job: Job
+    let persistent: Bool
+}

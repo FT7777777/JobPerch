@@ -363,7 +363,7 @@ struct JobRow: View {
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {
                     Button { model.apply(j) } label: {
-                        Label(applied ? "Apply again" : (s.useApplicationBrowser && model.openApplicationJobs.contains(where: { $0.id == j.id }) ? "Resume" : "Apply"), systemImage: "arrow.up.right.square.fill")
+                        Label(applied ? "Apply again" : (s.useApplicationBrowser && model.hasDefaultApplicationWindow(j) ? "Resume" : "Apply"), systemImage: "arrow.up.right.square.fill")
                             .font(.sHeadline).frame(minWidth: 96)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
@@ -439,6 +439,7 @@ struct JobRow: View {
         .help(jobHoverSummary(j) + "\n\nClick to " + (expanded ? "hide" : "show") + " job details.")
         .contextMenu {
             Button("Apply") { model.apply(j) }
+            Button("Open in private application browser") { model.applyPrivately(j) }
             Button("Open in external browser") { model.applyInExternalBrowser(j) }
             Button(model.isSaved(j) ? "Remove from Saved" : "Save to apply later") { model.toggleSaved(j) }
             Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.17 — Dec 16, 2026
+- **One-click private applications.** Right-click a job and choose Open in private application browser, or open the original job privately from the current browser's privacy menu. This does not change the normal browser preference.
+- **Independent sessions.** A job can have one remembered and one private window simultaneously. Each private window uses its own nonpersistent WebKit store; no cookies or form contents are copied from remembered sessions.
+- **Window management.** Distinguish private applications in window titles, status bars and the open-applications switcher. Resume on the job card respects the configured default session mode. Closing one window does not close its other-mode counterpart.
+- Private browsing does not erase job records or downloaded files, or hide activity from websites. Existing privacy controls and automatic updates remain unchanged.
+
 ## 2.4.16 — Dec 16, 2026
 - **Download manager.** View the last 20 completed downloads in each application or popup window, reveal files in Finder, cancel the active download and clear the list without deleting files. Dismiss finished download banners independently. Lists remain in memory only, including in private sessions.
 - **Keyboard shortcuts.** Command-Shift-D opens downloads; Command-D opens bookmarks in the standard browser layout.
