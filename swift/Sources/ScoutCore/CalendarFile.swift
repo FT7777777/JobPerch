@@ -23,9 +23,9 @@ public func interviewICS(_ t: Tracked, now: Date = Date()) -> String? {
     var desc = "Interview for \(t.job.title) at \(t.job.company)."
     if !t.interviewLink.isEmpty { desc += "\nJoin: \(t.interviewLink)" }
     if !t.job.applyURL.isEmpty { desc += "\nJob: \(t.job.applyURL)" }
-    desc += "\nPrepare in WFHbook: Applied › Prepare."
+    desc += "\nPrepare in JobPerch: Applied › Prepare."
     var lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WFHbook//Interview//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JobPerch//Interview//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
         "BEGIN:VEVENT",
         "UID:wfhbook-\(abs(t.job.id.hashValue))-\(Int(start.timeIntervalSince1970))@wfhbook",
         "DTSTAMP:\(icsDate(now))",

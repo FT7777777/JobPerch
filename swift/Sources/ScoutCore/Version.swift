@@ -1,14 +1,24 @@
 import Foundation
 
 public enum AppInfo {
-    public static let version = "2.4.33"
-    /// Where updates and the shared company list come from. The repo moved from WFH-Scout to WFHbook in Dec 2026;
-    /// both are checked, so copies keep updating whichever address GitHub answers on.
-    public static let repo = "FT7777777/WFHbook"
-    public static let oldRepo = "FT7777777/WFH-Scout"
-    public static let repos = [repo, oldRepo]
-    public static let name = "WFHbook"
-    /// The app's file name in Applications.
+    public static let version = "2.5.0"
+    public static let name = "JobPerch"
     public static let appFile = name + ".app"
+    // Existing installs, launch agents and browser storage share this identity.
+    public static let bundleID = "com.fahad.wfhscout"
+    public static let dataFolder = "WFH Scout"
     public static let legacyAppFiles = ["WFH Scout.app", "WFHbook.app"]
+    /// Move only the bundle supplied by the running app. Never replace a sibling app.
+    public static func migrateLegacyBundle(_ source: URL) throws -> URL? {
+        guard legacyAppFiles.contains(source.lastPathComponent) else { return nil }
+        let destination = source.deletingLastPathComponent().appendingPathComponent(appFile)
+        let fm = FileManager.default
+        guard !fm.fileExists(atPath: destination.path) else { return nil }
+        try fm.moveItem(at: source, to: destination)
+        return destination
+    }
+
+    public static let repo = "FT7777777/JobPerch"
+    public static let oldRepo = "FT7777777/WFH-Scout"
+    public static let repos = [repo, "FT7777777/WFHbook", oldRepo]
 }

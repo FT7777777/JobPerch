@@ -1,4 +1,4 @@
-# Builds the native Swift version of WFHbook on a GitHub-hosted Mac.
+# Builds the native Swift version of JobPerch on a GitHub-hosted Mac.
 name: Swift app
 
 # Explicit version bumps on main publish automatically; ordinary commits do not trigger a release.
@@ -63,7 +63,7 @@ jobs:
         env:
           WFH_SHOTS: ${{ runner.temp }}/screens
           WFH_BENCH: "1"
-        run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
+        run: perl -e 'alarm 180; exec @ARGV' "dist/JobPerch.app/Contents/MacOS/WFHScout" --ui-test
       - name: Save screenshots of each page
         if: steps.guard.outputs.skip != 'true' && always()
         uses: actions/upload-artifact@v4
@@ -85,7 +85,7 @@ jobs:
         run: |
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
-          "${RUNNER_TEMP}/wfh-update-check/WFHbook.app/Contents/MacOS/WFHScout" --self-test
+          "${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
@@ -137,7 +137,7 @@ jobs:
         env:
           WFH_SHOTS: ${{ runner.temp }}/screens
           WFH_BENCH: "1"
-        run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
+        run: perl -e 'alarm 180; exec @ARGV' "dist/JobPerch.app/Contents/MacOS/WFHScout" --ui-test
       - name: Save screenshots of each page
         if: steps.guard.outputs.skip != 'true' && always()
         uses: actions/upload-artifact@v4
@@ -159,7 +159,7 @@ jobs:
         run: |
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
-          "${RUNNER_TEMP}/wfh-update-check/WFHbook.app/Contents/MacOS/WFHScout" --self-test
+          "${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
@@ -221,10 +221,10 @@ jobs:
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already out."; exit 0
           fi
-          cp swift/dist/WFHScout.dmg "WFHbook-$VERSION.dmg"
+          cp swift/dist/WFHScout.dmg "JobPerch-$VERSION.dmg"
           if [ "$PUBLISH_MODE" = "beta" ]; then
-            gh release create "v$VERSION-beta.${{ github.run_number }}" "WFHbook-$VERSION.dmg" swift/dist/WFHScout.zip \
-              --title "WFHbook $VERSION beta" --notes "Test build of the native Swift version." --prerelease --target "$GITHUB_SHA"
+            gh release create "v$VERSION-beta.${{ github.run_number }}" "JobPerch-$VERSION.dmg" swift/dist/WFHScout.zip \
+              --title "JobPerch $VERSION beta" --notes "Test build of the native Swift version." --prerelease --target "$GITHUB_SHA"
             exit 0
           fi
           # Release: the files every installed copy updates from, plus a GitHub Release.
@@ -232,16 +232,16 @@ jobs:
           cp swift/dist/WFHScout.dmg dist/WFHScout.dmg
           SHA=$(shasum -a 256 dist/WFHScout.zip | cut -d' ' -f1)
           NOTES=$(awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed 's/^- //' | tr '\n' ' ')
-          BASE="https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/"
+          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/"
           jq -n --indent 1 --arg v "$VERSION" --arg sha "$SHA" --arg notes "$NOTES" --arg base "$BASE" \
             '($notes | gsub("^\\s+|\\s+$"; "")) as $n
-             | {version: $v, notes: (if $n == "" then "WFHbook \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
+             | {version: $v, notes: (if $n == "" then "JobPerch \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
             > dist/latest.json
           cat dist/latest.json
           git config user.name "wfh-scout-bot"
           git config user.email "wfh-scout-bot@users.noreply.github.com"
           git add dist/WFHScout.zip dist/WFHScout.dmg dist/latest.json
-          git commit -m "WFHbook $VERSION"
+          git commit -m "JobPerch $VERSION"
           pushed=false
           for i in 1 2 3 4 5; do
             git fetch origin refs/heads/main:refs/remotes/origin/main
@@ -257,12 +257,17 @@ jobs:
           [ "$pushed" = true ] || { echo "Could not publish update files"; exit 1; }
           awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
           echo "" >> notes.md
-          echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
-          gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          echo "**Install:** download **JobPerch-$VERSION.dmg** below, open it and double-click JobPerch. Existing WFHbook and WFH Scout users can use Check for Updates." >> notes.md
+          gh release create "v$VERSION" "JobPerch-$VERSION.dmg" dist/WFHScout.zip --title "JobPerch $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
       - name: Check the old address still forwards
         if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
         working-directory: .
         run: |
+          # WFHbook installations need either the manifest or the release API.
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if ! curl -fsSL "https://api.github.com/repos/FT7777777/WFHbook/releases/latest" | jq -e --arg v "v$VERSION" '.tag_name == $v and any(.assets[]; .name == "WFHScout.zip")' >/dev/null; then
+            curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" | jq -e --arg v "$VERSION" '.version == $v and (.url | endswith("WFHScout.zip"))'
+          fi
           # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           for i in $(seq 1 15); do
@@ -280,7 +285,7 @@ jobs:
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           # Download it the way installed copies do (raw files can take a few minutes to refresh).
           for i in $(seq 1 30); do
-            curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
+            curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
             V=$(jq -r .version latest.json 2>/dev/null || echo "")
             if [ "$V" = "$VERSION" ]; then
               URL=$(jq -r .url latest.json)
@@ -348,10 +353,10 @@ jobs:
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already out."; exit 0
           fi
-          cp swift/dist/WFHScout.dmg "WFHbook-$VERSION.dmg"
+          cp swift/dist/WFHScout.dmg "JobPerch-$VERSION.dmg"
           if [ "$PUBLISH_MODE" = "beta" ]; then
-            gh release create "v$VERSION-beta.${{ github.run_number }}" "WFHbook-$VERSION.dmg" swift/dist/WFHScout.zip \
-              --title "WFHbook $VERSION beta" --notes "Test build of the native Swift version." --prerelease --target "$GITHUB_SHA"
+            gh release create "v$VERSION-beta.${{ github.run_number }}" "JobPerch-$VERSION.dmg" swift/dist/WFHScout.zip \
+              --title "JobPerch $VERSION beta" --notes "Test build of the native Swift version." --prerelease --target "$GITHUB_SHA"
             exit 0
           fi
           # Release: the files every installed copy updates from, plus a GitHub Release.
@@ -359,16 +364,16 @@ jobs:
           cp swift/dist/WFHScout.dmg dist/WFHScout.dmg
           SHA=$(shasum -a 256 dist/WFHScout.zip | cut -d' ' -f1)
           NOTES=$(awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed 's/^- //' | tr '\n' ' ')
-          BASE="https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/"
+          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/"
           jq -n --indent 1 --arg v "$VERSION" --arg sha "$SHA" --arg notes "$NOTES" --arg base "$BASE" \
             '($notes | gsub("^\\s+|\\s+$"; "")) as $n
-             | {version: $v, notes: (if $n == "" then "WFHbook \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
+             | {version: $v, notes: (if $n == "" then "JobPerch \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \
             > dist/latest.json
           cat dist/latest.json
           git config user.name "wfh-scout-bot"
           git config user.email "wfh-scout-bot@users.noreply.github.com"
           git add dist/WFHScout.zip dist/WFHScout.dmg dist/latest.json
-          git commit -m "WFHbook $VERSION"
+          git commit -m "JobPerch $VERSION"
           pushed=false
           for i in 1 2 3 4 5; do
             git fetch origin refs/heads/main:refs/remotes/origin/main
@@ -384,12 +389,17 @@ jobs:
           [ "$pushed" = true ] || { echo "Could not publish update files"; exit 1; }
           awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
           echo "" >> notes.md
-          echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
-          gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          echo "**Install:** download **JobPerch-$VERSION.dmg** below, open it and double-click JobPerch. Existing WFHbook and WFH Scout users can use Check for Updates." >> notes.md
+          gh release create "v$VERSION" "JobPerch-$VERSION.dmg" dist/WFHScout.zip --title "JobPerch $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
       - name: Check the old address still forwards
         if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
         working-directory: .
         run: |
+          # WFHbook installations need either the manifest or the release API.
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if ! curl -fsSL "https://api.github.com/repos/FT7777777/WFHbook/releases/latest" | jq -e --arg v "v$VERSION" '.tag_name == $v and any(.assets[]; .name == "WFHScout.zip")' >/dev/null; then
+            curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" | jq -e --arg v "$VERSION" '.version == $v and (.url | endswith("WFHScout.zip"))'
+          fi
           # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           for i in $(seq 1 15); do
@@ -407,7 +417,7 @@ jobs:
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           # Download it the way installed copies do (raw files can take a few minutes to refresh).
           for i in $(seq 1 30); do
-            curl -fsSL "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
+            curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/latest.json?t=$(date +%s)" -o latest.json || true
             V=$(jq -r .version latest.json 2>/dev/null || echo "")
             if [ "$V" = "$VERSION" ]; then
               URL=$(jq -r .url latest.json)

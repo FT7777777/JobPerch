@@ -52,7 +52,7 @@ struct BrowserWebsiteDataView: View {
                 Spacer()
                 Button("Done") { dismiss() }.disabled(model.clearingBrowserData)
             }
-            Text("Manage saved website data for WFHbook’s embedded browser. Removing selected records can sign you out of those websites. Other browsers, bookmarks and application records are not changed.")
+            Text("Manage saved website data for JobPerch’s embedded browser. Removing selected records can sign you out of those websites. Other browsers, bookmarks and application records are not changed.")
                 .font(.sCaption).foregroundStyle(.secondary)
             TextField("Search website records", text: $query).textFieldStyle(.roundedBorder)
             if loading {

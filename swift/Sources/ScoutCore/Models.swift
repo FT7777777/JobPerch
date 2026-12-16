@@ -1,6 +1,6 @@
 import Foundation
 
-// The saved data uses the same JSON files and field names as the earlier (Go) version of WFHbook,
+// The saved data uses the same JSON files and field names as the earlier (Go) version of JobPerch,
 // so switching versions keeps your companies, applications, history and settings.
 
 public struct Company: Codable, Identifiable, Hashable, Sendable {
@@ -17,7 +17,7 @@ public struct Company: Codable, Identifiable, Hashable, Sendable {
     public var lastNote: String = ""
     public var lastFound: Int = 0
     public var lastCheck: Date?
-    /// How this company was added: "" (built in or by you), "auto" (found by WFHbook), "catalog" (shared list).
+    /// How this company was added: "" (built in or by you), "auto" (found by JobPerch), "catalog" (shared list).
     public var origin: String = ""
 
     public init(id: String, name: String, group: String, url: String, enabled: Bool = true, origin: String = "") {
@@ -94,7 +94,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var starWhy: [String] = []
     /// Experience, schedule, setup, other requirements and benefits, read from the full posting.
     public var reqs = JobReqs()
-    /// When WFHbook first saw this job listed (reposts included), for spotting ghost jobs.
+    /// When JobPerch first saw this job listed (reposts included), for spotting ghost jobs.
     public var listedSince: Date?
     /// When applications close, if the posting says.
     public var closes: Date?
@@ -268,7 +268,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var minStars = 0.0
     /// Hide jobs below this resume match % (0 = off; needs a resume).
     public var minMatch = 0
-    /// Requirement filters (read from each posting): hide Windows-only jobs (on by default: WFHbook runs on a Mac),
+    /// Requirement filters (read from each posting): hide Windows-only jobs (on by default: JobPerch runs on a Mac),
     /// only jobs with health insurance, hide night shifts, weekends and independent contractor jobs.
     public var hideNoMac = true
     public var onlyHealthInsurance = false
@@ -287,7 +287,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var hideGhost = false
     /// Low-energy mode: show only quick, easy applications.
     public var lowEnergy = false
-    /// Your own answers to common application questions (empty = WFHbook's draft).
+    /// Your own answers to common application questions (empty = JobPerch's draft).
     public var answers: [String: String] = [:]
     /// Hide jobs that need a degree.
     public var hideDegreeRequired = false
@@ -427,7 +427,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var notifyAchievements: Bool = true
     /// Notify when a search finishes even without new jobs.
     public var notifySearchDone: Bool = false
-    /// Volume for WFHbook's sounds.
+    /// Volume for JobPerch's sounds.
     public var soundVolume: Double = 0.8
     /// Keep the Mac from sleeping during a search.
     public var keepAwake: Bool = true

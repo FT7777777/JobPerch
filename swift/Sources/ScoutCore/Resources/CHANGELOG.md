@@ -1,6 +1,304 @@
-# WFHbook releases (formerly WFH Scout)
+# JobPerch releases (formerly WFHbook and WFH Scout)
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
+
+## 2.5.0 — Dec 16, 2026
+- **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.
+- **Choose where you work.** Select Remote, Hybrid, In-office or any combination on Jobs, then click Find Jobs. Remote stays selected by default. Hybrid and in-office postings must list your state. Check the city before applying.
+- **More places to search.** Added 16 employers, 10 browser searches, Jobs Every Hour feeds and state searches for The Muse and USAJOBS. Automatic discovery uses your work arrangements and state.
+- **Distinct listings.** Keep openings with the same employer and title separate when work arrangements or office locations differ.
+
+## 2.4.33 — Dec 16, 2026
+- **Download recovery.** Explicitly retry failed or canceled downloads when an eligible original GET request is known. Retry starts a new download and requires a fresh save destination; never replay a POST or overwrite an existing file. Response-only downloads without a known GET are not automatically retried.
+- **Download details.** Show source host, expected size when supplied, completed file sizes and moved/missing-file indicators. Retry is available in both main and secondary windows.
+- **Dialog safety.** Reject overlapping save sheets and cancel late retry callbacks after closure. Retry URLs remain in memory only.
+- Native macOS compilation and download testing remain pending.
+
+## 2.4.32 — Dec 16, 2026
+- **Organized browsing history.** Group saved pages by visit day, filter by today, last seven days or last 30 days, and display matching counts.
+- **History quick actions.** Open a saved page separately, bookmark it, copy its sanitized address or remove it.
+- **Targeted privacy controls.** Confirm before removing all history or only displayed entries; leave cookies, bookmarks and job records untouched. Expired history is excluded from the panel.
+- Added regression coverage for date grouping, filtering and retention. Native validation remains pending.
+
+## 2.4.31 — Dec 16, 2026
+- **Organized browser bookmarks.** Pin important career portals, rename existing bookmarks, filter pinned pages, and see bookmark capacity. Pinned bookmarks appear first in local autocomplete and are protected from ordinary eviction.
+- **Bookmark actions.** Copy a saved address or open it separately without replacing the application form.
+- Existing bookmark files remain compatible. Add tests for pin persistence and retention. Native validation remains pending.
+
+## 2.4.30 — Dec 16, 2026
+- **Page zoom presets.** Ten steps from 50% to 200%, consistent keyboard shortcuts in main and secondary windows, and inherited zoom for newly opened related windows.
+- **Reload reliability.** Centralize reload and cache-bypass actions, clear pending initial navigation before retry, and retry a failed destination using GET instead of refreshing an unrelated loaded page.
+- Added regression tests for zoom bounds, non-finite values and preset navigation. Native macOS validation remains pending.
+
+## 2.4.29 — Dec 16, 2026
+- **Separate page browsing.** Command-click or middle-click an eligible GET link in the main application page to open it separately without replacing the application form. Browser tools can also open the current address separately. Private sessions share only their own temporary website data store with the child.
+- **Secondary browser navigation.** Back, forward, stop/retry and copy-address controls; clearer private window titles; confirmation before canceling an active download by closing the window.
+- **Safety.** One secondary window per application remains supported. Never replay a POST or copy its request body when opening a separate page. Explicit secondary pages do not receive a script opener.
+- Added GET navigation regression tests. Native compilation and real website validation remain pending.
+
+## 2.4.28 — Dec 16, 2026
+- **Clearer website errors.** Identify HTTP authentication, access, missing-page, rate-limit and server errors without treating successful HTTP responses as failures. Keep the employer's actual error page visible and avoid recording failed pages as successful history visits.
+- **Privacy-conscious diagnostics.** Copy a short report with website host, status, error code and basic session settings, excluding complete URLs, page titles, cookies and forms.
+- **Sign-in window recovery.** Retry a failed popup with a fresh GET after confirmation, open externally, or copy diagnostics.
+- Added HTTP status and diagnostic summary regression tests. Native macOS validation remains pending.
+
+## 2.4.27 — Dec 16, 2026
+- **Website compatibility panel.** Adjust optional tracker rules and site-requested sign-in popup permissions in one place, retry without cache, or open the page in the configured external browser.
+- **Scoped popup permission.** Script-requested popups require an explicit opt-in for the exact current HTTPS host and main frame. Permission expires when the host changes or the window closes. Direct user-activated links keep their existing behavior.
+- **Tracker rule precision.** Match tracker host boundaries more narrowly rather than accidentally matching text in unrelated URLs.
+- Added regression tests for popup permission scope and tracker host boundaries. Native compilation and real-world validation remain pending.
+
+## 2.4.26 — Dec 16, 2026
+- **Browser maintainability.** Split the large SwiftUI browser body into independently type-checked toolbar, suggestions, find, status, notices and content sections. This reduces type-checker complexity without intentionally recreating the live web view.
+- **Stable autocomplete selection.** Select suggestions by URL identity instead of row position so a changed history list cannot silently switch the selected destination.
+- **Keyboard and find fixes.** Close find through the same cleanup path, disable find shortcuts while its panel is closed, and use Command-Shift-L to return keyboard focus to the webpage.
+- Native compile and compatibility validation remain pending.
+
+## 2.4.25 — Dec 16, 2026
+- **External browser fallback in sign-in windows.** Open an eligible popup destination using the browser selected in Settings, without closing the original application.
+- **Email links.** Explicit clicks on supported single-recipient email links can open the system email app after confirmation. Unexpected headers and extra recipients are blocked; nothing is sent automatically.
+- **Permission and download safety.** Deny embedded camera/microphone capture and direct users to their external browser for interviews. Check download redirect destinations before allowing them.
+- Added regression tests for email links. Native macOS compilation and real-world compatibility remain pending.
+
+## 2.4.24 — Dec 16, 2026
+- **Keyboard address suggestions.** Use up/down arrows to highlight local suggestions, Return to open the selection, and Escape to cancel. Selection remains bounded and resets when the query changes.
+- **Find-on-page improvements.** Ignore outdated search responses, clear stale results after navigation, show a searching state, and support Command-G / Command-Shift-G while the find bar is open.
+- Added regression coverage for suggestion selection boundaries. Native keyboard and browser validation remain pending.
+
+## 2.4.23 — Dec 16, 2026
+- **Safer file uploads.** Native file pickers identify the requesting HTTPS frame, reject unsupported origins, and avoid overlapping sheets. Alert and confirmation dialogs also avoid overlapping native sheets.
+- **Browser release smoke test.** Exercise remembered and private application window creation, resume, duplicate prevention, independent closing and cleanup on both macOS runners. Capture browser screenshots during validation. Test mode uses temporary website storage and skips initial network navigation; real website behavior still requires manual validation.
+- Added regression tests for upload origin validation.
+
+## 2.4.22 — Dec 16, 2026
+- **More reliable page recovery.** Track the current WebKit navigation and ignore stale completion/failure callbacks, distinguish cancellation from failure, retain the requested or failed destination, and offer fresh GET retry or external-browser fallback only for page failures.
+- **Navigation fixes.** Stop also cancels pending initial navigation while optional protection is preparing. Home always returns to the original application, with confirmation before discarding a loaded page.
+- Added regression coverage for choosing an eligible recovery address. macOS build and real-world validation remain pending.
+
+## 2.4.21 — Dec 16, 2026
+- **Improved application assistant.** Preserve separate edited drafts while switching questions and reopening the assistant in the same browser window. Clearly identify edited answers, display word and character counts, and confirm before resetting an individual draft.
+- **Privacy.** Drafts remain in memory only and are discarded when the browser window closes. Existing saved answers are not overwritten.
+- Added regression tests for draft switching, empty edits and isolated reset. Native macOS validation remains pending.
+
+## 2.4.20 — Dec 16, 2026
+- **Application checklist.** Six manual application steps, visible progress in the job-details pane, and a toolbar panel accessible with Command-Shift-K. Checking submission does not mark the job applied or submit any form.
+- **Personal application notes.** Save up to 2,000 characters of reminders per job. Remembered browser windows share a local checklist store capped at 500 recent jobs; private windows use a separate memory-only store.
+- **Privacy and control.** Explicit save and reset actions, no capture of web form fields, and no automatic submission or website scripting.
+- Added regression tests for checklist serialization and bounded retention. macOS build and runtime validation remain pending.
+
+## 2.4.19 — Dec 16, 2026
+- **Adaptive browser toolbar.** Narrow windows use compact icon labels for secondary application actions and page tools, while the Back to jobs button stays labeled. Full labels return in wider windows. Controls retain tooltips and accessibility labels.
+- **More usable address bar.** Prioritize address-field width, clearly outline the active field and use a compact, scrollable suggestion list to avoid crowding the application.
+- **Cleaner visual hierarchy.** Separate application actions from website navigation with a subtle toolbar background and divider. Preserve existing shortcuts and browser functionality.
+- Native macOS build and layout testing remain pending.
+
+## 2.4.18 — Dec 16, 2026
+- **Protect unfinished forms.** Confirm reload, bypass-cache reload and fresh-page retry actions by default when a page is loaded. Change this preference in Settings.
+- **Safer window closing.** Warn before closing a browser with an active download or sign-in popup. Optionally confirm closing any unfinished application; normal closing remains quick by default. Window-switcher close actions use the same confirmation.
+- **Keyboard control.** Command-Shift-R requests a cache-bypassing reload. Command-R respects reload protection.
+- Added regression coverage for navigation protection preference defaults and persistence. Confirmations do not inspect form contents or claim to detect all unsaved fields. Explicit browser-data deletion still closes windows after its own confirmation.
+
+## 2.4.17 — Dec 16, 2026
+- **One-click private applications.** Right-click a job and choose Open in private application browser, or open the original job privately from the current browser's privacy menu. This does not change the normal browser preference.
+- **Independent sessions.** A job can have one remembered and one private window simultaneously. Each private window uses its own nonpersistent WebKit store; no cookies or form contents are copied from remembered sessions.
+- **Window management.** Distinguish private applications in window titles, status bars and the open-applications switcher. Resume on the job card respects the configured default session mode. Closing one window does not close its other-mode counterpart.
+- Private browsing does not erase job records or downloaded files, or hide activity from websites. Existing privacy controls and automatic updates remain unchanged.
+
+## 2.4.16 — Dec 16, 2026
+- **Download manager.** View the last 20 completed downloads in each application or popup window, reveal files in Finder, cancel the active download and clear the list without deleting files. Dismiss finished download banners independently. Lists remain in memory only, including in private sessions.
+- **Keyboard shortcuts.** Command-Shift-D opens downloads; Command-D opens bookmarks in the standard browser layout.
+- **Safer filenames.** Limit suggested filenames by UTF-8 byte length and preserve ordinary extensions when shortening long Unicode filenames. Added regression coverage.
+- All browser preferences, website sessions, application controls and automatic updates remain intact.
+
+## 2.4.15 — Dec 16, 2026
+- **Local address suggestions.** Search bookmarked career portals and recent browsing history as you type in the address bar. Prioritize bookmarks, deduplicate results, and show up to five matches. Command-L opens a blank address field for quick navigation; Escape restores the current address.
+- **Privacy-aware navigation.** Private windows show no saved suggestions; disabled history is excluded from suggestions. No search engine requests or remote autocomplete. Revalidate saved URLs and discard expired, duplicate or unsafe history records on startup.
+- **Clearer protection status.** Label enabled rules as Protection on instead of implying a request has actually been blocked.
+- Added suggestion ordering, filtering and privacy regression tests. macOS build validation remains required.
+
+## 2.4.14 — Dec 16, 2026
+- **Manage website data.** Search stored WebKit website records in Settings → Apply & links, select specific records, and remove them without clearing all website data or browsing history. Explicit confirmation warns that live application windows must close before deletion.
+- **Session information.** Click the address-bar globe or private-session indicator to see the current website, session mode, tracker protection status and browser settings shortcut.
+- **Recovery controls.** Retry a fresh page without automatically replaying a form POST. Existing external-browser fallback remains.
+- Website data is managed separately from bookmarks, browsing history, external browsers and job records. Native macOS testing remains required.
+
+## 2.4.13 — Dec 16, 2026
+- **Optional lightweight tracker protection.** Native WebKit content rules block selected third-party advertising and analytics requests without blocking entire documents or first-party resources. Off by default to prioritize application compatibility.
+- **Browser privacy controls.** Set the default in Settings or toggle protection for the current application from browser tools. A toolbar indicator shows when protection is active. Rule changes do not automatically reload a form, and controls are disabled while a sign-in popup is open.
+- **Safe startup and cleanup.** Prepare rules before initial navigation when enabled; compilation errors fall back to normal browsing. Closing a window invalidates pending rule callbacks. No external extension, remote filter list or injected form script.
+- Added regression tests for rule scope and settings persistence. Native WebKit rule compilation and hiring-site compatibility require macOS validation.
+
+## 2.4.12 — Dec 16, 2026
+- **More compatible sign-in windows.** Site-requested popup opt-in now reaches WebKit's delegate policy. Explicitly opted-in main-frame requests can start with the exact about:blank bootstrap page before navigating to an eligible HTTPS site. Main application windows, nested popups and unsupported final destinations remain blocked.
+- **Popup management.** Bring an active sign-in window forward from the toolbar, hide it with Keep open, and restore it with the original application. Close callbacks are matched by identity to avoid stale window references.
+- **Window restoration.** Restore the saved browser frame before centering a new window.
+- Expanded regression tests for blank bootstrap and disallowed popup destinations. Native macOS compilation and real-world authentication testing are still required.
+
+## 2.4.11 — Dec 16, 2026
+- **Separate sign-in and website windows.** Eligible HTTPS popup requests now open in a native child window using WebKit's supplied configuration, preserving the opener and its website session without replacing the original application form.
+- **Bounded popup behavior.** One child window per application, no nested popups. Site-requested script popups require per-window opt-in in browser tools and are still subject to WebKit's popup policies. Unsupported destinations, including blank bootstrap windows, remain blocked.
+- **Privacy and safety.** Child windows show the website address, do not record history, inherit the parent's session storage, and close with the parent. External browser fallback remains available for incompatible sign-in flows.
+- Adds popup policy regression tests. All accumulated browser improvements remain.
+
+## 2.4.10 — Dec 16, 2026
+- **Application answer workspace.** Open from the browser toolbar, sidebar or ⌘⇧A, even in focus mode. Search common application questions, select a job-specific draft, review and edit it, and deliberately copy it to the clipboard. Includes an editable cover note and one-click copying of saved personal details.
+- **Review before copying.** Drafts are clearly labeled and users are reminded to verify experience, availability and other claims. Incomplete story placeholders are flagged. Edits stay local to the open panel and do not overwrite saved answers or automatically fill or submit forms.
+- **Job details.** Display the selected resume name and available employer verification information. Added copy/open original application link actions to browser tools, independently of the current page.
+- Existing navigation, history, bookmarks, login sessions, privacy and external browser selection remain intact.
+
+## 2.4.9 — Dec 16, 2026
+- **Focus mode.** Hide the job-details pane and secondary browser tools to make more space for long applications. Keep the original live WebKit view, navigation, address, safety warnings, external browser and Back to jobs controls available. Toggle with ⌘⇧F.
+- **Resizable job details.** Drag the divider to adjust the pane from 180 to 340 points; double-click to reset. Accessibility adjustment actions are supported.
+- **Remember browser window size.** macOS frame autosave restores the browser layout. Choose whether new browsers show job details in Settings.
+- **Keyboard navigation.** Command-bracket back/forward and Command-plus/minus/zero page zoom shortcuts complement existing Find, address, reload and close shortcuts.
+- Existing browser defaults, privacy, bookmarks and application tracking are retained.
+
+## 2.4.8 — Dec 16, 2026
+- **Clearer destination awareness.** Show the original and current hosts when an application redirects to a different host or uses a punycode hostname. These are informational warnings, not a determination of fraud.
+- **Safer address entry.** Accept public-looking HTTPS hostnames and reject ambiguous schemes, malformed labels, local domains and confusing backslash/whitespace input.
+- **Window navigation list.** Revisit previous or forward pages without searching stored history. The list is in-memory only, including in private sessions.
+- **Protect unfinished applications.** Confirm before returning to the original page from a different URL. Replace the misleading lock icon with a session indicator.
+- Added address parsing and host-change regression tests. All prior browser settings, external browser selection and automatic updates remain.
+
+## 2.4.7 — Dec 16, 2026
+- **Browser bookmarks.** Save, name, search, update and remove up to 200 career portal bookmarks separately from saved jobs. Bookmarks stay on this Mac; private windows cannot access them. Common authentication paths are excluded and query strings/fragments removed.
+- **Privacy management.** Clear bookmarks separately in Settings. Expired browsing history is pruned from disk at startup. Clearing website data and history does not erase bookmarks.
+- **Recovery.** Open in External Browser uses the failed destination when available, rather than the last successfully loaded page.
+- Added bookmark sanitization, deduplication and search regression tests. All previous browser features and settings remain.
+
+## 2.4.6 — Dec 16, 2026
+- **Keep open.** Return to the job workspace without destroying a live application page. Back to jobs and ⌘W still close the browser normally.
+- **Open applications switcher.** The main sidebar shows the count of live application windows, and the browser toolbar offers a switcher when multiple applications are open. Reopen or close a specific window. Job cards say Resume when an embedded application is already open.
+- **Window lifecycle.** Reuse open windows, restore minimized windows and protect replacement windows from delayed close callbacks. Clearing browser data also clears the live window list.
+- Live forms remain in memory while their window is kept open; no form fields or credentials are serialized. Closing the window or quitting WFHbook still discards unsaved form state. Existing browser preferences and persistent cookie controls are unchanged.
+
+## 2.4.5 — Dec 16, 2026
+- **Native application downloads.** WebKit downloads use a macOS Save dialog, sanitized suggested filenames, cancellation and Show in Finder. Existing files are not overwritten or automatically opened. One download per application window; closing the window cancels active downloads.
+- **Better page recovery.** Clearer connection, timeout and certificate failure messages, a Retry action that never automatically replays a form submission, and external-browser fallback wording.
+- **Popup protection.** Unsolicited new-window requests no longer replace the current application form. User-clicked HTTPS GET links can continue in the current window; unsupported authentication popups may require an external browser.
+- Adds filename sanitization tests. Retains browser defaults, sessions, privacy and application controls.
+
+## 2.4.4 — Dec 16, 2026
+- **Open in External Browser.** Replaces the Safari-only action everywhere, including Jobs, Today, Top Picks, Apply Mode and the embedded browser. Uses the external browser preference in Settings → Apply & links.
+- Safari remains the initial external browser choice; choose Chrome, Firefox, Edge, Brave, Arc or the macOS default instead. If the chosen browser is unavailable, use the macOS default.
+- Apply still opens the in-app browser by default; disabling it routes Apply to the selected external browser. The shortcut bypasses the embedded browser without changing settings. Application tracking and HTTPS checks are retained.
+
+## 2.4.3 — Dec 16, 2026
+- **In-app browser by default.** Apply opens the WFHbook browser. Turn it off in Settings → Apply & links to use your preferred external browser. Existing Safari/system-default settings migrate once; explicitly selected other browsers are respected.
+- **One-click Safari bypass.** A Safari button on job cards, Top Picks, Today, Apply Mode and in the browser itself opens the application without changing your preference.
+- **Easy exit.** A prominent Back to jobs button closes the application window, and ⌘W also closes it. The original job list stays open.
+- **Find on page.** Search application pages with ⌘F, previous/next matches, and a no-match indicator. ⌘L focuses the address bar; ⌘R reloads the page.
+- Updated default and migration regression tests; preserves history, persistent website sessions and privacy settings. Safari extensions and in-progress form contents do not automatically transfer.
+
+## 2.4.2 — Dec 16, 2026
+- **Better browser controls.** Real page loading progress, page title and destination display, zoom from 50% to 200%, copy address and reload without cache. Address field no longer immediately discards typed text when losing focus.
+- **Searchable history.** Filter saved pages by domain or URL text and remove individual entries without clearing everything.
+- **Application site compatibility.** Native origin-labeled JavaScript alerts and confirmation dialogs support common form validation and confirmation flows. File upload and Safari fallback remain available.
+- **Session cleanup.** Closing application windows stops loading and detaches observers/delegates; clearing website data suppresses late history writes.
+- Safari remains the default and the application browser stays off by default. Includes pending 2.3.32–2.4.1 improvements.
+
+## 2.4.1 — Dec 16, 2026
+- **Remember website sessions.** The optional application browser now shares its own persistent WebKit cookies and site storage across windows and launches. It does not save passwords or share Safari sessions. Turn off Remember website logins and sessions for private new windows.
+- **Local history.** Revisit up to 300 recent pages from the toolbar history popover. Query strings, fragments and common authentication paths are omitted; older entries are pruned. Private windows do not record history.
+- **Better navigation.** Editable HTTPS address, return-to-job button, native back/forward gestures, page zoom and web-process recovery message.
+- **Privacy controls.** Clear history or clear all embedded website data and history (closes application windows and signs out of their sites). Safari remains the default and the embedded browser stays off by default.
+- Adds history and settings regression tests. Site login persistence depends on site policies; Safari remains the fallback. Includes pending 2.3.32–2.4.0 improvements.
+
+## 2.4.0 — Dec 16, 2026
+- **Safari by default.** Existing system-default browser settings migrate to Safari once; other explicitly chosen browsers remain unchanged. You can still pick any external browser in Settings.
+- **Optional application browser (off by default).** Enable in Settings → Apply & links. Apply opens a native WebKit application window with back, forward, reload, visible destination, job details, copy helpers, file upload and manual Mark applied. Ordinary links still use the selected external browser.
+- **Privacy and compatibility.** Temporary website storage, no automatic form submission or injection, HTTPS destination checks, and a one-click Open in Safari fallback. Safari extensions, passwords and existing login sessions are not shared; some hiring sites may require Safari.
+- Tests cover settings migration, round-trip persistence and navigation restrictions. Includes pending 2.3.32–2.3.50 improvements.
+
+## 2.3.50 — Dec 16, 2026
+- **Saved collection dashboard.** Three colorful count cards summarize shortlisted jobs, favorite companies and applied jobs in Saved. An empty shortlist offers a direct Explore jobs action.
+- **More expressive job rows.** Subtle leading accents distinguish new, saved and applied jobs; details use a labeled capsule button and hover styling.
+- **Polished action feedback.** Floating messages now have a distinctive icon, a rounded panel and spring transitions. Existing Undo actions remain available.
+- Refined page icons and active sidebar typography. New motion follows Reduce Motion and existing appearance preferences. Includes pending 2.3.32–2.3.49 improvements.
+
+## 2.3.49 — Dec 16, 2026
+- **Quick browse filters.** Colorful toggle chips for new jobs, verified employers, favorites, health insurance and likely ghost jobs sit right above the results; the existing filter popover is unchanged.
+- **Apply session makeover.** A modern opportunity card, animated progress, and real counts of applications, saves, skips and hidden jobs make reviewing a list more satisfying. Each new job starts at the top of its card.
+- **Session finish.** See the number of reviewed opportunities and new applications, with no extra credit for already-applied jobs. Skipping is a valid decision.
+- Refined Top Picks cards and search result counts. New animations respect Reduce Motion. Includes pending 2.3.32–2.3.48 improvements.
+
+## 2.3.48 — Dec 16, 2026
+- **Today dashboard refresh.** A larger goal card and four colorful, springy shortcuts open Jobs, Saved, Check a Job and Achievements with real activity counts.
+- **Live search redesign.** The search panel now uses a circular discovery indicator and an animated gradient progress bar, with the same actual search progress and Stop button.
+- **Trophy room.** The achievements overview has a larger completion counter, clearer progress, and next milestones even before you have started earning a badge. Individual cards show the remaining activity.
+- New styling follows the existing app accent, solid-card preferences and Reduce Motion. Includes pending 2.3.32–2.3.47 improvements.
+
+## 2.3.47 — Dec 16, 2026
+- **Safari-style pull to search.** On Jobs, start a fresh two-finger downward pull at the very top. A circular indicator fills as you pull; release after it says “Release to search” to start a regular remote job scan.
+- **Much less sensitive.** Requires 180 points of deliberate pull, ignores short pulls, mouse-wheel ticks and momentum, and cancels if you reverse below the threshold or make a horizontal gesture. Pulling while a search is running or viewing past results does not start another search.
+- Native elastic scrolling remains available even with few jobs. The Find Remote Jobs button and keyboard shortcut remain unchanged. Adds tests for the gesture's threshold, reversal, cancellation and one-time release. Includes pending 2.3.32–2.3.46 improvements.
+
+## 2.3.46 — Dec 16, 2026
+- **More room while scrolling.** The large page heading springs out of the way when you deliberately scroll down and returns when you scroll up in the main scrollable content. New pages start with the header visible; toolbar and sidebar remain accessible.
+- **Bouncier interactions.** Sidebar icons and achievement cards gently spring on hover; job rows animate detail expansion and hover; bookmark and compare symbols bounce on changes. Native scroll elasticity is used when content overflows.
+- Respects macOS Reduce Motion for the added visual animations. Direction thresholds ignore small reversals, horizontal gestures and momentum; wheel and trackpad input are supported. Includes pending 2.3.32–2.3.45 improvements.
+
+## 2.3.45 — Dec 16, 2026
+- **Safer application destinations.** Search screening now excludes common URL shorteners, IP-address and local-host destinations, known chat and form links, and link aggregators rather than treating them as employer application sites. Trusted employers do not bypass these checks.
+- **Consistent safety warnings.** Check a Job uses the same destination checks and explains why you should look up the vacancy on the employer's own careers page. Automatically discovered companies and retained search results also use the shared checks.
+- Tests cover trusted-source bypasses, concealed and local links, and legitimate hiring URLs. Legitimate employers using third-party forms may be excluded. Includes pending 2.3.32–2.3.44 improvements.
+
+## 2.3.44 — Dec 16, 2026
+- **Critical fraud screening.** Explicit requests to route business funds through your personal bank account or share gift card redemption codes are now blocked across all sources, including trusted employers and retained search results.
+- **Fewer false equipment warnings.** A promise to send a laptop or computer alone no longer triggers the equipment-payment warning; checks and requests for upfront payment still do.
+- Adds regression coverage for fraudulent requests, cached results, legitimate equipment and common safety notices. Includes pending 2.3.32–2.3.43 improvements.
+
+## 2.3.43 — Dec 16, 2026
+- **Titles and companies stand out.** Job titles are larger and bold, company names have their own prominent line, and location and rating sit underneath. Company badges are larger, with matching typography improvements in Top Picks and Apply mode.
+- **More information on hover.** Job cards show fuller summaries and source details. Company names show verification context. Pay, dates, location, application effort and source labels explain their meaning.
+- **Know where Apply goes.** The Apply tooltip shows the application URL. Additional hover help explains categories, industry labels and menu actions.
+- Includes the pending improvements from 2.3.32–2.3.42.
+
+## 2.3.42 — Dec 16, 2026
+- **Broader employer impersonation checks.** Search screening now uses the known-employer list from Check a Job, including call-center and staffing employers. Legal suffixes such as Inc. and LLC are handled consistently.
+- **More application paths checked.** Company feeds and sources labeled as employer sites now receive destination checks, closing routes that previously skipped impersonation screening.
+- **Automatic companies paused for review.** Automatically discovered entries with unsafe hiring URLs or a known-employer destination mismatch are disabled before searching. The record and explanation remain available so you can correct the link and enable it again. Manually added records are not automatically disabled.
+- **Older results checked too.** Partial-search recovery excludes stored employer links that fail the expanded impersonation checks.
+- Includes the pending improvements from 2.3.32–2.3.41.
+
+## 2.3.41 — Dec 16, 2026
+- **Critical scam checks on every source.** Requests to hand over login codes or pay to release earnings are excluded from company feeds as well as job boards, even for trusted company names.
+- **Rejected jobs stay out.** Stopping a search or retrying failed sources no longer restores older copies of jobs rejected as suspicious or closed during that scan. This protection continues beyond the 300-item Left out display limit.
+- **Stored-result screening.** Partial searches remove retained results with expired deadlines, closed-posting text, critical scam requests or unsafe application links, recording reasons in Left out.
+- **Safer destinations and company discovery.** Missing employer names, non-HTTPS links, hidden credentials and unusual ports are rejected. Resolved application links are checked again, and listings with scam warnings cannot automatically suggest a company.
+- Saved jobs, application records and company records remain intact. These checks remove listings from search results.
+- Includes the pending improvements from 2.3.32–2.3.40.
+
+## 2.3.40 — Dec 16, 2026
+- **24 more achievements.** New routines reward notes and follow-ups, checked offers and saved jobs, favorites, cover notes, interview preparation and broader searches. Flexible activity-day badges allow breaks.
+- **Even easier targets.** The badge families eased in 2.3.39 now require one third of their original activity, rounded up. Short List needs 2 saved jobs. Regular Scout needs 5 searches, Dedicated Scout 15 and Master Scout 30.
+- **Three badges per category.** Category milestones now need any 3 badges. Earn all category milestones for Hall of Fame.
+- Existing earned badges and dates stay intact, and past activity counts toward new awards.
+- Includes the pending achievement, search, salary and employer-verification improvements from 2.3.32–2.3.39.
+
+## 2.3.39 — Dec 16, 2026
+- **20 new achievements.** Earn awards for early searches, applying on separate days, shortlisting, taking notes, checking offers and interview preparation. Existing activity counts.
+- **Easier targets.** Many searching, saving, application, job-type, pay and preparation badges now need roughly half the previous activity, rounded up. Original badge IDs and earned dates stay intact.
+- **Reachable category milestones.** Earn any five badges in a category for its milestone, then reach every category milestone for Hall of Fame. Previous completion awards stay earned.
+- Includes the pending search, salary and employer-verification improvements from 2.3.32–2.3.38.
+
+## 2.3.38 — Dec 16, 2026
+- **Stricter employer verification.** A hiring-platform account or matching website name no longer earns an employer badge by itself. Badges require a matching known employer website and no recorded scam warning. Legitimate companies outside the known list can appear unverified.
+- **Clearer application sources.** Source labels describe where a listing was found without claiming that the employer owns the account.
+- **Hidden destination warnings.** Check a Job warns about common shortened URLs and unusual application-link ports.
+- **More precise results.** A clean text check and plausible pay no longer imply that an offer is authentic. Matching hiring-platform names explicitly say account ownership remains unverified.
+- Includes the pending salary, search and scam improvements from 2.3.32–2.3.37.
+
+## 2.3.37 — Dec 16, 2026
+- **Stronger employer checks.** A name in a job title, redirect URL or unrelated hiring account no longer counts as an employer match. Check a Job warns about links that disguise the destination with an @ sign.
+- **New scam warnings.** WFHbook flags requests to hand over login codes or pay to unlock earnings. These checks stay on for job-board listings even when the company name is on your trusted list.
+- **Fewer misleading badges.** A similar website name alone no longer earns a verification badge. Some legitimate employers may appear unverified. Confirm unfamiliar offers through the employer’s own careers page.
+- Includes pending salary, search and duplicate-handling improvements from 2.3.32–2.3.36.
+
+## 2.3.36 — Dec 16, 2026
+- **Clearer salary ranges.** WFHbook reads $80–100k as $80,000 to $100,000 a year and treats “Max” and “As much as” as pay ceilings when filtering jobs.
+- **More accurate annual estimates.** Biweekly pay uses 26 checks a year, twice-monthly pay uses 24, and daily rates use 260 workdays. Hourly rates labeled “hr” stay hourly.
+- Includes the pending search improvements from 2.3.32 through 2.3.35, including better state eligibility, duplicate removal, posting dates, search progress and cancellation.
 
 ## 2.3.35 — Dec 16, 2026
 - **Smoother search progress.** The live results counter no longer moves backward when parallel checks finish out of order.

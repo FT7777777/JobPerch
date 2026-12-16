@@ -22,7 +22,7 @@ public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: S
         safeHost = normalized
     } else { safeHost = "Unavailable" }
     return [
-        "WFHbook browser \(AppInfo.version)",
+        "JobPerch browser \(AppInfo.version)",
         "Website host: \(safeHost)",
         "HTTP status: " + (status.map { String($0) } ?? "Unavailable"),
         "Failure: " + (failureCode ?? "None recorded"),

@@ -191,7 +191,7 @@ public final class Store: @unchecked Sendable {
 
     public static func defaultDir() -> URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let d = support.appendingPathComponent("WFH Scout")
+        let d = support.appendingPathComponent(AppInfo.dataFolder)
         let old = support.appendingPathComponent("Remote Job Finder")
         if !FileManager.default.fileExists(atPath: d.path), FileManager.default.fileExists(atPath: old.path) {
             try? FileManager.default.moveItem(at: old, to: d)

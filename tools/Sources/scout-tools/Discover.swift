@@ -1,6 +1,6 @@
 import Foundation
 
-// Grows WFHbook's shared list (catalog/catalog.json). Runs every 6 hours on GitHub Actions.
+// Grows JobPerch's shared list (catalog/catalog.json). Runs every 6 hours on GitHub Actions.
 //
 // 1. Reads free remote job boards and traces each listing to the employer's own hiring system.
 // 2. Keeps employers whose hiring system answers, that have several openings, and at least one US-remote job.

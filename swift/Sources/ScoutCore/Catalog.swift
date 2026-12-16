@@ -2,7 +2,7 @@ import Foundation
 
 /// The shared list of companies and job boards that keeps growing on its own.
 /// A scheduled GitHub Action finds employers that post US remote jobs, checks that their hiring sites work,
-/// tests new job boards, and publishes catalog/catalog.json. WFHbook downloads it once a day.
+/// tests new job boards, and publishes catalog/catalog.json. JobPerch downloads it once a day.
 public struct CatalogFile: Codable, Sendable {
     public var version: Int
     public var updated: String

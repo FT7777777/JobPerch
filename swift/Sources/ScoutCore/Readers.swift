@@ -89,7 +89,7 @@ let reStrongRemote = Rx(#"(?i)(fully remote|100% remote|remote position|remote r
 public typealias Progress = @Sendable (String) -> Void
 public typealias Reader = @Sendable (ScanContext, String, @escaping Progress) async throws -> [Raw]
 
-/// Every hiring system WFHbook can read.
+/// Every hiring system JobPerch can read.
 public let readers: [String: Reader] = [
     "Workday": readWorkday, "Greenhouse": readGreenhouse, "Lever": readLever, "Ashby": readAshby,
     "SmartRecruiters": readSmartRecruiters, "Oracle": readOracle, "Eightfold": readEightfold, "UKG": readUKG,

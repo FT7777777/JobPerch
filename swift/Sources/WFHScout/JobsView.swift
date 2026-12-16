@@ -282,7 +282,7 @@ struct StarsView: View {
     let stars: Double
     var size: CGFloat = 12
     var body: some View {
-        // No rating yet (a company WFHbook hasn't scored): show nothing rather than six empty stars and a 0.
+        // No rating yet (a company JobPerch hasn't scored): show nothing rather than six empty stars and a 0.
         if stars > 0 { rating }
     }
     private var rating: some View {
@@ -372,7 +372,7 @@ struct JobRow: View {
                             .font(.sHeadline).frame(minWidth: 96)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                        .help((s.useApplicationBrowser ? "Open in the WFHbook application browser." : "Open in your selected external browser.") + "\n" + j.applyURL)
+                        .help((s.useApplicationBrowser ? "Open in the JobPerch application browser." : "Open in your selected external browser.") + "\n" + j.applyURL)
                     Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
                         .controlSize(.large)
                         .help("Open in external browser selected in Settings")
@@ -610,7 +610,7 @@ struct FlowChips: View {
                 if ind != "Other" && model.settings.groupBy != "industry" { Chip(text: ind, color: .secondary, icon: industryIcon(ind)).help("Industry grouping for this company. Open its profile to research the employer.") }
                 if s.showVerified {
                     if let v = model.verified(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
-                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("WFHbook couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("JobPerch couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
                 }
                 if s.showCompetition {
                     let c = competition(j)
@@ -679,7 +679,7 @@ struct JobDetails: View {
                 Text("• " + (model.verified(j) ?? "Employer not verified: be careful before sharing personal details")).font(.sCaption).foregroundStyle(.secondary)
                 if let g = ghostHint(j) { Text("• " + g).font(.sCaption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                 else if daysListed(j) >= 7 { Text("• Listed for \(daysListed(j)) days").font(.sCaption).foregroundStyle(.secondary) }
-                Text("• Passed WFHbook's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.sCaption).foregroundStyle(.secondary)
+                Text("• Passed JobPerch's scam checks (messaging-app interviews, checks or equipment purchases, fees, form or chat links, look-alike brands, unrealistic pay)").font(.sCaption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 2) {
                 let c = competition(j)
@@ -1104,12 +1104,12 @@ struct FlowLayout: Layout {
     }
 }
 
-/// Shown before the first search: what WFHbook does, in three steps.
+/// Shown before the first search: what JobPerch does, in three steps.
 struct WelcomeCard: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Welcome to WFHbook").font(.sLargeTitle.bold())
+            Text("Welcome to JobPerch").font(.sLargeTitle.bold())
             Text("Jobs open to applicants in \(Home.name), straight from employers' own career sites.")
                 .font(.sTitle3).foregroundStyle(.secondary)
             step(1, "magnifyingglass", "Click Find Jobs", "It checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes.")
@@ -1407,7 +1407,7 @@ struct ResumeButton: View {
     }
 }
 
-/// After adding a resume: what WFHbook learned, and the job types to search.
+/// After adding a resume: what JobPerch learned, and the job types to search.
 struct ResumeFitSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -1425,7 +1425,7 @@ struct ResumeFitSheet: View {
                 }
             }
             if types.isEmpty {
-                Text("WFHbook couldn't spot job titles it knows in your resume, so it will match jobs on your skills. Every job now shows a match %.")
+                Text("JobPerch couldn't spot job titles it knows in your resume, so it will match jobs on your skills. Every job now shows a match %.")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Jobs like the ones you've had").font(.sHeadline)

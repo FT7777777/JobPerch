@@ -44,7 +44,7 @@ struct WFHScoutApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        Window("WFHbook", id: "main") {
+        Window("JobPerch", id: "main") {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 980, minHeight: 640)
@@ -69,10 +69,10 @@ struct WFHScoutApp: App {
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
             CommandGroup(replacing: .help) {
-                Button("What's New in WFHbook…") { model.openWhatsNew() }
+                Button("What's New in JobPerch…") { model.openWhatsNew() }
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("WFHbook is up to date (\(AppInfo.version))") } } }
+                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("JobPerch is up to date (\(AppInfo.version))") } } }
             }
         }
         SwiftUI.Settings {
@@ -761,7 +761,7 @@ struct WhatsNewView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("What's new in WFHbook").font(.sLargeTitle.bold())
+                    Text("What's new in JobPerch").font(.sLargeTitle.bold())
                     Text("You're on version \(AppInfo.version)").font(.sCallout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -793,7 +793,7 @@ struct WhatsNewView: View {
                 .padding(.horizontal, 24).padding(.bottom, 16)
             }
             HStack {
-                Text("See this again any time: Help › What's New in WFHbook.").font(.sCaption).foregroundStyle(.secondary)
+                Text("See this again any time: Help › What's New in JobPerch.").font(.sCaption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Got it") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
             }

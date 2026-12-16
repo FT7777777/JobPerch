@@ -1,4 +1,4 @@
-# Grows WFHbook's shared list of companies and job boards (catalog/catalog.json), with the Swift tool in tools/.
+# Grows JobPerch's shared list of companies and job boards (catalog/catalog.json), with the Swift tool in tools/.
 name: Shared company list
 
 on:

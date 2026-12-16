@@ -1,6 +1,6 @@
 import Foundation
 
-/// Skills WFHbook looks for in job descriptions and your resume.
+/// Skills JobPerch looks for in job descriptions and your resume.
 let skillDefs: [(name: String, re: Rx)] = [
     ("Microsoft Office", Rx(#"(?i)\b(microsoft office|ms office|office 365|microsoft 365)(\b|\W|$)"#)),
     ("Excel", Rx(#"(?i)\b(excel)(\b|\W|$)"#)),

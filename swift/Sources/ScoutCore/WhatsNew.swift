@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - What's new
 //
-// The release notes ship inside the app (CHANGELOG.md); after an update WFHbook shows what changed since
+// The release notes ship inside the app (CHANGELOG.md); after an update JobPerch shows what changed since
 // the version you last used.
 
 public struct ReleaseNotes: Sendable, Identifiable {

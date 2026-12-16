@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Answers to common application questions
 //
-// Write each answer once (or start from WFHbook's draft); every copy is filled in for the job you're applying to:
+// Write each answer once (or start from JobPerch's draft); every copy is filled in for the job you're applying to:
 // {company}, {title}, {name}, {years}, {experience}, {skills}, {schedule} and, for salary, {ask}.
 
 public struct ApplicationQuestion: Sendable, Identifiable {

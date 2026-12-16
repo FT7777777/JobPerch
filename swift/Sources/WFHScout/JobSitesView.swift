@@ -13,7 +13,7 @@ struct JobSite: Identifiable {
 
 private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
 
-/// A Google search of one site, for sites without a search address WFHbook can fill in. Keeps working when sites redesign.
+/// A Google search of one site, for sites without a search address JobPerch can fill in. Keeps working when sites redesign.
 func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode> = [.remote]) -> String {
     let recent = days <= 1 ? "&tbs=qdr:d" : days <= 7 ? "&tbs=qdr:w" : days <= 31 ? "&tbs=qdr:m" : ""
     let query = q.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -120,7 +120,7 @@ let jobSites: [JobSite] = [
     JobSite(name: "SchoolSpring", icon: "books.vertical", color: .blue, note: "Education and school support") { q, d in siteSearchURL("schoolspring.com", q, d) },
 ]
 
-/// Opens job sites WFHbook can't read, already searched for your keywords.
+/// Opens job sites JobPerch can't read, already searched for your keywords.
 struct JobSitesView: View {
     @Environment(AppModel.self) private var model
     private let quick = ["remote", "call center", "customer service", "chat support", "data entry", "contact center", "virtual assistant",
@@ -184,7 +184,7 @@ struct JobSitesView: View {
                 if !found.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("Job sites WFHbook found", systemImage: "sparkle.magnifyingglass").font(.sHeadline)
+                            Label("Job sites JobPerch found", systemImage: "sparkle.magnifyingglass").font(.sHeadline)
                             Spacer()
                             Button { for h in found { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes)) } } label: {
                                 Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
@@ -206,7 +206,7 @@ struct JobSitesView: View {
                     .padding(16).glassCard()
                 }
                 QuickTopicsEditor()
-                Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and WFHbook will check it on every search.")
+                Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and JobPerch will check it on every search.")
                     .font(.sCaption).foregroundStyle(.secondary)
             }
             .padding(20)

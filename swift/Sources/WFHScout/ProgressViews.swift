@@ -205,7 +205,7 @@ struct AppliedView: View {
         .sheet(item: $prep) { p in InterviewPrepView(id: p.id) }
         .sheet(isPresented: $showWorking) { WhatsWorkingView().environment(model).modifier(AppLook(s: model.settings)) }
         .fileExporter(isPresented: $exporting, document: CSVDoc(text: exportKind == .workSearch ? workSearchCSV(rows) : csv(rows)), contentType: .commaSeparatedText,
-                      defaultFilename: exportKind == .workSearch ? "Work search log" : "WFHbook applications") { r in
+                      defaultFilename: exportKind == .workSearch ? "Work search log" : "JobPerch applications") { r in
             if case .success = r { model.store.write { _, s, _ in s.bump(Counter.exports) }; model.store.persistSoon() }
         }
     }
@@ -759,7 +759,7 @@ struct WeekReportView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Staying safe", systemImage: "shield.lefthalf.filled").font(.sHeadline)
                     Text(w.scamsBlocked == 0 ? "No likely scams turned up in your searches this week."
-                         : "WFHbook kept \(w.scamsBlocked) likely scam\(w.scamsBlocked == 1 ? "" : "s") out of your list" + (w.scamsBlockedBefore > 0 ? " (\(w.scamsBlockedBefore) the week before)." : "."))
+                         : "JobPerch kept \(w.scamsBlocked) likely scam\(w.scamsBlocked == 1 ? "" : "s") out of your list" + (w.scamsBlockedBefore > 0 ? " (\(w.scamsBlockedBefore) the week before)." : "."))
                         .fixedSize(horizontal: false, vertical: true)
                     if !w.impersonated.isEmpty {
                         Text("Scammers pretended to be: " + w.impersonated.map { "\($0.name) (\($0.count))" }.joined(separator: ", ")

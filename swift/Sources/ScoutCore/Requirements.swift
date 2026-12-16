@@ -175,7 +175,7 @@ public func jobRequirements(_ desc: String) -> JobReqs {
 
 // MARK: - Ghost jobs
 
-/// Days WFHbook has seen this job listed (reposts included), or 0.
+/// Days JobPerch has seen this job listed (reposts included), or 0.
 public func daysListed(_ j: Job, now: Date = Date()) -> Int {
     guard let s = j.listedSince else { return 0 }
     return max(0, Int(now.timeIntervalSince(s) / 86400))

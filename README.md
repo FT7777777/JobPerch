@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="WFHbook icon">
+  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="JobPerch icon">
 </p>
 
-<h1 align="center">WFHbook</h1>
+<h1 align="center">JobPerch</h1>
 
 <p align="center">
   <b>Find remote, hybrid and in-office jobs open to people in your state, straight from employers' own career sites.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download WFHbook</b></a> ·
+  <a href="https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download JobPerch</b></a> ·
   <a href="https://github.com/FT7777777/WFHbook/releases">All releases</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
@@ -26,16 +26,18 @@
 
 ---
 
-## Why WFHbook
+**Previously WFHbook and WFH Scout.** If you already have either app, use **Check for Updates**. The existing data folder and update archive keep their original names.
 
-Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. WFHbook goes straight to the source: it checks **over 1,000 employers' own hiring systems** and job boards, then keeps only jobs that are:
+## Why JobPerch
+
+Remote job boards are full of expired posts, jobs you can't apply for from your state, and scams. JobPerch goes straight to the source: it checks **over 1,000 employers' own hiring systems** and job boards, then keeps only jobs that are:
 
 - ✅ **Choose Remote, Hybrid, In-office or any combination.** Remote is selected by default. Hybrid and in-office jobs must list your state and show evidence of the work arrangement. Check the city before applying.
 - 💵 **Paid, recent and still open.** Pay has to be listed. Senior and manager roles are skipped unless you want them.
 - 🛡️ **Real.** Scam signs are filtered out: messaging-app or text interviews, check deposits, equipment purchases, fees, form or chat links, look-alike brands, "tasks for commission" schemes and too-good-to-be-true pay. Each job shows whether its employer is **verified**.
 - 🎯 **A fit for you.** Add your resume and every job shows a match %, with jobs that fit you sorted to the top.
 - 👻 **Worth your time.** Jobs that have been posted for months, or "talent pool" posts with no real opening, are marked as likely ghost jobs.
-- 🔍 **Checked for you.** Got an offer by text, email or WhatsApp? Paste it into **Check a Job** and WFHbook tells you if it looks like a scam, and why.
+- 🔍 **Checked for you.** Got an offer by text, email or WhatsApp? Paste it into **Check a Job** and JobPerch tells you if it looks like a scam, and why.
 
 It covers 23 job types, with a focus on **call and contact centers, chat and email support, customer service, data entry and admin, and healthcare, insurance and banking work**. Employers include banks and credit unions, insurers and health plans, and contact-center companies like Concentrix, Teleperformance, TTEC, Alorica and TELUS Digital.
 
@@ -63,7 +65,7 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 ### ✍️ Apply
 - **Apply mode:** go through jobs one at a time. **Apply** opens the employer's own page, not a job-board middleman.
-- **"Did you apply?"** When you come back from an application, WFHbook asks, so nothing goes untracked.
+- **"Did you apply?"** When you come back from an application, JobPerch asks, so nothing goes untracked.
 - **Ready-made answers** to the questions every application asks (tell us about yourself, why us, salary expectations and more), filled in for each job from your resume. Edit them once in Settings › Answers.
 - **Cover notes**, **My details** for quick form filling, **Save for later** and **favorite companies**.
 - **Keyboard-friendly:** ↑ ↓ to move, Space for details, Return to apply.
@@ -85,19 +87,19 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 ## Install
 
-1. [Download the DMG](https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg), open it and double-click **WFHbook**. It moves itself to Applications.
+1. [Download the DMG](https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg), open it and double-click **JobPerch**. It moves itself to Applications.
 2. **First time only:** if macOS says it can't check the app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Add your resume (drag it onto the window) and choose your work arrangements on Jobs, then click **Find Jobs**. Run it again after expanding your search.
 
 **Sources.** Jobs Every Hour provides [recent openings](https://jobseveryhour.com/). Local searches include The Muse and USAJOBS (when configured). The Job Sites page opens additional web searches, where results may include other schedules.
 
-**Updates install themselves.** WFHbook checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**. After an update, a **What's new** window shows what changed (also in Help › What's New in WFHbook).
+**Updates install themselves.** JobPerch checks when it opens and every few hours. Each update is tested before it replaces the old version, the previous version is kept, and **your data is backed up first**. After an update, a **What's new** window shows what changed (also in Help › What's New in JobPerch).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[1,000+ employer<br/>hiring systems] --> S{WFHbook}
+    A[1,000+ employer<br/>hiring systems] --> S{JobPerch}
     B[Job boards] --> S
     S -->|traces each listing<br/>to the employer| C[Checks: work arrangement and state,<br/>pay listed, recent, open,<br/>no scam signs]
     C --> D[⭐ Rated jobs<br/>on your Mac]
@@ -127,7 +129,7 @@ flowchart LR
 
 **Is my data private?** Yes. Everything (your applications, saved jobs, resume details, answers, energy check-ins) stays on your Mac, in *Library › Application Support › WFH Scout* (the folder kept the app's old name). The app only contacts employers' hiring sites, job boards and GitHub (for updates and the shared list).
 
-**Does it apply for me?** No. It finds and checks jobs, opens the employer's application page and gives you ready-made answers to paste. You apply yourself, and WFHbook helps you track it.
+**Does it apply for me?** No. It finds and checks jobs, opens the employer's application page and gives you ready-made answers to paste. You apply yourself, and JobPerch helps you track it.
 
 **Why can't it search LinkedIn or Indeed directly?** Those sites don't allow apps to read their listings. **Quick searches** open them in your browser, already searched for you.
 
@@ -147,4 +149,4 @@ Everything is Swift. Releases are built and tested on GitHub Actions ([`swift.ym
 
 ## Trademarks
 
-Company and job-site names are used only to identify employers and sites. WFHbook isn't affiliated with or endorsed by any of them, and it doesn't use their logos.
+Company and job-site names are used only to identify employers and sites. JobPerch isn't affiliated with or endorsed by any of them, and it doesn't use their logos.

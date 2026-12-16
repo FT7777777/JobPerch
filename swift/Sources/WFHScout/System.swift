@@ -88,14 +88,18 @@ struct Updater: Sendable {
         else { return fail("couldn't unpack it") }
         // 4. Is it really the new version, and does it start?
         let info = NSDictionary(contentsOf: newApp.appendingPathComponent("Contents/Info.plist"))
+        guard info?["CFBundleIdentifier"] as? String == AppInfo.bundleID,
+              info?["CFBundleExecutable"] as? String == "WFHScout" else { return fail("unexpected application in update") }
         let v = info?["CFBundleShortVersionString"] as? String ?? ""
-        guard !v.isEmpty, isNewer(v, than: AppInfo.version) else { return fail("the download isn't a newer version (\(v))") }
+        guard !v.isEmpty, v == u.latest, isNewer(v, than: AppInfo.version) else { return fail("the download isn't a newer version (\(v))") }
         let exe = newApp.appendingPathComponent("Contents/MacOS/WFHScout")
         run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", newApp.path])
         guard run(exe.path, ["--self-test"], timeout: 60) == 0 else { return fail("the new version didn't pass its start-up test") }
         // 5. Swap, keeping the old copy as a backup.
         let current = URL(fileURLWithPath: Bundle.main.bundlePath)
-        var target = current.path.hasPrefix("/Applications/") ? current : URL(fileURLWithPath: "/Applications/" + AppInfo.appFile)
+        let userApps = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
+        let installed = current.path.hasPrefix("/Applications/") || current.path.hasPrefix(userApps.path + "/")
+        var target = installed ? current : URL(fileURLWithPath: "/Applications/" + AppInfo.appFile)
         let backupDir = Store.defaultDir().appendingPathComponent("previous-version")
         try? fm.removeItem(at: backupDir)
         try? fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
@@ -106,6 +110,7 @@ struct Updater: Sendable {
             target = mine.appendingPathComponent(AppInfo.appFile)
         }
         if fm.fileExists(atPath: target.path) {
+            guard Bundle(url: target)?.bundleIdentifier == AppInfo.bundleID else { return fail("another application already uses that name") }
             do { try fm.moveItem(at: target, to: backup) } catch { return fail("couldn't move the current version aside") }
         }
         do { try fm.moveItem(at: newApp, to: target) } catch {
@@ -116,7 +121,11 @@ struct Updater: Sendable {
         try? fm.removeItem(at: tmp)
         log?("updated from \(AppInfo.version) to \(v)")
         UserDefaults.standard.set(v, forKey: "justUpdatedTo")
-        await MainActor.run { relaunch(target) }
+        let installedApp = target
+        await MainActor.run {
+            MorningSearch.repoint(to: installedApp)
+            relaunch(installedApp)
+        }
         return nil
     }
 }
@@ -163,51 +172,51 @@ enum SelfInstall {
         let fm = FileManager.default
         let target = "/Applications/" + AppInfo.appFile
         let trash = fm.temporaryDirectory.appendingPathComponent("old-\(UUID().uuidString).app").path
-        if fm.fileExists(atPath: target) { try? fm.moveItem(atPath: target, toPath: trash) }
-        guard run("/usr/bin/ditto", [path, target]) == 0 else { return false }
+        let existing = fm.fileExists(atPath: target)
+        if existing {
+            guard Bundle(path: target)?.bundleIdentifier == AppInfo.bundleID,
+                  (try? fm.moveItem(atPath: target, toPath: trash)) != nil else { return false }
+        }
+        guard run("/usr/bin/ditto", [path, target]) == 0 else {
+            if existing {
+                try? fm.removeItem(atPath: target)
+                try? fm.moveItem(atPath: trash, toPath: target)
+            }
+            return false
+        }
         run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", target])
+        MorningSearch.repoint(to: URL(fileURLWithPath: target))
         relaunch(URL(fileURLWithPath: target))
         return true
     }
 
-    /// The app used to be called WFH Scout, and older copies install updates under that name.
-    /// Renames "WFH Scout.app" to "WFHbook.app" where it sits, keeps the morning search pointing at it, and reopens.
+    /// Earlier updaters install under the running bundle name. Move it in place and repoint morning searches.
     @MainActor
     static func renameIfNeeded(_ path: String) -> Bool {
-        let fm = FileManager.default
-        let here = URL(fileURLWithPath: path)
-        guard AppInfo.legacyAppFiles.contains(here.lastPathComponent), here.lastPathComponent != AppInfo.appFile, fm.isWritableFile(atPath: here.deletingLastPathComponent().path) else { return false }
-        let target = here.deletingLastPathComponent().appendingPathComponent(AppInfo.appFile)
-        // Never discard an existing installation to make room for a rename.
-        guard !fm.fileExists(atPath: target.path) else { return false }
-        guard (try? fm.moveItem(at: here, to: target)) != nil else { return false }
+        guard let target = try? AppInfo.migrateLegacyBundle(URL(fileURLWithPath: path)) else { return false }
         MorningSearch.repoint(to: target)
         relaunch(target)
         return true
     }
 
-    /// Ejects a mounted WFHbook (or WFH Scout) installer and moves the old "Remote Job Finder" app to the Trash.
+    /// Eject mounted installers. Never trash another installed app during launch.
     static func cleanup() {
         Task.detached {
             let fm = FileManager.default
-            for v in (try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? [] where v.hasPrefix("WFHbook") || v.hasPrefix("WFH Scout") || v.hasPrefix("WFH_SCOUT") {
+            for v in (try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? [] where v.hasPrefix("JobPerch") || v.hasPrefix("WFHbook") || v.hasPrefix("WFH Scout") || v.hasPrefix("WFH_SCOUT") {
                 run("/usr/sbin/diskutil", ["eject", "/Volumes/" + v])
             }
-            let me = URL(fileURLWithPath: Bundle.main.bundlePath).standardizedFileURL.path
-            for path in ["/Applications/Remote Job Finder.app", "/Applications/WFH Scout.app"] where path != me {
-                let old = URL(fileURLWithPath: path)
-                if fm.fileExists(atPath: old.path) { try? fm.trashItem(at: old, resultingItemURL: nil) }
-            }
+
         }
     }
 }
 
-/// A search each morning even when WFHbook is closed (a LaunchAgent opens it quietly, searches, notifies and quits).
+/// A search each morning even when JobPerch is closed (a LaunchAgent opens it quietly, searches, notifies and quits).
 enum MorningSearch {
     static let label = "com.fahad.wfhscout.autosearch"
     static var plist: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(label).plist") }
 
-    /// After the app moves (the WFHbook rename), points an existing morning search at its new place.
+    /// After the app moves (the JobPerch rename), points an existing morning search at its new place.
     static func repoint(to app: URL) {
         guard let d = try? Data(contentsOf: plist),
               var dict = (try? PropertyListSerialization.propertyList(from: d, format: nil)) as? [String: Any],
@@ -216,8 +225,8 @@ enum MorningSearch {
         dict["ProgramArguments"] = args
         guard let out = try? PropertyListSerialization.data(fromPropertyList: dict, format: .xml, options: 0) else { return }
         let uid = getuid()
+        guard (try? out.write(to: plist, options: .atomic)) != nil else { return }
         run("/bin/launchctl", ["bootout", "gui/\(uid)/\(label)"])
-        try? out.write(to: plist)
         run("/bin/launchctl", ["bootstrap", "gui/\(uid)", plist.path])
     }
 
@@ -248,7 +257,7 @@ enum MorningSearch {
             if store.settings.notify && newCount > 0 {
                 let c = UNMutableNotificationContent()
                 c.title = "\(newCount) new remote job\(newCount == 1 ? "" : "s")"
-                c.body = first.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in WFHbook"
+                c.body = first.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in JobPerch"
                 UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { _ in done.signal() }
             } else { done.signal() }
         }

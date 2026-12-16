@@ -1,6 +1,12 @@
-# WFHbook releases (formerly WFH Scout)
+# JobPerch releases (formerly WFHbook and WFH Scout)
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
+
+## 2.5.0 — Dec 16, 2026
+- **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.
+- **Choose where you work.** Select Remote, Hybrid, In-office or any combination on Jobs, then click Find Jobs. Remote stays selected by default. Hybrid and in-office postings must list your state. Check the city before applying.
+- **More places to search.** Added 16 employers, 10 browser searches, Jobs Every Hour feeds and state searches for The Muse and USAJOBS. Automatic discovery uses your work arrangements and state.
+- **Distinct listings.** Keep openings with the same employer and title separate when work arrangements or office locations differ.
 
 ## 2.4.33 — Dec 16, 2026
 - **Download recovery.** Explicitly retry failed or canceled downloads when an eligible original GET request is known. Retry starts a new download and requires a fresh save destination; never replay a POST or overwrite an existing file. Response-only downloads without a known GET are not automatically retried.

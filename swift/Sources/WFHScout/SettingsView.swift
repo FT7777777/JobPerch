@@ -42,7 +42,7 @@ struct GeneralSettings: View {
                 TextField("Never show these companies", text: wordsBinding(model.binding(\.blockedCompanies)))
             }
             Section("Job list view") {
-                Toggle("Remember sorting, grouping and filters when WFHbook reopens", isOn: model.binding(\.rememberView))
+                Toggle("Remember sorting, grouping and filters when JobPerch reopens", isOn: model.binding(\.rememberView))
                 Button("Reset sorting, grouping and filters now") { model.resetView() }.disabled(!model.settings.viewIsCustom)
             }
             Section("Narrow the list (instant, no new search)") {
@@ -79,7 +79,7 @@ struct SearchSettings: View {
     var body: some View {
         Form {
             Section("Automatic searches") {
-                Picker("While WFHbook is open", selection: model.binding(\.openSearchHours)) {
+                Picker("While JobPerch is open", selection: model.binding(\.openSearchHours)) {
                     Text("Off").tag(0); Text("Every hour").tag(1); Text("Every 2 hours").tag(2); Text("Every 4 hours").tag(4)
                     Text("Every 8 hours").tag(8); Text("Once a day").tag(24)
                 }
@@ -103,7 +103,7 @@ struct SearchSettings: View {
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Updates") {
-                Toggle("Install updates automatically when WFHbook opens", isOn: model.binding(\.autoUpdate))
+                Toggle("Install updates automatically when JobPerch opens", isOn: model.binding(\.autoUpdate))
                 LabeledContent("Version", value: AppInfo.version)
                 Button("Check for updates now") {
                     Task {
@@ -123,7 +123,7 @@ struct SourcesSettings: View {
         Form {
             Section("Finding new companies and job boards") {
                 Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
-                Text("Works without GitHub: WFHbook checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
+                Text("Works without GitHub: JobPerch checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
                     .font(.sCaption).foregroundStyle(.secondary)
                 Button("Look now") {
                     Task {
@@ -244,7 +244,7 @@ struct AppearanceSettings: View {
             Picker("Text size", selection: model.binding(\.textSize)) {
                 Text("Small").tag("small"); Text("Normal").tag("normal"); Text("Large").tag("large"); Text("Extra large").tag("xlarge")
             }.pickerStyle(.segmented)
-            Text("Changes the size of all text in WFHbook.").font(.sCaption).foregroundStyle(.secondary)
+            Text("Changes the size of all text in JobPerch.").font(.sCaption).foregroundStyle(.secondary)
             Picker("Background", selection: model.binding(\.backdrop)) {
                 Text("Midnight black (always dark)").tag("midnight"); Text("Deep ocean (dark)").tag("deep"); Text("Soft tint (lighter)").tag("soft")
             }.pickerStyle(.segmented)
@@ -288,7 +288,7 @@ struct BehaviorSettings: View {
             Section("Applying") {
                 Toggle("Use the in-app application browser", isOn: model.binding(\.useApplicationBrowser))
                     .help("On by default. Turn off to use your selected external browser for Apply links.")
-                Text("Apply opens inside WFHbook by default. Open in External Browser always uses the browser selected below, including its extensions and existing sign-ins.")
+                Text("Apply opens inside JobPerch by default. Open in External Browser always uses the browser selected below, including its extensions and existing sign-ins.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Picker("External browser", selection: model.binding(\.openLinksWith)) {
                     Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")
@@ -308,7 +308,7 @@ struct BehaviorSettings: View {
                 Toggle("Confirm before closing an unfinished application", isOn: model.binding(\.browserConfirmClose))
                 Text("Active downloads and sign-in windows always prompt before closing. Keep open returns to your jobs without discarding the live page.")
                     .font(.sCaption).foregroundStyle(.secondary)
-                Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Right-click a job to open it privately without changing your default. Websites decide when their login sessions expire; WFHbook does not save passwords.")
+                Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Right-click a job to open it privately without changing your default. Websites decide when their login sessions expire; JobPerch does not save passwords.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Button("Clear browser bookmarks…", role: .destructive) { confirmClearBookmarks = true }
                 Button("Clear browsing history") { model.clearApplicationBrowserHistory() }
@@ -422,7 +422,7 @@ struct ComfortSettings: View {
             }
         }.formStyle(.grouped)
         .fileExporter(isPresented: $exporting, document: backupDoc, contentType: .json,
-                      defaultFilename: "WFHbook backup \(Date().formatted(.iso8601.year().month().day()))") { r in
+                      defaultFilename: "JobPerch backup \(Date().formatted(.iso8601.year().month().day()))") { r in
             if case .success = r { model.show("Backup saved") }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
@@ -436,7 +436,7 @@ struct ComfortSettings: View {
             Button("Restore", role: .destructive) {
                 guard let d = pendingRestore else { return }
                 do { try model.store.restore(d); model.reload(); model.show("Backup restored") }
-                catch { model.show("That file isn't a WFHbook backup") }
+                catch { model.show("Could not read this JobPerch or WFHbook backup") }
                 pendingRestore = nil
             }
         } message: {
@@ -459,7 +459,7 @@ struct ResumeSettings: View {
     var body: some View {
         Form {
             Section("Resume match") {
-                Text("Add your resume and each job shows a match % and which of its skills you have. It stays on your Mac. You can also drag your resume file onto the WFHbook window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
+                Text("Add your resume and each job shows a match % and which of its skills you have. It stays on your Mac. You can also drag your resume file onto the JobPerch window, or use the Add your resume button on the Jobs page.").foregroundStyle(.secondary)
                 if !model.state.resumeName.isEmpty {
                     LabeledContent("Resume", value: model.state.resumeName)
                     Text(model.state.resumeSkills.joined(separator: ", ")).font(.sCaption)
@@ -548,13 +548,13 @@ struct MyDetailsSettings: View {
     }
 }
 
-/// Your answers to the questions applications ask. Empty answers use WFHbook's draft.
+/// Your answers to the questions applications ask. Empty answers use JobPerch's draft.
 struct AnswersSettings: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Form {
             Section {
-                Text("Write each answer once and copy it into any application from the job's … menu › Copy an answer. Leave one empty to use WFHbook's draft. These are filled in for each job: {company}, {title}, {name}, {years} of experience, {experience}, {skills} and {schedule}; the salary answer works out {ask} from the job's posted pay. Your answers stay on this Mac.")
+                Text("Write each answer once and copy it into any application from the job's … menu › Copy an answer. Leave one empty to use JobPerch's draft. These are filled in for each job: {company}, {title}, {name}, {years} of experience, {experience}, {skills} and {schedule}; the salary answer works out {ask} from the job's posted pay. Your answers stay on this Mac.")
                     .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(applicationQuestions) { q in
@@ -569,7 +569,7 @@ struct AnswersSettings: View {
                     HStack {
                         if mine.isEmpty {
                             Button("Start from the draft") { set(q.key, q.draft) }
-                            Text(q.draft.contains("___") ? "Fill in the blanks (___) with a real moment of yours." : "Using WFHbook's draft.").font(.sCaption).foregroundStyle(.secondary)
+                            Text(q.draft.contains("___") ? "Fill in the blanks (___) with a real moment of yours." : "Using JobPerch's draft.").font(.sCaption).foregroundStyle(.secondary)
                         } else {
                             Button("Go back to the draft") { set(q.key, "") }
                         }

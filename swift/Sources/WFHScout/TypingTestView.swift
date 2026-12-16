@@ -1,7 +1,7 @@
 import SwiftUI
 import ScoutCore
 
-/// A one-minute typing test. The result becomes your typing speed, which WFHbook compares with what
+/// A one-minute typing test. The result becomes your typing speed, which JobPerch compares with what
 /// each job asks for ("Typing 45+ WPM").
 enum KeyTestMode: String, CaseIterable, Identifiable { case typing = "Typing", tenKey = "10-key"; var id: String { rawValue } }
 

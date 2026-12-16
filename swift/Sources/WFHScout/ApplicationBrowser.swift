@@ -792,13 +792,13 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(.deny)
         if !closed {
-            message = "Camera and microphone access is disabled in WFHbook. Open this page in your external browser for interviews or assessments."
+            message = "Camera and microphone access is disabled in JobPerch. Open this page in your external browser for interviews or assessments."
         }
     }
 
     // Some application sites use JavaScript alerts for form validation and
     // confirmation. Present them with their actual website origin, never as
-    // a WFHbook system or password dialog.
+    // a JobPerch system or password dialog.
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         guard let window = webView.window, !closed, window.attachedSheet == nil else { completionHandler(); return }
@@ -997,7 +997,7 @@ struct ApplicationBrowserView: View {
             } label: { Label("Back to jobs", systemImage: "xmark.circle.fill").fixedSize() }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut("w", modifiers: .command)
-                .help("Close application browser and return to WFHbook (⌘W)")
+                .help("Close application browser and return to JobPerch (⌘W)")
             Button {
                 session.hidePopup()
                 session.webView.window?.orderOut(nil)
@@ -1459,7 +1459,7 @@ struct ApplicationBrowserView: View {
                         Button { model.markApplied(job) } label: {
                             Label(model.isApplied(job) ? "Marked applied" : "Mark applied", systemImage: "checkmark.circle")
                         }.buttonStyle(.borderedProminent).tint(.green).disabled(model.isApplied(job))
-                        Text(session.persistent ? "Website sessions are remembered in WFHbook, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
+                        Text(session.persistent ? "Website sessions are remembered in JobPerch, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
                             .font(.sCaption).foregroundStyle(.secondary)
                     }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                 }.frame(width: detailWidth)
