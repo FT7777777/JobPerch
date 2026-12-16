@@ -78,7 +78,7 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
         let h = Home.state
         if st.contains(h) { return st.count == 1 ? Home.name : "\(st.count) states (incl. \(h))" }
         // A list of several states without yours means you can't apply, even with a generic "US-Remote" tag.
-        if st.count >= 2 { return nil }
+        if st.count >= 2 || Rx(#"(?i)\bonly\b"#).matches(loc) { return nil }
         return reNationwide.matches(loc) ? "US-wide" : nil
     }
     if (reForeign.matches(loc) || reForeignPlace.matches(loc)) && !reUS.matches(loc) { return nil }
@@ -299,7 +299,7 @@ public func stripHTML(_ s: String) -> String {
     return reSpace.replace(s, with: " ").trimmed
 }
 
-private let reDaysAgo = Rx(#"(\d+)\+?\s*day"#)
+private let reRelativePosted = Rx(#"\b(\d{1,5})(\s*\+)?\s*(minute|hour|day|week|month)s?\b"#)
 
 /// "Posted 3 Days Ago" → a date.
 public func parseWorkdayPosted(_ s: String, now: Date = Date()) -> Date? {
@@ -307,8 +307,13 @@ public func parseWorkdayPosted(_ s: String, now: Date = Date()) -> Date? {
     let cal = Calendar.current
     if l.contains("today") { return now }
     if l.contains("yesterday") { return cal.date(byAdding: .day, value: -1, to: now) }
-    if l.contains("30+") { return cal.date(byAdding: .day, value: -31, to: now) }
-    if let g = reDaysAgo.groups(l), let n = Int(g[1]) { return cal.date(byAdding: .day, value: -n, to: now) }
+    if let g = reRelativePosted.groups(l), let n = Int(g[1]) {
+        let units: [String: Calendar.Component] = ["minute": .minute, "hour": .hour, "day": .day, "week": .week, "month": .month]
+        if let unit = units[g[3]] {
+            // "30+ days" means older than 30 days, not exactly 30.
+            return cal.date(byAdding: unit, value: -(n + (g[2].isEmpty ? 0 : 1)), to: now)
+        }
+    }
     return nil
 }
 
@@ -316,7 +321,13 @@ public func parseWorkdayPosted(_ s: String, now: Date = Date()) -> Date? {
 public func parseAnyTime(_ raw: String) -> Date? {
     let s = raw.trimmed
     if s.isEmpty { return nil }
-    if let n = Int64(s) { return n > 1_000_000_000_000 ? Date(timeIntervalSince1970: Double(n) / 1000) : Date(timeIntervalSince1970: Double(n)) }
+    if let n = Int64(s) {
+        // Current job feeds use epoch seconds or milliseconds. Reject implausible values
+        // instead of turning malformed timestamps into permanently fresh listings.
+        let seconds = n >= 100_000_000_000 ? Double(n) / 1000 : Double(n)
+        guard seconds >= 946_684_800, seconds < 4_102_444_800 else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
     let iso = ISO8601DateFormatter()
     iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     if let d = iso.date(from: s) { return d }
