@@ -115,7 +115,7 @@ private func titleCase(_ s: String) -> String { s.prefix(1).uppercased() + s.dro
 
 /// Pulls requirements, schedule, setup and benefits out of a full job posting.
 public func jobRequirements(_ desc: String) -> JobReqs {
-    let d = Rx.prepare(String(desc.prefix(25_000)))
+    let d = head(desc, 25_000)
     let low = LowerText(d)
     var r = JobReqs()
     // Experience: the first "N years of … experience".
@@ -239,7 +239,7 @@ private let reDeadline = Rx(#"(?i)\b(apply by|apply before|applications? (are |i
 nonisolated(unsafe) private let dateDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue)
 
 public func closingDate(_ desc: String, now: Date = Date()) -> Date? {
-    let text = String(desc.prefix(25_000))
+    let text = head(desc, 25_000)
     let phrases = reDeadline.all(text).prefix(4)
     guard !phrases.isEmpty, let detector = dateDetector else { return nil }   // most postings have no deadline
     for phrase in phrases {

@@ -2,11 +2,11 @@ import Foundation
 
 private let reHybridDesc = Rx(#"(?i)(this (role|position|job) is (a )?hybrid|hybrid (work )?(schedule|model|role|position)|in[- ]office \d+ days|\d+ days (a|per) week (in|on)[- ](the )?(office|site)|must (be able to )?commute|(must|required to|need to) (live|reside|be located|be based) within \d+ ?(miles|mi\b|km)|within (a )?(reasonable )?commut(ing|able) distance|temporarily remote|remote (until|through) (\w+ ){0,3}(return|transition)|(after|following|once) (the )?(initial )?(training|onboarding)( period)?,? (you will|this role will|the role will|employees will) (work|report|return) (on[- ]?site|in[- ](the )?office|in[- ]person))"#)
 /// Partly in person (training, orientation, occasional office days): still remote, but you need to live nearby.
-private let reInPersonDesc = Rx(#"(?i)((on[- ]?site|in[- ](the )?office|in[- ]person) (paid )?(training|orientation|onboarding)|(training|orientation|onboarding) (will be|is|takes place) (held )?(on[- ]?site|in[- ](the )?office|in[- ]person)|(occasional|periodic|quarterly|monthly) (visits|trips|travel) to (the|our|a) (office|site|location)|(occasionally|periodically) (required|expected|asked) to (come|report|travel) (in)?to (the|our|an?) (office|site))"#)
+private let reInPersonDesc = Rx(#"(?i)((on[- ]?site|in[- ](the )?office|in[- ]person) (paid )?(training|orientation|onboarding)|(training|orientation|onboarding) (will be|is|takes place) (held )?(on[- ]?site|in[- ](the )?office|in[- ]person)|(occasional|periodic|quarterly|monthly) (visits|trips|travel) to (the|our|a) (office|site|location)|(occasionally|periodically) (required|expected|asked) to (come|report|travel) (in)?to (the|our|an?) (office|site))"#, anyOf: ["training", "orientation", "onboarding", "visits", "trips", "travel", "occasionally", "periodically"])
 
 /// A note when a remote job still needs some time in person.
 public func inPersonNote(_ desc: String) -> String {
-    reInPersonDesc.matches(desc) ? "Some in-person time (training or office visits): check the location before applying" : ""
+    reInPersonDesc.matches(desc, lower: LowerText(desc)) ? "Some in-person time (training or office visits): check the location before applying" : ""
 }
 
 /// Decides whether a posting is a match. Returns the job, or the reason it was left out.

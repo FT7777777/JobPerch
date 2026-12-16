@@ -14,7 +14,7 @@ private let reContractWork = Rx(#"(?i)contract(s|ual)? (management|review|negoti
 /// Full-time, Part-time, Contract… from the title first, then the description.
 public func jobTypeOf(_ title: String, _ desc: String) -> String {
     if let t = jobTypeRes.first(where: { $0.re.matches(title) }) { return t.name }
-    let d = Rx.prepare(String(desc.prefix(4000)))
+    let d = head(desc, 4000)
     if let g = reTypeLine.groups(d), let t = jobTypeRes.first(where: { $0.re.matches(g[2]) }) { return t.name }
     var best = "", at = d.endIndex
     for t in jobTypeRes {

@@ -146,6 +146,13 @@ public struct Rx: @unchecked Sendable {
     }
 }
 
+/// The first `n` UTF-16 characters, ready for the pattern engine. Much faster than `prefix(n)` on long or
+/// prepared text, which Swift walks one character at a time.
+public func head(_ s: String, _ n: Int) -> String {
+    let ns = s as NSString
+    return ns.length <= n ? Rx.prepare(s) : ns.substring(to: n)
+}
+
 /// Text lowercased once, for quick "is this word in it at all?" checks before running patterns.
 public struct LowerText: Sendable {
     public let lower: String
