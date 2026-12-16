@@ -1,0 +1,147 @@
+import SwiftUI
+import ScoutCore
+
+// The job list: your filters and sort applied to the results. Built once per change (see ListCache), and
+// written to take one snapshot of your data up front, since it runs over every job.
+
+extension AppModel {
+    nonisolated static func newer(_ a: Job, _ b: Job) -> Bool {
+        if a.isNew != b.isNew { return a.isNew }
+        return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
+    }
+    nonisolated static func moreStars(_ a: Job, _ b: Job, callCenterFirst: Bool) -> Bool {
+        if a.stars != b.stars { return a.stars > b.stars }
+        if callCenterFirst {
+            let x = a.category == Cat.callCenter, y = b.category == Cat.callCenter
+            if x != y { return x }
+        }
+        return a.payHourly > b.payHourly
+    }
+
+    func filteredJobs(_ all: [Job], _ s: ScoutSettings) -> [Job] {
+        // One look at your data up front, instead of going through the live data for every job and every comparison.
+        let st = state
+        let hidden = st.hidden, applied = st.applied, tracker = st.tracker, profile = st.resumeProfile
+        let favorites = favoriteSet
+        let ccFirst = s.callCenterFirst
+        func moreStars(_ a: Job, _ b: Job) -> Bool { AppModel.moreStars(a, b, callCenterFirst: ccFirst) }
+        func isFav(_ c: String) -> Bool { !favorites.isEmpty && favorites.contains(c.trimmingCharacters(in: .whitespaces).lowercased()) }
+        func isApplied(_ j: Job) -> Bool { applied[j.id] != nil || tracker[j.id] != nil }
+        let words = searchWords(s.viewQuery)
+        let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }
+        let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
+        let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
+        let types = Set(s.jobTypesShown)
+        let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
+        var list = all.filter { j in
+            if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
+            if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
+            if s.onlyUSWide && j.scope != "US-wide" { return false }
+            if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
+            if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
+            if s.hideUnknownType && j.jobType.isEmpty { return false }
+            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(industry(of: j)) { return false }
+            if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
+            if s.onlyFavorites && !isFav(j.company) { return false }
+            if s.onlyVerified && verified(j) == nil { return false }
+            if let a = activeAlert, !a.matches(j, profile: profile) { return false }
+            if s.minMatch > 0, let m = match(j), m.percent < s.minMatch { return false }
+            if s.hideNoMac && j.reqs.windowsOnly { return false }
+            if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
+            if s.hideNights && j.reqs.nights { return false }
+            if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
+            if s.hideFasterTyping, s.myWPM > 0, let n = typingNeeded(j.reqs), n > s.myWPM { return false }
+            if s.hideFasterTyping, s.myKPH > 0, let n = tenKeyNeeded(j.reqs), n > s.myKPH { return false }
+            if s.hideWeekends && j.reqs.weekends { return false }
+            if s.hide1099 && j.reqs.contractor { return false }
+            if s.hideGhost && ghostHint(j) != nil { return false }
+            if s.lowEnergy && effortOf(j).level > 1 { return false }
+            if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
+            if hidden[j.id] != nil { return false }
+            if !s.viewShowApplied && isApplied(j) { return false }
+            if s.viewOnlyNew && !j.isNew { return false }
+            if s.viewOnlyMine && !j.saved { return false }
+            if s.hideDegreeRequired && j.degree == "Degree required" { return false }
+            if j.stars < s.minStars { return false }
+            if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
+            if !words.isEmpty && !searchText(j).hasAllWords(words) { return false }
+            return true
+        }
+        switch s.sortBy {
+        case "new": list.sort(by: AppModel.newer)
+        case "pay": list.sort { $0.payHourly > $1.payHourly }
+        case "company": list.sort { $0.company.localizedCaseInsensitiveCompare($1.company) == .orderedAscending }
+        case "type":
+            let order = Dictionary(uniqueKeysWithValues: (Categories.all + [Cat.extra]).enumerated().map { ($1, $0) })
+            list.sort { a, b in
+                let x = order[a.category] ?? 99, y = order[b.category] ?? 99
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "industry":
+            let order = Dictionary(uniqueKeysWithValues: industries.enumerated().map { ($1, $0) })
+            list.sort { a, b in
+                let x = order[industry(of: a)] ?? 99, y = order[industry(of: b)] ?? 99
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "competition":
+            let score = Dictionary(list.map { ($0.id, competition($0).score) }, uniquingKeysWith: { a, _ in a })
+            list.sort { a, b in
+                let x = score[a.id] ?? 0, y = score[b.id] ?? 0
+                return x != y ? x < y : moreStars(a, b)
+            }
+        case "quick": list.sort { a, b in
+            let x = a.applyMins == 0 ? 999 : a.applyMins, y = b.applyMins == 0 ? 999 : b.applyMins
+            return x != y ? x < y : moreStars(a, b)
+        }
+        case "closing":
+            // Soonest deadline first; jobs without one keep their star order after.
+            list.sort { a, b in
+                switch (a.closes, b.closes) {
+                case let (x?, y?): return x < y
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default: return moreStars(a, b)
+                }
+            }
+        case "match":
+            if profile != nil {
+                let pct = Dictionary(list.map { ($0.id, match($0)?.percent ?? 0) }, uniquingKeysWith: { a, _ in a })
+                list.sort { a, b in
+                    let x = pct[a.id] ?? 0, y = pct[b.id] ?? 0
+                    return x != y ? x > y : moreStars(a, b)
+                }
+            } else { list.sort(by: moreStars) }
+        default: list.sort(by: moreStars)
+        }
+        if s.favoritesFirst && !favorites.isEmpty {
+            let fav = list.filter { isFav($0.company) }
+            if !fav.isEmpty { list = fav + list.filter { !isFav($0.company) } }
+        }
+        // Repeat postings (same title at the same company): keep the first (best-sorted) one and count the rest.
+        var repeats: [String: Int] = [:]
+        if s.collapseRepeats {
+            var seen: [String: String] = [:]   // key -> id of the kept job
+            var kept: [Job] = []
+            for j in list {
+                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " }
+                if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }
+            }
+            list = kept
+        }
+        listCache.repeats = repeats
+        return list
+    }
+
+    /// A job's searchable text, worked out once per job and kept until the results change.
+    func searchText(_ j: Job) -> String {
+        if searchTextCache.key != reloads { searchTextCache = (reloads, [:]) }
+        if let t = searchTextCache.map[j.id] { return t }
+        let t = jobSearchText(j)
+        searchTextCache.map[j.id] = t
+        return t
+    }
+}
+
+extension String {
+    func hasAllWords(_ words: [String]) -> Bool { words.allSatisfy { contains($0) } }
+}

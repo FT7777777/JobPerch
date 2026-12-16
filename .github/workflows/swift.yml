@@ -64,6 +64,7 @@ jobs:
         # A crash, or no clean exit within 3 minutes, stops the release here.
         env:
           WFH_SHOTS: ${{ runner.temp }}/screens
+          WFH_BENCH: "1"
         run: perl -e 'alarm 180; exec @ARGV' "dist/WFHbook.app/Contents/MacOS/WFHScout" --ui-test
       - name: Save screenshots of each page
         if: steps.guard.outputs.skip != 'true' && always()

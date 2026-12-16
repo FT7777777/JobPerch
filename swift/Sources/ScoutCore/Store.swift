@@ -315,18 +315,52 @@ public final class Store: @unchecked Sendable {
         _state.seedVersion = seedVersion
     }
 
-    public func save() {
-        let enc = JSONEncoder()
+    /// Saves now. The caller holds `lock`. (Used while loading; everything else goes through `persist`.)
+    public func save() { writeSnapshot(takeSnapshot()) }
+
+    private struct Snapshot { let companies: [Company]?; let state: AppState; let results: [Job]? }
+    /// The arrays as last saved. Holding them keeps their memory, so "same memory as last time" reliably
+    /// means "unchanged" (arrays share memory until something changes them), and an unchanged list isn't rewritten.
+    private var savedCompanies: [Company] = []
+    private var savedResults: [Job] = []
+    private var savedOnce = false
+    private let writeLock = NSLock()
+
+    /// What to save (the caller holds `lock`). Instant: arrays are shared, not copied.
+    private func takeSnapshot() -> Snapshot {
         let cut = Date().addingTimeInterval(-60 * 86400)
-        _state.seen = _state.seen.filter { $0.value >= cut }   // forget "seen" entries older than 60 days
+        if _state.seen.contains(where: { $0.value < cut }) { _state.seen = _state.seen.filter { $0.value >= cut } }   // forget "seen" entries older than 60 days
+        func same<T>(_ a: [T], _ b: [T]) -> Bool {
+            a.count == b.count && a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
+        }
+        let c = savedOnce && same(_companies, savedCompanies) ? nil : _companies
+        let r = savedOnce && same(_results, savedResults) ? nil : _results
+        savedCompanies = _companies; savedResults = _results; savedOnce = true
+        return Snapshot(companies: c, state: _state, results: r)
+    }
+
+    private func writeSnapshot(_ snap: Snapshot) {
+        let enc = JSONEncoder()
         func put<T: Encodable>(_ v: T, _ name: String) {
             if let d = try? enc.encode(v) { try? d.write(to: file(name), options: .atomic) }
         }
-        put(_companies, "companies.json"); put(_state, "state.json"); put(_results, "results.json")
+        if let c = snap.companies { put(c, "companies.json") }
+        put(snap.state, "state.json")
+        if let r = snap.results { put(r, "results.json") }
     }
 
-    /// Saves under the lock (use after `write`).
-    public func persist() { saveQueue.sync { pending = false }; lock.lock(); defer { lock.unlock() }; save() }
+    /// Saves now. The data is only locked for the instant it takes to grab a snapshot; turning it into files
+    /// happens after, so clicks never wait for a save. Saves happen one at a time, oldest first.
+    public func persist() {
+        saveQueue.sync { pending = false }
+        saveUnlocked()
+    }
+
+    private func saveUnlocked() {
+        writeLock.lock(); defer { writeLock.unlock() }
+        lock.lock(); let snap = takeSnapshot(); lock.unlock()
+        writeSnapshot(snap)
+    }
 
     private let saveQueue = DispatchQueue(label: "wfhscout.save", qos: .utility)
     private var pending = false
@@ -338,7 +372,7 @@ public final class Store: @unchecked Sendable {
             saveQueue.asyncAfter(deadline: .now() + 0.6) { [self] in
                 guard pending else { return }
                 pending = false
-                lock.lock(); save(); lock.unlock()
+                saveUnlocked()
             }
         }
     }

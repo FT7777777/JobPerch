@@ -16,7 +16,7 @@ struct JobsView: View {
         let key = [shown.count, shown.first?.id.hashValue ?? 0, shown.last?.id.hashValue ?? 0, model.state.hidden.count,
                    model.state.tracker.count, model.state.savedJobs.count, model.favoriteSet.count, model.results.count, model.live.count,
                    model.reloads, model.viewingHistory == nil ? 0 : 1]
-        let jobs = model.listCache.get(settings: s, key: key) { filtered(shown, s) }
+        let jobs = model.listCache.get(settings: s, key: key) { model.filteredJobs(shown, s) }
         let secs = sections(jobs, s)
         let grouped = secs.count > 1
         // Keyboard moves only through groups that are open.
@@ -146,124 +146,6 @@ struct JobsView: View {
         }
     }
 
-    private func newer(_ a: Job, _ b: Job) -> Bool {
-        if a.isNew != b.isNew { return a.isNew }
-        return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
-    }
-    private func moreStars(_ a: Job, _ b: Job) -> Bool {
-        if a.stars != b.stars { return a.stars > b.stars }
-        if model.settings.callCenterFirst {
-            let x = a.category == Cat.callCenter, y = b.category == Cat.callCenter
-            if x != y { return x }
-        }
-        return a.payHourly > b.payHourly
-    }
-
-    private func filtered(_ all: [Job], _ s: ScoutSettings) -> [Job] {
-        let q = s.viewQuery.trimmingCharacters(in: .whitespaces).lowercased()
-        let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }
-        let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
-        let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
-        let types = Set(s.jobTypesShown)
-        let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
-        var list = all.filter { j in
-            if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
-            if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
-            if s.onlyUSWide && j.scope != "US-wide" { return false }
-            if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
-            if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
-            if s.hideUnknownType && j.jobType.isEmpty { return false }
-            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(model.industry(of: j)) { return false }
-            if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
-            if s.onlyFavorites && !model.isFavorite(j.company) { return false }
-            if s.onlyVerified && model.verified(j) == nil { return false }
-            if let a = activeAlert, !a.matches(j, profile: model.state.resumeProfile) { return false }
-            if s.minMatch > 0, let m = model.match(j), m.percent < s.minMatch { return false }
-            if s.hideNoMac && j.reqs.windowsOnly { return false }
-            if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
-            if s.hideNights && j.reqs.nights { return false }
-            if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
-            if s.hideFasterTyping, s.myWPM > 0, let n = typingNeeded(j.reqs), n > s.myWPM { return false }
-            if s.hideFasterTyping, s.myKPH > 0, let n = tenKeyNeeded(j.reqs), n > s.myKPH { return false }
-            if s.hideWeekends && j.reqs.weekends { return false }
-            if s.hide1099 && j.reqs.contractor { return false }
-            if s.hideGhost && ghostHint(j) != nil { return false }
-            if s.lowEnergy && effortOf(j).level > 1 { return false }
-            if let cut = hideAppliedBefore, let when = model.appliedDate(j), when < cut { return false }
-            if model.isHidden(j) { return false }
-            if !s.viewShowApplied && model.isApplied(j) { return false }
-            if s.viewOnlyNew && !j.isNew { return false }
-            if s.viewOnlyMine && !j.saved { return false }
-            if s.hideDegreeRequired && j.degree == "Degree required" { return false }
-            if j.stars < s.minStars { return false }
-            if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
-            if !q.isEmpty && !jobMatchesQuery(j, q) { return false }
-            return true
-        }
-        switch s.sortBy {
-        case "new": list.sort(by: newer)
-        case "pay": list.sort { $0.payHourly > $1.payHourly }
-        case "company": list.sort { $0.company.localizedCaseInsensitiveCompare($1.company) == .orderedAscending }
-        case "type":
-            let order = Dictionary(uniqueKeysWithValues: (Categories.all + [Cat.extra]).enumerated().map { ($1, $0) })
-            list.sort { a, b in
-                let x = order[a.category] ?? 99, y = order[b.category] ?? 99
-                return x != y ? x < y : moreStars(a, b)
-            }
-        case "industry":
-            let order = Dictionary(uniqueKeysWithValues: industries.enumerated().map { ($1, $0) })
-            list.sort { a, b in
-                let x = order[model.industry(of: a)] ?? 99, y = order[model.industry(of: b)] ?? 99
-                return x != y ? x < y : moreStars(a, b)
-            }
-        case "competition":
-            let score = Dictionary(list.map { ($0.id, competition($0).score) }, uniquingKeysWith: { a, _ in a })
-            list.sort { a, b in
-                let x = score[a.id] ?? 0, y = score[b.id] ?? 0
-                return x != y ? x < y : moreStars(a, b)
-            }
-        case "quick": list.sort { a, b in
-            let x = a.applyMins == 0 ? 999 : a.applyMins, y = b.applyMins == 0 ? 999 : b.applyMins
-            return x != y ? x < y : moreStars(a, b)
-        }
-        case "closing":
-            // Soonest deadline first; jobs without one keep their star order after.
-            list.sort { a, b in
-                switch (a.closes, b.closes) {
-                case let (x?, y?): return x < y
-                case (_?, nil): return true
-                case (nil, _?): return false
-                default: return moreStars(a, b)
-                }
-            }
-        case "match":
-            if model.state.resumeProfile != nil {
-                let pct = Dictionary(list.map { ($0.id, model.match($0)?.percent ?? 0) }, uniquingKeysWith: { a, _ in a })
-                list.sort { a, b in
-                    let x = pct[a.id] ?? 0, y = pct[b.id] ?? 0
-                    return x != y ? x > y : moreStars(a, b)
-                }
-            } else { list.sort(by: moreStars) }
-        default: list.sort(by: moreStars)
-        }
-        if s.favoritesFirst && !model.state.favoriteCompanies.isEmpty {
-            let fav = list.filter { model.isFavorite($0.company) }
-            if !fav.isEmpty { list = fav + list.filter { !model.isFavorite($0.company) } }
-        }
-        // Repeat postings (same title at the same company): keep the first (best-sorted) one and count the rest.
-        var repeats: [String: Int] = [:]
-        if s.collapseRepeats {
-            var seen: [String: String] = [:]   // key -> id of the kept job
-            var kept: [Job] = []
-            for j in list {
-                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " }
-                if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }
-            }
-            list = kept
-        }
-        model.listCache.repeats = repeats
-        return list
-    }
 }
 
 /// The big search button at the top of Jobs, which becomes a live progress panel while searching.

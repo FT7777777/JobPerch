@@ -67,6 +67,7 @@ enum UITest {
         if let a = achievements(&model.state).all.first(where: { $0.unlocked == nil }) { model.achievementPopups = [a] }
         await pause()
         step("apply banner"); model.pendingApply = model.results.first; await pause(); model.pendingApply = nil
+        if ProcessInfo.processInfo.environment["WFH_BENCH"] != nil { Benchmark.run(model) }
         print("ui-test: ok"); fflush(stdout)
         exit(0)
     }

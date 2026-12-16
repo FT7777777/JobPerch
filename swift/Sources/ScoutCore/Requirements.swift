@@ -190,15 +190,29 @@ public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
 
 // MARK: - Searching within jobs
 
+private let squashKeep = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " "))
 private func squashText(_ s: String) -> String {
-    String(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }.map(Character.init))
+    var out = String.UnicodeScalarView()
+    for u in s.lowercased().unicodeScalars where squashKeep.contains(u) { out.append(u) }
+    return String(out)
 }
 
 /// Does a job match what was typed in the search box? Every word must appear somewhere: title, company, pay, location,
 /// summary, skills, job type, requirements, schedule, setup or benefits. Punctuation is ignored ("401k" finds "401(k)").
 public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
-    let words = squashText(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+    let words = searchWords(query)
     guard !words.isEmpty else { return true }
+    let hay = jobSearchText(j)
+    return words.allSatisfy { hay.contains($0) }
+}
+
+/// The words of a search, lowercased, without punctuation ("Part-time!" → ["parttime"]).
+public func searchWords(_ query: String) -> [String] {
+    squashText(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+}
+
+/// Everything a search looks through for one job, lowercased and without punctuation. Worth keeping per job.
+public func jobSearchText(_ j: Job) -> String {
     let r = j.reqs
     var parts: [String] = [j.title, j.company, j.pay, j.location, j.category, j.summary, j.snippet, j.degree, j.jobType]
     parts.append(contentsOf: j.skills)
@@ -207,8 +221,8 @@ public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
     parts.append(contentsOf: r.setup)
     parts.append(contentsOf: r.other)
     parts.append(contentsOf: r.benefits)
-    let hay = squashText(parts.joined(separator: " "))
-    return words.allSatisfy { hay.contains($0) }
+    parts.append(contentsOf: j.asks)
+    return squashText(parts.joined(separator: " "))
 }
 
 // MARK: - Application deadlines

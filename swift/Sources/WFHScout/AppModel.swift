@@ -17,6 +17,8 @@ final class AppModel {
     var progress = ScanProgress()
     /// Remembers the last filtered and sorted job list, so it's only rebuilt when something it depends on changes.
     @ObservationIgnored let listCache = ListCache()
+    /// Each job's searchable text, kept until the results change (see `searchText`).
+    @ObservationIgnored var searchTextCache: (key: Int, map: [String: String]) = (-1, [:])
     /// Goes up every time saved data is reloaded (so cached views know to refresh).
     @ObservationIgnored var reloads = 0
     /// The page showing in the window.
