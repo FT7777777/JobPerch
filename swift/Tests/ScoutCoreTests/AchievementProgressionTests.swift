@@ -4,13 +4,13 @@ import XCTest
 final class AchievementProgressionTests: XCTestCase {
     func testEasierGoalsPreserveLegacyIDs() {
         var state = AppState()
-        state.counters[Counter.saved] = 3
+        state.counters[Counter.saved] = 2
         let result = achievements(&state)
         let badge = result.all.first { $0.id == "saved-5" }
-        XCTAssertEqual(badge?.goal, 3)
+        XCTAssertEqual(badge?.goal, 2)
         XCTAssertNotNil(badge?.unlocked)
         XCTAssertTrue(result.fresh.contains { $0.id == "saved-5" })
-        XCTAssertEqual(result.all.first { $0.id == "checks-25" }?.goal, 13)
+        XCTAssertEqual(result.all.first { $0.id == "checks-25" }?.goal, 9)
         XCTAssertEqual(result.all.first { $0.id == "trust-5" }?.goal, 5)
     }
 
@@ -38,20 +38,41 @@ final class AchievementProgressionTests: XCTestCase {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 
-    func testCategoryMilestoneNeedsFiveEarnedBadges() {
+    func testCategoryMilestoneNeedsThreeEarnedBadges() {
         var state = AppState()
         state.counters[Counter.saved] = 5
         let initial = achievements(&state)
         let setup = initial.all.filter { $0.group == "Your setup" }
         state.unlocked.removeAll()
-        for badge in setup.prefix(4) { state.unlocked[badge.id] = Date() }
+        for badge in setup.prefix(2) { state.unlocked[badge.id] = Date() }
         state.counters.removeAll()
         XCTAssertNil(achievements(&state).all.first { $0.id == "complete-your-setup" }?.unlocked)
-        state.unlocked[setup[4].id] = Date()
+        state.unlocked[setup[2].id] = Date()
         let result = achievements(&state)
         let milestone = result.all.first { $0.id == "complete-your-setup" }
-        XCTAssertEqual(milestone?.goal, 5)
+        XCTAssertEqual(milestone?.goal, 3)
         XCTAssertNotNil(milestone?.unlocked)
+    }
+
+    func testNewSafetyRoutineNeedsBothActions() {
+        var state = AppState()
+        state.counters[Counter.saved] = 4
+        XCTAssertNil(achievements(&state).all.first { $0.id == "path-checksave-1" }?.unlocked)
+        state.counters[Counter.jobChecks] = 2
+        let result = achievements(&state)
+        XCTAssertTrue(result.fresh.contains { $0.id == "path-checksave-2" })
+        XCTAssertNil(result.all.first { $0.id == "path-checksave-4" }?.unlocked)
+        XCTAssertTrue(achievements(&state).fresh.isEmpty)
+    }
+
+    func testReducedSearchTargets() {
+        var state = AppState()
+        state.searches = 5
+        let result = achievements(&state)
+        XCTAssertEqual(result.all.first { $0.id == "search10" }?.goal, 5)
+        XCTAssertNotNil(result.all.first { $0.id == "search10" }?.unlocked)
+        XCTAssertEqual(result.all.first { $0.id == "search50" }?.goal, 15)
+        XCTAssertEqual(result.all.first { $0.id == "search100" }?.goal, 30)
     }
 
     func testFreshAccountAndUniqueBadgeIDs() {
@@ -61,6 +82,7 @@ final class AchievementProgressionTests: XCTestCase {
         XCTAssertEqual(Set(result.all.map(\.id)).count, result.all.count)
         let added = result.all.filter { $0.id.hasPrefix("starter-") || $0.id.hasPrefix("routine-") }
         XCTAssertEqual(added.count, 20)
+        XCTAssertEqual(result.all.filter { $0.id.hasPrefix("path-") }.count, 24)
         XCTAssertTrue(result.all.allSatisfy { $0.goal > 0 })
     }
 }
