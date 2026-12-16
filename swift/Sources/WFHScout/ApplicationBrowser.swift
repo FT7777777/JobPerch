@@ -22,6 +22,8 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         self.job = job
         let history = model.browserHistory
         let bookmarks = model.browserBookmarks
+        // Private windows get a fresh memory-only checklist, never the saved one.
+        let applicationProgress = persistent ? model.browserApplicationProgress : BrowserApplicationProgressStore(directory: nil)
         let session = ApplicationWebSession(url: url, persistent: persistent,
                                             blockTrackers: model.settings.browserBlockTrackers) { [weak model] address in
             guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
@@ -30,6 +32,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         }
         self.session = session
         let content = ApplicationBrowserView(job: job, session: session, history: history, bookmarks: bookmarks,
+                                             applicationProgress: applicationProgress,
                                              initialShowDetails: model.settings.browserShowJobDetails)
             .environment(model).modifier(AppLook(s: model.settings))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
@@ -577,6 +580,7 @@ struct ApplicationBrowserView: View {
     @ObservedObject var session: ApplicationWebSession
     @ObservedObject var history: BrowserHistoryStore
     @ObservedObject var bookmarks: BrowserBookmarkStore
+    @ObservedObject var applicationProgress: BrowserApplicationProgressStore
     @Environment(AppModel.self) private var model
     let initialShowDetails: Bool
     @State private var showDetails = true
@@ -595,6 +599,7 @@ struct ApplicationBrowserView: View {
     @State private var showApplicationTools = false
     @State private var showSessionInformation = false
     @State private var showDownloads = false
+    @State private var showChecklist = false
     @State private var showNavigationHistory = false
     @State private var confirmReturnToJob = false
     @State private var confirmPageReset = false
@@ -713,6 +718,15 @@ struct ApplicationBrowserView: View {
                 }
                     .accessibilityLabel("Open in external browser")
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
+                Button { showChecklist.toggle() } label: {
+                    Image(systemName: "checklist")
+                }
+                .help("Application checklist and notes (⌘⇧K)")
+                .accessibilityLabel("Application checklist")
+                .keyboardShortcut("k", modifiers: [.command, .shift])
+                .popover(isPresented: $showChecklist) {
+                    BrowserApplicationChecklist(job: job, store: applicationProgress)
+                }
                 Button { showDownloads.toggle() } label: {
                     Image(systemName: session.downloading ? "arrow.down.circle.fill" : "arrow.down.circle")
                 }
@@ -1070,6 +1084,16 @@ struct ApplicationBrowserView: View {
                             Text(job.company).font(.sHeadline)
                             if !job.pay.isEmpty { Text(payText(job, model.settings.payDisplay)).foregroundStyle(.green).font(.sHeadline) }
                             if !job.summary.isEmpty { Text(job.summary).font(.sCallout).foregroundStyle(.secondary) }
+                            Divider()
+                            Button { showChecklist = true } label: {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Label("Application checklist", systemImage: "checklist").font(.sHeadline)
+                                    ProgressView(value: Double(applicationProgress.entry(for: job.id).completed.count),
+                                                 total: Double(BrowserApplicationStep.allCases.count))
+                                    Text("\(applicationProgress.entry(for: job.id).completed.count) of \(BrowserApplicationStep.allCases.count) checked")
+                                        .font(.sCaption).foregroundStyle(.secondary)
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                            }.buttonStyle(.plain).help("Open application checklist and notes")
                             Divider()
                             Menu("Copy my details") {
                                 ForEach(myDetailFields.filter { !(model.settings.myDetails[$0.key] ?? "").isEmpty }, id: \.key) { field in

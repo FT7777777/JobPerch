@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.20 — Dec 16, 2026
+- **Application checklist.** Six manual application steps, visible progress in the job-details pane, and a toolbar panel accessible with Command-Shift-K. Checking submission does not mark the job applied or submit any form.
+- **Personal application notes.** Save up to 2,000 characters of reminders per job. Remembered browser windows share a local checklist store capped at 500 recent jobs; private windows use a separate memory-only store.
+- **Privacy and control.** Explicit save and reset actions, no capture of web form fields, and no automatic submission or website scripting.
+- Added regression tests for checklist serialization and bounded retention. macOS build and runtime validation remain pending.
+
 ## 2.4.19 — Dec 16, 2026
 - **Adaptive browser toolbar.** Narrow windows use compact icon labels for secondary application actions and page tools, while the Back to jobs button stays labeled. Full labels return in wider windows. Controls retain tooltips and accessibility labels.
 - **More usable address bar.** Prioritize address-field width, clearly outline the active field and use a compact, scrollable suggestion list to avoid crowding the application.

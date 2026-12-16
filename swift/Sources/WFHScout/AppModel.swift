@@ -966,6 +966,7 @@ final class AppModel {
     }
     @ObservationIgnored lazy var browserHistory = BrowserHistoryStore(directory: store.dir)
     @ObservationIgnored lazy var browserBookmarks = BrowserBookmarkStore(directory: store.dir)
+    @ObservationIgnored lazy var browserApplicationProgress = BrowserApplicationProgressStore(directory: store.dir)
 
     func clearApplicationBrowserBookmarks() {
         if browserBookmarks.clear() { show("Browser bookmarks cleared") }
