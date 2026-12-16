@@ -5,16 +5,25 @@ import ScoutCore
 /// Observes ordinary wheel/trackpad input only in the active detail page.
 /// It never consumes an event or changes a scroll view's native scrolling physics.
 struct PageScrollMonitor: NSViewRepresentable {
+    var pullEnabled = false
+    var onPull: (Double) -> Void = { _ in }
+    var onRefresh: () -> Void = {}
     var onDirection: (Bool) -> Void
 
     func makeNSView(context: Context) -> PageScrollProbe {
         let view = PageScrollProbe(frame: .zero)
         view.onDirection = onDirection
+        view.pullEnabled = pullEnabled
+        view.onPull = onPull
+        view.onRefresh = onRefresh
         return view
     }
 
     func updateNSView(_ nsView: PageScrollProbe, context: Context) {
         nsView.onDirection = onDirection
+        nsView.pullEnabled = pullEnabled
+        nsView.onPull = onPull
+        nsView.onRefresh = onRefresh
     }
 
     static func dismantleNSView(_ nsView: PageScrollProbe, coordinator: ()) {
@@ -26,6 +35,14 @@ final class PageScrollProbe: NSView {
     var onDirection: ((Bool) -> Void)?
     private var monitor: Any?
     private var intent = PageHeaderScrollIntent()
+    private var pull = PullSearchIntent()
+    var pullEnabled = false
+    var onPull: ((Double) -> Void)?
+    var onRefresh: (() -> Void)?
+
+    private func cancelPull() {
+        if pull.active { pull.cancel(); onPull?(0) }
+    }
 
     // A background probe must not intercept clicks, drags or scrolling.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -44,12 +61,13 @@ final class PageScrollProbe: NSView {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         intent.reset()
+        pull.cancel()
     }
 
     private func observe(_ event: NSEvent) {
         guard let window, event.window === window,
               bounds.contains(convert(event.locationInWindow, from: nil)),
-              let root = window.contentView else { intent.reset(); return }
+              let root = window.contentView else { intent.reset(); cancelPull(); return }
         // Momentum belongs to the preceding gesture. A new deliberate upward
         // gesture should reveal the header, not fight an old downward fling.
         guard event.momentumPhase.isEmpty else { return }
@@ -61,10 +79,40 @@ final class PageScrollProbe: NSView {
             if let candidate = view as? NSScrollView { scroll = candidate; break }
             target = view.superview
         }
-        // Ignore small nested editors, horizontal controls and non-scrollable pages.
+        // Ignore small nested editors and horizontal controls.
         guard let scroll, let document = scroll.documentView,
-              scroll.contentView.bounds.height >= min(180, bounds.height * 0.45),
-              document.bounds.height > scroll.contentView.bounds.height + 1 else {
+              scroll.contentView.bounds.height >= min(180, bounds.height * 0.45) else {
+            intent.reset()
+            cancelPull()
+            return
+        }
+
+        // Refresh requires a phased, precise trackpad gesture that STARTS at
+        // the top, not a fling from farther down the list or a mouse-wheel tick.
+        if pullEnabled && event.hasPreciseScrollingDeltas {
+            if event.phase.contains(.began) {
+                let visible = scroll.documentVisibleRect
+                let atTop = document.isFlipped
+                    ? visible.minY <= document.bounds.minY + 3
+                    : visible.maxY >= document.bounds.maxY - 3
+                cancelPull()
+                pull.begin(atTop: atTop)
+            }
+            if event.phase.contains(.cancelled) {
+                cancelPull()
+            } else if event.phase.contains(.ended) {
+                let shouldRefresh = pull.release()
+                onPull?(0)
+                if shouldRefresh { onRefresh?() }
+            } else if pull.active && (event.phase.contains(.began) || event.phase.contains(.changed)) {
+                onPull?(pull.update(vertical: Double(event.scrollingDeltaY),
+                                    horizontal: Double(event.scrollingDeltaX)))
+            }
+        } else {
+            cancelPull()
+        }
+
+        guard document.bounds.height > scroll.contentView.bounds.height + 1 else {
             intent.reset()
             return
         }

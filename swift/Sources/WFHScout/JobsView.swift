@@ -181,7 +181,7 @@ struct ProgressCard: View {
                             .font(.sTitle3.bold()).padding(.horizontal, 10).padding(.vertical, 4)
                     }
                     .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                    .help("Search every company and job board for new remote jobs (⌘R)")
+                    .help("Search every company and job board for new remote jobs (⌘R). You can also pull down firmly from the top of the Jobs page, then release.")
                     VStack(alignment: .leading, spacing: 2) {
                         if let last = model.state.lastScan {
                             HStack(spacing: 8) {

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.47 — Dec 16, 2026
+- **Safari-style pull to search.** On Jobs, start a fresh two-finger downward pull at the very top. A circular indicator fills as you pull; release after it says “Release to search” to start a regular remote job scan.
+- **Much less sensitive.** Requires 180 points of deliberate pull, ignores short pulls, mouse-wheel ticks and momentum, and cancels if you reverse below the threshold or make a horizontal gesture. Pulling while a search is running or viewing past results does not start another search.
+- Native elastic scrolling remains available even with few jobs. The Find Remote Jobs button and keyboard shortcut remain unchanged. Adds tests for the gesture's threshold, reversal, cancellation and one-time release. Includes pending 2.3.32–2.3.46 improvements.
+
 ## 2.3.46 — Dec 16, 2026
 - **More room while scrolling.** The large page heading springs out of the way when you deliberately scroll down and returns when you scroll up in the main scrollable content. New pages start with the header visible; toolbar and sidebar remain accessible.
 - **Bouncier interactions.** Sidebar icons and achievement cards gently spring on hover; job rows animate detail expansion and hover; bookmark and compare symbols bounce on changes. Native scroll elasticity is used when content overflows.
