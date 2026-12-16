@@ -8,15 +8,17 @@ import ScoutCore
 @MainActor
 final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     private let onClose: () -> Void
+    private let session: ApplicationWebSession
     init(job: Job, url: URL, model: AppModel, onClose: @escaping () -> Void) {
         self.onClose = onClose
         let history = model.browserHistory
         let persistent = model.settings.rememberBrowserSessions
         let session = ApplicationWebSession(url: url, persistent: persistent) { [weak model] address in
-            guard persistent, model?.settings.rememberBrowserHistory == true,
+            guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
                   model?.settings.rememberBrowserSessions == true else { return }
             history.record(address)
         }
+        self.session = session
         let content = ApplicationBrowserView(job: job, session: session, history: history)
             .environment(model).modifier(AppLook(s: model.settings))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1050, height: 780),
@@ -34,6 +36,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     func windowWillClose(_ notification: Notification) {
+        session.shutdown()
         // Keep the controller alive until this delegate callback returns.
         let close = onClose
         DispatchQueue.main.async { close() }
@@ -50,7 +53,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
     @Published private(set) var loading = false
+    @Published private(set) var loadProgress = 0.0
+    @Published private(set) var zoom = 1.0
+    @Published private(set) var pageTitle = ""
     @Published var message: String?
+    private var observations: [NSKeyValueObservation] = []
+    private var closed = false
 
     init(url: URL, persistent: Bool, onVisit: @escaping (URL) -> Void) {
         originalURL = url
@@ -65,6 +73,17 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsMagnification = true
+        observations = [
+            webView.observe(\.estimatedProgress, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in self?.refreshState() }
+            },
+            webView.observe(\.url, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in self?.refreshState() }
+            },
+            webView.observe(\.title, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in self?.refreshState() }
+            }
+        ]
         webView.load(URLRequest(url: url))
     }
 
@@ -73,6 +92,19 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                                                 modifiedSince: .distantPast) {
             Task { @MainActor in completion() }
         }
+    }
+
+    func shutdown() {
+        closed = true
+        observations.removeAll()
+        webView.stopLoading()
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
+    }
+
+    func setZoom(_ value: Double) {
+        zoom = min(2, max(0.5, value))
+        webView.pageZoom = CGFloat(zoom)
     }
 
     func navigate(_ text: String) {
@@ -86,6 +118,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func refreshState() {
+        guard !closed else { return }
+        loadProgress = min(1, max(0, webView.estimatedProgress))
+        pageTitle = webView.title ?? ""
         if let url = webView.url, applicationBrowserURLAllowed(url) { address = url }
         canGoBack = webView.canGoBack
         canGoForward = webView.canGoForward
@@ -136,7 +171,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refreshState()
         loading = false
-        if persistent, let url = webView.url { onVisit(url) }
+        if !closed, persistent, let url = webView.url { onVisit(url) }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -152,6 +187,30 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         if (error as NSError).code != NSURLErrorCancelled {
             message = "The page could not be loaded. Try again or open in Safari."
         }
+    }
+
+    // Some application sites use JavaScript alerts for form validation and
+    // confirmation. Present them with their actual website origin, never as
+    // a WFHbook system or password dialog.
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        guard let window = webView.window, !closed else { completionHandler(); return }
+        let alert = NSAlert()
+        alert.messageText = "Message from " + frame.securityOrigin.host
+        alert.informativeText = String(message.prefix(2000))
+        alert.addButton(withTitle: "OK")
+        alert.beginSheetModal(for: window) { _ in completionHandler() }
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard let window = webView.window, !closed else { completionHandler(false); return }
+        let alert = NSAlert()
+        alert.messageText = "Request from " + frame.securityOrigin.host
+        alert.informativeText = String(message.prefix(2000))
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Cancel")
+        alert.beginSheetModal(for: window) { result in completionHandler(result == .alertFirstButtonReturn) }
     }
 
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
@@ -180,6 +239,7 @@ struct ApplicationBrowserView: View {
     @Environment(AppModel.self) private var model
     @State private var showDetails = true
     @State private var showHistory = false
+    @State private var historyQuery = ""
     @State private var addressText = ""
     @FocusState private var editingAddress: Bool
 
@@ -219,22 +279,30 @@ struct ApplicationBrowserView: View {
                                 Spacer()
                                 Button("Clear") { model.clearApplicationBrowserHistory() }.disabled(history.entries.isEmpty)
                             }
-                            if history.entries.isEmpty {
-                                Text("No saved browsing history.").foregroundStyle(.secondary)
+                            TextField("Search history", text: $historyQuery)
+                                .textFieldStyle(.roundedBorder)
+                            let matches = matchingBrowserHistory(history.entries, query: historyQuery)
+                            if matches.isEmpty {
+                                Text(history.entries.isEmpty ? "No saved browsing history." : "No matching pages.").foregroundStyle(.secondary)
                             } else {
                                 ScrollView {
                                     LazyVStack(alignment: .leading, spacing: 10) {
-                                        ForEach(history.entries) { entry in
-                                            Button {
-                                                session.navigate(entry.url)
-                                                showHistory = false
-                                            } label: {
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
-                                                    Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
-                                                    Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
-                                                }.frame(maxWidth: .infinity, alignment: .leading)
-                                            }.buttonStyle(.plain).help(entry.url)
+                                        ForEach(matches) { entry in
+                                            HStack {
+                                                Button {
+                                                    session.navigate(entry.url)
+                                                    showHistory = false
+                                                } label: {
+                                                    VStack(alignment: .leading, spacing: 2) {
+                                                        Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
+                                                        Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
+                                                        Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
+                                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                                }.buttonStyle(.plain).help(entry.url)
+                                                Button { if !history.remove(entry.id) { session.message = "Could not remove history entry." } } label: {
+                                                    Image(systemName: "trash").foregroundStyle(.secondary)
+                                                }.buttonStyle(.borderless).help("Remove this history entry")
+                                            }
                                         }
                                     }
                                 }
@@ -243,13 +311,35 @@ struct ApplicationBrowserView: View {
                                 .font(.sCaption).foregroundStyle(.secondary)
                         }.padding(16).frame(width: 360, height: 400)
                     }
+                Menu {
+                    Button("Zoom in") { session.setZoom(session.zoom + 0.1) }.disabled(session.zoom >= 2)
+                    Button("Zoom out") { session.setZoom(session.zoom - 0.1) }.disabled(session.zoom <= 0.5)
+                    Button("Actual size") { session.setZoom(1) }
+                    Divider()
+                    Button("Copy current address") { copyText(session.address.absoluteString) }
+                    Button("Reload without cache") { session.webView.reloadFromOrigin() }
+                } label: { Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass") }
+                    .fixedSize()
+                    .help("Page zoom and browser tools")
                 Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
                 Button { model.openApplicationInSafari(session.address, job: job) } label: {
                     Label("Open in Safari", systemImage: "safari")
                 }.buttonStyle(.borderedProminent)
             }
             .padding(12)
-            if session.loading { ProgressView().progressViewStyle(.linear) }
+            if session.loading {
+                ProgressView(value: session.loadProgress).progressViewStyle(.linear)
+                    .accessibilityLabel("Page loading progress")
+            }
+            HStack {
+                Image(systemName: session.persistent ? "globe" : "eye.slash")
+                Text(session.pageTitle.isEmpty ? (session.address.host ?? "Application") : session.pageTitle)
+                    .lineLimit(1)
+                Spacer()
+                Text(session.address.host ?? "").font(.sCaption.bold()).lineLimit(1)
+            }
+            .font(.sCaption).foregroundStyle(.secondary)
+            .padding(.horizontal, 12).padding(.bottom, 6)
             if let message = session.message {
                 HStack {
                     Label(message, systemImage: "info.circle").font(.sCallout)
@@ -297,8 +387,6 @@ struct ApplicationBrowserView: View {
         .onChange(of: session.address) { _, url in
             if !editingAddress { addressText = url.absoluteString }
         }
-        .onChange(of: editingAddress) { _, focused in
-            if !focused { addressText = session.address.absoluteString }
-        }
+        .onChange(of: showHistory) { _, shown in if !shown { historyQuery = "" } }
     }
 }

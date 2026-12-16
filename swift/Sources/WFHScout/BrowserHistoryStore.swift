@@ -28,6 +28,15 @@ final class BrowserHistoryStore: ObservableObject {
         }
     }
 
+    func remove(_ id: String) -> Bool {
+        let next = entries.filter { $0.id != id }
+        do {
+            try JSONEncoder().encode(next).write(to: file, options: .atomic)
+            entries = next
+            return true
+        } catch { return false }
+    }
+
     func clear() -> Bool {
         do {
             if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }

@@ -966,7 +966,8 @@ final class AppModel {
             return
         }
         let controller = ApplicationBrowserWindow(job: job, url: url, model: self) { [weak self] in
-            self?.applicationWindows.removeValue(forKey: job.id)
+            guard let self, self.applicationWindows[job.id]?.window?.isVisible != true else { return }
+            self.applicationWindows.removeValue(forKey: job.id)
         }
         applicationWindows[job.id] = controller
         controller.showWindow(nil)

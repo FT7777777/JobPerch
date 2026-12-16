@@ -31,3 +31,12 @@ public func updatedBrowserHistory(_ entries: [BrowserHistoryEntry], visit: URL,
     let older = entries.filter { $0.url != address && $0.visited >= cutoff }
     return Array(([BrowserHistoryEntry(url: address, visited: now)] + older).prefix(max(0, limit)))
 }
+
+ 
+public func matchingBrowserHistory(_ entries: [BrowserHistoryEntry], query: String) -> [BrowserHistoryEntry] {
+    let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
+    guard !terms.isEmpty else { return entries }
+    return entries.filter { entry in
+        terms.allSatisfy { entry.url.localizedCaseInsensitiveContains($0) }
+    }
+}

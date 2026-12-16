@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.2 — Dec 16, 2026
+- **Better browser controls.** Real page loading progress, page title and destination display, zoom from 50% to 200%, copy address and reload without cache. Address field no longer immediately discards typed text when losing focus.
+- **Searchable history.** Filter saved pages by domain or URL text and remove individual entries without clearing everything.
+- **Application site compatibility.** Native origin-labeled JavaScript alerts and confirmation dialogs support common form validation and confirmation flows. File upload and Safari fallback remain available.
+- **Session cleanup.** Closing application windows stops loading and detaches observers/delegates; clearing website data suppresses late history writes.
+- Safari remains the default and the application browser stays off by default. Includes pending 2.3.32–2.4.1 improvements.
+
 ## 2.4.1 — Dec 16, 2026
 - **Remember website sessions.** The optional application browser now shares its own persistent WebKit cookies and site storage across windows and launches. It does not save passwords or share Safari sessions. Turn off Remember website logins and sessions for private new windows.
 - **Local history.** Revisit up to 300 recent pages from the toolbar history popover. Query strings, fragments and common authentication paths are omitted; older entries are pruned. Private windows do not record history.
