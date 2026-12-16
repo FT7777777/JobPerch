@@ -18,7 +18,9 @@ struct JobsView: View {
                    model.reloads, model.viewingHistory == nil ? 0 : 1]
         let jobs = model.listCache.get(settings: s, key: key) { filtered(shown, s) }
         let secs = sections(jobs, s)
-        let ordered = secs.flatMap(\.jobs)
+        let grouped = secs.count > 1
+        // Keyboard moves only through groups that are open.
+        let ordered = secs.filter { !(grouped && model.collapsedSections.contains($0.title)) }.flatMap(\.jobs)
         ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -43,8 +45,23 @@ struct JobsView: View {
                                            description: Text(model.results.isEmpty ? "Click Find Remote Jobs above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "Your filters hide every job. Remove a filter chip above, or click Reset view."))
                         .padding(.top, 40)
                 } else {
+                    if grouped {
+                        HStack {
+                            Spacer()
+                            let allClosed = secs.allSatisfy { model.collapsedSections.contains($0.title) }
+                            Button {
+                                withAnimation(.snappy) {
+                                    if allClosed { model.collapsedSections.subtract(secs.map(\.title)) }
+                                    else { model.collapsedSections.formUnion(secs.map(\.title)) }
+                                }
+                            } label: {
+                                Label(allClosed ? "Expand all" : "Collapse all", systemImage: allClosed ? "chevron.down.2" : "chevron.up.2")
+                            }
+                            .buttonStyle(.borderless).font(.sCallout)
+                        }
+                    }
                     ForEach(secs, id: \.title) { sec in
-                        JobSection(title: sec.title, jobs: sec.jobs, showCategory: s.groupBy != "type")
+                        JobSection(title: sec.title, jobs: sec.jobs, showCategory: s.groupBy != "type", collapsible: grouped)
                     }
                 }
             }
@@ -307,12 +324,21 @@ struct ProgressCard: View {
 }
 
 struct JobSection: View {
+    @Environment(AppModel.self) private var model
     let title: String
     let jobs: [Job]
     let showCategory: Bool
+    /// Groups (by job type, industry…) can be folded away by clicking their heading.
+    var collapsible = false
     var body: some View {
+        let closed = collapsible && model.collapsedSections.contains(title)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
+                if collapsible {
+                    Image(systemName: "chevron.right")
+                        .font(.sCallout.bold()).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(closed ? 0 : 90))
+                }
                 if Categories.all.contains(title) || title == Cat.extra {
                     Image(systemName: categoryIcon(title)).font(.sTitle3).foregroundStyle(categoryColor(title))
                 } else if industries.contains(title) {
@@ -323,15 +349,26 @@ struct JobSection: View {
                 Text(title).font(.sTitle2.bold())
                 Text("\(jobs.count)").font(.sCallout.bold().monospacedDigit()).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.15), in: Capsule())
+                if closed {
+                    // A peek at what's inside while it's folded.
+                    Text(Array(Set(jobs.map(\.company))).sorted().prefix(3).joined(separator: ", ") + (Set(jobs.map(\.company)).count > 3 ? "…" : ""))
+                        .font(.sCallout).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer()
             }
             .padding(.top, 6)
-            LazyVStack(spacing: 0) {   // only rows on screen are built, so long lists stay fast
-                ForEach(jobs) { j in
-                    JobRow(job: j, showCategory: showCategory).id(j.id)
-                    if j.id != jobs.last?.id { Divider() }
+            .contentShape(Rectangle())
+            .onTapGesture { if collapsible { withAnimation(.snappy) { model.toggleSection(title) } } }
+            .help(collapsible ? (closed ? "Show these jobs" : "Hide these jobs") : "")
+            if !closed {
+                LazyVStack(spacing: 0) {   // only rows on screen are built, so long lists stay fast
+                    ForEach(jobs) { j in
+                        JobRow(job: j, showCategory: showCategory).id(j.id)
+                        if j.id != jobs.last?.id { Divider() }
+                    }
                 }
+                .glassCard()
             }
-            .glassCard()
         }
     }
 }

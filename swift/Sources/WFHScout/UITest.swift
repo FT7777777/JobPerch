@@ -38,6 +38,12 @@ enum UITest {
         step("job details"); model.page = .jobs; await pause()
         if let j = model.results.first { model.selectedJob = j.id; model.expandedJobs.insert(j.id) }
         await pause(); shot("job details")
+        step("grouped by job type")
+        var grouped = model.settings; grouped.groupBy = "type"; model.settings = grouped
+        model.collapsedSections = [Cat.callCenter, Cat.data]
+        await pause(); shot("grouped by job type")
+        var plain = model.settings; plain.groupBy = "none"; model.settings = plain
+        model.collapsedSections = []
         let tracked = Array(model.state.tracker.values)
         let sheets: [(String, () -> Void, () -> Void)] = [
             ("Your week", { model.showWeek = true }, { model.showWeek = false }),

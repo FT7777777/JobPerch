@@ -669,6 +669,14 @@ final class AppModel {
     var showInsights = false
     var showTypingTest = false
 
+    /// Job list groups you've folded away (by their names), remembered between launches.
+    var collapsedSections: Set<String> = Set((UserDefaults.standard.string(forKey: "collapsedSections") ?? "").split(separator: "\n").map(String.init)) {
+        didSet { UserDefaults.standard.set(collapsedSections.sorted().joined(separator: "\n"), forKey: "collapsedSections") }
+    }
+    func toggleSection(_ title: String) {
+        if collapsedSections.contains(title) { collapsedSections.remove(title) } else { collapsedSections.insert(title) }
+    }
+
     // MARK: compare jobs
 
     /// Jobs picked for side-by-side comparison (up to 3), oldest pick first.

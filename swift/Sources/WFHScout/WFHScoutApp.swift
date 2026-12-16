@@ -50,6 +50,8 @@ struct WFHScoutApp: App {
                 .modifier(AppLook(s: model.settings))
         }
         .defaultSize(width: 1240, height: 860)
+        // The page's name is shown as a large heading in the window instead of small text in the title bar.
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Search") {
@@ -154,6 +156,27 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     }
 }
 
+/// A large heading at the top of each page: its icon, name and what it's for.
+struct PageHeader: View {
+    let item: SidebarItem
+    var body: some View {
+        let f: CGFloat = TextScale.factor
+        HStack(spacing: 14) {
+            Image(systemName: item.icon)
+                .font(.system(size: 22 * f, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44 * f, height: 44 * f)
+                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 11 * f))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.rawValue).font(.sLargeTitle.bold())
+                Text(item.subtitle).font(.sCallout).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 10)
+    }
+}
+
 /// Big, easy-to-click sidebar rows: the icon in a colored rounded square, like System Settings.
 struct SidebarRow: View {
     let item: SidebarItem
@@ -214,6 +237,17 @@ struct ContentView: View {
     }
 
     private var detail: some View {
+        VStack(spacing: 0) {
+            PageHeader(item: model.page)
+            pageContent
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { AppBackdrop() }
+        .navigationTitle(model.page.rawValue)
+        .navigationSubtitle(model.page.subtitle)
+    }
+
+    private var pageContent: some View {
         Group {
             switch model.page {
             case .jobs: JobsView()
@@ -229,9 +263,6 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { AppBackdrop() }
-        .navigationTitle(model.page.rawValue)
-        .navigationSubtitle(model.page.subtitle)
     }
 
     private func badge(_ s: SidebarItem) -> Int {
