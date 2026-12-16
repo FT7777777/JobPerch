@@ -121,7 +121,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var activeDownload: WKDownload?
     private var downloadDestination: URL?
     private var failedAddress: URL?
-    var externalAddress: URL { failedAddress ?? address }
+    private var requestedAddress: URL?
+    private var currentNavigation: WKNavigation?
+    @Published private(set) var pageFailure = false
+    var externalAddress: URL { failedAddress ?? requestedAddress ?? address }
     private var observations: [NSKeyValueObservation] = []
     private var closed = false
     private let isPopup: Bool
@@ -173,7 +176,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private func startInitialNavigationIfNeeded() {
         guard !closed, initialNavigationPending else { return }
         initialNavigationPending = false
-        webView.load(URLRequest(url: originalURL))
+        loadAddress(originalURL)
     }
 
     var waitingForPopupDestination: Bool {
@@ -279,15 +282,37 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             message = "Enter a valid HTTPS address. Other URL schemes and local destinations are not supported."
             return
         }
-        message = nil
         initialNavigationPending = false
-        webView.load(URLRequest(url: url))
+        loadAddress(url)
+    }
+
+    private func loadAddress(_ url: URL) {
+        guard !closed, applicationBrowserURLAllowed(url) else { return }
+        message = nil
+        pageFailure = false
+        failedAddress = nil
+        requestedAddress = url
+        currentNavigation = webView.load(URLRequest(url: url))
     }
 
     func retryPage() {
         guard !closed else { return }
-        // Retry a URL as a normal GET; never automatically replay a form POST.
-        navigate((failedAddress ?? address).absoluteString)
+        // Retry as a normal GET, never automatically replay a form POST.
+        loadAddress(externalAddress)
+    }
+
+    func stopPage() {
+        initialNavigationPending = false
+        currentNavigation = nil
+        requestedAddress = nil
+        webView.stopLoading()
+        refreshState()
+        loading = false
+    }
+
+    func dismissPageMessage() {
+        message = nil
+        // Retain the failed destination for deliberate retry and external fallback.
     }
 
     func cancelDownload() {
@@ -403,6 +428,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard !closed else { decisionHandler(.cancel); return }
         // Check top-level destinations and new windows, including redirects.
         if action.targetFrame?.isMainFrame != false {
             guard let url = action.request.url else {
@@ -487,8 +513,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard !closed else { return }
+        currentNavigation = navigation
         message = nil
         failedAddress = nil
+        pageFailure = false
         refreshState()
         loading = true
     }
@@ -499,25 +528,43 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         refreshState()
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard !closed, currentNavigation === navigation else { return }
+        currentNavigation = nil
+        requestedAddress = nil
+        failedAddress = nil
+        pageFailure = false
         refreshState()
         loading = false
-        if !closed, persistent, let url = webView.url { onVisit(url) }
+        if persistent, let url = webView.url { onVisit(url) }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard !closed else { return }
+        failedAddress = externalAddress
+        currentNavigation = nil
+        requestedAddress = nil
         loading = false
+        pageFailure = true
         message = "The web page stopped responding. Retry or open in your external browser."
     }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(navigation, error) }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(navigation, error) }
 
-    private func failed(_ error: Error) {
+    private func failed(_ navigation: WKNavigation?, _ error: Error) {
+        guard !closed, currentNavigation === navigation else { return }
+        currentNavigation = nil
         refreshState()
-        loading = false
         let ns = error as NSError
-        if ns.code != NSURLErrorCancelled {
-            if let url = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
-               applicationBrowserURLAllowed(url) { failedAddress = url }
+        if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled {
+            requestedAddress = nil
+            return
+        }
+        loading = false
+        failedAddress = browserRecoveryAddress(reported: ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
+                                               requested: requestedAddress, current: address)
+        requestedAddress = nil
+        pageFailure = true
+        if ns.domain == NSURLErrorDomain {
             switch ns.code {
             case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
                 message = "The internet connection was interrupted. Retry when connected."
@@ -529,6 +576,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             default:
                 message = "The page could not be loaded. Retry or use your external browser."
             }
+        } else {
+            message = "The website could not be displayed. Retry or use your external browser."
         }
     }
 
@@ -766,10 +815,10 @@ struct ApplicationBrowserView: View {
                     .disabled(!session.canGoForward).help("Forward (⌘])")
                     .keyboardShortcut("]", modifiers: .command)
                 Button {
-                    if session.loading { session.webView.stopLoading(); session.refreshState() }
+                    if session.loading || session.trackerProtectionUpdating { session.stopPage() }
                     else { requestPageReset(.reload) }
-                } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
-                    .help(session.loading ? "Stop loading" : "Reload")
+                } label: { Image(systemName: session.loading || session.trackerProtectionUpdating ? "xmark" : "arrow.clockwise") }
+                    .help(session.loading || session.trackerProtectionUpdating ? "Stop loading" : "Reload")
                 HStack(spacing: 7) {
                     Button { showSessionInformation.toggle() } label: {
                         Image(systemName: session.persistent ? "globe" : "eye.slash")
@@ -823,8 +872,9 @@ struct ApplicationBrowserView: View {
                 .help(session.address.absoluteString)
                 if !focusMode {
                 Button {
-                    if session.address != session.originalURL { confirmReturnToJob = true }
-                    else { session.retryPage() }
+                    if session.address != session.originalURL || session.webView.url != nil {
+                        confirmReturnToJob = true
+                    } else { session.navigate(session.originalURL.absoluteString) }
                 } label: { Image(systemName: "house") }
                     .help("Return to the original job application")
                     .confirmationDialog("Return to the original application?", isPresented: $confirmReturnToJob) {
@@ -1051,8 +1101,13 @@ struct ApplicationBrowserView: View {
                 HStack {
                     Label(message, systemImage: "info.circle").font(.sCallout)
                     Spacer()
-                    Button("Retry") { requestPageReset(.freshPage) }
-                    Button("Dismiss") { session.message = nil }
+                    if session.pageFailure {
+                        Button("Retry") { requestPageReset(.freshPage) }
+                        Button("External browser") {
+                            model.openApplicationInExternalBrowser(session.externalAddress, job: job)
+                        }
+                    }
+                    Button("Dismiss") { session.dismissPageMessage() }
                 }.padding(10).background(Color.orange.opacity(0.12))
             }
             if let status = session.downloadStatus {

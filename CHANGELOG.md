@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.22 — Dec 16, 2026
+- **More reliable page recovery.** Track the current WebKit navigation and ignore stale completion/failure callbacks, distinguish cancellation from failure, retain the requested or failed destination, and offer fresh GET retry or external-browser fallback only for page failures.
+- **Navigation fixes.** Stop also cancels pending initial navigation while optional protection is preparing. Home always returns to the original application, with confirmation before discarding a loaded page.
+- Added regression coverage for choosing an eligible recovery address. macOS build and real-world validation remain pending.
+
 ## 2.4.21 — Dec 16, 2026
 - **Improved application assistant.** Preserve separate edited drafts while switching questions and reopening the assistant in the same browser window. Clearly identify edited answers, display word and character counts, and confirm before resetting an individual draft.
 - **Privacy.** Drafts remain in memory only and are discarded when the browser window closes. Existing saved answers are not overwritten.

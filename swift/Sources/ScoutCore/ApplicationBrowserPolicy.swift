@@ -81,3 +81,10 @@ public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowSc
 public func applicationBrowserBlankPopupAddress(_ url: URL) -> Bool {
     url.absoluteString == "about:blank"
 }
+
+
+/// Never retry an unsafe reported URL. Prefer the actual failed HTTPS
+/// destination, then the explicitly requested page, then the current page.
+public func browserRecoveryAddress(reported: URL?, requested: URL?, current: URL) -> URL? {
+    [reported, requested, Optional(current)].compactMap { $0 }.first(where: applicationBrowserURLAllowed)
+}

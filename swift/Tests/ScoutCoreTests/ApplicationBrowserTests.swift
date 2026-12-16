@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testRecoveryAddress() throws {
+        let current = try XCTUnwrap(URL(string: "https://example.com/current"))
+        let requested = try XCTUnwrap(URL(string: "https://example.com/request"))
+        let reported = try XCTUnwrap(URL(string: "https://example.com/redirect"))
+        let unsafe = try XCTUnwrap(URL(string: "http://example.com/"))
+        XCTAssertEqual(browserRecoveryAddress(reported: reported, requested: requested, current: current), reported)
+        XCTAssertEqual(browserRecoveryAddress(reported: unsafe, requested: requested, current: current), requested)
+        XCTAssertEqual(browserRecoveryAddress(reported: nil, requested: nil, current: current), current)
+        XCTAssertNil(browserRecoveryAddress(reported: unsafe, requested: nil, current: unsafe))
+    }
+
     func testNavigationProtectionPreferences() throws {
         var settings = Settings()
         XCTAssertTrue(settings.browserConfirmReload)
