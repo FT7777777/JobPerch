@@ -11,7 +11,12 @@ public func closedReason(_ desc: String) -> String {
 
 // MARK: - Scams
 
+let privateCodeWarning = "asks you to hand over a private login code"
+let earningsWarning = "asks for payment to release earnings"
+
 private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
+    (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:send|text|forward|give|share)\s+(?:me|us|your recruiter|the recruiter)\s+(?:your |the |a )?(?:one[- ]time (?:password|passcode|code)|otp|(?:verification|login|security|2fa|authentication) code)\b"#, anyOf: ["code", "otp", "password"]), 5, privateCodeWarning),
+    (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:pay|deposit|transfer|top up)\s+(?:a |the |your )?(?:\$[\d,.]+|(?:withdrawal |processing |release |activation )?fee|funds|money|balance|usdt|crypto)\s+(?:in order )?to\s+(?:withdraw|unlock|release|cash out|access)\s+(?:your |the )?(?:earnings|commission|salary|paycheck|funds|wages|balance|profits|payout)\b"#, anyOf: ["withdraw", "unlock", "release", "cash out", "access"]), 5, earningsWarning),
     (Rx(#"(?i)(interview|recruiter|hiring manager|contact|reach out|message)[^.]{0,60}\b(telegram|whatsapp|signal app|google hangouts|wire app)\b|\b(telegram|whatsapp|google hangouts|wire app)\b[^.]{0,40}(interview|recruiter|hiring manager)|interview (will be )?(conducted )?(via|over|by) (text|chat|im|instant message)"#, anyOf: ["telegram", "whatsapp", "signal app", "hangouts", "wire app", "interview"]), 3, "interviews over chat apps"),
     (Rx(#"(?i)(send (you )?a check|deposit (the|a|your) check|cashier'?s check|mobile deposit|reimburse(d)? (you )?for (your )?equipment)"#, anyOf: ["check", "deposit", "reimburse"]), 3, "check-deposit scheme"),
     (Rx(#"(?i)(purchase|buy) (your own |the |necessary )?(equipment|software|laptop|supplies|gift cards?)"#, anyOf: ["purchase", "buy"]), 3, "asks you to buy equipment"),
@@ -41,7 +46,8 @@ private let reMoneyRange = Rx(#"(?i)\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?
 
 /// The scam score (0 = no warning signs) and reasons. 3 or more drops a job-board listing.
 public func scamScore(title: String, desc: String, company: String, pay: String, category: String) -> (score: Int, why: [String]) {
-    let text = Rx.prepare(title + " \n " + desc)
+    let raw = title + " \n " + desc
+    let text = Rx.prepare(raw.contains("\u{200B}") || raw.contains("\u{2060}") ? raw.replacingOccurrences(of: "\u{200B}", with: "").replacingOccurrences(of: "\u{2060}", with: "") : raw)
     let low = LowerText(text)
     var score = 0
     var why: [String] = []
@@ -160,20 +166,16 @@ let impersonatedBrands = ["amazon", "apple", "google", "microsoft", "meta", "fac
 /// Letters-only lowercase, for comparing a company name with a link.
 func squash(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
 
-/// Does this link look like it belongs to this company (its name appears in the host or the hiring-site path)?
+/// Compare the employer to the domain or hiring tenant, never arbitrary URL text.
 public func linkMatchesCompany(_ link: String, _ company: String) -> Bool {
-    guard let u = URL(string: link) else { return false }
     let words = company.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count >= 3 && !["inc", "llc", "corp", "the", "and", "group", "company", "holdings", "services"].contains($0) }
     guard !words.isEmpty else { return false }
-    let hay = squash((u.host ?? "") + u.path)
-    let full = squash(words.joined())
-    if hay.contains(full.prefix(12)) { return true }
-    return words.contains { $0.count >= 4 && hay.contains($0) } || hay.contains(squash(String(words[0].prefix(5))))
+    return employerDestinationMatches(link, name: words.joined())
 }
 
 /// A brand name used by a listing that doesn't link to the brand's own hiring site.
 public func impersonation(company: String, applyLink: String) -> String? {
-    let c = company.lowercased()
+    let c = company.trimmed.lowercased()
     guard let brand = impersonatedBrands.first(where: { c == $0 || c.hasPrefix($0 + " ") || c.hasPrefix($0 + ",") }) else { return nil }
     return linkMatchesCompany(applyLink, brand) ? nil : "claims to be \(company) but doesn't link to its hiring site"
 }
@@ -196,7 +198,9 @@ public func verification(_ j: Job) -> String? {
     if !j.followUrl.isEmpty, companyBoardLink(j.followUrl) != nil, linkMatchesCompany(j.followUrl, j.company) {
         return "Links to \(j.company)'s own hiring site (\(via))"
     }
-    if !j.followUrl.isEmpty, !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company) {
+    if !j.followUrl.isEmpty, !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company),
+       let h = URL(string: j.followUrl)?.host?.lowercased(),
+       officialEmployers.contains(where: { e in e.domains.contains { h == $0 || h.hasSuffix("." + $0) } }) {
         return "Links to \(j.company)'s own website"
     }
     return nil
