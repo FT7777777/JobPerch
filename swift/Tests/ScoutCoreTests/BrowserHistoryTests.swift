@@ -30,7 +30,7 @@ final class BrowserHistoryTests: XCTestCase {
         var settings = Settings()
         XCTAssertTrue(settings.rememberBrowserSessions)
         XCTAssertTrue(settings.rememberBrowserHistory)
-        XCTAssertFalse(settings.useApplicationBrowser)
+        XCTAssertTrue(settings.useApplicationBrowser)
         settings.rememberBrowserSessions = false
         settings.rememberBrowserHistory = false
         let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))

@@ -951,6 +951,17 @@ final class AppModel {
         }
     }
 
+    func applyInSafari(_ job: Job) {
+        guard let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) else {
+            show("This application address is not a supported HTTPS link")
+            return
+        }
+        warnAboutRepeatApplication(job)
+        if applyStarted[job.id] == nil { applyStarted[job.id] = Date() }
+        openApplicationInSafari(url, job: job)
+        if settings.markAppliedOnApply && !isApplied(job) { markApplied(job) }
+    }
+
     func openApplicationInSafari(_ url: URL, job: Job) {
         guard applicationBrowserURLAllowed(url) else { show("This application address is not a supported HTTPS link"); return }
         if !isApplied(job) && !settings.markAppliedOnApply { lastApplyClick = (job, Date()) }
@@ -974,12 +985,15 @@ final class AppModel {
         controller.window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Apply: opens the employer's page, and marks the job applied if you turned that on.
-    func apply(_ j: Job) {
-        // A heads-up before applying twice to the same job (often a repost under a new listing).
+    private func warnAboutRepeatApplication(_ j: Job) {
         if !isApplied(j), let prev = sameJobApplied(j, in: Array(state.tracker.values)) {
             show("Heads up: you applied to \(prev.job.title) at \(prev.job.company) " + prev.applied.formatted(.relative(presentation: .named)) + ". This may be the same job")
         }
+    }
+
+    /// Apply: opens the employer's page, and marks the job applied if you turned that on.
+    func apply(_ j: Job) {
+        warnAboutRepeatApplication(j)
         if settings.useApplicationBrowser {
             guard !clearingBrowserData else { show("Browser data is being cleared. Try again shortly."); return }
             guard let url = URL(string: j.applyURL), applicationBrowserURLAllowed(url) else {

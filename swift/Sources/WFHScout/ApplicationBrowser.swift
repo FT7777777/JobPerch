@@ -102,6 +102,16 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         webView.uiDelegate = nil
     }
 
+    func findText(_ text: String, backwards: Bool, completion: @escaping (Bool) -> Void) {
+        guard !closed, !text.isEmpty else { completion(false); return }
+        let configuration = WKFindConfiguration()
+        configuration.backwards = backwards
+        configuration.wraps = true
+        webView.find(text, configuration: configuration) { result in
+            completion(result.matchFound)
+        }
+    }
+
     func setZoom(_ value: Double) {
         zoom = min(2, max(0.5, value))
         webView.pageZoom = CGFloat(zoom)
@@ -241,10 +251,40 @@ struct ApplicationBrowserView: View {
     @State private var showHistory = false
     @State private var historyQuery = ""
     @State private var addressText = ""
+    @State private var showFind = false
+    @State private var findQuery = ""
+    @State private var findStatus = ""
     @FocusState private var editingAddress: Bool
+    @FocusState private var editingFind: Bool
+
+    private func find(backwards: Bool = false) {
+        let query = findQuery
+        guard !query.isEmpty else { findStatus = ""; return }
+        session.findText(query, backwards: backwards) { found in
+            guard findQuery == query else { return }
+            findStatus = found ? "Match found" : "No matches"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button {
+                    session.webView.window?.performClose(nil)
+                } label: { Label("Back to jobs", systemImage: "xmark.circle.fill") }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut("w", modifiers: .command)
+                    .help("Close application browser and return to WFHbook (⌘W)")
+                Text(job.company).font(.sHeadline).lineLimit(1)
+                Spacer(minLength: 8)
+                Button {
+                    model.openApplicationInSafari(session.address, job: job)
+                } label: { Label("Open in Safari", systemImage: "safari") }
+                    .help("Continue in Safari; form contents and logins may not transfer")
+                Button { model.markApplied(job) } label: {
+                    Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: "checkmark.circle")
+                }.disabled(model.isApplied(job))
+            }.padding(.horizontal, 12).padding(.top, 12)
             HStack(spacing: 10) {
                 Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
                     .disabled(!session.canGoBack).help("Back")
@@ -322,11 +362,26 @@ struct ApplicationBrowserView: View {
                     .fixedSize()
                     .help("Page zoom and browser tools")
                 Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
-                Button { model.openApplicationInSafari(session.address, job: job) } label: {
-                    Label("Open in Safari", systemImage: "safari")
-                }.buttonStyle(.borderedProminent)
+                Button { showFind.toggle(); editingFind = showFind } label: { Image(systemName: "magnifyingglass") }
+                    .keyboardShortcut("f", modifiers: .command).help("Find on page (⌘F)")
             }
             .padding(12)
+            if showFind {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Find on page", text: $findQuery)
+                        .textFieldStyle(.roundedBorder).focused($editingFind)
+                        .onSubmit { find() }
+                        .onChange(of: findQuery) { _, _ in findStatus = "" }
+                    Text(findStatus).font(.sCaption).foregroundStyle(.secondary)
+                    Button { find(backwards: true) } label: { Image(systemName: "chevron.up") }
+                        .disabled(findQuery.isEmpty).help("Previous match")
+                    Button { find() } label: { Image(systemName: "chevron.down") }
+                        .disabled(findQuery.isEmpty).help("Next match")
+                    Button { showFind = false; editingFind = false } label: { Image(systemName: "xmark") }
+                        .help("Close find bar")
+                }.padding(.horizontal, 12).padding(.bottom, 8)
+            }
             if session.loading {
                 ProgressView(value: session.loadProgress).progressViewStyle(.linear)
                     .accessibilityLabel("Page loading progress")
@@ -384,6 +439,10 @@ struct ApplicationBrowserView: View {
             }
         }
         .onAppear { addressText = session.address.absoluteString }
+        .background {
+            Button("") { editingAddress = true }.keyboardShortcut("l", modifiers: .command).hidden()
+            Button("") { session.webView.reload() }.keyboardShortcut("r", modifiers: .command).hidden()
+        }
         .onChange(of: session.address) { _, url in
             if !editingAddress { addressText = url.absoluteString }
         }

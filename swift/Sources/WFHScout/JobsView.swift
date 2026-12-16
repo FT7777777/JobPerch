@@ -367,7 +367,11 @@ struct JobRow: View {
                             .font(.sHeadline).frame(minWidth: 96)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                        .help("Open the application link in your browser.\n" + j.applyURL)
+                        .help((s.useApplicationBrowser ? "Open in the WFHbook application browser." : "Open in your selected external browser.") + "\n" + j.applyURL)
+                    Button { model.applyInSafari(j) } label: { Image(systemName: "safari") }
+                        .controlSize(.large)
+                        .help("Open application in Safari (Bitwarden and Safari extensions)")
+                        .accessibilityLabel("Open application in Safari")
                     Button { model.toggleSaved(j) } label: {
                         Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
                             .symbolEffect(.bounce, value: !reduceMotion && model.isSaved(j))
@@ -435,6 +439,7 @@ struct JobRow: View {
         .help(jobHoverSummary(j) + "\n\nClick to " + (expanded ? "hide" : "show") + " job details.")
         .contextMenu {
             Button("Apply") { model.apply(j) }
+            Button("Open application in Safari") { model.applyInSafari(j) }
             Button(model.isSaved(j) ? "Remove from Saved" : "Save to apply later") { model.toggleSaved(j) }
             Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
             Divider()
@@ -1191,6 +1196,8 @@ struct ApplyModeView: View {
                     Button { if !model.isApplied(j) { model.markApplied(j); applied += 1 } else { skipped += 1 }; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
                     AnswersMenu(job: j).fixedSize()
+                    Button { model.applyInSafari(j); opened = true } label: { Image(systemName: "safari") }
+                        .help("Open application in Safari").accessibilityLabel("Open application in Safari")
                     Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sTitle3.bold()).frame(minWidth: 120) }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
                 }
@@ -1324,6 +1331,8 @@ struct TopPicks: View {
                             HStack {
                                 Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
                                     .buttonStyle(.borderedProminent).controlSize(.large)
+                                Button { model.applyInSafari(j) } label: { Image(systemName: "safari") }
+                                    .help("Open application in Safari").accessibilityLabel("Open application in Safari")
                                 Button { model.toggleSaved(j) } label: {
                                     Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
                                 }.help(model.isSaved(j) ? "Remove from Saved" : "Save for later")

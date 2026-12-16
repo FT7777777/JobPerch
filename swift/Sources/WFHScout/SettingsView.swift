@@ -284,8 +284,8 @@ struct BehaviorSettings: View {
         Form {
             Section("Applying") {
                 Toggle("Use the in-app application browser", isOn: model.binding(\.useApplicationBrowser))
-                    .help("Off by default. Opens a separate WebKit window for Apply links only.")
-                Text("Safari keeps your Bitwarden, ad blockers and existing sign-ins. The in-app browser has its own website sessions and does not share Safari extensions.")
+                    .help("On by default. Turn off to use your selected external browser for Apply links.")
+                Text("Apply opens inside WFHbook by default. The Safari button bypasses that preference so you can use Bitwarden, ad blockers and existing Safari sign-ins whenever needed.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Picker("External browser", selection: model.binding(\.openLinksWith)) {
                     Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")

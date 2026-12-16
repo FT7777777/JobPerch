@@ -4,21 +4,24 @@ import XCTest
 final class ApplicationBrowserTests: XCTestCase {
     func testDefaultsAndMigration() throws {
         XCTAssertEqual(Settings().openLinksWith, "safari")
-        XCTAssertFalse(Settings().useApplicationBrowser)
+        XCTAssertTrue(Settings().useApplicationBrowser)
         let old = try JSONDecoder().decode(Settings.self, from: Data(#"{"openLinksWith":"default"}"#.utf8))
         XCTAssertEqual(old.openLinksWith, "safari")
-        XCTAssertFalse(old.useApplicationBrowser)
+        XCTAssertTrue(old.useApplicationBrowser)
         let chrome = try JSONDecoder().decode(Settings.self, from: Data(#"{"openLinksWith":"chrome"}"#.utf8))
         XCTAssertEqual(chrome.openLinksWith, "chrome")
+        XCTAssertFalse(chrome.useApplicationBrowser)
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data(#"{"openLinksWith":"safari","useApplicationBrowser":false,"v240":true}"#.utf8))
+        XCTAssertTrue(legacy.useApplicationBrowser)
     }
 
     func testExplicitChoicePersists() throws {
         var settings = Settings()
         settings.openLinksWith = "default"
-        settings.useApplicationBrowser = true
+        settings.useApplicationBrowser = false
         let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(decoded.openLinksWith, "default")
-        XCTAssertTrue(decoded.useApplicationBrowser)
+        XCTAssertFalse(decoded.useApplicationBrowser)
     }
 
     func testNavigationRestrictions() throws {

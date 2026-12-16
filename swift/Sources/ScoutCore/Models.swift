@@ -314,7 +314,7 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Browser for Apply links: default, Safari, Chrome, Firefox, Edge, Brave or Arc.
     public var openLinksWith: String = "safari"
     /// Optional embedded application browser; external links remain in the selected browser.
-    public var useApplicationBrowser: Bool = false
+    public var useApplicationBrowser: Bool = true
     public var rememberBrowserSessions: Bool = true
     public var rememberBrowserHistory: Bool = true
     /// Page shown when the app opens.
@@ -435,7 +435,7 @@ public struct Settings: Codable, Hashable, Sendable {
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
-        case autoSearch, autoTime, useApplicationBrowser, v240, rememberBrowserSessions, rememberBrowserHistory
+        case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -479,7 +479,11 @@ public struct Settings: Codable, Hashable, Sendable {
         markAppliedOnApply = v(.markAppliedOnApply, base.markAppliedOnApply)
         openLinksWith = v(.openLinksWith, base.openLinksWith)
         if !v(.v240, false) && openLinksWith == "default" { openLinksWith = "safari" }
-        useApplicationBrowser = v(.useApplicationBrowser, false)
+        useApplicationBrowser = v(.useApplicationBrowser, base.useApplicationBrowser)
+        if !v(.v243, false) {
+            useApplicationBrowser = openLinksWith == "safari" || openLinksWith == "default"
+                || v(.useApplicationBrowser, false)
+        }
         rememberBrowserSessions = v(.rememberBrowserSessions, true)
         rememberBrowserHistory = v(.rememberBrowserHistory, true)
         startPage = v(.startPage, base.startPage)
@@ -581,6 +585,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(rememberBrowserSessions, forKey: .rememberBrowserSessions)
         try c.encode(rememberBrowserHistory, forKey: .rememberBrowserHistory)
         try c.encode(true, forKey: .v240)
+        try c.encode(true, forKey: .v243)
         try c.encode(startPage, forKey: .startPage)
         try c.encode(autoHideAppliedDays, forKey: .autoHideAppliedDays)
         try c.encode(textSize, forKey: .textSize)

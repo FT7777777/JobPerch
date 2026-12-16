@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.3 — Dec 16, 2026
+- **In-app browser by default.** Apply opens the WFHbook browser. Turn it off in Settings → Apply & links to use your preferred external browser. Existing Safari/system-default settings migrate once; explicitly selected other browsers are respected.
+- **One-click Safari bypass.** A Safari button on job cards, Top Picks, Today, Apply Mode and in the browser itself opens the application without changing your preference.
+- **Easy exit.** A prominent Back to jobs button closes the application window, and ⌘W also closes it. The original job list stays open.
+- **Find on page.** Search application pages with ⌘F, previous/next matches, and a no-match indicator. ⌘L focuses the address bar; ⌘R reloads the page.
+- Updated default and migration regression tests; preserves history, persistent website sessions and privacy settings. Safari extensions and in-progress form contents do not automatically transfer.
+
 ## 2.4.2 — Dec 16, 2026
 - **Better browser controls.** Real page loading progress, page title and destination display, zoom from 50% to 200%, copy address and reload without cache. Address field no longer immediately discards typed text when losing focus.
 - **Searchable history.** Filter saved pages by domain or URL text and remove individual entries without clearing everything.

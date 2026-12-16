@@ -210,8 +210,12 @@ struct TodayView: View {
                         Text(j.title).font(.sHeadline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.sCaption.bold()).foregroundStyle(.green) }
                         Spacer(minLength: 0)
-                        Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
-                            .buttonStyle(.borderedProminent).controlSize(.large)
+                        HStack(spacing: 6) {
+                            Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
+                                .buttonStyle(.borderedProminent).controlSize(.large)
+                            Button { model.applyInSafari(j) } label: { Image(systemName: "safari") }
+                                .help("Open application in Safari").accessibilityLabel("Open application in Safari")
+                        }
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
