@@ -41,10 +41,11 @@ private let reMoneyRange = Rx(#"(?i)\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?
 
 /// The scam score (0 = no warning signs) and reasons. 3 or more drops a job-board listing.
 public func scamScore(title: String, desc: String, company: String, pay: String, category: String) -> (score: Int, why: [String]) {
-    let text = title + " \n " + desc
+    let text = Rx.prepare(title + " \n " + desc)
+    let low = LowerText(text)
     var score = 0
     var why: [String] = []
-    for s in scamSignals where s.re.matches(text) {
+    for s in scamSignals where s.re.matches(text, lower: low) {
         score += s.weight
         why.append(s.why)
     }

@@ -192,6 +192,25 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testPatternHints() {
+        XCTAssertEqual(Rx.deriveHints(#"(?i)\b(five9)(\b|\W|$)"#), ["five9"])
+        XCTAssertEqual(Rx.deriveHints(#"(?i)\b(athena(health|one)?)(\b|\W|$)"#), ["athena"])
+        XCTAssertEqual(Rx.deriveHints(#"(?i)(send (you )?a check|cashier'?s check|mobile deposit)"#), ["send ", "cashier", "mobile deposit"])
+        // Not safe to skip: an optional group, a second top-level choice, a short or pattern-like start, or case-sensitive.
+        XCTAssertNil(Rx.deriveHints(#"(?i)\b(ms |microsoft )?excel"#))
+        XCTAssertNil(Rx.deriveHints(#"(?i)(telegram)\b|\b(whatsapp)"#))
+        XCTAssertNil(Rx.deriveHints(#"(?i)\b(us|usa)\b"#))
+        XCTAssertNil(Rx.deriveHints(#"(?i)\b[\w.+-]+@gmail\.com"#))
+        XCTAssertNil(Rx.deriveHints(#"\b(Remote)\b"#))
+        // Hints never change the answer.
+        let re = Rx(#"(?i)\b(quickbooks|five9)(\b|\W|$)"#)
+        for t in ["Uses QuickBooks daily", "FIVE9 dialer", "no tools here", "quick books"] {
+            XCTAssertEqual(re.matches(t, lower: LowerText(t)), re.matches(t), t)
+        }
+        XCTAssertTrue(LowerText("Hello WORLD").contains("world"))
+        XCTAssertFalse(LowerText("Hello").contains("hello world"))
+    }
+
     func testRequirementItems() {
         let html = "<p>You'll help members and meet the requirements of our clients.</p><h3>Responsibilities</h3><ul><li>Answer calls</li><li>Explain benefits to members</li></ul>"
             + "<h3>Requirements:</h3><ul><li>High school diploma or GED</li><li>1 - 2 years of customer service experience</li><li>Comfortable with Zendesk and Salesforce</li><li>A quiet, dedicated workspace</li></ul><h3>Benefits</h3><ul><li>Health insurance</li></ul>"

@@ -222,9 +222,11 @@ private let reDegreeReq = Rx(#"(?i)(bachelor'?s?|associate'?s? degree|b\.?a\.?/b
 private let reDegreeAlt = Rx(#"(?i)(or equivalent (work )?experience|or equivalent combination|degree (is )?preferred|preferred:? .{0,40}degree|in lieu of (a )?degree|degree or equivalent)"#)
 private let reHighSchool = Rx(#"(?i)(high school diploma|\bged\b|high school education|hs diploma|no degree)"#)
 
-public func degreeStatus(_ desc: String) -> String {
-    if reDegreeReq.matches(desc) && !reDegreeAlt.matches(desc) { return "Degree required" }
-    if reDegreeReq.matches(desc) { return "Degree preferred / or experience" }
+public func degreeStatus(_ raw: String) -> String {
+    let desc = Rx.prepare(raw)
+    let req = reDegreeReq.matches(desc)
+    if req && !reDegreeAlt.matches(desc) { return "Degree required" }
+    if req { return "Degree preferred / or experience" }
     if reHighSchool.matches(desc) { return "No degree required" }
     return "Degree not stated"
 }

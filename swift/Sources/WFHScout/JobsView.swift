@@ -409,7 +409,17 @@ struct JobFact: Identifiable {
 }
 
 /// A job's key facts in plain words.
+/// A job's info line. Kept per job until your data or settings change, since rows redraw often.
 @MainActor func facts(_ j: Job, _ s: ScoutSettings, _ model: AppModel) -> [JobFact] {
+    let key = model.reloads &* 1_000_003 &+ model.settingsRev
+    if model.factsCache.key != key { model.factsCache = (key, [:]) }
+    if let f = model.factsCache.map[j.id] { return f }
+    let f = computeFacts(j, s, model)
+    model.factsCache.map[j.id] = f
+    return f
+}
+
+@MainActor private func computeFacts(_ j: Job, _ s: ScoutSettings, _ model: AppModel) -> [JobFact] {
     var f: [JobFact] = []
     let plain = Color.primary.opacity(0.8)
     if s.showPay && !j.pay.isEmpty { f.append(JobFact(icon: "dollarsign.circle", text: payText(j, s.payDisplay), color: .green)) }

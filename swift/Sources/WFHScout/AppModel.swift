@@ -19,6 +19,10 @@ final class AppModel {
     @ObservationIgnored let listCache = ListCache()
     /// Each job's searchable text, kept until the results change (see `searchText`).
     @ObservationIgnored var searchTextCache: (key: Int, map: [String: String]) = (-1, [:])
+    /// Each job's info line, kept until your data or settings change (see `facts`).
+    @ObservationIgnored var factsCache: (key: Int, map: [String: [JobFact]]) = (-1, [:])
+    /// Goes up whenever a setting changes.
+    @ObservationIgnored var settingsRev = 0
     /// Goes up every time saved data is reloaded (so cached views know to refresh).
     @ObservationIgnored var reloads = 0
     /// The page showing in the window.
@@ -380,6 +384,7 @@ final class AppModel {
         let old = state.settings
         state.settings = s
         guard s != old else { return }
+        settingsRev += 1
         store.write { _, st, _ in st.settings = s }
         store.persistSoon()   // sliders and toggles can change many times a second
         Home.set(s.homeState)

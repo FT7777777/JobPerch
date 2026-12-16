@@ -91,9 +91,10 @@ let skillDefs: [(name: String, re: Rx)] = [
 private let reEpicHint = Rx(#"(?i)\bepic\b.{0,40}(system|emr|ehr|software|experience|certif|cadence|prelude|resolute)|(experience|knowledge|proficien\w*) (in|with) epic\b"#)
 
 /// The known skills mentioned in a text, sorted.
-public func findSkills(_ text: String) -> [String] {
-    skillDefs.filter { d in
-        if d.name == "Epic" && !reEpicHint.matches(text) { return false }   // "epic" is a common word
-        return d.re.matches(text)
+public func findSkills(_ raw: String) -> [String] {
+    let text = Rx.prepare(raw), low = LowerText(raw)
+    return skillDefs.filter { d in
+        guard d.re.matches(text, lower: low) else { return false }
+        return d.name != "Epic" || reEpicHint.matches(text)   // "epic" is a common word
     }.map(\.name).sorted()
 }

@@ -112,7 +112,8 @@ private func titleCase(_ s: String) -> String { s.prefix(1).uppercased() + s.dro
 
 /// Pulls requirements, schedule, setup and benefits out of a full job posting.
 public func jobRequirements(_ desc: String) -> JobReqs {
-    let d = String(desc.prefix(25_000))
+    let d = Rx.prepare(String(desc.prefix(25_000)))
+    let low = LowerText(d)
     var r = JobReqs()
     // Experience: the first "N years of … experience".
     if let g = reYearsExp.groups(d), let n = Int(g[1]), n > 0, n <= 20 {
@@ -122,9 +123,9 @@ public func jobRequirements(_ desc: String) -> JobReqs {
         let what = (before.isEmpty ? after : before).prefix(3).joined(separator: " ")
         r.experience.append("\(n)+ \(unit) of experience" + (what.isEmpty ? "" : " (\(what))"))
     }
-    for x in expRules where x.re.matches(d) && r.experience.isEmpty { r.experience.append(x.label) }
+    for x in expRules where r.experience.isEmpty && x.re.matches(d, lower: low) { r.experience.append(x.label) }
     // Schedule.
-    for x in scheduleRules where x.re.matches(d) {
+    for x in scheduleRules where x.re.matches(d, lower: low) {
         if x.label == "Night shift" && r.schedule.contains("Overnight shift") { continue }
         r.schedule.append(x.label)
     }
@@ -143,7 +144,7 @@ public func jobRequirements(_ desc: String) -> JobReqs {
         if let b = Int(g[2]), b > a, b <= 60 { r.schedule.append("\(a)–\(b) hrs/week") } else { r.schedule.append("\(a) hrs/week") }
     }
     // Setup.
-    for x in setupRules where x.re.matches(d) { r.setup.append(x.label) }
+    for x in setupRules where x.re.matches(d, lower: low) { r.setup.append(x.label) }
     if r.setup.contains("Equipment provided") { r.setup.removeAll { $0 == "Your own computer" } }
     if let g = reMbps.groups(d), let n = Int(g[1]), n >= 5, n <= 1000 { r.setup.append("\(n)+ Mbps internet") }
     // Other requirements.
@@ -158,12 +159,12 @@ public func jobRequirements(_ desc: String) -> JobReqs {
         if !langs.contains(l) { langs.append(l) }
     }
     if !langs.isEmpty { r.other.append("Speaks " + langs.prefix(3).joined(separator: ", ")) }
-    for x in otherRules where x.re.matches(d) { r.other.append(x.label) }
+    for x in otherRules where x.re.matches(d, lower: low) { r.other.append(x.label) }
     // Benefits.
     if reNoBenefits.matches(d) {
         r.benefits.append("No benefits")
     } else {
-        for x in benefitRules where x.re.matches(d) { r.benefits.append(x.label) }
+        for x in benefitRules where x.re.matches(d, lower: low) { r.benefits.append(x.label) }
     }
     return r
 }
