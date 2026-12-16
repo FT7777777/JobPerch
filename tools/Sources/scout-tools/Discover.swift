@@ -368,6 +368,7 @@ func discover() {
         let fallback = h.ats == "Workday" ? (h.token.split(separator: ".").first.map(String.init) ?? h.token) : h.token
         let name = (r.name.flatMap { $0.isEmpty ? nil : $0 } ?? (given.isEmpty ? fallback : given)).trimmingCharacters(in: .whitespaces)
         if r.total < 3 || r.usRemote < 1 || reGeneric.matches(name) { continue }        // established employers with US-remote openings
+        if foreignOnly(name) || url.contains("-CA/") || url.hasSuffix("-CA") { continue }   // "Sodexo Canada Ltd", ".../fr-CA/NAV_Careers"
         if known.contains(name.lowercased()) || known.contains(url.lowercased()) { continue }   // already built into the app
         let sig = signals[name.lowercased()] ?? signals[(found[h] ?? "").lowercased()] ?? Signals()
         let prev = oldCompanies.first { str($0["atsUrl"]) == url } ?? [:]

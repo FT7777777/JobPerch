@@ -39,13 +39,20 @@ func boardURL(_ h: Hit) -> String {
 }
 
 private let reRemote = Rx("(?i)\\b(remote|work from home|anywhere)\\b")
-private let reForeign = Rx("(?i)\\b(canada|mexico|india|philippines|united kingdom|uk|ireland|germany|poland|brazil|colombia|argentina|europe|emea|apac|latam|australia|spain|portugal|netherlands|france)\\b")
-private let reUS = Rx("(?i)\\b(united states|usa|u\\.s\\.|us|nationwide|anywhere in the us)\\b|, [A-Z]{2}\\b")
+// The same location patterns the app uses (swift/Sources/ScoutCore/Filters.swift), so the list and the app agree.
+private let reForeign = Rx(#"(?i)\b(canada|mexico|india|philippines|united kingdom|\buk\b|ireland|germany|poland|brazil|colombia|costa rica|argentina|south africa|australia|singapore|japan|china|spain|portugal|netherlands|france|romania|egypt|kenya|nigeria|jamaica|honduras|guatemala|el salvador|dominican|latam|emea|apac|europe)\b"#)
+private let reUS = Rx(#"(?i)\b(united states|usa|u\.s\.a?\.?|\bus\b|nationwide|anywhere in the (us|u\.s\.|united states))"#)
+let reForeignPlace = Rx(#"(?i)\b(ontario|british columbia|alberta|qu[eé]bec|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland|prince edward island|yukon|nunavut|northwest territories|toronto|vancouver|montr[eé]al|calgary|ottawa|edmonton|winnipeg|halifax|mississauga|brampton|hamilton, on|kitchener|waterloo, on|victoria, bc|surrey, bc|burnaby|mexico city|ciudad de m[eé]xico|guadalajara|monterrey|tijuana|bogot[aá]|medell[ií]n|manila|cebu|makati|quezon city|bangalore|bengaluru|hyderabad|pune|chennai|mumbai|noida|gurgaon|gurugram|london, uk|dublin|berlin|warsaw|krak[oó]w|lisbon|madrid|barcelona|s[aã]o paulo|buenos aires|lima, peru|santiago, chile|cairo|nairobi|lagos|johannesburg|cape town)\b|(?-i:,\s*(ON|BC|AB|QC|MB|SK|NS|NB|NL|PE)\b(?![\w-]))|\bcanadian\b"#)
+private let reUSOK = Rx(#"(?-i:\bUS\b|\bUSA\b)|(?i)(united states|\bu\.s\.(a\.)?|\busa\b|\bus[- ]based|\bus residents?|in the us\b|anywhere in the us|us or canada|canada or (the )?us|north america)"#)
+
+/// Another country, a Canadian province or a big foreign city, with no sign that US residents can apply.
+func foreignOnly(_ loc: String) -> Bool {
+    (reForeign.matches(loc) || reForeignPlace.matches(loc)) && !reUS.matches(loc) && !reUSOK.matches(loc)
+}
 
 func usRemote(_ loc: String, _ remoteFlag: Bool = false) -> Bool {
     if !(remoteFlag || reRemote.matches(loc)) { return false }
-    if reForeign.matches(loc) && !reUS.matches(loc) { return false }
-    return true
+    return !foreignOnly(loc)
 }
 
 /// Sample job titles per board, used to work out each company's industry.
@@ -78,7 +85,11 @@ func verify(_ h: Hit) -> (name: String?, total: Int, usRemote: Int) {
             let rt = str(j["remoteType"])
             return usRemote(str(j["locationsText"]) + " " + rt, rt.lowercased().contains("remote"))
         }
-        return (nil, int(all["total"]), max(usr, int(rem["total"]) > 0 && !posts.isEmpty ? 1 : 0))
+        // Workday often says only "Remote" or "3 Locations", so remote results count for one opening,
+        // unless most of them are plainly in another country (a Canadian employer's "Remote" means Canada).
+        let abroad = (dicts(all["jobPostings"]) + posts).filter { foreignOnly(str($0["locationsText"]) + " " + str($0["title"])) }.count
+        let mostlyAbroad = abroad * 2 >= max(1, dicts(all["jobPostings"]).count + posts.count)
+        return (nil, int(all["total"]), max(usr, int(rem["total"]) > 0 && !posts.isEmpty && !mostlyAbroad ? 1 : 0))
     case "Greenhouse":
         let jobs = dicts(dict(jget("https://boards-api.greenhouse.io/v1/boards/\(tok)/jobs"))["jobs"])
         let meta = dict(jget("https://boards-api.greenhouse.io/v1/boards/\(tok)"))

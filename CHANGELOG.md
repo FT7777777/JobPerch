@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.26 — Dec 16, 2026
+- **Faster searches: the shared list tidies itself.** WFHbook used to keep every company the shared list ever gave it, including ones whose hiring page closed, duplicate copies of the same company (one had 7), and Canadian employers whose "Remote" means remote in Canada. Now, when the daily list arrives, WFHbook removes shared-list companies the list has dropped. It never touches companies you added yourself, or any company you've favorited, saved a job from, or applied to.
+- **A better shared list.** The robot that builds it now uses the same location rules as the app (Canadian provinces and cities, "must live in Canada" and so on), so employers that only hire outside the US stay off the list.
+
 ## 2.3.25 — Dec 15, 2026
 - **Cleaner look, from screenshots of every page.**
   - When several achievements unlock at once, you get one popup ("12 achievements unlocked") instead of a line of them covering the corner of the window for a minute.

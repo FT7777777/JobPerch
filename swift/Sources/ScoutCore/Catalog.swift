@@ -61,6 +61,16 @@ public enum Catalog {
                 cs.append(n); added.append(c.name)
                 have.insert(c.name.lowercased()); have.insert(normURL(c.url))
             }
+            // Retire shared-list companies the list has dropped (hiring page closed, a duplicate, or found to hire
+            // only outside the US), so searches don't keep checking them. Companies you've used stay.
+            var mine = Set(state.favoriteCompanies.map { $0.lowercased() })
+            for t in state.tracker.values { mine.insert(t.job.company.lowercased()) }
+            for s in state.savedJobs.values { mine.insert(s.job.company.lowercased()) }
+            let gone = retiredCatalogCompanies(cs, listed: cat.companies, keep: mine)
+            if !gone.isEmpty {
+                cs.removeAll { gone.contains($0.id) }
+                state.bump(Counter.catalogRetired, by: gone.count)
+            }
             state.catalogUpdated = Date()
             state.bump(Counter.catalogAdded, by: added.count)
         }
@@ -86,4 +96,29 @@ public enum Catalog {
         for s in Discovery.sources(store) where byName[s.name] == nil { byName[s.name] = s; order.append(s.name) }
         return order.compactMap { byName[$0] }.filter { $0.enabled ?? true }
     }
+}
+
+/// IDs of shared-list companies on this Mac to remove: ones the shared list no longer has, and extra copies of the
+/// same company. Never your own companies, nor ones named in `keep` (favorites, saved jobs, applications).
+/// Does nothing when the downloaded list looks broken (fewer than 300 companies).
+public func retiredCatalogCompanies(_ cs: [Company], listed: [CatalogCompany], keep: Set<String>) -> Set<String> {
+    guard listed.count >= 300 else { return [] }
+    var urls = Set<String>()
+    for c in listed {
+        urls.insert(normURL(c.url))
+        if let a = c.atsUrl { urls.insert(normURL(a)) }
+    }
+    var gone = Set<String>()
+    var seen = Set<String>()
+    // Companies still on the list first, so a duplicate that's still listed is the copy that stays.
+    let fromList = cs.filter { $0.origin == "catalog" }
+    let ordered = fromList.filter { urls.contains(normURL($0.url)) || urls.contains(normURL($0.atsUrl)) }
+        + fromList.filter { !(urls.contains(normURL($0.url)) || urls.contains(normURL($0.atsUrl))) }
+    for c in ordered {
+        let name = c.name.lowercased()
+        if keep.contains(name) { seen.insert(name); continue }
+        let stillListed = urls.contains(normURL(c.url)) || urls.contains(normURL(c.atsUrl))
+        if !stillListed || seen.contains(name) { gone.insert(c.id) } else { seen.insert(name) }
+    }
+    return gone
 }

@@ -21,7 +21,7 @@ public struct Achievement: Identifiable, Sendable {
 
 /// Lifetime counters kept in `AppState.counters`.
 public enum Counter {
-    public static let jobsFound = "jobsFound", newJobs = "newJobs", autoAdded = "autoAdded", catalogAdded = "catalogAdded"
+    public static let jobsFound = "jobsFound", newJobs = "newJobs", autoAdded = "autoAdded", catalogAdded = "catalogAdded", catalogRetired = "catalogRetired"
     public static let myAdded = "myAdded", hidden = "hidden", trusted = "trusted", exports = "exports", stopped = "stopped"
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"

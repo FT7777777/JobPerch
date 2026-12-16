@@ -192,6 +192,27 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testRetiredCatalogCompanies() {
+        func co(_ id: String, _ name: String, _ url: String, _ origin: String = "catalog") -> Company {
+            Company(id: id, name: name, group: "Shared list", url: url, enabled: true, origin: origin)
+        }
+        // A healthy list: 300 filler companies plus the ones this test is about.
+        var listed = (0..<300).map { CatalogCompany(name: "Filler \($0)", url: "https://jobs.lever.co/filler\($0)") }
+        listed.append(CatalogCompany(name: "AbbVie", url: "https://jobs.smartrecruiters.com/AbbVie"))
+        listed.append(CatalogCompany(name: "Acme", url: "https://jobs.lever.co/acme"))
+        let mine = [
+            co("a1", "AbbVie", "https://jobs.smartrecruiters.com/abbvie"),     // listed (case doesn't matter)
+            co("a2", "AbbVie", "https://jobs.smartrecruiters.com/AbbVie2"),    // a second copy: goes
+            co("d1", "desjardins", "https://desjardins.wd10.myworkdayjobs.com/desjardins2"),   // dropped from the list: goes
+            co("f1", "Favco", "https://jobs.lever.co/favco"),                  // dropped, but you use it: stays
+            co("m1", "My Own", "https://example.com/careers", "manual"),      // yours: never touched
+            co("x1", "Acme", "https://jobs.lever.co/acme"),                    // listed: stays
+        ]
+        XCTAssertEqual(retiredCatalogCompanies(mine, listed: listed, keep: ["favco"]), ["a2", "d1"])
+        // A broken or tiny list changes nothing.
+        XCTAssertEqual(retiredCatalogCompanies(mine, listed: Array(listed.prefix(10)), keep: []), [])
+    }
+
     func testTenKey() {
         XCTAssertEqual(tenKeyNeeded(jobRequirements("10-key speed of 8,000 KPH required.")), 8000)
         XCTAssertEqual(tenKeyNeeded(jobRequirements("Ten key at 9500 keystrokes per hour")), 9500)
