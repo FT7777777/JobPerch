@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
-          if [ "$PUBLISH_MODE" != "no" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already out (the other Mac got there first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Toolchain
@@ -110,6 +110,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: WFHScout-swift-*
@@ -123,7 +125,7 @@ jobs:
           if [ "$PUBLISH_MODE" = release ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          git fetch origin main
+          git fetch origin refs/heads/main:refs/remotes/origin/main
           CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
@@ -170,7 +172,7 @@ jobs:
           git commit -m "WFHbook $VERSION"
           pushed=false
           for i in 1 2 3 4 5; do
-            git fetch origin main
+            git fetch origin refs/heads/main:refs/remotes/origin/main
             CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
             if [ "$CURRENT" != "$VERSION" ]; then echo "Version superseded; refusing to overwrite a newer update"; exit 1; fi
             if git rebase origin/main && git push origin HEAD:main; then pushed=true; break; fi
@@ -181,7 +183,7 @@ jobs:
           awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
           echo "" >> notes.md
           echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
-          gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --latest
+          gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
       - name: Check the old address still forwards
         if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
         working-directory: .
