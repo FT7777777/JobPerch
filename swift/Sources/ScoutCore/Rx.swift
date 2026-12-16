@@ -14,6 +14,14 @@ public struct Rx: @unchecked Sendable {
         hints = Rx.deriveHints(pattern)
     }
 
+    /// A pattern that can only match text containing at least one of `anyOf` (lowercase), so the search is
+    /// skipped when none of them is there. List every word a match needs one of.
+    public init(_ pattern: String, anyOf: [String]) {
+        do { re = try NSRegularExpression(pattern: pattern) }
+        catch { fatalError("bad pattern \(pattern): \(error)") }
+        hints = anyOf.map { $0.lowercased() }
+    }
+
     /// Like `matches`, but first looks for the pattern's hint words in `lower` (the same text, lowercased),
     /// which is much faster than searching when the answer is no.
     public func matches(_ s: String, lower: LowerText) -> Bool {

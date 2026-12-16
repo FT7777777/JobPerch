@@ -204,6 +204,14 @@ final class AppModel {
 
     // MARK: loading
 
+    /// What the industry and pay lookups were last built from. Arrays share memory until changed,
+    /// so the same memory means nothing changed.
+    @ObservationIgnored private var lastCompanies: [Company] = []
+    @ObservationIgnored private var lastResults: [Job] = []
+    private func sameStorage<T>(_ a: [T], _ b: [T]) -> Bool {
+        !a.isEmpty && a.count == b.count && a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
+    }
+
     /// Prints how long each part of `reload` takes (for the benchmark).
     @ObservationIgnored var reloadTimings = false
 
@@ -216,12 +224,19 @@ final class AppModel {
         let (c, s, r) = store.read { ($0, $1, $2) }
         companies = c; state = s; results = r
         lap("read and publish")
-        var ind: [String: String] = [:]
-        for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
-        industryByCompany = ind
-        var byType: [String: [Double]] = [:]
-        for j in r where j.payHourly > 0 { byType[j.category, default: []].append(j.payHourly) }
-        typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
+        // Only when the companies or jobs changed (most reloads are a click that changes neither).
+        if !sameStorage(c, lastCompanies) {
+            var ind: [String: String] = [:]
+            for co in c { ind[co.name.lowercased()] = industryOf(co.group) }
+            industryByCompany = ind
+            lastCompanies = c
+        }
+        if !sameStorage(r, lastResults) {
+            var byType: [String: [Double]] = [:]
+            for j in r where j.payHourly > 0 { byType[j.category, default: []].append(j.payHourly) }
+            typicalPay = byType.filter { $0.value.count >= 5 }.mapValues { v in let s = v.sorted(); return s[s.count / 2] }
+            lastResults = r
+        }
         lap("industries and typical pay")
         reloads += 1
         scheduleRemindersSoon()
@@ -238,7 +253,7 @@ final class AppModel {
         lap("achievements and stats")
         if !a.fresh.isEmpty {
             store.write { _, s, _ in s.unlocked = st.unlocked }
-            store.persist()
+            store.persistSoon()   // in the background: an unlocked badge shouldn't make the window wait
             state.unlocked = st.unlocked
             play(settings.unlockSound)
             if settings.notify && settings.notifyAchievements && NSApp?.isActive == false {
