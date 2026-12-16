@@ -419,8 +419,8 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 
 /// The settings that decide which jobs a search keeps. When they change, every company is checked again.
 func searchKey(_ s: Settings) -> String {
-    [s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
-     s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
+    [AppInfo.version, s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+     s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
 }
 
 
