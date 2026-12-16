@@ -1,7 +1,7 @@
 {
- "version": "2.3.28",
- "notes": "**Undo.** Hiding a job, removing a job from Saved, or deleting an application from Applied now shows a message with an **Undo** button (or press ⌘Z) for a few seconds. Undo brings everything back, including an application's status, notes and interview details. **No more saying it twice.** When you've applied at a company before, the job's info line now says so once, with the other job's title (\"Applied here 4 weeks ago (Support Specialist)\"), instead of also showing a separate orange line.",
+ "version": "2.3.29",
+ "notes": "**What they ask for.** A job's details now show the posting's own list of requirements, like \"High school diploma or GED\", \"1 - 2 years of customer service experience\" or \"A quiet, dedicated workspace\", read from its Requirements, Qualifications or \"What you'll need\" section. Items that mention a skill on your resume get a green check, with a count of how many match. This fills in as WFHbook finds jobs, so run a search after updating to see it.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "95d112f8b4d04574656343351d76b5fe6bca03fab92e79fa6ebb26aa3e01f650",
+ "sha256": "78afb4024dec45374210936e4c974b2ef10954891bced0446a8cb7dbbde2784d",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
