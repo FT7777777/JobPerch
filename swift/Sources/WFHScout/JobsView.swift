@@ -668,6 +668,7 @@ struct JobDetails: View {
                     Text(e.why.joined(separator: " · ")).font(.sCaption).foregroundStyle(.secondary)
                 }
             }
+            if !j.asks.isEmpty { AsksSection(asks: j.asks, skills: model.state.resumeSkills) }
             if !j.reqs.isEmpty { RequirementsSection(reqs: j.reqs) }
             if j.payHourly > 0, let typical = model.typicalPay[j.category], typical > 0 {
                 let diff = (j.payHourly - typical) / typical * 100
@@ -1507,5 +1508,32 @@ struct SearchSuggestions: View {
         ForEach(Array(companies), id: \.self) { c in Label(c, systemImage: "building.2").searchCompletion(c) }
         ForEach(Array(titles), id: \.self) { c in Label(c, systemImage: "briefcase").searchCompletion(c) }
         ForEach(Array(handy), id: \.0) { h in Label(h.0, systemImage: h.1).searchCompletion(h.0) }
+    }
+}
+
+/// The posting's own list of requirements, with a check on items that mention a skill from your resume.
+struct AsksSection: View {
+    let asks: [String]
+    let skills: [String]
+    var body: some View {
+        let mine = asksOnResume(asks, skills: skills)
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text("What they ask for").font(.sCaption.bold())
+                if !mine.isEmpty {
+                    Text("\(mine.count) on your resume").font(.sCaption2.bold()).foregroundStyle(.green)
+                        .padding(.horizontal, 6).padding(.vertical, 1).background(.green.opacity(0.12), in: Capsule())
+                }
+            }
+            ForEach(asks, id: \.self) { a in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: mine.contains(a) ? "checkmark.circle.fill" : "circle")
+                        .font(.sCaption2).foregroundStyle(mine.contains(a) ? Color.green : Color.secondary)
+                    Text(a).font(.sCaption).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                }
+            }
+            Text("From the posting's own requirements. A green check means it mentions a skill on your resume.")
+                .font(.sCaption2).foregroundStyle(.tertiary)
+        }
     }
 }

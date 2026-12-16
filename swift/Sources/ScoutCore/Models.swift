@@ -87,6 +87,8 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var listedSince: Date?
     /// When applications close, if the posting says.
     public var closes: Date?
+    /// The posting's own list of requirements ("High school diploma", "Comfortable with Zendesk"…), when it has one.
+    public var asks: [String] = []
     var scamPts = 0
 
     /// Where Apply should go: always the employer's own page when known.
@@ -96,7 +98,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, company, saved, source, category, location, scope, pay, degree, note, posted, url
-        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes
+        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -119,6 +121,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         reqs = (try? c.decodeIfPresent(JobReqs.self, forKey: .reqs)) ?? nil ?? JobReqs()
         listedSince = (try? c.decodeIfPresent(GoDate.self, forKey: .listedSince))??.date
         closes = (try? c.decodeIfPresent(GoDate.self, forKey: .closes))??.date
+        asks = (try? c.decodeIfPresent([String].self, forKey: .asks)) ?? nil ?? []
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -134,6 +137,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         if !reqs.isEmpty { try c.encode(reqs, forKey: .reqs) }
         if let l = listedSince { try c.encode(GoDate(l), forKey: .listedSince) }
         if let x = closes { try c.encode(GoDate(x), forKey: .closes) }
+        if !asks.isEmpty { try c.encode(asks, forKey: .asks) }
     }
 }
 

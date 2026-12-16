@@ -90,6 +90,7 @@ enum UITest {
             let hours: String = i % 2 == 0 ? "9 AM - 5 PM Eastern" : "8 AM - 4:30 PM Pacific"
             let noMac: String = i % 5 == 0 ? " Mac computers are not supported." : ""
             j.reqs = jobRequirements("Monday through Friday, \(hours). 1 year of call center experience. Typing 35 WPM. 10-key 8,000 KPH. Health insurance, 401(k) and paid time off.\(noMac)")
+            j.asks = ["High school diploma or GED", "1 year of customer service experience", "Comfortable with Salesforce", "A quiet, dedicated workspace"]
             jobs.append(j)
         }
         var resume = ResumeProfile(); resume.categories = [Cat.health, Cat.service]; resume.titleWords = ["billing", "support"]; resume.skills = ["Epic", "Salesforce"]; resume.years = 5

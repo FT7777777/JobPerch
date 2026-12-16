@@ -192,6 +192,19 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testRequirementItems() {
+        let html = "<p>You'll help members and meet the requirements of our clients.</p><h3>Responsibilities</h3><ul><li>Answer calls</li><li>Explain benefits to members</li></ul>"
+            + "<h3>Requirements:</h3><ul><li>High school diploma or GED</li><li>1 - 2 years of customer service experience</li><li>Comfortable with Zendesk and Salesforce</li><li>A quiet, dedicated workspace</li></ul><h3>Benefits</h3><ul><li>Health insurance</li></ul>"
+        let items = requirementItems(stripHTML(html))
+        XCTAssertEqual(items, ["High school diploma or GED", "1 - 2 years of customer service experience", "Comfortable with Zendesk and Salesforce", "A quiet, dedicated workspace"])
+        // Plain sentences work too.
+        XCTAssertEqual(requirementItems("We are hiring! Qualifications: Must have a high school diploma. At least one year in a call center. Strong typing skills. What we offer: great pay."),
+                       ["Must have a high school diploma", "At least one year in a call center", "Strong typing skills"])
+        // No requirements heading: nothing.
+        XCTAssertEqual(requirementItems("Answer calls and help customers. Great team."), [])
+        XCTAssertEqual(asksOnResume(items, skills: ["Salesforce", "Excel"]), ["Comfortable with Zendesk and Salesforce"])
+    }
+
     func testJobSourceText() {
         var a = Job(id: "a", title: "CSR", company: "Acme"); a.source = "Greenhouse"
         XCTAssertEqual(jobSourceText(a), "Acme's careers site (Greenhouse)")

@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.29 — Dec 16, 2026
+- **What they ask for.** A job's details now show the posting's own list of requirements, like "High school diploma or GED", "1 - 2 years of customer service experience" or "A quiet, dedicated workspace", read from its Requirements, Qualifications or "What you'll need" section. Items that mention a skill on your resume get a green check, with a count of how many match. This fills in as WFHbook finds jobs, so run a search after updating to see it.
+
 ## 2.3.28 — Dec 16, 2026
 - **Undo.** Hiding a job, removing a job from Saved, or deleting an application from Applied now shows a message with an **Undo** button (or press ⌘Z) for a few seconds. Undo brings everything back, including an application's status, notes and interview details.
 - **No more saying it twice.** When you've applied at a company before, the job's info line now says so once, with the other job's title ("Applied here 4 weeks ago (Support Specialist)"), instead of also showing a separate orange line.

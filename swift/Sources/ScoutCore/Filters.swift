@@ -233,6 +233,7 @@ public func degreeStatus(_ desc: String) -> String {
 
 private let reBreaks = Rx(#"(?i)<\s*(br|/p|/li|/div|/h\d)[^>]*>"#)
 private let reTags = Rx(#"(?s)<[^>]*>"#)
+private let reListItem = Rx(#"(?i)<\s*li\b[^>]*>"#)
 private let reSpace = Rx(#"\s+"#)
 
 /// Decodes HTML entities like &amp; and &#39;.
@@ -253,6 +254,7 @@ public func unescapeHTML(_ s: String) -> String {
 public func stripHTML(_ s: String) -> String {
     var s = unescapeHTML(s) // feeds sometimes double-escape
     s = reBreaks.replace(s, with: "\n")
+    s = reListItem.replace(s, with: " • ")   // keep list items apart, so a posting's requirements can be read as a list
     s = reTags.replace(s, with: " ")
     s = unescapeHTML(s)
     return reSpace.replace(s, with: " ").trimmed

@@ -366,3 +366,59 @@ public func tenKeyPassage(seed: UInt64 = UInt64.random(in: 1...UInt64.max)) -> S
     }
     return lines.joined(separator: "\n")
 }
+
+// MARK: - The posting's own requirements list
+
+/// A pattern for headings: each phrase must start with a capital letter ("Requirements", not "the requirements"),
+/// the rest in any case ("REQUIREMENTS" too).
+private func headingPattern(_ phrases: [String], colon: Bool) -> String {
+    let alts = phrases.map { p -> String in
+        let first = String(p.prefix(1)).uppercased()
+        let rest = NSRegularExpression.escapedPattern(for: String(p.dropFirst())).replacingOccurrences(of: "'", with: "(?:'|’)")
+        return first + "(?i:" + rest + ")"
+    }
+    return "\\b(?:" + alts.joined(separator: "|") + ")\\b" + (colon ? "\\s*:" : "\\s*:?")
+}
+private let reAskHeading = Rx(headingPattern(["minimum qualifications", "basic qualifications", "preferred qualifications", "required qualifications",
+                                               "job requirements", "qualifications", "requirements", "what you'll need", "what you need",
+                                               "what you bring", "what we're looking for", "must-haves", "must haves", "skills and experience",
+                                               "skills & experience"], colon: false)
+                              + "|" + headingPattern(["you have", "you'll have", "who you are", "about you", "what we look for"], colon: true))
+private let reAskStop = Rx(headingPattern(["benefits", "what we offer", "we offer", "perks", "compensation", "pay range", "salary range",
+                                            "about us", "about the company", "about the team", "responsibilities", "what you'll do",
+                                            "key duties", "duties", "equal opportunity", "equal employment", "why join", "why you'll love",
+                                            "how to apply", "our culture", "physical demands", "work environment"], colon: false))
+private let reBullet = Rx(#"\s*(?:[•●▪◦▸►✓✔]|(?<=\s)[-*](?=\s+[A-Z]))\s*"#)
+private let reSentenceEnd = Rx(#"(?<=[a-z0-9)])\.\s+(?=[A-Z])"#)
+
+/// Up to 10 requirements from the posting's own list ("Requirements", "Qualifications", "What you'll need"…),
+/// cut off where the next section ("Benefits", "Responsibilities"…) starts. Empty when there's no such list.
+public func requirementItems(_ desc: String) -> [String] {
+    guard let h = reAskHeading.firstRange(desc) else { return [] }
+    var rest = String(desc[h.upperBound...].prefix(2500))
+    if let stop = reAskStop.firstRange(rest), rest.distance(from: rest.startIndex, to: stop.lowerBound) > 20 {
+        rest = String(rest[..<stop.lowerBound])
+    }
+    // Bulleted lists first; otherwise sentences.
+    var parts = reBullet.split(rest)
+    if parts.count < 3 { parts = reSentenceEnd.split(rest) }
+    var out: [String] = []
+    for p in parts {
+        var t = p.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ";,:.")))
+        guard t.count >= 8 else { continue }
+        if t.count > 200 {
+            let cut = String(t.prefix(200))
+            t = (cut.range(of: " ", options: .backwards).map { String(cut[..<$0.lowerBound]) } ?? cut) + "…"
+        }
+        if let f = t.first, f.isLowercase { t = f.uppercased() + t.dropFirst() }
+        if !out.contains(t) { out.append(t) }
+        if out.count == 10 { break }
+    }
+    return out.count >= 2 ? out : []
+}
+
+/// Which of a posting's requirements mention a skill from your resume.
+public func asksOnResume(_ asks: [String], skills: [String]) -> Set<String> {
+    let lower = skills.map { $0.lowercased() }.filter { $0.count >= 3 }
+    return Set(asks.filter { a in let l = a.lowercased(); return lower.contains { l.contains($0) } })
+}
