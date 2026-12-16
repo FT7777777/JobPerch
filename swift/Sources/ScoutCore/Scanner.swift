@@ -16,9 +16,9 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     guard let cat = sc.category(r.title), sc.cats.contains(cat) || cat == Cat.extra else { return (nil, "not one of your job types") }
     if !sc.recent(r.posted) { return (nil, "older than your date range") }
     var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
-    var scope = locationCheck(loc, remoteFlag: r.remote, workplace: r.workplace)
-    if scope == nil && loc.isEmpty && r.remote { scope = "US-wide" }
-    guard let scope else { return (nil, "not open to your state") }
+    // A blank location is already supported by locationCheck for remote jobs.
+    // Never override its rejection of an explicitly hybrid or on-site workplace.
+    guard let scope = locationCheck(loc, remoteFlag: r.remote, workplace: r.workplace) else { return (nil, "not open to your state") }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
     // From here on many checks read the posting: prepare it once for the pattern engine, for all of them.
     r.desc = Rx.prepare(r.desc)
@@ -95,7 +95,10 @@ public final class Scanner: @unchecked Sendable {
         if tell { onChange?() }
     }
 
-    public func stop() { task?.cancel() }
+    public func stop() {
+        let active = lock.withLock { task }
+        active?.cancel()
+    }
 
     /// Starts a search. `problemsOnly` re-checks only companies whose last check failed.
     @discardableResult
@@ -104,11 +107,12 @@ public final class Scanner: @unchecked Sendable {
         if _progress.running { lock.unlock(); return false }
         _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
         _live = []; counts = [:]; left = []; found = [:]
-        lock.unlock()
-        onChange?()
+        // Publish the task while holding the lock, so Stop cannot miss a just-started search.
         task = Task.detached(priority: .userInitiated) { [self] in
             await run(problemsOnly: problemsOnly)
         }
+        lock.unlock()
+        onChange?()
         return true
     }
 
@@ -120,6 +124,7 @@ public final class Scanner: @unchecked Sendable {
         else if why == "not open to your state" || why == "hybrid" { group = "not fully remote for you" }
         else if why == "not open to US residents" { group = "outside the US" }
         else if why == "no pay listed" { group = "no pay listed" }
+        else if why == "below your minimum pay" { group = "below minimum pay" }
         else if why == "no direct company link" { group = "no link to the company's own application" }
         else { return }
         lock.lock(); counts[group, default: 0] += 1; lock.unlock()
@@ -197,6 +202,7 @@ public final class Scanner: @unchecked Sendable {
         if ats.isEmpty, c0.lastStatus == "unsupported", let t = c0.lastCheck, Date().timeIntervalSince(t) < 7 * 86400, !problemsOnly { return }
         if ats.isEmpty || ats == "unsupported" {
             let d = await detectATS(c0.url)
+            if Task.isCancelled { return }
             if d.ats.isEmpty {
                 status("unsupported", d.problem, 0)
                 setCompany(c0.id) { $0.ats = ""; $0.atsUrl = "" }
@@ -215,19 +221,23 @@ public final class Scanner: @unchecked Sendable {
                 try await reader(sc, readURL) { [self] t in self.update { $0.current = name + " — " + t } }
             }
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
+            if Task.isCancelled { return }
             status("error", "the saved hiring-system link doesn't work any more — paste a new one", 0)
             setCompany(c0.id) { $0.ats = "" }   // detect again next time
             return
         } catch is TimeoutError {
+            if Task.isCancelled { return }
             status("error", "took too long to answer", 0); return
         } catch {
             if Task.isCancelled { return }
             status("error", error.localizedDescription, 0); return
         }
+        guard !Task.isCancelled else { return }
         var n = 0
         // Checking postings is processor work: do a company's postings on all cores at once, then add them in order.
         let judged = onAllCores(raws.count) { i in evaluate(raws[i], company: name, saved: true, sc: sc, settings: st, isBoard: false) }
         for (r, (j0, why)) in zip(raws, judged) {
+            if Task.isCancelled { return }
             guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
             j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
             rate(&j, direct: true, weights: st)
@@ -238,7 +248,7 @@ public final class Scanner: @unchecked Sendable {
 
     private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = "Job board: " + spec.name }
-        guard let items = try? await withTimeout(75, { try await readSource(spec, sc, st) }) else { return }
+        guard let items = try? await withTimeout(75, { try await readSource(spec, sc, st) }), !Task.isCancelled else { return }
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
@@ -246,11 +256,13 @@ public final class Scanner: @unchecked Sendable {
             evaluate(items[i].raw, company: items[i].company, saved: saved.contains(items[i].company.lowercased()), sc: sc, settings: st, isBoard: true)
         }
         for (it, (j0, why)) in zip(items, judged) {
+            if Task.isCancelled { return }
             guard let j = j0 else { countReason(why); noteLeftOut(it.raw, it.company, spec.name, why); continue }
             keep.append((it, j))
         }
         let fixed = keep
         await parallel(16, fixed.count) { [self] i in
+            if Task.isCancelled { return }
             var (it, j) = fixed[i]
             j.source = spec.name
             if spec.isEmployerSite == true {
@@ -273,6 +285,7 @@ public final class Scanner: @unchecked Sendable {
                 countReason("no direct company link")
                 return
             }
+            guard !Task.isCancelled else { return }
             _ = it
             rate(&j, direct: false, weights: st)
             add(j)
@@ -370,7 +383,7 @@ public final class Scanner: @unchecked Sendable {
         store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
                                       boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
                                       stopped: stopped, jobs: final, leftOut: leftOut))
-        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "no link to the company's own application"]
+        let parts = ["possible scams", "closed or expired", "too old", "not fully remote for you", "outside the US", "no pay listed", "below minimum pay", "no link to the company's own application"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
         let secs = Int(finished.timeIntervalSince(started))
         update {
