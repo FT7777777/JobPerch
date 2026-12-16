@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.26 — Dec 16, 2026
+- **Browser maintainability.** Split the large SwiftUI browser body into independently type-checked toolbar, suggestions, find, status, notices and content sections. This reduces type-checker complexity without intentionally recreating the live web view.
+- **Stable autocomplete selection.** Select suggestions by URL identity instead of row position so a changed history list cannot silently switch the selected destination.
+- **Keyboard and find fixes.** Close find through the same cleanup path, disable find shortcuts while its panel is closed, and use Command-Shift-L to return keyboard focus to the webpage.
+- Native compile and compatibility validation remain pending.
+
 ## 2.4.25 — Dec 16, 2026
 - **External browser fallback in sign-in windows.** Open an eligible popup destination using the browser selected in Settings, without closing the original application.
 - **Email links.** Explicit clicks on supported single-recipient email links can open the system email app after confirmation. Unexpected headers and extra recipients are blocked; nothing is sent automatically.

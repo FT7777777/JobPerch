@@ -714,7 +714,7 @@ struct ApplicationBrowserView: View {
     @State private var bookmarkName = ""
     @State private var historyQuery = ""
     @State private var addressText = ""
-    @State private var selectedSuggestion: Int?
+    @State private var selectedSuggestionID: String?
     @State private var findGeneration = UUID()
     @State private var showFind = false
     @State private var showApplicationTools = false
@@ -764,16 +764,23 @@ struct ApplicationBrowserView: View {
     }
 
     private func moveAddressSelection(_ direction: Int) -> KeyPress.Result {
-        let count = addressSuggestions.count
-        guard count > 0 else { return .ignored }
-        selectedSuggestion = browserSuggestionSelection(current: selectedSuggestion, direction: direction, count: count)
+        let suggestions = addressSuggestions
+        guard !suggestions.isEmpty else { return .ignored }
+        let current = suggestions.firstIndex { $0.id == selectedSuggestionID }
+        if let next = browserSuggestionSelection(current: current, direction: direction, count: suggestions.count) {
+            selectedSuggestionID = suggestions[next].id
+        }
         return .handled
     }
 
     private func submitAddress() {
         let suggestions = addressSuggestions
-        if let index = selectedSuggestion, suggestions.indices.contains(index) {
-            openAddress(suggestions[index].url)
+        if let selectedSuggestionID {
+            guard let suggestion = suggestions.first(where: { $0.id == selectedSuggestionID }) else {
+                self.selectedSuggestionID = nil
+                return
+            }
+            openAddress(suggestion.url)
         } else {
             openAddress(addressText)
         }
@@ -785,15 +792,21 @@ struct ApplicationBrowserView: View {
             return
         }
         editingAddress = false
-        selectedSuggestion = nil
+        selectedSuggestionID = nil
         addressText = url.absoluteString
         session.navigate(url.absoluteString)
     }
 
     private func cancelAddressEditing() {
         addressText = session.address.absoluteString
-        selectedSuggestion = nil
+        selectedSuggestionID = nil
         editingAddress = false
+    }
+
+    private func returnToPage() {
+        cancelAddressEditing()
+        closeFind()
+        session.webView.window?.makeFirstResponder(session.webView)
     }
 
     private func toggleFocusMode() {
@@ -824,500 +837,528 @@ struct ApplicationBrowserView: View {
         }
     }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: compactToolbar ? 6 : 12) {
-                Button {
-                    session.webView.window?.performClose(nil)
-                } label: { Label("Back to jobs", systemImage: "xmark.circle.fill").fixedSize() }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut("w", modifiers: .command)
-                    .help("Close application browser and return to WFHbook (⌘W)")
-                Button {
-                    session.hidePopup()
-                    session.webView.window?.orderOut(nil)
-                    model.returnToJobWorkspace()
-                } label: {
-                    Label("Keep open", systemImage: "rectangle.on.rectangle")
-                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
-                }
-                    .accessibilityLabel("Keep application open")
-                    .help("Return to the job list without closing this application or discarding its form")
-                if session.hasPopup {
-                    Button { session.showPopup() } label: {
-                        Image(systemName: "rectangle.on.rectangle")
-                    }.help("Bring the sign-in window forward")
-                }
-                if model.openApplicationJobs.count > 1 {
-                    ApplicationWindowMenu(compact: true)
-                }
-                Spacer(minLength: 8)
-                Button {
-                    toggleFocusMode()
-                } label: {
-                    Label(focusMode ? "Exit focus" : "Focus", systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
-                }
-                .keyboardShortcut("f", modifiers: [.command, .shift])
-                .help("Toggle distraction-free application view (⌘⇧F)")
-                Button {
-                    model.openApplicationInExternalBrowser(session.externalAddress, job: job)
-                } label: {
-                    Label("Open in External Browser", systemImage: "arrow.up.right.square")
-                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
-                }
-                    .accessibilityLabel("Open in external browser")
-                    .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
-                Button { showChecklist.toggle() } label: {
-                    Image(systemName: "checklist")
-                }
-                .help("Application checklist and notes (⌘⇧K)")
-                .accessibilityLabel("Application checklist")
-                .keyboardShortcut("k", modifiers: [.command, .shift])
-                .popover(isPresented: $showChecklist) {
-                    BrowserApplicationChecklist(job: job, store: applicationProgress)
-                }
-                Button { showDownloads.toggle() } label: {
-                    Image(systemName: session.downloading ? "arrow.down.circle.fill" : "arrow.down.circle")
-                }
-                .keyboardShortcut("d", modifiers: [.command, .shift])
-                .help("Downloads for this application (⌘⇧D)")
-                .accessibilityLabel("Application downloads")
-                .popover(isPresented: $showDownloads) {
-                    BrowserDownloadsPanel(session: session)
-                }
-                Button { showApplicationTools.toggle() } label: {
-                    Image(systemName: "text.bubble")
-                }
-                .keyboardShortcut("a", modifiers: [.command, .shift])
-                .help("Application answers and cover note (⌘⇧A)")
-                .accessibilityLabel("Application answer tools")
-                .popover(isPresented: $showApplicationTools) {
-                    BrowserApplicationTools(job: job, workspace: $applicationDrafts)
-                        .environment(model)
-                }
-                Button { model.markApplied(job) } label: {
-                    Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: model.isApplied(job) ? "checkmark.circle.fill" : "checkmark.circle")
-                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
-                }.disabled(model.isApplied(job))
-                    .help(model.isApplied(job) ? "Already marked applied" : "Mark this job as applied")
-                    .accessibilityLabel(model.isApplied(job) ? "Already applied" : "Mark applied")
+    @ViewBuilder private var applicationToolbar: some View {
+        HStack(spacing: compactToolbar ? 6 : 12) {
+            Button {
+                session.webView.window?.performClose(nil)
+            } label: { Label("Back to jobs", systemImage: "xmark.circle.fill").fixedSize() }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut("w", modifiers: .command)
+                .help("Close application browser and return to WFHbook (⌘W)")
+            Button {
+                session.hidePopup()
+                session.webView.window?.orderOut(nil)
+                model.returnToJobWorkspace()
+            } label: {
+                Label("Keep open", systemImage: "rectangle.on.rectangle")
+                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
             }
-            .controlSize(.regular)
-            .padding(.horizontal, 12).padding(.vertical, 9)
-            .background(Color.secondary.opacity(0.05))
-            Divider()
-            HStack(spacing: compactToolbar ? 6 : 10) {
-                Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
-                    .disabled(!session.canGoBack).help("Back (⌘[)")
-                    .keyboardShortcut("[", modifiers: .command)
-                Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
-                    .disabled(!session.canGoForward).help("Forward (⌘])")
-                    .keyboardShortcut("]", modifiers: .command)
-                Button {
-                    if session.loading || session.trackerProtectionUpdating { session.stopPage() }
-                    else { requestPageReset(.reload) }
-                } label: { Image(systemName: session.loading || session.trackerProtectionUpdating ? "xmark" : "arrow.clockwise") }
-                    .help(session.loading || session.trackerProtectionUpdating ? "Stop loading" : "Reload")
-                HStack(spacing: 7) {
-                    Button { showSessionInformation.toggle() } label: {
-                        Image(systemName: session.persistent ? "globe" : "eye.slash")
-                            .foregroundStyle(.secondary)
-                    }.buttonStyle(.plain)
-                        .help("Website session and privacy information")
-                        .popover(isPresented: $showSessionInformation) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Label(session.persistent ? "Remembered session" : "Private session",
-                                      systemImage: session.persistent ? "globe" : "eye.slash")
-                                    .font(.sHeadline)
-                                Text(session.address.host ?? "Website").font(.sCallout).textSelection(.enabled)
-                                Text(session.persistent
-                                     ? "Website cookies and storage can persist between application windows. Websites control login expiration."
-                                     : "This window uses nonpersistent website storage. History and bookmarks are unavailable.")
-                                    .font(.sCaption).foregroundStyle(.secondary)
-                                Text("Tracker protection: " + (session.trackerProtectionEnabled ? "On" : "Off"))
-                                    .font(.sCaption)
-                                if session.persistent {
-                                    Button("Open original job privately") { model.applyPrivately(job) }
-                                        .help("Open a separate session without copying cookies or form contents")
+                .accessibilityLabel("Keep application open")
+                .help("Return to the job list without closing this application or discarding its form")
+            if session.hasPopup {
+                Button { session.showPopup() } label: {
+                    Image(systemName: "rectangle.on.rectangle")
+                }.help("Bring the sign-in window forward")
+            }
+            if model.openApplicationJobs.count > 1 {
+                ApplicationWindowMenu(compact: true)
+            }
+            Spacer(minLength: 8)
+            Button {
+                toggleFocusMode()
+            } label: {
+                Label(focusMode ? "Exit focus" : "Focus", systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+            }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
+            .help("Toggle distraction-free application view (⌘⇧F)")
+            Button {
+                model.openApplicationInExternalBrowser(session.externalAddress, job: job)
+            } label: {
+                Label("Open in External Browser", systemImage: "arrow.up.right.square")
+                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+            }
+                .accessibilityLabel("Open in external browser")
+                .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
+            Button { showChecklist.toggle() } label: {
+                Image(systemName: "checklist")
+            }
+            .help("Application checklist and notes (⌘⇧K)")
+            .accessibilityLabel("Application checklist")
+            .keyboardShortcut("k", modifiers: [.command, .shift])
+            .popover(isPresented: $showChecklist) {
+                BrowserApplicationChecklist(job: job, store: applicationProgress)
+            }
+            Button { showDownloads.toggle() } label: {
+                Image(systemName: session.downloading ? "arrow.down.circle.fill" : "arrow.down.circle")
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+            .help("Downloads for this application (⌘⇧D)")
+            .accessibilityLabel("Application downloads")
+            .popover(isPresented: $showDownloads) {
+                BrowserDownloadsPanel(session: session)
+            }
+            Button { showApplicationTools.toggle() } label: {
+                Image(systemName: "text.bubble")
+            }
+            .keyboardShortcut("a", modifiers: [.command, .shift])
+            .help("Application answers and cover note (⌘⇧A)")
+            .accessibilityLabel("Application answer tools")
+            .popover(isPresented: $showApplicationTools) {
+                BrowserApplicationTools(job: job, workspace: $applicationDrafts)
+                    .environment(model)
+            }
+            Button { model.markApplied(job) } label: {
+                Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: model.isApplied(job) ? "checkmark.circle.fill" : "checkmark.circle")
+                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+            }.disabled(model.isApplied(job))
+                .help(model.isApplied(job) ? "Already marked applied" : "Mark this job as applied")
+                .accessibilityLabel(model.isApplied(job) ? "Already applied" : "Mark applied")
+        }
+        .controlSize(.regular)
+        .padding(.horizontal, 12).padding(.vertical, 9)
+        .background(Color.secondary.opacity(0.05))
+    }
+
+    @ViewBuilder private var navigationToolbar: some View {
+        HStack(spacing: compactToolbar ? 6 : 10) {
+            Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
+                .disabled(!session.canGoBack).help("Back (⌘[)")
+                .keyboardShortcut("[", modifiers: .command)
+            Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
+                .disabled(!session.canGoForward).help("Forward (⌘])")
+                .keyboardShortcut("]", modifiers: .command)
+            Button {
+                if session.loading || session.trackerProtectionUpdating { session.stopPage() }
+                else { requestPageReset(.reload) }
+            } label: { Image(systemName: session.loading || session.trackerProtectionUpdating ? "xmark" : "arrow.clockwise") }
+                .help(session.loading || session.trackerProtectionUpdating ? "Stop loading" : "Reload")
+            HStack(spacing: 7) {
+                Button { showSessionInformation.toggle() } label: {
+                    Image(systemName: session.persistent ? "globe" : "eye.slash")
+                        .foregroundStyle(.secondary)
+                }.buttonStyle(.plain)
+                    .help("Website session and privacy information")
+                    .popover(isPresented: $showSessionInformation) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(session.persistent ? "Remembered session" : "Private session",
+                                  systemImage: session.persistent ? "globe" : "eye.slash")
+                                .font(.sHeadline)
+                            Text(session.address.host ?? "Website").font(.sCallout).textSelection(.enabled)
+                            Text(session.persistent
+                                 ? "Website cookies and storage can persist between application windows. Websites control login expiration."
+                                 : "This window uses nonpersistent website storage. History and bookmarks are unavailable.")
+                                .font(.sCaption).foregroundStyle(.secondary)
+                            Text("Tracker protection: " + (session.trackerProtectionEnabled ? "On" : "Off"))
+                                .font(.sCaption)
+                            if session.persistent {
+                                Button("Open original job privately") { model.applyPrivately(job) }
+                                    .help("Open a separate session without copying cookies or form contents")
+                            }
+                            Text("Website storage is separate from Safari and other external browsers.")
+                                .font(.sCaption).foregroundStyle(.secondary)
+                            SettingsLink { Text("Manage browser settings…") }
+                        }.padding(15).frame(width: 280)
+                    }
+                TextField("HTTPS address", text: $addressText)
+                    .textFieldStyle(.plain).focused($editingAddress)
+                    .onSubmit { submitAddress() }
+                    .onKeyPress(.downArrow) { moveAddressSelection(1) }
+                    .onKeyPress(.upArrow) { moveAddressSelection(-1) }
+                    .onExitCommand { cancelAddressEditing() }
+                    .accessibilityLabel("Website address")
+                if editingAddress && !addressText.isEmpty {
+                    Button { addressText = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.plain).foregroundStyle(.secondary)
+                        .help("Clear address to find a saved page")
+                }
+                Button { submitAddress() } label: {
+                    Image(systemName: "arrow.right.circle")
+                }.buttonStyle(.plain).help("Go to address")
+            }
+            .padding(8)
+            .background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9)
+                    .strokeBorder(editingAddress ? Color.accentColor.opacity(0.8) : Color.secondary.opacity(0.12), lineWidth: editingAddress ? 1.5 : 1)
+                    .allowsHitTesting(false)
+            }
+            .frame(minWidth: 170)
+            .layoutPriority(2)
+            .help(session.address.absoluteString)
+            if !focusMode {
+            Button {
+                if session.address != session.originalURL || session.webView.url != nil {
+                    confirmReturnToJob = true
+                } else { session.navigate(session.originalURL.absoluteString) }
+            } label: { Image(systemName: "house") }
+                .help("Return to the original job application")
+                .confirmationDialog("Return to the original application?", isPresented: $confirmReturnToJob) {
+                    Button("Return to original page") { session.navigate(session.originalURL.absoluteString) }
+                } message: {
+                    Text("Unsaved information on the current webpage may be lost.")
+                }
+            Button { showNavigationHistory.toggle() } label: { Image(systemName: "list.bullet") }
+                .disabled(!session.canGoBack && !session.canGoForward)
+                .help("Back and forward page list")
+                .popover(isPresented: $showNavigationHistory) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("This window’s pages").font(.sTitle3.bold())
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(Array(session.webView.backForwardList.backList.reversed().enumerated()), id: \.offset) { entry in
+                                    Button {
+                                        session.goToHistoryItem(entry.element)
+                                        showNavigationHistory = false
+                                    } label: {
+                                        Label(entry.element.title ?? entry.element.url.host ?? "Previous page", systemImage: "arrow.uturn.backward")
+                                            .lineLimit(1)
+                                    }.buttonStyle(.plain)
                                 }
-                                Text("Website storage is separate from Safari and other external browsers.")
-                                    .font(.sCaption).foregroundStyle(.secondary)
-                                SettingsLink { Text("Manage browser settings…") }
-                            }.padding(15).frame(width: 280)
+                                Label(session.pageTitle.isEmpty ? "Current page" : session.pageTitle, systemImage: "circle.fill")
+                                    .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
+                                ForEach(Array(session.webView.backForwardList.forwardList.enumerated()), id: \.offset) { entry in
+                                    Button {
+                                        session.goToHistoryItem(entry.element)
+                                        showNavigationHistory = false
+                                    } label: {
+                                        Label(entry.element.title ?? entry.element.url.host ?? "Next page", systemImage: "arrow.uturn.forward")
+                                            .lineLimit(1)
+                                    }.buttonStyle(.plain)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                         }
-                    TextField("HTTPS address", text: $addressText)
-                        .textFieldStyle(.plain).focused($editingAddress)
-                        .onSubmit { submitAddress() }
-                        .onKeyPress(.downArrow) { moveAddressSelection(1) }
-                        .onKeyPress(.upArrow) { moveAddressSelection(-1) }
-                        .onExitCommand { cancelAddressEditing() }
-                        .accessibilityLabel("Website address")
-                    if editingAddress && !addressText.isEmpty {
-                        Button { addressText = "" } label: { Image(systemName: "xmark.circle.fill") }
-                            .buttonStyle(.plain).foregroundStyle(.secondary)
-                            .help("Clear address to find a saved page")
-                    }
-                    Button { submitAddress() } label: {
-                        Image(systemName: "arrow.right.circle")
-                    }.buttonStyle(.plain).help("Go to address")
+                    }.padding(14).frame(width: 340, height: 280)
                 }
-                .padding(8)
-                .background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 9)
-                        .strokeBorder(editingAddress ? Color.accentColor.opacity(0.8) : Color.secondary.opacity(0.12), lineWidth: editingAddress ? 1.5 : 1)
-                        .allowsHitTesting(false)
+            Button {
+                bookmarkName = session.address.host ?? ""
+                showBookmarks.toggle()
+            } label: { Image(systemName: bookmarks.contains(session.address) && session.persistent ? "bookmark.fill" : "bookmark") }
+                .disabled(!session.persistent)
+                .keyboardShortcut("d", modifiers: .command)
+                .help("Browser bookmarks — separate from saved jobs (⌘D)")
+                .popover(isPresented: $showBookmarks) {
+                    BrowserBookmarksPanel(session: session, bookmarks: bookmarks,
+                                          query: $bookmarkQuery, name: $bookmarkName,
+                                          isPresented: $showBookmarks)
                 }
-                .frame(minWidth: 170)
-                .layoutPriority(2)
-                .help(session.address.absoluteString)
-                if !focusMode {
-                Button {
-                    if session.address != session.originalURL || session.webView.url != nil {
-                        confirmReturnToJob = true
-                    } else { session.navigate(session.originalURL.absoluteString) }
-                } label: { Image(systemName: "house") }
-                    .help("Return to the original job application")
-                    .confirmationDialog("Return to the original application?", isPresented: $confirmReturnToJob) {
-                        Button("Return to original page") { session.navigate(session.originalURL.absoluteString) }
-                    } message: {
-                        Text("Unsaved information on the current webpage may be lost.")
-                    }
-                Button { showNavigationHistory.toggle() } label: { Image(systemName: "list.bullet") }
-                    .disabled(!session.canGoBack && !session.canGoForward)
-                    .help("Back and forward page list")
-                    .popover(isPresented: $showNavigationHistory) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("This window’s pages").font(.sTitle3.bold())
+            Button { showHistory.toggle() } label: { Image(systemName: "clock.arrow.circlepath") }
+                .help("Browsing history").disabled(!session.persistent)
+                .popover(isPresented: $showHistory) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Browser history").font(.sTitle3.bold())
+                            Spacer()
+                            Button("Clear") { model.clearApplicationBrowserHistory() }.disabled(history.entries.isEmpty)
+                        }
+                        TextField("Search history", text: $historyQuery)
+                            .textFieldStyle(.roundedBorder)
+                        let matches = matchingBrowserHistory(history.entries, query: historyQuery)
+                        if matches.isEmpty {
+                            Text(history.entries.isEmpty ? "No saved browsing history." : "No matching pages.").foregroundStyle(.secondary)
+                        } else {
                             ScrollView {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    ForEach(Array(session.webView.backForwardList.backList.reversed().enumerated()), id: \.offset) { entry in
-                                        Button {
-                                            session.goToHistoryItem(entry.element)
-                                            showNavigationHistory = false
-                                        } label: {
-                                            Label(entry.element.title ?? entry.element.url.host ?? "Previous page", systemImage: "arrow.uturn.backward")
-                                                .lineLimit(1)
-                                        }.buttonStyle(.plain)
-                                    }
-                                    Label(session.pageTitle.isEmpty ? "Current page" : session.pageTitle, systemImage: "circle.fill")
-                                        .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
-                                    ForEach(Array(session.webView.backForwardList.forwardList.enumerated()), id: \.offset) { entry in
-                                        Button {
-                                            session.goToHistoryItem(entry.element)
-                                            showNavigationHistory = false
-                                        } label: {
-                                            Label(entry.element.title ?? entry.element.url.host ?? "Next page", systemImage: "arrow.uturn.forward")
-                                                .lineLimit(1)
-                                        }.buttonStyle(.plain)
-                                    }
-                                }.frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                        }.padding(14).frame(width: 340, height: 280)
-                    }
-                Button {
-                    bookmarkName = session.address.host ?? ""
-                    showBookmarks.toggle()
-                } label: { Image(systemName: bookmarks.contains(session.address) && session.persistent ? "bookmark.fill" : "bookmark") }
-                    .disabled(!session.persistent)
-                    .keyboardShortcut("d", modifiers: .command)
-                    .help("Browser bookmarks — separate from saved jobs (⌘D)")
-                    .popover(isPresented: $showBookmarks) {
-                        BrowserBookmarksPanel(session: session, bookmarks: bookmarks,
-                                              query: $bookmarkQuery, name: $bookmarkName,
-                                              isPresented: $showBookmarks)
-                    }
-                Button { showHistory.toggle() } label: { Image(systemName: "clock.arrow.circlepath") }
-                    .help("Browsing history").disabled(!session.persistent)
-                    .popover(isPresented: $showHistory) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Text("Browser history").font(.sTitle3.bold())
-                                Spacer()
-                                Button("Clear") { model.clearApplicationBrowserHistory() }.disabled(history.entries.isEmpty)
-                            }
-                            TextField("Search history", text: $historyQuery)
-                                .textFieldStyle(.roundedBorder)
-                            let matches = matchingBrowserHistory(history.entries, query: historyQuery)
-                            if matches.isEmpty {
-                                Text(history.entries.isEmpty ? "No saved browsing history." : "No matching pages.").foregroundStyle(.secondary)
-                            } else {
-                                ScrollView {
-                                    LazyVStack(alignment: .leading, spacing: 10) {
-                                        ForEach(matches) { entry in
-                                            HStack {
-                                                Button {
-                                                    session.navigate(entry.url)
-                                                    showHistory = false
-                                                } label: {
-                                                    VStack(alignment: .leading, spacing: 2) {
-                                                        Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
-                                                        Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
-                                                        Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
-                                                    }.frame(maxWidth: .infinity, alignment: .leading)
-                                                }.buttonStyle(.plain).help(entry.url)
-                                                Button { if !history.remove(entry.id) { session.message = "Could not remove history entry." } } label: {
-                                                    Image(systemName: "trash").foregroundStyle(.secondary)
-                                                }.buttonStyle(.borderless).help("Remove this history entry")
-                                            }
+                                LazyVStack(alignment: .leading, spacing: 10) {
+                                    ForEach(matches) { entry in
+                                        HStack {
+                                            Button {
+                                                session.navigate(entry.url)
+                                                showHistory = false
+                                            } label: {
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
+                                                    Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
+                                                    Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
+                                                }.frame(maxWidth: .infinity, alignment: .leading)
+                                            }.buttonStyle(.plain).help(entry.url)
+                                            Button { if !history.remove(entry.id) { session.message = "Could not remove history entry." } } label: {
+                                                Image(systemName: "trash").foregroundStyle(.secondary)
+                                            }.buttonStyle(.borderless).help("Remove this history entry")
                                         }
                                     }
                                 }
                             }
-                            Text("Query strings, fragments and common sign-in pages are omitted. Some pages may need to be reopened from the original job.")
-                                .font(.sCaption).foregroundStyle(.secondary)
-                        }.padding(16).frame(width: 360, height: 400)
-                    }
-                Menu {
-                    Button("Zoom in") { session.setZoom(session.zoom + 0.1) }.disabled(session.zoom >= 2)
-                    Button("Zoom out") { session.setZoom(session.zoom - 0.1) }.disabled(session.zoom <= 0.5)
-                    Button("Actual size") { session.setZoom(1) }
-                    Divider()
-                    Button("Copy current address") { copyText(session.address.absoluteString) }
-                    Button("Reload without cache") { requestPageReset(.withoutCache) }
-                    Button("Retry as a fresh page") { requestPageReset(.freshPage) }
-                    Divider()
-                    Toggle("Block common trackers", isOn: Binding(
-                        get: { session.trackerProtectionEnabled },
-                        set: { session.setTrackerProtection($0) }))
-                        .disabled(session.trackerProtectionUpdating || session.hasPopup)
-                    Text("Protection changes apply to subsequent requests. Reload if needed; unsaved form contents may be lost.")
-                    Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
-                    if session.hasPopup {
-                        Button("Show sign-in window") { session.showPopup() }
-                    }
-                    if session.persistent {
-                        Button("Open original job privately") { model.applyPrivately(job) }
-                    }
-                    Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
-                    Button("Open original job in external browser") {
-                        model.openApplicationInExternalBrowser(session.originalURL, job: job)
-                    }
-                } label: {
-                    Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass")
-                        .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
-                }
-                    .fixedSize()
-                    .help("Page zoom and browser tools")
-                Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
-                }
-                Button {
-                    showFind.toggle()
-                    editingFind = showFind
-                } label: { Image(systemName: "magnifyingglass") }
-                    .keyboardShortcut("f", modifiers: .command).help("Find on page (⌘F)")
-            }
-            .padding(12)
-            if !addressSuggestions.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Local suggestions").font(.sCaption.bold()).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Dismiss") { cancelAddressEditing() }
-                            .buttonStyle(.plain).font(.sCaption)
-                    }
-                    ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(addressSuggestions.enumerated()), id: \.element.id) { index, item in
-                        Button {
-                            openAddress(item.url)
-                        } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: item.isBookmark ? "bookmark.fill" : "clock")
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 18)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.title).font(.sCallout.weight(.medium)).lineLimit(1)
-                                    Text(item.url).font(.sCaption).foregroundStyle(.secondary)
-                                        .lineLimit(1).truncationMode(.middle)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "arrow.up.left").foregroundStyle(.secondary)
-                            }
-                            .padding(.vertical, 4).padding(.horizontal, 6)
-                            .background(selectedSuggestion == index ? Color.accentColor.opacity(0.20) : Color.clear,
-                                        in: RoundedRectangle(cornerRadius: 6))
-                            .contentShape(Rectangle())
-                        }.buttonStyle(.plain).help("Open " + item.url)
-                            .accessibilityAddTraits(selectedSuggestion == index ? .isSelected : [])
-                    }
-                    }
-                    }.frame(maxHeight: 150)
-                    Text("↑ ↓ Select · Return Open · Esc Cancel. Suggestions stay on this Mac.")
-                        .font(.sCaption2).foregroundStyle(.secondary)
-                }
-                .padding(10)
-                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                .padding(.horizontal, 12).padding(.bottom, 8)
-            }
-            if showFind {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Find on page", text: $findQuery)
-                        .textFieldStyle(.roundedBorder).focused($editingFind)
-                        .onSubmit { find() }
-                        .onChange(of: findQuery) { _, _ in
-                            findGeneration = UUID()
-                            findStatus = ""
                         }
-                        .onExitCommand { closeFind() }
-                    Text(findStatus).font(.sCaption).foregroundStyle(.secondary)
-                    Button { find(backwards: true) } label: { Image(systemName: "chevron.up") }
-                        .disabled(findQuery.isEmpty).help("Previous match")
-                    Button { find() } label: { Image(systemName: "chevron.down") }
-                        .disabled(findQuery.isEmpty).help("Next match")
-                    Button { closeFind() } label: { Image(systemName: "xmark") }
-                        .help("Close find bar")
-                }.padding(.horizontal, 12).padding(.bottom, 8)
-            }
-            if session.loading {
-                ProgressView(value: session.loadProgress).progressViewStyle(.linear)
-                    .accessibilityLabel("Page loading progress")
-            }
-            HStack {
-                Image(systemName: session.persistent ? "globe" : "eye.slash")
-                if !session.persistent {
-                    Text("Private").font(.sCaption.bold()).foregroundStyle(.purple)
-                }
-                Text(session.pageTitle.isEmpty ? (session.address.host ?? "Application") : session.pageTitle)
-                    .lineLimit(1)
-                Spacer()
-                if session.trackerProtectionUpdating {
-                    ProgressView().controlSize(.small).help("Preparing optional tracker protection")
-                } else if session.trackerProtectionEnabled {
-                    Label("Protection on", systemImage: "shield.lefthalf.filled")
-                        .foregroundStyle(.teal)
-                        .help("Lightweight rules are enabled, not a count of blocked requests.")
-                }
-                Text(session.address.host ?? "").font(.sCaption.bold()).lineLimit(1)
-            }
-            .font(.sCaption).foregroundStyle(.secondary)
-            .padding(.horizontal, 12).padding(.bottom, 6)
-            if applicationBrowserHostChanged(from: session.originalURL, to: session.address) ||
-                applicationBrowserHasInternationalHost(session.address) {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "exclamationmark.shield").foregroundStyle(.orange)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Check the destination: " + (session.address.host ?? "Unknown host"))
-                            .font(.sCallout.bold()).textSelection(.enabled)
-                        Text("Original application: " + (session.originalURL.host ?? "Unknown host") + ". Hiring services may redirect to another domain. Verify the site before entering passwords or personal information.")
+                        Text("Query strings, fragments and common sign-in pages are omitted. Some pages may need to be reopened from the original job.")
                             .font(.sCaption).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.09))
-            }
-            if let message = session.message {
-                HStack {
-                    Label(message, systemImage: "info.circle").font(.sCallout)
-                    Spacer()
-                    if session.pageFailure {
-                        Button("Retry") { requestPageReset(.freshPage) }
-                        Button("External browser") {
-                            model.openApplicationInExternalBrowser(session.externalAddress, job: job)
-                        }
-                    }
-                    Button("Dismiss") { session.dismissPageMessage() }
-                }.padding(10).background(Color.orange.opacity(0.12))
-            }
-            if let status = session.downloadStatus {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.down.circle")
-                    Text(status).font(.sCallout)
-                    Spacer()
-                    if session.downloading {
-                        ProgressView().controlSize(.small)
-                        Button("Cancel download") { session.cancelDownload() }
-                    } else if let file = session.completedDownload {
-                        Button("Show in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([file])
-                        }
-                    }
-                    if !session.downloading {
-                        Button { session.dismissDownloadStatus() } label: {
-                            Image(systemName: "xmark")
-                        }.buttonStyle(.plain).help("Dismiss download status")
-                    }
-                }.padding(10).background(Color.accentColor.opacity(0.08))
-            }
-            Divider()
-            HStack(spacing: 0) {
-                if showDetails && !focusMode {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            CompanyBadge(name: job.company, size: 44)
-                            Text(job.title).font(.sTitle2.bold()).fixedSize(horizontal: false, vertical: true)
-                            Text(job.company).font(.sHeadline)
-                            if !job.pay.isEmpty { Text(payText(job, model.settings.payDisplay)).foregroundStyle(.green).font(.sHeadline) }
-                            if !job.summary.isEmpty { Text(job.summary).font(.sCallout).foregroundStyle(.secondary) }
-                            Divider()
-                            Button { showChecklist = true } label: {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Label("Application checklist", systemImage: "checklist").font(.sHeadline)
-                                    ProgressView(value: Double(applicationProgress.entry(for: job.id).completed.count),
-                                                 total: Double(BrowserApplicationStep.allCases.count))
-                                    Text("\(applicationProgress.entry(for: job.id).completed.count) of \(BrowserApplicationStep.allCases.count) checked")
-                                        .font(.sCaption).foregroundStyle(.secondary)
-                                }.frame(maxWidth: .infinity, alignment: .leading)
-                            }.buttonStyle(.plain).help("Open application checklist and notes")
-                            Divider()
-                            Menu("Copy my details") {
-                                ForEach(myDetailFields.filter { !(model.settings.myDetails[$0.key] ?? "").isEmpty }, id: \.key) { field in
-                                    Button(field.label) { copyText(model.settings.myDetails[field.key] ?? "") }
-                                }
-                                if myDetailFields.allSatisfy({ (model.settings.myDetails[$0.key] ?? "").isEmpty }) {
-                                    Text("Add details in Settings")
-                                }
-                            }
-                            Button { showApplicationTools = true } label: {
-                                Label("Answers & cover note", systemImage: "text.bubble")
-                            }
-                            if !model.state.resumeName.isEmpty {
-                                Label(model.state.resumeName, systemImage: "doc.text")
-                                    .font(.sCaption).lineLimit(2)
-                                    .foregroundStyle(.secondary)
-                                    .help("Choose the original resume file on your Mac when the website asks for an upload.")
-                            }
-                            if let verified = model.verified(job) {
-                                Label("Employer verification available", systemImage: "checkmark.shield")
-                                    .font(.sCaption).foregroundStyle(.teal)
-                                    .help(verified)
-                            }
-                            Button { if !model.isSaved(job) { model.toggleSaved(job) } } label: {
-                                Label(model.isSaved(job) ? "Saved" : "Save job", systemImage: "bookmark")
-                            }.disabled(model.isSaved(job))
-                            Button { model.markApplied(job) } label: {
-                                Label(model.isApplied(job) ? "Marked applied" : "Mark applied", systemImage: "checkmark.circle")
-                            }.buttonStyle(.borderedProminent).tint(.green).disabled(model.isApplied(job))
-                            Text(session.persistent ? "Website sessions are remembered in WFHbook, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
-                                .font(.sCaption).foregroundStyle(.secondary)
-                        }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    }.frame(width: detailWidth)
-                    Rectangle()
-                        .fill(Color.secondary.opacity(0.15))
-                        .frame(width: 5)
-                        .contentShape(Rectangle())
-                        .gesture(DragGesture(coordinateSpace: .global)
-                            .onChanged { value in
-                                if dragStartWidth == nil { dragStartWidth = detailWidth }
-                                detailWidth = min(340, max(180, (dragStartWidth ?? detailWidth) + value.translation.width))
-                            }
-                            .onEnded { _ in dragStartWidth = nil })
-                        .onTapGesture(count: 2) { detailWidth = 245 }
-                        .accessibilityLabel("Resize job details")
-                        .accessibilityAdjustableAction { direction in
-                            switch direction {
-                            case .increment: detailWidth = min(340, detailWidth + 20)
-                            case .decrement: detailWidth = max(180, detailWidth - 20)
-                            @unknown default: break
-                            }
-                        }
-                        .help("Drag to resize; double-click to reset")
+                    }.padding(16).frame(width: 360, height: 400)
                 }
-                ApplicationWebSurface(session: session)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Menu {
+                Button("Zoom in") { session.setZoom(session.zoom + 0.1) }.disabled(session.zoom >= 2)
+                Button("Zoom out") { session.setZoom(session.zoom - 0.1) }.disabled(session.zoom <= 0.5)
+                Button("Actual size") { session.setZoom(1) }
+                Divider()
+                Button("Copy current address") { copyText(session.address.absoluteString) }
+                Button("Reload without cache") { requestPageReset(.withoutCache) }
+                Button("Retry as a fresh page") { requestPageReset(.freshPage) }
+                Divider()
+                Toggle("Block common trackers", isOn: Binding(
+                    get: { session.trackerProtectionEnabled },
+                    set: { session.setTrackerProtection($0) }))
+                    .disabled(session.trackerProtectionUpdating || session.hasPopup)
+                Text("Protection changes apply to subsequent requests. Reload if needed; unsaved form contents may be lost.")
+                Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
+                if session.hasPopup {
+                    Button("Show sign-in window") { session.showPopup() }
+                }
+                if session.persistent {
+                    Button("Open original job privately") { model.applyPrivately(job) }
+                }
+                Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
+                Button("Open original job in external browser") {
+                    model.openApplicationInExternalBrowser(session.originalURL, job: job)
+                }
+            } label: {
+                Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass")
+                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
             }
+                .fixedSize()
+                .help("Page zoom and browser tools")
+            Button { showDetails.toggle() } label: { Image(systemName: "sidebar.left") }.help("Show or hide job details")
+            }
+            Button {
+                if showFind { closeFind() }
+                else { showFind = true; editingFind = true }
+            } label: { Image(systemName: "magnifyingglass") }
+                .keyboardShortcut("f", modifiers: .command).help("Find on page (⌘F)")
+        }
+        .padding(12)
+    }
+
+    @ViewBuilder private var suggestionPanel: some View {
+        if !addressSuggestions.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Local suggestions").font(.sCaption.bold()).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Dismiss") { cancelAddressEditing() }
+                        .buttonStyle(.plain).font(.sCaption)
+                }
+                ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                ForEach(addressSuggestions) { item in
+                    Button {
+                        openAddress(item.url)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: item.isBookmark ? "bookmark.fill" : "clock")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 18)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.title).font(.sCallout.weight(.medium)).lineLimit(1)
+                                Text(item.url).font(.sCaption).foregroundStyle(.secondary)
+                                    .lineLimit(1).truncationMode(.middle)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.left").foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4).padding(.horizontal, 6)
+                        .background(selectedSuggestionID == item.id ? Color.accentColor.opacity(0.20) : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                    }.buttonStyle(.plain).help("Open " + item.url)
+                        .accessibilityAddTraits(selectedSuggestionID == item.id ? .isSelected : [])
+                }
+                }
+                }.frame(maxHeight: 150)
+                Text("↑ ↓ Select · Return Open · Esc Cancel. Suggestions stay on this Mac.")
+                    .font(.sCaption2).foregroundStyle(.secondary)
+            }
+            .padding(10)
+            .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, 12).padding(.bottom, 8)
+        }
+    }
+
+    @ViewBuilder private var findPanel: some View {
+        if showFind {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Find on page", text: $findQuery)
+                    .textFieldStyle(.roundedBorder).focused($editingFind)
+                    .onSubmit { find() }
+                    .onChange(of: findQuery) { _, _ in
+                        findGeneration = UUID()
+                        findStatus = ""
+                    }
+                    .onExitCommand { closeFind() }
+                Text(findStatus).font(.sCaption).foregroundStyle(.secondary)
+                Button { find(backwards: true) } label: { Image(systemName: "chevron.up") }
+                    .disabled(findQuery.isEmpty).help("Previous match")
+                Button { find() } label: { Image(systemName: "chevron.down") }
+                    .disabled(findQuery.isEmpty).help("Next match")
+                Button { closeFind() } label: { Image(systemName: "xmark") }
+                    .help("Close find bar")
+            }.padding(.horizontal, 12).padding(.bottom, 8)
+        }
+    }
+
+    @ViewBuilder private var pageStatus: some View {
+        if session.loading {
+            ProgressView(value: session.loadProgress).progressViewStyle(.linear)
+                .accessibilityLabel("Page loading progress")
+        }
+        HStack {
+            Image(systemName: session.persistent ? "globe" : "eye.slash")
+            if !session.persistent {
+                Text("Private").font(.sCaption.bold()).foregroundStyle(.purple)
+            }
+            Text(session.pageTitle.isEmpty ? (session.address.host ?? "Application") : session.pageTitle)
+                .lineLimit(1)
+            Spacer()
+            if session.trackerProtectionUpdating {
+                ProgressView().controlSize(.small).help("Preparing optional tracker protection")
+            } else if session.trackerProtectionEnabled {
+                Label("Protection on", systemImage: "shield.lefthalf.filled")
+                    .foregroundStyle(.teal)
+                    .help("Lightweight rules are enabled, not a count of blocked requests.")
+            }
+            Text(session.address.host ?? "").font(.sCaption.bold()).lineLimit(1)
+        }
+        .font(.sCaption).foregroundStyle(.secondary)
+        .padding(.horizontal, 12).padding(.bottom, 6)
+    }
+
+    @ViewBuilder private var pageNotices: some View {
+        if applicationBrowserHostChanged(from: session.originalURL, to: session.address) ||
+            applicationBrowserHasInternationalHost(session.address) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "exclamationmark.shield").foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Check the destination: " + (session.address.host ?? "Unknown host"))
+                        .font(.sCallout.bold()).textSelection(.enabled)
+                    Text("Original application: " + (session.originalURL.host ?? "Unknown host") + ". Hiring services may redirect to another domain. Verify the site before entering passwords or personal information.")
+                        .font(.sCaption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.orange.opacity(0.09))
+        }
+        if let message = session.message {
+            HStack {
+                Label(message, systemImage: "info.circle").font(.sCallout)
+                Spacer()
+                if session.pageFailure {
+                    Button("Retry") { requestPageReset(.freshPage) }
+                    Button("External browser") {
+                        model.openApplicationInExternalBrowser(session.externalAddress, job: job)
+                    }
+                }
+                Button("Dismiss") { session.dismissPageMessage() }
+            }.padding(10).background(Color.orange.opacity(0.12))
+        }
+        if let status = session.downloadStatus {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle")
+                Text(status).font(.sCallout)
+                Spacer()
+                if session.downloading {
+                    ProgressView().controlSize(.small)
+                    Button("Cancel download") { session.cancelDownload() }
+                } else if let file = session.completedDownload {
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([file])
+                    }
+                }
+                if !session.downloading {
+                    Button { session.dismissDownloadStatus() } label: {
+                        Image(systemName: "xmark")
+                    }.buttonStyle(.plain).help("Dismiss download status")
+                }
+            }.padding(10).background(Color.accentColor.opacity(0.08))
+        }
+    }
+
+    @ViewBuilder private var browserContent: some View {
+        HStack(spacing: 0) {
+            if showDetails && !focusMode {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        CompanyBadge(name: job.company, size: 44)
+                        Text(job.title).font(.sTitle2.bold()).fixedSize(horizontal: false, vertical: true)
+                        Text(job.company).font(.sHeadline)
+                        if !job.pay.isEmpty { Text(payText(job, model.settings.payDisplay)).foregroundStyle(.green).font(.sHeadline) }
+                        if !job.summary.isEmpty { Text(job.summary).font(.sCallout).foregroundStyle(.secondary) }
+                        Divider()
+                        Button { showChecklist = true } label: {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Label("Application checklist", systemImage: "checklist").font(.sHeadline)
+                                ProgressView(value: Double(applicationProgress.entry(for: job.id).completed.count),
+                                             total: Double(BrowserApplicationStep.allCases.count))
+                                Text("\(applicationProgress.entry(for: job.id).completed.count) of \(BrowserApplicationStep.allCases.count) checked")
+                                    .font(.sCaption).foregroundStyle(.secondary)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.buttonStyle(.plain).help("Open application checklist and notes")
+                        Divider()
+                        Menu("Copy my details") {
+                            ForEach(myDetailFields.filter { !(model.settings.myDetails[$0.key] ?? "").isEmpty }, id: \.key) { field in
+                                Button(field.label) { copyText(model.settings.myDetails[field.key] ?? "") }
+                            }
+                            if myDetailFields.allSatisfy({ (model.settings.myDetails[$0.key] ?? "").isEmpty }) {
+                                Text("Add details in Settings")
+                            }
+                        }
+                        Button { showApplicationTools = true } label: {
+                            Label("Answers & cover note", systemImage: "text.bubble")
+                        }
+                        if !model.state.resumeName.isEmpty {
+                            Label(model.state.resumeName, systemImage: "doc.text")
+                                .font(.sCaption).lineLimit(2)
+                                .foregroundStyle(.secondary)
+                                .help("Choose the original resume file on your Mac when the website asks for an upload.")
+                        }
+                        if let verified = model.verified(job) {
+                            Label("Employer verification available", systemImage: "checkmark.shield")
+                                .font(.sCaption).foregroundStyle(.teal)
+                                .help(verified)
+                        }
+                        Button { if !model.isSaved(job) { model.toggleSaved(job) } } label: {
+                            Label(model.isSaved(job) ? "Saved" : "Save job", systemImage: "bookmark")
+                        }.disabled(model.isSaved(job))
+                        Button { model.markApplied(job) } label: {
+                            Label(model.isApplied(job) ? "Marked applied" : "Mark applied", systemImage: "checkmark.circle")
+                        }.buttonStyle(.borderedProminent).tint(.green).disabled(model.isApplied(job))
+                        Text(session.persistent ? "Website sessions are remembered in WFHbook, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
+                            .font(.sCaption).foregroundStyle(.secondary)
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                }.frame(width: detailWidth)
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.15))
+                    .frame(width: 5)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(coordinateSpace: .global)
+                        .onChanged { value in
+                            if dragStartWidth == nil { dragStartWidth = detailWidth }
+                            detailWidth = min(340, max(180, (dragStartWidth ?? detailWidth) + value.translation.width))
+                        }
+                        .onEnded { _ in dragStartWidth = nil })
+                    .onTapGesture(count: 2) { detailWidth = 245 }
+                    .accessibilityLabel("Resize job details")
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment: detailWidth = min(340, detailWidth + 20)
+                        case .decrement: detailWidth = max(180, detailWidth - 20)
+                        @unknown default: break
+                        }
+                    }
+                    .help("Drag to resize; double-click to reset")
+            }
+            ApplicationWebSurface(session: session)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            applicationToolbar
+            Divider()
+            navigationToolbar
+            suggestionPanel
+            findPanel
+            pageStatus
+            pageNotices
+            Divider()
+            browserContent
         }
         .background {
             GeometryReader { geometry in
@@ -1335,8 +1376,9 @@ struct ApplicationBrowserView: View {
                 editingAddress = true
                 addressText = ""
             }.keyboardShortcut("l", modifiers: .command).hidden()
-            Button("") { if showFind { find() } }.keyboardShortcut("g", modifiers: .command).hidden()
-            Button("") { if showFind { find(backwards: true) } }.keyboardShortcut("g", modifiers: [.command, .shift]).hidden()
+            Button("") { find() }.keyboardShortcut("g", modifiers: .command).disabled(!showFind).hidden()
+            Button("") { find(backwards: true) }.keyboardShortcut("g", modifiers: [.command, .shift]).disabled(!showFind).hidden()
+            Button("") { returnToPage() }.keyboardShortcut("l", modifiers: [.command, .shift]).hidden()
             Button("") { requestPageReset(.reload) }.keyboardShortcut("r", modifiers: .command).hidden()
             Button("") { requestPageReset(.withoutCache) }.keyboardShortcut("r", modifiers: [.command, .shift]).hidden()
             Button("") { session.setZoom(session.zoom + 0.1) }.keyboardShortcut("+", modifiers: .command).hidden()
@@ -1349,9 +1391,9 @@ struct ApplicationBrowserView: View {
         } message: {
             Text("Unsaved form information may be lost. A regular reload may ask you to resend a previous request.")
         }
-        .onChange(of: addressText) { _, _ in selectedSuggestion = nil }
+        .onChange(of: addressText) { _, _ in selectedSuggestionID = nil }
         .onChange(of: editingAddress) { _, focused in
-            if !focused { selectedSuggestion = nil }
+            if !focused { selectedSuggestionID = nil }
         }
         .onChange(of: session.address) { _, url in
             findGeneration = UUID()
