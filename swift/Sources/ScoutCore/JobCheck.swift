@@ -155,6 +155,26 @@ func officialEmployerDestination(_ link: String, company: String) -> Bool {
 private let concealedDestinationHosts = ["bit.ly", "tinyurl.com", "t.co", "shorturl.at",
     "cutt.ly", "rb.gy", "is.gd", "buff.ly", "ow.ly"]
 
+/// These hosts do not establish a public employer application destination.
+/// This is a conservative URL check, not a DNS lookup or a guarantee of authenticity.
+func applicationHostWarning(_ url: URL) -> String? {
+    guard let raw = url.host?.lowercased() else { return nil }
+    let h = raw.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    if onDomain(h, concealedDestinationHosts) {
+        return "the shortened link hides the employer's application destination"
+    }
+    if !h.contains(".") || h.contains(":") ||
+        onDomain(h, ["localhost", "local", "internal", "home.arpa"]) ||
+        (h.split(separator: ".").last.map { $0.allSatisfy { $0.isNumber } } ?? false) {
+        return "application link uses an IP address or non-public hostname"
+    }
+    if onDomain(h, ["forms.gle", "jotform.com", "t.me", "wa.me", "chat.whatsapp.com", "linktr.ee"]) ||
+        (h == "docs.google.com" && (url.path == "/forms" || url.path.hasPrefix("/forms/"))) {
+        return "application link leads to a form, chat or link aggregator rather than a hiring site"
+    }
+    return nil
+}
+
 /// Match known employer names and legal suffixes without matching unrelated prefixes.
 func knownEmployer(named company: String) -> OfficialEmployer? {
     func key(_ value: String) -> String {
@@ -272,8 +292,8 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
             flag(1, "the link to \(h) does not use HTTPS"); total += 1
             continue
         }
-        if onDomain(h, concealedDestinationHosts) {
-            flag(1, "the shortened link hides the employer's application destination. Find the vacancy on the employer's careers page"); total += 1
+        if let warning = applicationHostWarning(destination) {
+            flag(1, warning + ". Find the vacancy on the employer's careers page"); total += 1
             continue
         }
         if let port = destination.port, port != 443 {

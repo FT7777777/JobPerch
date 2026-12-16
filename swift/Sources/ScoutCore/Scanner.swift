@@ -478,7 +478,7 @@ func unsafeApplicationLink(_ link: String) -> String? {
           let host = url.host, !host.isEmpty else { return "missing or non-HTTPS application link" }
     guard url.user == nil, url.password == nil else { return "application link conceals its destination with an @ sign" }
     guard url.port == nil || url.port == 443 else { return "application link uses an unusual port" }
-    return nil
+    return applicationHostWarning(url)
 }
 
 /// Stored snippets cannot replace a full recheck, but must not revive known warning signs.

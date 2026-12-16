@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.45 — Dec 16, 2026
+- **Safer application destinations.** Search screening now excludes common URL shorteners, IP-address and local-host destinations, known chat and form links, and link aggregators rather than treating them as employer application sites. Trusted employers do not bypass these checks.
+- **Consistent safety warnings.** Check a Job uses the same destination checks and explains why you should look up the vacancy on the employer's own careers page. Automatically discovered companies and retained search results also use the shared checks.
+- Tests cover trusted-source bypasses, concealed and local links, and legitimate hiring URLs. Legitimate employers using third-party forms may be excluded. Includes pending 2.3.32–2.3.44 improvements.
+
 ## 2.3.44 — Dec 16, 2026
 - **Critical fraud screening.** Explicit requests to route business funds through your personal bank account or share gift card redemption codes are now blocked across all sources, including trusted employers and retained search results.
 - **Fewer false equipment warnings.** A promise to send a laptop or computer alone no longer triggers the equipment-payment warning; checks and requests for upfront payment still do.

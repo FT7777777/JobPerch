@@ -71,13 +71,43 @@ final class ScamRemovalTests: XCTestCase {
 
     func testResolvedDestinationsCannotHideUnsafeLinks() {
         for link in ["https://company.example@evil.example/apply",
-                     "http://example.com/job", "https://example.com:8443/job", ""] {
+                     "http://example.com/job", "https://example.com:8443/job", "",
+                     "https://bit.ly/job", "https://bit.ly./job", "https://127.0.0.1/job",
+                     "https://[::1]/job", "https://careers.internal/job", "https://localhost/job",
+                     "https://forms.gle/123", "https://docs.google.com/forms/d/123",
+                     "https://wa.me/123", "https://linktr.ee/acme"] {
             XCTAssertNotNil(unsafeApplicationLink(link), link)
         }
-        XCTAssertNil(unsafeApplicationLink("https://example.com:443/jobs/1"))
+        for link in ["https://example.com:443/jobs/1",
+                     "https://bit.ly.example.org/job", "https://jobs.lever.co/acme/1",
+                     "https://careers.example.org/job?source=forms.gle"] {
+            XCTAssertNil(unsafeApplicationLink(link), link)
+        }
         var job = Job(id: "resolved", title: "Support", company: "Acme")
         job.url = "https://example.com/jobs/1"
         job.followUrl = "https://example.com@evil.example/"
         XCTAssertNotNil(cachedResultIssue(job, now: Date()))
+        job.followUrl = "https://forms.gle/123"
+        XCTAssertNotNil(cachedResultIssue(job, now: Date()))
+    }
+
+    func testUnsafeHostsBlockedFromTrustedSources() {
+        var settings = Settings()
+        settings.requirePay = false
+        settings.categories = Categories.all
+        settings.trustCompanies = ["Acme"]
+        let context = ScanContext(settings: settings)
+        var raw = Raw(id: "host", title: "Customer Service Representative")
+        raw.remote = true
+        raw.workplace = "remote"
+        raw.desc = "Answer customer questions from home."
+        for link in ["https://bit.ly/123", "https://192.168.1.2/apply", "https://forms.gle/123"] {
+            raw.url = link
+            for board in [true, false] {
+                let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)
+                XCTAssertNil(result.0, link)
+                XCTAssertTrue(result.1.hasPrefix("possible scam:"), result.1)
+            }
+        }
     }
 }

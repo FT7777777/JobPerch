@@ -68,7 +68,8 @@ final class EmployerSafetyTests: XCTestCase {
 
     func testHiddenDestinationGetsCaution() {
         for url in ["https://bit.ly/example", "https://tinyurl.com/example",
-                    "https://careers.acme.com:8443/jobs/1"] {
+                    "https://careers.acme.com:8443/jobs/1",
+                    "https://127.0.0.1/job", "https://careers.internal/job"] {
             let result = checkJob(text: "Support Specialist", link: url)
             XCTAssertEqual(result.verdict, .caution, url)
             XCTAssertFalse(result.redFlags.isEmpty)
