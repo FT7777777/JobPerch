@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.11 — Dec 16, 2026
+- **Separate sign-in and website windows.** Eligible HTTPS popup requests now open in a native child window using WebKit's supplied configuration, preserving the opener and its website session without replacing the original application form.
+- **Bounded popup behavior.** One child window per application, no nested popups. Site-requested script popups require per-window opt-in in browser tools and are still subject to WebKit's popup policies. Unsupported destinations, including blank bootstrap windows, remain blocked.
+- **Privacy and safety.** Child windows show the website address, do not record history, inherit the parent's session storage, and close with the parent. External browser fallback remains available for incompatible sign-in flows.
+- Adds popup policy regression tests. All accumulated browser improvements remain.
+
 ## 2.4.10 — Dec 16, 2026
 - **Application answer workspace.** Open from the browser toolbar, sidebar or ⌘⇧A, even in focus mode. Search common application questions, select a job-specific draft, review and edit it, and deliberately copy it to the clipboard. Includes an editable cover note and one-click copying of saved personal details.
 - **Review before copying.** Drafts are clearly labeled and users are reminded to verify experience, availability and other claims. Incomplete story placeholders are flagged. Edits stay local to the open panel and do not overwrite saved answers or automatically fill or submit forms.

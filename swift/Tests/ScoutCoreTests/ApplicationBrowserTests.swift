@@ -48,6 +48,16 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertTrue(applicationBrowserHasInternationalHost(try XCTUnwrap(URL(string: "https://xn--bcher-kva.example.com/"))))
     }
 
+    func testPopupPolicy() throws {
+        let url = try XCTUnwrap(URL(string: "https://login.example.com/"))
+        XCTAssertTrue(applicationBrowserPopupAllowed(url, userAction: true, allowScripts: false))
+        XCTAssertFalse(applicationBrowserPopupAllowed(url, userAction: false, allowScripts: false))
+        XCTAssertTrue(applicationBrowserPopupAllowed(url, userAction: false, allowScripts: true))
+        for address in ["about:blank", "http://example.com", "https://localhost/"] {
+            XCTAssertFalse(applicationBrowserPopupAllowed(try XCTUnwrap(URL(string: address)), userAction: true, allowScripts: true))
+        }
+    }
+
     func testNavigationRestrictions() throws {
         for link in ["https://careers.example.com/job", "https://login.example.org:443/"] {
             XCTAssertTrue(applicationBrowserURLAllowed(try XCTUnwrap(URL(string: link))))

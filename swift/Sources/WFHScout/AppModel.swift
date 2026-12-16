@@ -948,6 +948,7 @@ final class AppModel {
         if let target = NSApp.windows.first(where: { window in
             window.isVisible && window.canBecomeKey && !window.isMiniaturized &&
             !applicationWindows.values.contains(where: { $0.window === window }) &&
+            window.identifier?.rawValue != "WFHbook.ApplicationPopup" &&
             window.styleMask.contains(.resizable)
         }) {
             (target.attachedSheet ?? target).makeKeyAndOrderFront(nil)

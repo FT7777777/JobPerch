@@ -80,14 +80,22 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     var externalAddress: URL { failedAddress ?? address }
     private var observations: [NSKeyValueObservation] = []
     private var closed = false
+    private let isPopup: Bool
+    private var popup: ApplicationPopupWindow?
+    @Published var allowScriptPopups = false
 
-    init(url: URL, persistent: Bool, onVisit: @escaping (URL) -> Void) {
+    init(url: URL, persistent: Bool, suppliedConfiguration: WKWebViewConfiguration? = nil,
+         onVisit: @escaping (URL) -> Void) {
         originalURL = url
         address = url
         self.persistent = persistent
         self.onVisit = onVisit
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = persistent ? .default() : .nonPersistent()
+        isPopup = suppliedConfiguration != nil
+        let configuration = suppliedConfiguration ?? WKWebViewConfiguration()
+        if suppliedConfiguration == nil {
+            configuration.websiteDataStore = persistent ? .default() : .nonPersistent()
+            configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        }
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
@@ -105,7 +113,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 Task { @MainActor in self?.refreshState() }
             }
         ]
-        webView.load(URLRequest(url: url))
+        // WebKit itself navigates a new popup to its requested URL. Starting
+        // another load here would break opener-based authentication flows.
+        if !isPopup { webView.load(URLRequest(url: url)) }
     }
 
     static func clearWebsiteData(completion: @escaping @MainActor () -> Void) {
@@ -116,7 +126,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func shutdown() {
+        guard !closed else { return }
         closed = true
+        popup?.close()
+        popup = nil
         activeDownload?.cancel { _ in }
         activeDownload = nil
         observations.removeAll()
@@ -275,19 +288,44 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 return
             }
             if action.targetFrame == nil {
-                // Do not replace an in-progress form with an unsolicited popup.
-                guard action.navigationType == .linkActivated,
-                      (action.request.httpMethod ?? "GET").uppercased() == "GET" else {
-                    message = "This site requested a separate window. Use your external browser if the sign-in or application cannot continue."
+                let explicit = action.navigationType == .linkActivated || action.navigationType == .formSubmitted
+                guard !closed, !isPopup, popup == nil,
+                      applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: allowScriptPopups) else {
+                    message = "Separate window blocked. Close the current popup, enable sign-in popups in browser tools, or use your external browser."
                     decisionHandler(.cancel)
                     return
                 }
-                decisionHandler(.cancel)
-                webView.load(action.request)
-                return
+                // Let WebKit call createWebViewWith; never replay the request
+                // or replace the original form.
             }
         }
         decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        let explicit = navigationAction.navigationType == .linkActivated || navigationAction.navigationType == .formSubmitted
+        guard !closed, !isPopup, popup == nil, navigationAction.targetFrame == nil,
+              let url = navigationAction.request.url,
+              applicationBrowserPopupAllowed(url, userAction: explicit, allowScripts: allowScriptPopups) else {
+            message = "Separate window blocked. Use your external browser if needed."
+            return nil
+        }
+        // The supplied configuration preserves the opener and the existing
+        // website data store, including a private parent's ephemeral session.
+        let child = ApplicationWebSession(url: url, persistent: persistent,
+                                          suppliedConfiguration: configuration, onVisit: { _ in })
+        let controller = ApplicationPopupWindow(session: child) { [weak self] in
+            self?.popup = nil
+        }
+        popup = controller
+        controller.showWindow(nil)
+        controller.window?.makeKeyAndOrderFront(nil)
+        return child.webView
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        if isPopup { webView.window?.performClose(nil) }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
@@ -608,6 +646,7 @@ struct ApplicationBrowserView: View {
                     Button("Copy current address") { copyText(session.address.absoluteString) }
                     Button("Reload without cache") { session.webView.reloadFromOrigin() }
                     Divider()
+                    Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
                     Button("Copy original job link") { copyText(session.originalURL.absoluteString) }
                     Button("Open original job in external browser") {
                         model.openApplicationInExternalBrowser(session.originalURL, job: job)

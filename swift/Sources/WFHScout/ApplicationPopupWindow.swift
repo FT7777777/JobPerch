@@ -1,0 +1,78 @@
+import SwiftUI
+import AppKit
+import WebKit
+
+/// A bounded child window for sign-in and employer portal flows. The parent
+/// owns this controller and closes it when the application is closed.
+@MainActor
+final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
+    private let session: ApplicationWebSession
+    private let onClose: () -> Void
+
+    init(session: ApplicationWebSession, onClose: @escaping () -> Void) {
+        self.session = session
+        self.onClose = onClose
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 650),
+                              styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                              backing: .buffered, defer: false)
+        window.identifier = NSUserInterfaceItemIdentifier("WFHbook.ApplicationPopup")
+        window.title = "Application website — separate window"
+        window.minSize = NSSize(width: 480, height: 380)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = NSHostingController(rootView: ApplicationPopupView(session: session))
+        window.center()
+        super.init(window: window)
+        window.delegate = self
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func windowWillClose(_ notification: Notification) {
+        session.shutdown()
+        // Keep this controller alive until the delegate callback returns.
+        let callback = onClose
+        DispatchQueue.main.async { callback() }
+    }
+}
+
+private struct ApplicationPopupView: View {
+    @ObservedObject var session: ApplicationWebSession
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button { session.webView.window?.performClose(nil) } label: {
+                    Label("Close window", systemImage: "xmark.circle")
+                }.buttonStyle(.borderedProminent).keyboardShortcut("w", modifiers: .command)
+                Spacer()
+                Text(session.address.host ?? "Website")
+                    .font(.headline).lineLimit(1).textSelection(.enabled)
+            }.padding(12)
+            Text(session.address.absoluteString).font(.caption)
+                .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12)
+            Label("Verify the website before entering credentials. Your original application remains open.",
+                  systemImage: "exclamationmark.shield")
+                .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(12)
+            if session.loading { ProgressView(value: session.loadProgress).progressViewStyle(.linear) }
+            if let message = session.message {
+                Text(message).font(.callout).foregroundStyle(.orange).padding(8)
+            }
+            if let status = session.downloadStatus {
+                HStack {
+                    Text(status).font(.caption)
+                    Spacer()
+                    if session.downloading {
+                        Button("Cancel") { session.cancelDownload() }
+                    } else if let file = session.completedDownload {
+                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+                    }
+                }.padding(8)
+            }
+            Divider()
+            ApplicationWebSurface(session: session)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}

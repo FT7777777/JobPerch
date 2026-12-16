@@ -56,3 +56,10 @@ public func applicationBrowserHostChanged(from original: URL, to current: URL) -
 public func applicationBrowserHasInternationalHost(_ url: URL) -> Bool {
     (url.host ?? "").lowercased().split(separator: ".").contains { $0.hasPrefix("xn--") }
 }
+
+
+/// Separate windows require an eligible HTTPS destination and either an
+/// explicit navigation action or the user's per-window opt-in.
+public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowScripts: Bool) -> Bool {
+    applicationBrowserURLAllowed(url) && (userAction || allowScripts)
+}
