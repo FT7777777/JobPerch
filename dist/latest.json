@@ -1,7 +1,7 @@
 {
- "version": "2.3.25",
- "notes": "**Cleaner look, from screenshots of every page.**   - When several achievements unlock at once, you get one popup (\"12 achievements unlocked\") instead of a line of them covering the corner of the window for a minute.   - The Applied list fits a laptop-size window with no sideways scrolling.   - The \"Last two weeks\" chart can be folded away to make room for your applications, and the energy check-in now lives only on Today.   - Jobs with no star rating yet show nothing, instead of six empty stars and a 0.   - No more stray \"\u00b7\" after Remote and company names.   - The keyboard shortcuts hint in the job list is now a **Shortcuts** button, instead of a line that got cut off.   - Job comparison has cleaner rows and a slightly bigger window.   - The sidebar's \"Quick searches \u00b7 browser\" is now called \"Search other job sites\".",
+ "version": "2.3.26",
+ "notes": "**Faster searches: the shared list tidies itself.** WFHbook used to keep every company the shared list ever gave it, including ones whose hiring page closed, duplicate copies of the same company (one had 7), and Canadian employers whose \"Remote\" means remote in Canada. Now, when the daily list arrives, WFHbook removes shared-list companies the list has dropped. It never touches companies you added yourself, or any company you've favorited, saved a job from, or applied to. **A better shared list.** The robot that builds it now uses the same location rules as the app (Canadian provinces and cities, \"must live in Canada\" and so on), so employers that only hire outside the US stay off the list.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "d6e012fde152b8fa822efa230613b4bff89cf24fbd1a2e5a9bfcd282bff3d89f",
+ "sha256": "97ed004d6f748f66472cbef5c6198eac7c190764d84843c452ceed574cf2fb3d",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
