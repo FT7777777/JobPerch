@@ -1,684 +1,766 @@
 [
- {
-  "name": "Jobspresso",
-  "url": "https://jobspresso.co/?feed=job_feed",
-  "ok": true,
-  "items": 10,
-  "focus": 5,
-  "sample": [
-   "Intern \u2013 HPC Engineer, Services",
-   "Client Engagement Specialist",
-   "Technical Support Specialist I (Spanish Speaker)",
-   "Software Support Analyst I"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title",
-   "{com-wordpress:feed-additions:1}post-id",
-   "{http://purl.org/dc/elements/1.1/}creator",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobspresso.co}company",
-   "{https://jobspresso.co}job_category",
-   "{https://jobspresso.co}job_type",
-   "{https://jobspresso.co}location",
-   "{https://jobspresso.co}salary"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Remote.co",
-  "url": "https://remote.co/remote-jobs/feed/",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 403: Forbidden"
- },
- {
-  "name": "NoDesk",
-  "url": "https://nodesk.co/remote-jobs/index.xml",
-  "ok": true,
-  "items": 10,
-  "focus": 2,
-  "sample": [
-   "Pega developer (Remote Opportunity) at VetsEZ",
-   "Enterprise Account Executive, Indonesia at Zoom",
-   "English (speaking) Senior Customer Service Specialist - Remote (based in the Philippines) - Permanent at Alphanumeric Systems",
-   "Sales Executive, Tax Workflow at Thomson Reuters"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Real Work From Anywhere",
-  "url": "https://www.realworkfromanywhere.com/rss.xml",
-  "ok": true,
-  "items": 118,
-  "focus": 11,
-  "sample": [
-   "Junior Market Analyst (Remote) at MEYA HOLDINGS LTD",
-   "Senior Institutional Sales - Southeast Asia at OpenZeppelin",
-   "Senior Institutional Sales, Regulatory &amp; Banking - US at OpenZeppelin",
-   "ABM Manager, New Verticals  at Fingerprint"
-  ],
-  "tags": [
-   "author",
-   "description",
-   "enclosure",
-   "guid",
-   "link",
-   "pubDate",
-   "title"
-  ],
-  "read": "cleaned"
- },
- {
-  "name": "Remote First Jobs",
-  "url": "https://remotefirstjobs.com/rss/jobs.rss",
-  "ok": true,
-  "items": 100,
-  "focus": 14,
-  "sample": [
-   "Senior Fullstack Developer at Bosch",
-   "Sr. Product Manager AI at Mitratech",
-   "Customer Success Specialist at Fastly",
-   "Regional Sales Executive, Indianapolis at DISCO"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Dynamite Jobs",
-  "url": "https://dynamitejobs.com/feed",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "loose"
- },
- {
-  "name": "Authentic Jobs",
-  "url": "https://authenticjobs.com/feed/",
-  "ok": true,
-  "items": 30,
-  "focus": 1,
-  "sample": [
-   "The First 5 Things to Do After You\u2019ve Been Laid Off in Tech",
-   "Hiring Developers and Designers in the Age of AI: What Actually Works in 2026",
-   "If You Want a Real Remote Job Right Now, Stop Applying to Big Companies",
-   "How to Talk About Your AI Skills in a Job Interview"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title"
-  ],
-  "read": "strict"
- },
- {
-  "name": "SkipTheDrive",
-  "url": "https://www.skipthedrive.com/feed/",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "loose"
- },
- {
-  "name": "Remote Leaf",
-  "url": "https://remoteleaf.com/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "JustRemote",
-  "url": "https://justremote.co/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "loose"
- },
- {
-  "name": "Virtual Vocations",
-  "url": "https://www.virtualvocations.com/rss",
-  "ok": true,
-  "items": 50,
-  "focus": 3,
-  "sample": [
-   "Product Owner",
-   "Scaled Customer Success Manager",
-   "Associate Color Developer",
-   "Collection Specialist"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "link",
-   "title"
-  ],
-  "read": "strict"
- },
- {
-  "name": "4 Day Week",
-  "url": "https://4dayweek.io/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "Workew",
-  "url": "https://workew.com/feed/",
-  "ok": true,
-  "items": 6,
-  "focus": 1,
-  "sample": [
-   "40 Well-Known Companies Hiring Remotely Right Now",
-   "Digital Nomad Cities: Can You Live on $2,000 a Month?",
-   "What Remote Jobs Really Pay in 2026",
-   "Remote Work 2026 Trends"
-  ],
-  "tags": [
-   "category",
-   "comments",
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/dc/elements/1.1/}creator",
-   "{http://purl.org/rss/1.0/modules/slash/}comments",
-   "{http://wellformedweb.org/CommentAPI/}commentRss"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Remote.io",
-  "url": "https://www.remote.io/remote-jobs/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "loose"
- },
- {
-  "name": "Himalayas (RSS)",
-  "url": "https://himalayas.app/jobs/rss",
-  "ok": true,
-  "items": 100,
-  "focus": 8,
-  "sample": [
-   "Per Diem Benefit Counselor - Remote",
-   "Senior DevOps Engineer",
-   "Greek Language Project Contributor",
-   "Lead Supplier Quality Engineer \u2013 Generator"
-  ],
-  "tags": [
-   "category",
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://himalayas.app/ns/jobs}companyLogo",
-   "{https://himalayas.app/ns/jobs}companyName",
-   "{https://himalayas.app/ns/jobs}expiryDate",
-   "{https://himalayas.app/ns/jobs}locationRestriction",
-   "{https://himalayas.app/ns/jobs}timezoneRestriction"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Remotive (RSS)",
-  "url": "https://remotive.com/remote-jobs/feed/customer-support",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "RemoteOK support",
-  "url": "https://remoteok.com/api?tag=customer-support",
-  "ok": true,
-  "items": 98,
-  "focus": 29,
-  "sample": [
-   "Director, Customer Services",
-   "Business Operations & Admin Coordinator",
-   "Financial Analyst",
-   "Technical Support Engineer Contract"
-  ]
- },
- {
-  "name": "RemoteOK non-tech",
-  "url": "https://remoteok.com/api?tag=non-tech",
-  "ok": true,
-  "items": 10,
-  "focus": 2,
-  "sample": [
-   "Real Estate & Property Law Specialist",
-   "Burmese speaking Interpreter",
-   "Appointment Setter",
-   "Freelance Question Reviewers"
-  ]
- },
- {
-  "name": "Jobicy support RSS",
-  "url": "https://jobicy.com/?feed=job_feed&job_categories=supporting&search_region=usa",
-  "ok": true,
-  "items": 200,
-  "focus": 102,
-  "sample": [
-   "Senior Support Engineer I",
-   "Application Support Engineer (Remote) \u2013 US",
-   "Customer Success Manager",
-   "Customer Support Operations Analyst"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "id",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobicy.com}category",
-   "{https://jobicy.com}company",
-   "{https://jobicy.com}job_type",
-   "{https://jobicy.com}location",
-   "{https://jobicy.com}salary_currency",
-   "{https://jobicy.com}salary_max",
-   "{https://jobicy.com}salary_min",
-   "{https://jobicy.com}salary_period"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Jobicy admin RSS",
-  "url": "https://jobicy.com/?feed=job_feed&job_categories=admin&search_region=usa",
-  "ok": true,
-  "items": 122,
-  "focus": 12,
-  "sample": [
-   "Engineering Manager \u2013 Grafana Infrastructure | USA | Remote",
-   "Engineering Manager \u2013 Grafana Infrastructure | Canada | Remote",
-   "Software Engineer \u2013 AI Tooling Infrastructure",
-   "Senior Software Engineer"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "id",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobicy.com}category",
-   "{https://jobicy.com}company",
-   "{https://jobicy.com}job_type",
-   "{https://jobicy.com}location",
-   "{https://jobicy.com}salary_currency",
-   "{https://jobicy.com}salary_max",
-   "{https://jobicy.com}salary_min",
-   "{https://jobicy.com}salary_period"
-  ],
-  "read": "strict"
- },
- {
-  "name": "WWR all",
-  "url": "https://weworkremotely.com/remote-jobs.rss",
-  "ok": true,
-  "items": 100,
-  "focus": 13,
-  "sample": [
-   "Formidable: General Counsel",
-   "Acera: DeFi Trader",
-   "Contra: Copy Writer",
-   "Contra: Content writer "
-  ],
-  "tags": [
-   "category",
-   "country",
-   "description",
-   "expires_at",
-   "guid",
-   "link",
-   "pubDate",
-   "region",
-   "skills",
-   "state",
-   "title",
-   "type",
-   "{http://search.yahoo.com/mrss}content"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Working Nomads RSS",
-  "url": "https://www.workingnomads.com/jobsapi/feed/xml",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 403: Forbidden"
- },
- {
-  "name": "PowerToFly",
-  "url": "https://powertofly.com/jobs/feed",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "Hire Remote",
-  "url": "https://www.hireremote.io/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
- },
- {
-  "name": "Remote Rocketship",
-  "url": "https://www.remoterocketship.com/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 403: Forbidden"
- },
- {
-  "name": "Wellfound",
-  "url": "https://wellfound.com/jobs/feed",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "Idealist",
-  "url": "https://www.idealist.org/en/rss/jobs?remote=true",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "Landing.jobs",
-  "url": "https://landing.jobs/api/v1/jobs?limit=50",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": []
- },
- {
-  "name": "Arc.dev",
-  "url": "https://arc.dev/remote-jobs/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "strict"
- },
- {
-  "name": "Remote Woman",
-  "url": "https://remotewoman.com/feed/",
-  "ok": false,
-  "items": 2,
-  "focus": 0,
-  "sample": [
-   "3 Best Ways to Travel the World + Work Remotely",
-   "Why did we start RemoteWoman?"
-  ],
-  "tags": [
-   "category",
-   "description",
-   "guid",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/dc/elements/1.1/}creator",
-   "{http://purl.org/rss/1.0/modules/content/}encoded"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Jobicy USA all",
-  "url": "https://jobicy.com/?feed=job_feed&search_region=usa",
-  "ok": true,
-  "items": 200,
-  "focus": 24,
-  "sample": [
-   "HRIS Manager",
-   "VP, Strategic Pursuit \u2013 USA",
-   "Field Marketing Manager, West",
-   "Sr. Staff Product Manager-Cloud"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "id",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobicy.com}category",
-   "{https://jobicy.com}company",
-   "{https://jobicy.com}job_type",
-   "{https://jobicy.com}location",
-   "{https://jobicy.com}salary_currency",
-   "{https://jobicy.com}salary_max",
-   "{https://jobicy.com}salary_min",
-   "{https://jobicy.com}salary_period"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Jobicy USA customer success",
-  "url": "https://jobicy.com/?feed=job_feed&job_categories=customer-success&search_region=usa",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "sample": [],
-  "tags": [],
-  "read": "strict"
- },
- {
-  "name": "Jobicy USA healthcare",
-  "url": "https://jobicy.com/?feed=job_feed&job_categories=healthcare&search_region=usa",
-  "ok": true,
-  "items": 133,
-  "focus": 7,
-  "sample": [
-   "Clinical Manager (LCSW/LMFT)",
-   "Clinical Manager (RN)",
-   "Registered Nurse, Triage",
-   "Occupational Therapist"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "id",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobicy.com}category",
-   "{https://jobicy.com}company",
-   "{https://jobicy.com}job_type",
-   "{https://jobicy.com}location",
-   "{https://jobicy.com}salary_currency",
-   "{https://jobicy.com}salary_max",
-   "{https://jobicy.com}salary_min",
-   "{https://jobicy.com}salary_period"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Jobicy USA accounting",
-  "url": "https://jobicy.com/?feed=job_feed&job_categories=accounting-finance&search_region=usa",
-  "ok": true,
-  "items": 115,
-  "focus": 10,
-  "sample": [
-   "Controller",
-   "Accounts Receivable Specialist",
-   "Electrical Cost Estimator \u2013 FOS",
-   "Technical Oversight \u2013 Underwriting"
-  ],
-  "tags": [
-   "description",
-   "guid",
-   "id",
-   "link",
-   "pubDate",
-   "title",
-   "{http://purl.org/rss/1.0/modules/content/}encoded",
-   "{http://search.yahoo.com/mrss/}content",
-   "{https://jobicy.com}category",
-   "{https://jobicy.com}company",
-   "{https://jobicy.com}job_type",
-   "{https://jobicy.com}location",
-   "{https://jobicy.com}salary_currency",
-   "{https://jobicy.com}salary_max",
-   "{https://jobicy.com}salary_min",
-   "{https://jobicy.com}salary_period"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Remotive customer support feed",
-  "url": "https://remotive.com/remote-jobs/feed/customer-support",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 404: Not Found"
- },
- {
-  "name": "Remotive all feed",
-  "url": "https://remotive.com/remote-jobs/feed",
-  "ok": true,
-  "items": 12,
-  "focus": 4,
-  "sample": [
-   "Tech Lead Full-Stack Rails Engineer",
-   "Remote Office Assistant",
-   "Customer Service Representative",
-   "Inside Sales Contractor"
-  ],
-  "tags": [
-   "category",
-   "company",
-   "description",
-   "guid",
-   "jobId",
-   "link",
-   "location",
-   "pubDate",
-   "title",
-   "type",
-   "{http://purl.org/dc/elements/1.1/}creator"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Himalayas customer service",
-  "url": "https://himalayas.app/jobs/customer-service/rss",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "HTTP Error 403: Forbidden"
- },
- {
-  "name": "RemoteYeah",
-  "url": "https://remoteyeah.com/remote-jobs.xml",
-  "ok": true,
-  "items": 173,
-  "focus": 8,
-  "sample": [
-   " Remote Java Full-Stack Engineer (Applied AI/ML) at LatamCent ",
-   " Remote AI Content Engineer at LatamCent ",
-   " Remote Solutions Engineer - India at Echodyne Corp ",
-   " Remote Staff ML Engineer at Machinify "
-  ],
-  "tags": [
-   "category",
-   "company",
-   "description",
-   "guid",
-   "image",
-   "link",
-   "location",
-   "pubDate",
-   "tags",
-   "title"
-  ],
-  "read": "cleaned"
- },
- {
-  "name": "WWR customer support",
-  "url": "https://weworkremotely.com/categories/remote-customer-support-jobs.rss",
-  "ok": true,
-  "items": 183,
-  "focus": 114,
-  "sample": [
-   "Flag Theory: Customer Onboarding Specialist for Company Incorporations (Full Time)",
-   "NoGigiddy:  Entry-Level Account Manager",
-   "Meowtel: Community Specialist (Support & Social Media) - Remote ",
-   "Expensify: Customer Success Manager"
-  ],
-  "tags": [
-   "category",
-   "country",
-   "description",
-   "expires_at",
-   "guid",
-   "link",
-   "pubDate",
-   "region",
-   "skills",
-   "state",
-   "title",
-   "type",
-   "{http://search.yahoo.com/mrss}content"
-  ],
-  "read": "strict"
- },
- {
-  "name": "Remote Jobs Club",
-  "url": "https://remotejobs.club/feed",
-  "ok": false,
-  "items": 0,
-  "focus": 0,
-  "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1081)>"
- }
+  {
+    "focus" : 2,
+    "items" : 10,
+    "name" : "Jobspresso",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Regional Account Manager",
+      "Client Care Analyst – International",
+      "Sr. Customer Success Manager – Upmarket",
+      "Scheduling Representative"
+    ],
+    "tags" : [
+      "company",
+      "content:encoded",
+      "creator",
+      "dc:creator",
+      "description",
+      "encoded",
+      "guid",
+      "job_category",
+      "job_listing:company",
+      "job_listing:job_category",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary",
+      "job_type",
+      "link",
+      "location",
+      "post-id",
+      "pubDate",
+      "salary",
+      "title"
+    ],
+    "url" : "https://jobspresso.co/?feed=job_feed"
+  },
+  {
+    "error" : "HTTP 403",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remote.co",
+    "ok" : false,
+    "url" : "https://remote.co/remote-jobs/feed/"
+  },
+  {
+    "focus" : 3,
+    "items" : 10,
+    "name" : "NoDesk",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Territory Sales Specialist - CNS - San Francisco/Sacramento/Reno at EVERSANA",
+      "Territory Sales Specialist - CNS - Seattle/Portland at EVERSANA",
+      "Territory Sales Specialist - CNS - DC/Baltimore/Columbia at EVERSANA",
+      "Senior Software Engineer, Product Engineering (Full Stack) at ClassDojo"
+    ],
+    "tags" : [
+      "description",
+      "guid",
+      "link",
+      "pubDate",
+      "title"
+    ],
+    "url" : "https://nodesk.co/remote-jobs/index.xml"
+  },
+  {
+    "focus" : 11,
+    "items" : 127,
+    "name" : "Real Work From Anywhere",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Junior Market Analyst (Remote) at MEYA HOLDINGS LTD",
+      "Strategic Account Executive, AI at Clutch",
+      "Web Developer at Canonical",
+      "Senior Web Engineer at Canonical"
+    ],
+    "tags" : [
+      "author",
+      "description",
+      "guid",
+      "link",
+      "pubDate",
+      "title"
+    ],
+    "url" : "https://www.realworkfromanywhere.com/rss.xml"
+  },
+  {
+    "focus" : 11,
+    "items" : 100,
+    "name" : "Remote First Jobs",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "React Developer (Digital Marketing) at BridgeBio",
+      "Account Manager at BDA",
+      "Associate Account Manager at BDA",
+      "Managing Counsel, Ethics and Conduct at BridgeBio"
+    ],
+    "tags" : [
+      "description",
+      "guid",
+      "link",
+      "pubDate",
+      "title"
+    ],
+    "url" : "https://remotefirstjobs.com/rss/jobs.rss"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Dynamite Jobs",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://dynamitejobs.com/feed"
+  },
+  {
+    "focus" : 1,
+    "items" : 30,
+    "name" : "Authentic Jobs",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "The First 5 Things to Do After You’ve Been Laid Off in Tech",
+      "Hiring Developers and Designers in the Age of AI: What Actually Works in 2026",
+      "If You Want a Real Remote Job Right Now, Stop Applying to Big Companies",
+      "How to Talk About Your AI Skills in a Job Interview"
+    ],
+    "tags" : [
+      "description",
+      "guid",
+      "link",
+      "pubDate",
+      "title"
+    ],
+    "url" : "https://authenticjobs.com/feed/"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "SkipTheDrive",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://www.skipthedrive.com/feed/"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remote Leaf",
+    "ok" : false,
+    "url" : "https://remoteleaf.com/rss"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "JustRemote",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://justremote.co/rss"
+  },
+  {
+    "focus" : 5,
+    "items" : 50,
+    "name" : "Virtual Vocations",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Senior Total Rewards Analyst",
+      "Employer Service Specialist",
+      "NJ Licensed Senior Sales Executive",
+      "Senior Product Manager, Finance"
+    ],
+    "tags" : [
+      "description",
+      "guid",
+      "link",
+      "title"
+    ],
+    "url" : "https://www.virtualvocations.com/rss"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "4 Day Week",
+    "ok" : false,
+    "url" : "https://4dayweek.io/rss"
+  },
+  {
+    "focus" : 1,
+    "items" : 6,
+    "name" : "Workew",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "40 Well-Known Companies Hiring Remotely Right Now",
+      "Digital Nomad Cities: Can You Live on $2,000 a Month?",
+      "What Remote Jobs Really Pay in 2026",
+      "Remote Work 2026 Trends"
+    ],
+    "tags" : [
+      "category",
+      "commentRss",
+      "comments",
+      "creator",
+      "dc:creator",
+      "description",
+      "guid",
+      "link",
+      "pubDate",
+      "slash:comments",
+      "title",
+      "wfw:commentRss"
+    ],
+    "url" : "https://workew.com/feed/"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remote.io",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://www.remote.io/remote-jobs/rss"
+  },
+  {
+    "focus" : 9,
+    "items" : 100,
+    "name" : "Himalayas (RSS)",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Head of Sales",
+      "Senior Research Scientist",
+      "Asia Business Development Manager",
+      "Prior Authorization Specialist"
+    ],
+    "tags" : [
+      "category",
+      "companyLogo",
+      "companyName",
+      "content:encoded",
+      "description",
+      "encoded",
+      "expiryDate",
+      "guid",
+      "himalayasJobs:companyLogo",
+      "himalayasJobs:companyName",
+      "himalayasJobs:expiryDate",
+      "himalayasJobs:locationRestriction",
+      "himalayasJobs:timezoneRestriction",
+      "link",
+      "locationRestriction",
+      "pubDate",
+      "timezoneRestriction",
+      "title"
+    ],
+    "url" : "https://himalayas.app/jobs/rss"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remotive (RSS)",
+    "ok" : false,
+    "url" : "https://remotive.com/remote-jobs/feed/customer-support"
+  },
+  {
+    "focus" : 27,
+    "items" : 98,
+    "name" : "RemoteOK support",
+    "ok" : true,
+    "sample" : [
+      "Accounting Specialist Philippines",
+      "SMB Onboarding Coach",
+      "Technical Support Manager - Clinical Research Sites",
+      "Senior Technical Account Manager"
+    ],
+    "url" : "https://remoteok.com/api?tag=customer-support"
+  },
+  {
+    "focus" : 2,
+    "items" : 10,
+    "name" : "RemoteOK non-tech",
+    "ok" : true,
+    "sample" : [
+      "Real Estate & Property Law Specialist",
+      "Burmese speaking Interpreter",
+      "Appointment Setter",
+      "Freelance Question Reviewers"
+    ],
+    "url" : "https://remoteok.com/api?tag=non-tech"
+  },
+  {
+    "focus" : 98,
+    "items" : 200,
+    "name" : "Jobicy support RSS",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Director, Brand Partnerships",
+      "Associate Client Success Manager – West (Remote with travel)",
+      "Director, Observability Architects (Americas) | USA | Remote",
+      "Engagement Advisor"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "content:encoded",
+      "description",
+      "encoded",
+      "guid",
+      "id",
+      "job_listing:category",
+      "job_listing:company",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary_currency",
+      "job_listing:salary_max",
+      "job_listing:salary_min",
+      "job_listing:salary_period",
+      "job_type",
+      "link",
+      "location",
+      "pubDate",
+      "salary_currency",
+      "salary_max",
+      "salary_min",
+      "salary_period",
+      "title"
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&job_categories=supporting&search_region=usa"
+  },
+  {
+    "focus" : 13,
+    "items" : 117,
+    "name" : "Jobicy admin RSS",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Field CTO, AI Factory",
+      "Engineering Manager – Government Cloud",
+      "GPU Cluster Architect",
+      "Field CTO, Financial Services AI Infrastructure"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "content:encoded",
+      "description",
+      "encoded",
+      "guid",
+      "id",
+      "job_listing:category",
+      "job_listing:company",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary_currency",
+      "job_listing:salary_max",
+      "job_listing:salary_min",
+      "job_listing:salary_period",
+      "job_type",
+      "link",
+      "location",
+      "pubDate",
+      "salary_currency",
+      "salary_max",
+      "salary_min",
+      "salary_period",
+      "title"
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&job_categories=admin&search_region=usa"
+  },
+  {
+    "focus" : 17,
+    "items" : 100,
+    "name" : "WWR all",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Oasis Marketing Solutions: Healthcare Sales Specialist",
+      "Formidable: General Counsel",
+      "Acera: DeFi Trader",
+      "Contra: Copy Writer"
+    ],
+    "tags" : [
+      "category",
+      "country",
+      "description",
+      "expires_at",
+      "guid",
+      "link",
+      "pubDate",
+      "region",
+      "skills",
+      "state",
+      "title",
+      "type"
+    ],
+    "url" : "https://weworkremotely.com/remote-jobs.rss"
+  },
+  {
+    "error" : "HTTP 403",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Working Nomads RSS",
+    "ok" : false,
+    "url" : "https://www.workingnomads.com/jobsapi/feed/xml"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "PowerToFly",
+    "ok" : false,
+    "url" : "https://powertofly.com/jobs/feed"
+  },
+  {
+    "error" : "Error Domain=NSURLErrorDomain Code=-1003 \"(null)\"UserInfo={NSErrorFailingURLKey=https://www.hireremote.io/rss, NSErrorFa",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Hire Remote",
+    "ok" : false,
+    "url" : "https://www.hireremote.io/rss"
+  },
+  {
+    "error" : "HTTP 403",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remote Rocketship",
+    "ok" : false,
+    "url" : "https://www.remoterocketship.com/rss"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Wellfound",
+    "ok" : false,
+    "url" : "https://wellfound.com/jobs/feed"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Idealist",
+    "ok" : false,
+    "url" : "https://www.idealist.org/en/rss/jobs?remote=true"
+  },
+  {
+    "focus" : 3,
+    "items" : 50,
+    "name" : "Landing.jobs",
+    "ok" : true,
+    "sample" : [
+      "Senior Java Software Developer",
+      "SQL Bridge Engineer",
+      "Senior Java Software Developer",
+      "SAP FICO Consultant"
+    ],
+    "url" : "https://landing.jobs/api/v1/jobs?limit=50"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Arc.dev",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://arc.dev/remote-jobs/rss"
+  },
+  {
+    "focus" : 0,
+    "items" : 2,
+    "name" : "Remote Woman",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+      "3 Best Ways to Travel the World + Work Remotely",
+      "Why did we start RemoteWoman?"
+    ],
+    "tags" : [
+      "category",
+      "content:encoded",
+      "creator",
+      "dc:creator",
+      "description",
+      "encoded",
+      "guid",
+      "link",
+      "pubDate",
+      "title"
+    ],
+    "url" : "https://remotewoman.com/feed/"
+  },
+  {
+    "focus" : 19,
+    "items" : 200,
+    "name" : "Jobicy USA all",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Senior Analyst Relations Manager",
+      "Legal Counsel, FDA Advertising & Promotion",
+      "Senior Accountant",
+      "Senior Engineering Manager, Data Platform"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "content:encoded",
+      "description",
+      "encoded",
+      "guid",
+      "id",
+      "job_listing:category",
+      "job_listing:company",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary_currency",
+      "job_listing:salary_max",
+      "job_listing:salary_min",
+      "job_listing:salary_period",
+      "job_type",
+      "link",
+      "location",
+      "pubDate",
+      "salary_currency",
+      "salary_max",
+      "salary_min",
+      "salary_period",
+      "title"
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&search_region=usa"
+  },
+  {
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Jobicy USA customer success",
+    "ok" : false,
+    "read" : "loose",
+    "sample" : [
+
+    ],
+    "tags" : [
+
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&job_categories=customer-success&search_region=usa"
+  },
+  {
+    "focus" : 6,
+    "items" : 133,
+    "name" : "Jobicy USA healthcare",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Full-Time, Virtual Physician (Salaried)",
+      "Clinical Application Specialist – East",
+      "Director of Clinical Product Strategy (MD/DO)",
+      "CDI Nurse"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "content:encoded",
+      "description",
+      "encoded",
+      "guid",
+      "id",
+      "job_listing:category",
+      "job_listing:company",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary_currency",
+      "job_listing:salary_max",
+      "job_listing:salary_min",
+      "job_listing:salary_period",
+      "job_type",
+      "link",
+      "location",
+      "pubDate",
+      "salary_currency",
+      "salary_max",
+      "salary_min",
+      "salary_period",
+      "title"
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&job_categories=healthcare&search_region=usa"
+  },
+  {
+    "focus" : 9,
+    "items" : 114,
+    "name" : "Jobicy USA accounting",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Senior Accountant",
+      "Manager of General Ledger",
+      "Sales Commission Analyst",
+      "Finance Analyst"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "content:encoded",
+      "description",
+      "encoded",
+      "guid",
+      "id",
+      "job_listing:category",
+      "job_listing:company",
+      "job_listing:job_type",
+      "job_listing:location",
+      "job_listing:salary_currency",
+      "job_listing:salary_max",
+      "job_listing:salary_min",
+      "job_listing:salary_period",
+      "job_type",
+      "link",
+      "location",
+      "pubDate",
+      "salary_currency",
+      "salary_max",
+      "salary_min",
+      "salary_period",
+      "title"
+    ],
+    "url" : "https://jobicy.com/?feed=job_feed&job_categories=accounting-finance&search_region=usa"
+  },
+  {
+    "error" : "HTTP 404",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remotive customer support feed",
+    "ok" : false,
+    "url" : "https://remotive.com/remote-jobs/feed/customer-support"
+  },
+  {
+    "focus" : 4,
+    "items" : 12,
+    "name" : "Remotive all feed",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Tech Lead Full-Stack Rails Engineer",
+      "Remote Office Assistant",
+      "Customer Service Representative",
+      "Inside Sales Contractor"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "creator",
+      "dc:creator",
+      "description",
+      "guid",
+      "jobId",
+      "link",
+      "location",
+      "pubDate",
+      "title",
+      "type"
+    ],
+    "url" : "https://remotive.com/remote-jobs/feed"
+  },
+  {
+    "error" : "HTTP 403",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Himalayas customer service",
+    "ok" : false,
+    "url" : "https://himalayas.app/jobs/customer-service/rss"
+  },
+  {
+    "focus" : 4,
+    "items" : 163,
+    "name" : "RemoteYeah",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Remote QA Automation Engineer at Applaudo Studios",
+      "Remote Staff Software Engineer at CertifyOS",
+      "Remote Software Engineer III at CertifyOS",
+      "Remote Senior Applied AI Engineer, Voice Agents at CertifyOS"
+    ],
+    "tags" : [
+      "category",
+      "company",
+      "description",
+      "guid",
+      "image",
+      "link",
+      "location",
+      "pubDate",
+      "tags",
+      "title"
+    ],
+    "url" : "https://remoteyeah.com/remote-jobs.xml"
+  },
+  {
+    "focus" : 109,
+    "items" : 175,
+    "name" : "WWR customer support",
+    "ok" : true,
+    "read" : "loose",
+    "sample" : [
+      "Flag Theory: Customer Onboarding Specialist for Company Incorporations (Full Time)",
+      "NoGigiddy:  Entry-Level Account Manager",
+      "FansAPI: Technical Support Engineer (Laravel/PHP)",
+      "Meowtel: Community Specialist (Support & Social Media) - Remote"
+    ],
+    "tags" : [
+      "category",
+      "country",
+      "description",
+      "expires_at",
+      "guid",
+      "link",
+      "pubDate",
+      "region",
+      "skills",
+      "state",
+      "title",
+      "type"
+    ],
+    "url" : "https://weworkremotely.com/categories/remote-customer-support-jobs.rss"
+  },
+  {
+    "error" : "Error Domain=NSURLErrorDomain Code=-1 \"(null)\"UserInfo={NSErrorFailingURLStringKey=https://remotejobs.club/feed, NSLocal",
+    "focus" : 0,
+    "items" : 0,
+    "name" : "Remote Jobs Club",
+    "ok" : false,
+    "url" : "https://remotejobs.club/feed"
+  }
 ]
