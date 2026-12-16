@@ -25,7 +25,7 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
               seen.insert(address).inserted else { return }
         result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
     }
-    for item in bookmarks {
+    for item in orderedBrowserBookmarks(bookmarks) {
         append(item.url, title: item.name, bookmark: true)
     }
     for item in history.sorted(by: { $0.visited > $1.visited }) where item.visited >= cutoff {

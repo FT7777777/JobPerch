@@ -11,10 +11,11 @@ final class BrowserBookmarkStore: ObservableObject {
         file = directory.appendingPathComponent("application-browser-bookmarks.json")
         if let data = try? Data(contentsOf: file),
            let decoded = try? JSONDecoder().decode([BrowserBookmark].self, from: data) {
-            entries = Array(decoded.filter { item in
-                guard let url = URL(string: item.url) else { return false }
-                return browserHistoryAddress(url) == item.url
-            }.prefix(200))
+            var seen = Set<String>()
+            entries = Array(orderedBrowserBookmarks(decoded.filter { item in
+                guard let url = URL(string: item.url), browserHistoryAddress(url) == item.url else { return false }
+                return seen.insert(item.id).inserted
+            }).prefix(200))
         }
     }
 
@@ -24,7 +25,13 @@ final class BrowserBookmarkStore: ObservableObject {
     }
 
     func save(_ url: URL, name: String) -> Bool {
-        guard let next = updatedBrowserBookmarks(entries, url: url, name: name) else { return false }
+        guard let next = updatedBrowserBookmarks(entries, url: url, name: name),
+              let address = browserHistoryAddress(url), next.contains(where: { $0.id == address }) else { return false }
+        return persist(next)
+    }
+
+    func edit(_ id: String, name: String? = nil, pinned: Bool? = nil) -> Bool {
+        guard let next = editedBrowserBookmark(entries, id: id, name: name, pinned: pinned) else { return false }
         return persist(next)
     }
 

@@ -1604,10 +1604,17 @@ private struct BrowserBookmarksPanel: View {
     @Binding var name: String
     @Binding var isPresented: Bool
     @State private var error = ""
+    @State private var renameID: String?
+    @State private var renameText = ""
+    @State private var pinnedOnly = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Browser bookmarks", systemImage: "bookmark.fill").font(.sTitle3.bold())
+            HStack {
+                Label("Browser bookmarks", systemImage: "bookmark.fill").font(.sTitle3.bold())
+                Spacer()
+                Text("\(bookmarks.entries.count)/200").font(.sCaption).foregroundStyle(.secondary)
+            }
             if browserHistoryAddress(session.address) != nil {
                 HStack {
                     TextField("Bookmark name", text: $name).textFieldStyle(.roundedBorder)
@@ -1621,7 +1628,19 @@ private struct BrowserBookmarksPanel: View {
                     .font(.sCaption).foregroundStyle(.secondary)
             }
             TextField("Search bookmarks", text: $query).textFieldStyle(.roundedBorder)
-            let matches = matchingBrowserBookmarks(bookmarks.entries, query: query)
+            Toggle("Pinned only", isOn: $pinnedOnly)
+                .toggleStyle(.checkbox)
+            if let id = renameID {
+                HStack {
+                    TextField("New bookmark name", text: $renameText).textFieldStyle(.roundedBorder)
+                        .onSubmit { renameBookmark(id) }
+                    Button("Save") { renameBookmark(id) }
+                        .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button("Cancel") { renameID = nil }
+                }
+            }
+            let matches = matchingBrowserBookmarks(orderedBrowserBookmarks(bookmarks.entries), query: query)
+                .filter { !pinnedOnly || $0.isPinned }
             if matches.isEmpty {
                 Text(bookmarks.entries.isEmpty ? "Bookmark a career portal to revisit it later." : "No matching bookmarks.")
                     .foregroundStyle(.secondary)
@@ -1636,15 +1655,36 @@ private struct BrowserBookmarksPanel: View {
                                     isPresented = false
                                 } label: {
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(item.name).font(.sHeadline)
+                                        HStack(spacing: 5) {
+                                            if item.isPinned { Image(systemName: "pin.fill").foregroundStyle(.orange).font(.sCaption) }
+                                            Text(item.name).font(.sHeadline).lineLimit(1)
+                                        }
                                         Text(item.url).font(.sCaption).foregroundStyle(.secondary)
                                             .lineLimit(1).truncationMode(.middle)
                                     }.frame(maxWidth: .infinity, alignment: .leading)
                                 }.buttonStyle(.plain)
-                                Button {
-                                    if !bookmarks.remove(item.id) { error = "Could not remove bookmark." }
-                                } label: { Image(systemName: "trash") }
-                                    .buttonStyle(.borderless).help("Remove bookmark")
+                                Menu {
+                                    Button(item.isPinned ? "Unpin" : "Pin to top") {
+                                        error = bookmarks.edit(item.id, pinned: !item.isPinned) ? "" : "Could not update bookmark."
+                                    }
+                                    Button("Rename…") { renameID = item.id; renameText = item.name }
+                                    Button("Copy address") { copyText(item.url) }
+                                    Button("Open separately") {
+                                        if let url = URL(string: item.url) {
+                                            session.openSeparatePage(url)
+                                            isPresented = false
+                                        }
+                                    }.disabled(session.hasPopup || session.trackerProtectionUpdating)
+                                    Divider()
+                                    Button("Remove bookmark", role: .destructive) {
+                                        if !bookmarks.remove(item.id) { error = "Could not remove bookmark." }
+                                        else if renameID == item.id { renameID = nil }
+                                    }
+                                } label: {
+                                    Image(systemName: "ellipsis.circle")
+                                }.menuStyle(.borderlessButton)
+                                    .help("Bookmark actions")
+                                    .accessibilityLabel("Actions for " + item.name)
                             }
                         }
                     }
@@ -1653,7 +1693,13 @@ private struct BrowserBookmarksPanel: View {
             if !error.isEmpty { Text(error).font(.sCaption).foregroundStyle(.red) }
             Text("Saved only on this Mac. Query strings and fragments are omitted, so some application links may need to be reopened from the original job.")
                 .font(.sCaption).foregroundStyle(.secondary)
-        }.padding(16).frame(width: 370, height: 400)
+        }.padding(16).frame(width: 410, height: 460)
+    }
+
+    private func renameBookmark(_ id: String) {
+        guard !renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if bookmarks.edit(id, name: renameText) { renameID = nil; error = "" }
+        else { error = "Could not rename bookmark." }
     }
 }
 

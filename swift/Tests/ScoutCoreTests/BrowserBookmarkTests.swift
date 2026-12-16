@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserBookmarkTests: XCTestCase {
+    func testPinnedBookmarksAndLegacyDecoding() throws {
+        let old = try JSONDecoder().decode(BrowserBookmark.self, from: Data(#"{"url":"https://example.com","name":"Original"}"#.utf8))
+        XCTAssertFalse(old.isPinned)
+        let pinned = try XCTUnwrap(editedBrowserBookmark([old], id: old.id, name: "Renamed", pinned: true))
+        XCTAssertTrue(pinned[0].isPinned)
+        XCTAssertEqual(pinned[0].name, "Renamed")
+        let url = try XCTUnwrap(URL(string: "https://other.example.com/jobs"))
+        let limited = try XCTUnwrap(updatedBrowserBookmarks(pinned, url: url, name: "Other", limit: 1))
+        XCTAssertEqual(limited.first?.id, old.id)
+        let restored = try JSONDecoder().decode([BrowserBookmark].self, from: JSONEncoder().encode(pinned))
+        XCTAssertTrue(restored[0].isPinned)
+    }
+
     func testBookmarkSanitizesAndUpdates() throws {
         let url = try XCTUnwrap(URL(string: "https://careers.example.com/jobs?token=secret#form"))
         let first = try XCTUnwrap(updatedBrowserBookmarks([], url: url, name: "Careers"))

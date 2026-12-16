@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.31 — Dec 16, 2026
+- **Organized browser bookmarks.** Pin important career portals, rename existing bookmarks, filter pinned pages, and see bookmark capacity. Pinned bookmarks appear first in local autocomplete and are protected from ordinary eviction.
+- **Bookmark actions.** Copy a saved address or open it separately without replacing the application form.
+- Existing bookmark files remain compatible. Add tests for pin persistence and retention. Native validation remains pending.
+
 ## 2.4.30 — Dec 16, 2026
 - **Page zoom presets.** Ten steps from 50% to 200%, consistent keyboard shortcuts in main and secondary windows, and inherited zoom for newly opened related windows.
 - **Reload reliability.** Centralize reload and cache-bypass actions, clear pending initial navigation before retry, and retry a failed destination using GET instead of refreshing an unrelated loaded page.
