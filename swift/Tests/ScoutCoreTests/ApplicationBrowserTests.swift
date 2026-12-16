@@ -30,6 +30,9 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertEqual(safeApplicationDownloadName("..."), "download")
         XCTAssertFalse(safeApplicationDownloadName("folder\\file.txt").contains("\\"))
         XCTAssertLessThanOrEqual(safeApplicationDownloadName(String(repeating: "a", count: 200)).count, 180)
+        let unicodeName = safeApplicationDownloadName(String(repeating: "文", count: 200) + ".pdf")
+        XCTAssertLessThanOrEqual(unicodeName.utf8.count, 180)
+        XCTAssertTrue(unicodeName.hasSuffix(".pdf"))
     }
 
     func testAddressEntryAndHostChanges() throws {

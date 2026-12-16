@@ -31,7 +31,18 @@ public func safeApplicationDownloadName(_ suggested: String) -> String {
     let name = suggested.components(separatedBy: separators).joined(separator: "_")
         .trimmingCharacters(in: .whitespacesAndNewlines)
         .trimmingCharacters(in: CharacterSet(charactersIn: "."))
-    return name.isEmpty ? "download" : String(name.prefix(180))
+    let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !cleaned.isEmpty else { return "download" }
+    let ext = (cleaned as NSString).pathExtension
+    let suffix = !ext.isEmpty && ext.utf8.count <= 20 ? "." + ext : ""
+    let stem = suffix.isEmpty ? cleaned : (cleaned as NSString).deletingPathExtension
+    var shortened = ""
+    for character in stem {
+        if shortened.utf8.count + String(character).utf8.count + suffix.utf8.count > 180 { break }
+        shortened.append(character)
+    }
+    let result = shortened.trimmingCharacters(in: .whitespacesAndNewlines)
+    return (result.isEmpty ? "download" : result) + suffix
 }
 
 

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.16 — Dec 16, 2026
+- **Download manager.** View the last 20 completed downloads in each application or popup window, reveal files in Finder, cancel the active download and clear the list without deleting files. Dismiss finished download banners independently. Lists remain in memory only, including in private sessions.
+- **Keyboard shortcuts.** Command-Shift-D opens downloads; Command-D opens bookmarks in the standard browser layout.
+- **Safer filenames.** Limit suggested filenames by UTF-8 byte length and preserve ordinary extensions when shortening long Unicode filenames. Added regression coverage.
+- All browser preferences, website sessions, application controls and automatic updates remain intact.
+
 ## 2.4.15 — Dec 16, 2026
 - **Local address suggestions.** Search bookmarked career portals and recent browsing history as you type in the address bar. Prioritize bookmarks, deduplicate results, and show up to five matches. Command-L opens a blank address field for quick navigation; Escape restores the current address.
 - **Privacy-aware navigation.** Private windows show no saved suggestions; disabled history is excluded from suggestions. No search engine requests or remote autocomplete. Revalidate saved URLs and discard expired, duplicate or unsafe history records on startup.

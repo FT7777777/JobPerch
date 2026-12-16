@@ -37,6 +37,7 @@ final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
 
 private struct ApplicationPopupView: View {
     @ObservedObject var session: ApplicationWebSession
+    @State private var showDownloads = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +45,13 @@ private struct ApplicationPopupView: View {
                 Button { session.webView.window?.performClose(nil) } label: {
                     Label("Close window", systemImage: "xmark.circle")
                 }.buttonStyle(.borderedProminent).keyboardShortcut("w", modifiers: .command)
+                Button { showDownloads.toggle() } label: {
+                    Image(systemName: "arrow.down.circle")
+                }.help("Downloads for this window")
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
+                    .popover(isPresented: $showDownloads) {
+                        BrowserDownloadsPanel(session: session)
+                    }
                 Spacer()
                 Text(session.waitingForPopupDestination ? "Waiting for sign-in site" : (session.address.host ?? "Website"))
                     .font(.headline).lineLimit(1).textSelection(.enabled)
@@ -69,6 +77,11 @@ private struct ApplicationPopupView: View {
                         Button("Cancel") { session.cancelDownload() }
                     } else if let file = session.completedDownload {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+                    }
+                    if !session.downloading {
+                        Button { session.dismissDownloadStatus() } label: {
+                            Image(systemName: "xmark")
+                        }.buttonStyle(.plain).help("Dismiss download status")
                     }
                 }.padding(8)
             }

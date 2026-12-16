@@ -75,6 +75,16 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published var message: String?
     @Published private(set) var downloadStatus: String?
     @Published private(set) var completedDownload: URL?
+    @Published private(set) var recentDownloads: [BrowserCompletedDownload] = []
+
+    func dismissDownloadStatus() {
+        guard !downloading else { return }
+        downloadStatus = nil
+    }
+
+    func clearRecentDownloads() {
+        recentDownloads.removeAll()
+    }
     @Published private(set) var downloading = false
     private var activeDownload: WKDownload?
     private var downloadDestination: URL?
@@ -325,6 +335,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func downloadDidFinish(_ download: WKDownload) {
         guard !closed, activeDownload === download else { return }
         completedDownload = downloadDestination
+        if let file = downloadDestination {
+            recentDownloads.removeAll { $0.file == file }
+            recentDownloads.insert(BrowserCompletedDownload(file: file), at: 0)
+            if recentDownloads.count > 20 { recentDownloads.removeLast(recentDownloads.count - 20) }
+        }
         downloadStatus = "Download complete."
         downloading = false
         activeDownload = nil
@@ -548,6 +563,7 @@ struct ApplicationBrowserView: View {
     @State private var showFind = false
     @State private var showApplicationTools = false
     @State private var showSessionInformation = false
+    @State private var showDownloads = false
     @State private var showNavigationHistory = false
     @State private var confirmReturnToJob = false
     @State private var findQuery = ""
@@ -629,6 +645,15 @@ struct ApplicationBrowserView: View {
                     model.openApplicationInExternalBrowser(session.externalAddress, job: job)
                 } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
                     .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
+                Button { showDownloads.toggle() } label: {
+                    Image(systemName: session.downloading ? "arrow.down.circle.fill" : "arrow.down.circle")
+                }
+                .keyboardShortcut("d", modifiers: [.command, .shift])
+                .help("Downloads for this application (⌘⇧D)")
+                .accessibilityLabel("Application downloads")
+                .popover(isPresented: $showDownloads) {
+                    BrowserDownloadsPanel(session: session)
+                }
                 Button { showApplicationTools.toggle() } label: {
                     Image(systemName: "text.bubble")
                 }
@@ -743,7 +768,8 @@ struct ApplicationBrowserView: View {
                     showBookmarks.toggle()
                 } label: { Image(systemName: bookmarks.contains(session.address) && session.persistent ? "bookmark.fill" : "bookmark") }
                     .disabled(!session.persistent)
-                    .help("Browser bookmarks — separate from saved jobs")
+                    .keyboardShortcut("d", modifiers: .command)
+                    .help("Browser bookmarks — separate from saved jobs (⌘D)")
                     .popover(isPresented: $showBookmarks) {
                         BrowserBookmarksPanel(session: session, bookmarks: bookmarks,
                                               query: $bookmarkQuery, name: $bookmarkName,
@@ -927,6 +953,11 @@ struct ApplicationBrowserView: View {
                         Button("Show in Finder") {
                             NSWorkspace.shared.activateFileViewerSelecting([file])
                         }
+                    }
+                    if !session.downloading {
+                        Button { session.dismissDownloadStatus() } label: {
+                            Image(systemName: "xmark")
+                        }.buttonStyle(.plain).help("Dismiss download status")
                     }
                 }.padding(10).background(Color.accentColor.opacity(0.08))
             }
