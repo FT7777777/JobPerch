@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.41 — Dec 16, 2026
+- **Critical scam checks on every source.** Requests to hand over login codes or pay to release earnings are excluded from company feeds as well as job boards, even for trusted company names.
+- **Rejected jobs stay out.** Stopping a search or retrying failed sources no longer restores older copies of jobs rejected as suspicious or closed during that scan. This protection continues beyond the 300-item Left out display limit.
+- **Stored-result screening.** Partial searches remove retained results with expired deadlines, closed-posting text, critical scam requests or unsafe application links, recording reasons in Left out.
+- **Safer destinations and company discovery.** Missing employer names, non-HTTPS links, hidden credentials and unusual ports are rejected. Resolved application links are checked again, and listings with scam warnings cannot automatically suggest a company.
+- Saved jobs, application records and company records remain intact. These checks remove listings from search results.
+- Includes the pending improvements from 2.3.32–2.3.40.
+
 ## 2.3.40 — Dec 16, 2026
 - **24 more achievements.** New routines reward notes and follow-ups, checked offers and saved jobs, favorites, cover notes, interview preparation and broader searches. Flexible activity-day badges allow breaks.
 - **Even easier targets.** The badge families eased in 2.3.39 now require one third of their original activity, rounded up. Short List needs 2 saved jobs. Regular Scout needs 5 searches, Dedicated Scout 15 and Master Scout 30.
