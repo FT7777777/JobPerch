@@ -23,6 +23,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     // From here on many checks read the posting: prepare it once for the pattern engine, for all of them.
     r.desc = Rx.prepare(r.desc)
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
+    if excludesHomeState(r.desc) { return (nil, "not open to your state") }
     if reHybridDesc.matches(r.desc) { return (nil, "hybrid") }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
