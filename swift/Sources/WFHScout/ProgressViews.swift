@@ -359,7 +359,7 @@ struct AchievementGroupSection: View {
                         Label("Complete", systemImage: "checkmark.seal.fill").font(.sCallout.bold()).foregroundStyle(.purple)
                     }
                     if group == completionGroup {
-                        Text("Earn any 5 badges in a category for its milestone. Reach every category milestone for Hall of Fame. Existing awards stay earned.")
+                        Text("Earn any 3 badges in a category for its milestone. Reach every category milestone for Hall of Fame. Existing awards stay earned.")
                             .font(.sCallout).foregroundStyle(.secondary)
                     }
                 }
