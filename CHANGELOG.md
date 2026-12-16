@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.37 — Dec 16, 2026
+- **Stronger employer checks.** A name in a job title, redirect URL or unrelated hiring account no longer counts as an employer match. Check a Job warns about links that disguise the destination with an @ sign.
+- **New scam warnings.** WFHbook flags requests to hand over login codes or pay to unlock earnings. These checks stay on for job-board listings even when the company name is on your trusted list.
+- **Fewer misleading badges.** A similar website name alone no longer earns a verification badge. Some legitimate employers may appear unverified. Confirm unfamiliar offers through the employer’s own careers page.
+- Includes pending salary, search and duplicate-handling improvements from 2.3.32–2.3.36.
+
 ## 2.3.36 — Dec 16, 2026
 - **Clearer salary ranges.** WFHbook reads $80–100k as $80,000 to $100,000 a year and treats “Max” and “As much as” as pay ceilings when filtering jobs.
 - **More accurate annual estimates.** Biweekly pay uses 26 checks a year, twice-monthly pay uses 24, and daily rates use 260 workdays. Hourly rates labeled “hr” stay hourly.
