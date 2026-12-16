@@ -175,6 +175,10 @@ public func linkMatchesCompany(_ link: String, _ company: String) -> Bool {
 
 /// A brand name used by a listing that doesn't link to the brand's own hiring site.
 public func impersonation(company: String, applyLink: String) -> String? {
+    if let employer = knownEmployer(named: company) {
+        return employerDestinationMatches(applyLink, name: employer.name) ? nil :
+            "claims to be \(company) but the application destination does not match its known website or hiring account"
+    }
     let c = company.trimmed.lowercased()
     guard let brand = impersonatedBrands.first(where: { c == $0 || c.hasPrefix($0 + " ") || c.hasPrefix($0 + ",") }) else { return nil }
     return linkMatchesCompany(applyLink, brand) ? nil : "claims to be \(company) but doesn't link to its hiring site"
