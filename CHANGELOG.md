@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.33 — Dec 16, 2026
+- **More responsive Stop button.** Cancelling a search no longer races its startup; cancelled employer checks avoid recording erroneous failures, and result processing stops sooner.
+- **More accurate remote results.** A blank location no longer lets a remote flag override an explicitly hybrid or on-site workplace.
+- **Clearer search summaries.** Jobs excluded for being below your minimum pay now appear in the filter counts.
+- Includes the salary accuracy and release automation improvements from 2.3.32.
+
 ## 2.3.32 — Dec 16, 2026
 - **More accurate pay.** A job that advertises only a maximum now says “Up to” rather than implying that amount is guaranteed. Minimum-pay matching and suggested salary answers account for the difference.
 - **More reliable searches.** Invalid salary numbers and reversed ranges from external feeds are safely rejected instead of risking a crash or a misleading figure.
