@@ -27,7 +27,7 @@ jobs:
     # A failed step shouldn't fail the run (no "run failed" emails); results are still checked.
     continue-on-error: true
     # Asks for an Intel Mac and an Apple Silicon Mac at once, since either kind can be short on capacity.
-    # Whichever starts first builds and releases; the other sees the release is already out and stops.
+    # Both build the universal app; one separate job publishes a validated artifact.
     strategy:
       fail-fast: false
       matrix:
@@ -91,6 +91,12 @@ jobs:
           git init -q -b ui-screens . && git add -A
           git -c user.name="wfh-scout-bot" -c user.email="wfh-scout-bot@users.noreply.github.com" commit -qm "Screens from run ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-screens
+      - name: Verify packaged update before publishing
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/wfh-update-check"
+          ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
+          "${RUNNER_TEMP}/wfh-update-check/WFHbook.app/Contents/MacOS/WFHScout" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
@@ -98,14 +104,46 @@ jobs:
           path: |
             swift/dist/WFHScout.dmg
             swift/dist/WFHScout.zip
+  publish:
+    needs: build
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == 'release' || inputs.publish == 'beta') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: WFHScout-swift-*
+          path: validated
+      - name: Select a validated universal build
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
+          if [ "$PUBLISH_MODE" = release ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Already published"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch origin main
+          CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
+          if [ "$CURRENT" != "$VERSION" ]; then
+            echo "A newer source version exists; skipping"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for dir in validated/WFHScout-swift-*; do
+            if [ -s "$dir/WFHScout.dmg" ] && [ -s "$dir/WFHScout.zip" ]; then
+              mkdir -p swift/dist
+              cp "$dir/WFHScout.dmg" "$dir/WFHScout.zip" swift/dist/
+              echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "::error::Neither Mac runner produced a validated universal build"; exit 1
       - name: Publish
-        if: steps.guard.outputs.skip != 'true' && github.ref == 'refs/heads/main' && env.PUBLISH_MODE != 'no'
+        if: steps.ready.outputs.ready == 'true'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
-          # The other Mac may have finished first while this one was building.
+          # Publish once, after selecting a validated universal artifact.
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already out."; exit 0
           fi
@@ -130,13 +168,22 @@ jobs:
           git config user.email "wfh-scout-bot@users.noreply.github.com"
           git add dist/WFHScout.zip dist/WFHScout.dmg dist/latest.json
           git commit -m "WFHbook $VERSION"
-          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+          pushed=false
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            CURRENT=$(git show origin/main:swift/Sources/ScoutCore/Version.swift | sed -n 's/.*version = "\(.*\)".*/\1/p')
+            if [ "$CURRENT" != "$VERSION" ]; then echo "Version superseded; refusing to overwrite a newer update"; exit 1; fi
+            if git rebase origin/main && git push origin HEAD:main; then pushed=true; break; fi
+            git rebase --abort || true
+            sleep 10
+          done
+          [ "$pushed" = true ] || { echo "Could not publish update files"; exit 1; }
           awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
           echo "" >> notes.md
           echo "**Install:** download **WFHbook-$VERSION.dmg** below, open it and double-click WFHbook. If you already have WFHbook (or WFH Scout, its old name), it updates itself the next time it opens." >> notes.md
           gh release create "v$VERSION" "WFHbook-$VERSION.dmg" dist/WFHScout.zip --title "WFHbook $VERSION" --notes-file notes.md --latest
       - name: Check the old address still forwards
-        if: steps.guard.outputs.skip != 'true' && github.ref == 'refs/heads/main' && env.PUBLISH_MODE == 'release'
+        if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
         working-directory: .
         run: |
           # Copies older than 2.2.6 look for updates only at FT7777777/WFH-Scout (the repo's name before Dec 2026).
@@ -150,7 +197,7 @@ jobs:
           echo "Old file address gave '$V'; old release address gave '$A'"
           [ "$A" = "v$VERSION" ] && echo "Older copies will find $VERSION through the release page" || echo "::warning::The old address doesn't lead to $VERSION"
       - name: Verify the published update
-        if: steps.guard.outputs.skip != 'true' && github.ref == 'refs/heads/main' && env.PUBLISH_MODE == 'release'
+        if: steps.ready.outputs.ready == 'true' && env.PUBLISH_MODE == 'release'
         working-directory: .
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
@@ -163,10 +210,10 @@ jobs:
               WANT=$(jq -r .sha256 latest.json)
               curl -fsSL "$URL?t=$(date +%s)" -o got.zip && GOT=$(shasum -a 256 got.zip | cut -d' ' -f1)
               if [ "$GOT" = "$WANT" ]; then
-                mkdir -p check && ditto -x -k got.zip check && "check/WFHbook.app/Contents/MacOS/WFHScout" --self-test && echo "Update $VERSION verified" && exit 0
+                echo "Update $VERSION checksum verified (package self-tested on macOS before publication)" && exit 0
               fi
             fi
             sleep 20
           done
-          echo "::warning::Update $VERSION could not be verified yet"
+          echo "::error::Update $VERSION could not be verified"; exit 1
 
