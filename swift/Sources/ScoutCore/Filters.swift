@@ -170,9 +170,10 @@ public func parsePay(_ text: String) -> String {
             if lo >= 8 && lo <= 150 { hourly = true } else if lo >= 18000 { yearly = true }
         }
         func ok(_ v: Double) -> Bool { v == 0 || (hourly ? (v >= 7.25 && v <= 150) : (v >= 15000 && v <= 400000)) }
-        if !(hourly || yearly) || !ok(lo) || !ok(hi) || (hi != 0 && hi < lo) { continue }
+        if !(hourly || yearly) || lo <= 0 || !ok(lo) || !ok(hi) || (hi != 0 && hi < lo) { continue }
         if after.prefix(15).lowercased().contains("bonus") || reBonusBefore.matches(before) { continue }
-        var s = fmtMoney(lo, hourly: hourly)
+        let ceilingOnly = hi == 0 && before.range(of: #"(?i)\bup to\s*$"#, options: .regularExpression) != nil
+        var s = (ceilingOnly ? "Up to " : "") + fmtMoney(lo, hourly: hourly)
         if hi != 0 && hi != lo { s += "–" + fmtMoney(hi, hourly: hourly) }
         s += hourly ? "/hr" : "/yr"
         var score = 1
@@ -185,13 +186,16 @@ public func parsePay(_ text: String) -> String {
 
 /// Formats min/max numbers given by a job feed.
 public func formatRange(_ lo: Double, _ hi: Double, interval: String) -> String {
-    var lo = lo
-    if lo <= 0 && hi <= 0 { return "" }
+    // Feed values are untrusted: avoid non-finite values, integer conversion overflow,
+    // and impossible ranges before formatting. Zero is the missing-bound sentinel.
+    guard lo.isFinite, hi.isFinite, lo >= 0, hi >= 0,
+          lo <= 1_000_000_000, hi <= 1_000_000_000,
+          lo > 0 || hi > 0, hi == 0 || lo <= hi else { return "" }
     let iv = interval.lowercased()
-    let hourly = iv.contains("hour") || (iv.isEmpty && lo > 0 && lo < 200)
-    if lo <= 0 { lo = hi }
-    var s = fmtMoney(lo, hourly: hourly)
-    if hi > 0 && hi != lo { s += "–" + fmtMoney(hi, hourly: hourly) }
+    let first = lo > 0 ? lo : hi
+    let hourly = iv.contains("hour") || (iv.isEmpty && first < 200)
+    var s = (lo == 0 ? "Up to " : "") + fmtMoney(first, hourly: hourly)
+    if lo > 0 && hi > lo { s += "–" + fmtMoney(hi, hourly: hourly) }
     return s + (hourly ? "/hr" : "/yr")
 }
 
@@ -210,7 +214,8 @@ private let reFirstNum = Rx(#"\$([\d,]+(?:\.\d+)?)"#)
 
 /// "$45,000–$55,000/yr" → hourly figure for the low end (21.63).
 public func payHourly(_ pay: String) -> Double {
-    guard let g = reFirstNum.groups(pay) else { return 0 }
+    // A ceiling is not a guaranteed minimum; do not use it for minimum-pay matching.
+    guard !pay.lowercased().hasPrefix("up to "), let g = reFirstNum.groups(pay) else { return 0 }
     var v = Double(g[1].replacingOccurrences(of: ",", with: "")) ?? 0
     if pay.hasSuffix("/yr") { v /= 2080 }
     return (v * 100).rounded() / 100

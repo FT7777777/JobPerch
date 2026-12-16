@@ -424,6 +424,25 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(unrealisticPay("$80,000–$140,000/yr"))
     }
 
+    func testMalformedAndMaximumOnlyPay() {
+        XCTAssertEqual(formatRange(.nan, 25, interval: "hour"), "")
+        XCTAssertEqual(formatRange(20, .infinity, interval: "hour"), "")
+        XCTAssertEqual(formatRange(0, 1e100, interval: "year"), "")
+        XCTAssertEqual(formatRange(-20, 25, interval: "hour"), "")
+        XCTAssertEqual(formatRange(30, 20, interval: "hour"), "")
+        XCTAssertEqual(formatRange(0, 0, interval: ""), "")
+        XCTAssertEqual(formatPeriodRange(1e308, 1e308, period: "monthly"), "")
+        XCTAssertEqual(formatRange(0, 25, interval: ""), "Up to $25/hr")
+        XCTAssertEqual(formatRange(20, 0, interval: "hour"), "$20/hr")
+        XCTAssertEqual(formatRange(18.5, 22, interval: "hour"), "$18.50–$22/hr")
+        XCTAssertEqual(formatPeriodRange(0, 5000, period: "monthly"), "Up to $60,000/yr")
+        XCTAssertEqual(parsePay("Compensation: up to $25 per hour."), "Up to $25/hr")
+        XCTAssertEqual(parsePay("Pay $0 per hour."), "")
+        XCTAssertEqual(payHourly("Up to $25/hr"), 0)
+        XCTAssertEqual(payHourly("$18–$25/hr"), 18)
+        XCTAssertTrue(salaryAsk(pay: "Up to $25/hr", typicalHourly: 0).contains("full pay range"))
+    }
+
     func testDegreeAndClosed() {
         XCTAssertEqual(degreeStatus("Bachelor's degree required."), "Degree required")
         XCTAssertEqual(degreeStatus("Bachelor's degree or equivalent experience."), "Degree preferred / or experience")

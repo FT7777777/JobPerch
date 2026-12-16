@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.32 — Dec 16, 2026
+- **More accurate pay.** A job that advertises only a maximum now says “Up to” rather than implying that amount is guaranteed. Minimum-pay matching and suggested salary answers account for the difference.
+- **More reliable searches.** Invalid salary numbers and reversed ranges from external feeds are safely rejected instead of risking a crash or a misleading figure.
+- **Automatic releases.** Explicit version updates on main trigger the tested universal Mac release workflow; a single publisher selects a validated build, checks the update package, and avoids overwriting a newer release.
+
 ## 2.3.31 — Dec 16, 2026
 - **Searches are much faster.** Checking each posting (whether it's open to US residents, scam signs, requirements, state limits, in-person days and more) now takes about a seventh of the time. In a test with 3,000 postings it dropped from about 25 seconds to under 4.
   - Postings from a job board or a big employer are now checked on all of your Mac's processor cores at once, not one at a time. Macs with more cores gain the most.

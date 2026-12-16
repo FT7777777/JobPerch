@@ -70,6 +70,9 @@ private let reAmounts = Rx(#"\$([\d,]+(?:\.\d+)?)"#)
 
 /// The salary sentence: aim for the top of a posted range, or near the typical pay when none is posted.
 public func salaryAsk(pay: String, typicalHourly: Double) -> String {
+    if pay.lowercased().hasPrefix("up to ") {
+        return "I understand the advertised maximum is \(pay.replacingOccurrences(of: "/hr", with: " an hour").replacingOccurrences(of: "/yr", with: " a year").dropFirst(6)). I would like to discuss the full pay range and responsibilities."
+    }
     let nums = reAmounts.allGroups(pay).compactMap { Double($0[1].replacingOccurrences(of: ",", with: "")) }
     let hourly = pay.hasSuffix("/hr")
     func money(_ v: Double) -> String {
