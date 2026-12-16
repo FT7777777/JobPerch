@@ -674,7 +674,7 @@ final class AppModel {
 
     /// Of the jobs in your list that ask for a typing speed, how many you're fast enough for.
     func typingJobsCount(upTo wpm: Int) -> (total: Int, fits: Int) {
-        let needs = state.jobs.compactMap { typingNeeded($0.reqs) }
+        let needs = results.compactMap { typingNeeded($0.reqs) }
         return (needs.count, needs.filter { $0 <= wpm }.count)
     }
     /// Shows the Your week summary.
