@@ -285,12 +285,13 @@ struct BehaviorSettings: View {
             Section("Applying") {
                 Toggle("Use the in-app application browser", isOn: model.binding(\.useApplicationBrowser))
                     .help("On by default. Turn off to use your selected external browser for Apply links.")
-                Text("Apply opens inside WFHbook by default. The Safari button bypasses that preference so you can use Bitwarden, ad blockers and existing Safari sign-ins whenever needed.")
+                Text("Apply opens inside WFHbook by default. Open in External Browser always uses the browser selected below, including its extensions and existing sign-ins.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Picker("External browser", selection: model.binding(\.openLinksWith)) {
                     Text("My default browser").tag("default"); Text("Safari").tag("safari"); Text("Google Chrome").tag("chrome")
                     Text("Firefox").tag("firefox"); Text("Microsoft Edge").tag("edge"); Text("Brave").tag("brave"); Text("Arc").tag("arc")
                 }
+                .help("Used by Open in External Browser and by Apply when the in-app browser is disabled. If the chosen browser is unavailable, macOS uses your system default.")
                 Toggle("Mark a job as applied when I click Apply", isOn: model.binding(\.markAppliedOnApply))
             }
             Section("Application browser privacy") {

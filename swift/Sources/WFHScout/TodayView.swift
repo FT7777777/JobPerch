@@ -213,8 +213,8 @@ struct TodayView: View {
                         HStack(spacing: 6) {
                             Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
                                 .buttonStyle(.borderedProminent).controlSize(.large)
-                            Button { model.applyInSafari(j) } label: { Image(systemName: "safari") }
-                                .help("Open application in Safari").accessibilityLabel("Open application in Safari")
+                            Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
+                                .help("Open in external browser").accessibilityLabel("Open in external browser")
                         }
                     }
                     .padding(12)

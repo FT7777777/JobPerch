@@ -164,7 +164,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 return
             }
             if !response.canShowMIMEType {
-                message = "This file cannot be displayed here. Open in Safari to download it."
+                message = "This file cannot be displayed here. Open in your external browser to download it."
                 decisionHandler(.cancel)
                 return
             }
@@ -278,9 +278,9 @@ struct ApplicationBrowserView: View {
                 Text(job.company).font(.sHeadline).lineLimit(1)
                 Spacer(minLength: 8)
                 Button {
-                    model.openApplicationInSafari(session.address, job: job)
-                } label: { Label("Open in Safari", systemImage: "safari") }
-                    .help("Continue in Safari; form contents and logins may not transfer")
+                    model.openApplicationInExternalBrowser(session.address, job: job)
+                } label: { Label("Open in External Browser", systemImage: "arrow.up.right.square") }
+                    .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
                 Button { model.markApplied(job) } label: {
                     Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: "checkmark.circle")
                 }.disabled(model.isApplied(job))
@@ -428,7 +428,7 @@ struct ApplicationBrowserView: View {
                             Button { model.markApplied(job) } label: {
                                 Label(model.isApplied(job) ? "Marked applied" : "Mark applied", systemImage: "checkmark.circle")
                             }.buttonStyle(.borderedProminent).tint(.green).disabled(model.isApplied(job))
-                            Text(session.persistent ? "Website sessions are remembered in WFHbook, not Safari. Websites may expire logins. Open in Safari if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
+                            Text(session.persistent ? "Website sessions are remembered in WFHbook, separately from external browsers. Websites may expire logins. Open in your external browser if a login, CAPTCHA or download fails." : "Private session. Cookies and history are not retained after closing this window.")
                                 .font(.sCaption).foregroundStyle(.secondary)
                         }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     }.frame(width: 245)

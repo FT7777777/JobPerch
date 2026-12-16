@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.4 — Dec 16, 2026
+- **Open in External Browser.** Replaces the Safari-only action everywhere, including Jobs, Today, Top Picks, Apply Mode and the embedded browser. Uses the external browser preference in Settings → Apply & links.
+- Safari remains the initial external browser choice; choose Chrome, Firefox, Edge, Brave, Arc or the macOS default instead. If the chosen browser is unavailable, use the macOS default.
+- Apply still opens the in-app browser by default; disabling it routes Apply to the selected external browser. The shortcut bypasses the embedded browser without changing settings. Application tracking and HTTPS checks are retained.
+
 ## 2.4.3 — Dec 16, 2026
 - **In-app browser by default.** Apply opens the WFHbook browser. Turn it off in Settings → Apply & links to use your preferred external browser. Existing Safari/system-default settings migrate once; explicitly selected other browsers are respected.
 - **One-click Safari bypass.** A Safari button on job cards, Top Picks, Today, Apply Mode and in the browser itself opens the application without changing your preference.

@@ -951,23 +951,21 @@ final class AppModel {
         }
     }
 
-    func applyInSafari(_ job: Job) {
+    func applyInExternalBrowser(_ job: Job) {
         guard let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) else {
             show("This application address is not a supported HTTPS link")
             return
         }
         warnAboutRepeatApplication(job)
         if applyStarted[job.id] == nil { applyStarted[job.id] = Date() }
-        openApplicationInSafari(url, job: job)
+        openApplicationInExternalBrowser(url, job: job)
         if settings.markAppliedOnApply && !isApplied(job) { markApplied(job) }
     }
 
-    func openApplicationInSafari(_ url: URL, job: Job) {
+    func openApplicationInExternalBrowser(_ url: URL, job: Job) {
         guard applicationBrowserURLAllowed(url) else { show("This application address is not a supported HTTPS link"); return }
         if !isApplied(job) && !settings.markAppliedOnApply { lastApplyClick = (job, Date()) }
-        if let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") {
-            NSWorkspace.shared.open([url], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
-        } else { NSWorkspace.shared.open(url) }
+        open(url.absoluteString)
     }
 
     private func showApplicationBrowser(_ job: Job, url: URL) {
