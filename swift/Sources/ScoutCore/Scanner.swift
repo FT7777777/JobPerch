@@ -37,7 +37,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
         if company.isEmpty || !r.url.hasPrefix("https://") { return (nil, "possible scam: no real company or link") }
     }
     if pay.isEmpty && st.requirePay { return (nil, "no pay listed") }
-    if st.minPayHourly > 0, payHourly(pay) > 0, payHourly(pay) < st.minPayHourly { return (nil, "below your minimum pay") }
+    if belowMinimumPay(pay, minimum: st.minPayHourly) { return (nil, "below your minimum pay") }
     if loc.isEmpty { loc = "Remote" }
     var j = Job(id: r.id, title: r.title.trimmed, company: company)
     j.scamPts = scam.score
@@ -304,8 +304,13 @@ public final class Scanner: @unchecked Sendable {
     private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
         let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
         let sorted = jobs.sorted { a, b in
+            // Prefer the employer feed over duplicate job-board copies, then the newest posting.
+            let directA = readers[a.source] != nil, directB = readers[b.source] != nil
+            if directA != directB { return directA }
             if a.saved != b.saved { return a.saved }
-            return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
+            let dateA = a.posted ?? .distantPast, dateB = b.posted ?? .distantPast
+            if dateA != dateB { return dateA > dateB }
+            return a.id < b.id
         }
         lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; let filtered = counts; let leftOut = left; lock.unlock()
         var added: [String] = []
@@ -316,13 +321,14 @@ public final class Scanner: @unchecked Sendable {
             for var j in sorted {
                 let key = j.company.trimmed.lowercased() + "|" + j.title.lowercased()
                 if dedup.contains(key) || dedup.contains(j.id) { continue }
-                dedup.insert(key); dedup.insert(j.id)
                 if let t = state.seen[j.id] {
                     if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
                     j.firstSeen = t
                 } else {
                     j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
                 }
+                // A stale discarded copy must not block another eligible posting.
+                dedup.insert(key); dedup.insert(j.id)
                 // The same job at the same company, even when reposted under a new listing: when did it first show up?
                 let first = [state.firstListed[key], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
                 state.firstListed[key] = first
