@@ -2,6 +2,16 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.30 — Dec 16, 2026
+- **Faster all around.** Measured with 3,000 jobs:
+  - **Searching for jobs:** reading each posting (scam checks, skills, requirements) takes about 40% less work. The scam check is twice as fast, and finding skills is 3 times faster. Each check now skips postings that don't contain any of its key words, and each posting is converted for the pattern engine once instead of once per check.
+  - **Clicking around:** hiding, saving or marking a job updates the list about twice as fast, because work that hasn't changed (industries, typical pay) isn't redone.
+  - **Saving:** only the files that changed are written (about 5 times less work), and saving happens without holding up the window.
+  - **The search box** is more than twice as fast. Each job's searchable text is prepared once and reused.
+  - **The job list** reads your data once per update instead of once per job, and each job's info line is kept until something changes, so scrolling redraws less.
+  - Unlocking an achievement no longer pauses the window while it saves.
+- Every release now runs a speed test with 3,000 jobs, so slowdowns get caught before they reach you.
+
 ## 2.3.29 — Dec 16, 2026
 - **What they ask for.** A job's details now show the posting's own list of requirements, like "High school diploma or GED", "1 - 2 years of customer service experience" or "A quiet, dedicated workspace", read from its Requirements, Qualifications or "What you'll need" section. Items that mention a skill on your resume get a green check, with a count of how many match. This fills in as WFHbook finds jobs, so run a search after updating to see it.
 
