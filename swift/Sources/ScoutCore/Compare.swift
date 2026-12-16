@@ -20,7 +20,7 @@ func winners(_ scores: [Double?]) -> [Int] {
 }
 
 /// Rows comparing the jobs. `matches` holds each job's resume match percent, when you've added a resume.
-public func compareJobs(_ jobs: [Job], matches: [Int?] = [], myWPM: Int = 0,
+public func compareJobs(_ jobs: [Job], matches: [Int?] = [], myWPM: Int = 0, myKPH: Int = 0,
                         tz: TimeZone = .current, now: Date = Date()) -> [CompareRow] {
     var rows: [CompareRow] = []
     func add(_ label: String, _ icon: String, _ values: [String], _ scores: [Double?] = []) {
@@ -51,6 +51,12 @@ public func compareJobs(_ jobs: [Job], matches: [Int?] = [], myWPM: Int = 0,
     add("Benefits", "heart.text.square", jobs.map { $0.reqs.benefits.isEmpty ? dash : $0.reqs.benefits.joined(separator: ", ") },
         jobs.map { Double($0.reqs.benefits.count) })
     add("Setup", "desktopcomputer", jobs.map { $0.reqs.setup.isEmpty ? dash : $0.reqs.setup.joined(separator: ", ") })
+    if myKPH > 0 {
+        add("10-key speed", "number.square", jobs.map { j in
+            guard let n = tenKeyNeeded(j.reqs) else { return "Not listed" }
+            return n > myKPH ? "Needs \(kphText(n)) KPH (you: \(kphText(myKPH)))" : "Needs \(kphText(n)) KPH ✓"
+        })
+    }
     if myWPM > 0 {
         add("Typing speed", "keyboard", jobs.map { j in
             guard let n = typingNeeded(j.reqs) else { return "Not listed" }
@@ -58,7 +64,7 @@ public func compareJobs(_ jobs: [Job], matches: [Int?] = [], myWPM: Int = 0,
         })
     }
     add("Other requirements", "checklist", jobs.map { j in
-        let o = j.reqs.other.filter { !$0.hasPrefix("Typing ") }
+        let o = j.reqs.other.filter { !$0.hasPrefix("Typing ") && !(myKPH > 0 && $0.hasPrefix("10-key ")) }
         return o.isEmpty ? dash : o.joined(separator: ", ")
     })
     add("Applications close", "hourglass", jobs.map { j in

@@ -259,6 +259,8 @@ public struct Settings: Codable, Hashable, Sendable {
     public var hideOddHours = false
     /// Your typing speed (words per minute) from the typing test or typed in by hand; 0 = not set.
     public var myWPM = 0
+    /// Your 10-key speed (keystrokes per hour) from the 10-key test; 0 = not set.
+    public var myKPH = 0
     /// Hide jobs that ask for a faster typing speed than yours.
     public var hideFasterTyping = false
     public var hideWeekends = false
@@ -423,7 +425,7 @@ public struct Settings: Codable, Hashable, Sendable {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
              minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
-             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
+             weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case autoSearch, autoTime
     }
@@ -450,7 +452,7 @@ public struct Settings: Codable, Hashable, Sendable {
         weightReal = v(.weightReal, 1.0); weightFit = v(.weightFit, 1.0)
         minStars = v(.minStars, 0.0); minMatch = v(.minMatch, 0)
         hideNoMac = v(.hideNoMac, true); onlyHealthInsurance = v(.onlyHealthInsurance, false)
-        hideNights = v(.hideNights, false); hideOddHours = v(.hideOddHours, false); myWPM = v(.myWPM, 0); hideFasterTyping = v(.hideFasterTyping, false); hideWeekends = v(.hideWeekends, false); hide1099 = v(.hide1099, false); hideGhost = v(.hideGhost, false); lowEnergy = v(.lowEnergy, false); answers = v(.answers, [:])
+        hideNights = v(.hideNights, false); hideOddHours = v(.hideOddHours, false); myWPM = v(.myWPM, 0); myKPH = v(.myKPH, 0); hideFasterTyping = v(.hideFasterTyping, false); hideWeekends = v(.hideWeekends, false); hide1099 = v(.hide1099, false); hideGhost = v(.hideGhost, false); lowEnergy = v(.lowEnergy, false); answers = v(.answers, [:])
         hideDegreeRequired = v(.hideDegreeRequired, false)
         showSummaries = v(.showSummaries, true); compactRows = v(.compactRows, false); accent = v(.accent, "ocean")
         if ["pink", "purple", "orange"].contains(accent) { accent = "ocean" }   // 2.0.2: blue and green only
@@ -547,7 +549,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(weightDegree, forKey: .weightDegree); try c.encode(weightReal, forKey: .weightReal); try c.encode(weightFit, forKey: .weightFit)
         try c.encode(minStars, forKey: .minStars); try c.encode(minMatch, forKey: .minMatch)
         try c.encode(hideNoMac, forKey: .hideNoMac); try c.encode(onlyHealthInsurance, forKey: .onlyHealthInsurance)
-        try c.encode(hideNights, forKey: .hideNights); try c.encode(hideOddHours, forKey: .hideOddHours); try c.encode(myWPM, forKey: .myWPM); try c.encode(hideFasterTyping, forKey: .hideFasterTyping); try c.encode(hideWeekends, forKey: .hideWeekends); try c.encode(hide1099, forKey: .hide1099); try c.encode(hideGhost, forKey: .hideGhost); try c.encode(lowEnergy, forKey: .lowEnergy); try c.encode(answers, forKey: .answers); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
+        try c.encode(hideNights, forKey: .hideNights); try c.encode(hideOddHours, forKey: .hideOddHours); try c.encode(myWPM, forKey: .myWPM); try c.encode(myKPH, forKey: .myKPH); try c.encode(hideFasterTyping, forKey: .hideFasterTyping); try c.encode(hideWeekends, forKey: .hideWeekends); try c.encode(hide1099, forKey: .hide1099); try c.encode(hideGhost, forKey: .hideGhost); try c.encode(lowEnergy, forKey: .lowEnergy); try c.encode(answers, forKey: .answers); try c.encode(hideDegreeRequired, forKey: .hideDegreeRequired)
         try c.encode(showSummaries, forKey: .showSummaries); try c.encode(compactRows, forKey: .compactRows); try c.encode(accent, forKey: .accent)
         try c.encode(disabledBoards, forKey: .disabledBoards)
         try c.encode(jobTypesShown, forKey: .jobTypesShown)

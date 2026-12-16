@@ -3,9 +3,12 @@ import ScoutCore
 
 /// A one-minute typing test. The result becomes your typing speed, which WFHbook compares with what
 /// each job asks for ("Typing 45+ WPM").
+enum KeyTestMode: String, CaseIterable, Identifiable { case typing = "Typing", tenKey = "10-key"; var id: String { rawValue } }
+
 struct TypingTestView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var mode: KeyTestMode = .typing
     @State private var passage = typingPassages.randomElement() ?? ""
     @State private var typed = ""
     @State private var started: Date?
@@ -16,18 +19,31 @@ struct TypingTestView: View {
     private let tick = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
 
     private var elapsed: Double { started.map { min(now.timeIntervalSince($0), length) } ?? 0 }
-    private var live: TypingResult { typingScore(target: passage, typed: typed, seconds: max(elapsed, 1)) }
+    private var live: TypingResult { score(max(elapsed, 1)) }
+    private func score(_ seconds: Double) -> TypingResult {
+        mode == .typing ? typingScore(target: passage, typed: typed, seconds: seconds)
+                        : tenKeyScore(target: passage, typed: typed, seconds: seconds)
+    }
+    private var unit: String { mode == .typing ? "WPM" : "KPH" }
+    private func speedText(_ n: Int) -> String { mode == .typing ? "\(n) WPM" : "\(kphText(n)) KPH" }
+    private func newPassage() -> String {
+        mode == .typing ? (typingPassages.filter { $0 != passage }.randomElement() ?? passage) : tenKeyPassage()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Label("Typing test", systemImage: "keyboard").font(.sTitle2.bold())
+                Label(mode == .typing ? "Typing test" : "10-key test", systemImage: mode == .typing ? "keyboard" : "number.square").font(.sTitle2.bold())
                 Spacer()
-                if model.settings.myWPM > 0 {
-                    Text("Your speed: \(model.settings.myWPM) WPM").foregroundStyle(.secondary)
-                }
+                Picker("", selection: $mode) { ForEach(KeyTestMode.allCases) { Text($0.rawValue).tag($0) } }
+                    .pickerStyle(.segmented).labelsHidden().fixedSize()
             }
-            Text("Type the passage below as fast and as accurately as you can. The timer starts with your first key and stops after one minute or when you finish the passage.")
+            if mode == .typing ? model.settings.myWPM > 0 : model.settings.myKPH > 0 {
+                Text("Your saved speed: " + (mode == .typing ? "\(model.settings.myWPM) WPM" : "\(kphText(model.settings.myKPH)) KPH")).foregroundStyle(.secondary)
+            }
+            Text(mode == .typing
+                 ? "Type the passage below as fast and as accurately as you can. The timer starts with your first key and stops after one minute or when you finish the passage."
+                 : "Key in each number using your number pad, and press Enter after each one. The timer starts with your first key and stops after one minute. Employers count keystrokes per hour (KPH), including Enter.")
                 .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
             passageView
@@ -53,7 +69,7 @@ struct TypingTestView: View {
                     }
                 HStack(spacing: 18) {
                     stat("Time left", "\(Int((length - elapsed).rounded(.up)))s")
-                    stat("Speed", started == nil ? "–" : "\(live.wpm) WPM")
+                    stat("Speed", started == nil ? "–" : speedText(live.wpm))
                     stat("Accuracy", started == nil ? "–" : "\(live.accuracy)%")
                     Spacer()
                     Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -63,6 +79,9 @@ struct TypingTestView: View {
         .padding(24)
         .frame(width: 620)
         .onAppear { focused = true }
+        .onChange(of: mode) { _, _ in
+            passage = newPassage(); typed = ""; started = nil; result = nil; focused = true
+        }
         .onReceive(tick) { t in
             guard started != nil, result == nil else { return }
             now = t
@@ -71,10 +90,22 @@ struct TypingTestView: View {
     }
 
     /// The passage, with what you've typed so far colored: green when right, red when wrong.
+    /// The 10-key test shows only the lines around where you are.
     private var passageView: some View {
         let t = Array(passage), y = Array(typed)
+        var lo = 0, hi = t.count
+        if mode == .tenKey {
+            // Line starts, then a window from the line before yours to five after it.
+            var starts = [0]
+            for (i, ch) in t.enumerated() where ch == "\n" { starts.append(i + 1) }
+            let line = min(y.filter { $0 == "\n" }.count, starts.count - 1)
+            let first = max(0, line - 1), last = min(starts.count - 1, line + 5)
+            lo = starts[first]
+            hi = last + 1 < starts.count ? starts[last + 1] - 1 : t.count
+        }
         var out = AttributedString()
-        for (i, ch) in t.enumerated() {
+        for i in lo..<hi {
+            let ch = t[i]
             var a = AttributedString(String(ch))
             if i < y.count {
                 a.foregroundColor = y[i] == ch ? .green : .red
@@ -84,7 +115,7 @@ struct TypingTestView: View {
             }
             out += a
         }
-        return Text(out).font(.system(size: 16 * TextScale.factor)).lineSpacing(4).textSelection(.disabled)
+        return Text(out).font(.system(size: 16 * TextScale.factor, design: mode == .tenKey ? .monospaced : .default)).lineSpacing(4).textSelection(.disabled)
     }
 
     private func stat(_ label: String, _ value: String) -> some View {
@@ -96,34 +127,37 @@ struct TypingTestView: View {
 
     private func finish() {
         guard result == nil else { return }
-        result = typingScore(target: passage, typed: typed, seconds: max(elapsed, 1))
+        result = score(max(elapsed, 1))
     }
 
     private func resultView(_ r: TypingResult) -> some View {
-        let jobs = model.typingJobsCount(upTo: r.wpm)
+        let jobs = mode == .typing ? model.typingJobsCount(upTo: r.wpm) : model.tenKeyJobsCount(upTo: r.wpm)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("\(r.wpm)").font(.system(size: 48 * TextScale.factor, weight: .bold, design: .rounded))
-                Text("words per minute").font(.sTitle3)
+                Text(mode == .typing ? "\(r.wpm)" : kphText(r.wpm)).font(.system(size: 48 * TextScale.factor, weight: .bold, design: .rounded))
+                Text(mode == .typing ? "words per minute" : "keystrokes per hour").font(.sTitle3)
                 Text("· \(r.accuracy)% accurate").font(.sTitle3).foregroundStyle(.secondary)
+            }
+            if mode == .tenKey {
+                Text("Many data entry jobs ask for 8,000–10,000 KPH.").font(.sCallout).foregroundStyle(.secondary)
             }
             if r.accuracy < 90 {
                 Label("Employers usually count only correct words, so slowing down a little to make fewer mistakes often gives a better score.", systemImage: "lightbulb")
                     .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if jobs.total > 0 {
-                Text("Of \(jobs.total) job\(jobs.total == 1 ? "" : "s") in your list that ask for a typing speed, you're fast enough for \(jobs.fits).")
+                Text("Of \(jobs.total) job\(jobs.total == 1 ? "" : "s") in your list that ask for a \(mode == .typing ? "typing" : "10-key") speed, you're fast enough for \(jobs.fits).")
                     .font(.sCallout)
             }
             HStack {
                 Button("Try again") {
-                    passage = typingPassages.filter { $0 != passage }.randomElement() ?? passage
+                    passage = newPassage()
                     typed = ""; started = nil; result = nil; focused = true
                 }
                 Spacer()
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save \(r.wpm) WPM as my speed") {
-                    model.setTypingSpeed(r.wpm)
+                Button("Save \(speedText(r.wpm)) as my speed") {
+                    if mode == .typing { model.setTypingSpeed(r.wpm) } else { model.setTenKeySpeed(r.wpm) }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)

@@ -74,6 +74,7 @@ private let setupRules = rules([
     (#"\bquiet\b[^.]{0,30}\b(work ?space|work area|room|office|environment|location)\b|\bdistraction[- ]free\b|\bdedicated (home )?(work ?space|office)\b"#, "Quiet workspace"),
 ])
 
+private let reKPH = Rx(#"(?i)\b(\d{1,2},?\d{3})\s*\+?\s*(kph|ksph|keystrokes per hour|keystrokes an hour|key ?strokes/hour)\b"#)
 private let reWPM = Rx(#"(?i)\b(\d{2,3})\s*\+?\s*(wpm|words per minute|net words)\b"#)
 private let reLanguage = Rx(#"(?i)\b(?:bilingual|fluen(?:t|cy)|proficien(?:t|cy)|speak(?:s|ing)?)\b[^.]{0,30}?\b(spanish|french|portuguese|mandarin|cantonese|chinese|vietnamese|korean|german|italian|japanese|russian|arabic|haitian creole|tagalog|polish|hindi|asl|american sign language)\b"#)
 private let otherRules = rules([
@@ -147,6 +148,9 @@ public func jobRequirements(_ desc: String) -> JobReqs {
     if let g = reMbps.groups(d), let n = Int(g[1]), n >= 5, n <= 1000 { r.setup.append("\(n)+ Mbps internet") }
     // Other requirements.
     if let g = reWPM.groups(d), let n = Int(g[1]), n >= 20, n <= 120 { r.other.append("Typing \(n)+ WPM") }
+    if let g = reKPH.groups(d), let n = Int(g[1].replacingOccurrences(of: ",", with: "")), n >= 3000, n <= 25000 {
+        r.other.append("10-key \(kphText(n))+ KPH")
+    }
     var langs: [String] = []
     for g in reLanguage.allGroups(d) {
         var l = g[1].lowercased() == "asl" || g[1].lowercased() == "american sign language" ? "ASL" : titleCase(g[1])
@@ -321,3 +325,44 @@ public let typingPassages = [
     "The invoice total did not match the purchase order, so I put the payment on hold and sent a note to the vendor. Once they send a corrected invoice, I will update the record and release the payment the same day.",
     "Customer called about a late delivery. Confirmed the address, checked the tracking number and found the package was held at the local office. Scheduled redelivery for tomorrow and emailed the customer a confirmation.",
 ]
+
+// MARK: - 10-key speed
+
+private let reTenKeyLabel = Rx(#"^10-key ([\d,]+)\+ KPH$"#)
+
+/// The 10-key speed a posting asks for, in keystrokes per hour (from its "10-key 8,000+ KPH" requirement).
+public func tenKeyNeeded(_ r: JobReqs) -> Int? {
+    for o in r.other {
+        if let g = reTenKeyLabel.groups(o), let n = Int(g[1].replacingOccurrences(of: ",", with: "")) { return n }
+    }
+    return nil
+}
+
+/// "8,000"
+public func kphText(_ n: Int) -> String { n.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US"))) }
+
+/// Scores a 10-key test: correct keystrokes (digits, decimal points and Enter) per hour.
+/// The accuracy part is the same as the typing test's.
+public func tenKeyScore(target: String, typed: String, seconds: Double) -> TypingResult {
+    let t = Array(target), y = Array(typed)
+    guard !y.isEmpty, seconds > 0 else { return TypingResult(wpm: 0, accuracy: 0) }
+    var correct = 0
+    for i in 0..<min(t.count, y.count) where t[i] == y[i] { correct += 1 }
+    let kph = Int((Double(correct) * 3600 / max(seconds, 1)).rounded())
+    return TypingResult(wpm: kph, accuracy: Int((Double(correct) / Double(y.count) * 100).rounded()))
+}
+
+/// Numbers to key in for the 10-key test, one per line, like amounts and account numbers on forms.
+public func tenKeyPassage(seed: UInt64 = UInt64.random(in: 1...UInt64.max)) -> String {
+    var x = seed
+    func next(_ n: Int) -> Int { x = x &* 6364136223846793005 &+ 1442695040888963407; return Int((x >> 33) % UInt64(n)) }
+    var lines: [String] = []
+    for i in 0..<60 {
+        switch i % 3 {
+        case 0: lines.append("\(next(900) + 100).\(String(format: "%02d", next(100)))")   // an amount: 482.19
+        case 1: lines.append("\(next(90000) + 10000)")                                     // a 5-digit number
+        default: lines.append("\(next(9000) + 1000)")                                      // a 4-digit code
+        }
+    }
+    return lines.joined(separator: "\n")
+}

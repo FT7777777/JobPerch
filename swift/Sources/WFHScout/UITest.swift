@@ -55,7 +55,7 @@ enum UITest {
             j.applyMins = [5, 12, 25][i % 3]
             let hours: String = i % 2 == 0 ? "9 AM - 5 PM Eastern" : "8 AM - 4:30 PM Pacific"
             let noMac: String = i % 5 == 0 ? " Mac computers are not supported." : ""
-            j.reqs = jobRequirements("Monday through Friday, \(hours). 1 year of call center experience. Typing 35 WPM. Health insurance, 401(k) and paid time off.\(noMac)")
+            j.reqs = jobRequirements("Monday through Friday, \(hours). 1 year of call center experience. Typing 35 WPM. 10-key 8,000 KPH. Health insurance, 401(k) and paid time off.\(noMac)")
             jobs.append(j)
         }
         var resume = ResumeProfile(); resume.categories = [Cat.health, Cat.service]; resume.titleWords = ["billing", "support"]; resume.skills = ["Epic", "Salesforce"]; resume.years = 5
@@ -71,7 +71,7 @@ enum UITest {
             }
             s.resumeName = "Resume.pdf"; s.resumeSkills = resume.skills; s.resumeProfile = resume
             s.energyLog[dayKey(now)] = 4
-            s.settings.dailyGoal = 5; s.settings.myWPM = 40
+            s.settings.dailyGoal = 5; s.settings.myWPM = 40; s.settings.myKPH = 9000
         }
         model.store.persist()
         model.reload()

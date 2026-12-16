@@ -61,7 +61,7 @@ struct WFHScoutApp: App {
                     .keyboardShortcut("u", modifiers: [.command, .shift])
                 Button("Your Week…") { model.page = .applied; model.showWeek = true }
                 Button("Job Market Insights…") { model.page = .jobs; model.showInsights = true }
-                Button("Typing Test…") { model.showTypingTest = true }
+                Button("Typing & 10-Key Test…") { model.showTypingTest = true }
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }

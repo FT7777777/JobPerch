@@ -152,6 +152,7 @@ struct JobsView: View {
             if s.hideNights && j.reqs.nights { return false }
             if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
             if s.hideFasterTyping, s.myWPM > 0, let n = typingNeeded(j.reqs), n > s.myWPM { return false }
+            if s.hideFasterTyping, s.myKPH > 0, let n = tenKeyNeeded(j.reqs), n > s.myKPH { return false }
             if s.hideWeekends && j.reqs.weekends { return false }
             if s.hide1099 && j.reqs.contractor { return false }
             if s.hideGhost && ghostHint(j) != nil { return false }
@@ -518,6 +519,11 @@ struct JobFact: Identifiable {
             ? JobFact(icon: "keyboard", text: "Needs \(n) WPM (you type \(s.myWPM))", color: .orange)
             : JobFact(icon: "keyboard", text: "Your typing speed is enough", color: .green))
     }
+    if s.myKPH > 0, let n = tenKeyNeeded(j.reqs) {
+        f.append(n > s.myKPH
+            ? JobFact(icon: "number.square", text: "Needs \(kphText(n)) KPH 10-key (you: \(kphText(s.myKPH)))", color: .orange)
+            : JobFact(icon: "number.square", text: "Your 10-key speed is enough", color: .green))
+    }
     // At-a-glance requirements: things that decide whether you can take the job.
     for h in j.reqs.highlights {
         let warn = h.contains("Mac") || h.contains("Windows") || h == "No benefits" || h == "Your own computer"
@@ -817,7 +823,7 @@ struct FilterBar: View {
         if s.onlyHealthInsurance { c.append(FilterChip(label: "With health insurance") { $0.onlyHealthInsurance = false }) }
         if s.hideNights { c.append(FilterChip(label: "No night shifts") { $0.hideNights = false }) }
         if s.hideOddHours { c.append(FilterChip(label: "Hours 7 AM–7 PM") { $0.hideOddHours = false }) }
-        if s.hideFasterTyping && s.myWPM > 0 { c.append(FilterChip(label: "Typing ≤ \(s.myWPM) WPM") { $0.hideFasterTyping = false }) }
+        if s.hideFasterTyping && (s.myWPM > 0 || s.myKPH > 0) { c.append(FilterChip(label: "Fits my typing speed") { $0.hideFasterTyping = false }) }
         if s.hideWeekends { c.append(FilterChip(label: "No weekends") { $0.hideWeekends = false }) }
         if s.hide1099 { c.append(FilterChip(label: "No 1099 contractor jobs") { $0.hide1099 = false }) }
         if s.hideGhost { c.append(FilterChip(label: "No likely ghost jobs") { $0.hideGhost = false }) }
@@ -857,13 +863,13 @@ struct FiltersPopover: View {
                         Toggle("Only jobs with health insurance", isOn: model.binding(\.onlyHealthInsurance))
                         Toggle("Hide night and overnight shifts", isOn: model.binding(\.hideNights))
                         Toggle("Hide jobs that start before 7 AM or end after 7 PM my time", isOn: model.binding(\.hideOddHours))
-                        if model.settings.myWPM > 0 {
+                        if model.settings.myWPM > 0 || model.settings.myKPH > 0 {
                             HStack {
-                                Toggle("Hide jobs that need faster typing than my \(model.settings.myWPM) WPM", isOn: model.binding(\.hideFasterTyping))
+                                Toggle("Hide jobs that need faster typing or 10-key than mine (\(model.mySpeedsText))", isOn: model.binding(\.hideFasterTyping))
                                 Button("Retest") { model.showTypingTest = true }.controlSize(.small)
                             }
                         } else {
-                            Button { model.showTypingTest = true } label: { Label("Take a 1-minute typing test to match typing requirements", systemImage: "keyboard") }
+                            Button { model.showTypingTest = true } label: { Label("Take a 1-minute typing or 10-key test to match speed requirements", systemImage: "keyboard") }
                         }
                         Toggle("Hide jobs that need weekends", isOn: model.binding(\.hideWeekends))
                         Toggle("Hide independent contractor (1099) jobs", isOn: model.binding(\.hide1099))

@@ -192,6 +192,19 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(jobMatchesQuery(j, "  "))
     }
 
+    func testTenKey() {
+        XCTAssertEqual(tenKeyNeeded(jobRequirements("10-key speed of 8,000 KPH required.")), 8000)
+        XCTAssertEqual(tenKeyNeeded(jobRequirements("Ten key at 9500 keystrokes per hour")), 9500)
+        XCTAssertEqual(jobRequirements("10-key speed of 8,000 KPH required.").other.first { $0.hasPrefix("10-key") }, "10-key 8,000+ KPH")
+        XCTAssertNil(tenKeyNeeded(jobRequirements("Typing 40 WPM")))
+        // 100 correct keystrokes in 36 seconds is 10,000 per hour.
+        let p = tenKeyPassage(seed: 42)
+        XCTAssertEqual(p.split(separator: "\n").count, 60)
+        XCTAssertEqual(tenKeyPassage(seed: 42), p)
+        XCTAssertEqual(tenKeyScore(target: p, typed: String(p.prefix(100)), seconds: 36).wpm, 10000)
+        XCTAssertEqual(kphText(12500), "12,500")
+    }
+
     func testCompareJobs() {
         let et = TimeZone(identifier: "America/New_York")!
         let now = Date(timeIntervalSince1970: 1_765_800_000)

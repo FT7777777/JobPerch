@@ -694,6 +694,25 @@ final class AppModel {
         show("Typing speed saved: \(wpm) WPM")
     }
 
+    /// "45 WPM, 8,000 KPH"
+    var mySpeedsText: String {
+        var parts: [String] = []
+        if settings.myWPM > 0 { parts.append("\(settings.myWPM) WPM") }
+        if settings.myKPH > 0 { parts.append("\(kphText(settings.myKPH)) KPH") }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Saves your 10-key speed; jobs that ask for more are marked (and can be hidden).
+    func setTenKeySpeed(_ kph: Int) {
+        var s = state.settings; s.myKPH = max(0, kph); saveSettings(s)
+        show("10-key speed saved: \(kphText(kph)) KPH")
+    }
+
+    func tenKeyJobsCount(upTo kph: Int) -> (total: Int, fits: Int) {
+        let needs = results.compactMap { tenKeyNeeded($0.reqs) }
+        return (needs.count, needs.filter { $0 <= kph }.count)
+    }
+
     /// Of the jobs in your list that ask for a typing speed, how many you're fast enough for.
     func typingJobsCount(upTo wpm: Int) -> (total: Int, fits: Int) {
         let needs = results.compactMap { typingNeeded($0.reqs) }

@@ -32,7 +32,7 @@ struct CompareView: View {
 
     var body: some View {
         let jobs = model.compareList
-        let rows = compareJobs(jobs, matches: jobs.map { model.match($0)?.percent }, myWPM: model.settings.myWPM)
+        let rows = compareJobs(jobs, matches: jobs.map { model.match($0)?.percent }, myWPM: model.settings.myWPM, myKPH: model.settings.myKPH)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Label("Compare jobs", systemImage: "rectangle.split.3x1").font(.sTitle2.bold())

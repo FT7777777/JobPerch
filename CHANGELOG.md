@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.24 — Dec 15, 2026
+- **10-key test.** Data entry jobs often ask for a number-pad speed ("8,000 KPH"). The typing test now has a **10-key** mode: key in amounts and account numbers, pressing Enter after each, for one minute. It shows a few lines at a time and counts correct keystrokes per hour, including Enter, the way employers do. Find it in Search → Typing & 10-Key Test.
+- **10-key speed on every job.** Once you save your speed, jobs that ask for one say "Your 10-key speed is enough", or "Needs 10,000 KPH 10-key (you: 8,500)". The typing-speed filter and job comparison cover 10-key too.
+
 ## 2.3.23 — Dec 15, 2026
 - **Compare jobs side by side.** Click the new compare button on a job (next to Save), or right-click → Add to Compare, for 2 or 3 jobs. Then click **Compare** in the bar at the bottom of the window. You'll see pay, resume match, hours in your time, effort to apply, experience, benefits, setup, typing speed, deadlines and how long each has been listed, one row each. The better answer in each row is marked in green, and you can apply or save right from there.
 
