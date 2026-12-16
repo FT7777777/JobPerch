@@ -226,11 +226,11 @@ final class FilterTests: XCTestCase {
 
     func testJobSourceText() {
         var a = Job(id: "a", title: "CSR", company: "Acme"); a.source = "Greenhouse"
-        XCTAssertEqual(jobSourceText(a), "Acme's careers site (Greenhouse)")
+        XCTAssertEqual(jobSourceText(a), "Hiring page listed for Acme (Greenhouse)")
         var b = Job(id: "b", title: "CSR", company: "Acme"); b.source = "Remotive"; b.url = "https://remotive.com/1"
         XCTAssertEqual(jobSourceText(b), "Found on Remotive")
         b.followUrl = "https://boards.greenhouse.io/acme/jobs/1"; b.applyVia = "Greenhouse"
-        XCTAssertEqual(jobSourceText(b), "Found on Remotive → Acme's site (Greenhouse)")
+        XCTAssertEqual(jobSourceText(b), "Found on Remotive → application page (Greenhouse)")
     }
 
     func testSearchFindsDegreeAndType() {
