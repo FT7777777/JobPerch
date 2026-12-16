@@ -393,6 +393,25 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(shortLocation("US-Remote | US-AZ | US-AR | US-CT | US-DE | US-FL | US-GA | US-IN"), "Remote · 7 states (incl. GA)")
     }
 
+    func testRemoteFlagDoesNotOverrideWorkplace() {
+        var settings = Settings()
+        settings.requirePay = false
+        settings.categories = Categories.all
+        let context = ScanContext(settings: settings)
+        var raw = Raw(id: "remote-test", title: "Customer Service Representative")
+        raw.remote = true
+        raw.url = "https://example.com/jobs/1"
+        raw.desc = "Answer customer questions from home."
+        for workplace in ["hybrid", "onsite", "on-site", "on site"] {
+            raw.workplace = workplace
+            let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false)
+            XCTAssertNil(result.0, workplace)
+            XCTAssertEqual(result.1, "not open to your state", workplace)
+        }
+        raw.workplace = "remote"
+        XCTAssertNotNil(evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: false).0)
+    }
+
     func testOtherState() {
         Home.set("TX")
         defer { Home.set("GA") }
