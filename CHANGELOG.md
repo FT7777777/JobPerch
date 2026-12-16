@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.32 — Dec 16, 2026
+- **Organized browsing history.** Group saved pages by visit day, filter by today, last seven days or last 30 days, and display matching counts.
+- **History quick actions.** Open a saved page separately, bookmark it, copy its sanitized address or remove it.
+- **Targeted privacy controls.** Confirm before removing all history or only displayed entries; leave cookies, bookmarks and job records untouched. Expired history is excluded from the panel.
+- Added regression coverage for date grouping, filtering and retention. Native validation remains pending.
+
 ## 2.4.31 — Dec 16, 2026
 - **Organized browser bookmarks.** Pin important career portals, rename existing bookmarks, filter pinned pages, and see bookmark capacity. Pinned bookmarks appear first in local autocomplete and are protected from ordinary eviction.
 - **Bookmark actions.** Copy a saved address or open it separately without replacing the application form.

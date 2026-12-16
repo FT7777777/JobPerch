@@ -1145,43 +1145,8 @@ struct ApplicationBrowserView: View {
             Button { showHistory.toggle() } label: { Image(systemName: "clock.arrow.circlepath") }
                 .help("Browsing history").disabled(!session.persistent)
                 .popover(isPresented: $showHistory) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Browser history").font(.sTitle3.bold())
-                            Spacer()
-                            Button("Clear") { model.clearApplicationBrowserHistory() }.disabled(history.entries.isEmpty)
-                        }
-                        TextField("Search history", text: $historyQuery)
-                            .textFieldStyle(.roundedBorder)
-                        let matches = matchingBrowserHistory(history.entries, query: historyQuery)
-                        if matches.isEmpty {
-                            Text(history.entries.isEmpty ? "No saved browsing history." : "No matching pages.").foregroundStyle(.secondary)
-                        } else {
-                            ScrollView {
-                                LazyVStack(alignment: .leading, spacing: 10) {
-                                    ForEach(matches) { entry in
-                                        HStack {
-                                            Button {
-                                                session.navigate(entry.url)
-                                                showHistory = false
-                                            } label: {
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    Text(URL(string: entry.url)?.host ?? entry.url).font(.sHeadline)
-                                                    Text(entry.url).font(.sCaption).lineLimit(1).truncationMode(.middle)
-                                                    Text(entry.visited.formatted(.relative(presentation: .named))).font(.sCaption2).foregroundStyle(.secondary)
-                                                }.frame(maxWidth: .infinity, alignment: .leading)
-                                            }.buttonStyle(.plain).help(entry.url)
-                                            Button { if !history.remove(entry.id) { session.message = "Could not remove history entry." } } label: {
-                                                Image(systemName: "trash").foregroundStyle(.secondary)
-                                            }.buttonStyle(.borderless).help("Remove this history entry")
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Text("Query strings, fragments and common sign-in pages are omitted. Some pages may need to be reopened from the original job.")
-                            .font(.sCaption).foregroundStyle(.secondary)
-                    }.padding(16).frame(width: 360, height: 400)
+                    BrowserHistoryPanel(session: session, history: history, bookmarks: bookmarks,
+                                        query: $historyQuery, isPresented: $showHistory)
                 }
             Menu {
                 Menu("Page zoom") {

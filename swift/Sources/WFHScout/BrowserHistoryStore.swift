@@ -37,8 +37,11 @@ final class BrowserHistoryStore: ObservableObject {
         }
     }
 
-    func remove(_ id: String) -> Bool {
-        let next = entries.filter { $0.id != id }
+    func remove(_ id: String) -> Bool { remove(ids: [id]) }
+
+    func remove(ids: Set<String>) -> Bool {
+        let next = entries.filter { !ids.contains($0.id) }
+        guard next != entries else { return true }
         do {
             try JSONEncoder().encode(next).write(to: file, options: .atomic)
             entries = next

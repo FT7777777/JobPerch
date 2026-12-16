@@ -40,3 +40,49 @@ public func matchingBrowserHistory(_ entries: [BrowserHistoryEntry], query: Stri
         terms.allSatisfy { entry.url.localizedCaseInsensitiveContains($0) }
     }
 }
+
+
+public enum BrowserHistoryPeriod: String, CaseIterable, Identifiable, Sendable {
+    case all, today, week, month
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .all: return "All history"
+        case .today: return "Today"
+        case .week: return "Last 7 days"
+        case .month: return "Last 30 days"
+        }
+    }
+
+    public func contains(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        let start: Date
+        switch self {
+        case .all: return true
+        case .today: start = calendar.startOfDay(for: now)
+        case .week: start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
+        case .month: start = calendar.date(byAdding: .day, value: -29, to: calendar.startOfDay(for: now)) ?? now
+        }
+        return date >= start && date <= now
+    }
+}
+
+public struct BrowserHistoryDay: Identifiable, Sendable {
+    public var id: Date { day }
+    public let day: Date
+    public let entries: [BrowserHistoryEntry]
+}
+
+public func groupedBrowserHistory(_ entries: [BrowserHistoryEntry], query: String,
+                                  period: BrowserHistoryPeriod = .all,
+                                  now: Date = Date(), calendar: Calendar = .current) -> [BrowserHistoryDay] {
+    let filtered = matchingBrowserHistory(entries, query: query).filter {
+        $0.visited >= now.addingTimeInterval(-90 * 86_400) &&
+        period.contains($0.visited, now: now, calendar: calendar)
+    }
+    let groups = Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.visited) }
+    return groups.keys.sorted(by: >).map { day in
+        BrowserHistoryDay(day: day, entries: (groups[day] ?? []).sorted {
+            $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited
+        })
+    }
+}
