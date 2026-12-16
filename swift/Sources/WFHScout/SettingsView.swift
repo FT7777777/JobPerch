@@ -298,6 +298,9 @@ struct BehaviorSettings: View {
             Section("Application browser privacy") {
                 Toggle("Remember website logins and sessions", isOn: model.binding(\.rememberBrowserSessions))
                 Toggle("Remember browsing history", isOn: model.binding(\.rememberBrowserHistory))
+                Toggle("Block common advertising and analytics requests", isOn: model.binding(\.browserBlockTrackers))
+                Text("Optional lightweight protection for new application windows. It is not a full ad blocker and does not import Safari extensions. If a career site fails, disable protection in its browser tools and reload.")
+                    .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle("Show job details when opening the application browser", isOn: model.binding(\.browserShowJobDetails))
                 Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Websites decide when their login sessions expire; WFHbook does not save passwords.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

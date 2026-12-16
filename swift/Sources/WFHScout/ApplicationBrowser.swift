@@ -17,7 +17,8 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         let history = model.browserHistory
         let bookmarks = model.browserBookmarks
         let persistent = model.settings.rememberBrowserSessions
-        let session = ApplicationWebSession(url: url, persistent: persistent) { [weak model] address in
+        let session = ApplicationWebSession(url: url, persistent: persistent,
+                                            blockTrackers: model.settings.browserBlockTrackers) { [weak model] address in
             guard persistent, model?.clearingBrowserData == false, model?.settings.rememberBrowserHistory == true,
                   model?.settings.rememberBrowserSessions == true else { return }
             history.record(address)
@@ -87,6 +88,51 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var popupHasCommittedHTTPS = false
     @Published private(set) var hasPopup = false
     @Published var allowScriptPopups = false
+    @Published private(set) var trackerProtectionEnabled = false
+    @Published private(set) var trackerProtectionUpdating = false
+    private var trackerRules: WKContentRuleList?
+    private var protectionGeneration = UUID()
+    private var initialNavigationPending = false
+
+    func setTrackerProtection(_ enabled: Bool) {
+        guard !closed, !isPopup, !hasPopup else { return }
+        protectionGeneration = UUID()
+        let generation = protectionGeneration
+        let controller = webView.configuration.userContentController
+        if !enabled {
+            if let rules = trackerRules { controller.remove(rules) }
+            trackerRules = nil
+            trackerProtectionEnabled = false
+            trackerProtectionUpdating = false
+            startInitialNavigationIfNeeded()
+            return
+        }
+        if trackerProtectionEnabled { return }
+        trackerProtectionUpdating = true
+        WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "WFHbook.TrackerRules.v1",
+            encodedContentRuleList: applicationBrowserTrackerRulesJSON()
+        ) { [weak self] rules, _ in
+            Task { @MainActor in
+                guard let self, !self.closed, self.protectionGeneration == generation else { return }
+                self.trackerProtectionUpdating = false
+                if let rules {
+                    self.webView.configuration.userContentController.add(rules)
+                    self.trackerRules = rules
+                    self.trackerProtectionEnabled = true
+                } else {
+                    self.message = "Optional tracker protection could not be loaded."
+                }
+                self.startInitialNavigationIfNeeded()
+            }
+        }
+    }
+
+    private func startInitialNavigationIfNeeded() {
+        guard !closed, initialNavigationPending else { return }
+        initialNavigationPending = false
+        webView.load(URLRequest(url: originalURL))
+    }
 
     var waitingForPopupDestination: Bool {
         isPopup && applicationBrowserBlankPopupAddress(address)
@@ -106,7 +152,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             (isPopup && !popupHasCommittedHTTPS && applicationBrowserBlankPopupAddress(url))
     }
 
-    init(url: URL, persistent: Bool, suppliedConfiguration: WKWebViewConfiguration? = nil,
+    init(url: URL, persistent: Bool, blockTrackers: Bool = false,
+         suppliedConfiguration: WKWebViewConfiguration? = nil,
          onVisit: @escaping (URL) -> Void) {
         originalURL = url
         address = url
@@ -139,7 +186,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         ]
         // WebKit itself navigates a new popup to its requested URL. Starting
         // another load here would break opener-based authentication flows.
-        if !isPopup { webView.load(URLRequest(url: url)) }
+        if !isPopup {
+            initialNavigationPending = true
+            if blockTrackers { setTrackerProtection(true) }
+            else { startInitialNavigationIfNeeded() }
+        }
     }
 
     static func clearWebsiteData(completion: @escaping @MainActor () -> Void) {
@@ -152,6 +203,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func shutdown() {
         guard !closed else { return }
         closed = true
+        protectionGeneration = UUID()
+        initialNavigationPending = false
         popup?.close()
         popup = nil
         popupToken = nil
@@ -185,6 +238,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             return
         }
         message = nil
+        initialNavigationPending = false
         webView.load(URLRequest(url: url))
     }
 
@@ -696,6 +750,11 @@ struct ApplicationBrowserView: View {
                     Button("Copy current address") { copyText(session.address.absoluteString) }
                     Button("Reload without cache") { session.webView.reloadFromOrigin() }
                     Divider()
+                    Toggle("Block common trackers", isOn: Binding(
+                        get: { session.trackerProtectionEnabled },
+                        set: { session.setTrackerProtection($0) }))
+                        .disabled(session.trackerProtectionUpdating || session.hasPopup)
+                    Text("Protection changes apply to subsequent requests. Reload if needed; unsaved form contents may be lost.")
                     Toggle("Allow site-requested sign-in popups", isOn: $session.allowScriptPopups)
                     if session.hasPopup {
                         Button("Show sign-in window") { session.showPopup() }
@@ -741,6 +800,13 @@ struct ApplicationBrowserView: View {
                 Text(session.pageTitle.isEmpty ? (session.address.host ?? "Application") : session.pageTitle)
                     .lineLimit(1)
                 Spacer()
+                if session.trackerProtectionUpdating {
+                    ProgressView().controlSize(.small).help("Preparing optional tracker protection")
+                } else if session.trackerProtectionEnabled {
+                    Label("Trackers blocked", systemImage: "shield.lefthalf.filled")
+                        .foregroundStyle(.teal)
+                        .help("Lightweight rules are enabled, not a count of blocked requests.")
+                }
                 Text(session.address.host ?? "").font(.sCaption.bold()).lineLimit(1)
             }
             .font(.sCaption).foregroundStyle(.secondary)

@@ -318,6 +318,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var rememberBrowserSessions: Bool = true
     public var rememberBrowserHistory: Bool = true
     public var browserShowJobDetails: Bool = true
+    public var browserBlockTrackers: Bool = false
     /// Page shown when the app opens.
     public var startPage: String = "today"
     /// Hide jobs you applied to this many days ago from the job list (0 = never).
@@ -436,7 +437,7 @@ public struct Settings: Codable, Hashable, Sendable {
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
-        case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory, browserShowJobDetails
+        case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory, browserShowJobDetails, browserBlockTrackers
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -488,6 +489,7 @@ public struct Settings: Codable, Hashable, Sendable {
         rememberBrowserSessions = v(.rememberBrowserSessions, true)
         rememberBrowserHistory = v(.rememberBrowserHistory, true)
         browserShowJobDetails = v(.browserShowJobDetails, true)
+        browserBlockTrackers = v(.browserBlockTrackers, false)
         startPage = v(.startPage, base.startPage)
         if !v(.v2313, false) && startPage == "jobs" { startPage = "today" }   // 2.3.13: the app opens to Today
         autoHideAppliedDays = v(.autoHideAppliedDays, base.autoHideAppliedDays)
@@ -587,6 +589,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(rememberBrowserSessions, forKey: .rememberBrowserSessions)
         try c.encode(rememberBrowserHistory, forKey: .rememberBrowserHistory)
         try c.encode(browserShowJobDetails, forKey: .browserShowJobDetails)
+        try c.encode(browserBlockTrackers, forKey: .browserBlockTrackers)
         try c.encode(true, forKey: .v240)
         try c.encode(true, forKey: .v243)
         try c.encode(startPage, forKey: .startPage)

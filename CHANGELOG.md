@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.13 — Dec 16, 2026
+- **Optional lightweight tracker protection.** Native WebKit content rules block selected third-party advertising and analytics requests without blocking entire documents or first-party resources. Off by default to prioritize application compatibility.
+- **Browser privacy controls.** Set the default in Settings or toggle protection for the current application from browser tools. A toolbar indicator shows when protection is active. Rule changes do not automatically reload a form, and controls are disabled while a sign-in popup is open.
+- **Safe startup and cleanup.** Prepare rules before initial navigation when enabled; compilation errors fall back to normal browsing. Closing a window invalidates pending rule callbacks. No external extension, remote filter list or injected form script.
+- Added regression tests for rule scope and settings persistence. Native WebKit rule compilation and hiring-site compatibility require macOS validation.
+
 ## 2.4.12 — Dec 16, 2026
 - **More compatible sign-in windows.** Site-requested popup opt-in now reaches WebKit's delegate policy. Explicitly opted-in main-frame requests can start with the exact about:blank bootstrap page before navigating to an eligible HTTPS site. Main application windows, nested popups and unsupported final destinations remain blocked.
 - **Popup management.** Bring an active sign-in window forward from the toolbar, hide it with Keep open, and restore it with the original application. Close callbacks are matched by identity to avoid stale window references.
