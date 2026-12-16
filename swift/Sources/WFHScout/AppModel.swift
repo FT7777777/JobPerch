@@ -554,13 +554,27 @@ final class AppModel {
         show(level >= 4 ? "Thanks for checking in. Go easy on yourself today" : "Energy noted")
     }
     func unmarkApplied(_ j: Job) {
+        // Keep what's removed (status, notes, interview and offer details) so it can be put back.
+        let applied = state.applied[j.id], tracked = state.tracker[j.id]
         store.write { _, s, _ in s.applied[j.id] = nil; s.tracker[j.id] = nil }
         store.persistSoon(); reload()
+        guard applied != nil || tracked != nil else { return }
+        show("Removed “\(j.title)” from Applied") { [weak self] in
+            guard let self else { return }
+            self.store.write { _, s, _ in s.applied[j.id] = applied; s.tracker[j.id] = tracked }
+            self.store.persistSoon(); self.reload()
+            self.show("“\(j.title)” is back in Applied")
+        }
     }
     func hide(_ j: Job) {
         store.write { _, s, _ in s.hidden[j.id] = Date(); s.bump(Counter.hidden) }
         store.persistSoon(); reload()
-        show("Hidden")
+        show("Hidden “\(j.title)”") { [weak self] in
+            guard let self else { return }
+            self.store.write { _, s, _ in s.hidden[j.id] = nil }
+            self.store.persistSoon(); self.reload()
+            self.show("“\(j.title)” is back")
+        }
     }
     func updateTracked(_ id: String, status: String? = nil, notes: String? = nil) {
         store.write { _, s, _ in
@@ -598,9 +612,19 @@ final class AppModel {
 
     func toggleSaved(_ j: Job) {
         let was = isSaved(j)
+        let before = state.savedJobs[j.id]
         store.write { _, s, _ in if was { s.savedJobs[j.id] = nil } else { s.savedJobs[j.id] = SavedJob(job: j); s.bump(Counter.saved) } }
         store.persistSoon(); reload()
-        show(was ? "Removed from Saved" : "Saved for later — see Saved")
+        if was, let before {
+            show("Removed from Saved") { [weak self] in
+                guard let self else { return }
+                self.store.write { _, s, _ in s.savedJobs[j.id] = before }
+                self.store.persistSoon(); self.reload()
+                self.show("Back in Saved")
+            }
+        } else {
+            show("Saved for later — see Saved")
+        }
     }
     /// Report a job as a scam: it's hidden, and the company is never shown again.
     func reportScam(_ j: Job) {
@@ -918,7 +942,28 @@ final class AppModel {
 
     func show(_ text: String) {
         toast = text
+        toastUndo = nil
         Task { try? await Task.sleep(nanoseconds: 3_000_000_000); if toast == text { toast = nil } }
+    }
+
+    /// The last thing that can be undone (from the Undo button on the message, or ⌘Z), for about 10 seconds.
+    var toastUndo: (() -> Void)?
+
+    /// A message with an Undo button that stays a little longer.
+    func show(_ text: String, undo: @escaping () -> Void) {
+        toast = text
+        toastUndo = undo
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if toast == text { toast = nil; toastUndo = nil }
+        }
+    }
+
+    func undoLast() {
+        guard let u = toastUndo else { return }
+        toastUndo = nil
+        toast = nil
+        u()
     }
 
     private var installing = false

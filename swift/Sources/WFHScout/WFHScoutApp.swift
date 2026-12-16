@@ -309,7 +309,14 @@ struct ToastView: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         if let t = model.toast {
-            Text(t)
+            HStack(spacing: 14) {
+                Text(t)
+                if model.toastUndo != nil {
+                    Button("Undo") { model.undoLast() }
+                        .buttonStyle(.borderedProminent).controlSize(.small)
+                        .keyboardShortcut("z", modifiers: .command)
+                }
+            }
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .glassCard(cornerRadius: 14)
                 .padding(.bottom, 18)

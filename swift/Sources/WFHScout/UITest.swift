@@ -38,6 +38,12 @@ enum UITest {
         step("job details"); model.page = .jobs; await pause()
         if let j = model.results.first { model.selectedJob = j.id; model.expandedJobs.insert(j.id) }
         await pause(); shot("job details")
+        step("hide and undo")
+        if let j = model.results.first {
+            model.hide(j); await pause(); shot("hidden with undo")
+            model.undoLast(); await pause()
+            if !model.results.contains(where: { $0.id == j.id }) || model.state.hidden[j.id] != nil { print("ui-test: undo didn't bring the job back"); exit(1) }
+        }
         step("grouped by job type")
         var grouped = model.settings; grouped.groupBy = "type"; model.settings = grouped
         model.collapsedSections = [Cat.callCenter, Cat.data]

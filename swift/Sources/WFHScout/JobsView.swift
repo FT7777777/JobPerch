@@ -447,11 +447,6 @@ struct JobRow: View {
                         if s.showStars { StarsView(stars: j.stars).help(j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
                     }
                     .font(.sCallout)
-                    if !applied, let prior = model.recentApplication(at: j.company) {
-                        Label("You applied here \(prior.applied.formatted(.relative(presentation: .named))) (\(prior.job.title))", systemImage: "arrow.uturn.backward.circle")
-                            .font(.sCaption).foregroundStyle(.orange).lineLimit(1)
-                            .help("Many employers review one application per person at a time. Applying to several of their jobs at once can look less focused, so pick the best fit.")
-                    }
                 }
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {
@@ -558,7 +553,8 @@ struct JobFact: Identifiable {
     if !model.isApplied(j), let prev = lastApplicationAt(company: j.company, in: Array(model.state.tracker.values), excluding: j.id) {
         let same = sameJobApplied(j, in: [prev]) != nil
         f.append(JobFact(icon: same ? "exclamationmark.arrow.triangle.2.circlepath" : "clock.arrow.circlepath",
-                         text: (same ? "Applied to this job " : "Applied here ") + prev.applied.formatted(.relative(presentation: .named)),
+                         text: same ? "Applied to this job " + prev.applied.formatted(.relative(presentation: .named))
+                                    : "Applied here " + prev.applied.formatted(.relative(presentation: .named)) + " (\(prev.job.title))",
                          color: same ? .orange : .secondary))
     }
     // Possible ghost job: up for a long time (reposts included), or a talent pool.
