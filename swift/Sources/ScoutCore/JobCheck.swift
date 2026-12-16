@@ -139,6 +139,22 @@ private func tenantMatches(_ url: URL, _ host: String, _ tokens: [String]) -> Bo
     return false
 }
 
+/// A known employer's own HTTPS domain is stronger evidence than a tenant name.
+/// This checks the destination, not whether a particular vacancy is still open.
+func officialEmployerDestination(_ link: String, company: String) -> Bool {
+    guard let u = URL(string: link), u.scheme?.lowercased() == "https",
+          u.user == nil, u.password == nil, u.port == nil || u.port == 443,
+          let h = u.host?.lowercased() else { return false }
+    let name = squash(company)
+    guard !name.isEmpty else { return false }
+    return officialEmployers.contains { employer in
+        (squash(employer.name) == name || employer.tokens.contains(name)) && onDomain(h, employer.domains)
+    }
+}
+
+private let concealedDestinationHosts = ["bit.ly", "tinyurl.com", "t.co", "shorturl.at",
+    "cutt.ly", "rb.gy", "is.gd", "buff.ly", "ow.ly"]
+
 func employerDestinationMatches(_ link: String, name: String) -> Bool {
     guard let u = URL(string: link), u.scheme?.lowercased() == "https",
           u.user == nil, u.password == nil, let h = u.host?.lowercased() else { return false }
@@ -239,10 +255,18 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
             flag(1, "the link to \(h) does not use HTTPS"); total += 1
             continue
         }
+        if onDomain(h, concealedDestinationHosts) {
+            flag(1, "the shortened link hides the employer's application destination. Find the vacancy on the employer's careers page"); total += 1
+            continue
+        }
+        if let port = destination.port, port != 443 {
+            flag(1, "the application link uses an unusual network port"); total += 1
+            continue
+        }
         let onHiringSystem = onDomain(h, hiringSystemHosts)
         if let e = emp {
             if onDomain(h, e.domains) { linkOK = true; r.goodSigns.append("The link is on \(e.name)'s real website (\(h))"); continue }
-            if onHiringSystem && tenantMatches(destination, h, e.tokens) { linkOK = true; r.goodSigns.append("The hiring page name matches \(e.name) (\(h))"); continue }
+            if onHiringSystem && tenantMatches(destination, h, e.tokens) { linkOK = true; r.goodSigns.append("The hiring page name matches \(e.name) (\(h)). Account ownership has not been verified"); continue }
             if !onHiringSystem && isJobBoard(l) { r.goodSigns.append("The link is a job board listing (\(h)), so apply through \(e.name)'s own site to be sure"); continue }
             flag(3, "says it's from \(e.name), but the link goes to \(h), not \(e.domains[0])"); total += 3
             continue
@@ -277,9 +301,9 @@ public func checkJob(text rawText: String, link: String = "", company: String = 
 
     // Reassuring facts about the job itself.
     if !pay.isEmpty && !s.why.contains(where: { $0.contains("unrealistic") || $0.contains("made-up") }) && !counted.contains("pay is quoted per day (a text-scam favorite)") {
-        r.goodSigns.append("The pay (\(pay)) is normal for this kind of work")
+        r.goodSigns.append("The pay (\(pay)) did not trigger a pay warning. This does not verify the offer")
     }
-    if linkOK && total == 0 { r.goodSigns.append("No pressure, fees, chat-app interviews or requests for money or ID") }
+    if linkOK && total == 0 { r.goodSigns.append("No supported warning patterns were detected in the text supplied. This does not confirm the employer or offer") }
 
     r.score = total
     r.redFlags = flags.sorted { $0.w > $1.w }.map { String($0.why.prefix(1)).uppercased() + String($0.why.dropFirst()) }
