@@ -547,6 +547,7 @@ struct ApplicationBrowserView: View {
     @State private var addressText = ""
     @State private var showFind = false
     @State private var showApplicationTools = false
+    @State private var showSessionInformation = false
     @State private var showNavigationHistory = false
     @State private var confirmReturnToJob = false
     @State private var findQuery = ""
@@ -635,8 +636,28 @@ struct ApplicationBrowserView: View {
                 } label: { Image(systemName: session.loading ? "xmark" : "arrow.clockwise") }
                     .help(session.loading ? "Stop loading" : "Reload")
                 HStack(spacing: 7) {
-                    Image(systemName: session.persistent ? "globe" : "eye.slash").foregroundStyle(.secondary)
-                        .help(session.persistent ? "Website sessions enabled" : "Private browsing")
+                    Button { showSessionInformation.toggle() } label: {
+                        Image(systemName: session.persistent ? "globe" : "eye.slash")
+                            .foregroundStyle(.secondary)
+                    }.buttonStyle(.plain)
+                        .help("Website session and privacy information")
+                        .popover(isPresented: $showSessionInformation) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Label(session.persistent ? "Remembered session" : "Private session",
+                                      systemImage: session.persistent ? "globe" : "eye.slash")
+                                    .font(.sHeadline)
+                                Text(session.address.host ?? "Website").font(.sCallout).textSelection(.enabled)
+                                Text(session.persistent
+                                     ? "Website cookies and storage can persist between application windows. Websites control login expiration."
+                                     : "This window uses nonpersistent website storage. History and bookmarks are unavailable.")
+                                    .font(.sCaption).foregroundStyle(.secondary)
+                                Text("Tracker protection: " + (session.trackerProtectionEnabled ? "On" : "Off"))
+                                    .font(.sCaption)
+                                Text("Website storage is separate from Safari and other external browsers.")
+                                    .font(.sCaption).foregroundStyle(.secondary)
+                                SettingsLink { Text("Manage browser settings…") }
+                            }.padding(15).frame(width: 280)
+                        }
                     TextField("HTTPS address", text: $addressText)
                         .textFieldStyle(.plain).focused($editingAddress)
                         .onSubmit { session.navigate(addressText); editingAddress = false }
@@ -749,6 +770,7 @@ struct ApplicationBrowserView: View {
                     Divider()
                     Button("Copy current address") { copyText(session.address.absoluteString) }
                     Button("Reload without cache") { session.webView.reloadFromOrigin() }
+                    Button("Retry as a fresh page") { session.retryPage() }
                     Divider()
                     Toggle("Block common trackers", isOn: Binding(
                         get: { session.trackerProtectionEnabled },

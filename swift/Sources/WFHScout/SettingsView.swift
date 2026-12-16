@@ -281,6 +281,7 @@ struct BehaviorSettings: View {
     @State private var confirmReset = false
     @State private var confirmClearBrowser = false
     @State private var confirmClearBookmarks = false
+    @State private var showWebsiteData = false
     var body: some View {
         Form {
             Section("Applying") {
@@ -307,6 +308,8 @@ struct BehaviorSettings: View {
                 Button("Clear browser bookmarks…", role: .destructive) { confirmClearBookmarks = true }
                 Button("Clear browsing history") { model.clearApplicationBrowserHistory() }
                     .disabled(model.clearingBrowserData)
+                Button("Manage website data…") { showWebsiteData = true }
+                    .disabled(model.clearingBrowserData)
                 Button("Clear website data and history…", role: .destructive) { confirmClearBrowser = true }
                     .disabled(model.clearingBrowserData)
                 if model.clearingBrowserData { ProgressView().controlSize(.small) }
@@ -317,6 +320,9 @@ struct BehaviorSettings: View {
             }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $showWebsiteData) {
+            BrowserWebsiteDataView().environment(model)
+        }
         .confirmationDialog("Remove all browser bookmarks?", isPresented: $confirmClearBookmarks) {
             Button("Remove bookmarks", role: .destructive) { model.clearApplicationBrowserBookmarks() }
         } message: {

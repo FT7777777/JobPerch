@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.4.14 — Dec 16, 2026
+- **Manage website data.** Search stored WebKit website records in Settings → Apply & links, select specific records, and remove them without clearing all website data or browsing history. Explicit confirmation warns that live application windows must close before deletion.
+- **Session information.** Click the address-bar globe or private-session indicator to see the current website, session mode, tracker protection status and browser settings shortcut.
+- **Recovery controls.** Retry a fresh page without automatically replaying a form POST. Existing external-browser fallback remains.
+- Website data is managed separately from bookmarks, browsing history, external browsers and job records. Native macOS testing remains required.
+
 ## 2.4.13 — Dec 16, 2026
 - **Optional lightweight tracker protection.** Native WebKit content rules block selected third-party advertising and analytics requests without blocking entire documents or first-party resources. Off by default to prioritize application compatibility.
 - **Browser privacy controls.** Set the default in Settings or toggle protection for the current application from browser tools. A toolbar indicator shows when protection is active. Rule changes do not automatically reload a form, and controls are disabled while a sign-in popup is open.

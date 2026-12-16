@@ -968,13 +968,19 @@ final class AppModel {
         else { show("Could not clear browser history") }
     }
 
-    func clearApplicationBrowserData() {
-        guard !clearingBrowserData else { return }
+    func beginBrowserDataRemoval() -> Bool {
+        guard !clearingBrowserData else { return false }
         clearingBrowserData = true
-        // Close all embedded pages before removing cookies and other website data.
+        // Website storage is shared by persistent windows. Close them all
+        // before deletion so pages cannot recreate removed data mid-operation.
         for controller in Array(applicationWindows.values) { controller.close() }
         applicationWindows.removeAll()
         openApplicationJobs.removeAll()
+        return true
+    }
+
+    func clearApplicationBrowserData() {
+        guard beginBrowserDataRemoval() else { return }
         ApplicationWebSession.clearWebsiteData { [weak self] in
             guard let self else { return }
             self.clearingBrowserData = false
