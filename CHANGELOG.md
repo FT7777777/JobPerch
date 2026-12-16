@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.3.43 — Dec 16, 2026
+- **Titles and companies stand out.** Job titles are larger and bold, company names have their own prominent line, and location and rating sit underneath. Company badges are larger, with matching typography improvements in Top Picks and Apply mode.
+- **More information on hover.** Job cards show fuller summaries and source details. Company names show verification context. Pay, dates, location, application effort and source labels explain their meaning.
+- **Know where Apply goes.** The Apply tooltip shows the application URL. Additional hover help explains categories, industry labels and menu actions.
+- Includes the pending improvements from 2.3.32–2.3.42.
+
 ## 2.3.42 — Dec 16, 2026
 - **Broader employer impersonation checks.** Search screening now uses the known-employer list from Check a Job, including call-center and staffing employers. Legal suffixes such as Inc. and LLC are handled consistently.
 - **More application paths checked.** Company feeds and sources labeled as employer sites now receive destination checks, closing routes that previously skipped impersonation screening.
