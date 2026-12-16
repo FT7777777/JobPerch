@@ -1,7 +1,7 @@
 {
- "version": "2.3.13",
- "notes": "**Today**, a new first page for starting your day:   - a greeting, today's applications against your goal (with a progress ring), this week and your streak   - the energy check-in   - **Coming up:** interviews in the next 3 days (with Join and Prepare), offers waiting for your answer, and applications ready for a follow-up   - **Today's plan:** the jobs picked for you today, with their effort and match, and Start today's plan   - **New since your last search:** the best 3 new jobs, with Apply, and a link to all new jobs   - when you last searched, with Search now WFHbook now opens to Today (change it in Settings \u203a Appearance \u203a Open the app to).",
+ "version": "2.3.21",
+ "notes": "**Hours in your own time.** When a posting gives its hours with a time zone (\"9am\u20135pm Pacific\"), WFHbook shows them in your time too: \"12\u20138 PM your time\". Shifts that start before 7 AM or end after 7 PM your time are marked in orange, so a late finish doesn't surprise you after you're hired. **Hide hours that don't fit your day.** A new filter, **Hide jobs that start before 7 AM or end after 7 PM my time**, leaves those out of your list. Jobs that don't give their hours stay in.",
  "url": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.zip",
- "sha256": "dc3d167b052b5d31c708dee50b57dd9c68fafc8a71480a2d27e95df8b51fb5ce",
+ "sha256": "f96a97177c866600adf6d8a754748c02bbdad79550648ccff95162ac22bbece2",
  "dmg": "https://raw.githubusercontent.com/FT7777777/WFHbook/main/dist/WFHScout.dmg"
 }
