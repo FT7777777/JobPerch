@@ -66,9 +66,10 @@
       "group" : "Shared list",
       "name" : "90seconds",
       "openings" : 8,
-      "reputation" : 53,
+      "reputation" : 68,
       "signals" : [
         "8 openings",
+        "website 90seconds.com registered 23+ years ago",
         "seen on earlier days"
       ],
       "token" : "90seconds",
@@ -160,16 +161,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Health insurance & healthcare",
       "name" : "AbbVie",
-      "openings" : 2106,
+      "openings" : 2105,
       "reputation" : 60,
       "signals" : [
-        "2106 openings",
+        "2105 openings",
         "seen on earlier days"
       ],
       "token" : "AbbVie",
       "url" : "https://jobs.smartrecruiters.com/AbbVie",
-      "usLocated" : 47,
-      "usRemote" : 13,
+      "usLocated" : 43,
+      "usRemote" : 16,
       "website" : null
     },
     {
@@ -179,10 +180,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "abercrombie",
-      "openings" : 2668,
+      "openings" : 2673,
       "reputation" : 60,
       "signals" : [
-        "2668 openings",
+        "2673 openings",
         "seen on earlier days"
       ],
       "token" : "abercrombie.wd108.myworkdayjobs.com/anf",
@@ -230,41 +231,22 @@
       "website" : null
     },
     {
-      "ats" : "SmartRecruiters",
-      "atsUrl" : "https://jobs.smartrecruiters.com/ABOUTYOUGmbH",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Tech & SaaS (support, sales, ops)",
-      "name" : "ABOUT YOU SE & Co. KG",
-      "openings" : 143,
-      "reputation" : 60,
-      "signals" : [
-        "143 openings",
-        "seen on earlier days"
-      ],
-      "token" : "ABOUTYOUGmbH",
-      "url" : "https://jobs.smartrecruiters.com/ABOUTYOUGmbH",
-      "usLocated" : 1,
-      "usRemote" : 1,
-      "website" : null
-    },
-    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/abridge",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "abridge",
-      "openings" : 34,
+      "openings" : 35,
       "reputation" : 60,
       "signals" : [
-        "34 openings",
+        "35 openings",
         "seen on earlier days"
       ],
       "token" : "abridge",
       "url" : "https://jobs.ashbyhq.com/abridge",
       "usLocated" : 4,
-      "usRemote" : 31,
+      "usRemote" : 32,
       "website" : null
     },
     {
@@ -275,9 +257,10 @@
       "group" : "Shared list",
       "name" : "Abuse Refuge Org",
       "openings" : 10,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "10 openings",
+        "website abuserefuge.org registered 6+ years ago",
         "seen on earlier days"
       ],
       "token" : "AbuseRefugeOrg",
@@ -294,9 +277,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "act digital",
       "openings" : 261,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "261 openings",
+        "website alter-solutions.com registered 21+ years ago",
         "seen on earlier days"
       ],
       "token" : "AlterSolutions",
@@ -332,9 +316,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Acumatica",
       "openings" : 23,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "23 openings",
+        "website acumatica.com registered 18+ years ago",
         "seen on earlier days"
       ],
       "token" : "Acumatica",
@@ -445,16 +430,17 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "AECOM",
-      "openings" : 5922,
-      "reputation" : 70,
+      "openings" : 5918,
+      "reputation" : 85,
       "signals" : [
-        "5922 openings",
+        "5918 openings",
         "lists pay",
+        "website aecom.com registered 30+ years ago",
         "seen on earlier days"
       ],
       "token" : "AECOM2",
       "url" : "https://jobs.smartrecruiters.com/AECOM2",
-      "usLocated" : 39,
+      "usLocated" : 32,
       "usRemote" : 2,
       "website" : "aecom.com"
     },
@@ -466,9 +452,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "aeratechnology",
       "openings" : 21,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "21 openings",
+        "website aeratechnology.com registered 9+ years ago",
         "seen on earlier days"
       ],
       "token" : "aeratechnology",
@@ -485,9 +472,10 @@
       "group" : "Shared list",
       "name" : "aero",
       "openings" : 9,
-      "reputation" : 53,
+      "reputation" : 68,
       "signals" : [
         "9 openings",
+        "website aero.com registered 32+ years ago",
         "seen on earlier days"
       ],
       "token" : "aero",
@@ -541,10 +529,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "aggreko",
-      "openings" : 289,
+      "openings" : 290,
       "reputation" : 60,
       "signals" : [
-        "289 openings",
+        "290 openings",
         "seen on earlier days"
       ],
       "token" : "aggreko.wd3.myworkdayjobs.com/en-US/Aggreko_Careers_1",
@@ -561,9 +549,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "agiloft",
       "openings" : 14,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "14 openings",
+        "website agiloft.com registered 14+ years ago",
         "seen on earlier days"
       ],
       "token" : "agiloft",
@@ -594,25 +583,6 @@
       "website" : "ahead.com"
     },
     {
-      "ats" : "Workday",
-      "atsUrl" : "https://aia.wd3.myworkdayjobs.com/ko-KR/External",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Shared list",
-      "name" : "aia",
-      "openings" : 910,
-      "reputation" : 60,
-      "signals" : [
-        "910 openings",
-        "seen on earlier days"
-      ],
-      "token" : "aia.wd3.myworkdayjobs.com/ko-KR/External",
-      "url" : "https://aia.wd3.myworkdayjobs.com/ko-KR/External",
-      "usLocated" : 0,
-      "usRemote" : 1,
-      "website" : null
-    },
-    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/airapps",
       "checked" : "2026-12-17",
@@ -629,25 +599,6 @@
       "url" : "https://jobs.ashbyhq.com/airapps",
       "usLocated" : 0,
       "usRemote" : 30,
-      "website" : null
-    },
-    {
-      "ats" : "Workday",
-      "atsUrl" : "https://airasia.wd3.myworkdayjobs.com/Careers",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Tech & SaaS (support, sales, ops)",
-      "name" : "airasia",
-      "openings" : 104,
-      "reputation" : 60,
-      "signals" : [
-        "104 openings",
-        "seen on earlier days"
-      ],
-      "token" : "airasia.wd3.myworkdayjobs.com/Careers",
-      "url" : "https://airasia.wd3.myworkdayjobs.com/Careers",
-      "usLocated" : 0,
-      "usRemote" : 1,
       "website" : null
     },
     {
@@ -677,9 +628,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "AireSpring",
       "openings" : 21,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "21 openings",
+        "website airespring.com registered 25+ years ago",
         "seen on earlier days"
       ],
       "token" : "airespring1",
@@ -696,9 +648,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "airslate",
       "openings" : 12,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "12 openings",
+        "website airslate.com registered 18+ years ago",
         "seen on earlier days"
       ],
       "token" : "airslate",
@@ -714,10 +667,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "airwallex",
-      "openings" : 530,
+      "openings" : 528,
       "reputation" : 60,
       "signals" : [
-        "530 openings",
+        "528 openings",
         "seen on earlier days"
       ],
       "token" : "airwallex",
@@ -733,16 +686,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "alan",
-      "openings" : 129,
+      "openings" : 127,
       "reputation" : 60,
       "signals" : [
-        "129 openings",
+        "127 openings",
         "seen on earlier days"
       ],
       "token" : "alan",
       "url" : "https://jobs.ashbyhq.com/alan",
       "usLocated" : 0,
-      "usRemote" : 24,
+      "usRemote" : 23,
       "website" : null
     },
     {
@@ -803,44 +756,6 @@
       "website" : null
     },
     {
-      "ats" : "Workday",
-      "atsUrl" : "https://aliaxis.wd3.myworkdayjobs.com/Aliaxis",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Tech & SaaS (support, sales, ops)",
-      "name" : "aliaxis",
-      "openings" : 277,
-      "reputation" : 60,
-      "signals" : [
-        "277 openings",
-        "seen on earlier days"
-      ],
-      "token" : "aliaxis.wd3.myworkdayjobs.com/Aliaxis",
-      "url" : "https://aliaxis.wd3.myworkdayjobs.com/Aliaxis",
-      "usLocated" : 11,
-      "usRemote" : 1,
-      "website" : null
-    },
-    {
-      "ats" : "Workday",
-      "atsUrl" : "https://alirahealth.wd3.myworkdayjobs.com/AliraHealth",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Health insurance & healthcare",
-      "name" : "alirahealth",
-      "openings" : 43,
-      "reputation" : 60,
-      "signals" : [
-        "43 openings",
-        "seen on earlier days"
-      ],
-      "token" : "alirahealth.wd3.myworkdayjobs.com/AliraHealth",
-      "url" : "https://alirahealth.wd3.myworkdayjobs.com/AliraHealth",
-      "usLocated" : 0,
-      "usRemote" : 6,
-      "website" : null
-    },
-    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/allarahealth",
       "checked" : "2026-12-17",
@@ -886,9 +801,10 @@
       "group" : "Shared list",
       "name" : "Alliance Animal Health",
       "openings" : 663,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "663 openings",
+        "website allianceanimal.com registered 9+ years ago",
         "seen on earlier days"
       ],
       "token" : "AllianceAnimalHealth",
@@ -981,9 +897,10 @@
       "group" : "Health insurance & healthcare",
       "name" : "altarum",
       "openings" : 7,
-      "reputation" : 53,
+      "reputation" : 68,
       "signals" : [
         "7 openings",
+        "website altarum.org registered 25+ years ago",
         "seen on earlier days"
       ],
       "token" : "altarum",
@@ -999,10 +916,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "alteryx",
-      "openings" : 44,
+      "openings" : 43,
       "reputation" : 60,
       "signals" : [
-        "44 openings",
+        "43 openings",
         "seen on earlier days"
       ],
       "token" : "alteryx.wd108.myworkdayjobs.com/en-US/AlteryxCareers",
@@ -1057,10 +974,11 @@
       "group" : "Shared list",
       "name" : "Amarosa",
       "openings" : 21,
-      "reputation" : 70,
+      "reputation" : 75,
       "signals" : [
         "21 openings",
-        "website amarosa.nl registered 19+ years ago"
+        "website amarosa.nl registered 19+ years ago",
+        "seen on earlier days"
       ],
       "token" : "werkenbijamarosa",
       "url" : "https://werkenbijamarosa.recruitee.com",
@@ -1126,6 +1044,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://amherst.wd5.myworkdayjobs.com/en-US/Amherst_Jobs",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "amherst",
+      "openings" : 40,
+      "reputation" : 55,
+      "signals" : [
+        "40 openings"
+      ],
+      "token" : "amherst.wd5.myworkdayjobs.com/en-US/Amherst_Jobs",
+      "url" : "https://amherst.wd5.myworkdayjobs.com/en-US/Amherst_Jobs",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/amplify",
       "checked" : "2026-12-17",
@@ -1151,10 +1087,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "amplitude",
-      "openings" : 50,
+      "openings" : 51,
       "reputation" : 60,
       "signals" : [
-        "50 openings",
+        "51 openings",
         "seen on earlier days"
       ],
       "token" : "amplitude",
@@ -1171,9 +1107,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "ana-corp",
       "openings" : 18,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "18 openings",
+        "website anacorp.com registered 14+ years ago",
         "seen on earlier days"
       ],
       "token" : "ana-corp",
@@ -1183,6 +1120,24 @@
       "website" : "anacorp.com"
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://anaheimducks.wd5.myworkdayjobs.com/en-US/ocViBE",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "anaheimducks",
+      "openings" : 26,
+      "reputation" : 55,
+      "signals" : [
+        "26 openings"
+      ],
+      "token" : "anaheimducks.wd5.myworkdayjobs.com/en-US/ocViBE",
+      "url" : "https://anaheimducks.wd5.myworkdayjobs.com/en-US/ocViBE",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "Lever",
       "atsUrl" : "https://jobs.lever.co/anchorage",
       "checked" : "2026-12-17",
@@ -1190,9 +1145,10 @@
       "group" : "Shared list",
       "name" : "anchorage",
       "openings" : 10,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "10 openings",
+        "website anchorage.com registered 30+ years ago",
         "seen on earlier days"
       ],
       "token" : "anchorage",
@@ -1246,10 +1202,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "anglicare",
-      "openings" : 43,
+      "openings" : 40,
       "reputation" : 60,
       "signals" : [
-        "43 openings",
+        "40 openings",
         "seen on earlier days"
       ],
       "token" : "anglicare.wd105.myworkdayjobs.com/en-GB/Anglicare_Careers",
@@ -1266,9 +1222,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "animocabrands",
       "openings" : 15,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "15 openings",
+        "website animocabrands.com registered 12+ years ago",
         "seen on earlier days"
       ],
       "token" : "animocabrands",
@@ -1431,6 +1388,24 @@
     },
     {
       "ats" : "Workday",
+      "atsUrl" : "https://aoins.wd5.myworkdayjobs.com/AutoOwners",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Insurance",
+      "name" : "aoins",
+      "openings" : 238,
+      "reputation" : 55,
+      "signals" : [
+        "238 openings"
+      ],
+      "token" : "aoins.wd5.myworkdayjobs.com/AutoOwners",
+      "url" : "https://aoins.wd5.myworkdayjobs.com/AutoOwners",
+      "usLocated" : 33,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
       "atsUrl" : "https://aoncology.wd12.myworkdayjobs.com/Aoncology_Careers",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-16",
@@ -1456,9 +1431,10 @@
       "group" : "Shared list",
       "name" : "Apex Clean Energy",
       "openings" : 17,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "17 openings",
+        "website apexcleanenergy.com registered 16+ years ago",
         "seen on earlier days"
       ],
       "token" : "ApexCleanEnergy",
@@ -1570,9 +1546,10 @@
       "group" : "Shared list",
       "name" : "applydigital",
       "openings" : 12,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "12 openings",
+        "website applydigital.com registered 22+ years ago",
         "seen on earlier days"
       ],
       "token" : "applydigital",
@@ -1608,9 +1585,10 @@
       "group" : "Finance & banking",
       "name" : "Aprio",
       "openings" : 180,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "180 openings",
+        "website aprio.com registered 24+ years ago",
         "seen on earlier days"
       ],
       "token" : "Aprio",
@@ -1618,6 +1596,24 @@
       "usLocated" : 135,
       "usRemote" : 8,
       "website" : "aprio.com"
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "aptiv",
+      "openings" : 804,
+      "reputation" : 55,
+      "signals" : [
+        "804 openings"
+      ],
+      "token" : "aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS",
+      "url" : "https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS",
+      "usLocated" : 2,
+      "usRemote" : 2,
+      "website" : null
     },
     {
       "ats" : "Ashby",
@@ -1665,10 +1661,11 @@
       "group" : "Shared list",
       "name" : "Arc",
       "openings" : 4,
-      "reputation" : 63,
+      "reputation" : 68,
       "signals" : [
         "4 openings",
-        "website arc.cc registered 10+ years ago"
+        "website arc.cc registered 10+ years ago",
+        "seen on earlier days"
       ],
       "token" : "vacancies",
       "url" : "https://vacancies.recruitee.com",
@@ -1740,10 +1737,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "arcis",
-      "openings" : 456,
+      "openings" : 455,
       "reputation" : 60,
       "signals" : [
-        "456 openings",
+        "455 openings",
         "seen on earlier days"
       ],
       "token" : "arcis.wd12.myworkdayjobs.com/extNa",
@@ -1760,9 +1757,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Ardent",
       "openings" : 15,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "15 openings",
+        "website ardentmc.com registered 20+ years ago",
         "seen on earlier days"
       ],
       "token" : "ardentmc",
@@ -1791,16 +1789,34 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://arienscompany.wd5.myworkdayjobs.com/en-US/External",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "arienscompany",
+      "openings" : 56,
+      "reputation" : 55,
+      "signals" : [
+        "56 openings"
+      ],
+      "token" : "arienscompany.wd5.myworkdayjobs.com/en-US/External",
+      "url" : "https://arienscompany.wd5.myworkdayjobs.com/en-US/External",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "SmartRecruiters",
       "atsUrl" : "https://jobs.smartrecruiters.com/aristanetworks",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Arista Networks",
-      "openings" : 227,
+      "openings" : 225,
       "reputation" : 60,
       "signals" : [
-        "227 openings",
+        "225 openings",
         "seen on earlier days"
       ],
       "token" : "aristanetworks",
@@ -1816,10 +1832,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "arlo",
-      "openings" : 18,
+      "openings" : 17,
       "reputation" : 60,
       "signals" : [
-        "18 openings",
+        "17 openings",
         "seen on earlier days"
       ],
       "token" : "arlo.wd12.myworkdayjobs.com/external_careers",
@@ -1930,10 +1946,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "artemis",
-      "openings" : 26,
+      "openings" : 25,
       "reputation" : 60,
       "signals" : [
-        "26 openings",
+        "25 openings",
         "seen on earlier days"
       ],
       "token" : "artemis",
@@ -1969,9 +1985,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "asapp-2",
       "openings" : 10,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "10 openings",
+        "website asapp.com registered 30+ years ago",
         "seen on earlier days"
       ],
       "token" : "asapp-2",
@@ -2046,9 +2063,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Aspenview Technology Partners",
       "openings" : 66,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "66 openings",
+        "website aspenview.com registered 22+ years ago",
         "seen on earlier days"
       ],
       "token" : "aspenviewtech",
@@ -2084,9 +2102,11 @@
       "group" : "Education",
       "name" : "assessment-intervention-management",
       "openings" : 48,
-      "reputation" : 55,
+      "reputation" : 75,
       "signals" : [
-        "48 openings"
+        "48 openings",
+        "website aimeducate.com registered 7+ years ago",
+        "seen on earlier days"
       ],
       "token" : "assessment-intervention-management",
       "url" : "https://assessment-intervention-management.breezy.hr",
@@ -2121,9 +2141,10 @@
       "group" : "Shared list",
       "name" : "assist-world",
       "openings" : 50,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "50 openings",
+        "website assistworld.com registered 6+ years ago",
         "seen on earlier days"
       ],
       "token" : "assist-world",
@@ -2190,6 +2211,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://astreya.wd5.myworkdayjobs.com/life-at-astreya-opportunities",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "astreya",
+      "openings" : 294,
+      "reputation" : 55,
+      "signals" : [
+        "294 openings"
+      ],
+      "token" : "astreya.wd5.myworkdayjobs.com/life-at-astreya-opportunities",
+      "url" : "https://astreya.wd5.myworkdayjobs.com/life-at-astreya-opportunities",
+      "usLocated" : 18,
+      "usRemote" : 11,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/astro-mechanica",
       "checked" : "2026-12-17",
@@ -2225,6 +2264,24 @@
       "url" : "https://jobs.ashbyhq.com/astronomer",
       "usLocated" : 0,
       "usRemote" : 18,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://asuep.wd5.myworkdayjobs.com/ASUFoundation",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Education",
+      "name" : "asuep",
+      "openings" : 20,
+      "reputation" : 55,
+      "signals" : [
+        "20 openings"
+      ],
+      "token" : "asuep.wd5.myworkdayjobs.com/ASUFoundation",
+      "url" : "https://asuep.wd5.myworkdayjobs.com/ASUFoundation",
+      "usLocated" : 0,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -2270,12 +2327,12 @@
       "atsUrl" : "https://jobs.ashbyhq.com/atlys",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
-      "group" : "Travel & hospitality",
+      "group" : "Shared list",
       "name" : "atlys",
-      "openings" : 20,
+      "openings" : 21,
       "reputation" : 60,
       "signals" : [
-        "20 openings",
+        "21 openings",
         "seen on earlier days"
       ],
       "token" : "atlys",
@@ -2533,6 +2590,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://austintexas.wd5.myworkdayjobs.com/en-US/COA_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "austintexas",
+      "openings" : 107,
+      "reputation" : 55,
+      "signals" : [
+        "107 openings"
+      ],
+      "token" : "austintexas.wd5.myworkdayjobs.com/en-US/COA_Careers",
+      "url" : "https://austintexas.wd5.myworkdayjobs.com/en-US/COA_Careers",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "SmartRecruiters",
       "atsUrl" : "https://jobs.smartrecruiters.com/AustroHolding",
       "checked" : "2026-12-17",
@@ -2609,6 +2684,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://avera.wd5.myworkdayjobs.com/en-US/avera-careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Health insurance & healthcare",
+      "name" : "avera",
+      "openings" : 1140,
+      "reputation" : 55,
+      "signals" : [
+        "1140 openings"
+      ],
+      "token" : "avera.wd5.myworkdayjobs.com/en-US/avera-careers",
+      "url" : "https://avera.wd5.myworkdayjobs.com/en-US/avera-careers",
+      "usLocated" : 36,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "SmartRecruiters",
       "atsUrl" : "https://jobs.smartrecruiters.com/Averna1",
       "checked" : "2026-12-17",
@@ -2634,10 +2727,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Avery Dennison",
-      "openings" : 424,
+      "openings" : 420,
       "reputation" : 60,
       "signals" : [
-        "424 openings",
+        "420 openings",
         "seen on earlier days"
       ],
       "token" : "AveryDennison",
@@ -2780,6 +2873,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://axos.wd5.myworkdayjobs.com/en-US/Axos",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Finance & banking",
+      "name" : "axos",
+      "openings" : 279,
+      "reputation" : 55,
+      "signals" : [
+        "279 openings"
+      ],
+      "token" : "axos.wd5.myworkdayjobs.com/en-US/Axos",
+      "url" : "https://axos.wd5.myworkdayjobs.com/en-US/Axos",
+      "usLocated" : 14,
+      "usRemote" : 0,
+      "website" : null
+    },
+    {
       "ats" : "Greenhouse",
       "atsUrl" : "https://boards.greenhouse.io/aypapower",
       "checked" : "2026-12-17",
@@ -2813,8 +2924,8 @@
       ],
       "token" : "backblaze",
       "url" : "https://boards.greenhouse.io/backblaze",
-      "usLocated" : 16,
-      "usRemote" : 17,
+      "usLocated" : 17,
+      "usRemote" : 18,
       "website" : null
     },
     {
@@ -2838,21 +2949,57 @@
     },
     {
       "ats" : "Workday",
+      "atsUrl" : "https://badgermeter.wd5.myworkdayjobs.com/US_CareerSite",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "badgermeter",
+      "openings" : 69,
+      "reputation" : 55,
+      "signals" : [
+        "69 openings"
+      ],
+      "token" : "badgermeter.wd5.myworkdayjobs.com/US_CareerSite",
+      "url" : "https://badgermeter.wd5.myworkdayjobs.com/US_CareerSite",
+      "usLocated" : 28,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
       "atsUrl" : "https://bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-15",
       "group" : "Shared list",
       "name" : "bagelbrands",
-      "openings" : 919,
+      "openings" : 921,
       "reputation" : 60,
       "signals" : [
-        "919 openings",
+        "921 openings",
         "seen on earlier days"
       ],
       "token" : "bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
       "url" : "https://bagelbrands.wd504.myworkdayjobs.com/bagelbrands",
       "usLocated" : 22,
       "usRemote" : 2,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "bakerhughes",
+      "openings" : 660,
+      "reputation" : 55,
+      "signals" : [
+        "660 openings"
+      ],
+      "token" : "bakerhughes.wd5.myworkdayjobs.com/BakerHughes",
+      "url" : "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes",
+      "usLocated" : 4,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -2882,10 +3029,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "bannerhealth",
-      "openings" : 1399,
+      "openings" : 1404,
       "reputation" : 60,
       "signals" : [
-        "1399 openings",
+        "1404 openings",
         "seen on earlier days"
       ],
       "token" : "bannerhealth.wd108.myworkdayjobs.com/Careers",
@@ -3129,16 +3276,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "benchling",
-      "openings" : 59,
+      "openings" : 57,
       "reputation" : 60,
       "signals" : [
-        "59 openings",
+        "57 openings",
         "seen on earlier days"
       ],
       "token" : "benchling",
       "url" : "https://jobs.ashbyhq.com/benchling",
-      "usLocated" : 48,
-      "usRemote" : 54,
+      "usLocated" : 46,
+      "usRemote" : 52,
       "website" : null
     },
     {
@@ -3167,10 +3314,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Bertelsmann-Jobs",
-      "openings" : 999,
+      "openings" : 1000,
       "reputation" : 60,
       "signals" : [
-        "999 openings",
+        "1000 openings",
         "seen on earlier days"
       ],
       "token" : "Bertelsmann-Jobs",
@@ -3186,10 +3333,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "BESIX",
-      "openings" : 350,
+      "openings" : 343,
       "reputation" : 60,
       "signals" : [
-        "350 openings",
+        "343 openings",
         "seen on earlier days"
       ],
       "token" : "BESIX",
@@ -3244,10 +3391,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "bexar",
-      "openings" : 85,
+      "openings" : 81,
       "reputation" : 60,
       "signals" : [
-        "85 openings",
+        "81 openings",
         "seen on earlier days"
       ],
       "token" : "bexar.wd12.myworkdayjobs.com/bexarcountyexternalcareersite",
@@ -3435,10 +3582,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "blackpoint%20cyber",
-      "openings" : 14,
+      "openings" : 15,
       "reputation" : 60,
       "signals" : [
-        "14 openings",
+        "15 openings",
         "seen on earlier days"
       ],
       "token" : "blackpoint%20cyber",
@@ -3759,10 +3906,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "brillio-2",
-      "openings" : 191,
+      "openings" : 190,
       "reputation" : 60,
       "signals" : [
-        "191 openings",
+        "190 openings",
         "seen on earlier days"
       ],
       "token" : "brillio-2",
@@ -3816,10 +3963,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "brooklynpubliclibrary",
-      "openings" : 27,
+      "openings" : 26,
       "reputation" : 60,
       "signals" : [
-        "27 openings",
+        "26 openings",
         "seen on earlier days"
       ],
       "token" : "brooklynpubliclibrary.wd12.myworkdayjobs.com/en-US/BPL",
@@ -3835,10 +3982,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "brookshires",
-      "openings" : 1911,
+      "openings" : 1912,
       "reputation" : 60,
       "signals" : [
-        "1911 openings",
+        "1912 openings",
         "seen on earlier days"
       ],
       "token" : "brookshires.wd108.myworkdayjobs.com/en-US/BGC",
@@ -3854,10 +4001,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "brownhealth",
-      "openings" : 1526,
+      "openings" : 1534,
       "reputation" : 60,
       "signals" : [
-        "1526 openings",
+        "1534 openings",
         "seen on earlier days"
       ],
       "token" : "brownhealth.wd12.myworkdayjobs.com/en-US/External_Careers",
@@ -4101,15 +4248,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "capitalone",
-      "openings" : 2080,
+      "openings" : 2079,
       "reputation" : 60,
       "signals" : [
-        "2080 openings",
+        "2079 openings",
         "seen on earlier days"
       ],
       "token" : "capitalone.wd12.myworkdayjobs.com/capital_one",
       "url" : "https://capitalone.wd12.myworkdayjobs.com/capital_one",
-      "usLocated" : 9,
+      "usLocated" : 8,
       "usRemote" : 1,
       "website" : null
     },
@@ -4444,9 +4591,10 @@
       "group" : "Shared list",
       "name" : "Change",
       "openings" : 27,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "27 openings"
+        "27 openings",
+        "seen on earlier days"
       ],
       "token" : "change",
       "url" : "https://change.recruitee.com",
@@ -4462,9 +4610,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Chaos",
       "openings" : 15,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "15 openings"
+        "15 openings",
+        "seen on earlier days"
       ],
       "token" : "chaos",
       "url" : "https://chaos.recruitee.com",
@@ -4517,15 +4666,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Check Point Software Technologies",
-      "openings" : 245,
+      "openings" : 243,
       "reputation" : 60,
       "signals" : [
-        "245 openings",
+        "243 openings",
         "seen on earlier days"
       ],
       "token" : "CheckPointSoftwareTechnologies2",
       "url" : "https://jobs.smartrecruiters.com/CheckPointSoftwareTechnologies2",
-      "usLocated" : 43,
+      "usLocated" : 44,
       "usRemote" : 46,
       "website" : "cdn.cookielaw.org"
     },
@@ -4536,16 +4685,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Finance & banking",
       "name" : "check-technologies",
-      "openings" : 12,
+      "openings" : 13,
       "reputation" : 60,
       "signals" : [
-        "12 openings",
+        "13 openings",
         "seen on earlier days"
       ],
       "token" : "check-technologies",
       "url" : "https://jobs.ashbyhq.com/check-technologies",
       "usLocated" : 1,
-      "usRemote" : 12,
+      "usRemote" : 13,
       "website" : null
     },
     {
@@ -4555,10 +4704,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "checkout.com",
-      "openings" : 155,
+      "openings" : 156,
       "reputation" : 60,
       "signals" : [
-        "155 openings",
+        "156 openings",
         "seen on earlier days"
       ],
       "token" : "checkout.com",
@@ -4582,8 +4731,8 @@
       ],
       "token" : "chemours.wd103.myworkdayjobs.com/en-US/chemours",
       "url" : "https://chemours.wd103.myworkdayjobs.com/en-US/chemours",
-      "usLocated" : 15,
-      "usRemote" : 0,
+      "usLocated" : 17,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -4650,10 +4799,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "Cielo",
-      "openings" : 52,
+      "openings" : 49,
       "reputation" : 60,
       "signals" : [
-        "52 openings",
+        "49 openings",
         "seen on earlier days"
       ],
       "token" : "Cielo2",
@@ -4764,10 +4913,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "clemson",
-      "openings" : 73,
+      "openings" : 72,
       "reputation" : 60,
       "signals" : [
-        "73 openings",
+        "72 openings",
         "seen on earlier days"
       ],
       "token" : "clemson.wd12.myworkdayjobs.com/en-US/Clemson_Careers",
@@ -4920,16 +5069,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "code-metal",
-      "openings" : 49,
+      "openings" : 47,
       "reputation" : 60,
       "signals" : [
-        "49 openings",
+        "47 openings",
         "seen on earlier days"
       ],
       "token" : "code-metal",
       "url" : "https://jobs.ashbyhq.com/code-metal",
       "usLocated" : 4,
-      "usRemote" : 47,
+      "usRemote" : 45,
       "website" : null
     },
     {
@@ -4997,9 +5146,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Codest Ltd. Company No. 12590542, VAT number: GB363431020",
       "openings" : 12,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "12 openings"
+        "12 openings",
+        "seen on earlier days"
       ],
       "token" : "thecodest",
       "url" : "https://thecodest.recruitee.com",
@@ -5033,16 +5183,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Finance & banking",
       "name" : "Coface",
-      "openings" : 233,
+      "openings" : 234,
       "reputation" : 60,
       "signals" : [
-        "233 openings",
+        "234 openings",
         "seen on earlier days"
       ],
       "token" : "Coface",
       "url" : "https://jobs.smartrecruiters.com/Coface",
-      "usLocated" : 5,
-      "usRemote" : 7,
+      "usLocated" : 4,
+      "usRemote" : 6,
       "website" : "coface.com"
     },
     {
@@ -5090,10 +5240,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "cohere",
-      "openings" : 128,
+      "openings" : 127,
       "reputation" : 60,
       "signals" : [
-        "128 openings",
+        "127 openings",
         "seen on earlier days"
       ],
       "token" : "cohere",
@@ -5185,10 +5335,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "composio",
-      "openings" : 33,
+      "openings" : 32,
       "reputation" : 60,
       "signals" : [
-        "33 openings",
+        "32 openings",
         "seen on earlier days"
       ],
       "token" : "composio",
@@ -5281,9 +5431,10 @@
       "group" : "Shared list",
       "name" : "conservation-legacy",
       "openings" : 160,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "160 openings"
+        "160 openings",
+        "seen on earlier days"
       ],
       "token" : "conservation-legacy",
       "url" : "https://conservation-legacy.breezy.hr",
@@ -5298,10 +5449,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Constance Hospitality Management",
-      "openings" : 65,
+      "openings" : 71,
       "reputation" : 60,
       "signals" : [
-        "65 openings",
+        "71 openings",
         "seen on earlier days"
       ],
       "token" : "ConstanceHospitalityManagement",
@@ -5344,8 +5495,8 @@
       ],
       "token" : "ContinentalGroupSectorContiTech",
       "url" : "https://jobs.smartrecruiters.com/ContinentalGroupSectorContiTech",
-      "usLocated" : 16,
-      "usRemote" : 4,
+      "usLocated" : 15,
+      "usRemote" : 3,
       "website" : "continental-industry.com"
     },
     {
@@ -5356,9 +5507,10 @@
       "group" : "Shared list",
       "name" : "contrarian-thinking",
       "openings" : 16,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "16 openings"
+        "16 openings",
+        "seen on earlier days"
       ],
       "token" : "contrarian-thinking",
       "url" : "https://contrarian-thinking.breezy.hr",
@@ -5392,16 +5544,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Education",
       "name" : "Covista",
-      "openings" : 326,
+      "openings" : 330,
       "reputation" : 60,
       "signals" : [
-        "326 openings",
+        "330 openings",
         "seen on earlier days"
       ],
       "token" : "Covista",
       "url" : "https://jobs.smartrecruiters.com/Covista",
-      "usLocated" : 97,
-      "usRemote" : 7,
+      "usLocated" : 98,
+      "usRemote" : 5,
       "website" : "careers.covista.com"
     },
     {
@@ -5544,10 +5696,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "csusystem",
-      "openings" : 313,
+      "openings" : 312,
       "reputation" : 60,
       "signals" : [
-        "313 openings",
+        "312 openings",
         "seen on earlier days"
       ],
       "token" : "csusystem.wd12.myworkdayjobs.com/fortcollins_careers",
@@ -5678,9 +5830,10 @@
       "group" : "Health insurance & healthcare",
       "name" : "Dandy",
       "openings" : 68,
-      "reputation" : 60,
+      "reputation" : 70,
       "signals" : [
         "68 openings",
+        "lists pay",
         "seen on earlier days"
       ],
       "token" : "Dandy",
@@ -5734,10 +5887,10 @@
       "firstSeen" : "2026-12-15",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "dayone",
-      "openings" : 156,
+      "openings" : 153,
       "reputation" : 60,
       "signals" : [
-        "156 openings",
+        "153 openings",
         "seen on earlier days"
       ],
       "token" : "dayone.wd102.myworkdayjobs.com/en-US/external",
@@ -5811,9 +5964,10 @@
       "group" : "Shared list",
       "name" : "deep-end-talent-strategies",
       "openings" : 10,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "10 openings"
+        "10 openings",
+        "seen on earlier days"
       ],
       "token" : "deep-end-talent-strategies",
       "url" : "https://deep-end-talent-strategies.breezy.hr",
@@ -5866,10 +6020,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Delivery Hero",
-      "openings" : 794,
+      "openings" : 793,
       "reputation" : 60,
       "signals" : [
-        "794 openings",
+        "793 openings",
         "seen on earlier days"
       ],
       "token" : "DeliveryHero",
@@ -5942,10 +6096,10 @@
       "firstSeen" : "2026-12-15",
       "group" : "Insurance",
       "name" : "desjardins",
-      "openings" : 368,
+      "openings" : 341,
       "reputation" : 60,
       "signals" : [
-        "368 openings",
+        "341 openings",
         "seen on earlier days"
       ],
       "token" : "desjardins.wd10.myworkdayjobs.com/desjardins2",
@@ -6113,16 +6267,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "dijital-team-pty-ltd",
-      "openings" : 31,
+      "openings" : 32,
       "reputation" : 60,
       "signals" : [
-        "31 openings",
+        "32 openings",
         "seen on earlier days"
       ],
       "token" : "dijital-team-pty-ltd",
       "url" : "https://jobs.lever.co/dijital-team-pty-ltd",
       "usLocated" : 0,
-      "usRemote" : 23,
+      "usRemote" : 25,
       "website" : "dijitalteam.lk"
     },
     {
@@ -6305,15 +6459,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "DoorDash USA",
-      "openings" : 396,
+      "openings" : 397,
       "reputation" : 60,
       "signals" : [
-        "396 openings",
+        "397 openings",
         "seen on earlier days"
       ],
       "token" : "doordashusa",
       "url" : "https://boards.greenhouse.io/doordashusa",
-      "usLocated" : 392,
+      "usLocated" : 393,
       "usRemote" : 31,
       "website" : null
     },
@@ -6363,10 +6517,9 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "double",
       "openings" : 11,
-      "reputation" : 70,
+      "reputation" : 60,
       "signals" : [
         "11 openings",
-        "lists pay",
         "seen on earlier days"
       ],
       "token" : "double",
@@ -6917,10 +7070,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Endava",
-      "openings" : 178,
+      "openings" : 180,
       "reputation" : 60,
       "signals" : [
-        "178 openings",
+        "180 openings",
         "seen on earlier days"
       ],
       "token" : "Endava",
@@ -7070,10 +7223,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Etihad Airways",
-      "openings" : 73,
+      "openings" : 75,
       "reputation" : 60,
       "signals" : [
-        "73 openings",
+        "75 openings",
         "seen on earlier days"
       ],
       "token" : "EtihadAirways5",
@@ -7089,15 +7242,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Eurofins",
-      "openings" : 2658,
+      "openings" : 2662,
       "reputation" : 60,
       "signals" : [
-        "2658 openings",
+        "2662 openings",
         "seen on earlier days"
       ],
       "token" : "Eurofins",
       "url" : "https://jobs.smartrecruiters.com/Eurofins",
-      "usLocated" : 46,
+      "usLocated" : 45,
       "usRemote" : 1,
       "website" : "eurofins.com"
     },
@@ -7184,10 +7337,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "ewe",
-      "openings" : 65,
+      "openings" : 66,
       "reputation" : 60,
       "signals" : [
-        "65 openings",
+        "66 openings",
         "seen on earlier days"
       ],
       "token" : "ewe.wd116.myworkdayjobs.com/de-DE/EWE",
@@ -7211,7 +7364,7 @@
       ],
       "token" : "expedia.wd108.myworkdayjobs.com/en-US/search",
       "url" : "https://expedia.wd108.myworkdayjobs.com/en-US/search",
-      "usLocated" : 5,
+      "usLocated" : 4,
       "usRemote" : 1,
       "website" : null
     },
@@ -7222,10 +7375,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Insurance",
       "name" : "eye-security",
-      "openings" : 26,
+      "openings" : 25,
       "reputation" : 60,
       "signals" : [
-        "26 openings",
+        "25 openings",
         "seen on earlier days"
       ],
       "token" : "eye-security",
@@ -7355,10 +7508,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Education",
       "name" : "fau",
-      "openings" : 54,
+      "openings" : 53,
       "reputation" : 60,
       "signals" : [
-        "54 openings",
+        "53 openings",
         "seen on earlier days"
       ],
       "token" : "fau.wd1.myworkdayjobs.com/en-US/FAU",
@@ -7736,15 +7889,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "fluidstack",
-      "openings" : 212,
+      "openings" : 213,
       "reputation" : 60,
       "signals" : [
-        "212 openings",
+        "213 openings",
         "seen on earlier days"
       ],
       "token" : "fluidstack",
       "url" : "https://jobs.ashbyhq.com/fluidstack",
-      "usLocated" : 205,
+      "usLocated" : 206,
       "usRemote" : 24,
       "website" : null
     },
@@ -7812,15 +7965,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "formfactor",
-      "openings" : 218,
+      "openings" : 228,
       "reputation" : 60,
       "signals" : [
-        "218 openings",
+        "228 openings",
         "seen on earlier days"
       ],
       "token" : "formfactor.wd1.myworkdayjobs.com/en-US/FFI-Careers",
       "url" : "https://formfactor.wd1.myworkdayjobs.com/en-US/FFI-Careers",
-      "usLocated" : 24,
+      "usLocated" : 18,
       "usRemote" : 9,
       "website" : null
     },
@@ -8002,10 +8155,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "fulcrum",
-      "openings" : 11,
+      "openings" : 10,
       "reputation" : 60,
       "signals" : [
-        "11 openings",
+        "10 openings",
         "seen on earlier days"
       ],
       "token" : "fulcrum",
@@ -8060,9 +8213,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Fusion Consulting",
       "openings" : 85,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "85 openings",
+        "website fusion-cons.com registered 14+ years ago",
         "seen on earlier days"
       ],
       "token" : "FusionConsulting",
@@ -8117,9 +8271,10 @@
       "group" : "Health insurance & healthcare",
       "name" : "gaggle",
       "openings" : 9,
-      "reputation" : 53,
+      "reputation" : 68,
       "signals" : [
         "9 openings",
+        "website gaggle.net registered 27+ years ago",
         "seen on earlier days"
       ],
       "token" : "gaggle",
@@ -8135,16 +8290,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "gainsight",
-      "openings" : 22,
+      "openings" : 27,
       "reputation" : 60,
       "signals" : [
-        "22 openings",
+        "27 openings",
         "seen on earlier days"
       ],
       "token" : "gainsight",
       "url" : "https://jobs.ashbyhq.com/gainsight",
-      "usLocated" : 11,
-      "usRemote" : 19,
+      "usLocated" : 12,
+      "usRemote" : 23,
       "website" : null
     },
     {
@@ -8211,10 +8366,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Gcore",
-      "openings" : 15,
+      "openings" : 16,
       "reputation" : 60,
       "signals" : [
-        "15 openings",
+        "16 openings",
         "seen on earlier days"
       ],
       "token" : "Gcore",
@@ -8250,9 +8405,10 @@
       "group" : "Shared list",
       "name" : "german-american-chambers-of-commerce",
       "openings" : 31,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "31 openings",
+        "website ahk-usa.net registered 4+ years ago",
         "seen on earlier days"
       ],
       "token" : "german-american-chambers-of-commerce",
@@ -8268,10 +8424,11 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Gerresheimer",
-      "openings" : 146,
-      "reputation" : 60,
+      "openings" : 147,
+      "reputation" : 75,
       "signals" : [
-        "146 openings",
+        "147 openings",
+        "website gerresheimer.com registered 30+ years ago",
         "seen on earlier days"
       ],
       "token" : "Gerresheimer",
@@ -8326,9 +8483,10 @@
       "group" : "Finance & banking",
       "name" : "ghj",
       "openings" : 126,
-      "reputation" : 60,
+      "reputation" : 75,
       "signals" : [
         "126 openings",
+        "website ghjadvisors.com registered 26+ years ago",
         "seen on earlier days"
       ],
       "token" : "ghj",
@@ -8847,8 +9005,8 @@
       ],
       "token" : "halter",
       "url" : "https://jobs.ashbyhq.com/halter",
-      "usLocated" : 10,
-      "usRemote" : 92,
+      "usLocated" : 9,
+      "usRemote" : 93,
       "website" : null
     },
     {
@@ -8934,10 +9092,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "harvey",
-      "openings" : 334,
+      "openings" : 333,
       "reputation" : 60,
       "signals" : [
-        "334 openings",
+        "333 openings",
         "seen on earlier days"
       ],
       "token" : "harvey",
@@ -9065,12 +9223,12 @@
       "atsUrl" : "https://jobs.smartrecruiters.com/HealthXPartners",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
-      "group" : "Shared list",
+      "group" : "Health insurance & healthcare",
       "name" : "HealthX Partners",
-      "openings" : 34,
+      "openings" : 37,
       "reputation" : 60,
       "signals" : [
-        "34 openings",
+        "37 openings",
         "seen on earlier days"
       ],
       "token" : "HealthXPartners",
@@ -9132,8 +9290,8 @@
       ],
       "token" : "henryschein.wd1.myworkdayjobs.com/External_Careers",
       "url" : "https://henryschein.wd1.myworkdayjobs.com/External_Careers",
-      "usLocated" : 21,
-      "usRemote" : 15,
+      "usLocated" : 7,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -9200,16 +9358,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Health insurance & healthcare",
       "name" : "hims-and-hers",
-      "openings" : 141,
+      "openings" : 143,
       "reputation" : 60,
       "signals" : [
-        "141 openings",
+        "143 openings",
         "seen on earlier days"
       ],
       "token" : "hims-and-hers",
       "url" : "https://jobs.ashbyhq.com/hims-and-hers",
-      "usLocated" : 39,
-      "usRemote" : 44,
+      "usLocated" : 41,
+      "usRemote" : 46,
       "website" : null
     },
     {
@@ -9238,10 +9396,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Hitachi Solutions",
-      "openings" : 59,
+      "openings" : 58,
       "reputation" : 60,
       "signals" : [
-        "59 openings",
+        "58 openings",
         "seen on earlier days"
       ],
       "token" : "HitachiSolutions",
@@ -9618,10 +9776,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "imh",
-      "openings" : 1515,
+      "openings" : 1484,
       "reputation" : 60,
       "signals" : [
-        "1515 openings",
+        "1484 openings",
         "seen on earlier days"
       ],
       "token" : "imh.wd108.myworkdayjobs.com/IntermountainCareers",
@@ -9694,10 +9852,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Health insurance & healthcare",
       "name" : "INDEGENE LIMITED",
-      "openings" : 25,
+      "openings" : 27,
       "reputation" : 60,
       "signals" : [
-        "25 openings",
+        "27 openings",
         "seen on earlier days"
       ],
       "token" : "INDEGENELIMITED",
@@ -9732,10 +9890,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Inetum",
-      "openings" : 1679,
+      "openings" : 1676,
       "reputation" : 60,
       "signals" : [
-        "1679 openings",
+        "1676 openings",
         "seen on earlier days"
       ],
       "token" : "Inetum2",
@@ -9808,10 +9966,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Informa Group Plc.",
-      "openings" : 157,
+      "openings" : 156,
       "reputation" : 60,
       "signals" : [
-        "157 openings",
+        "156 openings",
         "seen on earlier days"
       ],
       "token" : "InformaGroupPlc",
@@ -9903,15 +10061,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Intuitive",
-      "openings" : 825,
+      "openings" : 824,
       "reputation" : 60,
       "signals" : [
-        "825 openings",
+        "824 openings",
         "seen on earlier days"
       ],
       "token" : "intuitive",
       "url" : "https://jobs.smartrecruiters.com/intuitive",
-      "usLocated" : 64,
+      "usLocated" : 65,
       "usRemote" : 22,
       "website" : null
     },
@@ -9922,10 +10080,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Finance & banking",
       "name" : "IQ-EQ",
-      "openings" : 90,
+      "openings" : 91,
       "reputation" : 60,
       "signals" : [
-        "90 openings",
+        "91 openings",
         "seen on earlier days"
       ],
       "token" : "IQEQ",
@@ -10129,18 +10287,18 @@
       "atsUrl" : "https://jobs.lever.co/jobgether",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-16",
-      "group" : "Tech & SaaS (support, sales, ops)",
+      "group" : "Shared list",
       "name" : "jobgether",
-      "openings" : 3362,
+      "openings" : 3580,
       "reputation" : 60,
       "signals" : [
-        "3362 openings",
+        "3580 openings",
         "seen on earlier days"
       ],
       "token" : "jobgether",
       "url" : "https://jobs.lever.co/jobgether",
-      "usLocated" : 893,
-      "usRemote" : 1391,
+      "usLocated" : 966,
+      "usRemote" : 1484,
       "website" : null
     },
     {
@@ -10436,10 +10594,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Konecranes",
-      "openings" : 403,
+      "openings" : 402,
       "reputation" : 60,
       "signals" : [
-        "403 openings",
+        "402 openings",
         "seen on earlier days"
       ],
       "token" : "Konecranes",
@@ -10825,7 +10983,7 @@
       ],
       "token" : "lego.wd103.myworkdayjobs.com/LEGO_External",
       "url" : "https://lego.wd103.myworkdayjobs.com/LEGO_External",
-      "usLocated" : 8,
+      "usLocated" : 7,
       "usRemote" : 1,
       "website" : null
     },
@@ -10836,10 +10994,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "legora",
-      "openings" : 331,
+      "openings" : 330,
       "reputation" : 60,
       "signals" : [
-        "331 openings",
+        "330 openings",
         "seen on earlier days"
       ],
       "token" : "legora",
@@ -11579,16 +11737,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "maintainx",
-      "openings" : 185,
+      "openings" : 178,
       "reputation" : 60,
       "signals" : [
-        "185 openings",
+        "178 openings",
         "seen on earlier days"
       ],
       "token" : "maintainx",
       "url" : "https://jobs.ashbyhq.com/maintainx",
       "usLocated" : 3,
-      "usRemote" : 83,
+      "usRemote" : 79,
       "website" : null
     },
     {
@@ -11808,15 +11966,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "mdtkangaroo",
-      "openings" : 188,
+      "openings" : 186,
       "reputation" : 60,
       "signals" : [
-        "188 openings",
+        "186 openings",
         "seen on earlier days"
       ],
       "token" : "mdtkangaroo.wd108.myworkdayjobs.com/MiniMedCareers",
       "url" : "https://mdtkangaroo.wd108.myworkdayjobs.com/MiniMedCareers",
-      "usLocated" : 23,
+      "usLocated" : 22,
       "usRemote" : 1,
       "website" : null
     },
@@ -11827,10 +11985,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Insurance",
       "name" : "medaviehs",
-      "openings" : 61,
+      "openings" : 60,
       "reputation" : 60,
       "signals" : [
-        "61 openings",
+        "60 openings",
         "seen on earlier days"
       ],
       "token" : "medaviehs.wd10.myworkdayjobs.com/en-US/Medavie_External",
@@ -11846,10 +12004,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "megaport",
-      "openings" : 65,
+      "openings" : 66,
       "reputation" : 60,
       "signals" : [
-        "65 openings",
+        "66 openings",
         "seen on earlier days"
       ],
       "token" : "megaport",
@@ -11979,16 +12137,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "method",
-      "openings" : 12,
+      "openings" : 13,
       "reputation" : 60,
       "signals" : [
-        "12 openings",
+        "13 openings",
         "seen on earlier days"
       ],
       "token" : "method",
       "url" : "https://jobs.ashbyhq.com/method",
-      "usLocated" : 12,
-      "usRemote" : 3,
+      "usLocated" : 13,
+      "usRemote" : 4,
       "website" : null
     },
     {
@@ -12131,16 +12289,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "MioDottore",
-      "openings" : 17,
+      "openings" : 16,
       "reputation" : 60,
       "signals" : [
-        "17 openings",
+        "16 openings",
         "seen on earlier days"
       ],
       "token" : "MioDottore",
       "url" : "https://jobs.ashbyhq.com/MioDottore",
       "usLocated" : 0,
-      "usRemote" : 16,
+      "usRemote" : 15,
       "website" : null
     },
     {
@@ -12169,16 +12327,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Mirantis",
-      "openings" : 87,
+      "openings" : 88,
       "reputation" : 60,
       "signals" : [
-        "87 openings",
+        "88 openings",
         "seen on earlier days"
       ],
       "token" : "Mirantis",
       "url" : "https://jobs.smartrecruiters.com/Mirantis",
-      "usLocated" : 51,
-      "usRemote" : 61,
+      "usLocated" : 52,
+      "usRemote" : 62,
       "website" : "mirantis.com"
     },
     {
@@ -12188,10 +12346,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Miratech",
-      "openings" : 378,
+      "openings" : 377,
       "reputation" : 60,
       "signals" : [
-        "378 openings",
+        "377 openings",
         "seen on earlier days"
       ],
       "token" : "miratech1",
@@ -12207,16 +12365,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Mission Critical Group",
-      "openings" : 117,
+      "openings" : 118,
       "reputation" : 60,
       "signals" : [
-        "117 openings",
+        "118 openings",
         "seen on earlier days"
       ],
       "token" : "MissionCriticalGroup",
       "url" : "https://jobs.smartrecruiters.com/MissionCriticalGroup",
       "usLocated" : 100,
-      "usRemote" : 5,
+      "usRemote" : 6,
       "website" : "missioncriticalgroup.com"
     },
     {
@@ -12302,10 +12460,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "mollie",
-      "openings" : 42,
+      "openings" : 41,
       "reputation" : 60,
       "signals" : [
-        "42 openings",
+        "41 openings",
         "seen on earlier days"
       ],
       "token" : "mollie",
@@ -12397,15 +12555,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "msk",
-      "openings" : 126,
+      "openings" : 119,
       "reputation" : 60,
       "signals" : [
-        "126 openings",
+        "119 openings",
         "seen on earlier days"
       ],
       "token" : "msk.wd108.myworkdayjobs.com/en-US/MSKCC_Careers_Primary",
       "url" : "https://msk.wd108.myworkdayjobs.com/en-US/MSKCC_Careers_Primary",
-      "usLocated" : 32,
+      "usLocated" : 30,
       "usRemote" : 2,
       "website" : null
     },
@@ -12416,10 +12574,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "MSX International",
-      "openings" : 481,
+      "openings" : 469,
       "reputation" : 60,
       "signals" : [
-        "481 openings",
+        "469 openings",
         "seen on earlier days"
       ],
       "token" : "msxinternational",
@@ -12606,15 +12764,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Nagarro",
-      "openings" : 632,
+      "openings" : 631,
       "reputation" : 60,
       "signals" : [
-        "632 openings",
+        "631 openings",
         "seen on earlier days"
       ],
       "token" : "nagarro1",
       "url" : "https://jobs.smartrecruiters.com/nagarro1",
-      "usLocated" : 24,
+      "usLocated" : 23,
       "usRemote" : 15,
       "website" : "nagarro.com"
     },
@@ -12645,9 +12803,10 @@
       "group" : "Health insurance & healthcare",
       "name" : "nationsbenefits",
       "openings" : 133,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "133 openings"
+        "133 openings",
+        "seen on earlier days"
       ],
       "token" : "nationsbenefits",
       "url" : "https://nationsbenefits.breezy.hr",
@@ -12662,16 +12821,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "nature",
-      "openings" : 80,
+      "openings" : 77,
       "reputation" : 60,
       "signals" : [
-        "80 openings",
+        "77 openings",
         "seen on earlier days"
       ],
       "token" : "nature.wd108.myworkdayjobs.com/pt-BR/externalcareers",
       "url" : "https://nature.wd108.myworkdayjobs.com/pt-BR/externalcareers",
       "usLocated" : 3,
-      "usRemote" : 13,
+      "usRemote" : 11,
       "website" : null
     },
     {
@@ -12701,9 +12860,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "navaide",
       "openings" : 33,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "33 openings"
+        "33 openings",
+        "seen on earlier days"
       ],
       "token" : "navaide",
       "url" : "https://navaide.breezy.hr",
@@ -12737,10 +12897,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "NBCUniversal",
-      "openings" : 451,
+      "openings" : 450,
       "reputation" : 60,
       "signals" : [
-        "451 openings",
+        "450 openings",
         "seen on earlier days"
       ],
       "token" : "nbcuniversal3",
@@ -12756,10 +12916,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "nc",
-      "openings" : 1006,
+      "openings" : 954,
       "reputation" : 60,
       "signals" : [
-        "1006 openings",
+        "954 openings",
         "seen on earlier days"
       ],
       "token" : "nc.wd108.myworkdayjobs.com/NC_Careers",
@@ -12775,10 +12935,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "NCC",
-      "openings" : 92,
+      "openings" : 93,
       "reputation" : 60,
       "signals" : [
-        "92 openings",
+        "93 openings",
         "seen on earlier days"
       ],
       "token" : "NCC",
@@ -12794,10 +12954,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "nclh",
-      "openings" : 101,
+      "openings" : 102,
       "reputation" : 60,
       "signals" : [
-        "101 openings",
+        "102 openings",
         "seen on earlier days"
       ],
       "token" : "nclh.wd108.myworkdayjobs.com/NCL_Shoreside_Careers",
@@ -12813,16 +12973,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "neara",
-      "openings" : 49,
+      "openings" : 50,
       "reputation" : 60,
       "signals" : [
-        "49 openings",
+        "50 openings",
         "seen on earlier days"
       ],
       "token" : "neara",
       "url" : "https://jobs.ashbyhq.com/neara",
       "usLocated" : 4,
-      "usRemote" : 43,
+      "usRemote" : 44,
       "website" : null
     },
     {
@@ -13022,10 +13182,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "NETZSCH Group",
-      "openings" : 57,
+      "openings" : 56,
       "reputation" : 60,
       "signals" : [
-        "57 openings",
+        "56 openings",
         "seen on earlier days"
       ],
       "token" : "NETZSCHGroup",
@@ -13096,13 +13256,13 @@
       "atsUrl" : "https://jobs.smartrecruiters.com/nielseniq",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
-      "group" : "Tech & SaaS (support, sales, ops)",
+      "group" : "Shared list",
       "name" : "NielsenIQ",
-      "openings" : 421,
+      "openings" : 414,
       "reputation" : 85,
       "signals" : [
         "posts on 2 job boards",
-        "421 openings",
+        "414 openings",
         "lists pay",
         "seen on earlier days"
       ],
@@ -13423,10 +13583,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Finance & banking",
       "name" : "ocbc",
-      "openings" : 1159,
+      "openings" : 1162,
       "reputation" : 60,
       "signals" : [
-        "1159 openings",
+        "1162 openings",
         "seen on earlier days"
       ],
       "token" : "ocbc.wd102.myworkdayjobs.com/external",
@@ -13518,10 +13678,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "omni",
-      "openings" : 28,
+      "openings" : 29,
       "reputation" : 60,
       "signals" : [
-        "28 openings",
+        "29 openings",
         "seen on earlier days"
       ],
       "token" : "omni",
@@ -13670,16 +13830,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "OpenAI",
-      "openings" : 901,
+      "openings" : 898,
       "reputation" : 60,
       "signals" : [
-        "901 openings",
+        "898 openings",
         "seen on earlier days"
       ],
       "token" : "OpenAI",
       "url" : "https://jobs.ashbyhq.com/OpenAI",
       "usLocated" : 43,
-      "usRemote" : 498,
+      "usRemote" : 496,
       "website" : null
     },
     {
@@ -14588,16 +14748,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "posthog",
-      "openings" : 11,
+      "openings" : 10,
       "reputation" : 60,
       "signals" : [
-        "11 openings",
+        "10 openings",
         "seen on earlier days"
       ],
       "token" : "posthog",
       "url" : "https://jobs.ashbyhq.com/posthog",
       "usLocated" : 3,
-      "usRemote" : 9,
+      "usRemote" : 8,
       "website" : null
     },
     {
@@ -14759,16 +14919,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "productlifegroup",
-      "openings" : 30,
+      "openings" : 29,
       "reputation" : 60,
       "signals" : [
-        "30 openings",
+        "29 openings",
         "seen on earlier days"
       ],
       "token" : "productlifegroup.wd116.myworkdayjobs.com/Careers",
       "url" : "https://productlifegroup.wd116.myworkdayjobs.com/Careers",
-      "usLocated" : 1,
-      "usRemote" : 9,
+      "usLocated" : 2,
+      "usRemote" : 8,
       "website" : null
     },
     {
@@ -14835,16 +14995,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "prompt",
-      "openings" : 38,
+      "openings" : 41,
       "reputation" : 60,
       "signals" : [
-        "38 openings",
+        "41 openings",
         "seen on earlier days"
       ],
       "token" : "prompt",
       "url" : "https://jobs.ashbyhq.com/prompt",
       "usLocated" : 5,
-      "usRemote" : 32,
+      "usRemote" : 35,
       "website" : null
     },
     {
@@ -15007,9 +15167,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "quilter",
       "openings" : 12,
-      "reputation" : 60,
+      "reputation" : 70,
       "signals" : [
         "12 openings",
+        "lists pay",
         "seen on earlier days"
       ],
       "token" : "quilter",
@@ -15247,6 +15408,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://relx.wd3.myworkdayjobs.com/relx",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "relx",
+      "openings" : 697,
+      "reputation" : 55,
+      "signals" : [
+        "697 openings"
+      ],
+      "token" : "relx.wd3.myworkdayjobs.com/relx",
+      "url" : "https://relx.wd3.myworkdayjobs.com/relx",
+      "usLocated" : 15,
+      "usRemote" : 10,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/render",
       "checked" : "2026-12-17",
@@ -15267,20 +15446,56 @@
     },
     {
       "ats" : "Workday",
+      "atsUrl" : "https://renishaw.wd3.myworkdayjobs.com/renishaw",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "renishaw",
+      "openings" : 119,
+      "reputation" : 55,
+      "signals" : [
+        "119 openings"
+      ],
+      "token" : "renishaw.wd3.myworkdayjobs.com/renishaw",
+      "url" : "https://renishaw.wd3.myworkdayjobs.com/renishaw",
+      "usLocated" : 10,
+      "usRemote" : 0,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://rentschler.wd3.myworkdayjobs.com/Rentschler_Career",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "rentschler",
+      "openings" : 45,
+      "reputation" : 55,
+      "signals" : [
+        "45 openings"
+      ],
+      "token" : "rentschler.wd3.myworkdayjobs.com/Rentschler_Career",
+      "url" : "https://rentschler.wd3.myworkdayjobs.com/Rentschler_Career",
+      "usLocated" : 8,
+      "usRemote" : 0,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
       "atsUrl" : "https://repligen.wd108.myworkdayjobs.com/repligen_careers",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "repligen",
-      "openings" : 84,
+      "openings" : 85,
       "reputation" : 60,
       "signals" : [
-        "84 openings",
+        "85 openings",
         "seen on earlier days"
       ],
       "token" : "repligen.wd108.myworkdayjobs.com/repligen_careers",
       "url" : "https://repligen.wd108.myworkdayjobs.com/repligen_careers",
-      "usLocated" : 9,
+      "usLocated" : 8,
       "usRemote" : 4,
       "website" : null
     },
@@ -15323,6 +15538,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://repsol.wd3.myworkdayjobs.com/Repsol",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "repsol",
+      "openings" : 64,
+      "reputation" : 55,
+      "signals" : [
+        "64 openings"
+      ],
+      "token" : "repsol.wd3.myworkdayjobs.com/Repsol",
+      "url" : "https://repsol.wd3.myworkdayjobs.com/Repsol",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/rescale",
       "checked" : "2026-12-17",
@@ -15339,6 +15572,24 @@
       "url" : "https://jobs.ashbyhq.com/rescale",
       "usLocated" : 13,
       "usRemote" : 15,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://resmed.wd3.myworkdayjobs.com/ResMed_External_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "resmed",
+      "openings" : 240,
+      "reputation" : 55,
+      "signals" : [
+        "240 openings"
+      ],
+      "token" : "resmed.wd3.myworkdayjobs.com/ResMed_External_Careers",
+      "url" : "https://resmed.wd3.myworkdayjobs.com/ResMed_External_Careers",
+      "usLocated" : 11,
+      "usRemote" : 4,
       "website" : null
     },
     {
@@ -15424,10 +15675,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "revvity",
-      "openings" : 155,
+      "openings" : 154,
       "reputation" : 60,
       "signals" : [
-        "155 openings",
+        "154 openings",
         "seen on earlier days"
       ],
       "token" : "revvity.wd103.myworkdayjobs.com/External",
@@ -15443,10 +15694,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Retail & e-commerce",
       "name" : "REXEL",
-      "openings" : 757,
+      "openings" : 756,
       "reputation" : 60,
       "signals" : [
-        "757 openings",
+        "756 openings",
         "seen on earlier days"
       ],
       "token" : "REXEL1",
@@ -15570,6 +15821,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://rmit.wd3.myworkdayjobs.com/en-US/RMIT_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "rmit",
+      "openings" : 69,
+      "reputation" : 55,
+      "signals" : [
+        "69 openings"
+      ],
+      "token" : "rmit.wd3.myworkdayjobs.com/en-US/RMIT_Careers",
+      "url" : "https://rmit.wd3.myworkdayjobs.com/en-US/RMIT_Careers",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/robco",
       "checked" : "2026-12-17",
@@ -15610,19 +15879,36 @@
     },
     {
       "ats" : "Workday",
-      "atsUrl" : "https://rockwellautomation.wd1.myworkdayjobs.com/External_Rockwell_Automation",
+      "atsUrl" : "https://roche.wd3.myworkdayjobs.com/roche-ext",
       "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
+      "firstSeen" : "2026-12-17",
       "group" : "Tech & SaaS (support, sales, ops)",
-      "name" : "rockwellautomation",
-      "openings" : 463,
-      "reputation" : 60,
+      "name" : "roche",
+      "openings" : 1240,
+      "reputation" : 55,
       "signals" : [
-        "463 openings",
-        "seen on earlier days"
+        "1240 openings"
       ],
-      "token" : "rockwellautomation.wd1.myworkdayjobs.com/External_Rockwell_Automation",
-      "url" : "https://rockwellautomation.wd1.myworkdayjobs.com/External_Rockwell_Automation",
+      "token" : "roche.wd3.myworkdayjobs.com/roche-ext",
+      "url" : "https://roche.wd3.myworkdayjobs.com/roche-ext",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://rollsroyce.wd3.myworkdayjobs.com/en-US/professional",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "rollsroyce",
+      "openings" : 582,
+      "reputation" : 55,
+      "signals" : [
+        "582 openings"
+      ],
+      "token" : "rollsroyce.wd3.myworkdayjobs.com/en-US/professional",
+      "url" : "https://rollsroyce.wd3.myworkdayjobs.com/en-US/professional",
       "usLocated" : 8,
       "usRemote" : 1,
       "website" : null
@@ -15767,10 +16053,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "saabgroup",
-      "openings" : 522,
+      "openings" : 527,
       "reputation" : 60,
       "signals" : [
-        "522 openings",
+        "527 openings",
         "seen on earlier days"
       ],
       "token" : "saabgroup.wd116.myworkdayjobs.com/saab_careers",
@@ -15786,16 +16072,34 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "saabusa",
-      "openings" : 101,
+      "openings" : 100,
       "reputation" : 60,
       "signals" : [
-        "101 openings",
+        "100 openings",
         "seen on earlier days"
       ],
       "token" : "saabusa.wd1.myworkdayjobs.com/en-US/Saab_careers",
       "url" : "https://saabusa.wd1.myworkdayjobs.com/en-US/Saab_careers",
       "usLocated" : 19,
       "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://safeguardglobal.wd3.myworkdayjobs.com/External_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Finance & banking",
+      "name" : "safeguardglobal",
+      "openings" : 18,
+      "reputation" : 55,
+      "signals" : [
+        "18 openings"
+      ],
+      "token" : "safeguardglobal.wd3.myworkdayjobs.com/External_Careers",
+      "url" : "https://safeguardglobal.wd3.myworkdayjobs.com/External_Careers",
+      "usLocated" : 2,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -15856,6 +16160,24 @@
       "website" : "samy.com"
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://sandvik.wd3.myworkdayjobs.com/en-US/sandvik-jobs",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "sandvik",
+      "openings" : 397,
+      "reputation" : 55,
+      "signals" : [
+        "397 openings"
+      ],
+      "token" : "sandvik.wd3.myworkdayjobs.com/en-US/sandvik-jobs",
+      "url" : "https://sandvik.wd3.myworkdayjobs.com/en-US/sandvik-jobs",
+      "usLocated" : 19,
+      "usRemote" : 3,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/sanity",
       "checked" : "2026-12-17",
@@ -15875,22 +16197,94 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://sanofi.wd3.myworkdayjobs.com/de-DE/SanofiCareers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "sanofi",
+      "openings" : 1160,
+      "reputation" : 55,
+      "signals" : [
+        "1160 openings"
+      ],
+      "token" : "sanofi.wd3.myworkdayjobs.com/de-DE/SanofiCareers",
+      "url" : "https://sanofi.wd3.myworkdayjobs.com/de-DE/SanofiCareers",
+      "usLocated" : 8,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://sanoma.wd3.myworkdayjobs.com/en-US/Sanoma_Learning",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "sanoma",
+      "openings" : 19,
+      "reputation" : 55,
+      "signals" : [
+        "19 openings"
+      ],
+      "token" : "sanoma.wd3.myworkdayjobs.com/en-US/Sanoma_Learning",
+      "url" : "https://sanoma.wd3.myworkdayjobs.com/en-US/Sanoma_Learning",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://santander.wd3.myworkdayjobs.com/en-US/SantanderCareers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "santander",
+      "openings" : 1072,
+      "reputation" : 55,
+      "signals" : [
+        "1072 openings"
+      ],
+      "token" : "santander.wd3.myworkdayjobs.com/en-US/SantanderCareers",
+      "url" : "https://santander.wd3.myworkdayjobs.com/en-US/SantanderCareers",
+      "usLocated" : 0,
+      "usRemote" : 4,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/saronic",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "saronic",
-      "openings" : 317,
+      "openings" : 318,
       "reputation" : 60,
       "signals" : [
-        "317 openings",
+        "318 openings",
         "seen on earlier days"
       ],
       "token" : "saronic",
       "url" : "https://jobs.ashbyhq.com/saronic",
-      "usLocated" : 315,
+      "usLocated" : 316,
       "usRemote" : 8,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://sartorius.wd3.myworkdayjobs.com/en-US/sartoriuscareers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "sartorius",
+      "openings" : 211,
+      "reputation" : 55,
+      "signals" : [
+        "211 openings"
+      ],
+      "token" : "sartorius.wd3.myworkdayjobs.com/en-US/sartoriuscareers",
+      "url" : "https://sartorius.wd3.myworkdayjobs.com/en-US/sartoriuscareers",
+      "usLocated" : 5,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -15970,6 +16364,24 @@
       "usLocated" : 10,
       "usRemote" : 6,
       "website" : "d2y4rc9q318ytb.cloudfront.net"
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://saxobank.wd3.myworkdayjobs.com/CareeratSaxoBank",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Finance & banking",
+      "name" : "saxobank",
+      "openings" : 53,
+      "reputation" : 55,
+      "signals" : [
+        "53 openings"
+      ],
+      "token" : "saxobank.wd3.myworkdayjobs.com/CareeratSaxoBank",
+      "url" : "https://saxobank.wd3.myworkdayjobs.com/CareeratSaxoBank",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
     },
     {
       "ats" : "Workday",
@@ -16200,6 +16612,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://scm.wd3.myworkdayjobs.com/DaviesNorthAmerica",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Insurance",
+      "name" : "scm",
+      "openings" : 36,
+      "reputation" : 55,
+      "signals" : [
+        "36 openings"
+      ],
+      "token" : "scm.wd3.myworkdayjobs.com/DaviesNorthAmerica",
+      "url" : "https://scm.wd3.myworkdayjobs.com/DaviesNorthAmerica",
+      "usLocated" : 1,
+      "usRemote" : 0,
+      "website" : null
+    },
+    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/scribdinc",
       "checked" : "2026-12-17",
@@ -16295,16 +16725,34 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://sec.wd3.myworkdayjobs.com/pt-BR/Samsung_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "sec",
+      "openings" : 613,
+      "reputation" : 55,
+      "signals" : [
+        "613 openings"
+      ],
+      "token" : "sec.wd3.myworkdayjobs.com/pt-BR/Samsung_Careers",
+      "url" : "https://sec.wd3.myworkdayjobs.com/pt-BR/Samsung_Careers",
+      "usLocated" : 22,
+      "usRemote" : 4,
+      "website" : null
+    },
+    {
       "ats" : "SmartRecruiters",
       "atsUrl" : "https://jobs.smartrecruiters.com/Sectigo",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Sectigo",
-      "openings" : 35,
+      "openings" : 34,
       "reputation" : 60,
       "signals" : [
-        "35 openings",
+        "34 openings",
         "seen on earlier days"
       ],
       "token" : "Sectigo",
@@ -16390,41 +16838,22 @@
       "website" : null
     },
     {
-      "ats" : "Workday",
-      "atsUrl" : "https://sensata.wd1.myworkdayjobs.com/sensata-careers",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Tech & SaaS (support, sales, ops)",
-      "name" : "sensata",
-      "openings" : 142,
-      "reputation" : 60,
-      "signals" : [
-        "142 openings",
-        "seen on earlier days"
-      ],
-      "token" : "sensata.wd1.myworkdayjobs.com/sensata-careers",
-      "url" : "https://sensata.wd1.myworkdayjobs.com/sensata-careers",
-      "usLocated" : 4,
-      "usRemote" : 1,
-      "website" : null
-    },
-    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/sensor-tower",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "sensor-tower",
-      "openings" : 74,
+      "openings" : 70,
       "reputation" : 60,
       "signals" : [
-        "74 openings",
+        "70 openings",
         "seen on earlier days"
       ],
       "token" : "sensor-tower",
       "url" : "https://jobs.ashbyhq.com/sensor-tower",
       "usLocated" : 19,
-      "usRemote" : 29,
+      "usRemote" : 26,
       "website" : null
     },
     {
@@ -16512,16 +16941,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "serverobotics",
-      "openings" : 18,
+      "openings" : 17,
       "reputation" : 60,
       "signals" : [
-        "18 openings",
+        "17 openings",
         "seen on earlier days"
       ],
       "token" : "serverobotics",
       "url" : "https://jobs.ashbyhq.com/serverobotics",
-      "usLocated" : 16,
-      "usRemote" : 13,
+      "usLocated" : 15,
+      "usRemote" : 12,
       "website" : null
     },
     {
@@ -16607,17 +17036,17 @@
       "firstSeen" : "2026-12-15",
       "group" : "Shared list",
       "name" : "SGS",
-      "openings" : 3329,
+      "openings" : 3324,
       "reputation" : 70,
       "signals" : [
-        "3329 openings",
+        "3324 openings",
         "lists pay",
         "seen on earlier days"
       ],
       "token" : "sgs",
       "url" : "https://jobs.smartrecruiters.com/sgs",
       "usLocated" : 13,
-      "usRemote" : 1,
+      "usRemote" : 0,
       "website" : "sgs.com"
     },
     {
@@ -16638,6 +17067,24 @@
       "usLocated" : 4,
       "usRemote" : 4,
       "website" : "d2y4rc9q318ytb.cloudfront.net"
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://shell.wd3.myworkdayjobs.com/ShellCareers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "shell",
+      "openings" : 134,
+      "reputation" : 55,
+      "signals" : [
+        "134 openings"
+      ],
+      "token" : "shell.wd3.myworkdayjobs.com/ShellCareers",
+      "url" : "https://shell.wd3.myworkdayjobs.com/ShellCareers",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
     },
     {
       "ats" : "Workday",
@@ -16703,10 +17150,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "shrinerschildrens",
-      "openings" : 306,
+      "openings" : 305,
       "reputation" : 60,
       "signals" : [
-        "306 openings",
+        "305 openings",
         "seen on earlier days"
       ],
       "token" : "shrinerschildrens.wd12.myworkdayjobs.com/Shriners",
@@ -16798,10 +17245,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "sierraspace",
-      "openings" : 216,
+      "openings" : 215,
       "reputation" : 60,
       "signals" : [
-        "216 openings",
+        "215 openings",
         "seen on earlier days"
       ],
       "token" : "sierraspace.wd1.myworkdayjobs.com/en-US/Sierra_Space_External_Career_Site",
@@ -16855,15 +17302,15 @@
       "firstSeen" : "2026-12-15",
       "group" : "Shared list",
       "name" : "Sika AG",
-      "openings" : 697,
+      "openings" : 699,
       "reputation" : 60,
       "signals" : [
-        "697 openings",
+        "699 openings",
         "seen on earlier days"
       ],
       "token" : "SikaAG",
       "url" : "https://jobs.smartrecruiters.com/SikaAG",
-      "usLocated" : 21,
+      "usLocated" : 16,
       "usRemote" : 2,
       "website" : "offshore.sika.com"
     },
@@ -16903,6 +17350,42 @@
       "url" : "https://silverein.recruitee.com",
       "usLocated" : 0,
       "usRemote" : 4,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://simedarby.wd3.myworkdayjobs.com/en-US/SimeCareerSite",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "simedarby",
+      "openings" : 408,
+      "reputation" : 55,
+      "signals" : [
+        "408 openings"
+      ],
+      "token" : "simedarby.wd3.myworkdayjobs.com/en-US/SimeCareerSite",
+      "url" : "https://simedarby.wd3.myworkdayjobs.com/en-US/SimeCareerSite",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://simpro.wd3.myworkdayjobs.com/en-US/Simpro_External_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "simpro",
+      "openings" : 52,
+      "reputation" : 55,
+      "signals" : [
+        "52 openings"
+      ],
+      "token" : "simpro.wd3.myworkdayjobs.com/en-US/Simpro_External_Careers",
+      "url" : "https://simpro.wd3.myworkdayjobs.com/en-US/Simpro_External_Careers",
+      "usLocated" : 0,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -16969,10 +17452,10 @@
       "firstSeen" : "2026-12-15",
       "group" : "Shared list",
       "name" : "SIXT",
-      "openings" : 693,
+      "openings" : 692,
       "reputation" : 60,
       "signals" : [
-        "693 openings",
+        "692 openings",
         "seen on earlier days"
       ],
       "token" : "SIXT",
@@ -17018,6 +17501,24 @@
       "usLocated" : 26,
       "usRemote" : 3,
       "website" : "skillcloudhcm.com"
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://sky.wd3.myworkdayjobs.com/en-US/sky_careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "sky",
+      "openings" : 26,
+      "reputation" : 55,
+      "signals" : [
+        "26 openings"
+      ],
+      "token" : "sky.wd3.myworkdayjobs.com/en-US/sky_careers",
+      "url" : "https://sky.wd3.myworkdayjobs.com/en-US/sky_careers",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
     },
     {
       "ats" : "Ashby",
@@ -17083,10 +17584,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "skyzone",
-      "openings" : 188,
+      "openings" : 183,
       "reputation" : 60,
       "signals" : [
-        "188 openings",
+        "183 openings",
         "seen on earlier days"
       ],
       "token" : "skyzone.wd12.myworkdayjobs.com/en-US/skyzone",
@@ -17112,6 +17613,24 @@
       "url" : "https://jobs.ashbyhq.com/slash-financial",
       "usLocated" : 0,
       "usRemote" : 2,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://slihrms.wd3.myworkdayjobs.com/careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "slihrms",
+      "openings" : 2000,
+      "reputation" : 55,
+      "signals" : [
+        "2000 openings"
+      ],
+      "token" : "slihrms.wd3.myworkdayjobs.com/careers",
+      "url" : "https://slihrms.wd3.myworkdayjobs.com/careers",
+      "usLocated" : 2,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -17148,8 +17667,8 @@
       ],
       "token" : "sluhn.wd1.myworkdayjobs.com/SLUHN",
       "url" : "https://sluhn.wd1.myworkdayjobs.com/SLUHN",
-      "usLocated" : 33,
-      "usRemote" : 1,
+      "usLocated" : 13,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -17205,8 +17724,8 @@
       ],
       "token" : "smithfieldfoods.wd1.myworkdayjobs.com/Careers",
       "url" : "https://smithfieldfoods.wd1.myworkdayjobs.com/Careers",
-      "usLocated" : 19,
-      "usRemote" : 0,
+      "usLocated" : 37,
+      "usRemote" : 16,
       "website" : null
     },
     {
@@ -17309,7 +17828,7 @@
       "atsUrl" : "https://jobs.smartrecruiters.com/Socotec",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-15",
-      "group" : "Shared list",
+      "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "SOCOTEC",
       "openings" : 731,
       "reputation" : 60,
@@ -17349,10 +17868,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Software Mind",
-      "openings" : 65,
+      "openings" : 62,
       "reputation" : 60,
       "signals" : [
-        "65 openings",
+        "62 openings",
         "seen on earlier days"
       ],
       "token" : "softwaremind",
@@ -17444,15 +17963,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "son",
-      "openings" : 348,
+      "openings" : 328,
       "reputation" : 60,
       "signals" : [
-        "348 openings",
+        "328 openings",
         "seen on earlier days"
       ],
       "token" : "son.wd108.myworkdayjobs.com/NebraskaStateCareers",
       "url" : "https://son.wd108.myworkdayjobs.com/NebraskaStateCareers",
-      "usLocated" : 23,
+      "usLocated" : 21,
       "usRemote" : 1,
       "website" : null
     },
@@ -17471,8 +17990,8 @@
       ],
       "token" : "sonaca.wd103.myworkdayjobs.com/Sonaca_Careers",
       "url" : "https://sonaca.wd103.myworkdayjobs.com/Sonaca_Careers",
-      "usLocated" : 21,
-      "usRemote" : 1,
+      "usLocated" : 14,
+      "usRemote" : 0,
       "website" : null
     },
     {
@@ -17539,10 +18058,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "southlake",
-      "openings" : 54,
+      "openings" : 47,
       "reputation" : 60,
       "signals" : [
-        "54 openings",
+        "47 openings",
         "seen on earlier days"
       ],
       "token" : "southlake.wd10.myworkdayjobs.com/en-US/Southlake",
@@ -17590,6 +18109,24 @@
       "website" : null
     },
     {
+      "ats" : "Workday",
+      "atsUrl" : "https://spectris.wd3.myworkdayjobs.com/Malvern_Panalytical_Careers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Tech & SaaS (support, sales, ops)",
+      "name" : "spectris",
+      "openings" : 56,
+      "reputation" : 55,
+      "signals" : [
+        "56 openings"
+      ],
+      "token" : "spectris.wd3.myworkdayjobs.com/Malvern_Panalytical_Careers",
+      "url" : "https://spectris.wd3.myworkdayjobs.com/Malvern_Panalytical_Careers",
+      "usLocated" : 8,
+      "usRemote" : 3,
+      "website" : null
+    },
+    {
       "ats" : "SmartRecruiters",
       "atsUrl" : "https://jobs.smartrecruiters.com/Sportradar",
       "checked" : "2026-12-17",
@@ -17629,6 +18166,24 @@
     },
     {
       "ats" : "Workday",
+      "atsUrl" : "https://springernature.wd3.myworkdayjobs.com/de-DE/SpringerNatureCareers",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "springernature",
+      "openings" : 58,
+      "reputation" : 55,
+      "signals" : [
+        "58 openings"
+      ],
+      "token" : "springernature.wd3.myworkdayjobs.com/de-DE/SpringerNatureCareers",
+      "url" : "https://springernature.wd3.myworkdayjobs.com/de-DE/SpringerNatureCareers",
+      "usLocated" : 0,
+      "usRemote" : 1,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
       "atsUrl" : "https://spscommerce.wd108.myworkdayjobs.com/en-US/SPS",
       "checked" : "2026-12-17",
       "firstSeen" : "2026-12-16",
@@ -17654,14 +18209,33 @@
       "group" : "Shared list",
       "name" : "St. Willibrord-Spital Emmerich-Rees gGmbH",
       "openings" : 24,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "24 openings"
+        "24 openings",
+        "seen on earlier days"
       ],
       "token" : "willibrord",
       "url" : "https://willibrord.recruitee.com",
       "usLocated" : 24,
       "usRemote" : 0,
+      "website" : null
+    },
+    {
+      "ats" : "Workday",
+      "atsUrl" : "https://stagecoach.wd3.myworkdayjobs.com/External",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "stagecoach",
+      "openings" : 284,
+      "reputation" : 55,
+      "signals" : [
+        "284 openings"
+      ],
+      "token" : "stagecoach.wd3.myworkdayjobs.com/External",
+      "url" : "https://stagecoach.wd3.myworkdayjobs.com/External",
+      "usLocated" : 0,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -17747,10 +18321,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "StepStone Group",
-      "openings" : 112,
+      "openings" : 109,
       "reputation" : 60,
       "signals" : [
-        "112 openings",
+        "109 openings",
         "seen on earlier days"
       ],
       "token" : "StepStoneGroup",
@@ -17766,10 +18340,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "stlouiscountymo",
-      "openings" : 52,
+      "openings" : 51,
       "reputation" : 60,
       "signals" : [
-        "52 openings",
+        "51 openings",
         "seen on earlier days"
       ],
       "token" : "stlouiscountymo.wd108.myworkdayjobs.com/en-US/OpportunityCentral",
@@ -17785,10 +18359,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Finance & banking",
       "name" : "strada",
-      "openings" : 162,
+      "openings" : 163,
       "reputation" : 60,
       "signals" : [
-        "162 openings",
+        "163 openings",
         "seen on earlier days"
       ],
       "token" : "strada.wd12.myworkdayjobs.com/en-US/Careers",
@@ -17899,15 +18473,15 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "sunriseseniorliving",
-      "openings" : 1448,
+      "openings" : 1447,
       "reputation" : 60,
       "signals" : [
-        "1448 openings",
+        "1447 openings",
         "seen on earlier days"
       ],
       "token" : "sunriseseniorliving.wd12.myworkdayjobs.com/SUNRISE_EXT_CAREERS",
       "url" : "https://sunriseseniorliving.wd12.myworkdayjobs.com/SUNRISE_EXT_CAREERS",
-      "usLocated" : 24,
+      "usLocated" : 23,
       "usRemote" : 1,
       "website" : null
     },
@@ -18079,7 +18653,7 @@
       ],
       "token" : "syneoshealth.wd12.myworkdayjobs.com/en-US/Syneos_Health_External_Site",
       "url" : "https://syneoshealth.wd12.myworkdayjobs.com/en-US/Syneos_Health_External_Site",
-      "usLocated" : 5,
+      "usLocated" : 6,
       "usRemote" : 14,
       "website" : null
     },
@@ -18090,15 +18664,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Syngenta Group",
-      "openings" : 482,
+      "openings" : 486,
       "reputation" : 60,
       "signals" : [
-        "482 openings",
+        "486 openings",
         "seen on earlier days"
       ],
       "token" : "SyngentaGroup",
       "url" : "https://jobs.smartrecruiters.com/SyngentaGroup",
-      "usLocated" : 20,
+      "usLocated" : 18,
       "usRemote" : 4,
       "website" : "jobs.syngenta.com"
     },
@@ -18288,7 +18862,7 @@
       ],
       "token" : "tapestry.wd108.myworkdayjobs.com/en-US/Tapestry_Careers",
       "url" : "https://tapestry.wd108.myworkdayjobs.com/en-US/Tapestry_Careers",
-      "usLocated" : 23,
+      "usLocated" : 21,
       "usRemote" : 2,
       "website" : null
     },
@@ -18394,10 +18968,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "tempurpedic",
-      "openings" : 225,
+      "openings" : 224,
       "reputation" : 60,
       "signals" : [
-        "225 openings",
+        "224 openings",
         "seen on earlier days"
       ],
       "token" : "tempurpedic.wd108.myworkdayjobs.com/Tempur-Sealy-Careers",
@@ -18566,10 +19140,10 @@
       "group" : "Shared list",
       "name" : "The A Career",
       "openings" : 10,
-      "reputation" : 70,
+      "reputation" : 60,
       "signals" : [
         "10 openings",
-        "website apply.theacareer.com registered 4+ years ago"
+        "seen on earlier days"
       ],
       "token" : "theacareer",
       "url" : "https://theacareer.recruitee.com",
@@ -18603,10 +19177,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "The Nielsen Company",
-      "openings" : 124,
+      "openings" : 125,
       "reputation" : 60,
       "signals" : [
-        "124 openings",
+        "125 openings",
         "seen on earlier days"
       ],
       "token" : "TheNielsenCompany",
@@ -18623,10 +19197,10 @@
       "group" : "Shared list",
       "name" : "The Sales Centre co",
       "openings" : 4,
-      "reputation" : 56,
+      "reputation" : 53,
       "signals" : [
         "4 openings",
-        "website recruit-sa.com registered 2+ years ago"
+        "seen on earlier days"
       ],
       "token" : "thesalescentre",
       "url" : "https://thesalescentre.recruitee.com",
@@ -18641,15 +19215,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "The Wonderful Company",
-      "openings" : 228,
+      "openings" : 229,
       "reputation" : 60,
       "signals" : [
-        "228 openings",
+        "229 openings",
         "seen on earlier days"
       ],
       "token" : "TheWonderfulCompany",
       "url" : "https://jobs.smartrecruiters.com/TheWonderfulCompany",
-      "usLocated" : 80,
+      "usLocated" : 79,
       "usRemote" : 14,
       "website" : "wonderful.com"
     },
@@ -18718,9 +19292,10 @@
       "group" : "Shared list",
       "name" : "Tierärztliche Klinik Oberhaching Partnerschaftsgesellschaft",
       "openings" : 15,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "15 openings"
+        "15 openings",
+        "seen on earlier days"
       ],
       "token" : "tierklinikoberhaching",
       "url" : "https://tierklinikoberhaching.recruitee.com",
@@ -18792,10 +19367,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Tomra",
-      "openings" : 166,
+      "openings" : 164,
       "reputation" : 60,
       "signals" : [
-        "166 openings",
+        "164 openings",
         "seen on earlier days"
       ],
       "token" : "Tomra",
@@ -18851,10 +19426,10 @@
       "group" : "Shared list",
       "name" : "TraceAir",
       "openings" : 3,
-      "reputation" : 63,
+      "reputation" : 53,
       "signals" : [
         "3 openings",
-        "website careers.traceair.net registered 11+ years ago"
+        "seen on earlier days"
       ],
       "token" : "traceair",
       "url" : "https://traceair.recruitee.com",
@@ -18869,11 +19444,11 @@
       "firstSeen" : "2026-12-17",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Trackman A/S",
-      "openings" : 43,
-      "reputation" : 70,
+      "openings" : 42,
+      "reputation" : 60,
       "signals" : [
-        "43 openings",
-        "website careers.trackman.com registered 11+ years ago"
+        "42 openings",
+        "seen on earlier days"
       ],
       "token" : "trackman",
       "url" : "https://trackman.recruitee.com",
@@ -18907,10 +19482,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "tranetechnologies",
-      "openings" : 1230,
+      "openings" : 1226,
       "reputation" : 60,
       "signals" : [
-        "1230 openings",
+        "1226 openings",
         "seen on earlier days"
       ],
       "token" : "tranetechnologies.wd12.myworkdayjobs.com/de-DE/Trane_Technologies_Careers",
@@ -18946,10 +19521,9 @@
       "group" : "Shared list",
       "name" : "Transfr",
       "openings" : 7,
-      "reputation" : 63,
+      "reputation" : 53,
       "signals" : [
         "7 openings",
-        "lists pay",
         "seen on earlier days"
       ],
       "token" : "Transfr",
@@ -19060,16 +19634,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "trust-wallet",
-      "openings" : 7,
+      "openings" : 8,
       "reputation" : 53,
       "signals" : [
-        "7 openings",
+        "8 openings",
         "seen on earlier days"
       ],
       "token" : "trust-wallet",
       "url" : "https://jobs.ashbyhq.com/trust-wallet",
       "usLocated" : 0,
-      "usRemote" : 7,
+      "usRemote" : 8,
       "website" : null
     },
     {
@@ -19136,16 +19710,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Turner & Townsend",
-      "openings" : 3612,
+      "openings" : 3604,
       "reputation" : 60,
       "signals" : [
-        "3612 openings",
+        "3604 openings",
         "seen on earlier days"
       ],
       "token" : "TurnerTownsend",
       "url" : "https://jobs.smartrecruiters.com/TurnerTownsend",
-      "usLocated" : 43,
-      "usRemote" : 9,
+      "usLocated" : 37,
+      "usRemote" : 6,
       "website" : null
     },
     {
@@ -19214,10 +19788,10 @@
       "group" : "Retail & e-commerce",
       "name" : "Tylko",
       "openings" : 14,
-      "reputation" : 70,
+      "reputation" : 60,
       "signals" : [
         "14 openings",
-        "website tylko.com registered 21+ years ago"
+        "seen on earlier days"
       ],
       "token" : "tylko",
       "url" : "https://tylko.recruitee.com",
@@ -19309,9 +19883,10 @@
       "group" : "Health insurance & healthcare",
       "name" : "Uhlenhaus GRUPPE",
       "openings" : 11,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "11 openings"
+        "11 openings",
+        "seen on earlier days"
       ],
       "token" : "uhlenhaus",
       "url" : "https://uhlenhaus.recruitee.com",
@@ -19364,10 +19939,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Umdasch Group",
-      "openings" : 207,
+      "openings" : 209,
       "reputation" : 60,
       "signals" : [
-        "207 openings",
+        "209 openings",
         "seen on earlier days"
       ],
       "token" : "UmdaschGroup",
@@ -19383,16 +19958,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "umiami",
-      "openings" : 1905,
+      "openings" : 1906,
       "reputation" : 60,
       "signals" : [
-        "1905 openings",
+        "1906 openings",
         "seen on earlier days"
       ],
       "token" : "umiami.wd1.myworkdayjobs.com/UMCareerStaff",
       "url" : "https://umiami.wd1.myworkdayjobs.com/UMCareerStaff",
-      "usLocated" : 20,
-      "usRemote" : 0,
+      "usLocated" : 40,
+      "usRemote" : 1,
       "website" : null
     },
     {
@@ -19403,10 +19978,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Unifonic",
       "openings" : 9,
-      "reputation" : 63,
+      "reputation" : 53,
       "signals" : [
         "9 openings",
-        "website jobs.unifonic.com registered 11+ years ago"
+        "seen on earlier days"
       ],
       "token" : "unifonic",
       "url" : "https://unifonic.recruitee.com",
@@ -19517,16 +20092,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "unitytech",
-      "openings" : 112,
+      "openings" : 113,
       "reputation" : 60,
       "signals" : [
-        "112 openings",
+        "113 openings",
         "seen on earlier days"
       ],
       "token" : "unitytech.wd1.myworkdayjobs.com/en-US/Unity",
       "url" : "https://unitytech.wd1.myworkdayjobs.com/en-US/Unity",
-      "usLocated" : 6,
-      "usRemote" : 0,
+      "usLocated" : 10,
+      "usRemote" : 4,
       "website" : null
     },
     {
@@ -19555,15 +20130,15 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "University of Notre Dame",
-      "openings" : 40,
+      "openings" : 39,
       "reputation" : 60,
       "signals" : [
-        "40 openings",
+        "39 openings",
         "seen on earlier days"
       ],
       "token" : "UniversityOfNotreDame",
       "url" : "https://jobs.smartrecruiters.com/UniversityOfNotreDame",
-      "usLocated" : 39,
+      "usLocated" : 38,
       "usRemote" : 1,
       "website" : "static.nd.edu"
     },
@@ -19663,25 +20238,6 @@
       "website" : null
     },
     {
-      "ats" : "Workday",
-      "atsUrl" : "https://ur.wd1.myworkdayjobs.com/en-US/URcareers",
-      "checked" : "2026-12-17",
-      "firstSeen" : "2026-12-16",
-      "group" : "Shared list",
-      "name" : "ur",
-      "openings" : 1202,
-      "reputation" : 60,
-      "signals" : [
-        "1202 openings",
-        "seen on earlier days"
-      ],
-      "token" : "ur.wd1.myworkdayjobs.com/en-US/URcareers",
-      "url" : "https://ur.wd1.myworkdayjobs.com/en-US/URcareers",
-      "usLocated" : 14,
-      "usRemote" : 0,
-      "website" : null
-    },
-    {
       "ats" : "Ashby",
       "atsUrl" : "https://jobs.ashbyhq.com/usekernel",
       "checked" : "2026-12-17",
@@ -19707,10 +20263,10 @@
       "firstSeen" : "2026-12-16",
       "group" : "Health insurance & healthcare",
       "name" : "usyd",
-      "openings" : 109,
+      "openings" : 115,
       "reputation" : 60,
       "signals" : [
-        "109 openings",
+        "115 openings",
         "seen on earlier days"
       ],
       "token" : "usyd.wd105.myworkdayjobs.com/USYD_EXTERNAL_CAREER_SITE",
@@ -20011,10 +20567,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "VERBUND AG",
-      "openings" : 41,
+      "openings" : 40,
       "reputation" : 60,
       "signals" : [
-        "41 openings",
+        "40 openings",
         "seen on earlier days"
       ],
       "token" : "VERBUNDAG",
@@ -20069,9 +20625,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Vertical Compute",
       "openings" : 10,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "10 openings"
+        "10 openings",
+        "seen on earlier days"
       ],
       "token" : "verticalcompute",
       "url" : "https://verticalcompute.recruitee.com",
@@ -20200,16 +20757,16 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "virtual7 GmbH",
-      "openings" : 19,
+      "openings" : 20,
       "reputation" : 60,
       "signals" : [
-        "19 openings",
+        "20 openings",
         "seen on earlier days"
       ],
       "token" : "virtual7jobs",
       "url" : "https://virtual7jobs.recruitee.com",
-      "usLocated" : 18,
-      "usRemote" : 15,
+      "usLocated" : 19,
+      "usRemote" : 16,
       "website" : null
     },
     {
@@ -20277,10 +20834,10 @@
       "group" : "Shared list",
       "name" : "VLT",
       "openings" : 6,
-      "reputation" : 63,
+      "reputation" : 53,
       "signals" : [
         "6 openings",
-        "website careers.vltest.com registered 28+ years ago"
+        "seen on earlier days"
       ],
       "token" : "vlt",
       "url" : "https://vlt.recruitee.com",
@@ -20410,9 +20967,10 @@
       "group" : "Shared list",
       "name" : "VRT Partnerschaft mbB Wirtschaftsprüfer Steuerberater Rechtsanwälte",
       "openings" : 14,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "14 openings"
+        "14 openings",
+        "seen on earlier days"
       ],
       "token" : "vrtlinzbachloecherbachundpartner",
       "url" : "https://vrtlinzbachloecherbachundpartner.recruitee.com",
@@ -20524,10 +21082,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Wabtec",
-      "openings" : 709,
+      "openings" : 701,
       "reputation" : 60,
       "signals" : [
-        "709 openings",
+        "701 openings",
         "seen on earlier days"
       ],
       "token" : "wabtec",
@@ -20592,6 +21150,24 @@
       "usLocated" : 0,
       "usRemote" : 1,
       "website" : null
+    },
+    {
+      "ats" : "Recruitee",
+      "atsUrl" : "https://wasabit.recruitee.com",
+      "checked" : "2026-12-17",
+      "firstSeen" : "2026-12-17",
+      "group" : "Shared list",
+      "name" : "WASABIT株式会社",
+      "openings" : 37,
+      "reputation" : 55,
+      "signals" : [
+        "37 openings"
+      ],
+      "token" : "wasabit",
+      "url" : "https://wasabit.recruitee.com",
+      "usLocated" : 0,
+      "usRemote" : 9,
+      "website" : "wasabit.jp"
     },
     {
       "ats" : "Ashby",
@@ -20790,16 +21366,16 @@
       "firstSeen" : "2026-12-16",
       "group" : "Shared list",
       "name" : "weloglobal",
-      "openings" : 447,
+      "openings" : 434,
       "reputation" : 60,
       "signals" : [
-        "447 openings",
+        "434 openings",
         "seen on earlier days"
       ],
       "token" : "weloglobal",
       "url" : "https://jobs.lever.co/weloglobal",
-      "usLocated" : 115,
-      "usRemote" : 188,
+      "usLocated" : 111,
+      "usRemote" : 178,
       "website" : "weloglobal.com"
     },
     {
@@ -20886,10 +21462,10 @@
       "group" : "Shared list",
       "name" : "Wilcox + Flegel",
       "openings" : 16,
-      "reputation" : 70,
+      "reputation" : 60,
       "signals" : [
         "16 openings",
-        "website wilcoxandflegel.com registered 27+ years ago"
+        "seen on earlier days"
       ],
       "token" : "wilcoxflegel",
       "url" : "https://wilcoxflegel.recruitee.com",
@@ -20943,9 +21519,10 @@
       "group" : "Finance & banking",
       "name" : "Wingman Group PTY LTD",
       "openings" : 24,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "24 openings"
+        "24 openings",
+        "seen on earlier days"
       ],
       "token" : "wingmangroup",
       "url" : "https://wingmangroup.recruitee.com",
@@ -21017,10 +21594,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "WNS Global Services",
-      "openings" : 373,
+      "openings" : 371,
       "reputation" : 60,
       "signals" : [
-        "373 openings",
+        "371 openings",
         "seen on earlier days"
       ],
       "token" : "WNSGlobalServices144",
@@ -21055,10 +21632,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "World Wildlife Fund, Inc.",
-      "openings" : 49,
+      "openings" : 46,
       "reputation" : 60,
       "signals" : [
-        "49 openings",
+        "46 openings",
         "seen on earlier days"
       ],
       "token" : "WorldWildlifeFundInc1",
@@ -21075,9 +21652,10 @@
       "group" : "Shared list",
       "name" : "wpromote",
       "openings" : 44,
-      "reputation" : 60,
+      "reputation" : 70,
       "signals" : [
         "44 openings",
+        "lists pay",
         "seen on earlier days"
       ],
       "token" : "wpromote",
@@ -21132,9 +21710,10 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "Xebia",
       "openings" : 47,
-      "reputation" : 55,
+      "reputation" : 60,
       "signals" : [
-        "47 openings"
+        "47 openings",
+        "seen on earlier days"
       ],
       "token" : "xebiacareers",
       "url" : "https://xebiacareers.recruitee.com",
@@ -21263,10 +21842,10 @@
       "firstSeen" : "2026-12-14",
       "group" : "Shared list",
       "name" : "Yell Ltd",
-      "openings" : 110,
+      "openings" : 111,
       "reputation" : 60,
       "signals" : [
-        "110 openings",
+        "111 openings",
         "seen on earlier days"
       ],
       "token" : "YellLtd",
@@ -21378,9 +21957,8 @@
       "group" : "Tech & SaaS (support, sales, ops)",
       "name" : "zip",
       "openings" : 110,
-      "reputation" : 85,
+      "reputation" : 70,
       "signals" : [
-        "posts on 2 job boards",
         "110 openings",
         "lists pay",
         "seen on earlier days"
@@ -21545,6 +22123,6 @@
       "url" : "https://www.remotive.io/remote-jobs/feed/"
     }
   ],
-  "updated" : "2026-12-17T02:08:14Z",
+  "updated" : "2026-12-17T08:16:45Z",
   "version" : 1
 }
