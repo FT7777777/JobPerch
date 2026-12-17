@@ -8,6 +8,16 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(s.contains { $0.name == "Remotive" })
     }
 
+    func testBoardJSONBodyEscapesSearchTerms() throws {
+        let query = "customer \"care\" \\ support\n{page}"
+        let data = try boardBody(#"{"keywords":"{q}","page":"{page}"}"#,
+                                 q: query, page: 2, settings: Settings(), days: 7)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: String])
+        XCTAssertEqual(object["keywords"], query)
+        XCTAssertEqual(object["page"], "2")
+        XCTAssertThrowsError(try boardBody("not JSON", q: query, page: 1, settings: Settings(), days: 7))
+    }
+
     func testRegionalBoardSourcesRespectWorkModes() throws {
         let sources = builtInSources()
         for name in ["Adzuna", "Jooble"] {
