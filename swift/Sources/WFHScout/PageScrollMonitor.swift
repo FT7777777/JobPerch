@@ -79,16 +79,21 @@ final class PageScrollProbe: NSView {
 
     private func observe(_ event: NSEvent) {
         guard let window, event.window === window,
-              bounds.contains(convert(event.locationInWindow, from: nil)),
               let root = window.contentView else { intent.reset(); cancelPull(); return }
+        // Once started, keep the gesture attached to its original scroll view.
+        // Diagonal motion may cross a row, control or the edge of the page.
+        let captured = pull.active && !event.phase.contains(.began) ? pullScrollView : nil
+        guard captured != nil || bounds.contains(convert(event.locationInWindow, from: nil)) else {
+            intent.reset(); cancelPull(); return
+        }
         // Momentum belongs to the preceding gesture. A new deliberate upward
         // gesture should reveal the header, not fight an old downward fling.
         guard event.momentumPhase.isEmpty else { cancelPull(); return }
         if event.phase.contains(.began) { intent.reset() }
         let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
         var target = root.hitTest(point)
-        var scroll: NSScrollView?
-        while let view = target {
+        var scroll: NSScrollView? = captured
+        while scroll == nil, let view = target {
             if let candidate = view as? NSScrollView { scroll = candidate; break }
             target = view.superview
         }
@@ -106,8 +111,8 @@ final class PageScrollProbe: NSView {
             if event.phase.contains(.began) {
                 let visible = scroll.documentVisibleRect
                 let atTop = document.isFlipped
-                    ? visible.minY <= document.bounds.minY + 3
-                    : visible.maxY >= document.bounds.maxY - 3
+                    ? visible.minY <= document.bounds.minY + 8
+                    : visible.maxY >= document.bounds.maxY - 8
                 cancelPull()
                 pull.begin(atTop: atTop, timestamp: event.timestamp)
                 if pull.active { pullScrollView = scroll }

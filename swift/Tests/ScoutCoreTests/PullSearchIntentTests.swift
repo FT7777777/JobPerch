@@ -11,7 +11,7 @@ final class PullSearchIntentTests: XCTestCase {
         }
         XCTAssertFalse(refreshes(.off, delta: 1000))
         XCTAssertTrue(refreshes(.standard, delta: 60))
-        XCTAssertFalse(refreshes(.deliberate, delta: 30))
+        XCTAssertFalse(refreshes(.deliberate, delta: 20))
         XCTAssertTrue(refreshes(.deliberate, delta: 60))
         XCTAssertTrue(refreshes(.deliberate, delta: 90))
         XCTAssertFalse(refreshes(.extraFirm, delta: 90))
@@ -43,10 +43,10 @@ final class PullSearchIntentTests: XCTestCase {
     func testDeliberatePullSearchesOnlyOnceOnRelease() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...4 {
-            XCTAssertLessThan(pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.09), 1)
+        for i in 1...3 {
+            XCTAssertLessThan(pull.update(vertical: 90, horizontal: 0, timestamp: Double(i) * 0.08), 1)
         }
-        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.45), 1)
+        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.32), 1)
         XCTAssertTrue(pull.release())
         XCTAssertFalse(pull.release())
     }
@@ -127,6 +127,17 @@ final class PullSearchIntentTests: XCTestCase {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         for i in 1...8 { _ = pull.update(vertical: 0, horizontal: 120, timestamp: Double(i) * 0.1) }
+        XCTAssertFalse(pull.release())
+    }
+
+    func testQuickLightPullAndOutOfOrderSamples() {
+        var pull = PullSearchIntent(sensitivity: .standard)
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...3 { _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.07) }
+        XCTAssertTrue(pull.release())
+        pull.begin(atTop: true, timestamp: 0)
+        _ = pull.update(vertical: 120, horizontal: 0, timestamp: 0.1)
+        XCTAssertEqual(pull.update(vertical: 120, horizontal: 0, timestamp: 0.09), 0)
         XCTAssertFalse(pull.release())
     }
 

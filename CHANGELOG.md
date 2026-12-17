@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.100 — Dec 17, 2026
+- Mac pull-to-search: default distance threshold 320 instead of 420 and minimum duration 0.22 instead of 0.30 seconds. Standard mode is lighter still; Extra firm and Off remain available.
+- Keep a started pull attached to its original scroll view when diagonal movement crosses controls or the page edge; accept a slightly larger top-edge tolerance. Momentum, upward pulls and sideways-only gestures remain guarded.
+- Regression coverage for quick light pulls and out-of-order gesture events.
+
 ## 2.5.99 — Dec 17, 2026
 - Workday keyword and paging requests can run six at a time in normal and fast search modes, retaining the same request budget, deadlines, per-host connection cap and rate-limit handling. Gentle mode stays at four.
 - Memoize repeated title cleanup within a scan, avoid allocating capture groups for whole-match regex searches, reuse tracking-parameter lookup and reserve duplicate-check storage. Matching and screening rules are unchanged.
