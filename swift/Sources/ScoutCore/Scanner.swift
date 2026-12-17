@@ -271,12 +271,13 @@ public final class Scanner: @unchecked Sendable {
         // Interleave boards and prioritized employers so neither source type blocks the other.
         // Keep per-host connection limits and all screening checks unchanged.
         let ordered = prioritizedEmployers(comps)
-        var work: [Either] = []
-        work.reserveCapacity(boards.count + ordered.count)
+        var scheduled: [Either] = []
+        scheduled.reserveCapacity(boards.count + ordered.count)
         for i in 0..<max(boards.count, ordered.count) {
-            if i < boards.count { work.append(.board(boards[i])) }
-            if i < ordered.count { work.append(.company(ordered[i])) }
+            if i < boards.count { scheduled.append(.board(boards[i])) }
+            if i < ordered.count { scheduled.append(.company(ordered[i])) }
         }
+        let work = scheduled
         let limit = st.searchSpeed == "gentle" ? 24 : st.searchSpeed == "fast" ? 64 : 48
         await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
