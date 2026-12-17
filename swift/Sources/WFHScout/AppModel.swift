@@ -407,11 +407,11 @@ final class AppModel {
                 }
             }
         }
-        let fresh = results.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
-        guard settings.notify, fresh.count >= max(settings.notifyMinNew, 1), !NSApp.isActive else { return }
+        let fresh = qualifyingNewJobs(results, settings: settings)
+        guard !fresh.isEmpty, !NSApp.isActive else { return }
         let top = fresh.max { $0.stars < $1.stars } ?? first
         let c = UNMutableNotificationContent()
-        c.title = "\(fresh.count) new remote job\(fresh.count == 1 ? "" : "s")"
+        c.title = "\(fresh.count) new job\(fresh.count == 1 ? "" : "s")"
         c.body = top.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in JobPerch"
         if settings.notifySound { c.sound = .default }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))

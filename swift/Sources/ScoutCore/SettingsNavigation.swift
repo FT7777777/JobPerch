@@ -216,3 +216,35 @@ extension Settings {
         dockBadge = defaults.dockBadge
     }
 }
+
+
+/// A local wall-clock schedule, using the same HH:mm format as previous releases.
+public enum SearchSchedule {
+    public static func components(_ time: String) -> (hour: Int, minute: Int)? {
+        let parts = time.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2, let h = Int(parts[0]), let m = Int(parts[1]),
+              (0..<24).contains(h), (0..<60).contains(m) else { return nil }
+        return (h, m)
+    }
+
+    public static func timeOptions(including current: String) -> [String] {
+        var times = (0..<48).map { String(format: "%02d:%02d", $0 / 2, ($0 % 2) * 30) }
+        if components(current) != nil && !times.contains(current) { times.append(current) }
+        return times.sorted { a, b in
+            let x = components(a)!, y = components(b)!
+            return x.hour * 60 + x.minute < y.hour * 60 + y.minute
+        }
+    }
+
+    public static func intervalOptions(including current: Int) -> [Int] {
+        let standard = [0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168]
+        return Array(Set(standard + (current >= 0 ? [current] : []))).sorted()
+    }
+}
+
+/// Shared notification filtering for foreground and scheduled searches.
+public func qualifyingNewJobs(_ jobs: [Job], settings: Settings) -> [Job] {
+    guard settings.notify else { return [] }
+    let fresh = jobs.filter { $0.isNew && $0.stars >= settings.notifyMinStars }
+    return fresh.count >= max(1, settings.notifyMinNew) ? fresh : []
+}

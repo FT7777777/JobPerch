@@ -183,19 +183,29 @@ struct SearchSettings: View {
         Form {
             Section("Automatic searches") {
                 Picker("While JobPerch is open", selection: model.binding(\.openSearchHours)) {
-                    Text("Off").tag(0); Text("Every hour").tag(1); Text("Every 2 hours").tag(2); Text("Every 4 hours").tag(4)
-                    Text("Every 8 hours").tag(8); Text("Once a day").tag(24)
+                    ForEach(SearchSchedule.intervalOptions(including: model.settings.openSearchHours), id: \.self) { hours in
+                        Text(hours == 0 ? "Off" : hours == 1 ? "Every hour" : hours == 24 ? "Once a day" : hours == 168 ? "Once a week" : "Every \(hours) hours").tag(hours)
+                    }
                 }
-                Picker("Morning search, even when closed", selection: model.binding(\.dailySearchTime)) {
+                Picker("Daily search, even when closed", selection: model.binding(\.dailySearchTime)) {
                     Text("Off").tag("off")
-                    ForEach(["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "17:00"], id: \.self) { Text($0).tag($0) }
+                    ForEach(SearchSchedule.timeOptions(including: model.settings.dailySearchTime), id: \.self) { Text($0).tag($0) }
                 }
-                Toggle("Notify me about new jobs", isOn: model.binding(\.notify))
-                Stepper("…when at least \(model.settings.notifyMinNew) new job\(model.settings.notifyMinNew == 1 ? " is" : "s are") found", value: model.binding(\.notifyMinNew), in: 1...50)
-                Picker("…rated at least", selection: model.binding(\.notifyMinStars)) {
-                    Text("Any stars").tag(0.0); Text("3 stars").tag(3.0); Text("4 stars").tag(4.0); Text("5 stars").tag(5.0)
-                }
-                Toggle("Play a sound", isOn: model.binding(\.notifySound))
+                Text("Daily searches use your Mac's local time and require the Mac to be available. Automatic searches respect Low Power Mode when enabled below.").font(.sCaption).foregroundStyle(.secondary)
+                LabeledContent("Last search", value: model.state.lastScan?.formatted(date: .abbreviated, time: .shortened) ?? "Not yet")
+            }
+            Section("New job notifications") {
+                Toggle("Enable job notifications", isOn: model.binding(\.notify))
+                Stepper("Minimum matching new jobs: \(model.settings.notifyMinNew)", value: model.binding(\.notifyMinNew), in: 1...50)
+                    .disabled(!model.settings.notify)
+                Picker("Minimum rating", selection: model.binding(\.notifyMinStars)) {
+                    ForEach(Array(Set([0.0, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6, model.settings.notifyMinStars])).sorted(), id: \.self) { rating in
+                        Text(rating == 0 ? "Any stars" : "\(rating.formatted()) stars").tag(rating)
+                    }
+                }.disabled(!model.settings.notify)
+                Toggle("Play a notification sound", isOn: model.binding(\.notifySound)).disabled(!model.settings.notify)
+                Toggle("Notify even when no new jobs are found", isOn: model.binding(\.notifySearchDone)).disabled(!model.settings.notify)
+                Text("The same rating and quantity thresholds apply to both scheduled and regular searches.").font(.sCaption).foregroundStyle(.secondary)
             }
             Section("Performance presets") {
                 ForEach(SearchPerformancePreset.allCases) { preset in
@@ -618,8 +628,8 @@ struct ComfortSettings: View {
                 Stepper(model.settings.dailyGoal == 0 ? "No daily goal" : "Apply to \(model.settings.dailyGoal) job\(model.settings.dailyGoal == 1 ? "" : "s") a day", value: model.binding(\.dailyGoal), in: 0...30)
                 Toggle("Remind me if I haven't reached it", isOn: model.binding(\.goalReminder)).disabled(model.settings.dailyGoal == 0)
                 Picker("Remind me at", selection: model.binding(\.goalReminderHour)) {
-                    ForEach(12..<23) { h in Text(Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: Date())!.formatted(date: .omitted, time: .shortened)).tag(h) }
-                }.disabled(model.settings.dailyGoal == 0 || !model.settings.goalReminder)
+                    ForEach(0..<24) { h in Text(String(format: "%02d:00", h)).tag(h) }
+                }.disabled(!model.settings.notify || model.settings.dailyGoal == 0 || !model.settings.goalReminder)
                 Toggle("Your week: a summary every Sunday evening", isOn: model.binding(\.weeklyReport))
             }
             Section("Hidden jobs") {

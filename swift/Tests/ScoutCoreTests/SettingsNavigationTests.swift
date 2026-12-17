@@ -99,6 +99,34 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertEqual(s.extraKeywords, ["custom"])
     }
 
+    func testFlexibleSchedulesPreserveExistingTimes() {
+        XCTAssertEqual(SearchSchedule.timeOptions(including: "08:00").count, 48)
+        XCTAssertEqual(SearchSchedule.timeOptions(including: "08:17").count, 49)
+        XCTAssertTrue(SearchSchedule.timeOptions(including: "08:17").contains("08:17"))
+        XCTAssertEqual(SearchSchedule.components("23:30")?.hour, 23)
+        XCTAssertEqual(SearchSchedule.components("23:30")?.minute, 30)
+        XCTAssertNil(SearchSchedule.components("24:00"))
+        XCTAssertNil(SearchSchedule.components("08:60"))
+        XCTAssertNil(SearchSchedule.components("off"))
+        XCTAssertTrue(SearchSchedule.intervalOptions(including: 5).contains(5))
+    }
+
+    func testNotificationThresholds() {
+        var s = Settings()
+        s.notify = true
+        s.notifyMinStars = 4.5
+        s.notifyMinNew = 2
+        var high = Job(id: "1", title: "Support", company: "Example")
+        high.isNew = true; high.stars = 5
+        var low = Job(id: "2", title: "Support", company: "Example")
+        low.isNew = true; low.stars = 4
+        XCTAssertTrue(qualifyingNewJobs([high, low], settings: s).isEmpty)
+        low.stars = 4.5
+        XCTAssertEqual(qualifyingNewJobs([high, low], settings: s).count, 2)
+        s.notify = false
+        XCTAssertTrue(qualifyingNewJobs([high, low], settings: s).isEmpty)
+    }
+
     func testAllCategoriesRemainReachable() {
         XCTAssertEqual(SettingsCategory.matching(""), SettingsCategory.allCases)
         XCTAssertEqual(SettingsCategory.matching("   "), SettingsCategory.allCases)

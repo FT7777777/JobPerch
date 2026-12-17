@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.68 — Dec 16, 2026
+- Expand automatic search intervals and daily scheduling to all half-hour times; retain existing custom schedules.
+- Show the last search time and expand notification rating thresholds and daily goal reminder hours.
+- Apply the same new-job notification count, rating and sound preferences to closed-app and regular searches, including optional no-new-job completion notices.
+- Respect Low Power Mode during closed-app scheduled searches and use arrangement-neutral notification wording.
+- Add schedule and notification regression tests; native validation pending.
+
 ## 2.5.67 — Dec 16, 2026
 - Add separate browser and notification/sound preference resets with confirmation.
 - Preserve personal application details, answers, alerts, quick topics and typing speeds during full preference reset alongside selected states, trusted companies and API keys.

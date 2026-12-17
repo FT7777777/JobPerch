@@ -290,8 +290,8 @@ enum MorningSearch {
         let uid = getuid()
         run("/bin/launchctl", ["bootout", "gui/\(uid)/\(label)"])
         try? FileManager.default.removeItem(at: plist)
-        guard time != "off", let colon = time.firstIndex(of: ":"),
-              let h = Int(time[..<colon]), let m = Int(time[time.index(after: colon)...]) else { return }
+        guard let schedule = SearchSchedule.components(time) else { return }
+        let h = schedule.hour, m = schedule.minute
         let exe = Bundle.main.bundlePath.hasPrefix("/Applications/") || Bundle.main.bundlePath.contains("/Applications/")
             ? Bundle.main.bundlePath + "/Contents/MacOS/WFHScout" : "/Applications/" + AppInfo.appFile + "/Contents/MacOS/WFHScout"
         let dict: [String: Any] = [
@@ -307,15 +307,23 @@ enum MorningSearch {
     /// The quiet search started by the LaunchAgent: search, notify, quit.
     static func runHeadless() {
         let store = Store()
+        if store.settings.skipAutoOnLowPower && ProcessInfo.processInfo.isLowPowerModeEnabled { return }
         let scanner = ScoutCore.Scanner(store: store)
         let done = DispatchSemaphore(value: 0)
-        scanner.onFinish = { newCount, total, first, _ in
-            if store.settings.notify && newCount > 0 {
-                let c = UNMutableNotificationContent()
-                c.title = "\(newCount) new remote job\(newCount == 1 ? "" : "s")"
-                c.body = first.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in JobPerch"
-                UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { _ in done.signal() }
-            } else { done.signal() }
+        scanner.onFinish = { newCount, total, _, _ in
+            let settings = store.settings
+            let fresh = qualifyingNewJobs(store.results, settings: settings)
+            guard settings.notify, !fresh.isEmpty || (newCount == 0 && settings.notifySearchDone) else { done.signal(); return }
+            let c = UNMutableNotificationContent()
+            if fresh.isEmpty {
+                c.title = "Search finished"
+                c.body = "\(total) jobs in JobPerch, no new ones this time."
+            } else {
+                c.title = "\(fresh.count) new job\(fresh.count == 1 ? "" : "s")"
+                c.body = fresh.max { $0.stars < $1.stars }.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in JobPerch"
+            }
+            if settings.notifySound { c.sound = .default }
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { _ in done.signal() }
         }
         Task { _ = await Catalog.refresh(store); scanner.start() }
         _ = done.wait(timeout: .now() + 25 * 60)
