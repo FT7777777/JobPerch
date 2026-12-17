@@ -38,6 +38,7 @@ public struct Stats: Sendable, Equatable {
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
+    public var applicationsByMode: [WorkMode: Int] = [:]
     public var earlySubmissions = 0, interviewNotes = 0
     public var documentedFollowUps = 0, scheduledInterviews = 0
     public var followUps = 0, weekdays = 0, comebacks = 0
@@ -58,6 +59,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     for t in st.tracker.values where t.applied >= since {
         let j = t.job
         s.total += 1
+        s.applicationsByMode[j.workMode, default: 0] += 1
         let day = cal.startOfDay(for: t.applied)
         perDay[day, default: 0] += 1
         let wk = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: t.applied)
@@ -436,6 +438,15 @@ private let allDefs: [Def] = {
     d += family("interviewnotes", "Interviews & offers", "note.text", [1, 2, 4],
                 names: ["Talking Points", "Ready for Questions", "Interview Notebook"],
                 { "Keep notes and an interview date on \(plural($0, "application"))" }, { $0.interviewNotes })
+    for (mode, key, icon, names) in [
+        (WorkMode.remote, "remote", "house", ["Home Base", "Remote Regular", "Home Office Pro"]),
+        (.hybrid, "hybrid", "arrow.left.arrow.right", ["Both Worlds", "Flexible Week", "Hybrid Pro"]),
+        (.office, "office", "building.2", ["On Site", "Office Explorer", "Office Pro"])
+    ] {
+        d += family("arrangement-" + key, "Applying", icon, [1, 3, 5], names: names,
+                    { "Apply to \($0) \(mode.rawValue.lowercased()) " + ($0 == 1 ? "job" : "jobs") },
+                    { $0.applicationsByMode[mode] ?? 0 })
+    }
     return d
 }()
 

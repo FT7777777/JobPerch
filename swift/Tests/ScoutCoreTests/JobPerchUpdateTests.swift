@@ -147,3 +147,48 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testPayAndModeFilters() {
+        var job = Job(id: "1", title: "Support", company: "Remote Staffing")
+        job.workMode = .office
+        XCTAssertFalse(jobMatchesQuery(job, "mode:remote"))
+        XCTAssertFalse(jobMatchesQuery(job, "maxpay:30"))
+        job.payHourly = 20.50
+        XCTAssertTrue(jobMatchesQuery(job, "mode:hybrid|onsite minpay:$20.50 maxpay:21"))
+        XCTAssertFalse(jobMatchesQuery(job, "minpay:20.51"))
+        XCTAssertFalse(jobMatchesQuery(job, "-mode:in-office"))
+        XCTAssertFalse(JobQuery("support mode:wfh").matches(job) { XCTFail("Read a rejected posting"); return "" })
+        XCTAssertFalse(JobQuery("support minpay:23").matches(job) { XCTFail("Read a rejected posting"); return "" })
+    }
+
+    func testSupportEvidenceIsDirectional() {
+        XCTAssertTrue(findSkills("Customer support in contact-centres").contains("Call center"))
+        XCTAssertTrue(findSkills("Customer support").contains("Customer service"))
+        var job = Job(id: "1", title: "Representative", company: "Acme")
+        job.skills = ["Customer service"]
+        var profile = ResumeProfile()
+        let absent = matchJob(job, profile)
+        profile.skills = ["Inbound calls"]
+        let partial = matchJob(job, profile)
+        profile.skills = ["Customer support"]
+        let exact = matchJob(job, profile)
+        XCTAssertGreaterThan(exact.percent, partial.percent)
+        XCTAssertGreaterThan(partial.percent, absent.percent)
+        job.skills = ["Inbound calls"]
+        XCTAssertTrue(matchJob(job, profile).gaps.contains { $0.contains("Inbound calls") })
+    }
+
+    func testArrangementBadgesStaySeparate() {
+        var state = AppState()
+        for mode in WorkMode.allCases {
+            var job = Job(id: mode.rawValue, title: "Support", company: "Acme")
+            job.workMode = mode
+            state.tracker[job.id] = Tracked(job: job)
+        }
+        let earned = achievements(&state).fresh.filter { $0.id.hasPrefix("arrangement-") }
+        XCTAssertEqual(earned.count, 3)
+        XCTAssertTrue(earned.allSatisfy { $0.goal == 1 })
+        XCTAssertTrue(achievements(&state).fresh.isEmpty)
+    }
+}

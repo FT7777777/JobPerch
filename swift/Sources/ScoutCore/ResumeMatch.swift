@@ -180,6 +180,7 @@ private let transferableRoleGroups: [Set<String>] = [
 // Directional: knowing a specific product is evidence of the broader skill,
 // but a generic skill never establishes knowledge of a named product.
 private let broadSkillEvidence: [String: Set<String>] = [
+    "customer service": ["chat & email support", "call center", "inbound calls"],
     "crm software": ["salesforce", "hubspot", "kustomer"],
     "ticketing systems": ["zendesk", "freshdesk", "servicenow", "gorgias", "intercom"],
     "ehr/emr": ["epic", "cerner", "athenahealth", "eclinicalworks"],
@@ -193,6 +194,8 @@ private func skillKey(_ skill: String) -> String {
     case "microsoft excel", "ms excel": return "excel"
     case "microsoft word", "ms word": return "word"
     case "g suite": return "google workspace"
+    case "customer care", "customer support", "client support", "client service", "client services", "member service", "member services": return "customer service"
+    case "call-center", "contact-center", "call-centre", "contact-centre": return "call center"
     case "crm": return "crm software"
     case "contact center", "contact centre", "call centre": return "call center"
     case "ehr", "emr": return "ehr/emr"

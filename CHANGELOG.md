@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.88 — Dec 17, 2026
+- Filter results with mode:remote minpay:20 or mode:hybrid|office maxpay:35. Pay filters use the estimated hourly rate and skip unknown rates.
+- Recognize customer support and contact-centre wording. Give partial credit for inbound phone and chat experience when a role requests customer service.
+- Add nine badges for remote, hybrid and in-office applications.
+- Check pay and structured filters before loading posting text. Speed up normalization of plain ASCII listings.
+- The shared changes also apply to the iPhone and iPad development target.
+
 ## 2.5.87 — Dec 17, 2026
 - Count clear alternatives such as “Salesforce or HubSpot required” as one qualification. Either tool earns the same credit.
 - Search with title:claims|billing, benefit:401k, location:Atlanta, type:part-time and -schedule:weekends. Combine filters to narrow results.

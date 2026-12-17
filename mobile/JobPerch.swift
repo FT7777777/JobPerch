@@ -221,7 +221,7 @@ private struct JobsPage: View {
         }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try title:claims|billing -sales")
+        .searchable(text: $query, prompt: "Try mode:remote minpay:20")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }

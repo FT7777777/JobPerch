@@ -197,6 +197,20 @@ public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
 
 private let squashKeep = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " "))
 private func squashText(_ s: String) -> String {
+    // Most posting text is ASCII. Avoid Unicode folding and locale setup there.
+    if s.utf8.allSatisfy({ $0 < 128 }) {
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(s.utf8.count)
+        for byte in s.utf8 {
+            switch byte {
+            case 65...90: bytes.append(byte + 32)
+            case 97...122, 48...57: bytes.append(byte)
+            case 9...13, 32: bytes.append(32)
+            default: break
+            }
+        }
+        return String(decoding: bytes, as: UTF8.self)
+    }
     var out = String.UnicodeScalarView()
     for u in s.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased().unicodeScalars {
         if CharacterSet.whitespacesAndNewlines.contains(u) { out.append(" ") }
@@ -207,18 +221,36 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type):)?(?:"([^"]*)"?|(\S+))"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay):)?(?:"([^"]*)"?|(\S+))"#)
+    private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
 
     public init(_ query: String) {
         for g in Self.token.allGroups(query) {
+            let field = g[2].lowercased()
+            if field == "minpay" || field == "maxpay" {
+                let raw = g[3].isEmpty ? g[4] : g[3]
+                let number = raw.hasPrefix("$") ? String(raw.dropFirst()) : raw
+                if let amount = Double(number), amount.isFinite, amount >= 0 {
+                    payFilters.append((field == "minpay", amount, g[1] == "-"))
+                } else {
+                    terms.append(("", [g[0].trimmed.lowercased()], false))
+                }
+                continue
+            }
             let parts = g[3].isEmpty ? g[4].components(separatedBy: "|") : [g[3]]
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
-            if !choices.isEmpty { terms.append((g[2].lowercased(), choices, g[1] == "-")) }
+            if !choices.isEmpty { terms.append((field, choices, g[1] == "-")) }
         }
+        // All clauses are ANDed. Check structured fields before loading large descriptions.
+        if terms.count > 1 { terms.sort { !$0.field.isEmpty && $1.field.isEmpty } }
     }
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
+        for rule in payFilters {
+            let hit = job.payHourly > 0 && (rule.minimum ? job.payHourly >= rule.amount : job.payHourly <= rule.amount)
+            if hit == rule.exclude { return false }
+        }
         var full: String?
         for term in terms {
             func containsChoice(_ value: String) -> Bool {
@@ -226,6 +258,15 @@ public struct JobQuery: Sendable {
             }
             let hit: Bool
             switch term.field {
+            case "mode":
+                hit = term.choices.contains { choice in
+                    switch choice.replacingOccurrences(of: " ", with: "") {
+                    case "remote", "wfh", "workfromhome": return job.workMode == .remote
+                    case "hybrid": return job.workMode == .hybrid
+                    case "office", "inoffice", "onsite", "inperson": return job.workMode == .office
+                    default: return false
+                    }
+                }
             case "title": hit = containsChoice(squashText(job.title))
             case "company": hit = containsChoice(squashText(job.company))
             case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }
