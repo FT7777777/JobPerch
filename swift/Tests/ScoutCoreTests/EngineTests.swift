@@ -18,6 +18,22 @@ final class EngineTests: XCTestCase {
         XCTAssertThrowsError(try boardBody("not JSON", q: query, page: 1, settings: Settings(), days: 7))
     }
 
+    func testSharedSearchState() throws {
+        var settings = Settings()
+        settings.homeState = "TX"
+        settings.workModes = [.hybrid, .office]
+        XCTAssertEqual(settings.searchStateName, "Texas")
+        let body = try boardBody(#"{"location":"{state}"}"#, q: "support", page: 1, settings: settings, days: 7)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: String])
+        XCTAssertEqual(object["location"], "Texas")
+        settings.workModes = [.hybrid]
+        XCTAssertEqual(settings.searchStateName, "Texas")
+        settings.workModes = [.office]
+        XCTAssertEqual(settings.searchStateName, "Texas")
+        settings.homeState = "GA"
+        XCTAssertEqual(settings.searchStateName, "Georgia")
+    }
+
     func testRegionalBoardSourcesRespectWorkModes() throws {
         let sources = builtInSources()
         for name in ["Adzuna", "Jooble"] {
