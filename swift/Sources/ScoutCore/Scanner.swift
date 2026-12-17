@@ -108,6 +108,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: matched), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
     j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc); j.closes = closingDate(r.desc); j.asks = requirementItems(r.desc)
+    if let reason = additionalSearchFilterReason(j, settings: st) { return (nil, reason) }
     if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
     return (j, "")
 }
@@ -194,6 +195,7 @@ public final class Scanner: @unchecked Sendable {
         else if why == "below your minimum pay" { group = "below minimum pay" }
         else if why == "not one of your job types" { group = "outside selected job types" }
         else if why == "no direct company link" { group = "no link to the company's own application" }
+        else if why.hasPrefix("advanced filter:") || ["posting date not stated", "excluded posting phrase", "required posting phrase not found"].contains(why) { group = "excluded by advanced filters" }
         else { return }
         lock.lock(); counts[group, default: 0] += 1; lock.unlock()
     }
@@ -514,7 +516,7 @@ public final class Scanner: @unchecked Sendable {
         store.addHistory(HistoryEntry(id: ISO8601DateFormatter().string(from: started), started: started, finished: finished, companies: companies,
                                       boards: boards, found: final.count, new: newCount, filtered: filtered, days: st.days, types: st.categories.count,
                                       stopped: stopped, jobs: final, leftOut: leftOut))
-        let parts = ["possible scams", "closed or expired", "too old", "outside selected location or work arrangement", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application"]
+        let parts = ["possible scams", "closed or expired", "too old", "outside selected location or work arrangement", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application", "excluded by advanced filters"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
         let issueSummary = issues.keys.sorted().prefix(4).map { name in name + " (" + (issues[name] ?? "") + ")" }.joined(separator: ", ")
         let additionalIssues = issues.count > 4 ? " + \(issues.count - 4) more" : ""
@@ -631,7 +633,32 @@ func cachedJobMatchesSearch(_ job: Job, sc: ScanContext, settings st: Settings) 
     }
     if st.requirePay && job.pay.isEmpty { return false }
     if belowMinimumPay(job.pay, minimum: st.minPayHourly) { return false }
-    return true
+    return additionalSearchFilterReason(job, settings: st) == nil
+}
+
+/// These filters use normalized fields derived from the available full posting.
+func additionalSearchFilterReason(_ job: Job, settings: Settings) -> String? {
+    let types = Set(settings.searchEmploymentTypes)
+    if !types.isEmpty && !types.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) {
+        return "advanced filter: employment type"
+    }
+    if !Set(settings.searchRequiredBenefits).isSubset(of: Set(job.reqs.benefits)) {
+        return "advanced filter: required benefits not stated"
+    }
+    let schedules = Set(settings.searchSchedules)
+    if !schedules.isEmpty && schedules.isDisjoint(with: job.reqs.schedule) {
+        return "advanced filter: selected schedule not stated"
+    }
+    if settings.searchEntryLevelOnly && !job.reqs.experience.contains(where: { $0 == "Entry level" || $0 == "No experience needed" }) {
+        return "advanced filter: entry-level or no-experience wording not stated"
+    }
+    if settings.searchEquipmentProvided && !job.reqs.setup.contains("Equipment provided") {
+        return "advanced filter: employer-provided equipment not stated"
+    }
+    if settings.searchNoInPerson && job.workMode == .remote && job.note.contains("Some in-person time") {
+        return "advanced filter: in-person attendance"
+    }
+    return nil
 }
 
 let cachedBoardNote = "Previously retrieved — source search incomplete; confirm availability"
@@ -702,7 +729,9 @@ func searchKey(_ s: Settings) -> String {
     // Only credential availability is recorded; never persist API keys here.
     let sources = ["\(s.useSaved)", "\(s.useFeeds)", "\(s.useCatalog)", s.disabledBoards.sorted().joined(separator: ","),
                    "\(!s.usajobsKey.isEmpty && !s.usajobsEmail.isEmpty)", "\(!s.adzunaId.isEmpty && !s.adzunaKey.isEmpty)", "\(!s.joobleKey.isEmpty)"]
-    let postingFilters = [s.requiredPostingPhrases, s.excludedPostingPhrases, "\(s.matchAllPostingPhrases)", "\(s.requirePostingDate)"]
+    let postingFilters = [s.requiredPostingPhrases, s.excludedPostingPhrases, "\(s.matchAllPostingPhrases)", "\(s.requirePostingDate)",
+                          s.searchEmploymentTypes.sorted().joined(separator: ","), s.searchRequiredBenefits.sorted().joined(separator: ","),
+                          s.searchSchedules.sorted().joined(separator: ","), "\(s.searchEntryLevelOnly)", "\(s.searchEquipmentProvided)", "\(s.searchNoInPerson)"]
     // Encode phrase strings unambiguously even when users type delimiters.
     let phraseKey = postingFilters.map { "\($0.utf8.count):\($0)" }.joined(separator: "|")
     return (filters + sources + [phraseKey]).joined(separator: "|")
