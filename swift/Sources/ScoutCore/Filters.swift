@@ -84,7 +84,7 @@ func statesIn(_ loc: String) -> Set<String> {
 }
 
 /// A precise location statement, not a generic mention of offices or customers.
-private let reLocalDescription = Rx(#"(?i)(?:^|[\n.!?]\s+)(?:job location|work location|office location|position location)\s*:\s*([^\n.!?;]{1,120})|(?:^|[\n.!?]\s+)(?:this|the) (?:job|role|position) (?:is|will be) (?:based|located) in\s+([^\n.!?;]{1,120})"#)
+private let reLocalDescription = Rx(#"(?i)(?:^|\n\s*|[.!?]\s+)(?:job location|work location|office location|position location)\s*:\s*([^\n.!?;]{1,120})|(?:^|\n\s*|[.!?]\s+)(?:this|the) (?:job|role|position) (?:is|will be) (?:based|located) in\s+([^\n.!?;]{1,120})"#)
 
 /// Find an explicit local job location, preferring the structured location field,
 /// then a city/state title suffix, then a dedicated location statement.
