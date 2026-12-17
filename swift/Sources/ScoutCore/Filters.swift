@@ -69,7 +69,7 @@ func statesIn(_ loc: String) -> Set<String> {
 
 /// Whether a job is fully remote and open to someone in your state.
 /// Returns the scope ("US-wide", your state's name, or "N states (incl. XX)") or nil.
-public func locationCheck(_ location: String, remoteFlag: Bool, workplace: String = "") -> String? {
+public func locationCheck(_ location: String, remoteFlag: Bool, workplace: String = "", state: String = Home.state) -> String? {
     let loc = location.trimmed
     let wp = workplace.lowercased()
     if ["hybrid", "onsite", "on-site", "on site"].contains(where: { wp.contains($0) }) { return nil }
@@ -77,8 +77,8 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     if !isRemote || reHybrid.matches(loc) { return nil }
     let st = statesIn(loc)
     if !st.isEmpty {
-        let h = Home.state
-        if st.contains(h) { return st.count == 1 ? Home.name : "\(st.count) states (incl. \(h))" }
+        let h = state
+        if st.contains(h) { return st.count == 1 ? Home.nameOf(h) : "\(st.count) states (incl. \(h))" }
         // A list of several states without yours means you can't apply, even with a generic "US-Remote" tag.
         if st.count >= 2 || reLocationOnly.matches(loc) { return nil }
         return reNationwide.matches(loc) ? "US-wide" : nil
@@ -87,10 +87,26 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     return "US-wide"
 }
 
+/// Recheck stored search results against the current state without assuming that
+/// an eligibility decision made for another state still applies.
+public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
+    if job.workMode != .remote {
+        return job.scope == settings.searchStateName
+    }
+    if excludesHomeState(job.snippet, state: settings.homeState) { return false }
+    if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
+    if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
+    // Older saved results may lack a scope. Recheck their original location.
+    if job.scope.isEmpty {
+        return locationCheck(job.location, remoteFlag: true, state: settings.homeState) != nil
+    }
+    return false
+}
+
 // Only reject explicit hiring exclusions, not a general mention of a state.
 private let reHiringExclusion = Rx(#"(?i)\b(?:cannot|can not|can't|can’t|unable to|not able to|do not|don't|don’t) (?:currently )?(?:hire|employ) (?:candidates |employees |applicants |residents )?(?:in|from|of) (?:the following states:? )?"#)
 
-public func excludesHomeState(_ desc: String) -> Bool {
+public func excludesHomeState(_ desc: String, state: String = Home.state) -> Bool {
     let lower = desc.lowercased()
     guard lower.contains("hire") || lower.contains("employ") else { return false }
     let ns = desc as NSString
@@ -103,7 +119,7 @@ public func excludesHomeState(_ desc: String) -> Bool {
         if let contrast = list.range(of: #"(?i)\b(?:but|however|although|except that|we hire|we employ)\b"#, options: .regularExpression) {
             list = String(list[..<contrast.lowerBound])
         }
-        if statesIn(list).contains(Home.state) { return true }
+        if statesIn(list).contains(state) { return true }
     }
     return false
 }
