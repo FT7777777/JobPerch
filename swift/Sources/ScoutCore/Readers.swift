@@ -250,6 +250,12 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
     return WorkdaySite(host: host, tenant: tenant, site: site, publicBase: "https://\(host)/en-US/\(site)")
 }
 
+/// Authorization and rate-limit responses apply to the endpoint, not a keyword.
+func shouldStopEmployerQueries(_ error: Error) -> Bool {
+    guard let http = error as? HTTPError else { return false }
+    return [401, 403, 429].contains(http.code)
+}
+
 /// Preserve query priority while paging only searches whose previous page was full.
 func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     queries.filter { full.contains($0) }
@@ -284,7 +290,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
             break
         } catch {
             try Task.checkCancellation()
-            if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { throw error }
+            if shouldStopEmployerQueries(error) { throw error }
             if firstError == nil { firstError = error }
         }
     }
