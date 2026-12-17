@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.104 — Dec 17, 2026
+- Fast mode allows eight simultaneous Workday keyword/page requests instead of six, retaining the same request budget, deadlines, retry rules and per-host connection limit.
+- Normalize Workday posting paths outside the shared lock; batch rejection counters per source instead of locking for every rejected posting. Preserve all rejection groups and safety records.
+- Retain only evaluated jobs for board link verification rather than retaining redundant raw posting copies. Add regression coverage for search speed and rejection classification.
+
 ## 2.5.103 — Dec 17, 2026
 - Fast search verifies up to 24 job-board application links concurrently instead of 16, keeping the existing per-host connection limit, retry rules and all safety checks. Normal and gentle modes retain their previous concurrency.
 - Avoid repeated safety checks for already verified resolved destinations and skip unnecessary blocked-result key generation when no listings were rejected.

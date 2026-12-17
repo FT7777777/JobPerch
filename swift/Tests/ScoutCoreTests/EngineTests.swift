@@ -2,6 +2,23 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testWorkdayQueryConcurrencyFollowsSearchSpeed() {
+        var settings = Settings()
+        for (mode, expected) in [("gentle", 4), ("normal", 6), ("fast", 8)] {
+            settings.searchSpeed = mode
+            XCTAssertEqual(ScanContext(settings: settings).workdayQueryConcurrency, expected)
+        }
+    }
+
+    func testBatchedRejectionsUseExistingReportGroups() {
+        XCTAssertEqual(scanRejectionGroup("possible scam: suspicious link"), "possible scams")
+        XCTAssertEqual(scanRejectionGroup("closed: expired"), "closed or expired")
+        XCTAssertEqual(scanRejectionGroup("advanced filter: schedule"), "excluded by advanced filters")
+        XCTAssertEqual(scanRejectionGroup("not one of your job types"), "outside selected job types")
+        XCTAssertNil(scanRejectionGroup("unknown"))
+    }
+
+
     func testBoardLinkConcurrencyRespectsSearchSpeed() {
         var settings = Settings()
         settings.searchSpeed = "gentle"

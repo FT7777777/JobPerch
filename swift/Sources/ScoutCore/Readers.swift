@@ -50,6 +50,7 @@ public final class ScanContext: @unchecked Sendable {
     // Detail requests are bounded separately from source discovery and the shared per-host network cap.
     let detailConcurrency: Int
     let boardLinkConcurrency: Int
+    var workdayQueryConcurrency: Int { detailConcurrency }
     private let employerTermCache = Locked([Int: [String]]())
     private let titleMemo = TitleCategoryMemo()
     private let cleanTitleMemo = Locked([String: String]())
@@ -503,7 +504,11 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
         }
         guard res["jobPostings"].isArray else { throw ReplyError() }
         let posts = res["jobPostings"].array
-        seen.with { s in for p in posts where !p["externalPath"].string.isEmpty { s[p["externalPath"].string] = p } }
+        let keyed = posts.compactMap { p -> (String, J)? in
+            let path = p["externalPath"].string
+            return path.isEmpty ? nil : (path, p)
+        }
+        seen.with { s in for (path, p) in keyed { s[path] = p } }
         return posts.count
     }
     // A failed keyword should not prevent every other keyword from being searched.
@@ -529,7 +534,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     guard let (first, n) = firstPage else { throw firstError ?? ReplyError() }
     let firstPageCounts = Locked([first: n])
     let remaining = queries.filter { !attempted.contains($0) }
-    let queryConcurrency = min(6, sc.detailConcurrency)
+    let queryConcurrency = sc.workdayQueryConcurrency
     await parallel(queryConcurrency, remaining.count) { i in
         if Task.isCancelled { return }
         let q = remaining[i]

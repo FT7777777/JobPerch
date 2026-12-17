@@ -201,19 +201,15 @@ public final class Scanner: @unchecked Sendable {
     }
 
     private func countReason(_ why: String) {
-        let group: String
-        if why.hasPrefix("possible scam") { group = "possible scams" }
-        else if why.hasPrefix("closed") { group = "closed or expired" }
-        else if why == "older than your date range" { group = "too old" }
-        else if why == "not open to your state" || why == "hybrid" { group = "outside selected location or work arrangement" }
-        else if why == "not open to US residents" { group = "outside the US" }
-        else if why == "no pay listed" { group = "no pay listed" }
-        else if why == "below your minimum pay" { group = "below minimum pay" }
-        else if why == "not one of your job types" { group = "outside selected job types" }
-        else if why == "no direct company link" { group = "no link to the company's own application" }
-        else if why.hasPrefix("advanced filter:") || ["posting date not stated", "excluded posting phrase", "required posting phrase not found"].contains(why) { group = "excluded by advanced filters" }
-        else { return }
-        lock.lock(); counts[group, default: 0] += 1; lock.unlock()
+        guard let group = scanRejectionGroup(why) else { return }
+        lock.withLock { counts[group, default: 0] += 1 }
+    }
+
+    private func mergeRejectionCounts(_ batch: [String: Int]) {
+        guard !batch.isEmpty else { return }
+        lock.withLock {
+            for (group, count) in batch { counts[group, default: 0] += count }
+        }
     }
 
     private func noteLeftOut(_ r: Raw, _ company: String, _ source: String, _ why: String) {
@@ -353,11 +349,17 @@ public final class Scanner: @unchecked Sendable {
         }
         guard !Task.isCancelled else { return }
         var accepted: [Job] = []
+        var rejectionBatch: [String: Int] = [:]
+        defer { mergeRejectionCounts(rejectionBatch) }
         // Checking postings is processor work: do a company's postings on all cores at once, then add them in order.
         let judged = onAllCores(raws.count) { i in evaluate(raws[i], company: name, saved: true, sc: sc, settings: st, isBoard: false) }
         for (r, (j0, why)) in zip(raws, judged) {
             if Task.isCancelled { addBatch(accepted); return }
-            guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
+            guard var j = j0 else {
+                if let group = scanRejectionGroup(why) { rejectionBatch[group, default: 0] += 1 }
+                noteLeftOut(r, name, ats, why)
+                continue
+            }
             j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
             rate(&j, direct: true, weights: st)
             accepted.append(j)
@@ -388,19 +390,25 @@ public final class Scanner: @unchecked Sendable {
         let observedIDs = items.map { $0.raw.id }
         lock.withLock { observedBoardIDs.formUnion(observedIDs) }
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
-        var keep: [(BoardJob, Job)] = []
+        var keep: [Job] = []
+        var rejectionBatch: [String: Int] = [:]
+        defer { mergeRejectionCounts(rejectionBatch) }
         let judged = onAllCores(items.count) { i in
             evaluate(items[i].raw, company: items[i].company, saved: saved.contains(items[i].company.lowercased()), sc: sc, settings: st, isBoard: true)
         }
         for (it, (j0, why)) in zip(items, judged) {
             if Task.isCancelled { return }
-            guard let j = j0 else { countReason(why); noteLeftOut(it.raw, it.company, spec.name, why); continue }
-            keep.append((it, j))
+            guard let j = j0 else {
+                if let group = scanRejectionGroup(why) { rejectionBatch[group, default: 0] += 1 }
+                noteLeftOut(it.raw, it.company, spec.name, why)
+                continue
+            }
+            keep.append(j)
         }
         let fixed = keep
         await parallel(sc.boardLinkConcurrency, fixed.count) { [self] i in
             if Task.isCancelled { return }
-            var j = fixed[i].1
+            var j = fixed[i]
             j.source = spec.name
             var verifiedDestination = false
             if spec.isEmployerSite == true {
@@ -586,6 +594,23 @@ public final class Scanner: @unchecked Sendable {
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
+}
+
+/// Shared classification for both batched and individual rejections.
+func scanRejectionGroup(_ why: String) -> String? {
+    let group: String
+    if why.hasPrefix("possible scam") { group = "possible scams" }
+    else if why.hasPrefix("closed") { group = "closed or expired" }
+    else if why == "older than your date range" { group = "too old" }
+    else if why == "not open to your state" || why == "hybrid" { group = "outside selected location or work arrangement" }
+    else if why == "not open to US residents" { group = "outside the US" }
+    else if why == "no pay listed" { group = "no pay listed" }
+    else if why == "below your minimum pay" { group = "below minimum pay" }
+    else if why == "not one of your job types" { group = "outside selected job types" }
+    else if why == "no direct company link" { group = "no link to the company's own application" }
+    else if why.hasPrefix("advanced filter:") || ["posting date not stated", "excluded posting phrase", "required posting phrase not found"].contains(why) { group = "excluded by advanced filters" }
+    else { return nil }
+    return group
 }
 
 /// Stable linear-time equivalent of sorting employers by previous search outcome.
