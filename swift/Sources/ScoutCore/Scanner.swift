@@ -28,9 +28,6 @@ func postingMode(_ r: Raw) -> WorkMode? {
     let lower = LowerText(r.desc)
     // A clearly stated mixed schedule takes precedence over a generic remote tag.
     if reMixedSchedule.matches(r.desc) { return .hybrid }
-    // No remote work by itself does not establish a location; evaluate() still
-    // requires a matching state before accepting an on-site posting.
-    if reNoRemote.matches(r.desc) || reRegularOffice.matches(r.desc) { return .office }
 
     if hybridLabel.matches(r.workplace) { return .hybrid }
     if officeLabel.matches(r.workplace.replacingOccurrences(of: "_", with: " ")) { return .office }
@@ -42,6 +39,13 @@ func postingMode(_ r: Raw) -> WorkMode? {
     if titleHybridTag.matches(r.title) { return .hybrid }
     if titleOfficeTag.matches(r.title) { return .office }
     if (lower.contains("hybrid") || lower.contains("days")) && hybridSchedule.matches(r.desc) { return .hybrid }
+    if reRegularOffice.matches(r.desc) { return .office }
+    if reNoRemote.matches(r.desc) {
+        // Federal postings may say "Remote job: No" while offering telework.
+        // That is not enough to infer a specific attendance arrangement.
+        if r.desc.range(of: #"(?i)\btelework (?:eligible|eligibility)\s*:\s*yes\b"#, options: .regularExpression) != nil { return nil }
+        return .office
+    }
     if (lower.contains("office") || lower.contains("site") || lower.contains("person")) && officeRequirement.matches(r.desc) { return .office }
     if reHybridDesc.matches(r.desc) {
         // Commuting distance and temporary remote work alone do not establish a hybrid schedule.
