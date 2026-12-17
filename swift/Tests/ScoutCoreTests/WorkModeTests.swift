@@ -66,6 +66,29 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "on-site", "US-tx"))
     }
 
+    func testStateAwareSearchQueries() {
+        var s = Settings()
+        s.homeState = "GA"
+        s.workModes = [.hybrid, .office]
+        s.categories = [Cat.data, Cat.service]
+        s.extraKeywords = ["claims"]
+        let local = ScanContext(settings: s)
+        XCTAssertEqual(local.localBoardTerms(3), ["claims", "data entry", "customer service"])
+        XCTAssertTrue(local.employerTerms(12).contains("Georgia"))
+        XCTAssertTrue(local.employerTerms(12).contains("GA"))
+        XCTAssertTrue(local.employerTerms(12).contains("claims"))
+        XCTAssertEqual(local.employerTerms(4).count, 4)
+        s.homeState = "TX"
+        let texas = ScanContext(settings: s)
+        XCTAssertTrue(texas.employerTerms(12).contains("Texas"))
+        XCTAssertFalse(texas.employerTerms(12).contains("Georgia"))
+        XCTAssertTrue(local.employerTerms(12).contains("Georgia"))
+        s.workModes = [.remote]
+        let remote = ScanContext(settings: s)
+        XCTAssertFalse(remote.employerTerms(12).contains("Texas"))
+        XCTAssertTrue(remote.employerTerms(12).contains("remote"))
+    }
+
     func testNationwideStateExceptions() {
         XCTAssertEqual(nationwideExcludedStates("Remote - United States except California, New York."), Set(["CA", "NY"]))
         XCTAssertNotNil(locationCheck("Remote - US except CA, NY", remoteFlag: true, state: "GA"))
