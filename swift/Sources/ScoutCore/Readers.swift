@@ -110,9 +110,21 @@ public final class ScanContext: @unchecked Sendable {
     }
 }
 
+/// Match literal custom phrases, including punctuation-bearing skills such as
+/// C++, C# and .NET. Allow spaces and common hyphens between words without
+/// treating user-provided punctuation as executable regular expressions.
 func wordsRegex(_ words: [String]) -> Rx? {
-    let parts = words.map { $0.trimmed }.filter { !$0.isEmpty }.map { NSRegularExpression.escapedPattern(for: $0) }
-    return parts.isEmpty ? nil : Rx("(?i)\\b(" + parts.joined(separator: "|") + ")\\b")
+    let parts = words.map { $0.trimmed }.filter { !$0.isEmpty }.map { word in
+        let tokens = word.split(whereSeparator: { $0.isWhitespace || "-–—‑".contains($0) })
+        guard !tokens.isEmpty else { return NSRegularExpression.escapedPattern(for: word) }
+        // Preserve punctuation at the ends of a literal term (e.g. "-").
+        if word.first.map({ "-–—‑".contains($0) }) == true || word.last.map({ "-–—‑".contains($0) }) == true {
+            return NSRegularExpression.escapedPattern(for: word)
+        }
+        return tokens.map { NSRegularExpression.escapedPattern(for: String($0)) }
+            .joined(separator: #"[\s\-–—‑]+"#)
+    }
+    return parts.isEmpty ? nil : Rx(#"(?i)(?<![\p{L}\p{N}_])(?:"# + parts.joined(separator: "|") + #")(?![\p{L}\p{N}_])"#)
 }
 
 let reStrongRemote = Rx(#"(?i)(fully remote|100% remote|remote position|remote role|remote opportunity|work remotely from anywhere|this (role|position|job) is (a )?(fully )?remote|work[- ]from[- ]home (position|role|opportunity)|remote work from home|position is remote|telecommute)"#)
