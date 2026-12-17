@@ -34,33 +34,38 @@ public final class ScanContext: @unchecked Sendable {
         extra = wordsRegex(st.extraKeywords)
         exclude = wordsRegex(st.excludeWords)
         senior = st.includeSenior
-        // One search word per job type first, then the rest, so short lists still cover every type.
-        var firsts: [String] = [], rest: [String] = []
-        for d in catDefs where cats.contains(d.name) {
-            firsts.append(d.terms[0]); rest.append(contentsOf: d.terms.dropFirst())
+        // Explicit keywords deserve priority. Interleave category terms in display order,
+        // rather than letting the category classifier's specificity order dominate API searches.
+        let selected = Categories.all.compactMap { name in catDefs.first { $0.name == name && cats.contains(name) } }
+        let depth = selected.map { $0.terms.count }.max() ?? 0
+        var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
+        for i in 0..<depth {
+            for def in selected where i < def.terms.count { ordered.append(def.terms[i]) }
         }
-        words = firsts + st.extraKeywords + rest
+        var seen = Set<String>()
+        words = ordered.filter { seen.insert($0.lowercased()).inserted }
     }
 
     func terms(_ max: Int) -> [String] {
-        var out: [String] = []
-        if workModes.contains(.remote) { out.append("remote") }
-        if workModes.contains(.hybrid) { out.append("hybrid") }
-        if workModes.contains(.office) { out.append("on-site") }
-        out = Array(out.prefix(max))
-        var seen = Set(out)
-        let priority = (workModes.contains(.remote) ? ["work from home"] : []) + words.filter { $0 == "call center" || $0 == "contact center" }
-        for w in priority + words where out.count < max && !seen.contains(w.lowercased()) {
-            seen.insert(w.lowercased()); out.append(w)
-        }
-        return out
+        guard max > 0 else { return [] }
+        var arrangements: [String] = []
+        if workModes.contains(.remote) { arrangements.append("remote") }
+        if workModes.contains(.hybrid) { arrangements.append("hybrid") }
+        if workModes.contains(.office) { arrangements.append("on-site") }
+        var seen = Set<String>()
+        return Array((arrangements + words + (workModes.contains(.remote) ? ["work from home"] : []))
+            .filter { seen.insert($0.lowercased()).inserted }.prefix(max))
     }
 
     /// A title's job type using the built-in rules plus your own words.
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
-        if let c = categorize(t, includeSenior: senior) { return c }
-        if let x = extra, x.matches(t), !reSenior.matches(t) { return Cat.extra }
+        if reIntern.matches(t) { return nil }
+        if !senior && reSenior.matches(reNotSenior.replace(t, with: "")) { return nil }
+        if let c = categorize(t, includeSenior: senior), cats.contains(c) { return c }
+        // A custom keyword can match a title belonging to an unselected built-in category.
+        // Exclusions, senior preferences and unpaid/intern filters still take precedence.
+        if let x = extra, x.matches(t) { return Cat.extra }
         return nil
     }
 
