@@ -80,10 +80,10 @@ func combinedPostingLocations(_ primary: String, _ additional: [String]) -> Stri
 }
 
 /// Stop on short or empty pages and respect a known total when supplied.
-func smartRecruitersNextOffset(offset: Int, count: Int, total: Int, pageSize: Int) -> Int? {
+func smartRecruitersNextOffset(offset: Int, count: Int, total: Double, pageSize: Int) -> Int? {
     guard pageSize > 0, count >= pageSize, offset >= 0, offset <= Int.max - count else { return nil }
     let next = offset + count
-    return total > 0 && next >= total ? nil : next
+    return total > 0 && Double(next) >= total ? nil : next
 }
 
 // MARK: - SmartRecruiters
@@ -115,7 +115,7 @@ func smartRecruitersNextOffset(offset: Int, count: Int, total: Int, pageSize: In
                 for c in page where !c["id"].string.trimmed.isEmpty {
                     seen[c["id"].string] = c
                 }
-                if let next = smartRecruitersNextOffset(offset: offset, count: page.count, total: Int(res["totalFound"].double), pageSize: pageSize) {
+                if let next = smartRecruitersNextOffset(offset: offset, count: page.count, total: res["totalFound"].double, pageSize: pageSize) {
                     nextOffsets[q] = next
                 }
             } catch {
