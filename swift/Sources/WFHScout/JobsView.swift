@@ -931,24 +931,6 @@ func payText(_ j: Job, _ mode: String) -> String {
     }
 }
 
-/// A colored circle with the company's initials (no logos, so no trademark issues).
-struct CompanyBadge: View {
-    let name: String
-    var size: CGFloat = 22
-    var body: some View {
-        let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).prefix(2)
-        let initials = words.map { String($0.prefix(1)).uppercased() }.joined()
-        let hue = 0.30 + Double(abs(name.lowercased().unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 360 })) / 360 * 0.32   // greens to blues
-        Text(initials.isEmpty ? "?" : initials)
-            .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(LinearGradient(colors: [Color(hue: hue, saturation: 0.6, brightness: 0.85), Color(hue: hue, saturation: 0.75, brightness: 0.6)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
-            .help(name)
-    }
-}
-
 /// One bar above the job list: sort, grouping, a single Filters button, and chips for every active filter.
 struct FilterBar: View {
     @Binding var query: String

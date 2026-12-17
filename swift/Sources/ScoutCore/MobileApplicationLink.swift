@@ -91,11 +91,23 @@ public struct MobileBrowserPreferences: View {
                 Text("Saves up to 75 in-app launch links locally without query parameters or fragments. Shortened links may not reopen. Turning history off clears this list.")
             }
             Section("Open a site") {
-                TextField("Paste an HTTPS address", text: $address)
+                TextField("Address or bookmark", text: $address)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
+                let options = browserAddressSuggestions(query: address, bookmarks: saved, history: remember ? entries : [], limit: 4)
+                if !address.isEmpty {
+                    ForEach(options) { option in
+                        Button { address = option.url } label: {
+                            VStack(alignment: .leading) {
+                                Label(option.title, systemImage: option.isBookmark ? "bookmark" : "clock")
+                                Text(option.url).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                        }.buttonStyle(.borderless)
+                    }
+                }
                 if let url = parsedApplicationBrowserAddress(address) {
                     MobileApplicationLink("Open " + (url.host ?? "site"), url: url)
-                } else if !address.isEmpty {
+                } else if !address.isEmpty && options.isEmpty {
                     Text("Enter a supported HTTPS address.").font(.caption)
                 }
             }

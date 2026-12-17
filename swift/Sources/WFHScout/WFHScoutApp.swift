@@ -81,81 +81,7 @@ struct WFHScoutApp: App {
     }
 }
 
-func appAccent(_ name: String) -> Color {
-    switch name {
-    case "blue": return .blue
-    case "green": return .green
-    case "teal": return .teal
-    case "mint": return .mint
-    case "cyan": return .cyan
-    case "indigo": return .indigo
-    default: return Color(red: 0.07, green: 0.58, blue: 0.70)   // "ocean": the icon's blue-green
-    }
-}
-
-enum SidebarItem: String, CaseIterable, Identifiable {
-    case today = "Today", jobs = "Jobs", saved = "Saved", sites = "More Job Sites", companies = "My Companies", add = "Add Companies", applied = "Applied", achievements = "Achievements", history = "History", check = "Check a Job"
-    var id: String { rawValue }
-    /// Sidebar sections.
-    static let groups: [(title: String, items: [SidebarItem])] = [
-        ("Find jobs", [.today, .jobs, .saved, .sites, .check]), ("Companies", [.companies]),
-        ("Your progress", [.applied, .achievements]),
-    ]
-    /// One line under the page title saying what the page is for.
-    var subtitle: String {
-        switch self {
-        case .today: return "Your plan, what's coming up and the best new jobs"
-        case .jobs: return "Remote jobs open to you, best first"
-        case .saved: return "Jobs to apply to later and favorite companies"
-        case .sites: return "LinkedIn, Indeed and more, opened in your browser"
-        case .companies: return "Employers checked on every search"
-        case .add: return "Add employers by link, list or bookmarks"
-        case .applied: return "Track where you applied"
-        case .achievements: return "Badges for searching and applying"
-        case .history: return "Your last 30 searches"
-        case .check: return "Paste a text, email or post to spot a scam"
-        }
-    }
-    /// Pages reached from inside another page highlight that page in the sidebar.
-    var sidebarParent: SidebarItem {
-        switch self {
-        case .add: return .companies
-        case .history: return .jobs
-        default: return self
-        }
-    }
-    /// Each page's color in the sidebar.
-    var color: Color {
-        switch self {
-        case .today: return .orange
-        case .jobs: return .blue
-        case .saved: return .teal
-        case .sites: return .cyan
-        case .companies: return .indigo
-        case .add: return .mint
-        case .applied: return .green
-        case .achievements: return .yellow
-        case .history: return .orange
-        case .check: return .pink
-        }
-    }
-    /// Name saved in settings for the start page.
-    var key: String { String(describing: self) }
-    var icon: String {
-        switch self {
-        case .today: return "sun.max"
-        case .jobs: return "briefcase"
-        case .saved: return "bookmark"
-        case .sites: return "safari"
-        case .companies: return "building.2"
-        case .add: return "plus.rectangle.on.rectangle"
-        case .applied: return "checkmark.seal"
-        case .achievements: return "trophy"
-        case .history: return "clock.arrow.circlepath"
-        case .check: return "checkmark.shield"
-        }
-    }
-}
+typealias SidebarItem = PerchPage
 
 /// A large heading at the top of each page: its icon, name and what it's for.
 struct PageHeader: View {
@@ -342,31 +268,47 @@ struct ContentView: View {
 struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if !model.openApplicationJobs.isEmpty {
-                ApplicationWindowMenu()
-                    .padding(.bottom, 3)
+        let stats = model.stats
+        let resume = model.state.resumeName
+        VStack(alignment: .leading, spacing: 9) {
+            if !model.openApplicationJobs.isEmpty { ApplicationWindowMenu() }
+            Button { model.page = .today } label: {
+                PerchProgressSummary(today: stats.today, week: stats.week, goal: model.settings.dailyGoal, streak: stats.streak)
+                    .padding(.vertical, 3).contentShape(Rectangle())
             }
-            if model.state.resumeName.isEmpty {
-                Button { model.pickingResume = true } label: { Label("Add your resume", systemImage: "doc.badge.plus") }
-                    .buttonStyle(.borderless).foregroundStyle(.teal).font(.sCallout.weight(.semibold))
-                    .help("See which jobs fit you. You can also drag your resume file onto this window.")
-            } else {
-                Label(model.state.resumeName, systemImage: "doc.text.fill").font(.sCaption).foregroundStyle(.secondary).lineLimit(1)
-                    .help("Your resume (\(model.state.resumeSkills.count) skills). Replace it from the Search menu or the Jobs page.")
+            .buttonStyle(.plain)
+            .help("Open Today to review your plan and upcoming interviews")
+            Divider()
+            HStack(spacing: 8) {
+                Button { model.pickingResume = true } label: {
+                    Label(resume.isEmpty ? "Add résumé" : resume, systemImage: resume.isEmpty ? "doc.badge.plus" : "doc.text.fill")
+                        .lineLimit(1).truncationMode(.middle).font(.sCallout.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .help(resume.isEmpty ? "Choose a résumé file or drop it onto the window" : "Replace \(resume) · \(model.state.resumeSkills.count) skills")
+                Spacer(minLength: 0)
+                SettingsLink { Label("Settings", systemImage: "gearshape").labelStyle(.iconOnly).frame(width: 24, height: 24) }
+                    .buttonStyle(.borderless).help("Open JobPerch settings")
             }
-            if model.settings.dailyGoal > 0 { GoalRing() }
             HStack(spacing: 6) {
-                Text("\(model.stats.today)").bold(); Text("today").foregroundStyle(.secondary)
-                Text("\(model.stats.week)").bold(); Text("this week").foregroundStyle(.secondary)
-            }.font(.sCaption)
-            if model.stats.streak > 1 { Label("\(model.stats.streak)-day streak", systemImage: "flame.fill").font(.sCaption).foregroundStyle(.orange) }
-            Text(model.state.lastScan.map { "Last search " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never searched yet")
-                .font(.sCaption2).foregroundStyle(.secondary)
-            Text("Version \(AppInfo.version)").font(.sCaption2).foregroundStyle(.tertiary)
+                Button { model.page = .history } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: model.progress.running ? "magnifyingglass" : "clock.arrow.circlepath")
+                        if model.progress.running { Text("Searching…") }
+                        else if let date = model.state.lastScan { Text(date, format: .relative(presentation: .numeric, unitsStyle: .abbreviated)) }
+                        else { Text("History") }
+                    }.lineLimit(1)
+                }.buttonStyle(.plain)
+                .help(model.state.lastScan.map { "Last search \($0.formatted()). Open search history." } ?? "Open search history")
+                .accessibilityLabel("Search history")
+                Spacer(minLength: 0)
+                Text("v\(AppInfo.version)").fixedSize().help("JobPerch \(AppInfo.version)")
+            }.font(.sCaption).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 16)
+        .padding(.horizontal, 10).padding(.bottom, 10)
     }
 }
 
@@ -558,31 +500,6 @@ func categoryColor(_ c: String) -> Color {
     case Cat.it, Cat.tech, Cat.ai: return Color(red: 0.25, green: 0.4, blue: 0.85)
     case Cat.education, Cat.translation, Cat.writing: return Color(red: 0.75, green: 0.55, blue: 0.1)
     default: return .gray
-    }
-}
-
-/// Today's progress toward your daily goal, as a ring.
-struct GoalRing: View {
-    @Environment(AppModel.self) private var model
-    var body: some View {
-        let goal = model.settings.dailyGoal, done = model.stats.today
-        let f = min(Double(done) / Double(max(goal, 1)), 1)
-        HStack(spacing: 10) {
-            ZStack {
-                Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 6)
-                Circle().trim(from: 0, to: f)
-                    .stroke(AngularGradient(colors: [.teal, .green, .teal], center: .center), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.spring, value: f)
-                Image(systemName: done >= goal ? "checkmark" : "target").font(.sCaption.bold()).foregroundStyle(done >= goal ? Color.green : .secondary)
-            }
-            .frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(done >= goal ? "Goal met!" : "\(done) of \(goal) today").font(.sCallout.bold())
-                Text(done >= goal ? "Nice work" : "Daily goal").font(.sCaption).foregroundStyle(.secondary)
-            }
-        }
-        .help("Your daily application goal. Change it in Settings › Comfort & data.")
     }
 }
 

@@ -2,7 +2,7 @@
 
 Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ simulator. Run with Command-R. For a physical device, select your signing team and a unique bundle identifier in Signing & Capabilities. The bundle ID is provisional.
 
-The universal target uses tabs at compact widths and a sidebar at regular widths. It links the local ScoutCore package used by the Mac app. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
+The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
 ## Mac feature parity roadmap
 
@@ -12,21 +12,25 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 |---|---|
 | Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
 | Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
-| Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, deadlines, follow-ups and weekly report implemented; apply plan and deeper insights remain |
+| Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, daily picks, deadlines, follow-ups, weekly report, history and market insights implemented |
 | Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls and More Job Sites implemented. Advanced management remains |
 | Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |
-| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, editable answers and shared cover notes implemented. Mac session, draft workspace, download and tracker controls remain |
+| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, local address suggestions, editable per-job drafts and shared cover notes implemented. Mac session, draft workspace, download and tracker controls remain |
 | Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Job alert editing and scan completion notifications implemented. Scheduled reminders remain |
-| Full settings, data backup/restore, accessibility and customization | Partial; remaining |
+| Full settings, data backup/restore, accessibility and customization | Start page, theme, accent and job cards implemented. Backup, restore and additional preferences remain |
 | Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
 
 Before paying for distribution, require successful current Mac and mobile CI, essential parity implementation, a stable bundle identifier and a documented device-test plan. Physical-device testing and signing remain separate.
 
 ## Where to find features
 
-Open Today → Tools → More Job Sites for browser searches. Saved contains job alerts and the application queue. Profile contains browser preferences. Jobs keeps search, save, export and filter actions in two compact rows. Search preferences include completion notifications and sound.
+Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bottom sidebar button. Saved contains job alerts and the application queue. Settings contains browser preferences and the résumé profile. Jobs keeps search, save, export and filter actions in two compact rows. Search preferences include completion notifications and sound.
 
 ## Device checks before distribution
+
+- Switch between sidebar and compact widths. Check page icons, counts, appearance and start page after relaunch. Compare two jobs from different lists and remove one.
+- Combine a keyword with Only new jobs, hourly pay and Hide closed jobs. Clear the filters and confirm the original list returns. Open a prior scan and confirm the current results stay unchanged.
+- Set an achievement goal, favorite a company and add application notes. Check Today and Achievements. Open an application from Drafts, then close it and verify the edits remain.
 
 - Allow notifications, finish a search and compare the reported totals with the unfiltered list. Check a repeat with no new jobs, a stopped search and denied notification permission.
 - Create overlapping alerts, pause one, edit its title phrases and confirm a new job counts only once on Today. Verify NEW badges, filtering and saved snapshot pins.
@@ -37,7 +41,7 @@ Open Today → Tools → More Job Sites for browser searches. Saved contains job
 - Save, rename and filter a search snapshot; export all and filtered jobs in each format. Verify pull-to-search confirmation and Reduce Motion.
 - Paste a sample résumé, sort by match, and try title:"customer service" -sales and skill:Excel.
 - Mark a job applied, add notes, mark a follow-up and set an interview. Verify badges and saved data after relaunch.
-- Compare two saved snapshots, pick a baseline, filter additions and check the export contains just visible jobs.
+- Compare two saved snapshots, pick a baseline, filter added, missing, changed and common jobs and check the filtered export contains just visible jobs.
 - From Saved, open the queue. Review a draft, save a template and open a listing. Verify Done returns to the job, external opening works, and history starts off. Test bookmarking, pinning, clearing history and relaunch.
 - Check interview calendar export in Calendar and compare two offers. Confirm a newly tracked job leaves the queue.
 - Confirm removal of an application and removal of the profile. Check Dynamic Type and VoiceOver.

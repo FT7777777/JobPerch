@@ -40,7 +40,9 @@ final class MobileModel {
     var progress = ScanProgress()
     var state = AppState()
     var revision = 0
+    var newCount = 0
     var resultRevision = 0
+    var comparison: [Job] = []
     var results: [Job] = []
     var companies: [Company] = []
     var badges: [Achievement] = []
@@ -85,7 +87,7 @@ final class MobileModel {
         state = snapshot
         companies = store.companies
         if profileChanged { matcher = snapshot.resumeProfile.map(ResumeMatcher.init) }
-        if reloadResults { results = store.results }
+        if reloadResults { results = store.results; newCount = results.lazy.filter(\.isNew).count }
         if reloadResults || profileChanged { resultRevision += 1 }
         revision += 1
         if updateAlerts { refreshAlerts() }
@@ -185,62 +187,229 @@ final class MobileModel {
     }
 }
 
-private enum SectionChoice: String, CaseIterable, Identifiable {
-    case today = "Today", jobs = "Jobs", saved = "Saved", applied = "Applied", badges = "Badges", profile = "Profile"
-    var id: String { rawValue }
-    var icon: String {
-        switch self {
-        case .today: return "sun.max"
-        case .jobs: return "magnifyingglass"
-        case .saved: return "bookmark"
-        case .applied: return "paperplane"
-        case .badges: return "medal"
-        case .profile: return "person.crop.circle"
-        }
-    }
-}
+private typealias SectionChoice = PerchPage
 
 private struct MobileHome: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(MobileModel.self) private var model
     @State private var section: SectionChoice? = .today
+    @State private var settingsOpen = false
+    @State private var column: NavigationSplitViewColumn = .detail
+    @State private var started = false
 
     var body: some View {
-        if width == .regular {
-            NavigationSplitView {
-                List(SectionChoice.allCases, selection: $section) { item in
-                    Label(item.rawValue, systemImage: item.icon).tag(item)
-                }.navigationTitle("JobPerch")
-            } detail: {
-                NavigationStack { page(section ?? .jobs) }.id(section)
-            }
-        } else {
-            TabView {
-                ForEach(SectionChoice.allCases) { item in
-                    NavigationStack { page(item) }
-                        .tabItem { Label(item.rawValue, systemImage: item.icon) }
+        let settings = model.state.settings
+        NavigationSplitView(preferredCompactColumn: $column) {
+            List(selection: $section) {
+                ForEach(PerchPage.groups, id: \.title) { group in
+                    Section(group.title) {
+                        ForEach(group.items) { item in
+                            NavigationLink(value: item) {
+                                Label { Text(item.rawValue) } icon: {
+                                    Image(systemName: item.icon).foregroundStyle(.white)
+                                        .frame(width: 30, height: 30)
+                                        .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
+                                }
+                            }.badge(count(item))
+                        }
+                    }
+                }
+                Section {
+                    if let stats = model.stats {
+                        Button { section = .today; column = .detail } label: {
+                            PerchProgressSummary(today: stats.today, week: stats.week, goal: settings.dailyGoal, streak: stats.streak)
+                        }.buttonStyle(.plain)
+                    }
+                    Button { settingsOpen = true } label: { Label("Settings", systemImage: "gearshape") }
+                }
+            }.navigationTitle("JobPerch")
+        } detail: {
+            NavigationStack {
+                VStack(spacing: 0) {
+                    if model.progress.running {
+                        SearchProgressPanel(progress: model.progress, stop: { model.scanner.stop() })
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                    }
+                    page(section ?? .today)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItem(placement: .principal) {
+                                let item = section ?? .today
+                                HStack(spacing: 8) {
+                                    Image(systemName: item.icon).foregroundStyle(.white)
+                                        .frame(width: 30, height: 30).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(item.rawValue).font(.headline)
+                                        if width == .regular { Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                                    }
+                                }
+                            }
+                        }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { settingsOpen = true } label: { Label("Settings", systemImage: "gearshape") }
+                    }
+                    if width == .compact {
+                        ToolbarItemGroup(placement: .bottomBar) {
+                            ForEach([PerchPage.today, .jobs, .saved, .applied]) { item in
+                                Button { section = item } label: {
+                                    VStack(spacing: 2) {
+                                        Image(systemName: item.icon)
+                                        Text(item.rawValue).font(.caption2)
+                                    }.frame(minWidth: 44, minHeight: 44)
+                                }.tint(section == item ? appAccent(settings.accent) : Color.secondary)
+                                .accessibilityAddTraits(section == item ? .isSelected : [])
+                                Spacer()
+                            }
+                            Button { column = .sidebar } label: { Label("All pages", systemImage: "sidebar.left") }
+                        }
+                    }
+                }
+            }.id(section)
+        }
+        .onAppear {
+            guard !started else { return }
+            started = true
+            section = PerchPage.groups.flatMap(\.items).first { $0.key == settings.startPage } ?? .today
+        }
+        .sheet(isPresented: $settingsOpen) {
+            NavigationStack {
+                ProfilePage().toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { settingsOpen = false } }
                 }
             }
         }
+        .tint(appAccent(settings.accent))
+        .preferredColorScheme(settings.appearance == "dark" ? .dark : settings.appearance == "light" ? .light : nil)
     }
 
-    @ViewBuilder func page(_ item: SectionChoice) -> some View {
-        VStack(spacing: 0) {
-            if model.progress.running {
-                SearchProgressPanel(progress: model.progress, stop: { model.scanner.stop() })
-                    .padding(.horizontal, 12).padding(.vertical, 8)
+    private func count(_ item: PerchPage) -> Int {
+        switch item {
+        case .jobs: return model.progress.running ? 0 : model.newCount
+        case .saved: return model.state.savedJobs.count
+        case .applied: return model.state.tracker.values.filter { $0.needsFollowUp() }.count
+        default: return 0
+        }
+    }
+
+    @ViewBuilder private func page(_ item: PerchPage) -> some View {
+        switch item {
+        case .today: MobileTodayPage()
+        case .jobs, .saved, .applied: JobsPage(section: item)
+        case .sites: MoreJobSites(keywords: model.state.settings.siteKeywords, days: model.state.settings.siteDays)
+        case .companies, .add: MobileCompaniesPage()
+        case .check: MobileScamPage()
+        case .achievements: BadgePage()
+        case .history: MobileHistory()
+        }
+    }
+}
+
+private struct MobileInsights: View {
+    @Environment(MobileModel.self) private var model
+    @State private var report: MarketInsights?
+    var body: some View {
+        List {
+            if model.progress.running { Text("Insights will appear after the search finishes.") }
+            else if let report, report.total > 0 {
+                Section("\(report.total) jobs") {
+                    LabeledContent("Median listed pay", value: hourlyText(report.medianPay))
+                    LabeledContent("Health insurance", value: "\(report.healthShare)%")
+                    LabeledContent("No degree required", value: "\(report.noDegreeShare)%")
+                    LabeledContent("Quick applications", value: "\(report.quickShare)%")
+                }
+                Section("Job types") {
+                    ForEach(report.types) { item in
+                        DisclosureGroup("\(item.category) · \(item.jobs)") {
+                            LabeledContent("New", value: "\(item.newJobs)")
+                            LabeledContent("Median of \(item.withPay) listed rates", value: hourlyText(item.medianPay))
+                            LabeledContent("Quick applications", value: "\(item.quickApply)")
+                            LabeledContent("Health insurance", value: "\(item.healthInsurance)")
+                        }
+                    }
+                }
+                if !report.topPayers.isEmpty {
+                    Section("Highest median listed pay") {
+                        ForEach(report.topPayers) { item in
+                            LabeledContent("\(item.company) · \(item.jobs)", value: hourlyText(item.medianPay))
+                        }
+                    }
+                }
+            } else if report == nil { ProgressView() }
+            else { Text("Run a search to see job market insights.") }
+        }.navigationTitle("Market insights")
+        .task(id: model.resultRevision) {
+            let jobs = model.results
+            report = nil
+            let next = await Task.detached { marketInsights(jobs) }.value
+            if !Task.isCancelled { report = next }
+        }
+    }
+}
+
+private struct MobileHistory: View {
+    @Environment(MobileModel.self) private var model
+    @State private var entries: [HistoryEntry] = []
+    var body: some View {
+        List(entries) { entry in
+            NavigationLink { JobsPage(section: .jobs, history: entry) } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(entry.started.formatted()).font(.headline)
+                    Text("\(entry.found) jobs · \(entry.new) new" + (entry.stopped ? " · Stopped" : ""))
+                    Text("\(entry.companies) companies · \(entry.boards) boards").font(.caption).foregroundStyle(.secondary)
+                }
             }
-            switch item {
-            case .today: MobileTodayPage()
-            case .profile: ProfilePage()
-            case .badges: BadgePage()
-            default: JobsPage(section: item)
+        }
+        .overlay { if entries.isEmpty { ContentUnavailableView("No searches yet", systemImage: PerchPage.history.icon) } }
+        .task(id: model.resultRevision) {
+            let store = model.store
+            entries = await Task.detached { store.history() }.value
+        }
+        .navigationTitle("History")
+    }
+}
+
+private struct DailyPlan: View {
+    @Environment(MobileModel.self) private var model
+    let limit: Int
+    let quick: Bool
+    @State private var picks: [Job] = []
+    @State private var loading = true
+    var body: some View {
+        Section(quick ? "Today’s quick picks" : "Today’s picks") {
+            if loading { Text("Choosing jobs…").foregroundStyle(.secondary) }
+            else if picks.isEmpty { Text("No eligible picks right now.").foregroundStyle(.secondary) }
+            ForEach(picks, id: \.id) { job in
+                NavigationLink { JobPage(job: job) } label: {
+                    HStack {
+                        CompanyBadge(name: job.company, size: 34)
+                        VStack(alignment: .leading) {
+                            Text(job.title).font(.headline)
+                            Text(job.company).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
+        }.task(id: model.revision) {
+            let state = model.state, jobs = model.results, matcher = model.matcher
+            let now = Date(), count = limit, fast = quick
+            let selection = await Task.detached {
+                bestJobs(jobs, limit: count, include: { job in
+                    state.hidden[job.id] == nil && state.tracker[job.id] == nil && state.applied[job.id] == nil &&
+                        dailyPickEligible(job, quickOnly: fast, now: now)
+                }, score: { job in
+                    dailyPickScore(job, verified: verification(job) != nil, favorite: state.isFavorite(job.company),
+                                   match: matcher?.match(job).percent, resumeSkills: state.resumeSkills)
+                })
+            }.value
+            if !Task.isCancelled { picks = selection; loading = false }
         }
     }
 }
 
 private struct MobileTodayPage: View {
+    @AppStorage("jobperch.focusBadge") private var focus = ""
     @Environment(MobileModel.self) private var model
     var body: some View {
         let stats = model.stats
@@ -301,13 +470,24 @@ private struct MobileTodayPage: View {
                     NavigationLink { JobPage(job: entry.job) } label: { Label("Follow up · " + entry.job.company, systemImage: "arrow.turn.up.right") }
                 }
             }
-            Section("Tools") {
-                NavigationLink { MobileWeekPage() } label: { Label("Weekly report", systemImage: "chart.bar") }
-                NavigationLink { MobileScamPage() } label: { Label("Check a job or offer", systemImage: "checkmark.shield") }
-                NavigationLink { MobileCompaniesPage() } label: { Label("Employers & discovery", systemImage: "building.2") }
-                NavigationLink { MoreJobSites(keywords: model.state.settings.siteKeywords, days: model.state.settings.siteDays) } label: {
-                    Label("More Job Sites", systemImage: "safari")
+            if !model.progress.running && !model.results.isEmpty && (goal == 0 || today < goal) {
+                DailyPlan(limit: goal > 0 ? goal - today : 5, quick: model.state.settings.lowEnergy || (model.state.energyLog[key] ?? 0) >= 4)
+            }
+            if let goalBadge = model.badges.first(where: { $0.id == focus }) {
+                Section(goalBadge.unlocked == nil ? "Achievement goal" : "Goal achieved") {
+                    NavigationLink { BadgePage() } label: {
+                        VStack(alignment: .leading) {
+                            Label(goalBadge.name, systemImage: "trophy.fill").font(.headline)
+                            Text(goalBadge.desc).font(.caption)
+                            ProgressView(value: Double(min(goalBadge.have, goalBadge.goal)), total: Double(max(1, goalBadge.goal)))
+                        }
+                    }
                 }
+            }
+            Section("Tools") {
+                NavigationLink { MobileInsights() } label: { Label("Market insights", systemImage: "chart.line.uptrend.xyaxis") }
+                NavigationLink { MobileWeekPage() } label: { Label("Weekly report", systemImage: "chart.bar") }
+                NavigationLink { MobileHistory() } label: { Label("History", systemImage: PerchPage.history.icon) }
                 NavigationLink { MobileBoardsPage() } label: { Label("Job boards", systemImage: "globe") }
             }
         }.navigationTitle("Today")
@@ -393,7 +573,7 @@ private struct MobileCompaniesPage: View {
                 }
             }
         }
-        .navigationTitle("Employers")
+        .navigationTitle("My Companies")
         .searchable(text: $query, prompt: "Company or industry")
     }
 }
@@ -489,7 +669,96 @@ private struct MobileScamPage: View {
                     Text("This is a screening aid, not proof that a job is legitimate.").font(.caption).foregroundStyle(.secondary)
                 }
             }
-        }.navigationTitle("Scam check")
+        }.navigationTitle("Check a Job")
+    }
+}
+
+private struct MobileJobCard: View {
+    @Environment(MobileModel.self) private var model
+    let job: Job
+    let percent: Int?
+    let showNew: Bool
+    var body: some View {
+        let settings = model.state.settings
+        let saved = model.state.savedJobs[job.id] != nil
+        let tint: Color = model.state.tracker[job.id] != nil ? .green : saved ? .teal : showNew && job.isNew ? .accentColor : .secondary
+        let compared = model.comparison.contains { $0.id == job.id }
+        let favorite = model.state.isFavorite(job.company)
+        VStack(alignment: .leading, spacing: settings.compactRows ? 2 : 8) {
+            NavigationLink { JobPage(job: job) } label: {
+                HStack(alignment: .top, spacing: 10) {
+                    if settings.showCompanyBadges { CompanyBadge(name: job.company, size: settings.compactRows ? 30 : 40) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(job.title).font(settings.compactRows ? .headline : .title3.bold()).lineLimit(settings.compactRows ? 2 : 3).accessibilityAddTraits(.isHeader)
+                        HStack {
+                            Text(job.company).font(.subheadline.bold()).foregroundStyle(.tint)
+                            if favorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
+                            if showNew && job.isNew { NewListingBadge() }
+                        }
+                        Text([job.workMode.rawValue, settings.showLocation ? job.location : "", settings.showPay ? job.pay : ""]
+                            .filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
+                        HStack {
+                            if settings.showStars && job.stars > 0 { Label(job.stars.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill") }
+                            if settings.showApplyTime && job.applyMins > 0 { Label("~\(job.applyMins) min", systemImage: "clock") }
+                            if let percent { Text("\(percent)% match").bold() }
+                        }
+                        if let closes = job.closes {
+                            Text(closes < Date() ? "Closed" : "Closes " + closes.formatted(date: .abbreviated, time: .omitted))
+                        }
+                        if let tracked = model.state.tracker[job.id] { Label(tracked.status, systemImage: "checkmark.circle") }
+                    }.font(.caption)
+                }
+            }
+            HStack(spacing: 12) {
+                if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
+                    MobileApplicationLink("Apply", url: url)
+                }
+                Spacer()
+                Group {
+                    Button { model.toggleSave(job) } label: { Label(saved ? "Unsave" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark") }
+                    Button {
+                        if compared { model.comparison.removeAll { $0.id == job.id } }
+                        else if model.comparison.count < 3 { model.comparison.append(job) }
+                    } label: { Label(compared ? "Remove from comparison" : "Compare", systemImage: compared ? "checkmark.circle.fill" : "plus.circle") }
+                    .disabled(!compared && model.comparison.count >= 3)
+                    Button {
+                        let name = job.company.trimmingCharacters(in: .whitespaces).lowercased()
+                        model.change { state in
+                            if favorite { state.favoriteCompanies.removeAll { $0 == name } }
+                            else { state.favoriteCompanies.append(name); state.bump(Counter.favorited) }
+                        }
+                    } label: { Label(favorite ? "Unfavorite company" : "Favorite company", systemImage: favorite ? "heart.fill" : "heart") }
+                }.labelStyle(.iconOnly).frame(minWidth: 36, minHeight: 44)
+            }.buttonStyle(.borderless)
+        }
+        .padding(settings.compactRows ? 8 : 12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(compared ? Color.accentColor : tint.opacity(0.32), lineWidth: compared ? 2 : 1))
+    }
+}
+
+private struct MobileComparison: View {
+    @Environment(MobileModel.self) private var model
+    var body: some View {
+        let jobs = model.comparison
+        let rows = compareJobs(jobs, matches: jobs.map { model.matcher?.match($0).percent },
+                               myWPM: model.state.settings.myWPM, myKPH: model.state.settings.myKPH)
+        List {
+            ForEach(jobs, id: \.id) { job in
+                NavigationLink(job.company + " · " + job.title) { JobPage(job: job) }
+                    .swipeActions { Button("Remove", role: .destructive) { model.comparison.removeAll { $0.id == job.id } } }
+            }
+            ForEach(rows) { row in
+                Section(row.label) {
+                    ForEach(jobs.indices, id: \.self) { i in
+                        LabeledContent(jobs[i].company) {
+                            if row.best.contains(i) { Image(systemName: "star.fill").foregroundStyle(.green).accessibilityLabel("Best") }
+                            Text(row.values[i])
+                        }
+                    }
+                }
+            }
+        }.navigationTitle("Compare jobs")
     }
 }
 
@@ -497,8 +766,17 @@ private struct JobsPage: View {
     @Environment(MobileModel.self) private var model
     let section: SectionChoice
     @State private var query = ""
+    @State private var showingHistory = false
     @State private var showingOptions = false
-    @State private var bestFirst = false
+    var history: HistoryEntry? = nil
+    @State private var order = ListingOrder.original
+    @State private var filters = ResultFilters()
+    @State private var newOnly = false
+    @State private var hideClosed = false
+    private var refined: Bool { newOnly || hideClosed || minimum > 0 || filters != ResultFilters() || !query.isEmpty }
+    private func clear() {
+        query = ""; minimum = 0; order = .original; filters = ResultFilters(); newOnly = false; hideClosed = false
+    }
 
     @State private var minimum = 0
     @State private var rows: [JobResultIndex.Row] = []
@@ -511,7 +789,10 @@ private struct JobsPage: View {
     private struct Request: Equatable {
         let revision: Int
         let query: String
-        let bestFirst: Bool
+        let order: ListingOrder
+        let filters: ResultFilters
+        let newOnly: Bool
+        let hideClosed: Bool
         let minimum: Int
         let waiting: Bool
     }
@@ -527,13 +808,15 @@ private struct JobsPage: View {
                 switch section {
                 case .saved: source = model.state.savedJobs.values.sorted { $0.saved > $1.saved }.map(\.job)
                 case .applied: source = model.state.tracker.values.sorted { $0.applied > $1.applied }.map(\.job)
-                default: source = model.results
+                default: source = history?.jobs ?? model.results
                 }
                 index = JobResultIndex(source, profile: model.state.resumeProfile)
                 indexedRevision = request.revision
             }
             guard let index else { return }
-            let found = try await index.results(query: request.query, bestFirst: request.bestFirst, minimum: request.minimum)
+            let found = try await index.results(query: request.query, bestFirst: false, minimum: request.minimum,
+                                                order: request.order, filters: request.filters,
+                                                newOnly: request.newOnly, hideClosed: request.hideClosed)
             try Task.checkCancellation()
             lastFilteredQuery = request.query
             rows = found
@@ -546,10 +829,47 @@ private struct JobsPage: View {
         }
     }
 
+    private var filterMenu: some View {
+        Menu {
+            if model.matcher != nil {
+                Picker("Minimum match", selection: $minimum) {
+                    Text("Any").tag(0)
+                    ForEach([50, 60, 70, 75, 80, 90], id: \.self) { Text("\($0)%").tag($0) }
+                }
+            }
+            Picker("Sort by", selection: $order) {
+                ForEach(ListingOrder.allCases.filter { $0 != .match || model.matcher != nil }, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            Toggle("Only new jobs", isOn: $newOnly)
+            Toggle("Hide closed jobs", isOn: $hideClosed)
+            Toggle("Pay listed", isOn: $filters.knownPayOnly)
+            Toggle("Direct application link", isOn: $filters.directLinkOnly)
+            Toggle("Entry level", isOn: $filters.entryLevelOnly)
+            Toggle("Equipment provided", isOn: $filters.equipmentProvidedOnly)
+            Picker("Posted within", selection: $filters.postedWithinDays) {
+                Text("Any time").tag(0)
+                ForEach([1,3,7,14,30], id: \.self) { Text("\($0) days").tag($0) }
+            }
+            Picker("Minimum hourly pay", selection: $filters.minHourlyPay) {
+                Text("Any").tag(0.0)
+                ForEach([15,20,25,30,40,50], id: \.self) { Text("$\($0)").tag(Double($0)) }
+            }
+            Button("Clear filters") { clear() }
+            if section == .jobs && history == nil {
+                Button("Search options") { showingOptions = true }
+                if !model.progress.message.isEmpty { Text(model.progress.message) }
+                if model.state.settings.pullSearchSensitivity != .off { Text("Pull down to repeat the search.") }
+            }
+        } label: {
+            Label(minimum > 0 ? "\(minimum)%+" : "Filters", systemImage: refined || order != .original ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .frame(minHeight: 44)
+        }
+    }
+
     var body: some View {
-        let waiting = section == .jobs && model.progress.running
+        let waiting = history == nil && section == .jobs && model.progress.running
         let request = Request(revision: section == .jobs ? model.resultRevision : model.revision, query: query,
-                              bestFirst: model.matcher != nil && bestFirst, minimum: model.matcher == nil ? 0 : minimum, waiting: waiting)
+                              order: order, filters: filters, newOnly: newOnly, hideClosed: hideClosed, minimum: model.matcher == nil ? 0 : minimum, waiting: waiting)
         Group {
         if waiting {
             SearchWaitingView()
@@ -557,14 +877,21 @@ private struct JobsPage: View {
         List {
             if section == .jobs {
                 HStack(spacing: 8) {
-                    Button { showingOptions = true } label: {
-                        Label("Search", systemImage: "magnifyingglass").font(.headline)
-                    }.buttonStyle(.borderedProminent).accessibilityHint("Choose options and start a job search")
+                    if history == nil {
+                        Button { model.search(model.store.settings) } label: {
+                            Text(model.state.settings.searchButtonTitle).font(.subheadline.bold()).lineLimit(2)
+                        }.buttonStyle(.borderedProminent)
+                        Button { showingOptions = true } label: { Label("Options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        Button { showingHistory = true } label: { Label("History", systemImage: PerchPage.history.icon) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                    }
                     Spacer(minLength: 0)
-                    SearchResultsActions(directory: model.store.dir, all: model.results,
+                    SearchResultsActions(directory: model.store.dir, all: history?.jobs ?? model.results,
                                          visible: published == request && !filtering ? rows.map(\.job) : nil)
                         .labelStyle(.iconOnly).imageScale(.large)
                 }
+            }
+            if !model.comparison.isEmpty {
+                NavigationLink("Compare jobs (\(model.comparison.count)/3)") { MobileComparison() }
             }
             if section == .saved {
                 AlertLink()
@@ -587,62 +914,21 @@ private struct JobsPage: View {
                     }.accessibilityLabel("Clear \(query)")
                 }
                 SearchShortcutsMenu(query: $query).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
-                Menu {
-                    if model.matcher != nil {
-                        Toggle("Best matches first", isOn: $bestFirst)
-                        Picker("Minimum match", selection: $minimum) {
-                            Text("Any").tag(0)
-                            ForEach([50, 60, 70, 75, 80, 90], id: \.self) { Text("\($0)%").tag($0) }
-                        }
-                    }
-                    Button("Only new jobs") { query = "is:new -is:expired" }
-                    Button("Clear filters") { query = ""; minimum = 0; bestFirst = false }
-                    if section == .jobs {
-                        Button("Search options") { showingOptions = true }
-                        if !model.progress.message.isEmpty { Text(model.progress.message) }
-                        if model.state.settings.pullSearchSensitivity != .off { Text("Pull down to repeat the search.") }
-                    }
-                } label: {
-                    Label(minimum > 0 ? "\(minimum)%+" : "Filters", systemImage: bestFirst || minimum > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                        .frame(minHeight: 44)
-                }
+                filterMenu
             }.buttonStyle(.borderless).listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             if rows.isEmpty && !filtering && published == request {
-                if !query.isEmpty || minimum > 0 {
-                    Button("Clear search and minimum match") {
-                        query = ""
-                        minimum = 0
-                    }
+                if refined {
+                    Button("Clear filters") { clear() }
                 }
-                ContentUnavailableView(query.isEmpty && minimum == 0 ? "No jobs here yet" : "No matching jobs",
+                ContentUnavailableView(!refined ? "No jobs here yet" : "No matching jobs",
                                        systemImage: section.icon,
-                                       description: Text(query.isEmpty && minimum == 0 ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
+                                       description: Text(!refined ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
             }
             ForEach(published == request ? rows : []) { row in
                 let job = row.job
-                NavigationLink {
-                    JobPage(job: job)
-                } label: {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(job.title).font(.headline)
-                        Text(job.company).font(.subheadline.bold()).foregroundStyle(.teal)
-                        Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(.secondary)
-                        HStack {
-                            if job.isNew && section == .jobs { NewListingBadge() }
-                            if job.applyMins > 0 { Label("~\(job.applyMins) min", systemImage: "clock") }
-                            if let closes = job.closes {
-                                Text(closes < Date() ? "Closed" : "Closes " + closes.formatted(date: .abbreviated, time: .omitted))
-                            }
-                        }.font(.caption)
-                        if let percent = row.percent {
-                            Text("\(percent)% résumé match").font(.caption.bold())
-                        }
-                        if let tracked = model.state.tracker[job.id] {
-                            Label(tracked.status, systemImage: "checkmark.circle").font(.caption)
-                        }
-                    }.padding(.vertical, 4)
-                }
+                MobileJobCard(job: job, percent: row.percent, showNew: section == .jobs)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowSeparator(.hidden).listRowBackground(Color.clear)
                 .swipeActions {
                     Button(model.state.savedJobs[job.id] == nil ? "Save" : "Unsave") {
                         model.toggleSave(job)
@@ -650,16 +936,17 @@ private struct JobsPage: View {
                 }
             }
         }
-        .modifier(PullToSearch(enabled: section == .jobs && model.state.settings.pullSearchSensitivity != .off))
+        .modifier(PullToSearch(enabled: history == nil && section == .jobs && model.state.settings.pullSearchSensitivity != .off))
         .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         }
         }
         .task(id: request) { await update(request) }
-        .navigationTitle(section.rawValue)
+        .navigationTitle(history?.started.formatted() ?? section.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: model.matcher == nil) { _, absent in
-            if absent { minimum = 0; bestFirst = false }
+            if absent { minimum = 0; if order == .match { order = .original } }
         }
+        .navigationDestination(isPresented: $showingHistory) { MobileHistory() }
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }
@@ -1103,7 +1390,7 @@ private struct BadgePage: View {
                     }
                 }.padding(.vertical, 4)
             }
-        }.navigationTitle("Badges")
+        }.navigationTitle("Achievements")
             .searchable(text: $query, prompt: "Search badges")
     }
 
@@ -1121,8 +1408,30 @@ private struct BadgePage: View {
 private struct ProfilePage: View {
     @Environment(MobileModel.self) private var model
     @State private var draft = ""
+    private func setting<T>(_ path: WritableKeyPath<ScoutCore.Settings, T>) -> Binding<T> {
+        Binding(get: { model.state.settings[keyPath: path] }, set: { value in model.change { $0.settings[keyPath: path] = value } })
+    }
     var body: some View {
         Form {
+            Section("Appearance") {
+                Picker("Start page", selection: setting(\.startPage)) {
+                    ForEach(PerchPage.groups.flatMap(\.items)) { Text($0.rawValue).tag($0.key) }
+                }
+                Picker("Appearance", selection: setting(\.appearance)) {
+                    ForEach(["system","light","dark"], id: \.self) { Text($0.capitalized).tag($0) }
+                }
+                Picker("Accent", selection: setting(\.accent)) {
+                    ForEach(["ocean","blue","green","teal","mint","cyan","indigo"], id: \.self) { Text($0.capitalized).tag($0) }
+                }
+                DisclosureGroup("Job cards") {
+                    Toggle("Compact rows", isOn: setting(\.compactRows))
+                    Toggle("Company initials", isOn: setting(\.showCompanyBadges))
+                    Toggle("Ratings", isOn: setting(\.showStars))
+                    Toggle("Pay", isOn: setting(\.showPay))
+                    Toggle("Location", isOn: setting(\.showLocation))
+                    Toggle("Application time", isOn: setting(\.showApplyTime))
+                }
+            }
             NavigationLink("Application browser and history") { MobileBrowserPreferences() }
             if let profile = model.state.resumeProfile {
                 Section("Current match profile") {
@@ -1157,7 +1466,7 @@ private struct ProfilePage: View {
                 Text("Matching runs on this device. Only the extracted profile is saved. Jobs and progress stay on this device.").font(.footnote)
             }
             Text("JobPerch \(AppInfo.version)")
-        }.navigationTitle("Profile")
+        }.navigationTitle("Settings")
     }
 }
 
@@ -1190,13 +1499,17 @@ private struct ApplicationDrafts: View {
     @Environment(MobileModel.self) private var model
     let job: Job
     @State private var copied = ""
+    @State private var edits: [String: String] = [:]
     @State private var cover = ""
     var body: some View {
         let settings = model.state.settings
         let context = AnswerContext(job: job, profile: model.state.resumeProfile, details: settings.myDetails)
         List {
-            Text("Review every draft for accuracy before copying. Cover edits last until you leave this page. Saved answer templates apply to every job.")
+            Text("Review every draft for accuracy before copying. Edits last until you leave this page. Saved answer templates apply to every job.")
                 .font(.footnote).foregroundStyle(.secondary)
+            if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
+                MobileApplicationLink("Open application · " + job.company, url: url)
+            }
             Section("Cover note") {
                 TextEditor(text: $cover).frame(minHeight: 220)
                 Button(copied == "cover" ? "Copied" : "Copy cover note") {
@@ -1209,11 +1522,16 @@ private struct ApplicationDrafts: View {
                 ForEach(applicationQuestions) { question in
                     DisclosureGroup(question.question) {
                         let answer = fillAnswer(question, saved: settings.answers[question.key], context)
-                        Text(answer).textSelection(.enabled)
+                        TextEditor(text: Binding(get: { edits[question.key] ?? answer }, set: { edits[question.key] = $0; copied = "" }))
+                            .frame(minHeight: 110).accessibilityLabel(question.question)
+                        if edits[question.key] != nil {
+                            Button("Reset answer") { edits[question.key] = nil; copied = "" }.buttonStyle(.borderless)
+                        }
                         Button(copied == question.key ? "Copied" : "Copy answer") {
-                            UIPasteboard.general.string = answer
+                            UIPasteboard.general.string = edits[question.key] ?? answer
                             copied = question.key
                         }
+                        .buttonStyle(.borderless)
                         NavigationLink("Edit reusable template") {
                             AnswerEditor(question: question, draft: settings.answers[question.key] ?? question.draft)
                         }

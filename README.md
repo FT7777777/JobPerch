@@ -44,7 +44,7 @@ JobPerch searches employer career pages and job boards, compares openings with y
 
 These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/FT7777777/JobPerch/releases/latest).
 
-1. Open **Jobs**. Choose **Options** on Mac or **Search** on mobile to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries.
+1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries.
 2. Start a search. The progress bar and bouncing logo stay visible until results are ready. Pull down to repeat a search using your saved options.
 3. Look for the **NEW** badge. With notifications enabled, a completed scan reports the total and new listings before you filter the list, even when there are zero new jobs. Stopping a scan skips the completion alert.
 4. Use **Filters** to narrow the current results. Search text and filters work locally without another network scan.
@@ -56,14 +56,20 @@ These instructions describe the source on the main branch. Changes can appear he
 | `title:"customer service" -sales` | Customer service titles without sales matches |
 | `posted:7d has:pay maxapply:10` | Recent listings with pay and an estimated application time of ten minutes or less |
 
-**More Job Sites** brings quick topics and browser searches together. Choose a topic or type your own, then pick a site such as LinkedIn, Indeed or Glassdoor. Find it in the Mac sidebar or under **Today → Tools** on mobile. These web searches open separately from the automatic scan. Some sites use Google results or ignore date filters.
+**More Job Sites** brings quick topics and browser searches together. Choose a topic or type your own, then pick a site such as LinkedIn, Indeed or Glassdoor. Open it from the sidebar on any platform. On iPhone, tap the sidebar button at the bottom. These web searches open separately from the automatic scan. Some sites use Google results or ignore date filters.
 
 ## Save a search or follow new jobs
 
 - **Pin search text** to reuse a filter on another list.
-- **Save search** to keep a snapshot of all or filtered jobs. Pin, rename or compare snapshots and export additions as CSV, JSON or plain text. Comparisons use listing IDs.
+- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, location, work arrangement, pay and closing date. A missing job may simply fall outside your latest filters.
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
+
+## Finding your way around
+
+Mac, iPhone and iPad share sidebar destinations, company initials and daily progress. On Mac, click the progress ring in the lower-left corner to open **Today**. Choose the résumé to replace it, the gear for Settings or the clock for search history. The application switcher appears when a form is open.
+
+On iPhone, the bottom shortcuts take you to Today, Jobs, Saved and Applied. Open the sidebar for the remaining pages. On mobile, use **Settings → Appearance** to choose a start page, accent and job card details. Use the plus on two or three job cards to compare them. Open **Today** for daily picks, your achievement goal and market insights.
 
 ## Applications and progress
 

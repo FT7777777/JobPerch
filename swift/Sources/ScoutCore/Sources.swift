@@ -48,7 +48,7 @@ public struct SourceSpec: Codable, Hashable, Sendable {
 }
 
 /// One listing from a job board.
-public struct BoardJob: Sendable {
+public struct BoardJob: Sendable, Hashable {
     public var raw: Raw
     public var company: String
     public var source: String

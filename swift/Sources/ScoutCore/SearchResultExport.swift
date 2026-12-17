@@ -44,6 +44,13 @@ public enum SearchResultExport {
     }
 }
 
+public enum SnapshotChange: String, CaseIterable, Sendable {
+    case added = "Added"
+    case removed = "Missing from this search"
+    case updated = "Changed details"
+    case retained = "In both searches"
+}
+
 public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public let id: UUID
     public var name: String
@@ -52,6 +59,23 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
         let known = Set(earlier.jobs.lazy.map(\.id))
         return jobs.filter { !known.contains($0.id) }
+    }
+
+    public func compare(_ change: SnapshotChange, since earlier: SavedSearchSnapshot) -> [Job] {
+        switch change {
+        case .added: return additions(since: earlier)
+        case .removed: return earlier.additions(since: self)
+        case .retained:
+            let ids = Set(earlier.jobs.lazy.map(\.id))
+            return jobs.filter { ids.contains($0.id) }
+        case .updated:
+            let prior = Dictionary(earlier.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            return jobs.filter { job in
+                guard let old = prior[job.id] else { return false }
+                return old.pay != job.pay || old.payHourly != job.payHourly || old.closes != job.closes ||
+                    old.location != job.location || old.workMode != job.workMode || old.title != job.title
+            }
+        }
     }
 
     public init(name: String, jobs: [Job]) {
@@ -319,9 +343,17 @@ private struct SavedSearchDetail: View {
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
+    @State private var indexedChange = SnapshotChange.added
+    @State private var change = SnapshotChange.added
+    @State private var order = ListingOrder.original
+    @State private var hideClosed = false
+    @State private var total = 0
     @State private var matches: [Job] = []
     private struct Request: Equatable {
         let baseline: UUID?
+        let change: SnapshotChange
+        let order: ListingOrder
+        let hideClosed: Bool
         let query: String
     }
     @State private var published: Request?
@@ -334,40 +366,56 @@ private struct SavedSearchDetail: View {
         do {
             if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(90)) }
             try Task.checkCancellation()
-            if index == nil || indexedBaseline != request.baseline {
+            if index == nil || indexedBaseline != request.baseline || indexedChange != request.change {
                 let prior = earlier.first { $0.id == request.baseline }
                 let current = snapshot
                 let source = await Task.detached(priority: .userInitiated) {
-                    prior.map { current.additions(since: $0) } ?? current.jobs
+                    prior.map { current.compare(request.change, since: $0) } ?? current.jobs
                 }.value
                 try Task.checkCancellation()
                 index = JobResultIndex(source, profile: nil)
+                total = source.count
+                indexedChange = request.change
                 indexedBaseline = request.baseline
             }
             guard let index else { return }
-            let rows = try await index.results(query: request.query, bestFirst: false)
+            let rows = try await index.results(query: request.query, bestFirst: false, order: request.order, hideClosed: request.hideClosed)
             try Task.checkCancellation()
             matches = rows.map(\.job)
             published = request
         } catch is CancellationError {} catch { self.error = error.localizedDescription }
     }
     var body: some View {
-        let request = Request(baseline: baseline, query: query)
+        let request = Request(baseline: baseline, change: change, order: order, hideClosed: hideClosed, query: query)
         let jobs = published == request ? matches : []
         List {
             if !earlier.isEmpty {
-                Picker("Show jobs", selection: $baseline) {
+                Picker("Compare with", selection: $baseline) {
                     Text("All saved jobs").tag(nil as UUID?)
                     ForEach(earlier) { prior in
-                        Text("Added since \(prior.name) · \(prior.savedAt.formatted())").tag(Optional(prior.id))
+                        Text("\(prior.name) · \(prior.savedAt.formatted())").tag(Optional(prior.id))
                     }
                 }
             }
-            SearchShortcutsMenu(query: $query)
+            if baseline != nil {
+                Picker("Show", selection: $change) {
+                    ForEach(SnapshotChange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+            }
+            HStack {
+                SearchShortcutsMenu(query: $query)
+                Spacer()
+                Menu("Sort & filter") {
+                    Picker("Order", selection: $order) {
+                        ForEach(ListingOrder.allCases.filter { $0 != .match }, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    Toggle("Hide closed jobs", isOn: $hideClosed)
+                }
+            }
             if published != request { ProgressView("Filtering saved jobs…") }
             else if jobs.isEmpty { Text("No matching jobs. Try another comparison or clear the search.").foregroundStyle(.secondary) }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
-            Text("\(jobs.count) of \(snapshot.jobs.count) jobs").font(.caption).foregroundStyle(.secondary)
+            if published == request { Text("\(jobs.count) of \(total) jobs").font(.caption).foregroundStyle(.secondary) }
             ForEach(jobs.indices, id: \.self) { index in
                 let job = jobs[index]
                 VStack(alignment: .leading, spacing: 4) {

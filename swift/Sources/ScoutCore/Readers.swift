@@ -1,7 +1,7 @@
 import Foundation
 
 /// One posting as read from a hiring system or job board, before filtering.
-public struct Raw: Sendable {
+public struct Raw: Sendable, Hashable {
     public var id: String
     public var title: String
     public var location = ""

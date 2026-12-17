@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.122 — Dec 17, 2026
+- Turn the Mac sidebar footer into a progress card with Today, résumé, settings and search history shortcuts.
+- Share sidebar groups, icons, company initials and progress across Mac, iPhone and iPad. Add mobile job comparison, favorites, daily picks, market insights, search history and appearance settings.
+- Skip exact duplicate postings before evaluation. Combine mobile keywords with sorting and filters. Compare saved results by added, missing, changed or shared listings.
+- Suggest local bookmarks and optional history on mobile. Edit answers while applying and track a badge goal on Today. Earn three new achievements for applying to favorite employers and keeping notes.
+
 ## 2.5.121 — Dec 17, 2026
 - Show total and new job counts in one completion notification for full searches. Skip stopped searches and problem-only retries. Highlight new listings.
 - Compact the search and filter controls. Combine browser search topics into More Job Sites and share the 50-site catalog with mobile.

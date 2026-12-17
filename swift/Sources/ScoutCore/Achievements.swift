@@ -492,6 +492,10 @@ private let allDefs: [Def] = {
     d += family("interviewtrail", "Interviews & offers", "checklist", [1, 2, 4],
                 names: ["All Set", "Keeping Track", "Interview Organizer"],
                 { "Add notes, set an interview date and mark a follow-up on \(plural($0, "application"))" }, { $0.documentedInterviews })
+    d += family("favoritejournal", "Applying", "heart.text.square", [1, 3, 5],
+                names: ["Personal Touch", "Shortlist Journal", "Organized Favorites"],
+                { "Apply to at least \($0) jobs at favorite companies and keep notes on at least \($0) applications" },
+                { min($0.favApplied, $0.notes) })
     d += family("noteddays", "Applying", "calendar", [2, 4, 7],
                 names: ["Good Records", "Keep It Going", "A Week of Notes"],
                 { "Keep notes on applications submitted on \($0) different days" }, { $0.organizedDays })

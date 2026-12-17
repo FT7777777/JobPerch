@@ -57,6 +57,17 @@ public struct JobSuggestionIndex {
     }
 }
 
+public enum ListingOrder: String, CaseIterable, Sendable {
+    case original = "Original order"
+    case newest = "Newest first"
+    case pay = "Highest hourly pay"
+    case quick = "Quickest to apply"
+    case closing = "Closing soonest"
+    case stars = "Highest rated"
+    case company = "Company A–Z"
+    case match = "Best résumé match"
+}
+
 /// An immutable result snapshot with lazy caches. Positions distinguish saved
 /// and refreshed versions of the same posting, even when their IDs coincide.
 public actor JobResultIndex {
@@ -81,7 +92,10 @@ public actor JobResultIndex {
         matcher = profile.map(ResumeMatcher.init)
     }
 
-    public func results(query: String, bestFirst: Bool, minimum: Int = 0) throws -> [Row] {
+    public func results(query: String, bestFirst: Bool, minimum: Int = 0,
+                        order: ListingOrder = .original, filters: ResultFilters = ResultFilters(),
+                        newOnly: Bool = false, hideClosed: Bool = false,
+                        savedIDs: Set<String> = [], now: Date = Date()) throws -> [Row] {
         try Task.checkCancellation()
         // Reuse the prior selection on backspace or when toggling a shortcut.
         // Date-dependent queries never enter either cache.
@@ -92,7 +106,7 @@ public actor JobResultIndex {
             lastExamined = 0
         }
         if lastQuery != query {
-            let filter = JobQuery(query)
+            let filter = JobQuery(query, now: now)
             // Extending plain ASCII words can only narrow results. An OR,
             // exclusion, edit, backspace or scoped query must start afresh.
             let narrow = lastQuery.map { old in
@@ -120,16 +134,34 @@ public actor JobResultIndex {
             lastQuery = filter.timeSensitive ? nil : query
             filterPasses += 1
         }
+        let refining = filters != ResultFilters()
         var rows: [Row] = []
         if minimum == 0 { rows.reserveCapacity(positions.count) }
         for i in positions {
             try Task.checkCancellation()
             let job = jobs[i]
+            if newOnly && !job.isNew { continue }
+            if hideClosed && (job.closes ?? .distantFuture) < now { continue }
+            if refining && !filters.matches(job, isSaved: filters.savedOnly && savedIDs.contains(job.id), now: now) { continue }
             if let matcher, scores[i] == nil { scores[i] = matcher.match(job).percent }
             if let value = scores[i], value < minimum { continue }
             rows.append(Row(job: job, percent: scores[i]))
         }
-        if bestFirst && matcher != nil { rows.sort { ($0.percent ?? 0) > ($1.percent ?? 0) } }
+        // Stable ties retain the scan ranking. Unknown dates and times sort last.
+        switch bestFirst ? ListingOrder.match : order {
+        case .original: break
+        case .match:
+            if matcher != nil { rows.sort { ($0.percent ?? 0) > ($1.percent ?? 0) } }
+        case .newest:
+            rows.sort { ($0.job.posted ?? $0.job.firstSeen ?? .distantPast) > ($1.job.posted ?? $1.job.firstSeen ?? .distantPast) }
+        case .pay: rows.sort { $0.job.payHourly > $1.job.payHourly }
+        case .stars: rows.sort { $0.job.stars > $1.job.stars }
+        case .quick:
+            rows.sort { ($0.job.applyMins > 0 ? $0.job.applyMins : Int.max) < ($1.job.applyMins > 0 ? $1.job.applyMins : Int.max) }
+        case .closing: rows.sort { ($0.job.closes ?? .distantFuture) < ($1.job.closes ?? .distantFuture) }
+        case .company: rows.sort { $0.job.company.localizedCaseInsensitiveCompare($1.job.company) == .orderedAscending }
+        }
+        try Task.checkCancellation()
         return rows
     }
 }
@@ -186,4 +218,27 @@ public final class JobScopeIndex {
         texts[index] = text
         return text
     }
+}
+
+public func dailyPickEligible(_ job: Job, quickOnly: Bool, now: Date) -> Bool {
+    (job.closes ?? .distantFuture) >= now && (!quickOnly || effortOf(job).level == 1) && ghostHint(job, now: now) == nil
+}
+
+public func dailyPickScore(_ job: Job, verified: Bool, favorite: Bool, match: Int?, resumeSkills: [String]) -> Double {
+    var score = job.stars * 2
+    if job.isNew { score += 2 }
+    if verified { score += 2 }
+    if favorite { score += 2 }
+    switch competition(job).level {
+    case "Low": score += 2
+    case "Medium": score += 1
+    default: break
+    }
+    if ghostHint(job) != nil { score -= 4 }
+    if let match { score += Double(match) / 10 }
+    else if !resumeSkills.isEmpty {
+        let skills = Set(resumeSkills)
+        for skill in job.skills where skills.contains(skill) { score += 0.5 }
+    }
+    return score
 }

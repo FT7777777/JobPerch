@@ -334,10 +334,10 @@ public final class Scanner: @unchecked Sendable {
         guard let reader = readers[ats] else { status("unsupported", "uses a careers system this app can't read yet", 0); return }
         let name = c0.name
         let readURL = atsURL
-        let raws: [Raw]
+        let received: [Raw]
         do {
             // Sites that failed last time get less time, so a dead site can't hold up the search.
-            raws = try await withTimeout(c0.lastStatus == "error" ? 25 : 45) {
+            received = try await withTimeout(c0.lastStatus == "error" ? 25 : 45) {
                 try await reader(sc, readURL) { [self] t in self.update { $0.current = name + " — " + t } }
             }
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
@@ -353,6 +353,7 @@ public final class Scanner: @unchecked Sendable {
             status("error", error.localizedDescription, 0); return
         }
         guard !Task.isCancelled else { return }
+        let raws = uniquePostings(received) { $0.id }
         var accepted: [Job] = []
         let applicationMinutes = applyMinutes(ats)
         var rejectionBatch: [String: Int] = [:]
@@ -381,9 +382,9 @@ public final class Scanner: @unchecked Sendable {
 
     private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, saved: Set<String>, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = "Job board: " + spec.name }
-        let items: [BoardJob]
+        let received: [BoardJob]
         do {
-            items = try await withTimeout(75) { [self] in
+            received = try await withTimeout(75) { [self] in
                 try await readSource(spec, sc, st, onIncomplete: { [self] reason in
                     noteBoardIssue(spec.name, "partial: " + reason)
                 })
@@ -393,6 +394,7 @@ public final class Scanner: @unchecked Sendable {
             return
         }
         guard !Task.isCancelled else { return }
+        let items = uniquePostings(received) { $0.raw.id }
         let observedIDs = Set(items.lazy.map { $0.raw.id })
         lock.withLock { observedBoardIDs.formUnion(observedIDs) }
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
@@ -911,4 +913,31 @@ public func onAllCores<T>(_ n: Int, _ f: (Int) -> T) -> [T] {
         }
     }
     return out.map { $0! }
+}
+
+/// Overlapping pages sometimes repeat a complete posting. Hash the small ID
+/// first. Only compare full records for collisions, preserving revisions and
+/// different employers that share an ID. Keep the original array when unique.
+func uniquePostings<T: Hashable>(_ input: [T], id: (T) -> String) -> [T] {
+    guard input.count > 1 else { return input }
+    var first: [String: Int] = [:]
+    first.reserveCapacity(input.count)
+    var variants = Set<T>()
+    var kept: [T]?
+    for (i, item) in input.enumerated() {
+        let key = id(item)
+        if let prior = first[key] {
+            if input[prior] == item || !variants.insert(item).inserted {
+                if kept == nil {
+                    kept = Array(input.prefix(i))
+                    kept?.reserveCapacity(input.count)
+                }
+                continue
+            }
+        } else {
+            first[key] = i
+        }
+        kept?.append(item)
+    }
+    return kept ?? input
 }

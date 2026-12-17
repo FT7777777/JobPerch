@@ -106,9 +106,10 @@ final class AppModel {
         let goal = settings.dailyGoal
         let left = goal > 0 ? max(0, goal - stats.today) : 5
         let applied = state.applied, tracker = state.tracker, hidden = state.hidden
+        let now = Date()
         let picks = bestJobs(jobs, limit: left, include: { job in
             applied[job.id] == nil && tracker[job.id] == nil && hidden[job.id] == nil
-                && (!tired || effortOf(job).level == 1) && ghostHint(job) == nil
+                && dailyPickEligible(job, quickOnly: tired, now: now)
         }, score: { pickScore($0) })
         return (picks, tired)
     }
@@ -135,18 +136,8 @@ final class AppModel {
     func pickScore(_ j: Job) -> Double {
         freshenCaches()
         if let x = pickCache[j.id] { return x }
-        var x = j.stars * 2
-        if j.isNew { x += 2 }
-        if verified(j) != nil { x += 2 }
-        switch competition(j).level { case "Low": x += 2; case "Medium": x += 1; default: break }
-        if isFavorite(j.company) { x += 2 }
-        if ghostHint(j) != nil { x -= 4 }       // don't pick a likely ghost job
-        if let m = match(j) {
-            x += Double(m.percent) / 10        // up to 10 points for a strong resume match
-        } else if !state.resumeSkills.isEmpty {
-            let mine = Set(state.resumeSkills)
-            x += Double(j.skills.filter { mine.contains($0) }.count) * 0.5
-        }
+        let x = dailyPickScore(j, verified: verified(j) != nil, favorite: isFavorite(j.company),
+                               match: match(j)?.percent, resumeSkills: state.resumeSkills)
         pickCache[j.id] = x
         return x
     }
