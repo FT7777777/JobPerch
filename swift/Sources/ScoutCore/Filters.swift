@@ -114,6 +114,33 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     return "US-wide"
 }
 
+// Explicit state allowlists in remote job descriptions. A plain mention of a state
+// (office headquarters, customers, benefits, etc.) must not restrict eligibility.
+private let reStateAllowlist = Rx(#"(?i)\b(?:eligible states|approved states|(?:we are |we're )?hiring (?:only )?in the following states|(?:candidates|applicants|employees) must (?:currently )?(?:reside|live|be based|be located) in(?: one of)? the following states|(?:candidates|applicants) (?:from|in) the following states (?:only|are eligible))\s*:?\s*"#)
+private let reStateListItem = Rx(#"(?i)^\s*(?:and\s+|or\s+)?(?:[a-z]{2}|[a-z]+(?:\s+[a-z]+){0,3})\s*$"#)
+
+/// Return an explicit allowlist when the entire introductory list can be parsed
+/// as state names/codes. Unclear prose is not treated as a hard restriction.
+func explicitEligibleStates(_ desc: String) -> Set<String>? {
+    guard let match = reStateAllowlist.firstRange(desc) else { return nil }
+    let end = desc.index(match.upperBound, offsetBy: 700, limitedBy: desc.endIndex) ?? desc.endIndex
+    let tail = String(desc[match.upperBound..<end])
+    let line = String(tail.prefix { !".;!?\n".contains($0) })
+    let normalized = line.replacingOccurrences(of: #"(?i)\s+(?:and|or)\s+"#, with: ",", options: .regularExpression)
+    let parts = normalized.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    guard !parts.isEmpty else { return nil }
+    var result = Set<String>()
+    for part in parts {
+        guard reStateListItem.matches(part) else { return nil }
+        if let code = stateNames[part.lowercased()] {
+            result.insert(code)
+        } else if part.count == 2, part == part.uppercased(), stateCodes.contains(part) {
+            result.insert(part)
+        } else { return nil }
+    }
+    return result.isEmpty ? nil : result
+}
+
 /// Recheck stored search results against the current state without assuming that
 /// an eligibility decision made for another state still applies.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
@@ -121,6 +148,7 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
         return job.scope == settings.searchStateName
     }
     if excludesHomeState(job.snippet, state: settings.homeState) { return false }
+    if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(settings.homeState) { return false }
     if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
     if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
     // Older saved results may lack a scope. Recheck their original location.
@@ -152,12 +180,12 @@ public func excludesHomeState(_ desc: String, state: String = Home.state) -> Boo
 }
 
 /// A warning when the description limits which states can apply and yours isn't mentioned.
-public func stateNote(_ desc: String) -> String {
+public func stateNote(_ desc: String, state: String = Home.state) -> String {
     guard reStateLimit.hints?.contains(where: LowerText(desc).contains) ?? true, let r = reStateLimit.firstRange(desc) else { return "" }
     let end = desc.index(r.upperBound, offsetBy: 900, limitedBy: desc.endIndex) ?? desc.endIndex
     let window = String(desc[r.lowerBound..<end])
-    if Home.matcher.matches(window) { return "" }
-    return "Only some states can apply — check that \(Home.name) is eligible"
+    if statesIn(window).contains(state) { return "" }
+    return "Only some states can apply — check that \(Home.nameOf(state)) is eligible"
 }
 
 // MARK: - Your state
