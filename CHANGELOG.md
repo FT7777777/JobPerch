@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.18 — Dec 16, 2026
+- **Reusable multi-state remote results.** Persist optional eligible-state metadata from full job listings before shortening the displayed location. Reuse qualifying results when the shared state changes, including explicit allowlists and nationwide exceptions.
+- Refresh displayed eligibility labels for the selected state and preserve the existing local state filtering. Older saved records remain readable and keep conservative fallback behavior.
+- Added regression coverage for state changes and backward-compatible encoding. Native compilation and live searches remain unverified.
+
 ## 2.5.17 — Dec 16, 2026
 - **State-aware employer queries.** Supplement Workday and SmartRecruiters searches with the selected state name and postal abbreviation when hybrid or on-site jobs are selected, while retaining ordinary role queries and remote-only behavior.
 - **More useful local board queries.** Adzuna and Jooble local searches use role and custom keywords instead of spending limited query slots on generic work arrangements; the existing shared state remains their location filter.
