@@ -83,15 +83,34 @@ func statesIn(_ loc: String) -> Set<String> {
     return found
 }
 
-/// Find a state in an explicit job location without relying on an incidental
-/// mention in the description, which might instead describe customers or headquarters.
-func localPostingStates(location: String, title: String) -> Set<String> {
+/// A precise location statement, not a generic mention of offices or customers.
+private let reLocalDescription = Rx(#"(?i)(?:^|[\n.!?]\s+)(?:job location|work location|office location|position location)\s*:\s*([^\n.!?;]{1,120})|(?:^|[\n.!?]\s+)(?:this|the) (?:job|role|position) (?:is|will be) (?:based|located) in\s+([^\n.!?;]{1,120})"#)
+
+/// Find an explicit local job location, preferring the structured location field,
+/// then a city/state title suffix, then a dedicated location statement.
+func localPostingStates(location: String, title: String, description: String = "") -> Set<String> {
     let located = statesIn(location)
     if !located.isEmpty { return located }
-    // A title may contain a structured city/state suffix even when the feed's
-    // location is blank or generic. Do not infer a state from a bare city name.
-    guard let suffix = title.range(of: #"(?:[-–—|]\s+|\()\s*[^()|]{1,100},\s*[A-Za-z]{2}\s*\)?\s*$"#, options: .regularExpression) else { return [] }
-    return statesIn(String(title[suffix]))
+    if reForeign.matches(location) || reForeignPlace.matches(location) { return [] }
+    if let suffix = title.range(of: #"(?:[-–—|]\s+|\()\s*[^()|]{1,100},\s*[A-Za-z]{2}\s*\)?\s*$"#, options: .regularExpression) {
+        let codes = statesIn(String(title[suffix]))
+        if !codes.isEmpty { return codes }
+    }
+    for groups in reLocalDescription.allGroups(description) {
+        for value in groups.dropFirst() where !value.isEmpty {
+            // Require a clean city/state address or a bare state. Do not use
+            // incidental states in longer prose about customers or travel.
+            let candidate = value.trimmed
+            if let code = stateNames[candidate.lowercased()] { return [code] }
+            if stateCodes.contains(candidate) { return [candidate] }
+            if candidate.range(of: #"^[\p{L} .'-]{1,80},\s*(?:[A-Za-z]{2}|[A-Za-z]+(?: [A-Za-z]+){0,3})(?:\s+\d{5}(?:-\d{4})?)?$"#, options: .regularExpression) != nil,
+               !reForeign.matches(candidate), !reForeignPlace.matches(candidate) {
+                let codes = statesIn(candidate)
+                if codes.count == 1 { return codes }
+            }
+        }
+    }
+    return []
 }
 
 // A nationwide listing can explicitly exclude a small list of states. Those
@@ -164,7 +183,7 @@ private func parseStateList(_ line: String) -> Set<String>? {
 /// for a new listing. Store the result before the display location is shortened.
 func eligibleRemoteStateCodes(location: String, workplace: String, title: String, description: String) -> [String] {
     let allowed = explicitEligibleStates(description)
-    let excluded = nationwideExcludedStates(description) ?? []
+    let excluded = (nationwideExcludedStates(description) ?? []).union(hiringExcludedStates(description))
     let locationExceptions = nationwideExcludedStates(location)
     let locationStates = statesIn(location)
     let candidates = usStates.map(\.code).filter { code in
@@ -174,7 +193,7 @@ func eligibleRemoteStateCodes(location: String, workplace: String, title: String
     }
     return candidates.filter { code in
         if let allowed, !allowed.contains(code) { return false }
-        if excluded.contains(code) || excludesHomeState(description, state: code) { return false }
+        if excluded.contains(code) { return false }
         if titleExcludesHome(title, state: code) { return false }
         return locationCheck(location, remoteFlag: true, workplace: workplace, state: code) != nil
     }.sorted()
@@ -212,9 +231,10 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
 // Only reject explicit hiring exclusions, not a general mention of a state.
 private let reHiringExclusion = Rx(#"(?i)\b(?:cannot|can not|can't|can’t|unable to|not able to|do not|don't|don’t) (?:currently )?(?:hire|employ) (?:candidates |employees |applicants |residents )?(?:in|from|of) (?:the following states:? )?"#)
 
-public func excludesHomeState(_ desc: String, state: String = Home.state) -> Bool {
+func hiringExcludedStates(_ desc: String) -> Set<String> {
+    var excluded = Set<String>()
     let lower = desc.lowercased()
-    guard lower.contains("hire") || lower.contains("employ") else { return false }
+    guard lower.contains("hire") || lower.contains("employ") else { return [] }
     let ns = desc as NSString
     for match in reHiringExclusion.re.matches(in: desc, range: NSRange(location: 0, length: ns.length)) {
         guard let r = Range(match.range, in: desc) else { continue }
@@ -225,9 +245,13 @@ public func excludesHomeState(_ desc: String, state: String = Home.state) -> Boo
         if let contrast = list.range(of: #"(?i)\b(?:but|however|although|except that|we hire|we employ)\b"#, options: .regularExpression) {
             list = String(list[..<contrast.lowerBound])
         }
-        if statesIn(list).contains(state) { return true }
+        excluded.formUnion(statesIn(list))
     }
-    return false
+    return excluded
+}
+
+public func excludesHomeState(_ desc: String, state: String = Home.state) -> Bool {
+    hiringExcludedStates(desc).contains(state)
 }
 
 /// A warning when the description limits which states can apply and yours isn't mentioned.
