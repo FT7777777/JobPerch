@@ -33,8 +33,10 @@ public struct SourceSpec: Codable, Hashable, Sendable {
     public var note: String?
 
     public var localOnly: Bool?
+    public var remoteQueryOnly: Bool?
     func supports(_ modes: Set<WorkMode>) -> Bool {
         if localOnly == true { return modes.contains(.office) || modes.contains(.hybrid) }
+        if remoteQueryOnly == true { return modes.contains(.remote) }
         return !isRemote || modes.contains(.remote)
     }
     var isRemote: Bool { remote ?? true }
@@ -69,8 +71,8 @@ private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
 }
 
 private func fill(_ t: String, q: String, page: Int, settings: Settings, days: Int, encode: Bool = true, rawQ: Bool = false) -> String {
-    var s = t.replacingOccurrences(of: "{state}", with: esc(Home.name))
     let enc: (String) -> String = { encode ? ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) : $0 }
+    var s = t.replacingOccurrences(of: "{state}", with: enc(Home.name))
     s = s.replacingOccurrences(of: "{q}", with: rawQ ? q : enc(q))
     s = s.replacingOccurrences(of: "{page}", with: String(page))
     s = s.replacingOccurrences(of: "{days}", with: String(days))
@@ -98,10 +100,12 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
     var seen = Set<String>()
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
     for q0 in queries {
+        if Task.isCancelled { throw CancellationError() }
         let prefix = spec.queryPrefix ?? ""
-        let broaden = !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
+        let broaden = spec.remoteQueryOnly != true && !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
         let q = broaden ? q0 : prefix + q0
         for page in pages {
+            if Task.isCancelled { throw CancellationError() }
             let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
             let items: [J]
@@ -126,7 +130,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 if firstErr == nil { firstErr = error }
                 break   // stop paging this query
             }
-            for item in items.dropFirst(spec.skip ?? 0) {
+            if items.isEmpty { break }
+            for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
                 var company = str(field(item, spec, "company"))
                 if spec.companyFromTitle == true, let r = title.range(of: ": ") {
@@ -138,6 +143,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 let link = str(field(item, spec, "applyUrl")).isEmpty ? str(field(item, spec, "url")) : str(field(item, spec, "applyUrl"))
                 var id = str(field(item, spec, "id"))
                 if id.isEmpty { id = link }
+                guard !id.isEmpty, !link.isEmpty else { continue }
                 let key = spec.name + ":" + id
                 if seen.contains(key) { continue }
                 seen.insert(key)
