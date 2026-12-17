@@ -122,8 +122,8 @@ private let titleRegions: [(re: Rx, states: String)] = [
 ]
 
 /// A title that limits the job to places without your state: "… – TX, FL Only", "Account Executive - Florida", "Mid-Atlantic Rep".
-public func titleExcludesHome(_ title: String) -> Bool {
-    let h = Home.state
+public func titleExcludesHome(_ title: String, state: String = Home.state) -> Bool {
+    let h = state
     var inRegion = false, outRegion = false
     for r in titleRegions where r.re.matches(title) {
         if (" " + r.states + " ").contains(" \(h) ") { inRegion = true } else { outRegion = true }
@@ -135,7 +135,7 @@ public func titleExcludesHome(_ title: String) -> Bool {
     }
     if outRegion { return true }
     let segs = reTitleSeg.split(title)
-    for seg in segs where seg.trimmed == h || Home.nameMatcher.matches(seg) { return false }
+    for seg in segs where seg.trimmed == h || statesIn(seg).contains(h) { return false }
     for raw in segs {
         var seg = raw.trimmed
         for suffix in [" Only", " only"] where seg.hasSuffix(suffix) { seg = String(seg.dropLast(suffix.count)) }
@@ -148,12 +148,12 @@ public func titleExcludesHome(_ title: String) -> Bool {
 }
 
 /// "US-Remote | US-AZ | US-AR | …" → "Remote · 24 states (incl. GA)".
-public func shortLocation(_ loc: String) -> String {
+public func shortLocation(_ loc: String, state: String = Home.state) -> String {
     var codes = Set<String>()
     for g in reLocUSCodes.allGroups(loc) where stateCodes.contains(g[1]) && g[1] != "US" { codes.insert(g[1]) }
     if codes.count < 4 { return loc }
     var out = "Remote · \(codes.count) states"
-    if codes.contains(Home.state) { out += " (incl. \(Home.state))" }
+    if codes.contains(state) { out += " (incl. \(state))" }
     return out
 }
 
