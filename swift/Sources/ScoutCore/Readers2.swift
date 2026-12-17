@@ -76,23 +76,39 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
 @Sendable func readSmartRecruiters(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let co = lastPathPart(link)
     var seen: [String: J] = [:]
+    var firstError: Error?
+    var successfulQueries = 0
     for q in sc.employerTerms(16) {
-        if Task.isCancelled { throw CancellationError() }
+        try Task.checkCancellation()
         do {
             let res = try await Net.json("https://api.smartrecruiters.com/v1/companies/\(co)/postings?limit=100&q=\(esc(q))")
-            for c in res["content"].array { seen[c["id"].string] = c }
+            guard res["content"].exists else { throw ReplyError() }
+            successfulQueries += 1
+            for c in res["content"].array where !c["id"].string.trimmed.isEmpty {
+                seen[c["id"].string] = c
+            }
         } catch {
-            if seen.isEmpty { throw error }
+            try Task.checkCancellation()
+            if firstError == nil { firstError = error }
+            if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break }
         }
     }
+    if successfulQueries == 0, let firstError { throw firstError }
     let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["releasedDate"].string)) }
+        .sorted { a, b in
+            let ad = parseAnyTime(a["releasedDate"].string) ?? .distantPast
+            let bd = parseAnyTime(b["releasedDate"].string) ?? .distantPast
+            if ad != bd { return ad > bd }
+            return a["id"].string < b["id"].string
+        }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
         let j = cands[i]
         progress(j["name"].string)
         var desc = ""
-        let d = try? await Net.cachedJSON(j["ref"].string)
-        if let d { for (_, s) in d["jobAd"]["sections"].dict { desc += " " + stripHTML(s["text"].string) } }
+        guard let d = try? await Net.cachedJSON(j["ref"].string) else { return }
+        for (_, s) in d["jobAd"]["sections"].dict { desc += " " + stripHTML(s["text"].string) }
+        guard !desc.trimmed.isEmpty else { return }
         let l = j["location"]
         var loc = l["fullLocation"].string
         if loc.isEmpty { loc = [l["city"].string, l["region"].string, l["country"].string.uppercased()].joined(separator: ", ") }
@@ -100,7 +116,7 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
         r.location = loc; r.remote = l["remote"].bool; r.desc = desc
         r.workplace = l["workplaceType"].string + " " + j["workplaceType"].string
         r.posted = parseAnyTime(j["releasedDate"].string)
-        let pu = d?["postingUrl"].string ?? ""
+        let pu = d["postingUrl"].string
         r.url = pu.isEmpty ? "https://jobs.smartrecruiters.com/\(co)/\(j["id"].string)" : pu
         out.with { $0.append(r) }
     }
