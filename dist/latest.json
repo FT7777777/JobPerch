@@ -1,7 +1,7 @@
 {
- "version": "2.5.95",
- "notes": "Find jobs that say “No degree required” or “Degree not required” when searching with degree:none. Resume matching now ignores waived degrees while checking separate requirements. Count only jobs labeled “No degree required” toward Skills First and the no-degree share in market insights. Previously unlocked badges stay earned.",
+ "version": "2.5.102",
+ "notes": "Default Mac pull-to-search uses 280 instead of 320 accumulated distance, 0.19 instead of 0.22 seconds minimum motion, and earlier feedback. Standard, Extra firm and Off are unchanged. Skip view hit testing during captured pulls to reduce work on the UI thread. Compute the search settings fingerprint once per scan, normalize blocked-result keys outside the scanner lock, and skip known duplicate IDs before normalizing application URLs. Search coverage and safety criteria are unchanged. Add coverage for shorter default gestures and earlier feedback.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "4624f5bccbbfe711763898d753938c85b1787e7edbc2f061a5b31002b554ecd2",
+ "sha256": "b139dc185887d968881e2738e155d4ad75cdb2d97a40845ddd7502d33cff5603",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
