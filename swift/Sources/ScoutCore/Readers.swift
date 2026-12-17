@@ -135,9 +135,18 @@ public final class ScanContext: @unchecked Sendable {
             if cats.contains(c) { return c }
             // Newly added opt-in specialties must not remove roles that previously
             // matched a selected legacy category.
-            if expandedCatDefs.contains(where: { $0.name == c }) {
-                let normalized = normalizedCategoryTitle(t)
-                if let legacy = legacyCatDefs.first(where: { $0.re.matches(normalized) || (normalized != t && $0.re.matches(t)) }), cats.contains(legacy.name) {
+            let normalized = normalizedCategoryTitle(t)
+            func matches(_ def: CatDef) -> Bool {
+                def.re.matches(normalized) || (normalized != t && def.re.matches(t))
+            }
+            // Search the earlier category tiers when a new specialized match
+            // is not enabled, without changing legacy first-match semantics.
+            if specializedCatDefs.contains(where: { $0.name == c }),
+               let expanded = expandedCatDefs.first(where: matches), cats.contains(expanded.name) {
+                return expanded.name
+            }
+            if specializedCatDefs.contains(where: { $0.name == c }) || expandedCatDefs.contains(where: { $0.name == c }) {
+                if let legacy = legacyCatDefs.first(where: matches), cats.contains(legacy.name) {
                     return legacy.name
                 }
             }
