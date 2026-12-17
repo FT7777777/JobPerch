@@ -60,6 +60,45 @@ public enum WorkMode: String, CaseIterable, Codable, Sendable {
     case office = "In-office"
 }
 
+/// Local-only controls over already retrieved jobs. No network search is required.
+public struct ResultFilters: Codable, Hashable, Sendable {
+    public var employmentTypes: [String] = []
+    public var benefits: [String] = []
+    public var schedules: [String] = []
+    public var sources: [String] = []
+    public var postedWithinDays = 0
+    public var minHourlyPay: Double = 0
+    public var maxHourlyPay: Double = 0
+    public var knownPayOnly = false
+    public var savedOnly = false
+    public var directLinkOnly = false
+    public var entryLevelOnly = false
+    public var equipmentProvidedOnly = false
+    public var closingWithinDays = 0
+    public init() {}
+
+    public func matches(_ job: Job, isSaved: Bool, now: Date) -> Bool {
+        if !employmentTypes.isEmpty && !employmentTypes.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) { return false }
+        if !benefits.allSatisfy({ job.reqs.benefits.contains($0) }) { return false }
+        if !schedules.isEmpty && !schedules.contains(where: { job.reqs.schedule.contains($0) }) { return false }
+        if !sources.isEmpty && !sources.contains(job.source.isEmpty ? "Not stated" : job.source) { return false }
+        if postedWithinDays > 0 {
+            guard let posted = job.posted, posted >= now.addingTimeInterval(-Double(postedWithinDays) * 86400), posted <= now else { return false }
+        }
+        if knownPayOnly && job.payHourly <= 0 { return false }
+        if minHourlyPay > 0 && job.payHourly < minHourlyPay { return false }
+        if maxHourlyPay > 0 && (job.payHourly <= 0 || job.payHourly > maxHourlyPay) { return false }
+        if savedOnly && !isSaved { return false }
+        if directLinkOnly && job.followUrl.isEmpty && readers[job.source] == nil { return false }
+        if entryLevelOnly && !job.reqs.experience.contains(where: { $0 == "Entry level" || $0 == "No experience needed" }) { return false }
+        if equipmentProvidedOnly && !job.reqs.setup.contains("Equipment provided") { return false }
+        if closingWithinDays > 0 {
+            guard let deadline = job.closes, deadline >= now, deadline <= now.addingTimeInterval(Double(closingWithinDays) * 86400) else { return false }
+        }
+        return true
+    }
+}
+
 public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var title: String
@@ -271,6 +310,12 @@ public struct Settings: Codable, Hashable, Sendable {
     public var requiredPostingPhrases = ""
     public var excludedPostingPhrases = ""
     public var matchAllPostingPhrases = true
+    public var searchEmploymentTypes: [String] = []
+    public var searchRequiredBenefits: [String] = []
+    public var searchSchedules: [String] = []
+    public var searchEntryLevelOnly = false
+    public var searchEquipmentProvided = false
+    public var searchNoInPerson = false
     public var autoUpdate = true
     public var excludeWords: [String] = []
     public var extraKeywords: [String] = []
@@ -473,6 +518,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var filterIndustries: [String] = []
     /// Only show these job types in the list; empty = all.
     public var filterCategories: [String] = []
+    public var resultFilters = ResultFilters()
     /// Show the number of new jobs on the Dock icon.
     public var dockBadge: Bool = true
     /// Play a sound when a search finishes.
@@ -504,7 +550,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public mutating func resetView() {
         let d = Settings()
         sortBy = d.sortBy; groupBy = d.groupBy; filterIndustries = []; filterCategories = []; onlyFavorites = false
-        viewOnlyNew = false; viewOnlyMine = false; viewShowApplied = true; viewQuery = ""; activeAlert = ""
+        viewOnlyNew = false; viewOnlyMine = false; viewShowApplied = true; viewQuery = ""; activeAlert = ""; resultFilters = ResultFilters()
     }
     /// Whether sorting, grouping or list filters differ from how they start.
     public var viewIsCustom: Bool {
@@ -518,6 +564,8 @@ public struct Settings: Codable, Hashable, Sendable {
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
         case requirePostingDate, requiredPostingPhrases, excludedPostingPhrases, matchAllPostingPhrases
+        case searchEmploymentTypes, searchRequiredBenefits, searchSchedules, searchEntryLevelOnly, searchEquipmentProvided, searchNoInPerson
+        case resultFilters
         case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory, browserShowJobDetails, browserBlockTrackers, browserConfirmReload, browserConfirmClose
     }
     public init(from d: Decoder) throws {
@@ -533,6 +581,12 @@ public struct Settings: Codable, Hashable, Sendable {
         requiredPostingPhrases = v(.requiredPostingPhrases, "")
         excludedPostingPhrases = v(.excludedPostingPhrases, "")
         matchAllPostingPhrases = v(.matchAllPostingPhrases, true)
+        searchEmploymentTypes = v(.searchEmploymentTypes, [])
+        searchRequiredBenefits = v(.searchRequiredBenefits, [])
+        searchSchedules = v(.searchSchedules, [])
+        searchEntryLevelOnly = v(.searchEntryLevelOnly, false)
+        searchEquipmentProvided = v(.searchEquipmentProvided, false)
+        searchNoInPerson = v(.searchNoInPerson, false)
         excludeWords = v(.excludeWords, []); extraKeywords = v(.extraKeywords, [])
         workModes = v(.workModes, base.workModes)
         if workModes.isEmpty { workModes = base.workModes }
@@ -617,6 +671,7 @@ public struct Settings: Codable, Hashable, Sendable {
         groupBy = v(.groupBy, base.groupBy)
         filterIndustries = v(.filterIndustries, base.filterIndustries)
         filterCategories = v(.filterCategories, base.filterCategories)
+        resultFilters = v(.resultFilters, ResultFilters())
         dockBadge = v(.dockBadge, base.dockBadge)
         searchDoneSound = v(.searchDoneSound, base.searchDoneSound)
         siteKeywords = v(.siteKeywords, base.siteKeywords)
@@ -650,6 +705,12 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(requiredPostingPhrases, forKey: .requiredPostingPhrases)
         try c.encode(excludedPostingPhrases, forKey: .excludedPostingPhrases)
         try c.encode(matchAllPostingPhrases, forKey: .matchAllPostingPhrases)
+        try c.encode(searchEmploymentTypes, forKey: .searchEmploymentTypes)
+        try c.encode(searchRequiredBenefits, forKey: .searchRequiredBenefits)
+        try c.encode(searchSchedules, forKey: .searchSchedules)
+        try c.encode(searchEntryLevelOnly, forKey: .searchEntryLevelOnly)
+        try c.encode(searchEquipmentProvided, forKey: .searchEquipmentProvided)
+        try c.encode(searchNoInPerson, forKey: .searchNoInPerson)
         try c.encode(excludeWords, forKey: .excludeWords); try c.encode(extraKeywords, forKey: .extraKeywords)
         try c.encode(workModes, forKey: .workModes)
         try c.encode(minPayHourly, forKey: .minPayHourly); try c.encode(notify, forKey: .notify)
@@ -722,6 +783,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(groupBy, forKey: .groupBy)
         try c.encode(filterIndustries, forKey: .filterIndustries)
         try c.encode(filterCategories, forKey: .filterCategories)
+        try c.encode(resultFilters, forKey: .resultFilters)
         try c.encode(dockBadge, forKey: .dockBadge)
         try c.encode(searchDoneSound, forKey: .searchDoneSound)
         try c.encode(siteKeywords, forKey: .siteKeywords)

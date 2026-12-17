@@ -2,6 +2,22 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.55 — Dec 16, 2026
+- Expand Filter results with independent local employment type, source, benefits, schedule, date range, application deadline, hourly pay range, saved-only, direct application, entry-level and equipment options.
+- Add removable active filter chips and reset controls; maintain independent next-search criteria and backward-compatible saved preferences.
+- Apply filters before expensive list transformations and add regression tests. Native validation remains pending.
+
+## 2.5.54 — Dec 16, 2026
+- Add a searchable Job types panel beneath the main search controls and reuse it in the filters panel, with all 61 occupations grouped into eight sectors.
+- Match category labels and employer-search aliases; support selected-only display, select/clear visible types, sector-level selection, select/clear all and restore defaults.
+- Preserve actual search preferences, other filters and selected work arrangements; display the selected category count and add regression tests. Native validation remains pending.
+
+## 2.5.53 — Dec 16, 2026
+- Expand advanced search with six employment-type choices, thirteen required benefit choices and ten schedule options, using any selected employment/schedule and all selected benefits.
+- Add entry-level/no-experience wording, provided-equipment and remote in-person-attendance filters, plus a minimum hourly pay slider up to $100.
+- Apply new optional constraints during fresh and retained-result searches, record exclusion diagnostics, persist preferences and include them in search cache identity. Add regression tests.
+- Results depend on available posting text; missing information may exclude legitimate jobs. Native validation remains pending.
+
 ## 2.5.52 — Dec 16, 2026
 - Remove job-row and sidebar hover effects, cursor hooks and job-detail hover tooltips; click-to-expand details and accessible action labels remain.
 - Avoid location-scope recomputation for excluded rows and repeated industry lookups during sorting; reduce pull-indicator redraw frequency.
