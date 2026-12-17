@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AppInfo {
-    public static let version = "2.5.0"
+    public static let version = "2.5.1"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"
     // Existing installs, launch agents and browser storage share this identity.
@@ -20,6 +20,6 @@ public enum AppInfo {
 
     public static let repo = "FT7777777/JobPerch"
     public static let oldRepo = "FT7777777/WFH-Scout"
-    // Retain both legacy addresses remain available to update and catalog checks.
+    // Both legacy addresses remain available to update and catalog checks.
     public static let repos = [repo, "FT7777777/WFHbook", oldRepo]
 }
