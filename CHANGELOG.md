@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.39 — Dec 16, 2026
+- Distinguish genuinely empty RSS/Atom feeds from malformed or unrelated XML responses.
+- Retain recoverable postings from truncated feeds and flag incomplete coverage so existing temporary-source recovery can be used.
+- Add regression tests for empty, malformed and partially recovered feeds. Native and live-source validation remain pending.
+
 ## 2.5.38 — Dec 16, 2026
 - Rank search results after combining fresh and retained postings, favoring freshly retrieved results over explicitly marked incomplete-source cached copies.
 - Use first-seen date when posting date is unavailable and stable listing identifiers for otherwise equal results.
