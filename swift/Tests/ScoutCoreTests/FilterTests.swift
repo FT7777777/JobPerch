@@ -4,6 +4,28 @@ import XCTest
 final class FilterTests: XCTestCase {
     override func setUp() { Home.set("GA") }
 
+    func testCustomSearchTermsAndCategoryCoverage() {
+        var settings = Settings()
+        settings.workModes = [.remote, .hybrid, .office]
+        settings.categories = [Cat.service, Cat.data, Cat.health]
+        settings.extraKeywords = ["  payroll  ", "PAYROLL", "", "claims"]
+        let scan = ScanContext(settings: settings)
+        XCTAssertEqual(scan.terms(5), ["remote", "hybrid", "on-site", "payroll", "claims"])
+        XCTAssertTrue(scan.terms(8).contains("data entry"))
+        XCTAssertTrue(scan.terms(8).contains("customer service"))
+        XCTAssertTrue(scan.terms(8).contains("billing"))
+        XCTAssertEqual(scan.category("Payroll Specialist"), Cat.extra)
+        XCTAssertEqual(scan.category("Customer Service Representative"), Cat.service)
+        XCTAssertNil(scan.category("Payroll Director"))
+        XCTAssertNil(scan.category("Payroll Intern"))
+        XCTAssertTrue(scan.terms(0).isEmpty)
+        XCTAssertTrue(scan.terms(-1).isEmpty)
+        settings.includeSenior = true
+        XCTAssertEqual(ScanContext(settings: settings).category("Payroll Director"), Cat.extra)
+        settings.excludeWords = ["payroll"]
+        XCTAssertNil(ScanContext(settings: settings).category("Payroll Specialist"))
+    }
+
     func testCategories() {
         XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
