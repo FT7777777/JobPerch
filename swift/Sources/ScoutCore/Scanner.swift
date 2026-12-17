@@ -225,17 +225,16 @@ public final class Scanner: @unchecked Sendable {
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
             return st.useSaved
         }
-        // Companies that had no matching jobs in the last 6 hours (with the same search settings) are skipped:
-        // usually most of them, and the biggest time saver.
+        // Bounded keyword-based employer searches are not proof of no openings.
+        // Revisit those sooner, and revisit yesterday's rotated search coverage.
         let reuse = !problemsOnly && !st.recheckAll && store.state.lastSearchKey == searchKey(st)
-        let skipCut = now.addingTimeInterval(-6 * 3600)
         let comps = enabled.filter { c in
-            !(reuse && c.lastStatus == "nomatch" && (c.lastCheck ?? .distantPast) > skipCut)
+            !(reuse && canReuseEmployerNoMatch(c, now: now))
         }
         let skipped = enabled.count - comps.count
         let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) && $0.supports(st.workModes) } : []
         update { $0.total = comps.count + boards.count
-                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…"
+                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with recently checked no-match results)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
 
         let jobs = Locked([Job]())
@@ -589,6 +588,20 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
                           pay: job.pay, category: job.category)
     if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
     return nil
+}
+
+/// Limit negative caching for readers that use bounded keyword queries.
+/// The daily rotation must take effect immediately when the UTC day changes.
+func canReuseEmployerNoMatch(_ company: Company, now: Date) -> Bool {
+    guard company.lastStatus == "nomatch", let checked = company.lastCheck else { return false }
+    let age = now.timeIntervalSince(checked)
+    guard age >= 0 else { return false }
+    let keywordBased = ["Workday", "SmartRecruiters", "Oracle", "Eightfold", "Careers page"].contains(company.ats)
+    if keywordBased {
+        guard floor(checked.timeIntervalSince1970 / 86400) == floor(now.timeIntervalSince1970 / 86400) else { return false }
+        return age < 3600
+    }
+    return age < 6 * 3600
 }
 
 /// A known direct requisition can retain its age when a feed changes IDs.
