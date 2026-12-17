@@ -2,6 +2,26 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.46 — Dec 16, 2026
+- Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier.
+- Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing.
+- Require readable Workable and BambooHR detail responses before evaluating applications. Native and live-source validation remain pending.
+
+## 2.5.45 — Dec 16, 2026
+- Improve iCIMS, Phenom and Radancy employer searches using balanced role and state keywords instead of role-only searches.
+- Limit listing requests to a shared 22-second budget with eight-second request limits, continue past transient keyword failures and stop after authorization or rate-limit failures.
+- Validate Phenom and Radancy listing response structures and retain completed keyword results. Native and live-source validation remain pending.
+
+## 2.5.44 — Dec 16, 2026
+- Validate Paylocity and Rippling feed structure and posting identifiers; avoid treating malformed responses as empty results.
+- Filter out stale listings, avoid duplicate Rippling detail requests, and require usable Rippling descriptions before further evaluation.
+- Improve Paylocity location formatting for incomplete city or state fields. Native and live-source validation remain pending.
+
+## 2.5.43 — Dec 16, 2026
+- Expand UKG employer searches from one page to up to three 100-posting pages, within a bounded request budget.
+- Retain earlier results if a later request fails; stop on repeated or short pages, reject malformed response arrays and deduplicate by posting ID.
+- Add pagination regression tests. Native and live-source validation remain pending.
+
 ## 2.5.42 — Dec 16, 2026
 - Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection.
 - Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations.

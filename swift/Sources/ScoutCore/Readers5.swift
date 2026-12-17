@@ -16,15 +16,27 @@ func hostOf(_ link: String) -> String { URL(string: link)?.host ?? "" }
     let acct = lastPathPart(link)
     var all: [J] = []
     var token = ""
+    var seenTokens = Set<String>()
+    var seenCodes = Set<String>()
+    let deadline = Date().addingTimeInterval(22)
     for page in 0..<5 {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         var body: [String: Any] = ["query": "", "location": [Any](), "department": [Any](), "worktype": [Any](), "remote": [Any]()]
         if !token.isEmpty { body["token"] = token }
         do {
-            let res = try await Net.postJSON("https://apply.workable.com/api/v3/accounts/\(acct)/jobs", body: body)
-            all += res["results"].array
+            let requestBody = body
+            let res = try await withTimeout(min(8, remaining)) { try await Net.postJSON("https://apply.workable.com/api/v3/accounts/\(acct)/jobs", body: requestBody) }
+            guard res["results"].isArray else { throw ReplyError() }
+            for job in res["results"].array {
+                let code = job["shortcode"].string.trimmed
+                if !code.isEmpty && seenCodes.insert(code).inserted { all.append(job) }
+            }
             token = res["nextPage"].string
-            if token.isEmpty { break }
+            if token.isEmpty || !seenTokens.insert(token).inserted { break }
         } catch {
+            try Task.checkCancellation()
             if page == 0 { throw error }
             break
         }
@@ -35,8 +47,9 @@ func hostOf(_ link: String) -> String { URL(string: link)?.host ?? "" }
         let j = cands[i]
         progress(j["title"].string)
         let code = j["shortcode"].string
-        let d = try? await Net.cachedJSON("https://apply.workable.com/api/v2/accounts/\(acct)/jobs/\(code)")
-        let desc = stripHTML((d?["description"].string ?? "") + " " + (d?["requirements"].string ?? "") + " " + (d?["benefits"].string ?? ""))
+        guard let d = try? await Net.cachedJSON("https://apply.workable.com/api/v2/accounts/\(acct)/jobs/\(code)") else { return }
+        let desc = stripHTML(d["description"].string + " " + d["requirements"].string + " " + d["benefits"].string)
+        guard !desc.trimmed.isEmpty else { return }
         let l = j["location"]
         var r = Raw(id: "wk:\(acct):\(code)", title: j["title"].string)
         r.location = [l["city"].string, l["region"].string, l["country"].string].filter { !$0.isEmpty }.joined(separator: ", ")
@@ -80,15 +93,17 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
 @Sendable func readBambooHR(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let host = hostOf(link)
     let res = try await Net.json("https://\(host)/careers/list")
-    let cands = res["result"].array.filter { sc.wantTitle($0["jobOpeningName"].string) }
+    guard res["result"].isArray else { throw ReplyError() }
+    let cands = res["result"].array.filter { !$0["id"].string.trimmed.isEmpty && sc.wantTitle($0["jobOpeningName"].string) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
         let j = cands[i]
         let name = j["jobOpeningName"].string
         progress(name)
         let id = j["id"].string
-        let d = try? await Net.cachedJSON("https://\(host)/careers/\(id)/detail")
-        let jo = d?["result"]["jobOpening"] ?? J(nil)
+        guard let d = try? await Net.cachedJSON("https://\(host)/careers/\(id)/detail") else { return }
+        let jo = d["result"]["jobOpening"]
+        guard jo.exists, !jo["description"].string.trimmed.isEmpty else { return }
         let posted = parseAnyTime(jo["datePosted"].string)
         guard sc.recent(posted) else { return }
         let remote = j["isRemote"].bool || j["locationType"].string == "1" || jo["locationType"].string == "1"
@@ -109,7 +124,8 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
 @Sendable func readBreezy(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let host = hostOf(link)
     let res = try await Net.json("https://\(host)/json")
-    let cands = res.array.filter { sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["published_date"].string)) }
+    guard res.isArray else { throw ReplyError() }
+    let cands = res.array.filter { !$0["id"].string.trimmed.isEmpty && !$0["url"].string.trimmed.isEmpty && sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["published_date"].string)) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
         let j = cands[i]
@@ -129,8 +145,10 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
 @Sendable func readRecruitee(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let host = hostOf(link)
     let res = try await Net.json("https://\(host)/api/offers/")
+    guard res["offers"].isArray else { throw ReplyError() }
     return res["offers"].array.compactMap { j in
-        guard sc.wantTitle(j["title"].string) else { return nil }
+        guard !j["id"].string.trimmed.isEmpty, !j["careers_url"].string.trimmed.isEmpty,
+              sc.wantTitle(j["title"].string), sc.recent(parseAnyTime(j["created_at"].string)) else { return nil }
         var pay = ""
         let s = j["salary"]
         if s.exists { pay = formatRange(s["min"].double, s["max"].double, interval: s["period"].string) }

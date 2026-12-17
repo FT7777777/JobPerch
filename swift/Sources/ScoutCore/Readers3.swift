@@ -106,19 +106,50 @@ import Foundation
     return out.get
 }
 
+/// A short page or a repeated page ends the bounded UKG search.
+func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool {
+    pageSize > 0 && received >= pageSize && uniqueAdded > 0
+}
+
 // MARK: - UKG (UltiPro)
 
 @Sendable func readUKG(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     guard let base = Rx(#"https?://[^/]+/[A-Z0-9]+/JobBoard/[a-f0-9\-]{36}"#).first(link) else { throw ReplyError() }
-    let body: [String: Any] = [
-        "opportunitySearch": ["Top": 100, "Skip": 0, "QueryString": "",
-                              "OrderBy": [["Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false]],
-                              "Filters": [Any]()] as [String: Any],
-        "matchCriteria": ["PreferredJobs": [Any](), "Educations": [Any](), "LicenseAndCertifications": [Any](), "Skills": [Any](),
-                          "hasNoLicenses": false, "SkippedSkills": [Any]()] as [String: Any],
-    ]
-    let res = try await Net.postJSON(base + "/JobBoardView/LoadSearchResults", body: body)
-    let cands = res["opportunities"].array.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
+    let deadline = Date().addingTimeInterval(22)
+    var postings: [J] = []
+    var seen = Set<String>()
+    let pageSize = 100
+    for page in 0..<3 {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
+        do {
+            let response = try await withTimeout(min(8, remaining)) {
+                let body: [String: Any] = [
+                    "opportunitySearch": ["Top": pageSize, "Skip": page * pageSize, "QueryString": "",
+                                          "OrderBy": [["Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false]],
+                                          "Filters": [Any]()] as [String: Any],
+                    "matchCriteria": ["PreferredJobs": [Any](), "Educations": [Any](), "LicenseAndCertifications": [Any](), "Skills": [Any](),
+                                      "hasNoLicenses": false, "SkippedSkills": [Any]()] as [String: Any],
+                ]
+                return try await Net.postJSON(base + "/JobBoardView/LoadSearchResults", body: body)
+            }
+            guard response["opportunities"].isArray else { throw ReplyError() }
+            let batch = response["opportunities"].array
+            let countBefore = postings.count
+            for job in batch {
+                let id = job["Id"].string.trimmed
+                if !id.isEmpty && seen.insert(id).inserted { postings.append(job) }
+            }
+            // Stop if the endpoint ignores Skip and repeats its first page.
+            if !ukgHasMorePostings(received: batch.count, uniqueAdded: postings.count - countBefore, pageSize: pageSize) { break }
+        } catch {
+            try Task.checkCancellation()
+            if page == 0 { throw error }
+            break
+        }
+    }
+    let cands = postings.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
         let o = cands[i]
@@ -133,7 +164,8 @@ import Foundation
         let page = (try? await Net.cachedText(detail)) ?? ""
         let desc = stripHTML(page)
         let lt = o["JobLocationType"].string.lowercased()
-        let brief = o["BriefDescription"].string
+        let brief = stripHTML(o["BriefDescription"].string)
+        guard !brief.trimmed.isEmpty || !desc.trimmed.isEmpty else { return }
         var r = Raw(id: "ukg:" + o["Id"].string, title: o["Title"].string)
         r.location = locs.joined(separator: "; "); r.workplace = lt
         r.remote = lt.contains("remote") || reStrongRemote.matches(brief + " " + desc)
@@ -147,13 +179,16 @@ import Foundation
 
 @Sendable func readPaylocity(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let guid = Rx(#"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"#).first(link) ?? ""
+    guard !guid.isEmpty else { throw ReplyError() }
     let res = try await Net.json("https://recruiting.paylocity.com/recruiting/v2/api/feed/jobs/" + guid)
+    guard res["jobs"].isArray else { throw ReplyError() }
     return res["jobs"].array.compactMap { j in
-        guard sc.wantTitle(j["title"].string) else { return nil }
+        guard !j["jobId"].string.trimmed.isEmpty, !j["displayUrl"].string.trimmed.isEmpty,
+              sc.wantTitle(j["title"].string), sc.recent(parseAnyTime(j["publishedDate"].string)) else { return nil }
         let jl = j["jobLocation"]
         var r = Raw(id: "pl:" + j["jobId"].string, title: j["title"].string)
         let disp = jl["locationDisplayName"].string
-        r.location = disp.isEmpty ? jl["city"].string + ", " + jl["state"].string : disp
+        r.location = disp.isEmpty ? [jl["city"].string, jl["state"].string].filter { !$0.trimmed.isEmpty }.joined(separator: ", ") : disp
         r.remote = j["isRemote"].bool; r.desc = stripHTML(j["description"].string)
         r.posted = parseAnyTime(j["publishedDate"].string); r.url = j["displayUrl"].string
         return r
@@ -165,18 +200,27 @@ import Foundation
 @Sendable func readRippling(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let name = lastPathPart(link)
     let api = "https://api.rippling.com/platform/api/ats/v1/board/\(name)/jobs"
-    let list = try await Net.json(api).array.filter { sc.wantTitle($0["name"].string) }
+    let response = try await Net.json(api)
+    guard response.isArray else { throw ReplyError() }
+    var seen = Set<String>()
+    let list = response.array.filter { j in
+        let id = j["uuid"].string.trimmed
+        return !id.isEmpty && sc.wantTitle(j["name"].string) && seen.insert(id).inserted
+    }
     let out = Locked([Raw]())
     await parallel(4, list.count) { i in
         let j = list[i]
         progress(j["name"].string)
-        let d = try? await Net.cachedJSON(api + "/" + j["uuid"].string)
+        guard let d = try? await Net.cachedJSON(api + "/" + esc(j["uuid"].string)) else { return }
+        let posted = parseAnyTime(d["createdOn"].string)
+        guard sc.recent(posted) else { return }
         var pay = ""
-        if let p = d?["payRangeDetails"].array.first { pay = formatRange(p["rangeStart"].double, p["rangeEnd"].double, interval: p["frequency"].string) }
-        let desc = stripHTML(d?["description"]["role"].string ?? "")
+        if let p = d["payRangeDetails"].array.first { pay = formatRange(p["rangeStart"].double, p["rangeEnd"].double, interval: p["frequency"].string) }
+        let desc = stripHTML(d["description"]["role"].string)
+        guard !desc.trimmed.isEmpty else { return }
         var r = Raw(id: "rp:" + j["uuid"].string, title: j["name"].string)
         r.location = j["workLocation"]["label"].string; r.remote = reStrongRemote.matches(desc); r.desc = desc
-        r.posted = parseAnyTime(d?["createdOn"].string ?? "")
+        r.posted = posted
         r.url = j["url"].string.isEmpty ? "https://ats.rippling.com/\(name)/jobs/\(j["uuid"].string)" : j["url"].string
         r.pay = pay
         out.with { $0.append(r) }
