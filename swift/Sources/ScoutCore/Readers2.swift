@@ -90,7 +90,7 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
         } catch {
             try Task.checkCancellation()
             if firstError == nil { firstError = error }
-            if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
     if successfulQueries == 0, let firstError { throw firstError }
