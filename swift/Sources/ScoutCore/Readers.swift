@@ -131,7 +131,17 @@ public final class ScanContext: @unchecked Sendable {
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
         guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
-        if let c = categorize(t, includeSenior: senior), cats.contains(c) { return c }
+        if let c = categorize(t, includeSenior: senior) {
+            if cats.contains(c) { return c }
+            // Newly added opt-in specialties must not remove roles that previously
+            // matched a selected legacy category.
+            if expandedCatDefs.contains(where: { $0.name == c }) {
+                let normalized = normalizedCategoryTitle(t)
+                if let legacy = legacyCatDefs.first(where: { $0.re.matches(normalized) || (normalized != t && $0.re.matches(t)) }), cats.contains(legacy.name) {
+                    return legacy.name
+                }
+            }
+        }
         // A custom keyword can match a title belonging to an unselected built-in category.
         // Exclusions, senior preferences and unpaid/intern filters still take precedence.
         if let x = extra, x.matches(t) { return Cat.extra }
