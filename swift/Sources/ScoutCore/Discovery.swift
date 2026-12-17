@@ -111,6 +111,7 @@ public enum Discovery {
         let found = Locked([Company]())
         await parallel(8, candidates.count) { i in
             let name = Array(candidates)[i]
+            guard !Task.isCancelled else { return }
             if let c = await findHiringSystem(name, settings: settings) { found.with { $0.append(c) } }
         }
         for n in candidates { st.triedTokens[n.lowercased()] = Date() }
@@ -282,6 +283,7 @@ public enum Discovery {
         // report the company's name (Greenhouse, Workable, SmartRecruiters, Breezy) can confirm it, which they do below.
         if words.count >= 2, words[0].count >= 5, !tokens.contains(words[0]) { tokens.append(words[0]) }
         for t in tokens {
+            if Task.isCancelled { return nil }
             let firstOnly = words.count >= 2 && t == words[0]   // a guess that needs the name confirmed
             // Greenhouse (its board name must match the company).
             if let meta = try? await Net.json("https://boards-api.greenhouse.io/v1/boards/\(t)"),
