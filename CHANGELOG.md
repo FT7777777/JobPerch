@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.83 — Dec 16, 2026
+- Weight explicitly required skills more heavily than preferred skills in resume match scores.
+- Surface missing explicitly required skills separately from other missing keywords, without rejecting jobs or assuming the resume establishes eligibility.
+- Keep neutral weights for ambiguous alternatives and mixed qualification statements; handle blank skill entries safely.
+- Add regression tests for ranking, ambiguity and missing required skills. Native validation pending.
+
 ## 2.5.82 — Dec 16, 2026
 - Improve resume profile extraction by excluding known non-work sections and responsibility bullets from occupational title detection.
 - Weight meaningful title overlap rather than generic job labels such as representative or specialist.

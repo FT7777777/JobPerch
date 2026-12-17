@@ -518,6 +518,29 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
     }
 
+    func testExplicitSkillRequirementsAffectMatchRanking() {
+        var p = ResumeProfile()
+        p.categories = [Cat.service]
+        p.skills = ["Salesforce"]
+        var job = Job(id: "fit", title: "Customer Service Representative", company: "Example")
+        job.category = Cat.service
+        job.skills = ["Salesforce", "Excel"]
+        job.asks = ["Salesforce required", "Excel preferred"]
+        let strong = matchJob(job, p)
+        XCTAssertEqual(qualificationSkillWeights(job)["salesforce"], 2)
+        XCTAssertEqual(qualificationSkillWeights(job)["excel"], 0.5)
+        job.asks = ["Salesforce preferred", "Excel required"]
+        let weak = matchJob(job, p)
+        XCTAssertGreaterThan(strong.percent, weak.percent)
+        XCTAssertTrue(weak.gaps.contains { $0.contains("required skills") && $0.contains("Excel") })
+        job.asks = ["Salesforce or Excel required", "Excel preferred but Salesforce required"]
+        XCTAssertTrue(qualificationSkillWeights(job).isEmpty)
+        job.asks = ["Excel not required"]
+        XCTAssertEqual(qualificationSkillWeights(job)["excel"], 0.5)
+        job.skills = [" ", ""]
+        XCTAssertTrue((0...100).contains(matchJob(job, p).percent))
+    }
+
     func testResumeSectionsAndMeaningfulTitleOverlap() {
         let resume = """
         PROFESSIONAL SUMMARY

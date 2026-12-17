@@ -143,6 +143,36 @@ private func skillKey(_ skill: String) -> String {
     }
 }
 
+// Only elevate a skill when a saved requirement line explicitly marks it
+// as required. Ambiguous alternatives and mixed required/preferred language
+// keep normal weight; we cannot establish which individual skill is mandatory.
+private let requiredSkillMarker = Rx(#"(?i)\b(required|mandatory|must(?: have| possess| know)?|essential|minimum qualification[s]?)\b"#)
+private let preferredSkillMarker = Rx(#"(?i)\b(preferred|desirable|nice to have|a plus|bonus|advantageous|optional|not required)\b"#)
+private let alternativeSkillMarker = Rx(#"(?i)\b(or|either|equivalent|similar|such as|e\.g\.)\b"#)
+
+func qualificationSkillWeights(_ job: Job) -> [String: Double] {
+    var weights: [String: Double] = [:]
+    for line in job.asks {
+        let required = requiredSkillMarker.matches(line)
+        let preferred = preferredSkillMarker.matches(line)
+        guard required || preferred, !alternativeSkillMarker.matches(line) else { continue }
+        // "Not required" is not a mandatory marker.
+        let optional = line.range(of: #"\bnot required\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        guard !(required && preferred && !optional) else { continue }
+        let weight = preferred ? 0.5 : 2.0
+        for skill in findSkills(line) {
+            let key = skillKey(skill)
+            if let previous = weights[key] {
+                // Conflicting mentions: keep the stronger stated requirement.
+                weights[key] = max(previous, weight)
+            } else {
+                weights[key] = weight
+            }
+        }
+    }
+    return weights
+}
+
 private let experienceLabel = Rx(#"(?i)^\s*(\d{1,2})\s*\+?\s*(years?|yrs?|months?)\b"#)
 private func statedExperienceMonths(_ job: Job) -> Int? {
     job.reqs.experience.compactMap { label -> Int? in
@@ -173,20 +203,34 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
     }
     // Skills (30).
     if !j.skills.isEmpty {
-        let mine = Set(p.skills.map(skillKey))
+        let mine = Set(p.skills.map(skillKey).filter { !$0.isEmpty })
+        let weights = qualificationSkillWeights(j)
         var seen = Set<String>()
-        let requested = j.skills.filter { seen.insert(skillKey($0)).inserted }
-        var exact: [String] = [], related: [String] = [], missing: [String] = []
+        let requested = j.skills.filter { let key = skillKey($0); return !key.isEmpty && seen.insert(key).inserted }
+        var exact: [String] = [], related: [String] = [], missing: [String] = [], requiredMissing: [String] = []
+        var totalWeight = 0.0, matchedWeight = 0.0
         for skill in requested {
             let key = skillKey(skill)
-            if mine.contains(key) { exact.append(skill) }
-            else if let evidence = broadSkillEvidence[key], !evidence.isDisjoint(with: mine) { related.append(skill) }
-            else { missing.append(skill) }
+            let weight = weights[key] ?? 1
+            totalWeight += weight
+            if mine.contains(key) {
+                exact.append(skill)
+                matchedWeight += weight
+            } else if let evidence = broadSkillEvidence[key], !evidence.isDisjoint(with: mine) {
+                related.append(skill)
+                matchedWeight += weight * 0.65
+            } else if weight >= 2 {
+                requiredMissing.append(skill)
+            } else {
+                missing.append(skill)
+            }
         }
-        score += 30 * (Double(exact.count) + Double(related.count) * 0.65) / Double(requested.count)
+        score += totalWeight > 0 ? 30 * matchedWeight / totalWeight : 20
         if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(requested.count) listed skills") }
         if !related.isEmpty { good.append("Related tools or skills: " + related.prefix(3).joined(separator: ", ")) }
+        if !requiredMissing.isEmpty { gaps.append("Stated required skills not found on resume: " + requiredMissing.prefix(3).joined(separator: ", ")) }
         if !missing.isEmpty { gaps.append("Not on your resume: " + missing.prefix(3).joined(separator: ", ")) }
+        if requested.isEmpty { gaps.append("No recognized skills listed; check the posting") }
     } else {
         score += 20
         gaps.append("No recognized skills listed; check the posting")
