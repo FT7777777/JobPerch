@@ -8,6 +8,23 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(s.contains { $0.name == "Remotive" })
     }
 
+    func testRegionalBoardSourcesRespectWorkModes() throws {
+        let sources = builtInSources()
+        for name in ["Adzuna", "Jooble"] {
+            let remote = try XCTUnwrap(sources.first { $0.name == name })
+            let local = try XCTUnwrap(sources.first { $0.name == name + " (local)" })
+            XCTAssertTrue(remote.supports([.remote]))
+            XCTAssertFalse(remote.supports([.hybrid, .office]))
+            XCTAssertFalse(local.supports([.remote]))
+            XCTAssertTrue(local.supports([.hybrid]))
+            XCTAssertTrue(local.supports([.office]))
+            XCTAssertTrue(local.supports([.remote, .hybrid, .office]))
+            XCTAssertEqual(local.pages, [1, 2])
+            XCTAssertEqual(local.requires, remote.requires)
+            XCTAssertTrue((local.url + (local.body ?? "")).contains("{state}"))
+        }
+    }
+
     func testSavedFilesFromEarlierVersion() throws {
         let state = #"{"seen":{"a":"2026-12-13T20:10:00.123456789-05:00"},"applied":{},"hidden":{},"settings":{"days":3,"categories":["Data entry & admin"],"useSaved":true,"useFeeds":true,"requirePay":true,"homeState":"TX","autoSearch":"daily","autoTime":"08:00"},"lastScan":"2026-12-13T20:10:00-05:00","seedVersion":4,"searches":12,"tracker":{"j1":{"job":{"id":"j1","title":"CSR","company":"Humana","posted":"0001-01-01T00:00:00Z","new":true,"stars":4.5},"status":"Applied","notes":"","applied":"2026-12-13T19:00:00Z","updated":"2026-12-13T19:00:00Z"}}}"#
         let s = try JSONDecoder().decode(AppState.self, from: Data(state.utf8))
