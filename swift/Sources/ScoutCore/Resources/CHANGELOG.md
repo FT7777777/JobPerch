@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.103 — Dec 17, 2026
+- Fast search verifies up to 24 job-board application links concurrently instead of 16, keeping the existing per-host connection limit, retry rules and all safety checks. Normal and gentle modes retain their previous concurrency.
+- Avoid repeated safety checks for already verified resolved destinations and skip unnecessary blocked-result key generation when no listings were rejected.
+- Avoid launching parallel work after cancellation, with regression coverage for search-speed configuration and bounded work.
+
 ## 2.5.102 — Dec 17, 2026
 - Default Mac pull-to-search uses 280 instead of 320 accumulated distance, 0.19 instead of 0.22 seconds minimum motion, and earlier feedback. Standard, Extra firm and Off are unchanged.
 - Skip view hit testing during captured pulls to reduce work on the UI thread.

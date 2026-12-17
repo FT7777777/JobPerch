@@ -398,10 +398,11 @@ public final class Scanner: @unchecked Sendable {
             keep.append((it, j))
         }
         let fixed = keep
-        await parallel(16, fixed.count) { [self] i in
+        await parallel(sc.boardLinkConcurrency, fixed.count) { [self] i in
             if Task.isCancelled { return }
-            var (it, j) = fixed[i]
+            var j = fixed[i].1
             j.source = spec.name
+            var verifiedDestination = false
             if spec.isEmployerSite == true {
                 j.followUrl = j.url
             } else if let d = await sc.directLinks.resolve(j.url) {
@@ -412,6 +413,7 @@ public final class Scanner: @unchecked Sendable {
                     return
                 }
                 j.followUrl = d.url
+                verifiedDestination = true
                 if !d.ats.isEmpty { j.applyVia = d.ats; j.applyMins = applyMinutes(d.ats) }
                 // Only add the employer when the hiring site really is theirs (not a staffing agency or look-alike).
                 if !j.saved, j.scamPts == 0, let board = companyBoardLink(d.url), readers[board.ats] != nil, linkMatchesCompany(d.url, j.company) {
@@ -422,13 +424,13 @@ public final class Scanner: @unchecked Sendable {
                 countReason("no direct company link")
                 return
             }
-            if let why = unsafeApplicationLink(j.applyURL) ?? (j.followUrl.isEmpty ? nil : impersonation(company: j.company, applyLink: j.followUrl)) {
+            if !verifiedDestination,
+               let why = unsafeApplicationLink(j.applyURL) ?? (j.followUrl.isEmpty ? nil : impersonation(company: j.company, applyLink: j.followUrl)) {
                 countReason("possible scam: " + why)
                 noteBlocked(j, spec.name, "possible scam: " + why)
                 return
             }
             guard !Task.isCancelled else { return }
-            _ = it
             rate(&j, direct: false, weights: st)
             add(j)
         }
@@ -502,7 +504,7 @@ public final class Scanner: @unchecked Sendable {
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
                 for job in results where cachedJobMatchesSearch(job, sc: sc, settings: st) {
-                    if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
+                    if !rejected.isEmpty && rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if !stopped && !problemsOnly && !canRecoverBoardJob(job, issues: issues, observed: observed, now: started, cutoff: sc.cutoff) { continue }
                     if let why = cachedResultIssue(job, now: started) {
                         let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"

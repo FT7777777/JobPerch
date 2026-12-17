@@ -2,6 +2,26 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testBoardLinkConcurrencyRespectsSearchSpeed() {
+        var settings = Settings()
+        settings.searchSpeed = "gentle"
+        XCTAssertEqual(ScanContext(settings: settings).boardLinkConcurrency, 16)
+        settings.searchSpeed = "fast"
+        XCTAssertEqual(ScanContext(settings: settings).boardLinkConcurrency, 24)
+        settings.searchSpeed = "normal"
+        XCTAssertEqual(ScanContext(settings: settings).boardLinkConcurrency, 16)
+    }
+
+    func testParallelEmptyAndNonpositiveLimits() async {
+        let count = Locked(0)
+        await parallel(0, 10) { _ in count.with { $0 += 1 } }
+        await parallel(4, 0) { _ in count.with { $0 += 1 } }
+        XCTAssertEqual(count.get, 0)
+        await parallel(4, 10) { _ in count.with { $0 += 1 } }
+        XCTAssertEqual(count.get, 10)
+    }
+
+
     func testSearchTitleNormalizationAndWholeRegexMatches() {
         let context = ScanContext(settings: Settings())
         for title in ["Remote - Customer Service", "Job Posting Title: Analyst", "  Support   Agent  ", "Équipe – Support", ""] {

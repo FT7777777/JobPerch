@@ -49,6 +49,7 @@ public final class ScanContext: @unchecked Sendable {
     let directLinks = DirectLinkMemo()
     // Detail requests are bounded separately from source discovery and the shared per-host network cap.
     let detailConcurrency: Int
+    let boardLinkConcurrency: Int
     private let employerTermCache = Locked([Int: [String]]())
     private let titleMemo = TitleCategoryMemo()
     private let cleanTitleMemo = Locked([String: String]())
@@ -61,6 +62,8 @@ public final class ScanContext: @unchecked Sendable {
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
         detailConcurrency = st.searchSpeed == "gentle" ? 4 : st.searchSpeed == "fast" ? 8 : 6
+        // Board links often span different employer domains. Net retains its per-host cap.
+        boardLinkConcurrency = st.searchSpeed == "fast" ? 24 : 16
         workModes = st.workModes
         selectedStates = st.searchStates
         advancedFilters = AdvancedSearchFilters(st)
@@ -344,11 +347,16 @@ public let readers: [String: Reader] = [
 
 /// Runs `body` for 0..<n with at most `limit` at a time.
 func parallel(_ limit: Int, _ n: Int, _ body: @escaping @Sendable (Int) async -> Void) async {
+    guard limit > 0, n > 0, !Task.isCancelled else { return }
     await withTaskGroup(of: Void.self) { g in
         var next = 0
-        for _ in 0..<min(limit, n) { let i = next; next += 1; g.addTask { await body(i) } }
+        for _ in 0..<min(limit, n) {
+            if Task.isCancelled { break }
+            let i = next; next += 1
+            g.addTask { if !Task.isCancelled { await body(i) } }
+        }
         while await g.next() != nil {
-            if next < n && !Task.isCancelled { let i = next; next += 1; g.addTask { await body(i) } }
+            if next < n && !Task.isCancelled { let i = next; next += 1; g.addTask { if !Task.isCancelled { await body(i) } } }
         }
     }
 }
