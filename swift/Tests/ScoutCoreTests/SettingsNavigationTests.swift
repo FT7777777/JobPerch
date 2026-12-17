@@ -15,6 +15,52 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertTrue(board.supports([.hybrid]))
     }
 
+    func testPerformancePresetDoesNotChangeSearchCriteria() {
+        var settings = Settings()
+        settings.extraKeywords = ["custom"]
+        settings.scamLevel = "strict"
+        settings.recheckAll = true
+        settings.openSearchHours = 4
+        var expected = settings
+        expected.searchSpeed = "gentle"
+        expected.keepAwake = false
+        expected.skipAutoOnLowPower = true
+        SearchPerformancePreset.battery.apply(to: &settings)
+        XCTAssertEqual(settings, expected)
+        settings.resetSearchPerformance()
+        XCTAssertEqual(settings.extraKeywords, ["custom"])
+        XCTAssertEqual(settings.openSearchHours, 4)
+        XCTAssertEqual(settings.scamLevel, "strict")
+        XCTAssertEqual(settings.searchSpeed, Settings().searchSpeed)
+        XCTAssertFalse(settings.recheckAll)
+    }
+
+    func testCardPresetsDoNotChangeSearchOrTheme() {
+        var settings = Settings()
+        settings.appearance = "light"
+        settings.extraKeywords = ["custom"]
+        let key = searchKey(settings)
+        JobCardPreset.compact.apply(to: &settings)
+        XCTAssertTrue(settings.compactRows)
+        XCTAssertFalse(settings.showSummaries)
+        XCTAssertTrue(settings.showPay)
+        JobCardPreset.detailed.apply(to: &settings)
+        XCTAssertFalse(settings.compactRows)
+        XCTAssertTrue(settings.showSummaries)
+        XCTAssertTrue(settings.showSkills)
+        XCTAssertEqual(settings.appearance, "light")
+        XCTAssertEqual(searchKey(settings), key)
+    }
+
+    func testEmploymentTypeCannotAccidentallyReenableAll() {
+        var settings = Settings()
+        settings.jobTypesShown = ["Internship"]
+        settings.setListEmploymentType("Internship", enabled: false)
+        XCTAssertEqual(settings.jobTypesShown, ["Internship"])
+        for type in Settings.listEmploymentTypes { settings.setListEmploymentType(type, enabled: true) }
+        XCTAssertTrue(settings.jobTypesShown.isEmpty)
+    }
+
     func testAllCategoriesRemainReachable() {
         XCTAssertEqual(SettingsCategory.matching(""), SettingsCategory.allCases)
         XCTAssertEqual(SettingsCategory.matching("   "), SettingsCategory.allCases)

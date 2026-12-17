@@ -53,11 +53,11 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
     private var keywords: String {
         switch self {
         case .jobs: return "remote hybrid onsite on-site office state pay salary benefits schedule degree full-time part-time contract exclude blocked senior sort group results keywords"
-        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications version upgrade auto update"
+        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications version upgrade auto update battery presets throughput"
         case .sources: return "catalog discovery board enable disable USAJOBS Adzuna Jooble credentials reputation API key"
         case .safety: return "fraud fake job ghost trust suspicious scam strict relaxed verified direct employer"
         case .stars: return "rating weights ranking pay requirements fit score"
-        case .appearance: return "dark light midnight accent colors font compact row summaries glass startup top picks repeats"
+        case .appearance: return "dark light midnight accent colors font compact row summaries glass startup top picks repeats presets detailed balanced"
         case .browser: return "Safari Chrome Firefox Edge Brave Arc external internal web browser extensions cookies login sessions password history bookmarks trackers privacy reset"
         case .resume: return "CV PDF skills match import replace remove"
         case .details: return "name email phone address contact pitch personal information"
@@ -72,5 +72,92 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
             let haystack = (category.title + " " + category.subtitle + " " + category.keywords).lowercased()
             return terms.allSatisfy { haystack.contains($0) }
         }
+    }
+}
+
+
+/// Explicit presets change only the controls named in their descriptions.
+public enum JobCardPreset: String, CaseIterable, Identifiable, Sendable {
+    case compact, balanced, detailed
+    public var id: String { rawValue }
+    public var title: String { rawValue.capitalized }
+    public var description: String {
+        switch self {
+        case .compact: return "Compact rows with essential pay, location and rating."
+        case .balanced: return "Default job-card details and recommendations."
+        case .detailed: return "All job-card details, including descriptions and resume skills."
+        }
+    }
+    public func apply(to settings: inout Settings) {
+        settings.compactRows = self == .compact
+        settings.showCompanyBadges = self != .compact
+        settings.showStars = true
+        settings.showPay = true
+        settings.showLocation = true
+        settings.showApplyTime = self != .compact
+        settings.showCompetition = self != .compact
+        settings.showVerified = true
+        settings.showSkills = self != .compact
+        settings.showSummaries = self != .compact
+        settings.showTopPicks = self != .compact
+        if self == .balanced {
+            let defaults = Settings()
+            settings.showCompanyBadges = defaults.showCompanyBadges
+            settings.showApplyTime = defaults.showApplyTime
+            settings.showCompetition = defaults.showCompetition
+            settings.showVerified = defaults.showVerified
+            settings.showSkills = defaults.showSkills
+            settings.showSummaries = defaults.showSummaries
+            settings.showTopPicks = defaults.showTopPicks
+        }
+    }
+}
+
+public enum SearchPerformancePreset: String, CaseIterable, Identifiable, Sendable {
+    case battery, balanced, throughput
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .battery: return "Battery friendly"
+        case .balanced: return "Balanced"
+        case .throughput: return "High throughput"
+        }
+    }
+    public var description: String {
+        switch self {
+        case .battery: return "16 checks at once; allow sleep and skip automatic searches in Low Power Mode."
+        case .balanced: return "40 checks at once; keep awake during searches and respect Low Power Mode."
+        case .throughput: return "64 checks at once; keep awake during searches and respect Low Power Mode."
+        }
+    }
+    public func apply(to settings: inout Settings) {
+        switch self {
+        case .battery: settings.searchSpeed = "gentle"; settings.keepAwake = false
+        case .balanced: settings.searchSpeed = "normal"; settings.keepAwake = true
+        case .throughput: settings.searchSpeed = "fast"; settings.keepAwake = true
+        }
+        settings.skipAutoOnLowPower = true
+    }
+}
+
+extension Settings {
+    /// Empty remains the existing all-types sentinel. Do not let the last
+    /// selected type be removed accidentally, which would select everything.
+    public static let listEmploymentTypes = ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship"]
+    public mutating func setListEmploymentType(_ type: String, enabled: Bool) {
+        guard Self.listEmploymentTypes.contains(type) else { return }
+        var selected = Set(jobTypesShown.isEmpty ? Self.listEmploymentTypes : jobTypesShown)
+        if enabled { selected.insert(type) }
+        else if selected.count > 1 { selected.remove(type) }
+        jobTypesShown = selected == Set(Self.listEmploymentTypes) ? [] : selected.sorted()
+    }
+
+    /// Reset only performance preferences, leaving schedules and search criteria unchanged.
+    public mutating func resetSearchPerformance() {
+        let defaults = Settings()
+        searchSpeed = defaults.searchSpeed
+        keepAwake = defaults.keepAwake
+        skipAutoOnLowPower = defaults.skipAutoOnLowPower
+        recheckAll = defaults.recheckAll
     }
 }

@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.66 — Dec 16, 2026
+- Add Battery friendly, Balanced and High throughput search performance presets, plus a targeted performance reset.
+- Add Compact, Balanced and Detailed job card presets without changing search criteria or theme.
+- Improve employment-type layout, include internships, and prevent clearing the final selection from accidentally showing all types.
+- Expose additional existing job sorting options in Appearance settings.
+- Add regression tests for preset isolation and employment-type selection. Native validation pending.
+
 ## 2.5.65 — Dec 16, 2026
 - Remember the last explicitly selected settings category and support Return to choose a search result.
 - Show configured job-board counts for the selected work modes, filter for missing keys or configured sources, and enable or disable displayed boards in bulk with confirmation.

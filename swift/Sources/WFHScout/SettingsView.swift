@@ -141,17 +141,24 @@ struct GeneralSettings: View {
                 Button("Reset sorting, grouping and filters now") { model.resetView() }.disabled(!model.settings.viewIsCustom)
             }
             Section("Narrow the list (instant, no new search)") {
-                LabeledContent("Job types to show") {
-                    HStack {
-                        ForEach(["Full-time", "Part-time", "Contract", "Temporary", "Seasonal"], id: \.self) { t in
-                            Toggle(t, isOn: Binding(get: { model.settings.jobTypesShown.isEmpty || model.settings.jobTypesShown.contains(t) }, set: { on in
-                                var x = model.settings
-                                var set = x.jobTypesShown.isEmpty ? ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship"] : x.jobTypesShown
-                                if on { if !set.contains(t) { set.append(t) } } else { set.removeAll { $0 == t } }
-                                x.jobTypesShown = set.count >= 6 ? [] : set
-                                model.settings = x
-                            })).toggleStyle(.checkbox)
+                LabeledContent("Employment types to show") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 108), alignment: .leading)], alignment: .leading, spacing: 8) {
+                            ForEach(ScoutSettings.listEmploymentTypes, id: \.self) { type in
+                                Toggle(type, isOn: Binding(get: {
+                                    model.settings.jobTypesShown.isEmpty || model.settings.jobTypesShown.contains(type)
+                                }, set: { enabled in
+                                    var next = model.settings
+                                    next.setListEmploymentType(type, enabled: enabled)
+                                    model.settings = next
+                                }))
+                                .toggleStyle(.checkbox)
+                                .disabled(model.settings.jobTypesShown == [type])
+                            }
                         }
+                        Button("Show all employment types") {
+                            var next = model.settings; next.jobTypesShown = []; model.settings = next
+                        }.disabled(model.settings.jobTypesShown.isEmpty)
                     }
                 }
                 Toggle("Hide jobs that don't say full-time, part-time…", isOn: model.binding(\.hideUnknownType))
@@ -190,11 +197,34 @@ struct SearchSettings: View {
                 }
                 Toggle("Play a sound", isOn: model.binding(\.notifySound))
             }
+            Section("Performance presets") {
+                ForEach(SearchPerformancePreset.allCases) { preset in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(preset.title).font(.sBody.bold())
+                            Text(preset.description).font(.sCaption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Apply") {
+                            var next = model.settings
+                            preset.apply(to: &next)
+                            model.settings = next
+                        }.disabled(model.searching)
+                        .accessibilityLabel("Apply \(preset.title) performance preset")
+                    }
+                }
+                Text("Presets do not change search filters, sources, safety checks or your automatic search schedule.").font(.sCaption).foregroundStyle(.secondary)
+            }
             Section("Search speed") {
                 Picker("Checks at once", selection: model.binding(\.searchSpeed)) {
                     Text("Gentle (16) — slower Wi-Fi").tag("gentle"); Text("Normal (40)").tag("normal"); Text("Fast (64)").tag("fast")
                 }.pickerStyle(.radioGroup)
                 Toggle("Re-check every company on every search", isOn: model.binding(\.recheckAll))
+                Toggle("Keep my Mac awake during a search", isOn: model.binding(\.keepAwake))
+                Toggle("Skip automatic searches in Low Power Mode", isOn: model.binding(\.skipAutoOnLowPower))
+                Button("Reset performance settings") {
+                    var next = model.settings; next.resetSearchPerformance(); model.settings = next
+                }.disabled(model.searching)
                 Text("Gentle uses fewer simultaneous connections; Normal balances speed and network load; Fast checks more sources at once. With re-check off, recent no-match results can be reused for up to one hour on keyword-based sites and six hours on other sites. Changing search criteria invalidates that cache.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -419,6 +449,21 @@ struct AppearanceSettings: View {
             Picker("Open the app to", selection: model.binding(\.startPage)) {
                 Text("Today").tag("today"); Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
             }
+            Section("Job card presets") {
+                ForEach(JobCardPreset.allCases) { preset in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(preset.title).font(.sBody.bold())
+                            Text(preset.description).font(.sCaption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Apply") {
+                            var next = model.settings; preset.apply(to: &next); model.settings = next
+                        }.accessibilityLabel("Apply \(preset.title) job card preset")
+                    }
+                }
+                Text("Changes job-card presentation only. Your search criteria and theme are unchanged.").font(.sCaption).foregroundStyle(.secondary)
+            }
             Section("On each job") {
                 Toggle("Company initials badge", isOn: model.binding(\.showCompanyBadges))
                 Toggle("Star rating", isOn: model.binding(\.showStars))
@@ -439,6 +484,7 @@ struct AppearanceSettings: View {
             Toggle("Celebrate new achievements", isOn: model.binding(\.showCelebrations))
             Picker("Sort jobs by", selection: model.binding(\.sortBy)) {
                 Text("Most stars (all types together)").tag("stars"); Text("Best match for my resume").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay"); Text("Closing soonest").tag("closing"); Text("Company A–Z").tag("company")
+                Text("Job type").tag("type"); Text("Industry").tag("industry"); Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick")
             }
         }.formStyle(.grouped)
     }
