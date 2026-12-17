@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.28 — Dec 16, 2026
+- **Improved state eligibility parsing.** Recognize explicit hiring state lists written as bullet points or separated by semicolons, slashes, pipes, ampersands and conjunctions.
+- Apply the same formatting support to nationwide exclusions. Keep ambiguous prose from becoming an inferred state restriction.
+- Added regression tests for formatted allowlists and exclusions. Native compilation and live search validation remain pending.
+
 ## 2.5.27 — Dec 16, 2026
 - **More transparent search coverage.** Distinguish valid empty JSON job lists from malformed or missing result arrays, preventing temporary API errors from being reported as successful searches with no jobs.
 - Partial board searches now report the number of answered requests and, for geographic boards, the number of selected states that returned a response. Existing temporary-outage recovery continues to recognize these failures.
