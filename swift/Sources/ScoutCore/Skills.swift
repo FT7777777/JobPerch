@@ -86,6 +86,18 @@ let skillDefs: [(name: String, re: Rx)] = [
     ("Payroll", Rx(#"(?i)\b(payroll)(\b|\W|$)"#)),
     ("Calendar management", Rx(#"(?i)\b(calendar management|manage calendars?|travel arrangements)(\b|\W|$)"#)),
     ("Administrative support", Rx(#"(?i)\b(administrative support|office administration|clerical)(\b|\W|$)"#)),
+    ("Customer service", Rx(#"(?i)\b(customer service|customer care|client support|member services)\b"#)),
+    ("Quality assurance", Rx(#"(?i)\b(quality assurance|quality monitoring|quality audits?)\b"#)),
+    ("Order processing", Rx(#"(?i)\b(order processing|order entry|order management)\b"#)),
+    ("Data validation", Rx(#"(?i)\b(data validation|data verification|data quality)\b"#)),
+    ("SQL", Rx(#"(?i)\b(sql|structured query language)\b"#)),
+    ("Python", Rx(#"(?i)\bpython\b"#)),
+    ("Power BI", Rx(#"(?i)\bpower bi\b"#)),
+    ("Tableau", Rx(#"(?i)\btableau\b"#)),
+    ("Jira", Rx(#"(?i)\bjira\b"#)),
+    ("Microsoft Teams", Rx(#"(?i)\b(microsoft teams|ms teams)\b"#)),
+    ("Slack", Rx(#"(?i)\bslack (?:workspace|channel|messaging|app)\b|\b(?:using|with|via) slack\b"#)),
+    ("Conflict resolution", Rx(#"(?i)\b(conflict resolution|resolve customer complaints|complaint resolution)\b"#)),
 ]
 
 private let reEpicHint = Rx(#"(?i)\bepic\b.{0,40}(system|emr|ehr|software|experience|certif|cadence|prelude|resolute)|(experience|knowledge|proficien\w*) (in|with) epic\b"#)

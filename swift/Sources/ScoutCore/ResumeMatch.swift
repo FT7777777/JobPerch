@@ -48,7 +48,7 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     }
     // Most-held kind of work first; on a tie, the one higher on the resume (usually the most recent).
     p.categories = counts.sorted { $0.value != $1.value ? $0.value > $1.value : (firstSeen[$0.key] ?? 99) < (firstSeen[$1.key] ?? 99) }.map(\.key)
-    p.titleWords = tw.sorted { $0.value > $1.value }.prefix(30).map(\.key)
+    p.titleWords = tw.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(30).map(\.key)
     // Years of work: earliest start to latest end across dated ranges.
     let thisYear = Calendar.current.component(.year, from: now)
     var lo = Int.max, hi = 0
@@ -70,7 +70,53 @@ public struct MatchResult: Sendable, Equatable {
     public var gaps: [String]
 }
 
-/// How well a job fits a resume. Job type counts most, then skills, past titles, degree and seniority.
+// Conservative occupational relationships: do not infer clinical credentials,
+// engineering qualifications or other regulated expertise from adjacent work.
+private let transferableRoleGroups: [Set<String>] = [
+    [Cat.service, Cat.callCenter, Cat.chat, Cat.customerSuccess],
+    [Cat.data, Cat.project],
+    [Cat.health, Cat.insClaim],
+    [Cat.accounting, Cat.finance],
+    [Cat.it, Cat.tech, Cat.qualityTesting],
+    [Cat.tech, Cat.dataAnalytics],
+    [Cat.writing, Cat.technicalWriting],
+    [Cat.marketing, Cat.ecommerce],
+    [Cat.logistics, Cat.warehouse],
+    [Cat.retail, Cat.hospitality, Cat.food]
+]
+
+// Directional: knowing a specific product is evidence of the broader skill,
+// but a generic skill never establishes knowledge of a named product.
+private let broadSkillEvidence: [String: Set<String>] = [
+    "crm software": ["salesforce", "hubspot", "kustomer"],
+    "ticketing systems": ["zendesk", "freshdesk", "servicenow", "gorgias", "intercom"],
+    "ehr/emr": ["epic", "cerner", "athenahealth", "eclinicalworks"],
+    "microsoft office": ["excel", "word", "outlook"],
+    "call center": ["five9", "genesys", "avaya", "ringcentral", "inbound calls", "outbound calls"]
+]
+private func skillKey(_ skill: String) -> String {
+    let key = skill.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    switch key {
+    case "ms office", "microsoft 365", "office 365": return "microsoft office"
+    case "microsoft excel", "ms excel": return "excel"
+    case "microsoft word", "ms word": return "word"
+    case "g suite": return "google workspace"
+    case "crm": return "crm software"
+    case "contact center", "contact centre", "call centre": return "call center"
+    case "ehr", "emr": return "ehr/emr"
+    default: return key
+    }
+}
+
+private let experienceLabel = Rx(#"(?i)^\s*(\d{1,2})\s*\+?\s*(years?|yrs?|months?)\b"#)
+private func statedExperienceMonths(_ job: Job) -> Int? {
+    job.reqs.experience.compactMap { label -> Int? in
+        guard let match = experienceLabel.groups(label), let n = Int(match[1]) else { return nil }
+        return match[2].lowercased().hasPrefix("month") ? n : n * 12
+    }.max()
+}
+
+/// How well a job fits a resume. Scores estimate textual fit, not eligibility or hiring probability.
 public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
     var score = 0.0
     var good: [String] = [], gaps: [String] = []
@@ -78,22 +124,37 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
     if let i = p.categories.firstIndex(of: j.category) {
         score += i == 0 ? 40 : i <= 2 ? 34 : 28
         good.append("You've worked in \(j.category.lowercased())")
+    } else if let related = p.categories.first(where: { past in
+        transferableRoleGroups.contains { $0.contains(past) && $0.contains(j.category) }
+    }) {
+        score += 26
+        good.append("Transferable experience from " + related.lowercased())
     } else if p.categories.isEmpty {
         score += 22
+        gaps.append("Past job types are not clear from your resume")
     } else {
         score += 10
         gaps.append("A different kind of work from your past jobs")
     }
     // Skills (30).
     if !j.skills.isEmpty {
-        let mine = Set(p.skills)
-        let have = j.skills.filter { mine.contains($0) }
-        score += 30 * Double(have.count) / Double(j.skills.count)
-        if !have.isEmpty { good.append("You have \(have.count) of the \(j.skills.count) skills it asks for") }
-        let missing = j.skills.filter { !mine.contains($0) }
+        let mine = Set(p.skills.map(skillKey))
+        var seen = Set<String>()
+        let requested = j.skills.filter { seen.insert(skillKey($0)).inserted }
+        var exact: [String] = [], related: [String] = [], missing: [String] = []
+        for skill in requested {
+            let key = skillKey(skill)
+            if mine.contains(key) { exact.append(skill) }
+            else if let evidence = broadSkillEvidence[key], !evidence.isDisjoint(with: mine) { related.append(skill) }
+            else { missing.append(skill) }
+        }
+        score += 30 * (Double(exact.count) + Double(related.count) * 0.65) / Double(requested.count)
+        if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(requested.count) listed skills") }
+        if !related.isEmpty { good.append("Related tools or skills: " + related.prefix(3).joined(separator: ", ")) }
         if !missing.isEmpty { gaps.append("Not on your resume: " + missing.prefix(3).joined(separator: ", ")) }
     } else {
         score += 20
+        gaps.append("No recognized skills listed; check the posting")
     }
     // Past titles (15): the same words as jobs you've held.
     let tw = Set(p.titleWords)
@@ -107,8 +168,19 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
         score += 10
         if j.degree == "No degree required" { good.append("No degree needed") }
     }
-    // Seniority (5).
-    if reSeniorTitle.matches(j.title) && !reNotSeniorTitle.matches(j.title) && p.years < 3 {
+    // Experience (5) and a modest penalty for a stated experience gap.
+    // Resume years are an approximate career span, not years in a specialty.
+    if let months = statedExperienceMonths(j), months > 0 {
+        if p.years == 0 {
+            gaps.append("Posting lists experience; resume dates do not establish it")
+        } else if p.years * 12 < months {
+            score -= min(12, Double(months - p.years * 12) / 12 * 3)
+            gaps.append("Posting lists more experience than your resume's estimated career span")
+        } else {
+            score += 5
+            good.append("Estimated career span meets the listed duration; verify relevant experience")
+        }
+    } else if reSeniorTitle.matches(j.title) && !reNotSeniorTitle.matches(j.title) && p.years < 3 {
         gaps.append("A senior role: usually needs a few years of experience")
     } else {
         score += 5

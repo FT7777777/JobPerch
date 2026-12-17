@@ -518,6 +518,33 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
     }
 
+    func testTransferableResumeMatchingAndDirectionalSkills() {
+        var profile = ResumeProfile()
+        profile.categories = [Cat.callCenter]
+        profile.skills = [" Salesforce ", "Zendesk", "MS Office"]
+        profile.years = 2
+        var job = Job(id: "fit", title: "Customer Service Representative", company: "Example")
+        job.category = Cat.service
+        job.skills = ["CRM software", "Ticketing systems", "Microsoft Office", "Excel"]
+        let related = matchJob(job, profile)
+        XCTAssertTrue(related.good.contains { $0.contains("Transferable experience") })
+        XCTAssertTrue(related.good.contains { $0.contains("Related tools") })
+        XCTAssertTrue(related.gaps.contains { $0.contains("Excel") })
+        var unrelated = job
+        unrelated.category = Cat.clinical
+        XCTAssertLessThan(matchJob(unrelated, profile).percent, related.percent)
+        job.reqs.experience = ["5+ years of experience"]
+        let short = matchJob(job, profile)
+        XCTAssertLessThan(short.percent, related.percent)
+        XCTAssertTrue(short.gaps.contains { $0.contains("estimated career span") })
+        profile.years = 6
+        XCTAssertGreaterThan(matchJob(job, profile).percent, short.percent)
+        let skills = findSkills("Customer service, order processing, SQL, Power BI, Microsoft Teams")
+        for name in ["Customer service", "Order processing", "SQL", "Power BI", "Microsoft Teams"] {
+            XCTAssertTrue(skills.contains(name), name)
+        }
+    }
+
     func testResumeMatch() {
         let resume = """
         Jordan Smith

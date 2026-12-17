@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.81 — Dec 16, 2026
+- Improve resume matching with conservative transferable occupational relationships and directional partial credit for specific tools that support broader skills.
+- Normalize and deduplicate skill names, flag unstated skills and compare stated experience duration with the resume's estimated career span.
+- Recognize additional customer service, order processing, data, analytics and collaboration skills; make profile title-word ordering deterministic.
+- Preserve legacy profile format, local resume processing and existing search eligibility and scam checks. Add matching regression tests; native validation pending.
+
 ## 2.5.80 — Dec 16, 2026
 - Cache accepted and rejected title classifications per search, up to 8192 distinct titles, avoiding repeated regular-expression checks for recurring titles.
 - Precompute the latest permitted posting date; avoid sorting state matches or allocating a filtered array to count new jobs.
