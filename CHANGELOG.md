@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.1 — Dec 16, 2026
+- **Safer automatic updates.** Accept only stable versions with official archive URLs and valid SHA-256 checksums. Try matching verified download alternatives when a source fails or delivers damaged data.
+- **Repository migration.** Use canonical JobPerch download and release links while retaining both older repository names, the original bundle identity and update archive.
+- Clean up temporary downloads after failed installations. Native macOS validation is pending.
+
 ## 2.5.0 — Dec 16, 2026
 - **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.
 - **Search button follows your choices.** Its label names the selected work arrangements and shows Find All Jobs when all three are selected.
