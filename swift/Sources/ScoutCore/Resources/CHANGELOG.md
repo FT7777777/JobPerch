@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.110 — Dec 17, 2026
+- Remove the duplicate Call / Contact Center checkbox from the Mac search card. Keep the occupation in Job Types and offer a Call / Contact Center Only preset.
+- Add shared occupational presets and scoped search presets for date range, search speed, work arrangements, listed pay and entry-level jobs.
+- Add searchable grouped job types and selected-only/bulk selection on iPhone and iPad. Presets do not start a search or reset unrelated filters.
+- Add regression tests for unique category presets and preservation of search settings.
+
 ## 2.5.109 — Dec 17, 2026
 - SmartRecruiters searches independent keyword pages concurrently after an endpoint probe, keeping breadth-first pagination, existing three-round and 22-second limits, and stopping deeper pages after a rate-limit or authorization response. Gentle mode remains sequential.
 - Oracle and Eightfold prioritize newer eligible details and reuse parsed posting dates. No changes to matching or safety rules.

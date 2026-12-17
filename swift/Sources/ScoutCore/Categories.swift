@@ -264,6 +264,72 @@ public enum Categories {
     }
 }
 
+/// Occupation presets replace only the occupational selection.
+public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
+    case defaults, all, callCenter, support, office, healthcare, technology, finance, local
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .defaults: return "Recommended defaults"
+        case .all: return "All job types"
+        case .callCenter: return "Call / contact center only"
+        case .support: return "Customer support & contact center"
+        case .office: return "Office & administration"
+        case .healthcare: return "Healthcare & insurance"
+        case .technology: return "Technology & data"
+        case .finance: return "Finance & accounting"
+        case .local: return "Retail, hospitality & logistics"
+        }
+    }
+    public var categories: [String] {
+        let types: [String]
+        switch self {
+        case .defaults: return Categories.defaults
+        case .all: return Categories.all
+        case .callCenter: types = [Cat.callCenter]
+        case .support: types = [Cat.service, Cat.callCenter, Cat.chat, Cat.customerSuccess]
+        case .office: types = [Cat.data, Cat.hr, Cat.project, Cat.legal]
+        case .healthcare: types = [Cat.health, Cat.insClaim, Cat.clinical, Cat.caregiving, Cat.dental, Cat.veterinary, Cat.pharma]
+        case .technology: types = [Cat.it, Cat.tech, Cat.ai, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.technicalWriting, Cat.telecom]
+        case .finance: types = [Cat.accounting, Cat.finance, Cat.insClaim]
+        case .local: types = [Cat.retail, Cat.food, Cat.hospitality, Cat.warehouse, Cat.logistics, Cat.driving]
+        }
+        let selected = Set(types)
+        return Categories.all.filter { selected.contains($0) }
+    }
+    public func apply(to settings: inout Settings) {
+        settings.categories = categories
+    }
+}
+
+/// Search presets make explicit, scoped changes without resetting other filters.
+public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
+    case fresh, balanced, broad, remote, allModes, listedPay, entryLevel
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .fresh: return "Fresh & fast · 1 day"
+        case .balanced: return "Balanced · 7 days"
+        case .broad: return "Broad · 30 days"
+        case .remote: return "Remote only"
+        case .allModes: return "All work arrangements"
+        case .listedPay: return "Listed pay only"
+        case .entryLevel: return "Entry-level jobs"
+        }
+    }
+    public func apply(to settings: inout Settings) {
+        switch self {
+        case .fresh: settings.days = 1; settings.searchSpeed = "fast"
+        case .balanced: settings.days = 7; settings.searchSpeed = "normal"
+        case .broad: settings.days = 30; settings.searchSpeed = "normal"
+        case .remote: settings.workModes = [.remote]
+        case .allModes: settings.workModes = Set(WorkMode.allCases)
+        case .listedPay: settings.requirePay = true
+        case .entryLevel: settings.searchEntryLevelOnly = true; settings.includeSenior = false
+        }
+    }
+}
+
 let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice president"#, #"\bvp\b"#, #"head of"#, #"principal"#, #"chief"#, #"supervisor"#, #"lead\b"#, #"staff (engineer|accountant)"#, #"executive director"#)
 let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
 let reIntern = kw(#"intern\b"#, #"internship"#, #"co[- ]?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)

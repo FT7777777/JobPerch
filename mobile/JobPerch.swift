@@ -316,6 +316,14 @@ private struct SearchOptions: View {
                             ? settings.searchStateName : "\(settings.searchStates.count) selected")
                     }
                 }
+                Section("Search presets") {
+                    Menu("Apply search preset") {
+                        ForEach(JobSearchPreset.allCases) { preset in
+                            Button(preset.title) { preset.apply(to: &settings) }
+                        }
+                    }
+                    Text("Changes only the indicated options; your other filters stay unchanged.").font(.caption).foregroundStyle(.secondary)
+                }
                 Section("Preferences") {
                     Toggle("Pull down to search again", isOn: Binding(
                         get: { settings.pullSearchSensitivity != .off },
@@ -326,11 +334,7 @@ private struct SearchOptions: View {
                     Toggle("Include senior roles", isOn: $settings.includeSenior)
                     Toggle("Entry level only", isOn: $settings.searchEntryLevelOnly)
                     NavigationLink("Job types (\(settings.categories.count))") {
-                        List(Categories.all, id: \.self) { name in
-                            Toggle(name, isOn: Binding(get: { settings.categories.contains(name) }, set: { enabled in
-                                settings.categories = Categories.updatingSelection(settings.categories, categories: [name], enabled: enabled)
-                            }))
-                        }.navigationTitle("Job types")
+                        MobileJobTypes(settings: $settings)
                     }
                 }
                 Button(settings.searchButtonTitle) { model.search(settings); dismiss() }
@@ -339,6 +343,51 @@ private struct SearchOptions: View {
             .navigationTitle("Search options")
             .toolbar { Button("Cancel") { dismiss() } }
         }
+    }
+}
+
+private struct MobileJobTypes: View {
+    @Binding var settings: ScoutCore.Settings
+    @State private var query = ""
+    @State private var selectedOnly = false
+
+    var body: some View {
+        let selected = Set(settings.categories)
+        let matches = Categories.matchingSearchCategories(query)
+        let visible = Set(selectedOnly ? matches.filter { selected.contains($0) } : matches)
+        List {
+            Section("Job type presets") {
+                Menu("Choose job types") {
+                    ForEach(JobTypePreset.allCases) { preset in
+                        Button(preset.title) { preset.apply(to: &settings) }
+                    }
+                }
+                Toggle("Selected only", isOn: $selectedOnly)
+                Button("Select visible") {
+                    settings.categories = Categories.updatingSelection(settings.categories, categories: Array(visible), enabled: true)
+                }.disabled(visible.isEmpty)
+                Button("Clear visible") {
+                    settings.categories = Categories.updatingSelection(settings.categories, categories: Array(visible), enabled: false)
+                }.disabled(visible.isEmpty)
+            }
+            ForEach(Categories.searchGroups.map(\.name), id: \.self) { name in
+                if let group = Categories.searchGroups.first(where: { $0.name == name }) {
+                    let types = group.categories.filter { visible.contains($0) }
+                    if !types.isEmpty {
+                        Section(name) {
+                            ForEach(types, id: \.self) { type in
+                                Toggle(type, isOn: Binding(get: { settings.categories.contains(type) }, set: { enabled in
+                                    settings.categories = Categories.updatingSelection(settings.categories, categories: [type], enabled: enabled)
+                                }))
+                            }
+                        }
+                    }
+                }
+            }
+            if visible.isEmpty { Text("No matching job types").foregroundStyle(.secondary) }
+        }
+        .navigationTitle("Job types")
+        .searchable(text: $query, prompt: "Job type or keyword")
     }
 }
 

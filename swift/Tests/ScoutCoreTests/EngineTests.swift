@@ -2,6 +2,39 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testJobTypePresetsAreUniqueAndKeepOtherFilters() {
+        XCTAssertEqual(Categories.searchGroups.flatMap(\.categories).filter { $0 == Cat.callCenter }.count, 1)
+        for preset in JobTypePreset.allCases {
+            XCTAssertFalse(preset.categories.isEmpty)
+            XCTAssertEqual(Set(preset.categories).count, preset.categories.count)
+            XCTAssertTrue(Set(preset.categories).isSubset(of: Set(Categories.all)))
+        }
+        var settings = Settings()
+        settings.extraKeywords = ["custom"]
+        settings.days = 14
+        var expected = settings
+        expected.categories = [Cat.callCenter]
+        JobTypePreset.callCenter.apply(to: &settings)
+        XCTAssertEqual(settings, expected)
+    }
+
+    func testSearchPresetsChangeOnlyAdvertisedSettings() {
+        var settings = Settings()
+        settings.categories = [Cat.callCenter]
+        settings.requireDirectLink = true
+        settings.scamLevel = "strict"
+        settings.setSearchStates(["GA", "TX"])
+        var expected = settings
+        expected.days = 1
+        expected.searchSpeed = "fast"
+        JobSearchPreset.fresh.apply(to: &settings)
+        XCTAssertEqual(settings, expected)
+        expected.workModes = Set(WorkMode.allCases)
+        JobSearchPreset.allModes.apply(to: &settings)
+        XCTAssertEqual(settings, expected)
+    }
+
+
     func testKeywordPageStopSignalPreventsFurtherPagination() async throws {
         let halted = Locked(false)
         let calls = Locked([String]())

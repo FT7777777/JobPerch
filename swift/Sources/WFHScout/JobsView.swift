@@ -228,28 +228,31 @@ struct ProgressCard: View {
                 }
             }
             WorkModePicker().disabled(p.running)
-            HStack {
-                Toggle(isOn: Binding(get: { model.settings.categories.contains(Cat.callCenter) }, set: { enabled in
-                    var settings = model.settings
-                    if enabled && !settings.categories.contains(Cat.callCenter) { settings.categories.append(Cat.callCenter) }
-                    if !enabled { settings.categories.removeAll { $0 == Cat.callCenter } }
-                    model.settings = settings
-                })) {
-                    Label("Call / contact center", systemImage: "headphones")
-                }.toggleStyle(.checkbox)
-                Button("Call center only") {
-                    var settings = model.settings
-                    settings.categories = [Cat.callCenter]
-                    model.settings = settings
-                }.buttonStyle(.link)
-                .help("Select only the call and contact center category; custom keywords and other search parameters remain unchanged.")
-                Spacer()
-            }.disabled(p.running)
+            SearchPresetPicker().disabled(p.running)
             JobTypeSearchPicker().disabled(p.running)
             AdvancedSearchParameters().disabled(p.running)
         }
         .padding(18).modernPanel(tint: .blue)
         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
+    }
+}
+
+/// Apply explicit search settings without starting a network search.
+private struct SearchPresetPicker: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Menu {
+            ForEach(JobSearchPreset.allCases) { preset in
+                Button(preset.title) {
+                    var settings = model.settings
+                    preset.apply(to: &settings)
+                    model.settings = settings
+                }
+            }
+        } label: {
+            Label("Search presets", systemImage: "slider.horizontal.3")
+        }
+        .help("Change the indicated search options. Other filters, sources and safety settings remain unchanged.")
     }
 }
 
@@ -280,6 +283,12 @@ private struct JobTypeSearchPicker: View {
         let count = Categories.all.filter { selected.contains($0) }.count
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
+                Menu {
+                    ForEach(JobTypePreset.allCases) { preset in
+                        Button(preset.title) { replace(preset.categories) }
+                    }
+                } label: { Label("Job type presets", systemImage: "briefcase") }
+                .help("Replace only selected job types. Other search options and custom keywords stay unchanged.")
                 TextField("Find job types or keywords (e.g. call center, payroll)", text: $query)
                     .textFieldStyle(.roundedBorder)
                 HStack {
@@ -287,8 +296,7 @@ private struct JobTypeSearchPicker: View {
                     Spacer()
                     Button("Select all") { apply(Categories.all, enabled: true) }
                     Button("Clear all") { apply(Categories.all, enabled: false) }
-                    Button("Defaults") { replace(Categories.defaults) }
-                }.buttonStyle(.link)
+                 }.buttonStyle(.link)
                 HStack {
                     Button("Select visible") { apply(visible, enabled: true) }
                     Button("Clear visible") { apply(visible, enabled: false) }
@@ -921,6 +929,7 @@ struct FiltersPanel: View {
             Picker("Posted within", selection: model.binding(\.days)) {
                 Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
             }
+            SearchPresetPicker().disabled(model.searching)
             JobTypeSearchPicker().disabled(model.searching)
             Toggle("Include senior and manager roles", isOn: model.binding(\.includeSenior))
             Toggle("Only jobs that list pay", isOn: model.binding(\.requirePay))
