@@ -241,6 +241,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
         return posts.count
     }
     // Check the first page for each search term before spending requests on deeper pages.
+    let pagingDeadline = Date().addingTimeInterval(20)
     let queries = sc.terms(24)
     guard let first = queries.first else { return [] }
     let n = try await search(first, 0)
@@ -257,7 +258,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     var active = queries.filter { (firstPageCounts.get[$0] ?? 0) >= 20 }
     var budget = 24
     for page in 1..<8 {
-        if active.isEmpty || budget <= 0 || Task.isCancelled { break }
+        if active.isEmpty || budget <= 0 || Date() >= pagingDeadline || Task.isCancelled { break }
         let batch = Array(active.prefix(budget))
         budget -= batch.count
         let full = Locked(Set<String>())
