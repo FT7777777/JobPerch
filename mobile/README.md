@@ -13,7 +13,7 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 | Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
 | Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
 | Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, deadlines, follow-ups and weekly report implemented; apply plan and deeper insights remain |
-| Employer directory, discovery controls and quick job-site searches | Remaining |
+| Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls implemented; quick-site searches and advanced management remain |
 | Full scam-check UI, company research and verification details | Manual scam check implemented; employer research and linked-page checks remain |
 | Application browser, apply queue, prepared answers and cover notes | Remaining |
 | Alerts, reminders, calendar integration and interview/offer tools | Partial tracker support; remaining features need mobile UI |

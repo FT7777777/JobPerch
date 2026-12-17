@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.119 — Dec 17, 2026
+- Prioritize fresh matching board listings for application-link verification without dropping undated or older eligible jobs. Reduce temporary allocations in duplicate handling and employer discovery bookkeeping.
+- Add native mobile employer directory, company search, employer addition and enable controls, catalog refresh, on-device discovery and job-board controls.
+- Update mobile parity roadmap and add coverage for stable fresh-first candidate ordering.
+
 ## 2.5.118 — Dec 17, 2026
 - Replace fixed keyword batches with a bounded sliding request window after a successful probe. Preserve query order, deadlines, cancellation and rate-limit stops while filling available slots sooner.
 - Reuse employer application-effort lookup across accepted listings.

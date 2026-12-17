@@ -2,6 +2,18 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testBoardCandidatesPrioritizeFreshListingsWithoutDroppingAny() {
+        var old = Job(id: "old", title: "Agent", company: "A")
+        old.posted = Date(timeIntervalSince1970: 10)
+        var fresh = Job(id: "fresh", title: "Agent", company: "B")
+        fresh.posted = Date(timeIntervalSince1970: 20)
+        var tie = fresh
+        tie.id = "tie"
+        let unknown = Job(id: "unknown", title: "Agent", company: "C")
+        XCTAssertEqual(prioritizedBoardCandidates([old, unknown, fresh, tie]).map(\.id), ["fresh", "tie", "old", "unknown"])
+    }
+
+
     func testKeywordSlidingWindowKeepsOriginalOrder() async throws {
         let completed = Locked([String]())
         let rows = try await employerKeywordPages(["probe", "slow", "fast", "next"], concurrency: 2,

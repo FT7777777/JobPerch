@@ -388,10 +388,11 @@ public final class Scanner: @unchecked Sendable {
             return
         }
         guard !Task.isCancelled else { return }
-        let observedIDs = items.map { $0.raw.id }
+        let observedIDs = Set(items.lazy.map { $0.raw.id })
         lock.withLock { observedBoardIDs.formUnion(observedIDs) }
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [Job] = []
+        keep.reserveCapacity(items.count)
         var rejectionBatch: [String: Int] = [:]
         defer { mergeRejectionCounts(rejectionBatch) }
         let judged = onAllCores(items.count) { i in
@@ -406,7 +407,9 @@ public final class Scanner: @unchecked Sendable {
             }
             keep.append(j)
         }
-        let fixed = keep
+        // Verify newer matching postings first so a cancelled or slow search
+        // spends its available time on the most actionable listings.
+        let fixed = prioritizedBoardCandidates(keep)
         await parallel(sc.boardLinkConcurrency, fixed.count) { [self] i in
             if Task.isCancelled { return }
             var j = fixed[i]
@@ -446,10 +449,11 @@ public final class Scanner: @unchecked Sendable {
     }
 
     private func noteFound(_ j: Job, _ board: (ats: String, url: String)) {
+        let key = j.company.lowercased()
         lock.withLock {
-            var s = found[j.company.lowercased()] ?? Suggestion(company: j.company, url: board.url, ats: board.ats, jobs: 0, example: j.title)
+            var s = found[key] ?? Suggestion(company: j.company, url: board.url, ats: board.ats, jobs: 0, example: j.title)
             s.jobs += 1
-            found[j.company.lowercased()] = s
+            found[key] = s
         }
     }
 
@@ -498,7 +502,8 @@ public final class Scanner: @unchecked Sendable {
                 dedup.insert(key); dedup.insert(idKey)
                 listedNow.insert(key)
                 // The same job at the same company, even when reposted under a new listing: when did it first show up?
-                let first = [state.firstListed[key], state.firstListed[j.listingKey], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
+                let first = min(min(state.firstListed[key] ?? started, state.firstListed[j.listingKey] ?? started),
+                                min(j.firstSeen ?? started, min(j.posted ?? started, started)))
                 state.firstListed[key] = first
                 j.listedSince = first
                 rate(&j, direct: readers[j.source] != nil, weights: st)   // again, now that it's known how long it's been listed
@@ -595,6 +600,16 @@ public final class Scanner: @unchecked Sendable {
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
+}
+
+/// Prefer dated, fresh candidates without removing undated listings.
+func prioritizedBoardCandidates(_ jobs: [Job]) -> [Job] {
+    guard jobs.count > 1 else { return jobs }
+    return jobs.enumerated().sorted { a, b in
+        let x = a.element.posted ?? .distantPast
+        let y = b.element.posted ?? .distantPast
+        return x == y ? a.offset < b.offset : x > y
+    }.map(\.element)
 }
 
 /// Shared classification for both batched and individual rejections.

@@ -25,6 +25,7 @@ final class MobileModel {
     var revision = 0
     var resultRevision = 0
     var results: [Job] = []
+    var companies: [Company] = []
     var badges: [Achievement] = []
     var stats: Stats? 
     var matcher: ResumeMatcher?
@@ -56,6 +57,7 @@ final class MobileModel {
         badges = earned.all
         let profileChanged = state.resumeProfile != snapshot.resumeProfile
         state = snapshot
+        companies = store.companies
         if profileChanged { matcher = snapshot.resumeProfile.map(ResumeMatcher.init) }
         if reloadResults { results = store.results }
         if reloadResults || profileChanged { resultRevision += 1 }
@@ -81,6 +83,33 @@ final class MobileModel {
             if !next.running { refresh() }
             progress = next
         }
+    }
+
+    func setCompanyEnabled(_ id: String, enabled: Bool) {
+        guard !progress.running else { return }
+        store.write { companies, _, _ in
+            if let index = companies.firstIndex(where: { $0.id == id }) { companies[index].enabled = enabled }
+        }
+        store.persistSoon()
+        companies = store.companies
+    }
+
+    func addEmployer(name: String, url: String) -> Bool {
+        guard !progress.running else { return false }
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanURL = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty, let parts = URLComponents(string: cleanURL),
+              parts.scheme?.lowercased() == "https", parts.host != nil,
+              parts.user == nil, parts.password == nil else { return false }
+        let added = store.write { companies, state, _ -> Bool in
+            guard !companies.contains(where: { $0.name.caseInsensitiveCompare(cleanName) == .orderedSame || $0.url.caseInsensitiveCompare(cleanURL) == .orderedSame }) else { return false }
+            companies.append(Company(id: UUID().uuidString, name: cleanName, group: "Added by me", url: cleanURL))
+            state.removed.removeAll { $0 == cleanName.lowercased() || $0 == cleanURL.lowercased() }
+            state.counters[Counter.myAdded, default: 0] += 1
+            return true
+        }
+        if added { store.persistSoon(); refresh(reloadResults: false) }
+        return added
     }
 
     func toggleSave(_ job: Job) {
@@ -207,8 +236,130 @@ private struct MobileTodayPage: View {
             Section("Tools") {
                 NavigationLink { MobileWeekPage() } label: { Label("Weekly report", systemImage: "chart.bar") }
                 NavigationLink { MobileScamPage() } label: { Label("Check a job or offer", systemImage: "checkmark.shield") }
+                NavigationLink { MobileCompaniesPage() } label: { Label("Employers & discovery", systemImage: "building.2") }
+                NavigationLink { MobileBoardsPage() } label: { Label("Job boards", systemImage: "globe") }
             }
         }.navigationTitle("Today")
+    }
+}
+
+private struct MobileCompaniesPage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var query = ""
+    @State private var enabledOnly = false
+    @State private var name = ""
+    @State private var url = ""
+    @State private var busy = false
+    @State private var message = ""
+    var body: some View {
+        let companies = model.companies
+        let visible = companies.filter { company in
+            (!enabledOnly || company.enabled) &&
+            (query.isEmpty || company.name.localizedCaseInsensitiveContains(query) || company.group.localizedCaseInsensitiveContains(query))
+        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        List {
+            Section("Discovery") {
+                Toggle("Enabled employers only", isOn: $enabledOnly)
+                Toggle("Use shared employer catalog", isOn: Binding(get: { model.state.settings.useCatalog }, set: { value in model.change { $0.settings.useCatalog = value } })).disabled(busy || model.progress.running)
+                Toggle("Discover new employers on device", isOn: Binding(get: { model.state.settings.discoverOnDevice }, set: { value in model.change { $0.settings.discoverOnDevice = value } })).disabled(busy || model.progress.running)
+                Button("Refresh employer catalog") {
+                    busy = true
+                    Task {
+                        let added = await Catalog.refresh(model.store, force: true)
+                        model.refresh(reloadResults: false)
+                        message = "Catalog refresh returned \(added.count) new employers."
+                        busy = false
+                    }
+                }.disabled(busy || model.progress.running || !model.state.settings.useCatalog)
+                Button("Discover employers and boards") {
+                    busy = true
+                    Task {
+                        let found = await Discovery.run(model.store, force: true)
+                        model.refresh(reloadResults: false)
+                        message = "Discovered \(found.companies.count) employers and \(found.boards.count) boards."
+                        busy = false
+                    }
+                }.disabled(busy || model.progress.running || !model.state.settings.discoverOnDevice)
+                if busy { Text("Working…").foregroundStyle(.secondary) }
+                if !message.isEmpty { Text(message).font(.caption) }
+            }
+            Section("Add employer") {
+                TextField("Employer name", text: $name)
+                TextField("HTTPS careers URL", text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
+                Button("Add employer") {
+                    if model.addEmployer(name: name, url: url) {
+                        message = "Employer added."
+                        name = ""; url = ""
+                    } else { message = "Enter a unique employer name and valid HTTPS careers URL." }
+                }.disabled(busy || model.progress.running || name.isEmpty || url.isEmpty)
+            }
+            Section("\(visible.count) of \(companies.count) employers") {
+                ForEach(visible) { company in
+                    NavigationLink {
+                        List {
+                            Toggle("Include in searches", isOn: Binding(get: {
+                                model.companies.first(where: { $0.id == company.id })?.enabled ?? false
+                            }, set: { model.setCompanyEnabled(company.id, enabled: $0) })).disabled(model.progress.running || busy)
+                            LabeledContent("Industry", value: company.group)
+                            LabeledContent("Last matching jobs", value: "\(company.lastFound)")
+                            if !company.lastNote.isEmpty { Text(company.lastNote) }
+                            if let date = company.lastCheck { LabeledContent("Last checked", value: date.formatted(date: .abbreviated, time: .shortened)) }
+                            if let link = URL(string: company.url), link.scheme?.lowercased() == "https" { Link("Open careers site", destination: link) }
+                            if !model.progress.running {
+                                Section("Matching results") {
+                                    ForEach(model.results.filter { $0.company.caseInsensitiveCompare(company.name) == .orderedSame }, id: \.id) { job in
+                                        NavigationLink(job.title) { JobPage(job: job) }
+                                    }
+                                }
+                            }
+                        }.navigationTitle(company.name)
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(company.name).font(.headline)
+                            Text(company.group + (company.enabled ? "" : " · Disabled")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Employers")
+        .searchable(text: $query, prompt: "Company or industry")
+    }
+}
+
+private struct MobileBoardsPage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var sources: [SourceSpec] = []
+    @State private var query = ""
+    var body: some View {
+        List {
+            Section {
+                Toggle("Search job boards", isOn: Binding(get: { model.state.settings.useFeeds }, set: { value in model.change { $0.settings.useFeeds = value } })).disabled(model.progress.running)
+            }
+            Section("Sources") {
+                ForEach(sources.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }, id: \.name) { source in
+                    VStack(alignment: .leading) {
+                        Toggle(source.name, isOn: Binding(get: { !model.state.settings.disabledBoards.contains(source.name) }, set: { enabled in
+                            model.change { state in
+                                state.settings.disabledBoards.removeAll { $0 == source.name }
+                                if !enabled { state.settings.disabledBoards.append(source.name) }
+                            }
+                        })).disabled(model.progress.running)
+                        if !source.credentialsConfigured(model.state.settings) { Text("Credentials required").font(.caption).foregroundStyle(.secondary) }
+                        if let note = source.note, !note.isEmpty { Text(note).font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Job boards")
+        .searchable(text: $query)
+        .task {
+            let store = model.store
+            sources = await Task.detached(priority: .utility) {
+                var seen = Set<String>()
+                return Catalog.activeSources(store).filter { seen.insert($0.name).inserted }.sorted { $0.name < $1.name }
+            }.value
+        }
     }
 }
 
