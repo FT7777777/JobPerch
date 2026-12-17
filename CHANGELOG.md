@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.14 — Dec 16, 2026
+- **Improved state matching.** Recognize lowercase state codes in structured city/state addresses, US-prefixed region codes, and Washington, D.C. without confusing it with Washington state.
+- Recover explicit city/state suffixes in job titles when the location field lacks a state; retain the location field's priority when it already identifies a state. Apply this logic to hybrid and in-office searches and employer discovery.
+- Preserve one shared selected state and existing eligibility and scam checks. Added regression tests. Native compilation and live search validation remain pending.
+
 ## 2.5.13 — Dec 16, 2026
 - **Deeper direct-employer searches.** Workday now considers additional result pages for every full keyword query, not only the first search term. First-page coverage comes first; additional requests are bounded by page, request and elapsed-time budgets.
 - Prioritize newer matching Workday postings when fetching job details, with stable ordering for ties.
