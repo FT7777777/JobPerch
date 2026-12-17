@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.32 — Dec 16, 2026
+- **More accurate cached searches.** Invalidate search reuse when job-board settings, source selections or credential availability change, without storing credentials in the cache key.
+- Recheck retained postings against current work arrangement, location, job title, date, pay and enabled source settings, including when a search is stopped.
+- Added regression coverage. Staged on a separate branch to avoid superseding the pending stable build; native validation remains pending.
+
 ## 2.5.31 — Dec 16, 2026
 - **More resilient Workday searches.** Apply a shared 22-second listing budget and an eight-second per-request limit to every keyword and page, reserving time to retrieve the actual posting details.
 - Stop further listing requests after authorization or rate-limit errors, retain previously retrieved candidates, and distinguish malformed responses from empty results.
