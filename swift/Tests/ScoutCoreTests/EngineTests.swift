@@ -12,6 +12,12 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testEmployerDescriptionFallback() {
+        XCTAssertEqual(preferredPostingDescription("Customer support", html: "<p>Other text</p>"), "Customer support")
+        XCTAssertTrue(preferredPostingDescription("  ", html: "<p>Customer support</p>").contains("Customer support"))
+        XCTAssertTrue(preferredPostingDescription("", html: "").isEmpty)
+    }
+
     func testEmployerNegativeCacheRespectsSearchCoverage() {
         let now = Date(timeIntervalSince1970: 86400 + 1800)
         var company = Company(id: "acme", name: "Acme", group: "Test", url: "https://example.com", enabled: true, origin: "manual")
