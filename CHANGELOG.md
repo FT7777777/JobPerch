@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.12 — Dec 16, 2026
+- **More compatible RSS and Atom searches.** Preserve nested job descriptions and namespaced employer fields without overwriting top-level listing metadata. Prefer Atom alternate job links over feed links.
+- Recognize common aliases for listing IDs, descriptions, publishing dates, employers and locations. Retain malformed-feed recovery and disable external XML entity resolution.
+- Added regression tests covering RSS, Atom, nested descriptions and application links. Native validation remains pending.
+
 ## 2.5.11 — Dec 16, 2026
 - **Search coverage diagnostics.** Distinguish job boards with no matching jobs from incomplete searches, missing API credentials, timeouts, rate limits and unavailable servers. Show affected board names in the search summary.
 - Retain results from successful pages when subsequent queries fail, even if a successful page had no matching listings.
