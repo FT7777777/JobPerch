@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.50 — Dec 16, 2026
+- Expand occupational categories from 41 to 61, adding 20 optional specialties across technology, business, healthcare, media, infrastructure, public service and recreation.
+- Add role recognition, employer search keywords and category icons for each specialty. Preserve earlier selected categories when the more specific category is not enabled.
+- Add regression tests for specialty recognition and fallback. Native and live-source validation remain pending.
+
 ## 2.5.49 — Dec 16, 2026
 - Expand occupational search categories from 23 to 41, including retail, food service, warehouse, manufacturing, trades, facilities, security, driving, hospitality, wellness, caregiving, science, childcare, automotive, public safety, agriculture, libraries and nonprofit outreach.
 - Add matching title patterns, employer search keywords and category icons for each new type. New categories are opt-in; preserve existing defaults and legacy-category matching.
