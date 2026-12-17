@@ -13,21 +13,21 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 320
+        case .off, .deliberate: return 280
         case .standard: return 180
         case .extraFirm: return 1120
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 65
+        case .off, .deliberate: return 55
         case .standard: return 30
         case .extraFirm: return 290
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.22
+        case .off, .deliberate: return 0.19
         case .standard: return 0.12
         case .extraFirm: return 0.82
         }

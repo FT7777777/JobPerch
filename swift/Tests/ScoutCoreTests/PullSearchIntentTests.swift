@@ -34,7 +34,7 @@ final class PullSearchIntentTests: XCTestCase {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertEqual(pull.update(vertical: 40, horizontal: 0, timestamp: 0.1), 0)
-        XCTAssertEqual(pull.update(vertical: 20, horizontal: 0, timestamp: 0.2), 0)
+        XCTAssertEqual(pull.update(vertical: 10, horizontal: 0, timestamp: 0.2), 0)
         XCTAssertGreaterThan(pull.update(vertical: 30, horizontal: 0, timestamp: 0.3), 0)
         XCTAssertLessThan(pull.update(vertical: 100, horizontal: 0, timestamp: 0.4), 1)
         XCTAssertFalse(pull.release())
@@ -49,6 +49,16 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.32), 1)
         XCTAssertTrue(pull.release())
         XCTAssertFalse(pull.release())
+    }
+
+    func testLighterDefaultPullWithEarlierFeedback() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        XCTAssertGreaterThan(pull.update(vertical: 70, horizontal: 0, timestamp: 0.05), 0)
+        _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.12)
+        _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.19)
+        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.26), 1)
+        XCTAssertTrue(pull.release())
     }
 
     func testShorterStandardGestureAndFastFlick() {

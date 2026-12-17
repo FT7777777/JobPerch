@@ -90,12 +90,14 @@ final class PageScrollProbe: NSView {
         // gesture should reveal the header, not fight an old downward fling.
         guard event.momentumPhase.isEmpty else { cancelPull(); return }
         if event.phase.contains(.began) { intent.reset() }
-        let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
-        var target = root.hitTest(point)
         var scroll: NSScrollView? = captured
-        while scroll == nil, let view = target {
-            if let candidate = view as? NSScrollView { scroll = candidate; break }
-            target = view.superview
+        if scroll == nil {
+            let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+            var target = root.hitTest(point)
+            while let view = target {
+                if let candidate = view as? NSScrollView { scroll = candidate; break }
+                target = view.superview
+            }
         }
         // Ignore small nested editors and horizontal controls.
         guard let scroll, let document = scroll.documentView,

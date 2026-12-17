@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.102 — Dec 17, 2026
+- Default Mac pull-to-search uses 280 instead of 320 accumulated distance, 0.19 instead of 0.22 seconds minimum motion, and earlier feedback. Standard, Extra firm and Off are unchanged.
+- Skip view hit testing during captured pulls to reduce work on the UI thread.
+- Compute the search settings fingerprint once per scan, normalize blocked-result keys outside the scanner lock, and skip known duplicate IDs before normalizing application URLs. Search coverage and safety criteria are unchanged.
+- Add coverage for shorter default gestures and earlier feedback.
+
 ## 2.5.101 — Dec 17, 2026
 - Keep an intentional diagonal pull alive across brief sideways-only trackpad samples without counting them toward activation. Preserve cancellation for purely sideways starts, reversals, pauses and sideways motion after arming.
 - Skip redundant application URL normalization and safety-key generation for retained search results when possible; reserve combined result capacity. Matching and safety rules remain unchanged.

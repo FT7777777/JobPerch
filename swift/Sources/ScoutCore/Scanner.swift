@@ -218,20 +218,23 @@ public final class Scanner: @unchecked Sendable {
 
     private func noteLeftOut(_ r: Raw, _ company: String, _ source: String, _ why: String) {
         guard why.hasPrefix("possible scam") || why.hasPrefix("closed") else { return }
+        let key = resultSafetyKey(company: company, title: r.title)
         lock.lock()
-        rejectedResults.insert(resultSafetyKey(company: company, title: r.title))
+        rejectedResults.insert(key)
         if left.count < 300 { left.append(LeftOut(title: r.title, company: company, url: r.url, source: source, reason: why)) }; lock.unlock()
     }
 
     /// Keeps a blocked job-board listing (a big brand's name without its hiring site) for the weekly report and Left out list.
     private func noteBlocked(_ j: Job, _ source: String, _ why: String) {
+        let key = resultSafetyKey(company: j.company, title: j.title)
         lock.lock()
-        rejectedResults.insert(resultSafetyKey(company: j.company, title: j.title))
+        rejectedResults.insert(key)
         if left.count < 300 { left.append(LeftOut(title: j.title, company: j.company, url: j.url, source: source, reason: why)) }; lock.unlock()
     }
 
     private func run(problemsOnly: Bool) async {
         let st = store.settings
+        let scanKey = searchKey(st)
         let now = Date()
         var pausedCompanies = 0
         store.write { companies, _, _ in
@@ -252,7 +255,7 @@ public final class Scanner: @unchecked Sendable {
         }
         // Bounded keyword-based employer searches are not proof of no openings.
         // Revisit those sooner, and revisit yesterday's rotated search coverage.
-        let reuse = !problemsOnly && !st.recheckAll && store.state.lastSearchKey == searchKey(st)
+        let reuse = !problemsOnly && !st.recheckAll && store.state.lastSearchKey == scanKey
         let comps = enabled.filter { c in
             !(reuse && canReuseEmployerNoMatch(c, now: now))
         }
@@ -293,7 +296,7 @@ public final class Scanner: @unchecked Sendable {
             update { $0.done += 1 }
         }
         let stopped = Task.isCancelled
-        finish(live, sc: sc, st: st, started: now, companies: enabled.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
+        finish(live, sc: sc, st: st, scanKey: scanKey, started: now, companies: enabled.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
     }
 
     private enum Either { case company(Company), board(SourceSpec) }
@@ -439,7 +442,7 @@ public final class Scanner: @unchecked Sendable {
         }
     }
 
-    private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
+    private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, scanKey: String, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
         // Cache source priority and posting dates once, rather than looking them up
         // during every comparison in the duplicate-preference sort.
         let priorities = jobs.map { (direct: readers[$0.source] != nil, saved: $0.saved, date: $0.posted ?? .distantPast) }
@@ -461,8 +464,10 @@ public final class Scanner: @unchecked Sendable {
             listedNow.reserveCapacity(sorted.count)
             final.reserveCapacity(sorted.count)
             for var j in sorted {
+                let idKey = "id:" + j.id
+                if dedup.contains(idKey) { continue }
                 let key = j.searchIdentityKey
-                if dedup.contains(key) || dedup.contains("id:" + j.id) { continue }
+                if dedup.contains(key) { continue }
                 let priorSeen = state.seen[j.id]
                 let priorListed = state.firstListed[key]
                 if undatedPostingOutsideWindow(j, previouslySeen: priorSeen, previouslyListed: priorListed, cutoff: sc.cutoff, identityKey: key) {
@@ -479,7 +484,7 @@ public final class Scanner: @unchecked Sendable {
                     state.seen[j.id] = started
                 }
                 // A stale discarded copy must not block another eligible posting.
-                dedup.insert(key); dedup.insert("id:" + j.id)
+                dedup.insert(key); dedup.insert(idKey)
                 listedNow.insert(key)
                 // The same job at the same company, even when reposted under a new listing: when did it first show up?
                 let first = [state.firstListed[key], state.firstListed[j.listingKey], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
@@ -491,7 +496,7 @@ public final class Scanner: @unchecked Sendable {
             }
             // Forget jobs that haven't been listed for a long while.
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
-            let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == searchKey(st)
+            let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == scanKey
             if stopped || problemsOnly || (recoverBoards && !issues.isEmpty) {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
@@ -520,7 +525,7 @@ public final class Scanner: @unchecked Sendable {
             newCount = final.reduce(into: 0) { if $1.isNew { $0 += 1 } }
             results = final
             state.lastScan = started
-            if !stopped && !problemsOnly { state.lastSearchKey = searchKey(st) }
+            if !stopped && !problemsOnly { state.lastSearchKey = scanKey }
             if !problemsOnly { state.searches += 1 }
             // Real employers found on job boards (their own hiring site, clean listings) join your companies.
             if st.autoAddCompanies {
