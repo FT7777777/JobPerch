@@ -226,7 +226,7 @@ private struct JobsPage: View {
         }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try title:\"service\"|\"support\"")
+        .searchable(text: $query, prompt: "Try maxexp:1y maxapply:10")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }

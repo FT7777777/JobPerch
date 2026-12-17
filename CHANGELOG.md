@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.91 — Dec 17, 2026
+- Separate explicitly preferred experience from minimum requirements in new postings, including durations in months. Keep optional experience out of mandatory match penalties.
+- Use maxexp:1y or maxexp:18m for listed experience minimums and maxapply:10 for estimated applications of ten minutes or less. Unknown values do not pass these filters.
+- Add six weekly badges that allow breaks. Use Monday through Sunday for weekly milestones and the dashboard.
+- Compute weekly and monthly calendar information once per active day across the application tracker.
+
 ## 2.5.90 — Dec 17, 2026
 - Distinguish required education from preferred degrees using the posting summary and qualification lines.
 - Combine quoted alternatives such as title:"customer service"|"member support" with degree:none, degree:preferred or experience:"entry level". Smart quotes work too.

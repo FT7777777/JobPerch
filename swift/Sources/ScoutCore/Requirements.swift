@@ -40,7 +40,7 @@ private func rules(_ list: [(String, String, [String])]) -> [ReqRule] {
     list.map { ReqRule(re: Rx("(?i)" + $0.0, anyOf: $0.2), label: $0.1) }
 }
 
-private let reYearsExp = Rx(#"(?i)\b(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(years?|yrs?|months?)\s+(?:of\s+)?((?:[a-z/&-]+\s+){0,3}?)(?:related\s+|relevant\s+|professional\s+|previous\s+|prior\s+)?(?:work\s+)?experience\b(?:\s+(?:in|with)\s+((?:[a-z/&-]+\s?){1,3}))?"#)
+private let reYearsExp = Rx(#"(?i)\b(?:(preferred|optional)\s*:\s*)?(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(years?|yrs?|months?)\s+(?:of\s+)?((?:[a-z/&-]+\s+){0,3}?)(?:related\s+|relevant\s+|professional\s+|previous\s+|prior\s+)?(?:work\s+)?experience\b(?:\s+(?:in|with)\s+((?:(?!(?:is|required|preferred|optional|not|mandatory)\b)[a-z/&-]+\b\s*){1,3}))?\s*(?:is\s+)?(?:(?:strongly|highly)\s+)?(preferred|optional|not required|a plus|required|mandatory)?\b"#)
 private let expFiller: Set<String> = ["of", "the", "a", "an", "in", "with", "and", "or", "minimum", "at", "least", "work", "related", "relevant", "professional", "previous", "prior", "proven", "demonstrated", "recent", "including", "is", "are", "required", "preferred", "years", "year"]
 private let expRules = rules([
     (#"\bno (prior |previous )?experience (is )?(needed|required|necessary)\b|\bno experience\b"#, "No experience needed", ["experience"]),
@@ -118,15 +118,29 @@ public func jobRequirements(_ desc: String) -> JobReqs {
     let d = head(desc, 25_000)
     let low = LowerText(d)
     var r = JobReqs()
-    // Experience: the first "N years of … experience".
-    if low.contains("experience"), let g = reYearsExp.groups(d), let n = Int(g[1]), n > 0, n <= 20 {
-        let unit = g[2].lowercased().hasPrefix("m") ? (n == 1 ? "month" : "months") : (n == 1 ? "year" : "years")
-        let before = g[3].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
-        let after = g[4].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
-        let what = (before.isEmpty ? after : before).prefix(3).joined(separator: " ")
-        r.experience.append("\(n)+ \(unit) of experience" + (what.isEmpty ? "" : " (\(what))"))
+    // Keep the first non-optional duration and a separate preference if stated.
+    var preference: String?
+    if low.contains("experience") {
+        for g in reYearsExp.allGroups(d) {
+            let months = g[3].lowercased().hasPrefix("m")
+            guard let n = Int(g[2]), n <= (months ? 99 : 20) else { continue }
+            let unit = months ? (n == 1 ? "month" : "months") : (n == 1 ? "year" : "years")
+            let before = g[4].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
+            let after = g[5].lowercased().split(separator: " ").map(String.init).filter { !expFiller.contains($0) }
+            let what = (before.isEmpty ? after : before).prefix(3).joined(separator: " ")
+            let label = "\(n)+ \(unit) of experience" + (what.isEmpty ? "" : " (\(what))")
+            let suffix = g[6].lowercased()
+            let preferred = suffix.isEmpty ? !g[1].isEmpty : !["required", "mandatory"].contains(suffix)
+            if preferred {
+                if preference == nil && n > 0 { preference = "Preferred: " + label }
+            } else if r.experience.isEmpty {
+                r.experience.append(n == 0 ? "No experience needed" : label)
+            }
+            if preference != nil && !r.experience.isEmpty { break }
+        }
     }
     for x in expRules where r.experience.isEmpty && x.re.matches(d, lower: low) { r.experience.append(x.label) }
+    if let preference { r.experience.append(preference) }
     // Schedule.
     for x in scheduleRules where x.re.matches(d, lower: low) {
         if x.label == "Night shift" && r.schedule.contains("Overnight shift") { continue }
@@ -221,9 +235,10 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     var timeSensitive: Bool { !dates.isEmpty }
+    private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
 
@@ -235,6 +250,19 @@ public struct JobQuery: Sendable {
         for g in Self.token.allGroups(normalized) {
             let rawValue = g[3].trimmingCharacters(in: CharacterSet(charactersIn: "\""))
             let field = g[2].lowercased()
+            if field == "maxexp" || field == "maxapply" {
+                let experience = field == "maxexp"
+                let raw = rawValue.lowercased()
+                let suffix = raw.last
+                let value = suffix == "m" || (experience && suffix == "y") ? String(raw.dropLast()) : raw
+                guard let number = Int(value), (0...1000).contains(number) else {
+                    terms.append(("", [], false))
+                    continue
+                }
+                let scale = experience && suffix != "m" ? 12 : 1
+                limits.append((experience, number * scale, g[1] == "-"))
+                continue
+            }
             if field == "posted" || field == "closing" {
                 let raw = rawValue.lowercased()
                 let unit = raw.last
@@ -289,6 +317,10 @@ public struct JobQuery: Sendable {
         for rule in payFilters {
             let hit = job.payHourly > 0 && (rule.minimum ? job.payHourly >= rule.amount : job.payHourly <= rule.amount)
             if hit == rule.exclude { return false }
+        }
+        for rule in limits {
+            let actual = rule.experience ? statedExperienceMonths(job) : (job.applyMins > 0 ? job.applyMins : nil)
+            if (actual.map { $0 <= rule.value } ?? false) == rule.exclude { return false }
         }
         var full: String?
         for term in terms {

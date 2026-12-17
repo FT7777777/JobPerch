@@ -39,6 +39,7 @@ public struct Stats: Sendable, Equatable {
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
     public var applicationsByMode: [WorkMode: Int] = [:]
+    public var activeWeeks = 0, steadyWeeks = 0
     public var organizedDays = 0, employersFollowedUp = 0
     public var recentApplications = 0, documentedInterviews = 0
     public var earlySubmissions = 0, interviewNotes = 0
@@ -55,8 +56,8 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     let cal = Calendar.current
     let today = cal.startOfDay(for: now)
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
-    var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>(), systemsSeen = Set<String>()
-    var weekStarts = Set<Date>(), weekdaySet = Set<Int>()
+    var perDay: [Date: Int] = [:], perWeek: [Date: Int] = [:], months = Set<Date>(), companies = Set<String>(), systemsSeen = Set<String>()
+    var weekdaySet = Set<Int>()
     var notedDays = Set<Date>(), followedCompanies = Set<String>()
     let favorites = Set(st.favoriteCompanies)
     for t in st.tracker.values where t.applied >= since {
@@ -65,11 +66,6 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         s.applicationsByMode[j.workMode, default: 0] += 1
         let day = cal.startOfDay(for: t.applied)
         perDay[day, default: 0] += 1
-        let wk = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: t.applied)
-        perWeek["\(wk.yearForWeekOfYear ?? 0)-\(wk.weekOfYear ?? 0)", default: 0] += 1
-        if let ws = cal.dateInterval(of: .weekOfYear, for: t.applied)?.start { weekStarts.insert(ws) }
-        let ym = cal.dateComponents([.year, .month], from: t.applied)
-        months.insert("\(ym.year ?? 0)-\(ym.month ?? 0)")
         if t.applied >= today { s.today += 1 }
         if t.applied >= monday { s.week += 1 }
         if !j.category.isEmpty { s.perType[j.category, default: 0] += 1 }
@@ -78,7 +74,6 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
             s.followUps += 1
             if !company.isEmpty { followedCompanies.insert(company) }
         }
-        weekdaySet.insert(cal.component(.weekday, from: t.applied))
         if j.category == Cat.callCenter || j.category == Cat.service || j.category == Cat.chat { s.callCenter += 1 }
         switch t.status {
         case "Interview": s.interviews += 1
@@ -102,7 +97,6 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         let h = cal.component(.hour, from: t.applied)
         if h < 8 { s.early += 1 }
         if h >= 22 { s.late += 1 }
-        if cal.isDateInWeekend(t.applied) { s.weekend += 1 }
         if let seen = j.firstSeen ?? j.posted, (0..<86400).contains(t.applied.timeIntervalSince(seen)) { s.quick += 1 }
         if let posted = j.posted, (0...48 * 3600).contains(t.applied.timeIntervalSince(posted)) {
             s.recentApplications += 1
@@ -120,11 +114,26 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if !sys.isEmpty { systemsSeen.insert(sys) }
     }
     s.types = s.perType.count
+    // Calculate calendar boundaries once per active day, with Monday as
+    // week start throughout the dashboard and achievement history.
+    var daysByWeek: [Date: Int] = [:]
+    for (day, count) in perDay {
+        let weekday = cal.component(.weekday, from: day)
+        weekdaySet.insert(weekday)
+        if cal.isDateInWeekend(day) { s.weekend += count }
+        if let month = cal.dateInterval(of: .month, for: day)?.start { months.insert(month) }
+        if let start = cal.date(byAdding: .day, value: -((weekday + 5) % 7), to: day) {
+            perWeek[start, default: 0] += count
+            daysByWeek[start, default: 0] += 1
+        }
+    }
+    s.activeWeeks = perWeek.count
+    s.steadyWeeks = daysByWeek.values.filter { $0 >= 2 }.count
     s.weekdays = weekdaySet.count
     s.systems = systemsSeen.count
     // Longest run of weeks in a row with at least one application.
     var wrun = 0, wprev: Date?
-    for w in weekStarts.sorted() {
+    for w in perWeek.keys.sorted() {
         if let p = wprev, let next = cal.date(byAdding: .weekOfYear, value: 1, to: p), cal.isDate(next, inSameDayAs: w) { wrun += 1 } else { wrun = 1 }
         s.weekStreak = max(s.weekStreak, wrun); wprev = w
     }
@@ -475,6 +484,12 @@ private let allDefs: [Def] = {
     d += family("followcompanies", "Applying", "building.2", [2, 3, 5],
                 names: ["Checking Back", "Keeping in Touch", "Follow-Up Network"],
                 { "Follow up with \($0) different employers" }, { $0.employersFollowedUp })
+    d += family("activeweeks", "Streaks", "calendar", [2, 4, 8],
+                names: ["Back in Action", "Four on the Board", "Eight Active Weeks"],
+                { "Apply in \($0) different weeks, with breaks allowed" }, { $0.activeWeeks })
+    d += family("steadyweeks", "Streaks", "calendar.badge.checkmark", [1, 3, 6],
+                names: ["Two Day Start", "Finding a Rhythm", "Steady Effort"],
+                { "Apply on two different days in each of \(plural($0, "week"))" }, { $0.steadyWeeks })
     return d
 }()
 

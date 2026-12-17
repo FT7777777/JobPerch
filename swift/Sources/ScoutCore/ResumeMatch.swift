@@ -278,8 +278,9 @@ private func skillChoices(_ job: Job, weights: [String: Double]) -> [(String, St
 }
 
 private let experienceLabel = Rx(#"(?i)^\s*(\d{1,2})\s*\+?\s*(years?|yrs?|months?)\b"#)
-private func statedExperienceMonths(_ job: Job) -> Int? {
+func statedExperienceMonths(_ job: Job) -> Int? {
     job.reqs.experience.compactMap { label -> Int? in
+        if label == "No experience needed" { return 0 }
         guard let match = experienceLabel.groups(label), let n = Int(match[1]) else { return nil }
         return match[2].lowercased().hasPrefix("month") ? n : n * 12
     }.max()
@@ -408,6 +409,14 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
     }
     // Experience (5) and a modest penalty for a stated experience gap.
     // Resume years are an approximate career span, not years in a specialty.
+    if let preference = j.reqs.experience.first(where: { $0.hasPrefix("Preferred: ") }) {
+        let label = String(preference.dropFirst("Preferred: ".count))
+        if let captures = experienceLabel.groups(label), let count = Int(captures[1]),
+           let years = p.datedRoleYears?[j.category],
+           years * 12 >= count * (captures[2].lowercased().hasPrefix("month") ? 1 : 12) {
+            good.append("Dated roles cover the preferred duration. Verify the specific experience.")
+        } else { gaps.append(preference + " (optional)") }
+    }
     if let months = statedExperienceMonths(j), months > 0 {
         if p.years == 0 {
             gaps.append("Posting lists experience; resume dates do not establish it")

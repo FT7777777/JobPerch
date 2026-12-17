@@ -321,3 +321,60 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testOptionalExperienceAndRequiredMinimum() {
+        var profile = ResumeProfile()
+        profile.years = 1
+        var job = Job(id: "job", title: "Support Agent", company: "A")
+        job.reqs = jobRequirements("5 years of experience preferred. 6 months of experience required.")
+        XCTAssertEqual(statedExperienceMonths(job), 6)
+        XCTAssertTrue(job.reqs.experience.contains("Preferred: 5+ years of experience"))
+        let fit = matchJob(job, profile)
+        XCTAssertTrue(fit.gaps.contains { $0.contains("(optional)") })
+        XCTAssertFalse(starParts(job, direct: true).flatMap(\.bad).contains { $0.contains("5+ years") })
+        job.reqs = jobRequirements("5 years of experience required.")
+        XCTAssertLessThan(matchJob(job, profile).percent, fit.percent)
+        job.reqs = jobRequirements("Preferred: 3 years of experience")
+        XCTAssertNil(statedExperienceMonths(job))
+        XCTAssertFalse(jobMatchesQuery(job, "maxexp:1y"))
+        XCTAssertFalse(starParts(job, direct: true).flatMap(\.good).contains { $0.contains("No experience") })
+    }
+
+    func testDurationAndApplicationFilters() {
+        var j = Job(id: "j", title: "Billing", company: "B")
+        j.reqs = jobRequirements("18-24 months of billing experience.")
+        j.applyMins = 10
+        XCTAssertTrue(jobMatchesQuery(j, "maxexp:18m maxapply:10"))
+        XCTAssertFalse(jobMatchesQuery(j, "maxexp:1y"))
+        XCTAssertFalse(jobMatchesQuery(j, "maxapply:9m"))
+        XCTAssertTrue(jobMatchesQuery(j, "maxexp:2"))
+        j.reqs = jobRequirements("0–2 years of experience")
+        XCTAssertTrue(jobMatchesQuery(j, "maxexp:0"))
+        j.applyMins = 0
+        XCTAssertFalse(jobMatchesQuery(j, "maxapply:15"))
+        j.reqs = jobRequirements("Entry level")
+        XCTAssertFalse(jobMatchesQuery(j, "maxexp:0"))
+        j.reqs = jobRequirements("No experience required. 24 months of experience preferred.")
+        XCTAssertTrue(jobMatchesQuery(j, "maxexp:0"))
+    }
+
+    func testMondayWeeksCountDaysAndAllowBreaks() throws {
+        var state = AppState()
+        let cal = Calendar.current
+        let monday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 12)))
+        for (index, offset) in [0, 0, 6, 14].enumerated() {
+            let j = Job(id: String(index), title: "Sales", company: "A")
+            state.tracker[j.id] = Tracked(job: j, applied: try XCTUnwrap(cal.date(byAdding: .day, value: offset, to: monday)))
+        }
+        let stats = computeStats(state, now: monday.addingTimeInterval(15 * 86400))
+        XCTAssertEqual(stats.bestWeek, 3)
+        XCTAssertEqual(stats.activeWeeks, 2)
+        XCTAssertEqual(stats.steadyWeeks, 1)
+        XCTAssertEqual(stats.weekStreak, 1)
+        let ids = achievements(&state).fresh.map(\.id)
+        XCTAssertTrue(ids.contains("activeweeks-2"))
+        XCTAssertTrue(ids.contains("steadyweeks-1"))
+        XCTAssertTrue(achievements(&state).fresh.isEmpty)
+    }
+}

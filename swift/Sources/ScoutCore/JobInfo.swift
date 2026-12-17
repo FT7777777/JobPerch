@@ -57,7 +57,7 @@ public func summaryOf(_ snippet: String) -> String {
 // MARK: - Stars
 
 /// Bump when the rating rules change so saved jobs are rated again.
-public let starsVersion = 3
+public let starsVersion = 4
 
 /// One part of a job's star rating, with what helped and what didn't.
 public struct StarPart: Sendable, Equatable, Identifiable {
@@ -68,8 +68,6 @@ public struct StarPart: Sendable, Equatable, Identifiable {
     public let bad: [String]
     public var id: String { name }
 }
-
-private let reYears = Rx(#"(\d+)\+? years?"#)
 
 /// The five parts of a job's rating (6 points in all): Pay & benefits (2), Employer (1), Real job (1),
 /// Requirements (1) and Fits your life (1). `direct` means the job came straight from the employer's hiring system.
@@ -120,9 +118,15 @@ public func starParts(_ j: Job, direct: Bool, tz: TimeZone = .current, now: Date
         if d.contains("no degree") { pts += 0.5; good.append("No degree needed") }
         else if d.contains("required") && !d.contains("not") { bad.append("Degree required") }
         else { pts += 0.25 }
-        let years = r.experience.compactMap { reYears.groups($0).flatMap { Int($0[1]) } }.max() ?? 0
-        if years >= 3 { bad.append("Needs \(years)+ years of experience") }
-        else { pts += 0.25; if years <= 1 { good.append(years == 0 ? "No experience asked for" : "Only a year of experience") } }
+        let months = statedExperienceMonths(j)
+        if let months, months >= 36 {
+            let duration = months % 12 == 0 ? "\(months / 12)+ years" : "\(months)+ months"
+            bad.append("Needs \(duration) of experience")
+        } else {
+            pts += 0.25
+            if months == 0 { good.append("No experience needed") }
+            else if let months, months <= 12 { good.append("Experience minimum of a year or less") }
+        }
         if r.windowsOnly { bad.append("Needs a Windows PC") } else { pts += 0.25 }
         parts.append(StarPart(name: "Requirements", points: pts, max: 1, good: good, bad: bad))
     }
