@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.117 — Dec 17, 2026
+- Bring Mac advanced search controls to iPhone and iPad: date range, speed, sources, scam settings, pay, posting phrases, custom keywords, employment types, benefits and schedules.
+- Document the remaining mobile feature parity and distribution requirements.
+- Reduce broad board keyword rotation allocations without changing term order or search budgets; add regression coverage.
+- Expand the bouncing animation to 24 colors and add a more elastic edge response.
+
 ## 2.5.116 — Dec 17, 2026
 - Clarify Mac, iPhone and iPad support and mobile distribution limitations in the README; document current search presets, waiting screen and saved-result exports.
 - Enlarge the Mac pull-to-search indicator from 31 to 76 points, with a stronger ring, larger release icon and accessible progress feedback. Gesture sensitivity is unchanged.

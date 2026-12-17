@@ -367,7 +367,16 @@ private struct SearchOptions: View {
                         Text("Deliberate · confirm").tag(PullSearchSensitivity.deliberate)
                         Text("Extra firm · confirm").tag(PullSearchSensitivity.extraFirm)
                     }
-                    Stepper("Last \(settings.days) days", value: $settings.days, in: 1...30)
+                    Picker("Posted within", selection: $settings.days) {
+                        ForEach(Array(Set([1, 3, 7, 14, 30, 90, 365, settings.days])).sorted(), id: \.self) { days in
+                            Text(days == 365 ? "Any time" : "\(days) days").tag(days)
+                        }
+                    }
+                    Picker("Search speed", selection: $settings.searchSpeed) {
+                        Text("Gentle").tag("gentle")
+                        Text("Normal").tag("normal")
+                        Text("Fast").tag("fast")
+                    }
                     Toggle("Require listed pay", isOn: $settings.requirePay)
                     Toggle("Include senior roles", isOn: $settings.includeSenior)
                     Toggle("Entry level only", isOn: $settings.searchEntryLevelOnly)
@@ -375,12 +384,84 @@ private struct SearchOptions: View {
                         MobileJobTypes(settings: $settings)
                     }
                 }
+                Section("Advanced search") {
+                    NavigationLink("Sources, pay, schedules and benefits") {
+                        MobileAdvancedSearch(settings: $settings)
+                    }
+                }
                 Button(settings.searchButtonTitle) { model.search(settings); dismiss() }
-                    .disabled(settings.workModes.isEmpty || settings.categories.isEmpty)
+                    .disabled(settings.workModes.isEmpty || (settings.categories.isEmpty && settings.extraKeywords.isEmpty) || (!settings.useSaved && !settings.useFeeds))
             }
             .navigationTitle("Search options")
             .toolbar { Button("Cancel") { dismiss() } }
         }
+    }
+}
+
+private struct MobileAdvancedSearch: View {
+    @Binding var settings: ScoutCore.Settings
+    var body: some View {
+        Form {
+            Section("Sources and safety") {
+                Toggle("Company career sites", isOn: $settings.useSaved)
+                Toggle("Job boards", isOn: $settings.useFeeds)
+                Toggle("Recheck all employers", isOn: $settings.recheckAll)
+                Toggle("Require direct application link", isOn: $settings.requireDirectLink)
+                Toggle("Require known posting date", isOn: $settings.requirePostingDate)
+                Picker("Scam screening", selection: $settings.scamLevel) {
+                    Text("Relaxed").tag("relaxed")
+                    Text("Normal").tag("normal")
+                    Text("Strict").tag("strict")
+                }
+            }
+            Section("Pay and requirements") {
+                Text(settings.minPayHourly == 0 ? "Any hourly pay" : "Minimum $\(Int(settings.minPayHourly))/hr")
+                Slider(value: $settings.minPayHourly, in: 0...100, step: 1)
+                Toggle("Hide degree-required jobs", isOn: $settings.hideDegreeRequired)
+                Toggle("Equipment provided", isOn: $settings.searchEquipmentProvided)
+                Toggle("Hide remote jobs requiring in-person attendance", isOn: $settings.searchNoInPerson)
+            }
+            Section("Posting phrases") {
+                TextField("Required phrases", text: $settings.requiredPostingPhrases, axis: .vertical)
+                Toggle("Match all required phrases", isOn: $settings.matchAllPostingPhrases)
+                TextField("Excluded phrases", text: $settings.excludedPostingPhrases, axis: .vertical)
+                Text("Separate phrases with commas or semicolons.").font(.caption)
+            }
+            Section("Title keywords") {
+                TextField("Extra title keywords", text: Binding(get: { settings.extraKeywords.joined(separator: ", ") }, set: { settings.extraKeywords = $0.components(separatedBy: ",") }))
+                TextField("Excluded title keywords", text: Binding(get: { settings.excludeWords.joined(separator: ", ") }, set: { settings.excludeWords = $0.components(separatedBy: ",") }))
+            }
+            Section("Employment, benefits and schedule") {
+                NavigationLink("Employment types (\(settings.searchEmploymentTypes.count))") {
+                    MobileSearchChoices(title: "Employment types", options: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Not stated"], selected: $settings.searchEmploymentTypes)
+                }
+                NavigationLink("Required benefits (\(settings.searchRequiredBenefits.count))") {
+                    MobileSearchChoices(title: "Required benefits", options: ["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training", "Tuition help", "Sign-on bonus", "Bonuses", "Home office stipend", "Paid weekly", "Parental leave", "Employee perks"], selected: $settings.searchRequiredBenefits)
+                }
+                NavigationLink("Schedules (\(settings.searchSchedules.count))") {
+                    MobileSearchChoices(title: "Schedules", options: ["Monday–Friday", "Day shift", "Evening shift", "Night shift", "Overnight shift", "Swing shift", "Flexible schedule", "Weekends", "Rotating shifts", "On call"], selected: $settings.searchSchedules)
+                }
+            }
+        }
+        .navigationTitle("Advanced search")
+    }
+}
+
+private struct MobileSearchChoices: View {
+    let title: String
+    let options: [String]
+    @Binding var selected: [String]
+    var body: some View {
+        List {
+            Button("Clear selection") { selected = [] }
+            ForEach(options, id: \.self) { option in
+                Toggle(option, isOn: Binding(get: { selected.contains(option) }, set: { enabled in
+                    if enabled && !selected.contains(option) { selected.append(option) }
+                    if !enabled { selected.removeAll { $0 == option } }
+                }))
+            }
+        }
+        .navigationTitle(title)
     }
 }
 

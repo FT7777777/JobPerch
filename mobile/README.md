@@ -4,6 +4,24 @@ Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ sim
 
 The universal target uses tabs at compact widths and a sidebar at regular widths. It links the local ScoutCore package used by the Mac app. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
+## Mac feature parity roadmap
+
+The goal is equivalent user-facing capabilities on iPhone and iPad, with native mobile alternatives where macOS-only APIs cannot be ported directly. Implementation and validation are tracked separately.
+
+| Area | Mobile status |
+|---|---|
+| Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
+| Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
+| Today dashboard, goals, energy, weekly reports and insights | Remaining |
+| Employer directory, discovery controls and quick job-site searches | Remaining |
+| Full scam-check UI, company research and verification details | Remaining |
+| Application browser, apply queue, prepared answers and cover notes | Remaining |
+| Alerts, reminders, calendar integration and interview/offer tools | Partial tracker support; remaining features need mobile UI |
+| Full settings, data backup/restore, accessibility and customization | Partial; remaining |
+| Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
+
+Before paying for distribution, require successful current Mac and mobile CI, essential parity implementation, a stable bundle identifier and a documented device-test plan. Physical-device testing and signing remain separate.
+
 ## Device checks before distribution
 
 - On iPhone, select two states, change the primary state, and choose job types and work arrangements. Run a foreground search, stop it, and repeat. Check network failure messages and results.

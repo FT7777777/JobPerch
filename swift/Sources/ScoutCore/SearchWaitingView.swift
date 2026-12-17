@@ -52,7 +52,7 @@ public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var started = Date()
     @State private var seed = UInt64.random(in: 1...UInt64.max)
-    private let colors: [Color] = [.teal, .purple, .blue, .pink, .orange, .indigo, .green, .cyan, .red, .mint, .yellow, .brown]
+    private let colors: [Color] = (0..<24).map { Color(hue: Double($0) / 24, saturation: 0.78, brightness: 0.88) }
 
     private func random(_ salt: UInt64) -> Double {
         var value = seed &+ salt &* 0x9E3779B97F4A7C15
@@ -86,13 +86,15 @@ public struct SearchWaitingView: View {
                         let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
                         let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
                         let hits = x.hits + y.hits
-                        // Alternate palettes to guarantee a different color at each single-edge hit.
-                        let colorIndex = Int(random(UInt64(hits) + 10) * 6) * 2 + hits % 2
+                        // Alternate palette halves to guarantee a color change on single-edge hits.
+                        let colorIndex = Int(random(UInt64(hits) + 10) * 12) + (hits % 2) * 12
                         let edge = min(min(x.position, max(0, width - logoWidth - x.position)),
                                        min(y.position, max(0, height - logoHeight - y.position)))
-                        let squash = 1 - 0.18 * max(0, 1 - edge / 24)
+                        let compression = max(0, 1 - edge / 28)
+                        let squash = 1 - 0.20 * compression * compression
                         logo(color: colors[colorIndex])
                             .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
+                            .shadow(color: colors[colorIndex].opacity(0.25 * compression), radius: 6 * compression)
                             .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
                     }
                 }

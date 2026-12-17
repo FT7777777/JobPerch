@@ -2,6 +2,22 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testBoardTermRotationPreservesBoundAndUniqueTerms() {
+        var settings = Settings()
+        settings.categories = Categories.all
+        settings.extraKeywords = ["special custom title"]
+        let context = ScanContext(settings: settings)
+        for local in [true, false] {
+            for count in [1, 4, 12, 25] {
+                let terms = context.boardTerms(count, source: "example-board", local: local)
+                XCTAssertEqual(terms.count, count)
+                XCTAssertEqual(Set(terms.map { $0.lowercased() }).count, count)
+                XCTAssertEqual(terms, context.boardTerms(count, source: "example-board", local: local))
+            }
+        }
+    }
+
+
     func testArchiveRenameAndTextExport() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

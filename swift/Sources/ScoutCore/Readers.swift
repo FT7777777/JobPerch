@@ -150,15 +150,20 @@ public final class ScanContext: @unchecked Sendable {
         }
         let prefix = all.prefix(anchorEnd)
         guard prefix.count < max else { return Array(prefix.prefix(max)) }
-        let tail = Array(all.dropFirst(anchorEnd))
-        guard !tail.isEmpty else { return Array(prefix) }
+        let tailCount = all.count - anchorEnd
+        guard tailCount > 0 else { return Array(prefix) }
         // Stable across processes; Swift's randomized hashValue is unsuitable.
         let seed = source.lowercased().utf8.reduce(UInt64(14695981039346656037)) {
             ($0 ^ UInt64($1)) &* 1099511628211
         }
-        let offset = Int(seed % UInt64(tail.count))
-        let rotated = tail.dropFirst(offset) + tail.prefix(offset)
-        return Array((Array(prefix) + rotated).prefix(max))
+        let offset = Int(seed % UInt64(tailCount))
+        var result = Array(prefix)
+        result.reserveCapacity(max)
+        // Materialize only the requested rotated terms, not the entire tail.
+        for index in 0..<min(max - prefix.count, tailCount) {
+            result.append(all[anchorEnd + (offset + index) % tailCount])
+        }
+        return result
     }
 
     /// Employer APIs often have no separate state filter. Supplement ordinary
