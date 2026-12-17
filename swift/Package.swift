@@ -3,7 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "WFHScout",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
+    products: [.library(name: "ScoutCore", targets: ["ScoutCore"])],
     targets: [
         // The search engine: readers, filters, ratings, storage. No UI, fully testable.
         .target(name: "ScoutCore", resources: [.copy("Resources")]),

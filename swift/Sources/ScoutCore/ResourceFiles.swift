@@ -4,6 +4,9 @@ import Foundation
 /// in tests they're found through Bundle.module. (Bundle.module alone looks at the app's top level and would crash.)
 enum ResourceFiles {
     static func url(_ name: String, _ ext: String) -> URL? {
+        #if os(iOS)
+        return Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Resources")
+        #else
         let fm = FileManager.default
         var bases: [URL] = []
         if let r = Bundle.main.resourceURL { bases.append(r.appendingPathComponent("WFHScout_ScoutCore.bundle")) }
@@ -25,6 +28,7 @@ enum ResourceFiles {
             if fm.fileExists(atPath: u.path) { return u }
         }
         return nil
+        #endif
     }
 }
 private final class BundleToken {}

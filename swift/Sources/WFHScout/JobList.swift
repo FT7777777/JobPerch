@@ -27,7 +27,7 @@ extension AppModel {
         func moreStars(_ a: Job, _ b: Job) -> Bool { AppModel.moreStars(a, b, callCenterFirst: ccFirst) }
         func isFav(_ c: String) -> Bool { !favorites.isEmpty && favorites.contains(c.trimmingCharacters(in: .whitespaces).lowercased()) }
         func isApplied(_ j: Job) -> Bool { applied[j.id] != nil || tracker[j.id] != nil }
-        let words = searchWords(s.viewQuery)
+        let query = JobQuery(s.viewQuery)
         let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
@@ -76,6 +76,7 @@ extension AppModel {
             }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if !industryFilters.isEmpty && !industryFilters.contains(self.industry(of: j)) { return false }
+            guard query.matches(j, text: { self.searchText(j) }) else { return false }
             if s.onlyVerified && self.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: profile) { return false }
             if s.minMatch > 0, let m = self.match(j), m.percent < s.minMatch { return false }
@@ -85,7 +86,6 @@ extension AppModel {
             if s.hideGhost && ghostHint(j) != nil { return false }
             if s.lowEnergy && effortOf(j).level > 1 { return false }
             if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
-            if !words.isEmpty && !self.searchText(j).hasAllWords(words) { return false }
             return true
         }
         var list = Array(candidates)
@@ -168,8 +168,4 @@ extension AppModel {
         searchTextCache.map[j.id] = t
         return t
     }
-}
-
-extension String {
-    func hasAllWords(_ words: [String]) -> Bool { words.allSatisfy { contains($0) } }
 }

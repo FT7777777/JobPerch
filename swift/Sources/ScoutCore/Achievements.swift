@@ -38,6 +38,7 @@ public struct Stats: Sendable, Equatable {
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
+    public var documentedFollowUps = 0, scheduledInterviews = 0
     public var followUps = 0, weekdays = 0, comebacks = 0
     public var perType: [String: Int] = [:]
     public var payAtLeast: [Int: Int] = [:]
@@ -78,7 +79,11 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if j.stars >= 5 { s.topRated += 1 }
         if j.stars >= 6 { s.perfect += 1 }
         if !j.company.isEmpty { companies.insert(j.company.lowercased()) }
-        if !t.notes.trimmed.isEmpty { s.notes += 1 }
+        if t.interviewAt != nil { s.scheduledInterviews += 1 }
+        if !t.notes.trimmed.isEmpty {
+            s.notes += 1
+            if t.followedUp { s.documentedFollowUps += 1 }
+        }
         let h = cal.component(.hour, from: t.applied)
         if h < 8 { s.early += 1 }
         if h >= 22 { s.late += 1 }
@@ -416,6 +421,12 @@ private let allDefs: [Def] = {
     d += family("path-explore", "Searching", "safari", [1, 2, 4],
                 names: ["Look Around","Wider View","More Possibilities"],
                 { "Run at least \($0) searches and open at least \($0) searches in More Job Sites" }, { min($0.searches, $0.counters[Counter.sitesOpened] ?? 0) })
+    d += family("documented", "Applying", "checklist", [1, 3, 5],
+                names: ["Closed the Loop", "Paper Trail", "Follow-Up Pro"],
+                { "Add notes and mark a follow-up done on the same \(plural($0, "application"))" }, { $0.documentedFollowUps })
+    d += family("scheduled", "Interviews & offers", "calendar.badge.clock", [1, 2, 5],
+                names: ["On the Calendar", "Double Booking", "Interview Circuit"],
+                { "Set an interview date for \(plural($0, "application"))" }, { $0.scheduledInterviews })
     return d
 }()
 

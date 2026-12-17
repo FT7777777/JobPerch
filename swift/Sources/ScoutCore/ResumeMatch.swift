@@ -42,7 +42,19 @@ private let workHeadings: Set<String> = ["experience", "work experience", "profe
 private let dutyLead = Rx(#"(?i)^\s*(?:[-•●▪*]|(?:responsible for|managed|assisted|handled|processed|provided|supported|performed|maintained|developed|coordinated|trained|answered|resolved|prepared|reviewed|created|delivered|worked|led|operated)\b)"#)
 
 private func occupationalTitleWords(_ title: String) -> Set<String> {
-    Set(words(title)).subtracting(genericTitleWords)
+    Set(words(title).map(titleKey)).subtracting(genericTitleWords)
+}
+
+private func titleKey(_ word: String) -> String {
+    switch word.lowercased() {
+    case "centre": return "center"
+    case "claims": return "claim"
+    case "payments": return "payment"
+    case "collections": return "collection"
+    case "accounts": return "account"
+    case "services": return "service"
+    default: return word.lowercased()
+    }
 }
 
 private func educationLevel(_ text: String) -> String {
@@ -228,6 +240,27 @@ private func statedExperienceMonths(_ job: Job) -> Int? {
 
 /// How well a job fits a resume. Scores estimate textual fit, not eligibility or hiring probability.
 public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
+    ResumeMatcher(p).match(j)
+}
+
+/// Normalize the same profile just once for an entire result list.
+public struct ResumeMatcher: Sendable {
+    private let profile: ResumeProfile
+    private let skills: Set<String>
+    private let titles: Set<String>
+
+    public init(_ profile: ResumeProfile) {
+        self.profile = profile
+        skills = Set(profile.skills.map(skillKey).filter { !$0.isEmpty })
+        titles = Set(profile.titleWords.map(titleKey)).subtracting(genericTitleWords)
+    }
+
+    public func match(_ job: Job) -> MatchResult {
+        scoreJob(job, profile, mine: skills, pastTerms: titles)
+    }
+}
+
+private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms: Set<String>) -> MatchResult {
     var score = 0.0
     var good: [String] = [], gaps: [String] = []
     // Job type (40): the kind of work you've done.
@@ -248,14 +281,13 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
     }
     // Skills (30).
     if !j.skills.isEmpty {
-        let mine = Set(p.skills.map(skillKey).filter { !$0.isEmpty })
         let weights = qualificationSkillWeights(j)
         var seen = Set<String>()
-        let requested = j.skills.filter { let key = skillKey($0); return !key.isEmpty && seen.insert(key).inserted }
         var exact: [String] = [], related: [String] = [], missing: [String] = [], requiredMissing: [String] = []
         var totalWeight = 0.0, matchedWeight = 0.0
-        for skill in requested {
+        for skill in j.skills {
             let key = skillKey(skill)
+            guard !key.isEmpty, seen.insert(key).inserted else { continue }
             let weight = weights[key] ?? 1
             totalWeight += weight
             if mine.contains(key) {
@@ -271,18 +303,17 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
             }
         }
         score += totalWeight > 0 ? 30 * matchedWeight / totalWeight : 20
-        if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(requested.count) listed skills") }
+        if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(seen.count) listed skills") }
         if !related.isEmpty { good.append("Related tools or skills: " + related.prefix(3).joined(separator: ", ")) }
         if !requiredMissing.isEmpty { gaps.append("Stated required skills not found on resume: " + requiredMissing.prefix(3).joined(separator: ", ")) }
         if !missing.isEmpty { gaps.append("Not on your resume: " + missing.prefix(3).joined(separator: ", ")) }
-        if requested.isEmpty { gaps.append("No recognized skills listed; check the posting") }
+        if seen.isEmpty { gaps.append("No recognized skills listed; check the posting") }
     } else {
         score += 20
         gaps.append("No recognized skills listed; check the posting")
     }
     // Past titles (15): the same words as jobs you've held.
     let titleTerms = occupationalTitleWords(j.title)
-    let pastTerms = Set(p.titleWords.map { $0.lowercased() }).subtracting(genericTitleWords)
     let overlap = titleTerms.intersection(pastTerms)
     if !titleTerms.isEmpty {
         // One generic shared word must not give full credit for a long title.

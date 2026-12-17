@@ -205,13 +205,38 @@ private func squashText(_ s: String) -> String {
     return String(out)
 }
 
-/// Does a job match what was typed in the search box? Every word must appear somewhere: title, company, pay, location,
-/// summary, skills, job type, requirements, schedule, setup or benefits. Punctuation is ignored ("401k" finds "401(k)").
+/// Parse once per filter change. Scoped searches avoid building the full posting text.
+public struct JobQuery: Sendable {
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill):)?(?:"([^"]*)"?|(\S+))"#)
+    private var terms: [(field: String, value: String, exclude: Bool)] = []
+
+    public init(_ query: String) {
+        for g in Self.token.allGroups(query) {
+            let value = searchWords(g[3].isEmpty ? g[4] : g[3]).joined(separator: " ")
+            if !value.isEmpty { terms.append((g[2].lowercased(), value, g[1] == "-")) }
+        }
+    }
+
+    public func matches(_ job: Job, text: () -> String) -> Bool {
+        var full: String?
+        for term in terms {
+            let hit: Bool
+            switch term.field {
+            case "title": hit = squashText(job.title).contains(term.value)
+            case "company": hit = squashText(job.company).contains(term.value)
+            case "skill": hit = job.skills.contains { squashText($0).contains(term.value) }
+            default:
+                if full == nil { full = text() }
+                hit = full?.contains(term.value) == true
+            }
+            if hit == term.exclude { return false }
+        }
+        return true
+    }
+}
+
 public func jobMatchesQuery(_ j: Job, _ query: String) -> Bool {
-    let words = searchWords(query)
-    guard !words.isEmpty else { return true }
-    let hay = jobSearchText(j)
-    return words.allSatisfy { hay.contains($0) }
+    JobQuery(query).matches(j) { jobSearchText(j) }
 }
 
 /// The words of a search, lowercased, without punctuation ("Part-time!" → ["parttime"]).

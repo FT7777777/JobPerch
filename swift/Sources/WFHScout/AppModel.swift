@@ -69,7 +69,8 @@ final class AppModel {
         guard let p = state.resumeProfile else { return nil }
         freshenCaches()
         if let m = matchCache[j.id] { return m }
-        let m = matchJob(j, p)
+        if matcher == nil { matcher = ResumeMatcher(p) }
+        guard let m = matcher?.match(j) else { return nil }
         matchCache[j.id] = m
         return m
     }
@@ -78,12 +79,14 @@ final class AppModel {
     // Scoring a job (resume match, verified employer, pick score) is fairly costly and lists ask for it
     // again and again, so each is worked out once and kept until the data changes.
     @ObservationIgnored private var cacheRev = -1
+    @ObservationIgnored private var matcher: ResumeMatcher?
     @ObservationIgnored private var matchCache: [String: MatchResult] = [:]
     @ObservationIgnored private var verifiedCache: [String: String?] = [:]
     @ObservationIgnored private var pickCache: [String: Double] = [:]
     private func freshenCaches() {
         guard cacheRev != reloads else { return }
         cacheRev = reloads
+        matcher = nil
         matchCache.removeAll(keepingCapacity: true); verifiedCache.removeAll(keepingCapacity: true); pickCache.removeAll(keepingCapacity: true)
     }
 

@@ -1,0 +1,28 @@
+name: JobPerch mobile
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'swift/Package.swift', 'swift/Sources/ScoutCore/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal iPhone and iPad app
+        run: |
+          xcodebuild -project mobile/JobPerch.xcodeproj -scheme JobPerch -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/JobPerch" \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" build
+      - name: Check device families and bundled data
+        run: |
+          app="$RUNNER_TEMP/JobPerch/Build/Products/Debug-iphonesimulator/JobPerch.app"
+          plutil -extract UIDeviceFamily json -o - "$app/Info.plist" | python3 -c 'import json,sys; assert sorted(json.load(sys.stdin)) == [1,2]'
+          find "$app" -name seed_companies.json | grep -q seed_companies

@@ -1,0 +1,407 @@
+import SwiftUI
+import ScoutCore
+
+@main
+struct JobPerchMobile: App {
+    @State private var model = MobileModel()
+    @Environment(\.scenePhase) private var phase
+
+    var body: some Scene {
+        WindowGroup {
+            MobileHome().environment(model)
+                .onChange(of: phase) { _, next in
+                    if next == .background { model.store.persist() }
+                }
+        }
+    }
+}
+
+@Observable @MainActor
+final class MobileModel {
+    let store: Store
+    let scanner: ScoutCore.Scanner
+    var progress = ScanProgress()
+    var state = AppState()
+    var results: [Job] = []
+    var badges: [Achievement] = []
+    var matcher: ResumeMatcher?
+
+    init() {
+        let data = Store()
+        store = data
+        scanner = ScoutCore.Scanner(store: data)
+        scanner.onChange = { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.progress = self.scanner.progress
+                if !self.progress.running { self.refresh() }
+            }
+        }
+        refresh()
+    }
+
+    func refresh() {
+        var snapshot = store.state
+        let earned = achievements(&snapshot)
+        if !earned.fresh.isEmpty {
+            store.write { _, s, _ in s.unlocked = snapshot.unlocked }
+            store.persistSoon()
+        }
+        badges = earned.all
+        state = snapshot
+        matcher = snapshot.resumeProfile.map(ResumeMatcher.init)
+        results = store.results
+    }
+
+    func change(_ edit: (inout AppState) -> Void) {
+        store.write { _, state, _ in edit(&state) }
+        store.persistSoon()
+        refresh()
+    }
+
+    func search(_ settings: ScoutCore.Settings) {
+        Home.set(settings.homeState)
+        store.write { _, state, _ in
+            state.settings = settings
+            state.settings.searchSpeed = "gentle"
+        }
+        store.persistSoon()
+        scanner.start()
+        progress = scanner.progress
+    }
+
+    func toggleSave(_ job: Job) {
+        change { s in
+            if s.savedJobs.removeValue(forKey: job.id) == nil {
+                s.savedJobs[job.id] = SavedJob(job: job)
+                s.counters[Counter.saved, default: 0] += 1
+            }
+        }
+    }
+}
+
+private enum SectionChoice: String, CaseIterable, Identifiable {
+    case jobs = "Jobs", saved = "Saved", applied = "Applied", badges = "Badges", profile = "Profile"
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .jobs: return "magnifyingglass"
+        case .saved: return "bookmark"
+        case .applied: return "paperplane"
+        case .badges: return "medal"
+        case .profile: return "person.crop.circle"
+        }
+    }
+}
+
+private struct MobileHome: View {
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var section: SectionChoice? = .jobs
+
+    var body: some View {
+        if width == .regular {
+            NavigationSplitView {
+                List(SectionChoice.allCases, selection: $section) { item in
+                    Label(item.rawValue, systemImage: item.icon).tag(item)
+                }.navigationTitle("JobPerch")
+            } detail: {
+                NavigationStack { page(section ?? .jobs) }.id(section)
+            }
+        } else {
+            TabView {
+                ForEach(SectionChoice.allCases) { item in
+                    NavigationStack { page(item) }
+                        .tabItem { Label(item.rawValue, systemImage: item.icon) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder func page(_ item: SectionChoice) -> some View {
+        switch item {
+        case .profile: ProfilePage()
+        case .badges: BadgePage()
+        default: JobsPage(section: item)
+        }
+    }
+}
+
+private struct JobsPage: View {
+    @Environment(MobileModel.self) private var model
+    let section: SectionChoice
+    @State private var query = ""
+    @State private var showingOptions = false
+    @State private var bestFirst = false
+
+    private var rows: [Job] {
+        let source: [Job]
+        switch section {
+        case .saved: source = model.state.savedJobs.values.sorted { $0.saved > $1.saved }.map(\.job)
+        case .applied: source = model.state.tracker.values.sorted { $0.applied > $1.applied }.map(\.job)
+        default: source = model.results
+        }
+        let filter = JobQuery(query)
+        let jobs = query.isEmpty ? source : source.filter { job in
+            filter.matches(job) { jobSearchText(job) }
+        }
+        guard bestFirst, let matcher = model.matcher else { return jobs }
+        return jobs.map { ($0, matcher.match($0).percent) }.sorted { $0.1 > $1.1 }.map(\.0)
+    }
+
+    var body: some View {
+        let jobs = rows
+        List {
+            if section == .jobs {
+                ScanHeader(showingOptions: $showingOptions)
+            }
+            if model.matcher != nil { Toggle("Best matches first", isOn: $bestFirst) }
+            if jobs.isEmpty {
+                ContentUnavailableView(query.isEmpty ? "No jobs here yet" : "No matching jobs",
+                                       systemImage: section.icon,
+                                       description: Text(query.isEmpty ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
+            }
+            ForEach(jobs) { job in
+                NavigationLink {
+                    JobPage(job: job)
+                } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(job.title).font(.headline)
+                        Text(job.company).font(.subheadline.bold()).foregroundStyle(.teal)
+                        Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.caption).foregroundStyle(.secondary)
+                        if let match = model.matcher?.match(job) {
+                            Text("\(match.percent)% résumé match").font(.caption.bold())
+                        }
+                        if let tracked = model.state.tracker[job.id] {
+                            Label(tracked.status, systemImage: "checkmark.circle").font(.caption)
+                        }
+                    }.padding(.vertical, 4)
+                }
+                .swipeActions {
+                    Button(model.state.savedJobs[job.id] == nil ? "Save" : "Unsave") {
+                        model.toggleSave(job)
+                    }.tint(.teal)
+                }
+            }
+        }
+        .navigationTitle(section.rawValue)
+        .searchable(text: $query, prompt: "Filter jobs, e.g. title:claims -sales")
+        .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
+    }
+}
+
+private struct ScanHeader: View {
+    @Environment(MobileModel.self) private var model
+    @Binding var showingOptions: Bool
+
+    var body: some View {
+        let p = model.progress
+        if p.running {
+            ProgressView(value: Double(min(p.done, p.total)), total: Double(max(1, p.total)))
+            Text("\(p.done) of \(p.total) sources · \(p.found) jobs found")
+            Text("Keep JobPerch open while searching.").font(.caption)
+            Button("Stop search", role: .destructive) { model.scanner.stop() }
+        } else {
+            Button { showingOptions = true } label: {
+                Label("New job search", systemImage: "slider.horizontal.3")
+            }
+            if !p.message.isEmpty { Text(p.message).font(.caption) }
+        }
+    }
+}
+
+private struct SearchOptions: View {
+    @Environment(MobileModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State var settings: ScoutCore.Settings
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Work arrangement") {
+                    ForEach(WorkMode.allCases, id: \.self) { mode in
+                        Toggle(mode.rawValue, isOn: Binding(get: { settings.workModes.contains(mode) }, set: { enabled in
+                            if enabled { settings.workModes.insert(mode) } else { settings.workModes.remove(mode) }
+                        }))
+                    }
+                    Picker("State", selection: Binding(get: { settings.homeState }, set: { settings.setSearchStates([$0]) })) {
+                        ForEach(usStates, id: \.code) { state in Text(state.name).tag(state.code) }
+                    }
+                }
+                Section("Preferences") {
+                    Stepper("Last \(settings.days) days", value: $settings.days, in: 1...30)
+                    Toggle("Require listed pay", isOn: $settings.requirePay)
+                    Toggle("Include senior roles", isOn: $settings.includeSenior)
+                    Toggle("Entry level only", isOn: $settings.searchEntryLevelOnly)
+                    NavigationLink("Job types (\(settings.categories.count))") {
+                        List(Categories.all, id: \.self) { name in
+                            Toggle(name, isOn: Binding(get: { settings.categories.contains(name) }, set: { enabled in
+                                settings.categories = Categories.updatingSelection(settings.categories, categories: [name], enabled: enabled)
+                            }))
+                        }.navigationTitle("Job types")
+                    }
+                }
+                Button(settings.searchButtonTitle) { model.search(settings); dismiss() }
+                    .disabled(settings.workModes.isEmpty || settings.categories.isEmpty)
+            }
+            .navigationTitle("Search options")
+            .toolbar { Button("Cancel") { dismiss() } }
+        }
+    }
+}
+
+private struct JobPage: View {
+    @Environment(MobileModel.self) private var model
+    let job: Job
+    @State private var editing = false
+    var body: some View {
+        List {
+            Section {
+                Text(job.title).font(.title2.bold())
+                Text(job.company).font(.headline).foregroundStyle(.teal)
+                Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
+                if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
+                    Link("Open application at \(url.host ?? job.company)", destination: url)
+                } else {
+                    Text("No supported HTTPS link available.").foregroundStyle(.secondary)
+                }
+                Button(model.state.savedJobs[job.id] == nil ? "Save job" : "Remove from saved") {
+                    model.toggleSave(job)
+                }
+                if let tracked = model.state.tracker[job.id] {
+                    Button("Edit application · \(tracked.status)") { editing = true }
+                    if !tracked.notes.isEmpty { Text(tracked.notes) }
+                    if let date = tracked.interviewAt { Text("Interview \(date.formatted())") }
+                } else {
+                    Button("Mark as applied") {
+                        model.change { s in
+                            s.applied[job.id] = Date()
+                            s.tracker[job.id] = Tracked(job: job)
+                        }
+                    }
+                }
+            }
+            if let match = model.matcher?.match(job) {
+                Section("\(match.percent)% résumé match") {
+                    ForEach(match.good, id: \.self) { Text($0) }
+                    ForEach(match.gaps, id: \.self) { Label($0, systemImage: "questionmark.circle") }
+                }
+            }
+            if let hint = ghostHint(job) { Text(hint).foregroundStyle(.secondary) }
+            Section("About the role") {
+                Text(job.summary.isEmpty ? job.snippet : job.summary)
+                ForEach(job.asks, id: \.self) { Text($0) }
+            }
+        }
+        .navigationTitle("Job details")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $editing) {
+            if let tracked = model.state.tracker[job.id] { TrackerEditor(record: tracked) }
+        }
+    }
+}
+
+private struct TrackerEditor: View {
+    @Environment(MobileModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State var record: Tracked
+    @State private var confirm = false
+    var body: some View {
+        NavigationStack {
+            Form {
+                Picker("Status", selection: $record.status) {
+                    ForEach(["Applied", "Interview", "Offer", "Rejected", "Withdrew"], id: \.self) { Text($0) }
+                }
+                TextField("Notes", text: $record.notes, axis: .vertical)
+                Toggle("Followed up", isOn: $record.followedUp)
+                Toggle("Schedule interview", isOn: Binding(get: { record.interviewAt != nil }, set: {
+                    record.interviewAt = $0 ? Date() : nil
+                }))
+                if let date = Binding($record.interviewAt) {
+                    DatePicker("Interview", selection: date)
+                }
+                Button("Remove application", role: .destructive) { confirm = true }
+                    .confirmationDialog("Remove this application and its notes?", isPresented: $confirm, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            model.change { s in
+                                s.tracker[record.job.id] = nil
+                                s.applied[record.job.id] = nil
+                            }
+                            dismiss()
+                        }
+                    }
+            }
+            .navigationTitle("Application")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        record.updated = Date()
+                        model.change { $0.tracker[record.job.id] = record }
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct BadgePage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var earnedOnly = false
+    var body: some View {
+        let earned = model.badges.filter { $0.unlocked != nil }
+        List {
+            Toggle("Earned only (\(earned.count) of \(model.badges.count))", isOn: $earnedOnly)
+            ForEach(earnedOnly ? earned : model.badges) { badge in
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(badge.name, systemImage: badge.unlocked == nil ? badge.icon : "checkmark.seal.fill")
+                        .font(.headline)
+                    Text(badge.desc).font(.subheadline)
+                    if let date = badge.unlocked {
+                        Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.teal)
+                    } else {
+                        ProgressView(value: Double(min(badge.have, badge.goal)), total: Double(badge.goal))
+                        Text("\(badge.have) of \(badge.goal)").font(.caption)
+                    }
+                }.padding(.vertical, 4)
+            }
+        }.navigationTitle("Badges")
+    }
+}
+
+private struct ProfilePage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var draft = ""
+    var body: some View {
+        Form {
+            if let profile = model.state.resumeProfile {
+                Section("Current match profile") {
+                    Text(profile.categories.joined(separator: " · "))
+                    Text(profile.skills.joined(separator: ", "))
+                    Button("Remove profile", role: .destructive) {
+                        model.change { s in
+                            s.resumeProfile = nil
+                            s.resumeSkills = []
+                            s.resumeName = ""
+                        }
+                    }
+                }
+            }
+            Section("Paste résumé text") {
+                TextEditor(text: $draft).frame(minHeight: 170)
+                Button("Build match profile") {
+                    let profile = resumeProfile(draft)
+                    model.change { s in
+                        s.resumeProfile = profile
+                        s.resumeSkills = profile.skills
+                        s.resumeName = "Pasted résumé"
+                        s.counters[Counter.resume] = 1
+                    }
+                    draft = ""
+                }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Text("Matching runs on this device. Only the extracted profile is saved. Jobs and progress stay on this device.").font(.footnote)
+            }
+            Text("JobPerch \(AppInfo.version)")
+        }.navigationTitle("Profile")
+    }
+}

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.85 — Dec 16, 2026
+- Filter results with title:"customer service" -sales, company:Acme or skill:Excel. Quoted words stay together.
+- Reuse normalized résumé terms across postings and recognize common variants such as claims/claim and centre/center.
+- Earn six badges for documented follow-ups and scheduled interviews.
+- Add a separate iPhone and iPad development target sharing the Mac search engine. Mobile installation and device testing are pending.
+
 ## 2.5.84 — Dec 16, 2026
 - Estimate occupation-specific experience from dated resume titles and adjacent date-only lines, merging overlapping year ranges.
 - Exclude recognized non-work sections from the career-span estimate; distinguish general career span from dated experience in the target occupation.
