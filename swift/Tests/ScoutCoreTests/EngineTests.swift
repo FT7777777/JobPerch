@@ -77,6 +77,24 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(sourceSearchQueries(jobicy, sc), jobicy.queries ?? [""])
     }
 
+    func testTemporaryBoardRecoveryIsBounded() throws {
+        let now = Date(timeIntervalSince1970: 200000)
+        var job = Job(id: "board:1", title: "Support Specialist", company: "Acme")
+        job.source = "Board"
+        job.url = "https://example.com/jobs/1"
+        job.lastRetrieved = now.addingTimeInterval(-3600)
+        let restored = try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(job))
+        XCTAssertEqual(restored.lastRetrieved, job.lastRetrieved)
+        let issues = ["Board": "partial: search time limit reached"]
+        XCTAssertTrue(canRecoverBoardJob(job, issues: issues, observed: [], now: now, cutoff: nil))
+        XCTAssertFalse(canRecoverBoardJob(job, issues: issues, observed: [job.id], now: now, cutoff: nil))
+        XCTAssertFalse(canRecoverBoardJob(job, issues: ["Board": "access denied"], observed: [], now: now, cutoff: nil))
+        XCTAssertFalse(canRecoverBoardJob(job, issues: [:], observed: [], now: now, cutoff: nil))
+        XCTAssertFalse(canRecoverBoardJob(job, issues: issues, observed: [], now: now.addingTimeInterval(86400), cutoff: nil))
+        job.closes = now.addingTimeInterval(-1)
+        XCTAssertFalse(canRecoverBoardJob(job, issues: issues, observed: [], now: now, cutoff: nil))
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
