@@ -35,8 +35,9 @@ final class MobileModel {
         scanner.onChange = { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
-                self.progress = self.scanner.progress
-                if !self.progress.running { self.refresh() }
+                let next = self.scanner.progress
+                if self.progress.running && !next.running { self.refresh() }
+                if self.progress != next { self.progress = next }
             }
         }
         refresh()
@@ -65,14 +66,18 @@ final class MobileModel {
     }
 
     func search(_ settings: ScoutCore.Settings) {
+        guard !progress.running, !scanner.progress.running else { return }
         Home.set(settings.homeState)
         store.write { _, state, _ in
             state.settings = settings
         }
         state.settings = store.settings
         store.persistSoon()
-        scanner.start()
-        progress = scanner.progress
+        if scanner.start() {
+            let next = scanner.progress
+            if !next.running { refresh() }
+            progress = next
+        }
     }
 
     func toggleSave(_ job: Job) {
@@ -101,6 +106,7 @@ private enum SectionChoice: String, CaseIterable, Identifiable {
 
 private struct MobileHome: View {
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(MobileModel.self) private var model
     @State private var section: SectionChoice? = .jobs
 
     var body: some View {
@@ -123,10 +129,16 @@ private struct MobileHome: View {
     }
 
     @ViewBuilder func page(_ item: SectionChoice) -> some View {
-        switch item {
-        case .profile: ProfilePage()
-        case .badges: BadgePage()
-        default: JobsPage(section: item)
+        VStack(spacing: 0) {
+            if model.progress.running {
+                SearchProgressPanel(progress: model.progress, stop: { model.scanner.stop() })
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+            }
+            switch item {
+            case .profile: ProfilePage()
+            case .badges: BadgePage()
+            default: JobsPage(section: item)
+            }
         }
     }
 }
@@ -143,6 +155,7 @@ private struct JobsPage: View {
     @State private var index: JobResultIndex?
     @State private var lastFilteredQuery = ""
     @State private var indexedRevision = -1
+    @State private var publishedRevision = -1
     @State private var filtering = true
 
     private struct Request: Equatable {
@@ -150,9 +163,11 @@ private struct JobsPage: View {
         let query: String
         let bestFirst: Bool
         let minimum: Int
+        let waiting: Bool
     }
 
     @MainActor private func update(_ request: Request) async {
+        guard !request.waiting else { return }
         filtering = true
         do {
             if !request.query.isEmpty && request.query != lastFilteredQuery { try await Task.sleep(for: .milliseconds(80)) }
@@ -172,6 +187,7 @@ private struct JobsPage: View {
             try Task.checkCancellation()
             lastFilteredQuery = request.query
             rows = found
+            publishedRevision = request.revision
             filtering = false
         } catch is CancellationError {
             // A newer request owns the progress indicator.
@@ -181,7 +197,12 @@ private struct JobsPage: View {
     }
 
     var body: some View {
-        let request = Request(revision: section == .jobs ? model.resultRevision : model.revision, query: query, bestFirst: bestFirst, minimum: minimum)
+        let waiting = section == .jobs && model.progress.running
+        let request = Request(revision: section == .jobs ? model.resultRevision : model.revision, query: query, bestFirst: bestFirst, minimum: minimum, waiting: waiting)
+        Group {
+        if waiting {
+            SearchWaitingView()
+        } else {
         List {
             if section == .jobs {
                 ScanHeader(showingOptions: $showingOptions)
@@ -196,8 +217,8 @@ private struct JobsPage: View {
             HStack {
                 SearchShortcutsMenu(query: $query)
                 Spacer()
-                if filtering {
-                    ProgressView().accessibilityLabel("Filtering jobs")
+                if filtering || publishedRevision != request.revision {
+                    Text("Preparing results…").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text(rows.count == 1 ? "1 job" : "\(rows.count) jobs")
                         .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
@@ -211,7 +232,7 @@ private struct JobsPage: View {
                         .buttonStyle(.borderless).accessibilityLabel("Clear search text")
                 }
             }
-            if rows.isEmpty && !filtering {
+            if rows.isEmpty && !filtering && publishedRevision == request.revision {
                 if !query.isEmpty || minimum > 0 {
                     Button("Clear search and minimum match") {
                         query = ""
@@ -222,7 +243,7 @@ private struct JobsPage: View {
                                        systemImage: section.icon,
                                        description: Text(query.isEmpty && minimum == 0 ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
             }
-            ForEach(rows) { row in
+            ForEach(publishedRevision == request.revision ? rows : []) { row in
                 let job = row.job
                 NavigationLink {
                     JobPage(job: job)
@@ -248,9 +269,11 @@ private struct JobsPage: View {
             }
         }
         .modifier(PullToSearch(enabled: section == .jobs && model.state.settings.pullSearchSensitivity != .off))
+        .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
+        }
+        }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }
@@ -279,12 +302,7 @@ private struct ScanHeader: View {
 
     var body: some View {
         let p = model.progress
-        if p.running {
-            ProgressView(value: Double(min(p.done, p.total)), total: Double(max(1, p.total)))
-            Text("\(p.done) of \(p.total) sources · \(p.found) jobs found")
-            Text("Keep JobPerch open while searching.").font(.caption)
-            Button("Stop search", role: .destructive) { model.scanner.stop() }
-        } else {
+        if !p.running {
             Button { showingOptions = true } label: {
                 Label("New job search", systemImage: "slider.horizontal.3")
             }

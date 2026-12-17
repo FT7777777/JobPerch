@@ -311,7 +311,6 @@ final class AppModel {
         }
     }
 
-    @ObservationIgnored private var lastLiveRevision: UInt64?
     @ObservationIgnored private var pullScheduled = false
     private func progressChanged() {
         if !scanner.progress.running { pullProgress(); return }
@@ -325,13 +324,13 @@ final class AppModel {
     }
 
     private func pullProgress() {
-        let snapshot = scanner.snapshot(since: lastLiveRevision)
-        if progress != snapshot.progress { progress = snapshot.progress }
-        if searching != snapshot.progress.running { searching = snapshot.progress.running }
-        let st = snapshot.progress.running || !snapshot.progress.message.isEmpty
+        let next = scanner.progress
+        // Keep the waiting screen in place until the completion callback reloads the final snapshot.
+        if searching && !next.running { return }
+        if progress != next { progress = next }
+        if searching != next.running { searching = next.running }
+        let st = next.running || !next.message.isEmpty
         if hasStatus != st { hasStatus = st }
-        lastLiveRevision = snapshot.revision
-        if let jobs = snapshot.jobs, !sameStorage(live, jobs) { live = jobs }
         // The scanner's completion callback reloads persisted data once.
         // Progress notifications only publish progress, not the entire store.
     }
@@ -364,7 +363,8 @@ final class AppModel {
 
     func search(problemsOnly: Bool = false) {
         viewingHistory = nil
-        if scanner.start(problemsOnly: problemsOnly) {
+        if !searching && scanner.start(problemsOnly: problemsOnly) {
+            searching = true
             if settings.keepAwake && awake == nil {
                 awake = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated], reason: "Searching for jobs")
             }
@@ -394,8 +394,9 @@ final class AppModel {
 
     private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
-        pullProgress()
         reload()
+        searching = false
+        pullProgress()
         if settings.searchDoneSound { play(settings.searchSound) }
         checkAlerts()
         if settings.notify && settings.notifySearchDone && newCount == 0 && !NSApp.isActive {
@@ -457,7 +458,7 @@ final class AppModel {
     /// Jobs shown on the Jobs page: a saved search from History, jobs found so far, or the latest results.
     var shownJobs: [Job] {
         if let h = viewingHistory { return h.jobs }
-        if searching && !live.isEmpty { return live }
+        if searching { return [] }
         return results
     }
 

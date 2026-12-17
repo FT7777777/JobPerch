@@ -250,6 +250,11 @@ struct ContentView: View {
                     .transition(reduceMotion ? .identity : .offset(y: -16).combined(with: .opacity))
                     .zIndex(1)
             }
+            if model.searching {
+                SearchProgressPanel(progress: model.progress, stop: { model.stop() })
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+            }
             pageContent
                 .scrollBounceBehavior(model.page == .jobs && model.settings.pullSearchSensitivity != .off ? .always : .basedOnSize, axes: .vertical)
                 .overlay(alignment: .top) {
@@ -339,9 +344,6 @@ struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if model.searching {
-                SidebarSearchProgress()
-            }
             if !model.openApplicationJobs.isEmpty {
                 ApplicationWindowMenu()
                     .padding(.bottom, 3)
@@ -473,37 +475,11 @@ struct AppLook: ViewModifier {
     }
 }
 
-/// While searching, the sidebar shows progress (the search itself is started and stopped on the Jobs page).
-struct SidebarSearchProgress: View {
-    @Environment(AppModel.self) private var model
-    var body: some View {
-        let p = model.progress
-        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text("Searching… \(pct)%").font(.sCaption.bold())
-            }
-            ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
-            Text("\(p.found) jobs found so far").font(.sCaption2).foregroundStyle(.secondary)
-        }
-        .padding(.bottom, 4)
-    }
-}
-
 struct SearchingToolbarButton: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        let p = model.progress
-        let pct = p.total > 0 ? Int(Double(p.done) / Double(p.total) * 100) : 0
-        Button { model.stop() } label: {
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text("Searching… \(pct)% · \(p.found) found").monospacedDigit()
-                Image(systemName: "stop.fill")
-            }
-        }
-        .help("Searching for jobs. Click to stop.")
+        Button { model.stop() } label: { Label("Stop search", systemImage: "stop.fill") }
+            .help("Stop the current search.")
     }
 }
 

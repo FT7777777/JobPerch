@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.112 — Dec 17, 2026
+- Show one unified search progress bar at the top of the active page across Mac, iPhone and iPad. Remove the duplicate sidebar progress and circular search progress.
+- Hide existing and incoming job rows while a network search is running. Publish the final result snapshot after completion (or after stopping); avoid live job-list rebuilds and stale mobile results.
+- Fill the waiting area with a lightweight animated search illustration, with a static alternative for Reduce Motion. Saved jobs and other pages remain accessible.
+
 ## 2.5.111 — Dec 17, 2026
 - Consolidate the two overlapping contact-center and customer-support presets into one Call / Contact Center · All Industries preset. It selects phone, general customer service, chat and email support occupations, clears industry and job-category display restrictions, and preserves states, work arrangements and other settings.
 - Expose the same preset from Job Type Presets and Search Presets on all platforms. Expand phone, voice, email and messaging keyword coverage.

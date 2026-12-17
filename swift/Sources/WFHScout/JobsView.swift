@@ -10,6 +10,14 @@ struct JobsView: View {
     @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
+        if model.searching {
+            SearchWaitingView()
+        } else {
+            completedResults
+        }
+    }
+
+    private var completedResults: some View {
         let s = model.settings
         let shown = model.shownJobs
         // Rebuilt only when the jobs, your filters, or what you've applied to, hidden, saved or favorited change.
@@ -151,55 +159,13 @@ struct JobsView: View {
 
 }
 
-/// The big search button at the top of Jobs, which becomes a live progress panel while searching.
+/// Search controls shown when the search is not running.
 struct ProgressCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let p = model.progress
-        let fraction = min(1.0, max(0.0, Double(p.done) / Double(max(p.total, 1))))
-        let pct = Int(fraction * 100)
         VStack(alignment: .leading, spacing: 12) {
-            if p.running {
-                HStack(spacing: 14) {
-                    ZStack {
-                        Circle().strokeBorder(Color.accentColor.opacity(0.15), lineWidth: 5)
-                        Circle().trim(from: 0, to: fraction)
-                            .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .padding(2.5)
-                        Image(systemName: "magnifyingglass").font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
-                    }
-                    .frame(width: 52, height: 52)
-                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.86), value: fraction)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Finding jobs · \(pct)%").font(.sTitle2.bold())
-                        Text(p.current.isEmpty ? p.message : "Checking " + p.current)
-                            .foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("\(p.found)").font(.sLargeTitle.bold().monospacedDigit()).contentTransition(.numericText())
-                        Text("jobs found so far").font(.sCaption).foregroundStyle(.secondary)
-                    }
-                    Button(role: .destructive) { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }
-                        .controlSize(.large)
-                }
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.accentColor.opacity(0.13))
-                        Capsule().fill(LinearGradient(colors: [.teal, Color.accentColor], startPoint: .leading, endPoint: .trailing))
-                            .frame(width: geo.size.width * CGFloat(fraction))
-                    }
-                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.86), value: fraction)
-                }
-                .frame(height: 9)
-                .accessibilityLabel("Search progress")
-                .accessibilityValue("\(pct) percent")
-                Text("\(p.done) of \(p.total) companies and job boards checked. New jobs appear below as they're found, and you can keep working.")
-                    .font(.sCallout).foregroundStyle(.secondary)
-            } else {
                 HStack(spacing: 14) {
                     Button { model.search() } label: {
                         Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass")
@@ -226,7 +192,6 @@ struct ProgressCard: View {
                     }
                     Spacer()
                 }
-            }
             WorkModePicker().disabled(p.running)
             SearchPresetPicker().disabled(p.running)
             JobTypeSearchPicker().disabled(p.running)
