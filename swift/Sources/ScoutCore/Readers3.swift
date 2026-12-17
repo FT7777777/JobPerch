@@ -179,13 +179,16 @@ func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool 
 
 @Sendable func readPaylocity(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let guid = Rx(#"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"#).first(link) ?? ""
+    guard !guid.isEmpty else { throw ReplyError() }
     let res = try await Net.json("https://recruiting.paylocity.com/recruiting/v2/api/feed/jobs/" + guid)
+    guard res["jobs"].isArray else { throw ReplyError() }
     return res["jobs"].array.compactMap { j in
-        guard sc.wantTitle(j["title"].string) else { return nil }
+        guard !j["jobId"].string.trimmed.isEmpty, !j["displayUrl"].string.trimmed.isEmpty,
+              sc.wantTitle(j["title"].string), sc.recent(parseAnyTime(j["publishedDate"].string)) else { return nil }
         let jl = j["jobLocation"]
         var r = Raw(id: "pl:" + j["jobId"].string, title: j["title"].string)
         let disp = jl["locationDisplayName"].string
-        r.location = disp.isEmpty ? jl["city"].string + ", " + jl["state"].string : disp
+        r.location = disp.isEmpty ? [jl["city"].string, jl["state"].string].filter { !$0.trimmed.isEmpty }.joined(separator: ", ") : disp
         r.remote = j["isRemote"].bool; r.desc = stripHTML(j["description"].string)
         r.posted = parseAnyTime(j["publishedDate"].string); r.url = j["displayUrl"].string
         return r
@@ -197,18 +200,27 @@ func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool 
 @Sendable func readRippling(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let name = lastPathPart(link)
     let api = "https://api.rippling.com/platform/api/ats/v1/board/\(name)/jobs"
-    let list = try await Net.json(api).array.filter { sc.wantTitle($0["name"].string) }
+    let response = try await Net.json(api)
+    guard response.isArray else { throw ReplyError() }
+    var seen = Set<String>()
+    let list = response.array.filter { j in
+        let id = j["uuid"].string.trimmed
+        return !id.isEmpty && sc.wantTitle(j["name"].string) && seen.insert(id).inserted
+    }
     let out = Locked([Raw]())
     await parallel(4, list.count) { i in
         let j = list[i]
         progress(j["name"].string)
-        let d = try? await Net.cachedJSON(api + "/" + j["uuid"].string)
+        guard let d = try? await Net.cachedJSON(api + "/" + esc(j["uuid"].string)) else { return }
+        let posted = parseAnyTime(d["createdOn"].string)
+        guard sc.recent(posted) else { return }
         var pay = ""
-        if let p = d?["payRangeDetails"].array.first { pay = formatRange(p["rangeStart"].double, p["rangeEnd"].double, interval: p["frequency"].string) }
-        let desc = stripHTML(d?["description"]["role"].string ?? "")
+        if let p = d["payRangeDetails"].array.first { pay = formatRange(p["rangeStart"].double, p["rangeEnd"].double, interval: p["frequency"].string) }
+        let desc = stripHTML(d["description"]["role"].string)
+        guard !desc.trimmed.isEmpty else { return }
         var r = Raw(id: "rp:" + j["uuid"].string, title: j["name"].string)
         r.location = j["workLocation"]["label"].string; r.remote = reStrongRemote.matches(desc); r.desc = desc
-        r.posted = parseAnyTime(d?["createdOn"].string ?? "")
+        r.posted = posted
         r.url = j["url"].string.isEmpty ? "https://ats.rippling.com/\(name)/jobs/\(j["uuid"].string)" : j["url"].string
         r.pay = pay
         out.with { $0.append(r) }
