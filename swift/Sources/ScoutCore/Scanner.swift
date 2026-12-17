@@ -400,7 +400,6 @@ public final class Scanner: @unchecked Sendable {
     }
 
     private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
-        let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
         let sorted = jobs.sorted { a, b in
             // Prefer the employer feed over duplicate job-board copies, then the newest posting.
             let directA = readers[a.source] != nil, directB = readers[b.source] != nil
@@ -447,11 +446,6 @@ public final class Scanner: @unchecked Sendable {
             // Forget jobs that haven't been listed for a long while.
             let listedNow = Set(final.map { $0.searchIdentityKey })
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
-            final.sort { a, b in
-                if a.stars != b.stars { return a.stars > b.stars }
-                if (order[a.category] ?? 99) != (order[b.category] ?? 99) { return (order[a.category] ?? 99) < (order[b.category] ?? 99) }
-                return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
-            }
             let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == searchKey(st)
             if stopped || problemsOnly || (recoverBoards && !issues.isEmpty) {
                 // Never restore a result rejected in this scan, including when the visible
@@ -477,6 +471,7 @@ public final class Scanner: @unchecked Sendable {
                 }
                 final = mergePartialResults(final, previous: retained, rejected: rejected)
             }
+            final = rankedSearchResults(final)
             newCount = final.filter(\.isNew).count
             results = final
             state.lastScan = started
@@ -635,6 +630,22 @@ func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<Stri
     guard age >= 0, age <= 86400 else { return false }
     if let cutoff, let date = job.posted ?? job.firstSeen, date < cutoff { return false }
     return cachedResultIssue(job, now: now) == nil
+}
+
+/// Rank after combining live and retained results, with a stable tie-breaker.
+func rankedSearchResults(_ jobs: [Job]) -> [Job] {
+    let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
+    return jobs.sorted { a, b in
+        let cachedA = a.note.contains(cachedBoardNote), cachedB = b.note.contains(cachedBoardNote)
+        if cachedA != cachedB { return !cachedA }
+        if a.stars != b.stars { return a.stars > b.stars }
+        let categoryA = order[a.category] ?? 99, categoryB = order[b.category] ?? 99
+        if categoryA != categoryB { return categoryA < categoryB }
+        let dateA = a.posted ?? a.firstSeen ?? .distantPast
+        let dateB = b.posted ?? b.firstSeen ?? .distantPast
+        if dateA != dateB { return dateA > dateB }
+        return a.id < b.id
+    }
 }
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
