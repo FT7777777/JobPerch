@@ -109,6 +109,8 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     public var skills: [String] = []
     public var payHourly: Double = 0
     public var firstSeen: Date?
+    /// Last successful retrieval, not proof that applications remain open.
+    public var lastRetrieved: Date?
     public var stars: Double = 0
     public var jobType = ""
     public var applyMins = 0
@@ -132,7 +134,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, company, saved, source, category, location, scope, workMode, pay, degree, note, posted, url
-        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks, eligibleStateCodes
+        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks, eligibleStateCodes, lastRetrieved
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -149,6 +151,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         skills = try c.decodeIfPresent([String].self, forKey: .skills) ?? []
         payHourly = try c.decodeIfPresent(Double.self, forKey: .payHourly) ?? 0
         firstSeen = try c.decodeIfPresent(GoDate.self, forKey: .firstSeen)?.date
+        lastRetrieved = (try? c.decodeIfPresent(GoDate.self, forKey: .lastRetrieved))?.date
         stars = try c.decodeIfPresent(Double.self, forKey: .stars) ?? 0
         jobType = try s(.jobType)
         applyMins = try c.decodeIfPresent(Int.self, forKey: .applyMins) ?? 0
@@ -165,6 +168,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         try c.encode(saved, forKey: .saved); try c.encode(source, forKey: .source); try c.encode(category, forKey: .category)
         try c.encode(workMode, forKey: .workMode)
         try c.encodeIfPresent(eligibleStateCodes, forKey: .eligibleStateCodes)
+        if let retrieved = lastRetrieved { try c.encode(GoDate(retrieved), forKey: .lastRetrieved) }
         try c.encode(location, forKey: .location); try c.encode(scope, forKey: .scope); try c.encode(pay, forKey: .pay)
         try c.encode(degree, forKey: .degree); try c.encode(note, forKey: .note); try c.encode(url, forKey: .url)
         try c.encode(GoDate(posted), forKey: .posted); try c.encode(isNew, forKey: .isNew)
