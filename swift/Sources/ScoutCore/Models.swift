@@ -95,6 +95,8 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         return "direct:" + company.trimmed.lowercased() + "|" + link + "|" + workMode.rawValue
     }
     public var scope = ""
+    /// Explicit eligibility from the full posting; nil for older records.
+    public var eligibleStateCodes: [String]?
     public var pay = ""
     public var degree = ""
     public var note = ""
@@ -130,7 +132,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, company, saved, source, category, location, scope, workMode, pay, degree, note, posted, url
-        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks
+        case isNew = "new", followUrl, snippet, skills, payHourly, firstSeen, stars, jobType, applyMins, applyVia, summary, starWhy, reqs, listedSince, closes, asks, eligibleStateCodes
     }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -139,6 +141,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         saved = try c.decodeIfPresent(Bool.self, forKey: .saved) ?? false
         workMode = try c.decodeIfPresent(WorkMode.self, forKey: .workMode) ?? .remote
         source = try s(.source); category = try s(.category); location = try s(.location); scope = try s(.scope)
+        eligibleStateCodes = try? c.decodeIfPresent([String].self, forKey: .eligibleStateCodes)
         pay = try s(.pay); degree = try s(.degree); note = try s(.note); url = try s(.url)
         posted = try c.decodeIfPresent(GoDate.self, forKey: .posted)?.date
         isNew = try c.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
@@ -161,6 +164,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         try c.encode(id, forKey: .id); try c.encode(title, forKey: .title); try c.encode(company, forKey: .company)
         try c.encode(saved, forKey: .saved); try c.encode(source, forKey: .source); try c.encode(category, forKey: .category)
         try c.encode(workMode, forKey: .workMode)
+        try c.encodeIfPresent(eligibleStateCodes, forKey: .eligibleStateCodes)
         try c.encode(location, forKey: .location); try c.encode(scope, forKey: .scope); try c.encode(pay, forKey: .pay)
         try c.encode(degree, forKey: .degree); try c.encode(note, forKey: .note); try c.encode(url, forKey: .url)
         try c.encode(GoDate(posted), forKey: .posted); try c.encode(isNew, forKey: .isNew)
