@@ -21,8 +21,10 @@ func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode
     var options: [String] = []
     if modes.contains(.remote) { options.append("remote") }
     if modes.contains(.hybrid) { options.append("hybrid \"\(Home.name)\"") }
-    if modes.contains(.office) { options.append("(\"on-site\" OR \"in-office\" OR onsite) \"\(Home.name)\"") }
-    let words = topic + " jobs (" + options.joined(separator: " OR ") + ")"
+    // Many ordinary office postings list a location but never say “on-site”. Include those
+    // in browser searches; users confirm the actual arrangement on the employer’s page.
+    if modes.contains(.office) { options.append("\"\(Home.name)\"") }
+    let words = topic + " jobs" + (options.isEmpty ? "" : " (" + options.joined(separator: " OR ") + ")")
     return "https://www.google.com/search?q=" + enc(host.isEmpty ? words : "site:\(host) \(words)") + recent
 }
 
@@ -118,6 +120,11 @@ let jobSites: [JobSite] = [
     JobSite(name: "YubHub", icon: "globe", color: .teal, note: "Jobs from employer sites") { q, d in siteSearchURL("yubhub.co", q, d) },
     JobSite(name: "AARP Job Board", icon: "person.2", color: .orange, note: "Experienced workers") { q, d in siteSearchURL("jobs.aarp.org", q, d) },
     JobSite(name: "SchoolSpring", icon: "books.vertical", color: .blue, note: "Education and school support") { q, d in siteSearchURL("schoolspring.com", q, d) },
+    JobSite(name: "CareerCircle", icon: "person.2.circle", color: .teal, note: "Customer support and business operations") { q, d in siteSearchURL("careercircle.com/browse-jobs", q, d) },
+    JobSite(name: "iHire", icon: "briefcase.circle", color: .indigo, note: "Industry-specific job boards") { q, d in siteSearchURL("ihire.com", q, d) },
+    JobSite(name: "National Labor Exchange", icon: "building.columns", color: .blue, note: "Employer and public workforce listings") { q, d in siteSearchURL("usnlx.com", q, d) },
+    JobSite(name: "CareerOneStop", icon: "globe", color: .mint, note: "Public workforce resources") { q, d in siteSearchURL("careeronestop.org", q, d) },
+
 ]
 
 /// Opens job sites JobPerch can't read, already searched for your keywords.
@@ -134,7 +141,7 @@ struct JobSitesView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
                     WorkModePicker().disabled(model.searching)
-                    Text("Opens browser searches. Hybrid and in-office searches use your state and site-specific Google results. Check each listing for the actual schedule.")
+                    Text("Opens browser searches. Hybrid and in-office searches use your state and site-specific Google results. In-office searches also include local listings without an explicit attendance label. Check each listing for the actual schedule.")
                         .foregroundStyle(.secondary)
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
