@@ -277,17 +277,28 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     let w = try parseWorkday(link)
     let api = "https://\(w.host)/wday/cxs/\(w.tenant)/\(w.site)"
     let seen = Locked([String: J]())
+    let pagingDeadline = Date().addingTimeInterval(22)
+    let haltQueries = Locked(false)
     @Sendable func search(_ q: String, _ pg: Int) async throws -> Int {
         let body: [String: Any] = ["appliedFacets": [String: Any](), "limit": 20, "offset": pg * 20, "searchText": q]
-        let res = try await Net.postJSON(api + "/jobs", body: body, headers: ["Accept": "application/json"])
-        guard res["jobPostings"].exists else { throw ReplyError() }
+        let remaining = pagingDeadline.timeIntervalSinceNow
+        guard remaining > 0, !haltQueries.get else { throw TimeoutError() }
+        let res: J
+        do {
+            res = try await withTimeout(min(8, remaining)) {
+                try await Net.postJSON(api + "/jobs", body: body, headers: ["Accept": "application/json"])
+            }
+        } catch {
+            if shouldStopEmployerQueries(error) { haltQueries.with { $0 = true } }
+            throw error
+        }
+        guard res["jobPostings"].isArray else { throw ReplyError() }
         let posts = res["jobPostings"].array
         seen.with { s in for p in posts where !p["externalPath"].string.isEmpty { s[p["externalPath"].string] = p } }
         return posts.count
     }
     // A failed keyword should not prevent every other keyword from being searched.
     // First establish that the employer endpoint responds, with bounded fallback.
-    let pagingDeadline = Date().addingTimeInterval(20)
     let queries = sc.employerTerms(24)
     guard !queries.isEmpty else { return [] }
     var firstPage: (String, Int)?
@@ -321,7 +332,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     var active = queries.filter { (firstPageCounts.get[$0] ?? 0) >= 20 }
     var budget = 24
     for page in 1..<8 {
-        if active.isEmpty || budget <= 0 || Date() >= pagingDeadline || Task.isCancelled { break }
+        if active.isEmpty || budget <= 0 || Date() >= pagingDeadline || haltQueries.get || Task.isCancelled { break }
         let batch = Array(active.prefix(budget))
         budget -= batch.count
         let full = Locked(Set<String>())
@@ -353,13 +364,14 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
         var loc = combinedPostingLocations(info["location"].string, info["additionalLocations"].array.map { $0.string })
         if loc.isEmpty { loc = p["locationsText"].string }
         let desc = stripHTML(info["jobDescription"].string)
+        guard !desc.trimmed.isEmpty else { return }
         var posted = postedOn
         if posted == nil { posted = parseAnyTime(info["startDate"].string) }
         let ext = info["externalUrl"].string
         var r = Raw(id: "wd:\(w.tenant):\(path)", title: p["title"].string)
         r.location = loc
         r.workplace = info["remoteType"].string.isEmpty ? p["remoteType"].string : info["remoteType"].string
-        r.remote = reStrongRemote.matches(desc) || info["remoteType"].string.lowercased().contains("remote")
+        r.remote = reStrongRemote.matches(desc) || r.workplace.lowercased().contains("remote")
         r.desc = desc; r.posted = posted
         r.url = ext.isEmpty ? w.publicBase + path : ext
         out.with { $0.append(r) }
