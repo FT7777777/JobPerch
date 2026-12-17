@@ -121,7 +121,7 @@ func boardSearchPlan(queries: [String], pages: [Int]) -> [(String, Int)] {
 }
 
 /// Reads one job board described by `spec`.
-public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) async throws -> [BoardJob] {
+public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, onIncomplete: (@Sendable (String) -> Void)? = nil) async throws -> [BoardJob] {
     let vals = settingsValues(st)
     for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
     var queries = spec.queries ?? [""]
@@ -130,6 +130,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
     let days = sc.cutoff.map { max(1, Int(sc.now.timeIntervalSince($0) / 86400)) } ?? 30
     var out: [BoardJob] = []
     var firstErr: Error?
+    var successfulPages = 0
+    var budgetReached = false
     var seen = Set<String>()
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
     let deadline = Date().addingTimeInterval(60)
@@ -146,7 +148,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
             let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
             let remaining = deadline.timeIntervalSinceNow
-            if remaining <= 0 { break queryLoop }
+            if remaining <= 0 { budgetReached = true; break queryLoop }
             let items: [J]
             do {
                 // Bound each request by the remaining board budget. Completed pages survive
@@ -171,12 +173,13 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
             } catch {
                 if Task.isCancelled { throw CancellationError() }
                 if firstErr == nil { firstErr = error }
-                if deadline.timeIntervalSinceNow <= 0 { break queryLoop }
+                if deadline.timeIntervalSinceNow <= 0 { budgetReached = true; break queryLoop }
                 // Do not keep hammering a rate-limited or unauthorized board.
                 if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break queryLoop }
                 finishedQueries.insert(q0)
                 continue queryLoop
             }
+            successfulPages += 1
             if items.isEmpty { finishedQueries.insert(q0); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
@@ -226,11 +229,30 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
             }
         }
     }
-    if out.isEmpty, let e = firstErr { throw e }
+    if successfulPages == 0, let e = firstErr { throw e }
+    if budgetReached { onIncomplete?("search time limit reached") }
+    else if let e = firstErr { onIncomplete?(boardFailureReason(e)) }
     return out
 }
 
 public struct SkipError: Error {}
+
+/// Safe diagnostic text: never include request URLs, API keys or raw server messages.
+func boardFailureReason(_ error: Error) -> String {
+    if error is SkipError { return "API credentials not configured" }
+    if error is TimeoutError { return "timed out" }
+    if let http = error as? HTTPError {
+        switch http.code {
+        case 401, 403: return "access denied"
+        case 429: return "rate limited"
+        case 500...599: return "server unavailable"
+        default: return "HTTP " + String(http.code)
+        }
+    }
+    if error is ReplyError { return "unexpected response" }
+    return "connection or response error"
+}
+
 
 /// Items of an RSS feed as {tag: text} objects.
 func parseRSS(_ data: Data) -> [J] {
