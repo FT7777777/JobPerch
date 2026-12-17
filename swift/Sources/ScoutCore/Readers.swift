@@ -262,18 +262,37 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     @Sendable func search(_ q: String, _ pg: Int) async throws -> Int {
         let body: [String: Any] = ["appliedFacets": [String: Any](), "limit": 20, "offset": pg * 20, "searchText": q]
         let res = try await Net.postJSON(api + "/jobs", body: body, headers: ["Accept": "application/json"])
+        guard res["jobPostings"].exists else { throw ReplyError() }
         let posts = res["jobPostings"].array
         seen.with { s in for p in posts where !p["externalPath"].string.isEmpty { s[p["externalPath"].string] = p } }
         return posts.count
     }
-    // Check the first page for each search term before spending requests on deeper pages.
+    // A failed keyword should not prevent every other keyword from being searched.
+    // First establish that the employer endpoint responds, with bounded fallback.
     let pagingDeadline = Date().addingTimeInterval(20)
     let queries = sc.employerTerms(24)
-    guard let first = queries.first else { return [] }
-    let n = try await search(first, 0)
+    guard !queries.isEmpty else { return [] }
+    var firstPage: (String, Int)?
+    var firstError: Error?
+    var attempted = Set<String>()
+    for q in queries.prefix(3) {
+        try Task.checkCancellation()
+        attempted.insert(q)
+        do {
+            let count = try await search(q, 0)
+            firstPage = (q, count)
+            break
+        } catch {
+            try Task.checkCancellation()
+            if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { throw error }
+            if firstError == nil { firstError = error }
+        }
+    }
+    guard let (first, n) = firstPage else { throw firstError ?? ReplyError() }
     let firstPageCounts = Locked([first: n])
-    let remaining = Array(queries.dropFirst())
+    let remaining = queries.filter { !attempted.contains($0) }
     await parallel(4, remaining.count) { i in
+        if Task.isCancelled { return }
         let q = remaining[i]
         if let count = try? await search(q, 0) {
             firstPageCounts.with { $0[q] = count }
