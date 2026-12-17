@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.11 — Dec 16, 2026
+- **Search coverage diagnostics.** Distinguish job boards with no matching jobs from incomplete searches, missing API credentials, timeouts, rate limits and unavailable servers. Show affected board names in the search summary.
+- Retain results from successful pages when subsequent queries fail, even if a successful page had no matching listings.
+- Keep sensitive request details out of diagnostics. Added regression tests for board error messages. Native validation remains pending.
+
 ## 2.5.10 — Dec 16, 2026
 - **Requisition-aware search results.** Retain separate direct employer openings with identical job titles, while merging copies that share the same application address and work arrangement. Remove known tracking parameters without dropping requisition identifiers.
 - Use the same identity during interrupted-search recovery and retain earlier listing-age metadata. Optional repeat grouping no longer treats numbered job levels as identical.
