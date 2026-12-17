@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download JobPerch</b></a> ·
-  <a href="https://github.com/FT7777777/WFHbook/releases">All releases</a> ·
+  <a href="https://github.com/FT7777777/JobPerch/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download JobPerch</b></a> ·
+  <a href="https://github.com/FT7777777/JobPerch/releases">All releases</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
 
 <p align="center">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/FT7777777/WFHbook?label=version&color=0f766e">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/FT7777777/JobPerch?label=version&color=0f766e">
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-1d4ed8">
   <img alt="Built with SwiftUI" src="https://img.shields.io/badge/built%20with-SwiftUI-0e7490">
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
@@ -87,7 +87,7 @@ It covers 23 job types, with a focus on **call and contact centers, chat and ema
 
 ## Install
 
-1. [Download the DMG](https://github.com/FT7777777/WFHbook/raw/main/dist/WFHScout.dmg), open it and double-click **JobPerch**. It moves itself to Applications.
+1. [Download the DMG](https://github.com/FT7777777/JobPerch/raw/main/dist/WFHScout.dmg), open it and double-click **JobPerch**. It moves itself to Applications.
 2. **First time only:** if macOS says it can't check the app, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Add your resume (drag it onto the window) and choose your work arrangements on Jobs, then click **Find Jobs**. Run it again after expanding your search.
 
