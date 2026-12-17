@@ -180,6 +180,15 @@ func eligibleRemoteStateCodes(location: String, workplace: String, title: String
     }.sorted()
 }
 
+/// Present the state scope relative to the currently selected state.
+public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
+    guard job.workMode == .remote, let codes = job.eligibleStateCodes,
+          codes.contains(settings.homeState) else { return job.scope }
+    if codes.count == 1 { return settings.searchStateName }
+    if codes.count == usStates.count { return "US-wide" }
+    return "\(codes.count) eligible states (incl. \(settings.homeState))"
+}
+
 /// Recheck stored search results against the current state without assuming that
 /// an eligibility decision made for another state still applies.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
