@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.84 — Dec 16, 2026
+- Estimate occupation-specific experience from dated resume titles and adjacent date-only lines, merging overlapping year ranges.
+- Exclude recognized non-work sections from the career-span estimate; distinguish general career span from dated experience in the target occupation.
+- Use a reduced experience bonus when dated evidence is incomplete, with an explanatory gap rather than an automatic rejection.
+- Keep older resume profiles readable and add roundtrip and occupation-duration regression tests. Reimport to populate new experience estimates; native validation pending.
+
 ## 2.5.83 — Dec 16, 2026
 - Weight explicitly required skills more heavily than preferred skills in resume match scores.
 - Surface missing explicitly required skills separately from other missing keywords, without rejecting jobs or assuming the resume establishes eligibility.

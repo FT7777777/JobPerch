@@ -13,6 +13,9 @@ public struct ResumeProfile: Codable, Equatable, Sendable {
     public var skills: [String] = []
     /// Years from your earliest dated role to your latest (0 if no dates were found).
     public var years = 0
+    /// Approximate years associated with dated titles in each occupation.
+    /// Nil for older profiles or resumes without confidently linked dates.
+    public var datedRoleYears: [String: Int]?
     /// Highest education level mentioned: doctorate, master, bachelor, associate, high school, or unknown.
     public var education = ""
     public init() {}
@@ -60,6 +63,33 @@ private func educationRank(_ level: String) -> Int {
     }
 }
 
+private struct RoleYearRange {
+    let start: Int
+    let end: Int
+}
+
+private func resumeYearRanges(_ text: String, thisYear: Int) -> [RoleYearRange] {
+    reYearRange.allGroups(text).compactMap { g in
+        guard let start = Int(g[1]) else { return nil }
+        let end = Int(g[2]) ?? thisYear
+        guard start <= end, start >= 1960, end <= thisYear else { return nil }
+        return RoleYearRange(start: start, end: end)
+    }
+}
+
+/// Merge overlapping or adjacent year intervals, rather than counting
+/// concurrent jobs as independent years of experience.
+private func combinedRoleYears(_ ranges: [RoleYearRange]) -> Int {
+    let sorted = ranges.sorted { $0.start < $1.start }
+    guard let first = sorted.first else { return 0 }
+    var start = first.start, end = first.end, total = 0
+    for range in sorted.dropFirst() {
+        if range.start <= end { end = max(end, range.end) }
+        else { total += end - start; start = range.start; end = range.end }
+    }
+    return min(45, total + end - start)
+}
+
 /// Builds a profile from a resume's text.
 public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     var p = ResumeProfile()
@@ -68,15 +98,33 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     var counts: [String: Int] = [:], firstSeen: [String: Int] = [:]
     var tw: [String: Int] = [:]
     var outsideWorkSection = false
+    let thisYear = Calendar.current.component(.year, from: now)
+    var roleRanges: [String: [RoleYearRange]] = [:]
+    var workRanges: [RoleYearRange] = []
+    var pendingCategory: String?
     for raw in text.components(separatedBy: .newlines) {
         let line = raw.trimmingCharacters(in: .whitespaces)
         let heading = line.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))
-        if workHeadings.contains(heading) { outsideWorkSection = false; continue }
-        if nonWorkHeadings.contains(heading) { outsideWorkSection = true; continue }
+        if workHeadings.contains(heading) { outsideWorkSection = false; pendingCategory = nil; continue }
+        if nonWorkHeadings.contains(heading) { outsideWorkSection = true; pendingCategory = nil; continue }
         guard !outsideWorkSection, line.count >= 4, line.count <= 90,
-              !dutyLead.matches(line) else { continue }
+              !dutyLead.matches(line) else { pendingCategory = nil; continue }
+        let ranges = resumeYearRanges(line, thisYear: thisYear)
+        workRanges.append(contentsOf: ranges)
         let head = line.components(separatedBy: CharacterSet(charactersIn: "|•·,–—(")).first ?? line
-        guard let c = categorize(head, includeSenior: true) else { continue }
+        guard let c = categorize(head, includeSenior: true) else {
+            // Only associate a date-only line immediately after a recognized title.
+            if let pending = pendingCategory, !ranges.isEmpty,
+               let found = reYearRange.firstRange(line),
+               line[..<found.lowerBound].split(separator: " ").count <= 1,
+               line[found.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                roleRanges[pending, default: []].append(contentsOf: ranges)
+            }
+            pendingCategory = nil
+            continue
+        }
+        if !ranges.isEmpty { roleRanges[c, default: []].append(contentsOf: ranges) }
+        pendingCategory = ranges.isEmpty ? c : nil
         counts[c, default: 0] += 1
         if firstSeen[c] == nil { firstSeen[c] = firstSeen.count }
         for w in words(head) { tw[w, default: 0] += 1 }
@@ -84,16 +132,13 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     // Most-held kind of work first; on a tie, the one higher on the resume (usually the most recent).
     p.categories = counts.sorted { $0.value != $1.value ? $0.value > $1.value : (firstSeen[$0.key] ?? 99) < (firstSeen[$1.key] ?? 99) }.map(\.key)
     p.titleWords = tw.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(30).map(\.key)
-    // Years of work: earliest start to latest end across dated ranges.
-    let thisYear = Calendar.current.component(.year, from: now)
-    var lo = Int.max, hi = 0
-    for g in reYearRange.allGroups(text) {
-        guard let a = Int(g[1]) else { continue }
-        let b = Int(g[2]) ?? thisYear
-        guard a <= b, a >= 1960, b <= thisYear + 1 else { continue }
-        lo = min(lo, a); hi = max(hi, b)
+    // Career span is still a broad estimate; exclude recognized non-work
+    // sections, and store separately the duration tied to actual job titles.
+    if let lo = workRanges.map(\.start).min(), let hi = workRanges.map(\.end).max() {
+        p.years = min(45, max(0, hi - lo))
     }
-    if hi > 0 && lo != Int.max { p.years = min(45, max(0, hi - lo)) }
+    let dated = roleRanges.mapValues(combinedRoleYears).filter { $0.value > 0 }
+    if !dated.isEmpty { p.datedRoleYears = dated }
     p.education = educationLevel(text)
     return p
 }
@@ -274,6 +319,19 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
         } else if p.years * 12 < months {
             score -= min(12, Double(months - p.years * 12) / 12 * 3)
             gaps.append("Posting lists more experience than your resume's estimated career span")
+        } else if let years = p.datedRoleYears?[j.category] {
+            if years * 12 >= months {
+                score += 5
+                good.append("Dated roles in this occupation cover the listed duration; verify specific experience")
+            } else {
+                // Missing dates are not proof of a shortfall. Reduce the bonus,
+                // but do not assume the candidate has no other relevant work.
+                score += 2
+                gaps.append("Dated roles in this occupation show less than the listed duration; verify other relevant experience")
+            }
+        } else if p.datedRoleYears != nil {
+            score += 2
+            gaps.append("Career span covers the duration, but dated experience in this occupation is not established")
         } else {
             score += 5
             good.append("Estimated career span meets the listed duration; verify relevant experience")

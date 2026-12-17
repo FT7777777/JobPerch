@@ -518,6 +518,37 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
     }
 
+    func testDatedOccupationExperienceMergesOverlappingRoles() throws {
+        let now = try XCTUnwrap(GoDate.parse("2026-12-16T12:00:00Z"))
+        let resume = """
+        WORK EXPERIENCE
+        Customer Service Representative | Acme | 2020 - 2023
+        Customer Service Representative | Example | 2022 - 2024
+        Medical Billing Specialist | Clinic | 2024 - Present
+        EDUCATION
+        Bachelor of Arts | 2010 - 2014
+        """
+        let p = resumeProfile(resume, now: now)
+        XCTAssertEqual(p.years, 6)
+        XCTAssertEqual(p.datedRoleYears?[Cat.service], 4)
+        XCTAssertEqual(p.datedRoleYears?[Cat.health], 2)
+        var job = Job(id: "role", title: "Medical Billing Specialist", company: "Example")
+        job.category = Cat.health
+        job.reqs.experience = ["4+ years of experience"]
+        let short = matchJob(job, p)
+        XCTAssertTrue(short.gaps.contains { $0.contains("Dated roles in this occupation show less") })
+        var more = p
+        more.datedRoleYears?[Cat.health] = 4
+        let strong = matchJob(job, more)
+        XCTAssertGreaterThan(strong.percent, short.percent)
+        XCTAssertTrue(strong.good.contains { $0.contains("Dated roles in this occupation cover") })
+        let separate = resumeProfile("EXPERIENCE\nCustomer Service Representative\n2020 - 2023", now: now)
+        XCTAssertEqual(separate.datedRoleYears?[Cat.service], 3)
+        let old = try JSONDecoder().decode(ResumeProfile.self, from: Data(#"{"categories":[],"titleWords":[],"skills":[],"years":5,"education":""}"#.utf8))
+        XCTAssertNil(old.datedRoleYears)
+        XCTAssertEqual(try JSONDecoder().decode(ResumeProfile.self, from: JSONEncoder().encode(p)), p)
+    }
+
     func testExplicitSkillRequirementsAffectMatchRanking() {
         var p = ResumeProfile()
         p.categories = [Cat.service]
