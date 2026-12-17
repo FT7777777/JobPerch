@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.105 — Dec 17, 2026
+- Share concurrent application-link resolutions for identical listing URLs within each scan, avoiding duplicate page fetches and parsing. Exact requisition URLs remain separate; failed lookups are retryable. Cancel shared work only when its last caller cancels.
+- Check job-board hostnames using exact and parent-domain set lookups instead of scanning every known board.
+- Add regression coverage for shared requests, retryable failures and domain classification.
+
 ## 2.5.104 — Dec 17, 2026
 - Fast mode allows eight simultaneous Workday keyword/page requests instead of six, retaining the same request budget, deadlines, retry rules and per-host connection limit.
 - Normalize Workday posting paths outside the shared lock; batch rejection counters per source instead of locking for every rejected posting. Preserve all rejection groups and safety records.

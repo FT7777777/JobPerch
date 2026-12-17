@@ -2,6 +2,48 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testConcurrentDirectLinkRequestsShareResolution() async {
+        let calls = Locked(0)
+        let memo = DirectLinkMemo(resolver: { url in
+            calls.with { $0 += 1 }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            return ("", url)
+        })
+        let url = "https://example.com/jobs?id=1"
+        async let first = memo.resolve(url)
+        async let second = memo.resolve(url)
+        let results = await (first, second)
+        XCTAssertEqual(results.0?.url, url)
+        XCTAssertEqual(results.1?.url, url)
+        XCTAssertEqual(calls.get, 1)
+        let other = await memo.resolve("https://example.com/jobs?id=2")
+        XCTAssertEqual(other?.url, "https://example.com/jobs?id=2")
+        XCTAssertEqual(calls.get, 2)
+    }
+
+    func testFailedDirectLinkResolutionCanRetry() async {
+        let calls = Locked(0)
+        let memo = DirectLinkMemo(resolver: { url in
+            let n = calls.with { count in count += 1; return count }
+            return n == 1 ? nil : ("", url)
+        })
+        let url = "https://example.com/jobs?id=1"
+        let first = await memo.resolve(url)
+        let second = await memo.resolve(url)
+        XCTAssertNil(first)
+        XCTAssertEqual(second?.url, url)
+        XCTAssertEqual(calls.get, 2)
+    }
+
+    func testJobBoardDomainClassification() {
+        XCTAssertTrue(isJobBoard("https://indeed.com/viewjob"))
+        XCTAssertTrue(isJobBoard("https://uk.indeed.com/viewjob"))
+        XCTAssertTrue(isJobBoard("https://www.jobs.indeed.com/viewjob"))
+        XCTAssertFalse(isJobBoard("https://notindeed.com/viewjob"))
+        XCTAssertFalse(isJobBoard("https://indeed.com.example.org/viewjob"))
+    }
+
+
     func testWorkdayQueryConcurrencyFollowsSearchSpeed() {
         var settings = Settings()
         for (mode, expected) in [("gentle", 4), ("normal", 6), ("fast", 8)] {

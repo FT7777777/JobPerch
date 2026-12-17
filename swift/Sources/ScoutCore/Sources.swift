@@ -604,34 +604,99 @@ public let jobBoardHosts: Set<String> = [
 public func isJobBoard(_ link: String) -> Bool {
     guard var host = URL(string: link)?.host?.lowercased() else { return true }
     if host.hasPrefix("www.") { host = String(host.dropFirst(4)) }
-    return jobBoardHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+    // Check the exact domain and each parent domain without scanning every board.
+    if jobBoardHosts.contains(host) { return true }
+    while let dot = host.firstIndex(of: ".") {
+        host = String(host[host.index(after: dot)...])
+        if jobBoardHosts.contains(host) { return true }
+    }
+    return false
 }
 
 private let reApplyAnchor = Rx(#"(?is)<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(?:(?!</a>).){0,200}?\bapply\b"#)
 private let socialHosts = ["facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "tiktok.com", "google.com", "apple.com"]
 
-/// Bounded, scan-local cache of successful resolutions. Exact URL keys keep
-/// distinct requisitions separate. Failures are never cached; concurrent misses
-/// may resolve independently so cancellation cannot affect another caller.
+/// Bounded, scan-local cache of successful resolutions. Concurrent requests
+/// for the exact same URL share work; failures are never cached.
 final class DirectLinkMemo: @unchecked Sendable {
+    typealias Link = (ats: String, url: String)
+    private struct Flight {
+        let id: UUID
+        let task: Task<Link?, Never>
+        var waiters: Set<UUID>
+    }
+    private enum Resolution {
+        case cached(Link)
+        case pending(UUID, Task<Link?, Never>)
+        case cancelled
+    }
     private let lock = NSLock()
-    private var links: [String: (ats: String, url: String)] = [:]
+    private var links: [String: Link] = [:]
+    private var flights: [String: Flight] = [:]
     private let capacity: Int
-    init(capacity: Int = 2048) { self.capacity = max(0, capacity) }
-    func lookup(_ url: String) -> (ats: String, url: String)? {
+    private let resolver: @Sendable (String) async -> Link?
+    init(capacity: Int = 2048, resolver: @escaping @Sendable (String) async -> Link? = { await directApplyLink($0) }) {
+        self.capacity = max(0, capacity)
+        self.resolver = resolver
+    }
+    func lookup(_ url: String) -> Link? {
         lock.withLock { links[url] }
     }
-    func remember(_ result: (ats: String, url: String), for url: String) {
+    func remember(_ result: Link, for url: String) {
         lock.withLock {
             if links.count < capacity || links[url] != nil { links[url] = result }
         }
     }
-    func resolve(_ url: String) async -> (ats: String, url: String)? {
-        guard !Task.isCancelled else { return nil }
-        if let hit = lookup(url) { return hit }
-        guard let result = await directApplyLink(url), !Task.isCancelled else { return nil }
-        remember(result, for: url)
-        return result
+    private func acquire(_ url: String, waiter: UUID) -> Resolution {
+        lock.withLock {
+            guard !Task.isCancelled else { return .cancelled }
+            if let hit = links[url] { return .cached(hit) }
+            if var flight = flights[url] {
+                flight.waiters.insert(waiter)
+                flights[url] = flight
+                return .pending(flight.id, flight.task)
+            }
+            let id = UUID()
+            let resolve = resolver
+            let task = Task { await resolve(url) }
+            flights[url] = Flight(id: id, task: task, waiters: [waiter])
+            return .pending(id, task)
+        }
+    }
+    private func cancelWaiter(_ url: String, id: UUID, waiter: UUID) {
+        let abandoned: Task<Link?, Never>? = lock.withLock {
+            guard var flight = flights[url], flight.id == id else { return nil }
+            flight.waiters.remove(waiter)
+            if flight.waiters.isEmpty {
+                flights.removeValue(forKey: url)
+                return flight.task
+            }
+            flights[url] = flight
+            return nil
+        }
+        abandoned?.cancel()
+    }
+    private func finish(_ url: String, id: UUID, result: Link?) {
+        lock.withLock {
+            guard flights[url]?.id == id else { return }
+            flights.removeValue(forKey: url)
+            if let result, links.count < capacity || links[url] != nil { links[url] = result }
+        }
+    }
+    func resolve(_ url: String) async -> Link? {
+        let waiter = UUID()
+        switch acquire(url, waiter: waiter) {
+        case .cancelled: return nil
+        case .cached(let hit): return Task.isCancelled ? nil : hit
+        case .pending(let id, let task):
+            return await withTaskCancellationHandler {
+                let result = await task.value
+                finish(url, id: id, result: result)
+                return Task.isCancelled ? nil : result
+            } onCancel: {
+                self.cancelWaiter(url, id: id, waiter: waiter)
+            }
+        }
     }
 }
 
