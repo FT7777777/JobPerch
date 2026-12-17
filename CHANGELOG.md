@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.4 — Dec 16, 2026
+- **Better automatic employer discovery.** Try a matching direct careers link even when guessing an employer's hiring system did not work. Preserve tenant-specific hiring-system URLs so employers sharing a platform aren't treated as the same company.
+- **More public job-site discovery candidates.** Probe CareerOneStop, Team Georgia Careers, WorkSource Georgia and USAJOBS for readable feeds or browser links. These are discovery candidates, not confirmed new automatic feeds.
+- Keep explicitly removed employers out of automatic additions, process tied candidates consistently and stop canceled ATS probing. Native validation remains pending.
+
 ## 2.5.3 — Dec 16, 2026
 - **More regional job-board coverage.** Add state-targeted Adzuna and Jooble searches for hybrid and in-office jobs when their API credentials are configured. Search two pages per job-type query, separately from the nationwide remote queries.
 - **Search efficiency.** Stop paging empty results and canceled searches. Skip board entries lacking usable application links; guard invalid feed skip counts.
