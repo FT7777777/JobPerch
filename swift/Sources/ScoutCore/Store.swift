@@ -298,7 +298,7 @@ public final class Store: @unchecked Sendable {
 
     /// Adds built-in companies you don't have yet (never ones you removed).
     private func mergeSeeds() {
-        let seedVersion = 9
+        let seedVersion = 10
         guard _companies.isEmpty || _state.seedVersion < seedVersion else { return }
         var have = Set<String>()
         for c in _companies { have.insert(c.name.lowercased()); have.insert(normURL(c.url)) }
