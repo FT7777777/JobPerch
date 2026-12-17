@@ -120,8 +120,8 @@ private let reNationwideException = Rx(#"(?i)\b(?:all\s+(?:50\s+)?(?:US\s+)?stat
 func nationwideExcludedStates(_ text: String) -> Set<String>? {
     guard let r = reNationwideException.firstRange(text) else { return nil }
     let end = text.index(r.upperBound, offsetBy: 400, limitedBy: text.endIndex) ?? text.endIndex
-    let tail = String(text[r.upperBound..<end].prefix { !".;!?\n".contains($0) })
-    guard let codes = parseStateList(tail), !codes.isEmpty else { return nil }
+    let tail = String(text[r.upperBound..<end])
+    guard let codes = parseEligibilityList(tail), !codes.isEmpty else { return nil }
     return codes
 }
 
@@ -159,12 +159,36 @@ func explicitEligibleStates(_ desc: String) -> Set<String>? {
     guard let match = reStateAllowlist.firstRange(desc) else { return nil }
     let end = desc.index(match.upperBound, offsetBy: 700, limitedBy: desc.endIndex) ?? desc.endIndex
     let tail = String(desc[match.upperBound..<end])
-    let line = String(tail.prefix { !".;!?\n".contains($0) })
+    return parseEligibilityList(tail)
+}
+
+/// Accept a state list on one line or an explicitly formatted bullet list.
+/// Do not consume ordinary prose after the list or infer states from it.
+private func parseEligibilityList(_ tail: String) -> Set<String>? {
+    let cleaned = tail.trimmingCharacters(in: .whitespacesAndNewlines)
+    let lines = cleaned.components(separatedBy: .newlines)
+    guard let first = lines.first else { return nil }
+    let bullet = #"^\s*(?:[-*•▪‣]|\d+[.)])\s+"#
+    if first.range(of: bullet, options: .regularExpression) != nil {
+        var states = Set<String>()
+        for line in lines {
+            let trimmed = line.trimmed
+            if trimmed.isEmpty { continue }
+            guard trimmed.range(of: bullet, options: .regularExpression) != nil else { break }
+            let item = trimmed.replacingOccurrences(of: bullet, with: "", options: .regularExpression)
+            guard let codes = parseStateList(item.trimmingCharacters(in: CharacterSet(charactersIn: ".;"))) else { return nil }
+            states.formUnion(codes)
+        }
+        return states.isEmpty ? nil : states
+    }
+    let line = String(first.prefix { !".!?".contains($0) })
     return parseStateList(line)
 }
 
 private func parseStateList(_ line: String) -> Set<String>? {
-    let normalized = line.replacingOccurrences(of: #"(?i)\s+(?:and|or)\s+"#, with: ",", options: .regularExpression)
+    let normalized = line
+        .replacingOccurrences(of: #"(?i)\s+(?:and|or)\s+|\s*[;/|&]\s*"#, with: ",", options: .regularExpression)
+        .replacingOccurrences(of: #"(?i)(^|,)\s*(?:and|or)\s+"#, with: "$1", options: .regularExpression)
     let parts = normalized.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     guard !parts.isEmpty else { return nil }
     var result = Set<String>()
