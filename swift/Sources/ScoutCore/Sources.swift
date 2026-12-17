@@ -262,7 +262,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 } else {
                     // Preserve distinct location variants through final dedup.
                     if seen[key] != nil {
-                        r.id = key + "|location:" + boardLocationIdentity(r)
+                        r.id = key + "|variant:" + boardLocationIdentity(r) + "|" + company.lowercased() + "|" + title.lowercased() + "|" + link
                     }
                     seen[key, default: []].append(out.count)
                     out.append(BoardJob(raw: r, company: company, source: spec.name))
