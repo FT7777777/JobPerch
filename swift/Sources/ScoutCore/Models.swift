@@ -78,7 +78,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
     /// identical titles; remove only well-known tracking parameters, not job identifiers.
     public var searchIdentityKey: String {
         let direct = !followUrl.isEmpty || readers[source] != nil
-        guard direct, var parts = URLComponents(string: applyURL),
+        guard var parts = URLComponents(string: applyURL),
               parts.scheme?.lowercased() == "https", let host = parts.host, !host.isEmpty,
               parts.user == nil, parts.password == nil else { return "title:" + listingKey }
         parts.scheme = "https"
@@ -92,7 +92,12 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         }
         guard !parts.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty || !items.isEmpty,
               let link = parts.string else { return "title:" + listingKey }
-        return "direct:" + company.trimmed.lowercased() + "|" + link + "|" + workMode.rawValue + workLocationKey
+        let employer = company.trimmed.lowercased()
+        if direct { return "direct:" + employer + "|" + link + "|" + workMode.rawValue + workLocationKey }
+        // Board-only links cannot prove two different boards represent the
+        // same vacancy. Keep distinct postings instead of merging by title.
+        // Include the title to avoid collapsing different jobs behind a shared URL.
+        return "board:" + source.lowercased() + "|" + employer + "|" + link + "|" + title.trimmed.lowercased() + "|" + workMode.rawValue + workLocationKey
     }
     public var scope = ""
     /// Explicit eligibility from the full posting; nil for older records.
