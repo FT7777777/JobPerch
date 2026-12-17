@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.64 — Dec 16, 2026
+- Replace eleven crowded settings tabs with searchable sidebar navigation, category descriptions and accessible selection indicators.
+- Add job-board name search, enabled/disabled filters and enabled counts.
+- Clarify search speed and no-match caching behavior.
+- Preserve multiple selected states when resetting settings. Existing settings storage and all sections remain intact.
+- Add settings navigation regression tests; native UI validation pending.
+
 ## 2.5.63 — Dec 16, 2026
 - Prepare general and local query terms and trusted employer names once per search.
 - Stop composing employer queries once their request limit is reached.

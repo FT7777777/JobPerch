@@ -6,21 +6,104 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     /// Shown inside the main window (sidebar) instead of its own window.
     var embedded = false
+    @State private var selected: SettingsCategory = .jobs
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
+
     var body: some View {
-        let tabs = TabView {
-            GeneralSettings().tabItem { Label("Jobs", systemImage: "briefcase") }
-            SearchSettings().tabItem { Label("Searching", systemImage: "clock") }
-            SourcesSettings().tabItem { Label("Companies & sources", systemImage: "building.2") }
-            SafetySettings().tabItem { Label("Safety", systemImage: "shield.lefthalf.filled") }
-            StarSettings().tabItem { Label("Stars", systemImage: "star") }
-            AppearanceSettings().tabItem { Label("Appearance", systemImage: "paintpalette") }
-            BehaviorSettings().tabItem { Label("Apply & links", systemImage: "cursorarrow.click") }
-            ResumeSettings().tabItem { Label("Resume", systemImage: "doc.text") }
-            MyDetailsSettings().tabItem { Label("My details", systemImage: "person.text.rectangle") }
-            AnswersSettings().tabItem { Label("Answers", systemImage: "text.bubble") }
-            ComfortSettings().tabItem { Label("Comfort & data", systemImage: "sparkles") }
+        let matches = SettingsCategory.matching(query)
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Settings").font(.sTitle2.bold())
+                    .padding(.horizontal, 4)
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Find a setting", text: $query)
+                        .textFieldStyle(.plain)
+                        .focused($searchFocused)
+                        .accessibilityLabel("Find a setting")
+                    if !query.isEmpty {
+                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.plain).foregroundStyle(.secondary)
+                            .accessibilityLabel("Clear settings search")
+                    }
+                }
+                .padding(8).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(matches) { category in
+                            Button {
+                                selected = category
+                            } label: {
+                                HStack(spacing: 9) {
+                                    Image(systemName: category.icon).frame(width: 19)
+                                    Text(category.title).lineLimit(2)
+                                    Spacer(minLength: 0)
+                                    if selected == category { Image(systemName: "chevron.right").font(.sCaption) }
+                                }
+                                .padding(.horizontal, 9).padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                                .background(selected == category ? Color.accentColor.opacity(0.18) : Color.clear,
+                                            in: RoundedRectangle(cornerRadius: 8))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(selected == category ? .isSelected : [])
+                            .help(category.subtitle)
+                        }
+                    }
+                }
+                Text("JobPerch \(AppInfo.version)").font(.sCaption).foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            }
+            .padding(12)
+            .frame(width: 210)
+            Divider()
+            if matches.isEmpty {
+                ContentUnavailableView {
+                    Label("No matching settings", systemImage: "magnifyingglass")
+                } description: {
+                    Text("Try a term such as browser, pay, backup or notifications.")
+                } actions: {
+                    Button("Clear search") { query = "" }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(selected.title, systemImage: selected.icon).font(.sTitle2.bold())
+                        Text(selected.subtitle).font(.sCallout).foregroundStyle(.secondary)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Divider()
+                    pane(selected).id(selected)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
-        if embedded { tabs.padding(16) } else { tabs.frame(width: 760, height: 620) }
+        .frame(width: embedded ? nil : 900, height: embedded ? nil : 650)
+        .onChange(of: query) { _, value in
+            let categories = SettingsCategory.matching(value)
+            if !categories.contains(selected), let first = categories.first { selected = first }
+        }
+    }
+
+    @ViewBuilder private func pane(_ category: SettingsCategory) -> some View {
+        switch category {
+        case .jobs: GeneralSettings()
+        case .searching: SearchSettings()
+        case .sources: SourcesSettings()
+        case .safety: SafetySettings()
+        case .stars: StarSettings()
+        case .appearance: AppearanceSettings()
+        case .browser: BehaviorSettings()
+        case .resume: ResumeSettings()
+        case .details: MyDetailsSettings()
+        case .answers: AnswersSettings()
+        case .comfort: ComfortSettings()
+        }
     }
 }
 
@@ -99,7 +182,7 @@ struct SearchSettings: View {
                     Text("Gentle (16) — slower Wi-Fi").tag("gentle"); Text("Normal (40)").tag("normal"); Text("Fast (64)").tag("fast")
                 }.pickerStyle(.radioGroup)
                 Toggle("Re-check every company on every search", isOn: model.binding(\.recheckAll))
-                Text("Off (faster): companies that had no matching jobs in the last 6 hours are skipped, unless you've changed your job types, dates, state or pay since. Turn on to check them all every time.")
+                Text("Gentle uses fewer simultaneous connections; Normal balances speed and network load; Fast checks more sources at once. With re-check off, recent no-match results can be reused for up to one hour on keyword-based sites and six hours on other sites. Changing search criteria invalidates that cache.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Updates") {
@@ -118,8 +201,18 @@ struct SearchSettings: View {
 
 struct SourcesSettings: View {
     @Environment(AppModel.self) private var model
+    @State private var boardQuery = ""
+    @State private var boardStatus = "all"
     var body: some View {
         let s = model.settings
+        let boards = Catalog.activeSources(model.store)
+        let disabled = Set(s.disabledBoards)
+        let enabledCount = boards.filter { !disabled.contains($0.name) }.count
+        let term = boardQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        let visible = boards.filter { board in
+            (term.isEmpty || board.name.localizedCaseInsensitiveContains(term))
+                && (boardStatus == "all" || (boardStatus == "enabled") == !disabled.contains(board.name))
+        }
         Form {
             Section("Finding new companies and job boards") {
                 Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
@@ -143,7 +236,17 @@ struct SourcesSettings: View {
                 Button("Update shared list now") { Task { let n = await Catalog.refresh(model.store, force: true); model.reload(); model.show(n.isEmpty ? "Shared list is up to date" : "Added \(n.count) companies") } }
             }
             Section("Job boards") {
-                ForEach(Catalog.activeSources(model.store), id: \.name) { src in
+                LabeledContent("Enabled job boards", value: "\(enabledCount) of \(boards.count)")
+                TextField("Find a job board", text: $boardQuery)
+                Picker("Show boards", selection: $boardStatus) {
+                    Text("All").tag("all")
+                    Text("Enabled").tag("enabled")
+                    Text("Disabled").tag("disabled")
+                }.pickerStyle(.segmented)
+                if visible.isEmpty {
+                    Text("No matching job boards").foregroundStyle(.secondary)
+                }
+                ForEach(visible, id: \.name) { src in
                     Toggle(isOn: Binding(get: { !model.settings.disabledBoards.contains(src.name) }, set: { on in
                         var x = model.settings
                         if on { x.disabledBoards.removeAll { $0 == src.name } } else { x.disabledBoards.append(src.name) }
@@ -321,7 +424,7 @@ struct BehaviorSettings: View {
             }
             Section {
                 Button("Reset all settings…", role: .destructive) { confirmReset = true }
-                Text("Keeps your state, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.sCaption).foregroundStyle(.secondary)
+                Text("Keeps your selected states, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.sCaption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -342,7 +445,8 @@ struct BehaviorSettings: View {
             Button("Reset settings", role: .destructive) {
                 let old = model.settings
                 var x = ScoutSettings()
-                x.homeState = old.homeState; x.trustCompanies = old.trustCompanies
+                x.homeState = old.homeState; x.selectedStates = old.selectedStates
+                x.trustCompanies = old.trustCompanies
                 x.usajobsKey = old.usajobsKey; x.usajobsEmail = old.usajobsEmail
                 x.adzunaId = old.adzunaId; x.adzunaKey = old.adzunaKey; x.joobleKey = old.joobleKey
                 model.settings = x
