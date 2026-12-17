@@ -53,11 +53,11 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
     private var keywords: String {
         switch self {
         case .jobs: return "remote hybrid onsite on-site office state pay salary benefits schedule degree full-time part-time contract exclude blocked senior sort group results keywords"
-        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications version upgrade auto update battery presets throughput"
+        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications version upgrade auto update battery presets throughput pull gesture trackpad swipe sensitivity refresh scroll"
         case .sources: return "catalog discovery board enable disable USAJOBS Adzuna Jooble credentials reputation API key"
         case .safety: return "fraud fake job ghost trust suspicious scam strict relaxed verified direct employer"
         case .stars: return "rating weights ranking pay requirements fit score"
-        case .appearance: return "dark light midnight accent colors font compact row summaries glass startup top picks repeats presets detailed balanced"
+        case .appearance: return "dark light midnight accent colors font compact row summaries glass startup top picks repeats presets detailed balanced header title scrolling navigation"
         case .browser: return "Safari Chrome Firefox Edge Brave Arc external internal web browser extensions cookies login sessions password history bookmarks trackers privacy reset"
         case .resume: return "CV PDF skills match import replace remove"
         case .details: return "name email phone address contact pitch personal information"

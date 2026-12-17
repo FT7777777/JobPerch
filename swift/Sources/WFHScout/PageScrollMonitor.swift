@@ -6,6 +6,7 @@ import ScoutCore
 /// It never consumes an event or changes a scroll view's native scrolling physics.
 struct PageScrollMonitor: NSViewRepresentable {
     var pullEnabled = false
+    var pullSensitivity: PullSearchSensitivity = .deliberate
     var onPull: (Double) -> Void = { _ in }
     var onRefresh: () -> Void = {}
     var onDirection: (Bool) -> Void
@@ -13,7 +14,7 @@ struct PageScrollMonitor: NSViewRepresentable {
     func makeNSView(context: Context) -> PageScrollProbe {
         let view = PageScrollProbe(frame: .zero)
         view.onDirection = onDirection
-        view.pullEnabled = pullEnabled
+        view.configurePull(enabled: pullEnabled, sensitivity: pullSensitivity)
         view.onPull = onPull
         view.onRefresh = onRefresh
         return view
@@ -21,7 +22,7 @@ struct PageScrollMonitor: NSViewRepresentable {
 
     func updateNSView(_ nsView: PageScrollProbe, context: Context) {
         nsView.onDirection = onDirection
-        nsView.pullEnabled = pullEnabled
+        nsView.configurePull(enabled: pullEnabled, sensitivity: pullSensitivity)
         nsView.onPull = onPull
         nsView.onRefresh = onRefresh
     }
@@ -37,9 +38,18 @@ final class PageScrollProbe: NSView {
     private var intent = PageHeaderScrollIntent()
     private var pull = PullSearchIntent()
     private weak var pullScrollView: NSScrollView?
-    var pullEnabled = false
+    private var pullEnabled = false
+    private var pullSensitivity: PullSearchSensitivity = .deliberate
     var onPull: ((Double) -> Void)?
     var onRefresh: (() -> Void)?
+
+    func configurePull(enabled: Bool, sensitivity: PullSearchSensitivity) {
+        guard enabled != pullEnabled || sensitivity != pullSensitivity else { return }
+        pullEnabled = enabled
+        pullSensitivity = sensitivity
+        pull = PullSearchIntent(sensitivity: sensitivity)
+        pullScrollView = nil
+    }
 
     private func cancelPull() {
         if pull.active { pull.cancel(); onPull?(0) }

@@ -2,6 +2,33 @@ import XCTest
 @testable import ScoutCore
 
 final class PullSearchIntentTests: XCTestCase {
+    func testSensitivityOptionsAndOff() {
+        func refreshes(_ sensitivity: PullSearchSensitivity, delta: Double) -> Bool {
+            var pull = PullSearchIntent(sensitivity: sensitivity)
+            pull.begin(atTop: true, timestamp: 0)
+            for i in 1...6 { _ = pull.update(vertical: delta, horizontal: 0, timestamp: Double(i) * 0.1) }
+            return pull.release()
+        }
+        XCTAssertFalse(refreshes(.off, delta: 1000))
+        XCTAssertTrue(refreshes(.standard, delta: 70))
+        XCTAssertFalse(refreshes(.deliberate, delta: 70))
+        XCTAssertTrue(refreshes(.deliberate, delta: 100))
+        XCTAssertFalse(refreshes(.extraFirm, delta: 100))
+        XCTAssertTrue(refreshes(.extraFirm, delta: 130))
+    }
+
+    func testGesturePreferencesPersistAndDefaultToDeliberate() throws {
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertEqual(legacy.pullSearchSensitivity, .deliberate)
+        XCTAssertTrue(legacy.autoHidePageHeader)
+        var settings = Settings()
+        settings.pullSearchSensitivity = .off
+        settings.autoHidePageHeader = false
+        let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(restored.pullSearchSensitivity, .off)
+        XCTAssertFalse(restored.autoHidePageHeader)
+    }
+
     func testShortPullDoesNotSearch() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)

@@ -245,15 +245,15 @@ struct ContentView: View {
 
     private var detail: some View {
         VStack(spacing: 0) {
-            if headerVisible {
+            if headerVisible || !model.settings.autoHidePageHeader {
                 PageHeader(item: model.page)
                     .transition(reduceMotion ? .identity : .offset(y: -16).combined(with: .opacity))
                     .zIndex(1)
             }
             pageContent
-                .scrollBounceBehavior(model.page == .jobs ? .always : .basedOnSize, axes: .vertical)
+                .scrollBounceBehavior(model.page == .jobs && model.settings.pullSearchSensitivity != .off ? .always : .basedOnSize, axes: .vertical)
                 .overlay(alignment: .top) {
-                    if model.page == .jobs && pullProgress > 0 && !model.searching {
+                    if model.page == .jobs && pullProgress > 0 && !model.searching && model.settings.pullSearchSensitivity != .off {
                         PullSearchIndicator(progress: pullProgress)
                             .padding(.top, 10)
                             .transition(reduceMotion ? .identity : .offset(y: -12).combined(with: .opacity))
@@ -263,7 +263,8 @@ struct ContentView: View {
                 }
                 .background {
                     PageScrollMonitor(
-                        pullEnabled: model.page == .jobs && !model.searching && model.viewingHistory == nil,
+                        pullEnabled: model.page == .jobs && !model.searching && model.viewingHistory == nil && model.settings.pullSearchSensitivity != .off,
+                        pullSensitivity: model.settings.pullSearchSensitivity,
                         onPull: { progress in
                             // Avoid redrawing the page for every tiny trackpad delta.
                             let stepped = (progress * 20).rounded(.down) / 20
@@ -277,11 +278,12 @@ struct ContentView: View {
                             }
                         },
                         onRefresh: {
-                            guard model.page == .jobs, !model.searching, model.viewingHistory == nil else { return }
+                            guard model.page == .jobs, !model.searching, model.viewingHistory == nil,
+                                  model.settings.pullSearchSensitivity != .off else { return }
                             model.search()
                         }
                     ) { show in
-                        guard show != headerVisible else { return }
+                        guard model.settings.autoHidePageHeader, show != headerVisible else { return }
                         withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.73)) {
                             headerVisible = show
                         }
@@ -295,6 +297,9 @@ struct ContentView: View {
             pullProgress = 0
         }
         .onChange(of: model.searching) { _, _ in pullProgress = 0 }
+        .onChange(of: model.settings.pullSearchSensitivity) { _, _ in pullProgress = 0 }
+        .onChange(of: model.settings.autoHidePageHeader) { _, _ in headerVisible = true }
+        .onChange(of: model.viewingHistory?.id) { _, _ in pullProgress = 0 }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background { AppBackdrop() }

@@ -207,6 +207,14 @@ struct SearchSettings: View {
                 Toggle("Notify even when no new jobs are found", isOn: model.binding(\.notifySearchDone)).disabled(!model.settings.notify)
                 Text("The same rating and quantity thresholds apply to both scheduled and regular searches.").font(.sCaption).foregroundStyle(.secondary)
             }
+            Section("Search gestures") {
+                Picker("Pull to search", selection: model.binding(\.pullSearchSensitivity)) {
+                    ForEach(PullSearchSensitivity.allCases) { option in Text(option.title).tag(option) }
+                }
+                Text(model.settings.pullSearchSensitivity.description)
+                    .font(.sCaption).foregroundStyle(.secondary)
+                Text("Pull from the top of Jobs until Release to search appears. The search button and ⌘R work at every sensitivity.").font(.sCaption).foregroundStyle(.secondary)
+            }
             Section("Performance presets") {
                 ForEach(SearchPerformancePreset.allCases) { preset in
                     HStack {
@@ -456,6 +464,8 @@ struct AppearanceSettings: View {
                 Text("Midnight black (always dark)").tag("midnight"); Text("Deep ocean (dark)").tag("deep"); Text("Soft tint (lighter)").tag("soft")
             }.pickerStyle(.segmented)
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
+            Toggle("Hide the page header while scrolling down", isOn: model.binding(\.autoHidePageHeader))
+            Text("Turn off to keep page titles and navigation context visible while scrolling.").font(.sCaption).foregroundStyle(.secondary)
             Picker("Open the app to", selection: model.binding(\.startPage)) {
                 Text("Today").tag("today"); Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
             }

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.70 — Dec 16, 2026
+- Add Off, Standard, Deliberate and Extra firm pull-to-search sensitivity settings. Existing installs default to the less-sensitive 2.5.69 behavior.
+- Add an option to keep page headers visible while scrolling. Disable in-progress pull gestures when their configuration changes.
+- Preserve preferences across updates and add gesture and settings serialization tests. Native UI validation pending.
+
 ## 2.5.69 — Dec 16, 2026
 - Make pull-to-search less sensitive: increase precise scroll threshold from 320 to 520 and feedback threshold from 64 to 120.
 - Require a deliberate gesture of at least 350 ms and four positive scroll events; a quick flick cannot trigger search.
