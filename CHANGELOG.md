@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.26 — Dec 16, 2026
+- **Resilient job-board searches.** Keep previously retrieved eligible jobs for up to 24 hours when a board temporarily fails or returns incomplete coverage, provided search criteria have not changed.
+- Label retained listings as previously retrieved and ask users to confirm availability. Do not recover listings observed in the current scan, known closed or unsafe jobs, or results from sources with access denied or missing credentials.
+- Persist the last successful retrieval timestamp without changing existing job IDs. Added regression coverage for bounded recovery and expiry. Native validation remains pending.
+
 ## 2.5.25 — Dec 16, 2026
 - **More complete employer locations.** Combine primary and additional locations from Lever, Ashby and Workday without losing a single secondary location or repeating the same address.
 - Fix a geographic false positive that could exclude New Mexico remote jobs as international listings.
