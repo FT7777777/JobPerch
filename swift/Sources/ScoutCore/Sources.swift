@@ -154,7 +154,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     var firstErr: Error?
     var successfulPages = 0
     var budgetReached = false
-    var seen = Set<String>()
+    var seen: [String: [Int]] = [:]
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
     let deadline = Date().addingTimeInterval(60)
     // Give every query a first-page opportunity before spending the time budget on deeper pages.
@@ -224,8 +224,6 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 if id.isEmpty { id = link }
                 guard !id.isEmpty, !link.isEmpty else { continue }
                 let key = spec.name + ":" + id
-                if seen.contains(key) { continue }
-                seen.insert(key)
                 let desc = stripHTML(str(field(item, spec, "desc")))
                 var loc = str(field(item, spec, "location"))
                 if loc.isEmpty { loc = spec.defaultLocation ?? (spec.isRemote ? "Remote" : "") }
@@ -253,7 +251,22 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 r.location = loc; r.remote = remote || field(item, spec, "remote").bool; r.desc = desc
                 r.posted = parseAnyTime(str(field(item, spec, "posted")))
                 r.url = link; r.pay = pay
-                out.append(BoardJob(raw: r, company: company.trimmed, source: spec.name))
+                let candidate = BoardJob(raw: r, company: company, source: spec.name)
+                // Some boards reuse an ID across state-specific results. Only
+                // coalesce copies whose location and work arrangement agree.
+                let duplicate = (seen[key] ?? []).first { index in
+                    sameBoardPosting(out[index], candidate)
+                }
+                if let index = duplicate {
+                    out[index] = preferredBoardPosting(out[index], candidate)
+                } else {
+                    // Preserve distinct location variants through final dedup.
+                    if seen[key] != nil {
+                        r.id = key + "|location:" + boardLocationIdentity(r)
+                    }
+                    seen[key, default: []].append(out.count)
+                    out.append(BoardJob(raw: r, company: company, source: spec.name))
+                }
             }
         }
     }
@@ -261,6 +274,29 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     if budgetReached { onIncomplete?("search time limit reached") }
     else if let e = firstErr { onIncomplete?(boardFailureReason(e)) }
     return out
+}
+
+/// Keep state-specific copies separate when a board reuses a posting ID.
+func boardLocationIdentity(_ raw: Raw) -> String {
+    [raw.location, raw.workplace, raw.remote ? "remote" : ""]
+        .map { $0.trimmed.lowercased() }.joined(separator: "|")
+}
+
+func sameBoardPosting(_ a: BoardJob, _ b: BoardJob) -> Bool {
+    a.company.caseInsensitiveCompare(b.company) == .orderedSame &&
+    a.raw.title.caseInsensitiveCompare(b.raw.title) == .orderedSame &&
+    a.raw.url == b.raw.url &&
+    boardLocationIdentity(a.raw) == boardLocationIdentity(b.raw)
+}
+
+/// Prefer a richer copy, but never replace substantive description text with
+/// a shorter snippet. Retain the existing ID so saved job history stays stable.
+func preferredBoardPosting(_ a: BoardJob, _ b: BoardJob) -> BoardJob {
+    var result = a
+    if b.raw.desc.count > a.raw.desc.count { result.raw.desc = b.raw.desc }
+    if result.raw.pay.isEmpty { result.raw.pay = b.raw.pay }
+    if result.raw.posted == nil { result.raw.posted = b.raw.posted }
+    return result
 }
 
 public struct SkipError: Error {}
