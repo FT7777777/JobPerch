@@ -495,7 +495,8 @@ func parseRSSReport(_ data: Data) -> (items: [J], complete: Bool) {
         let x = XMLParser(data: d)
         x.delegate = p
         x.shouldResolveExternalEntities = false
-        let ok = x.parse()
+        // Some parsers report success after recovering only part of a malformed feed.
+        let ok = x.parse() && x.parserError == nil
         let recognized = ["rss", "feed", "rdf"].contains(p.rootName ?? "")
         return (recognized ? p.items : [], ok && recognized)
     }

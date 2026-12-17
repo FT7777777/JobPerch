@@ -150,3 +150,9 @@ Everything is Swift. Releases are built and tested on GitHub Actions ([`swift.ym
 ## Trademarks
 
 Company and job-site names are used only to identify employers and sites. JobPerch isn't affiliated with or endorsed by any of them, and it doesn't use their logos.
+
+## Mac, iPhone and iPad
+
+Keep search, matching, achievements and tracking rules in ScoutCore so changes reach all three platforms. Review both the Mac interface and the [iPhone and iPad app](mobile/README.md) when changing visible behavior. Run the shared tests, verify the Mac build, and check compact and regular layouts before release.
+
+The Mac updater delivers Mac releases. The universal mobile target is in development and needs separate signing and distribution. Device data is local.

@@ -4,7 +4,7 @@ import Foundation
 /// in tests they're found through Bundle.module. (Bundle.module alone looks at the app's top level and would crash.)
 enum ResourceFiles {
     static func url(_ name: String, _ ext: String) -> URL? {
-        #if os(iOS)
+        #if os(iOS) || os(Linux)
         return Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Resources")
         #else
         let fm = FileManager.default

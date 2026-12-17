@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.86 — Dec 16, 2026
+- Retry damaged job feeds when the XML parser reports an error after returning partial results. This can recover missing listings across Mac, iPhone and iPad.
+
 ## 2.5.85 — Dec 16, 2026
 - Filter results with title:"customer service" -sales, company:Acme or skill:Excel. Quoted words stay together.
 - Reuse normalized résumé terms across postings and recognize common variants such as claims/claim and centre/center.
