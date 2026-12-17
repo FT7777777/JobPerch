@@ -252,7 +252,7 @@ private struct SearchPresetPicker: View {
         } label: {
             Label("Search presets", systemImage: "slider.horizontal.3")
         }
-        .help("Change the indicated search options. Other filters, sources and safety settings remain unchanged.")
+        .help("Change indicated search options. Contact center clears industry and job-category result filters; other filters and safety settings remain unchanged.")
     }
 }
 
@@ -269,12 +269,6 @@ private struct JobTypeSearchPicker: View {
         model.settings = s
     }
 
-    private func replace(_ types: [String]) {
-        var s = model.settings
-        s.categories = types
-        model.settings = s
-    }
-
     var body: some View {
         let selected = Set(model.settings.categories)
         let matches = Categories.matchingSearchCategories(query)
@@ -285,10 +279,14 @@ private struct JobTypeSearchPicker: View {
             VStack(alignment: .leading, spacing: 10) {
                 Menu {
                     ForEach(JobTypePreset.allCases) { preset in
-                        Button(preset.title) { replace(preset.categories) }
+                        Button(preset.title) {
+                            var settings = model.settings
+                            preset.apply(to: &settings)
+                            model.settings = settings
+                        }
                     }
                 } label: { Label("Job type presets", systemImage: "briefcase") }
-                .help("Replace only selected job types. Other search options and custom keywords stay unchanged.")
+                .help("Replace selected job types. Contact center covers phone, chat, email and customer service across industries; it clears industry and job-category result filters.")
                 TextField("Find job types or keywords (e.g. call center, payroll)", text: $query)
                     .textFieldStyle(.roundedBorder)
                 HStack {

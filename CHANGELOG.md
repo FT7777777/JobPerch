@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.111 — Dec 17, 2026
+- Consolidate the two overlapping contact-center and customer-support presets into one Call / Contact Center · All Industries preset. It selects phone, general customer service, chat and email support occupations, clears industry and job-category display restrictions, and preserves states, work arrangements and other settings.
+- Expose the same preset from Job Type Presets and Search Presets on all platforms. Expand phone, voice, email and messaging keyword coverage.
+- Add regression tests for channel matching and preservation of unrelated filters.
+
 ## 2.5.110 — Dec 17, 2026
 - Remove the duplicate Call / Contact Center checkbox from the Mac search card. Keep the occupation in Job Types and offer a Call / Contact Center Only preset.
 - Add shared occupational presets and scoped search presets for date range, search speed, work arrangements, listed pay and entry-level jobs.

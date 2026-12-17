@@ -173,14 +173,14 @@ let legacyCatDefs: [CatDef] = [
 	CatDef(name: Cat.chat, kw(#"\bchat\b"#, #"live chat"#, #"e-?mail (support|agent|specialist|representative|associate|response)"#, #"non[- ]?(phone|voice)"#,
 		#"text(ing)? (support|agent|specialist)"#, #"messaging (support|agent|specialist)"#, #"social (media )?(support|care) (agent|specialist|associate|representative)"#,
 		#"(written|digital|asynchronous) (support|customer support|care)"#, #"ticket(ing)? (support|specialist|agent)"#, #"help ?center (agent|specialist)"#),
-		["chat support", "live chat", "email support", "chat agent", "non-phone customer service"], true),
+		["chat support", "live chat", "email support", "chat agent", "non-phone customer service", "email support agent", "messaging support", "digital customer support", "non-voice support"], true),
 	CatDef(name: Cat.callCenter, kw(#"\bcall\s*cent(er|re)\b"#, #"\bcontact\s*cent(er|re)\b"#, #"\b(customer care center|customer service center|telephone banking|phone banking|call handling|call taker|phone customer service|contact center csr)\b"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
 		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
 		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist|advisor)"#, #"service center (representative|agent|advisor)"#, #"\b(contact centre advisor|telephone operator|switchboard operator|call support specialist)\b"#,
 		#"(work[- ]at[- ]home|work[- ]from[- ]home|wah|home[- ]based|virtual|remote) (call )?(agent|advisor|representative|rep|associate)"#,
 		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
 		#"(order|booking) (taker|agent)"#, #"inside sales (agent|representative)"#),
-		["call center", "contact center", "inbound call center", "contact center representative", "call center agent", "customer care", "phone support", "outbound call center", "telephone banking", "work from home agent", "reservations", "virtual agent", "contact centre advisor", "telephone operator", "switchboard operator"], true),
+		["call center", "contact center", "inbound call center", "contact center representative", "call center agent", "customer care", "phone support", "outbound call center", "telephone banking", "work from home agent", "reservations", "virtual agent", "contact centre advisor", "telephone operator", "switchboard operator", "patient contact center", "member contact center", "customer service center", "customer contact representative", "voice support", "inbound customer service", "outbound customer service", "phone banking", "patient service center"], true),
 	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions|relations|advocate|happiness)"#, #"member (service|support|advocate|experience|care)"#,
 		#"client (service|support|care|experience|relations)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
 		#"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
@@ -266,14 +266,13 @@ public enum Categories {
 
 /// Occupation presets replace only the occupational selection.
 public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
-    case defaults, all, callCenter, support, office, healthcare, technology, finance, local
+    case defaults, all, callCenter, office, healthcare, technology, finance, local
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .defaults: return "Recommended defaults"
         case .all: return "All job types"
-        case .callCenter: return "Call / contact center only"
-        case .support: return "Customer support & contact center"
+        case .callCenter: return "Call / contact center · all industries"
         case .office: return "Office & administration"
         case .healthcare: return "Healthcare & insurance"
         case .technology: return "Technology & data"
@@ -286,8 +285,7 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .defaults: return Categories.defaults
         case .all: return Categories.all
-        case .callCenter: types = [Cat.callCenter]
-        case .support: types = [Cat.service, Cat.callCenter, Cat.chat, Cat.customerSuccess]
+        case .callCenter: types = [Cat.service, Cat.callCenter, Cat.chat]
         case .office: types = [Cat.data, Cat.hr, Cat.project, Cat.legal]
         case .healthcare: types = [Cat.health, Cat.insClaim, Cat.clinical, Cat.caregiving, Cat.dental, Cat.veterinary, Cat.pharma]
         case .technology: types = [Cat.it, Cat.tech, Cat.ai, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.technicalWriting, Cat.telecom]
@@ -299,15 +297,21 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
     }
     public func apply(to settings: inout Settings) {
         settings.categories = categories
+        if self == .callCenter {
+            // Support channels, not the employer's industry, define this search.
+            settings.filterIndustries = []
+            settings.filterCategories = []
+        }
     }
 }
 
 /// Search presets make explicit, scoped changes without resetting other filters.
 public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
-    case fresh, balanced, broad, remote, allModes, listedPay, entryLevel
+    case callCenter, fresh, balanced, broad, remote, allModes, listedPay, entryLevel
     public var id: String { rawValue }
     public var title: String {
         switch self {
+        case .callCenter: return JobTypePreset.callCenter.title
         case .fresh: return "Fresh & fast · 1 day"
         case .balanced: return "Balanced · 7 days"
         case .broad: return "Broad · 30 days"
@@ -319,6 +323,7 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
     }
     public func apply(to settings: inout Settings) {
         switch self {
+        case .callCenter: JobTypePreset.callCenter.apply(to: &settings)
         case .fresh: settings.days = 1; settings.searchSpeed = "fast"
         case .balanced: settings.days = 7; settings.searchSpeed = "normal"
         case .broad: settings.days = 30; settings.searchSpeed = "normal"
@@ -334,7 +339,7 @@ let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice pre
 let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
 let reIntern = kw(#"intern\b"#, #"internship"#, #"co[- ]?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
 
-let explicitContactCenterTitle = Rx(#"(?i)\b(?:call|contact)\s*cent(?:er|re)\b|\b(?:customer care|customer service)\s*cent(?:er|re)\b|\b(?:call taker|call handling|telephone banking|phone banking)\b"#)
+let explicitContactCenterTitle = Rx(#"(?i)\b(?:call|contact)\s*cent(?:er|re)\b|\b(?:customer care|customer service)\s*cent(?:er|re)\b|\b(?:call taker|call handling|telephone banking|phone banking|patient service cent(?:er|re)|customer contact (?:agent|representative|specialist|advisor)|(?:inbound|outbound) (?:customer service|customer support|call agent|call representative)|(?:phone|telephone|voice) (?:customer service|customer support|support))\b"#)
 
 private let titleSeparators = Rx(#"(?<=\p{L})[-–—‑](?=\p{L})|[\s\u00A0]+"#)
 

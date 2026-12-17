@@ -2,6 +2,28 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testUnifiedContactCenterPresetAcrossChannelsAndIndustries() {
+        var settings = Settings()
+        settings.filterIndustries = ["Insurance"]
+        settings.filterCategories = [Cat.insClaim]
+        settings.setSearchStates(["GA", "TX"])
+        let modes = settings.workModes
+        JobSearchPreset.callCenter.apply(to: &settings)
+        XCTAssertEqual(Set(settings.categories), Set([Cat.service, Cat.callCenter, Cat.chat]))
+        XCTAssertTrue(settings.filterIndustries.isEmpty)
+        XCTAssertTrue(settings.filterCategories.isEmpty)
+        XCTAssertEqual(settings.searchStates, ["GA", "TX"])
+        XCTAssertEqual(settings.workModes, modes)
+        let context = ScanContext(settings: settings)
+        for title in ["Patient Contact Center Agent", "Telephone Banking Representative", "Insurance Customer Service Representative", "Live Chat Agent", "Email Support Specialist", "Phone Customer Support Representative", "Member Contact Center Representative"] {
+            XCTAssertTrue(context.wantTitle(title), title)
+        }
+        XCTAssertFalse(context.wantTitle("Software Engineer"))
+        XCTAssertFalse(context.wantTitle("Senior Call Center Manager"))
+        XCTAssertEqual(JobTypePreset.allCases.filter { $0 == .callCenter }.count, 1)
+    }
+
+
     func testJobTypePresetsAreUniqueAndKeepOtherFilters() {
         XCTAssertEqual(Categories.searchGroups.flatMap(\.categories).filter { $0 == Cat.callCenter }.count, 1)
         for preset in JobTypePreset.allCases {
@@ -12,8 +34,12 @@ final class EngineTests: XCTestCase {
         var settings = Settings()
         settings.extraKeywords = ["custom"]
         settings.days = 14
+        settings.filterIndustries = ["Healthcare"]
+        settings.filterCategories = [Cat.health]
         var expected = settings
-        expected.categories = [Cat.callCenter]
+        expected.categories = [Cat.service, Cat.callCenter, Cat.chat]
+        expected.filterIndustries = []
+        expected.filterCategories = []
         JobTypePreset.callCenter.apply(to: &settings)
         XCTAssertEqual(settings, expected)
     }
