@@ -242,6 +242,8 @@ public final class Scanner: @unchecked Sendable {
         // A position hint avoids repeated linear scans of thousands of employers.
         // Every write checks the hint again, since the user may edit the list.
         let companySnapshot = store.companies
+        // All boards share the same membership lookup for this scan.
+        let savedCompanyNames = Set(companySnapshot.map { $0.name.lowercased() })
         let companyIndices = Dictionary(companySnapshot.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
         let enabled: [Company] = companySnapshot.filter { c in
             guard c.enabled else { return false }
@@ -260,14 +262,17 @@ public final class Scanner: @unchecked Sendable {
                  $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with recently checked no-match results)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
 
-        // A single locked buffer feeds both live results and final processing.
-        let add: @Sendable (Job) -> Void = { [self] j in
+        // One locked append per employer batch; board results still arrive individually
+        // as their application links are verified.
+        let addBatch: @Sendable ([Job]) -> Void = { [self] jobs in
+            guard !jobs.isEmpty else { return }
             update { progress in
-                _live.append(j)
+                _live.append(contentsOf: jobs)
                 liveRevision &+= 1
                 progress.found = _live.count
             }
         }
+        let add: @Sendable (Job) -> Void = { j in addBatch([j]) }
         // Interleave boards and prioritized employers so neither source type blocks the other.
         // Keep per-host connection limits and all screening checks unchanged.
         let ordered = prioritizedEmployers(comps)
@@ -278,12 +283,12 @@ public final class Scanner: @unchecked Sendable {
             if i < ordered.count { scheduled.append(.company(ordered[i])) }
         }
         let work = scheduled
-        let limit = st.searchSpeed == "gentle" ? 24 : st.searchSpeed == "fast" ? 64 : 48
+        let limit = st.searchSpeed == "gentle" ? 24 : st.searchSpeed == "fast" ? 72 : 56
         await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {
-            case .company(let c): await checkCompany(c, indexHint: companyIndices[c.id], sc: sc, st: st, problemsOnly: problemsOnly, add: add)
-            case .board(let b): await checkBoard(b, sc: sc, st: st, add: add)
+            case .company(let c): await checkCompany(c, indexHint: companyIndices[c.id], sc: sc, st: st, problemsOnly: problemsOnly, addBatch: addBatch)
+            case .board(let b): await checkBoard(b, sc: sc, st: st, saved: savedCompanyNames, add: add)
             }
             update { $0.done += 1 }
         }
@@ -303,7 +308,7 @@ public final class Scanner: @unchecked Sendable {
         }
     }
 
-    private func checkCompany(_ c0: Company, indexHint: Int?, sc: ScanContext, st: Settings, problemsOnly: Bool, add: @escaping @Sendable (Job) -> Void) async {
+    private func checkCompany(_ c0: Company, indexHint: Int?, sc: ScanContext, st: Settings, problemsOnly: Bool, addBatch: @escaping @Sendable ([Job]) -> Void) async {
         update { $0.current = c0.name }
         var ats = problemsOnly ? "" : c0.ats, atsURL = c0.atsUrl
         func status(_ s: String, _ note: String, _ n: Int) {
@@ -344,16 +349,18 @@ public final class Scanner: @unchecked Sendable {
             status("error", error.localizedDescription, 0); return
         }
         guard !Task.isCancelled else { return }
-        var n = 0
+        var accepted: [Job] = []
         // Checking postings is processor work: do a company's postings on all cores at once, then add them in order.
         let judged = onAllCores(raws.count) { i in evaluate(raws[i], company: name, saved: true, sc: sc, settings: st, isBoard: false) }
         for (r, (j0, why)) in zip(raws, judged) {
-            if Task.isCancelled { return }
+            if Task.isCancelled { addBatch(accepted); return }
             guard var j = j0 else { countReason(why); noteLeftOut(r, name, ats, why); continue }
             j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
             rate(&j, direct: true, weights: st)
-            add(j); n += 1
+            accepted.append(j)
         }
+        let n = accepted.count
+        addBatch(accepted)
         status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching jobs right now", n)
     }
 
@@ -361,7 +368,7 @@ public final class Scanner: @unchecked Sendable {
         lock.withLock { boardIssues[name] = reason }
     }
 
-    private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
+    private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, saved: Set<String>, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = "Job board: " + spec.name }
         let items: [BoardJob]
         do {
@@ -377,7 +384,6 @@ public final class Scanner: @unchecked Sendable {
         guard !Task.isCancelled else { return }
         let observedIDs = items.map { $0.raw.id }
         lock.withLock { observedBoardIDs.formUnion(observedIDs) }
-        let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
         let judged = onAllCores(items.count) { i in
@@ -434,15 +440,16 @@ public final class Scanner: @unchecked Sendable {
     }
 
     private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
-        let sorted = jobs.sorted { a, b in
-            // Prefer the employer feed over duplicate job-board copies, then the newest posting.
-            let directA = readers[a.source] != nil, directB = readers[b.source] != nil
-            if directA != directB { return directA }
+        // Cache source priority and posting dates once, rather than looking them up
+        // during every comparison in the duplicate-preference sort.
+        let priorities = jobs.map { (direct: readers[$0.source] != nil, saved: $0.saved, date: $0.posted ?? .distantPast) }
+        let sorted = jobs.indices.sorted { i, j in
+            let a = priorities[i], b = priorities[j]
+            if a.direct != b.direct { return a.direct }
             if a.saved != b.saved { return a.saved }
-            let dateA = a.posted ?? .distantPast, dateB = b.posted ?? .distantPast
-            if dateA != dateB { return dateA > dateB }
-            return a.id < b.id
-        }
+            if a.date != b.date { return a.date > b.date }
+            return jobs[i].id < jobs[j].id
+        }.map { jobs[$0] }
         lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; let observed = observedBoardIDs; lock.unlock()
         var added: [String] = []
         var final: [Job] = []

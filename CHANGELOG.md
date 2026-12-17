@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.97 — Dec 17, 2026
+- Faster shared search engine: normal mode checks up to 56 sources concurrently and fast mode up to 72, with the same per-host connection limits.
+- Reuse the saved-employer lookup for all job boards, publish employer results in batches, and precompute duplicate-sort priorities. Screening, source coverage and final ranking rules are unchanged.
+
 ## 2.5.96 — Dec 17, 2026
 - Mac pull-to-search responds to shorter, lighter downward or diagonal gestures in either direction; sideways swipes, accidental flicks and searches started away from the top remain guarded.
 - Faster search input on Mac, iPhone and iPad. Start job boards and employers together and increase bounded search concurrency without removing safety checks.
