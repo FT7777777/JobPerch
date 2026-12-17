@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.5 — Dec 16, 2026
+- **More resilient board searches.** Preserve completed pages when subsequent queries time out. Bound individual requests and stop repeated requests to boards reporting access or rate-limit errors.
+- **More reliable keyword requests.** Escape quotes, backslashes and other special characters in JSON search requests without changing their meaning. Reject malformed request bodies instead of submitting empty searches.
+- Trim listing links and skip entries with missing employer names before deduplication. Added regression tests for JSON request formatting. Native validation remains pending.
+
 ## 2.5.4 — Dec 16, 2026
 - **Better automatic employer discovery.** Try a matching direct careers link even when guessing an employer's hiring system did not work. Preserve tenant-specific hiring-system URLs so employers sharing a platform aren't treated as the same company.
 - **More public job-site discovery candidates.** Probe CareerOneStop, Team Georgia Careers, WorkSource Georgia and USAJOBS for readable feeds or browser links. These are discovery candidates, not confirmed new automatic feeds.
