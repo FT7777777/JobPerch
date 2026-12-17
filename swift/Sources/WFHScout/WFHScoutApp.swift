@@ -184,8 +184,6 @@ struct PageHeader: View {
 struct SidebarRow: View {
     let item: SidebarItem
     @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovering = false
     var body: some View {
         let f: CGFloat = TextScale.factor
         let side: CGFloat = 30 * f
@@ -195,12 +193,9 @@ struct SidebarRow: View {
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
-                .scaleEffect(hovering && !reduceMotion ? 1.08 : 1)
-                .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.60), value: hovering)
             Text(item.rawValue).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
         }
         .padding(.vertical, 5)
-        .onHover { hovering = $0 }
     }
 }
 
@@ -271,7 +266,7 @@ struct ContentView: View {
                         pullEnabled: model.page == .jobs && !model.searching && model.viewingHistory == nil,
                         onPull: { progress in
                             // Avoid redrawing the page for every tiny trackpad delta.
-                            let stepped = (progress * 50).rounded(.down) / 50
+                            let stepped = (progress * 20).rounded(.down) / 20
                             guard stepped != pullProgress else { return }
                             if stepped == 0 || pullProgress == 0 {
                                 withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
