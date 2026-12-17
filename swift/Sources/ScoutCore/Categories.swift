@@ -134,7 +134,7 @@ public enum Categories {
 
 let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice president"#, #"\bvp\b"#, #"head of"#, #"principal"#, #"chief"#, #"supervisor"#, #"lead\b"#, #"staff (engineer|accountant)"#, #"executive director"#)
 let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
-let reIntern = kw(#"intern\b"#, #"internship"#, #"co-?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
+let reIntern = kw(#"intern\b"#, #"internship"#, #"co[- ]?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
 
 private let titleSeparators = Rx(#"(?<=\p{L})[-–—‑](?=\p{L})|[\s\u00A0]+"#)
 
