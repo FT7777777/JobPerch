@@ -38,6 +38,10 @@ public final class ScanContext: @unchecked Sendable {
     let workModes: Set<WorkMode>
     let searchStateTerms: [String]
     let words: [String]
+    let requiredPosting: [Rx]
+    let excludedPosting: Rx?
+    let matchAllPosting: Bool
+    let requirePostingDate: Bool
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
@@ -51,6 +55,10 @@ public final class ScanContext: @unchecked Sendable {
         extra = wordsRegex(st.extraKeywords)
         exclude = wordsRegex(st.excludeWords)
         senior = st.includeSenior
+        requiredPosting = postingPhrases(st.requiredPostingPhrases).compactMap { wordsRegex([$0]) }
+        excludedPosting = wordsRegex(postingPhrases(st.excludedPostingPhrases))
+        matchAllPosting = st.matchAllPostingPhrases
+        requirePostingDate = st.requirePostingDate
         // Explicit keywords deserve priority. Interleave category terms in display order,
         // rather than letting the category classifier's specificity order dominate API searches.
         let categoryOrder = prioritizedCategoryNames(selectedCats, now: now)
@@ -136,6 +144,18 @@ public final class ScanContext: @unchecked Sendable {
         return cats.contains(c) || c == Cat.extra
     }
 
+    func postingFilterReason(title: String, description: String, posted: Date?) -> String? {
+        if requirePostingDate && posted == nil { return "posting date not stated" }
+        guard !requiredPosting.isEmpty || excludedPosting != nil else { return nil }
+        let text = title + " " + description
+        if excludedPosting?.matches(text) == true { return "excluded posting phrase" }
+        if !requiredPosting.isEmpty {
+            let matches = matchAllPosting ? requiredPosting.allSatisfy { $0.matches(text) } : requiredPosting.contains { $0.matches(text) }
+            if !matches { return "required posting phrase not found" }
+        }
+        return nil
+    }
+
     func recent(_ d: Date?) -> Bool {
         guard let d else { return true }
         // Tolerate time-zone and feed clock differences, but not impossible future postings.
@@ -143,6 +163,10 @@ public final class ScanContext: @unchecked Sendable {
         guard let cutoff else { return true }
         return d >= cutoff
     }
+}
+
+func postingPhrases(_ text: String) -> [String] {
+    text.components(separatedBy: CharacterSet(charactersIn: ",;\n")).map { $0.trimmed }.filter { !$0.isEmpty }
 }
 
 /// Match literal custom phrases, including punctuation-bearing skills such as
