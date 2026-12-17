@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.25 — Dec 16, 2026
+- **More complete employer locations.** Combine primary and additional locations from Lever, Ashby and Workday without losing a single secondary location or repeating the same address.
+- Fix a geographic false positive that could exclude New Mexico remote jobs as international listings.
+- Add regression coverage for merged employer locations and New Mexico eligibility. Native compilation and live search validation remain pending.
+
 ## 2.5.24 — Dec 16, 2026
 - **More precise work-arrangement detection.** Recognize explicit daily reporting requirements, unavailable remote work and mixed office/home schedules, even when a job lacks a workplace label.
 - Preserve state eligibility checks, and avoid inferring on-site or hybrid status from a city alone or from ambiguous federal telework eligibility.
