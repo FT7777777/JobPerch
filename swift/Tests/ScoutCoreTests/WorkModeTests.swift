@@ -51,6 +51,32 @@ final class WorkModeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(office)).workMode, .office)
     }
 
+    func testCachedJobsFollowSelectedState() {
+        var settings = Settings()
+        settings.homeState = "GA"
+        var job = Job(id: "cached", title: "Support Agent", company: "Acme")
+        job.scope = "Georgia"
+        XCTAssertTrue(jobMatchesSearchState(job, settings: settings))
+        settings.homeState = "TX"
+        XCTAssertFalse(jobMatchesSearchState(job, settings: settings))
+        job.scope = "2 states (incl. TX)"
+        XCTAssertTrue(jobMatchesSearchState(job, settings: settings))
+        job.scope = "US-wide"
+        XCTAssertTrue(jobMatchesSearchState(job, settings: settings))
+        job.snippet = "We cannot hire candidates in Texas."
+        XCTAssertFalse(jobMatchesSearchState(job, settings: settings))
+        job.snippet = ""
+        job.workMode = .hybrid
+        job.scope = "Georgia"
+        XCTAssertFalse(jobMatchesSearchState(job, settings: settings))
+        job.workMode = .office
+        XCTAssertFalse(jobMatchesSearchState(job, settings: settings))
+        settings.homeState = "GA"
+        XCTAssertTrue(jobMatchesSearchState(job, settings: settings))
+        XCTAssertNotNil(locationCheck("Remote - Texas only", remoteFlag: true, state: "TX"))
+        XCTAssertNil(locationCheck("Remote - Texas only", remoteFlag: true, state: "GA"))
+    }
+
     func testDiscoveryAndBoardScope() throws {
         var s = Settings()
         s.homeState = "GA"
