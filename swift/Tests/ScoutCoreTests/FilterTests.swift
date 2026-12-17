@@ -574,6 +574,28 @@ final class FilterTests: XCTestCase {
         XCTAssertNotNil(parseWorkdayPosted("Posted 3 Days Ago"))
     }
 
+    func testDirectRequisitionsKeepDistinctOpenings() {
+        var first = Job(id: "first", title: "Support Specialist", company: "Acme")
+        first.source = "Greenhouse"
+        first.url = "https://boards.greenhouse.io/acme/jobs/123?utm_source=board"
+        var copy = first
+        copy.id = "copy"
+        copy.source = "Remotive"
+        copy.followUrl = "https://boards.greenhouse.io/acme/jobs/123?gh_src=another"
+        var second = first
+        second.id = "second"
+        second.url = "https://boards.greenhouse.io/acme/jobs/456"
+        XCTAssertEqual(first.searchIdentityKey, copy.searchIdentityKey)
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        XCTAssertEqual(mergePartialResults([first], previous: [copy, second]).map(\.id), ["first", "second"])
+
+        first.url = "https://careers.acme.com/jobs?jobId=123"
+        second.url = "https://careers.acme.com/jobs?jobId=456"
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        second.url = "https://careers.acme.com/jobs?utm_campaign=search&jobId=123"
+        XCTAssertEqual(first.searchIdentityKey, second.searchIdentityKey)
+    }
+
     func testPartialSearchKeepsUniqueResults() {
         var fresh = Job(id: "fresh", title: "Support Agent", company: "Acme")
         fresh.isNew = true
