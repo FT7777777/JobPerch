@@ -14,13 +14,21 @@ private let officeLabel = Rx(#"(?i)\b(on[- ]?site|in[- ](the )?office|in[- ]pers
 private let officeRequirement = Rx(#"(?i)\b((this )?(role|position|job) is (an? |fully |100% )?|must (work|report) |(fully|100%) )(on[- ]?site|in[- ](the )?office|in[- ]person)\b|\b(on[- ]?site|in[- ]office) (role|position|job|only)\b|\b(5|five) days (a|per) week in (the )?office\b"#)
 private let hybridSchedule = Rx(#"(?i)\bhybrid (work|arrangement|schedule|model|role|position|job)\b|\b(one|two|three|four|[1-4]) days (a |per |each )?week(ly)? (in|on)[- ](the )?(office|site)\b|\bin[- ]office [1-4] days\b"#)
 
+private let titleHybridTag = Rx(#"(?i)(?:\(\s*hybrid\s*\)|\[\s*hybrid\s*\]|(?:^|[-–—|:])\s*hybrid\s*(?:$|[-–—|:]))"#)
+private let titleOfficeTag = Rx(#"(?i)(?:\(\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*\)|\[\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*\]|(?:^|[-–—|:])\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*(?:$|[-–—|:]))"#)
+
 /// Keep unknown arrangements out of office searches. A city alone proves no attendance requirement.
 func postingMode(_ r: Raw) -> WorkMode? {
     let label = r.workplace.replacingOccurrences(of: "_", with: " ") + " " + r.location + " " + r.title
     if hybridLabel.matches(r.workplace) { return .hybrid }
     if officeLabel.matches(r.workplace.replacingOccurrences(of: "_", with: " ")) { return .office }
-    if hybridLabel.matches(label) { return .hybrid }
-    if officeLabel.matches(label) { return .office }
+    // Titles can describe the work itself ("Hybrid Cloud", "On-site Support") rather
+    // than the employee's attendance. Trust explicit location labels and schedules;
+    // accept a title tag only when it is clearly separated from the role name.
+    if hybridLabel.matches(r.location) { return .hybrid }
+    if officeLabel.matches(r.location) { return .office }
+    if titleHybridTag.matches(r.title) { return .hybrid }
+    if titleOfficeTag.matches(r.title) { return .office }
     let lower = LowerText(r.desc)
     if (lower.contains("hybrid") || lower.contains("days")) && hybridSchedule.matches(r.desc) { return .hybrid }
     if (lower.contains("office") || lower.contains("site") || lower.contains("person")) && officeRequirement.matches(r.desc) { return .office }
