@@ -126,7 +126,12 @@ public struct Rx: @unchecked Sendable {
         }
     }
 
-    public func all(_ s: String) -> [String] { allGroups(s).map { $0[0] } }
+    public func all(_ s: String) -> [String] {
+        // Whole matches do not need arrays of every capture group.
+        re.matches(in: s, range: range(s)).map { match in
+            Range(match.range, in: s).map { String(s[$0]) } ?? ""
+        }
+    }
 
     public func replace(_ s: String, with template: String) -> String {
         re.stringByReplacingMatches(in: s, range: range(s), withTemplate: template)

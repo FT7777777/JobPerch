@@ -155,6 +155,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
 
     /// A requisition-specific identity for direct career links. Preserve distinct jobs with
     /// identical titles; remove only well-known tracking parameters, not job identifiers.
+    private static let searchTrackingParameters: Set<String> = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "gclid", "fbclid", "gh_src"]
     public var searchIdentityKey: String {
         let direct = !followUrl.isEmpty || readers[source] != nil
         guard var parts = URLComponents(string: applyURL),
@@ -163,8 +164,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         parts.scheme = "https"
         parts.host = host.lowercased()
         parts.fragment = nil
-        let tracking = Set(["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "gclid", "fbclid", "gh_src"])
-        let items = (parts.queryItems ?? []).filter { !tracking.contains($0.name.lowercased()) }
+        let items = (parts.queryItems ?? []).filter { !Self.searchTrackingParameters.contains($0.name.lowercased()) }
         parts.queryItems = items.isEmpty ? nil : items.sorted {
             if $0.name != $1.name { return $0.name < $1.name }
             return ($0.value ?? "") < ($1.value ?? "")

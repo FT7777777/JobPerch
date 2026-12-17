@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.99 — Dec 17, 2026
+- Workday keyword and paging requests can run six at a time in normal and fast search modes, retaining the same request budget, deadlines, per-host connection cap and rate-limit handling. Gentle mode stays at four.
+- Memoize repeated title cleanup within a scan, avoid allocating capture groups for whole-match regex searches, reuse tracking-parameter lookup and reserve duplicate-check storage. Matching and screening rules are unchanged.
+- Add regression coverage for cached title cleanup and whole-match regex output.
+
 ## 2.5.98 — Dec 17, 2026
 - Fetch employer posting details with up to six simultaneous requests in normal mode and eight in fast mode, retaining the existing per-host cap and gentle mode limits.
 - Reuse employer keyword plans throughout a scan and parse SmartRecruiters posting dates once before sorting. All job screening and coverage rules remain unchanged.

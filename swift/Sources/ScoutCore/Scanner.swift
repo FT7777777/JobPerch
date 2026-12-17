@@ -57,7 +57,7 @@ func postingMode(_ r: Raw) -> WorkMode? {
 /// Decides whether a posting is a match. Returns the job, or the reason it was left out.
 public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, settings st: Settings, isBoard: Bool) -> (Job?, String) {
     var r = r0
-    r.title = cleanTitle(r.title)
+    r.title = sc.cleanedTitle(r.title)
     guard let cat = sc.category(r.title), sc.cats.contains(cat) || cat == Cat.extra else { return (nil, "not one of your job types") }
     if !sc.recent(r.posted) { return (nil, "older than your date range") }
     var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
@@ -456,7 +456,9 @@ public final class Scanner: @unchecked Sendable {
         var newCount = 0
         store.write { cs, state, results in
             var dedup = Set<String>()
+            dedup.reserveCapacity(sorted.count * 2)
             var listedNow = Set<String>()
+            listedNow.reserveCapacity(sorted.count)
             final.reserveCapacity(sorted.count)
             for var j in sorted {
                 let key = j.searchIdentityKey

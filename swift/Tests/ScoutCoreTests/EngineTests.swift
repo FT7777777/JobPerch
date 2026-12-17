@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testSearchTitleNormalizationAndWholeRegexMatches() {
+        let context = ScanContext(settings: Settings())
+        for title in ["Remote - Customer Service", "Job Posting Title: Analyst", "  Support   Agent  ", "Équipe – Support", ""] {
+            XCTAssertEqual(context.cleanedTitle(title), cleanTitle(title))
+            XCTAssertEqual(context.cleanedTitle(title), cleanTitle(title))
+        }
+        let expression = Rx(#"(a)(b)?"#)
+        let input = "ab a ab"
+        XCTAssertEqual(expression.all(input), expression.allGroups(input).map { $0[0] })
+    }
+
     func testCompiledBoardFieldsPreservePathsAndFallbacks() {
         let item = J(["title": "Support", "locations": [["name": "Georgia"], ["name": "Texas"]],
                       "company": ["name": "Example"], "pay": ["amount": 18]] as [String: Any])

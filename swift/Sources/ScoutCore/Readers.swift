@@ -51,6 +51,7 @@ public final class ScanContext: @unchecked Sendable {
     let detailConcurrency: Int
     private let employerTermCache = Locked([Int: [String]]())
     private let titleMemo = TitleCategoryMemo()
+    private let cleanTitleMemo = Locked([String: String]())
     private let latestPosting: Date
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
@@ -199,6 +200,14 @@ public final class ScanContext: @unchecked Sendable {
             append(term)
         }
         return Array(merged.prefix(max))
+    }
+
+    /// Reuse title normalization across duplicate postings in the same scan.
+    func cleanedTitle(_ title: String) -> String {
+        if let hit = cleanTitleMemo.with({ $0[title] }) { return hit }
+        let value = cleanTitle(title)
+        cleanTitleMemo.with { if $0.count < 8192 { $0[title] = value } }
+        return value
     }
 
     /// A title's job type using the built-in rules plus your own words.
@@ -512,7 +521,8 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     guard let (first, n) = firstPage else { throw firstError ?? ReplyError() }
     let firstPageCounts = Locked([first: n])
     let remaining = queries.filter { !attempted.contains($0) }
-    await parallel(4, remaining.count) { i in
+    let queryConcurrency = min(6, sc.detailConcurrency)
+    await parallel(queryConcurrency, remaining.count) { i in
         if Task.isCancelled { return }
         let q = remaining[i]
         if let count = try? await search(q, 0) {
@@ -521,14 +531,15 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     }
     // A full first page can hide more matches for ANY keyword, not just "remote".
     // Bound additional requests per employer and favor breadth over depth.
-    var active = queries.filter { (firstPageCounts.get[$0] ?? 0) >= 20 }
+    let pageCounts = firstPageCounts.get
+    var active = queries.filter { (pageCounts[$0] ?? 0) >= 20 }
     var budget = 24
     for page in 1..<8 {
         if active.isEmpty || budget <= 0 || Date() >= pagingDeadline || haltQueries.get || Task.isCancelled { break }
         let batch = Array(active.prefix(budget))
         budget -= batch.count
         let full = Locked(Set<String>())
-        await parallel(4, batch.count) { i in
+        await parallel(queryConcurrency, batch.count) { i in
             let q = batch[i]
             if let count = try? await search(q, page), count >= 20 {
                 full.with { $0.insert(q) }
