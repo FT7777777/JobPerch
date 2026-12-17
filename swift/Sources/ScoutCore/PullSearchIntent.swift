@@ -13,23 +13,30 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 520
-        case .standard: return 380
-        case .extraFirm: return 750
+        case .off, .deliberate: return 800
+        case .standard: return 520
+        case .extraFirm: return 1100
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 120
-        case .standard: return 90
-        case .extraFirm: return 180
+        case .off, .deliberate: return 200
+        case .standard: return 120
+        case .extraFirm: return 280
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.35
-        case .standard: return 0.30
-        case .extraFirm: return 0.50
+        case .off, .deliberate: return 0.55
+        case .standard: return 0.35
+        case .extraFirm: return 0.75
+        }
+    }
+    public var minimumSamples: Int {
+        switch self {
+        case .standard: return 4
+        case .off, .deliberate: return 6
+        case .extraFirm: return 8
         }
     }
     public var description: String {
@@ -45,10 +52,10 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
 /// Deliberate Safari-style pull-to-refresh intent, independent of AppKit.
 /// Raw precise scroll deltas are accumulated only during a new top-edge gesture.
 public struct PullSearchIntent {
-    public static let threshold = 520.0
-    public static let feedbackStart = 120.0
-    public static let minimumDuration = 0.35
-    public static let minimumSamples = 4
+    public static let threshold = PullSearchSensitivity.deliberate.threshold
+    public static let feedbackStart = PullSearchSensitivity.deliberate.feedbackStart
+    public static let minimumDuration = PullSearchSensitivity.deliberate.minimumDuration
+    public static let minimumSamples = PullSearchSensitivity.deliberate.minimumSamples
     private let sensitivity: PullSearchSensitivity
     public private(set) var active = false
     private var distance = 0.0
@@ -82,8 +89,13 @@ public struct PullSearchIntent {
         }
         if vertical > 2 { samples += 1 }
         distance = min(sensitivity.threshold, max(0, distance + vertical))
-        armed = distance >= sensitivity.threshold && samples >= Self.minimumSamples
-            && timestamp - started >= sensitivity.minimumDuration
+        // An idle event after a fast flick cannot arm the gesture. Only further
+        // purposeful downward movement can arm it after the duration requirement.
+        if distance < sensitivity.threshold { armed = false }
+        else if vertical > 2 {
+            armed = samples >= sensitivity.minimumSamples
+                && timestamp - started >= sensitivity.minimumDuration
+        }
         let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
         return armed ? 1 : min(0.95, progress)
     }

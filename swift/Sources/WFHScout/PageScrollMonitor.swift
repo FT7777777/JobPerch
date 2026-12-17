@@ -83,7 +83,7 @@ final class PageScrollProbe: NSView {
               let root = window.contentView else { intent.reset(); cancelPull(); return }
         // Momentum belongs to the preceding gesture. A new deliberate upward
         // gesture should reveal the header, not fight an old downward fling.
-        guard event.momentumPhase.isEmpty else { return }
+        guard event.momentumPhase.isEmpty else { cancelPull(); return }
         if event.phase.contains(.began) { intent.reset() }
         let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
         var target = root.hitTest(point)

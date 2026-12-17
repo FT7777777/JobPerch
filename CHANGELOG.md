@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.71 — Dec 16, 2026
+- Further reduce pull-to-search sensitivity across all enabled presets. Default now requires 800 precise scroll units, 550 ms and six positive events; Extra firm requires 1100 units, 750 ms and eight events.
+- Delay the progress indicator and prevent idle events or momentum from arming a refresh after a quick flick.
+- Keep existing selected sensitivity and the Off option; normal scrolling, search button and keyboard shortcut are unchanged.
+- Update gesture regression tests; native trackpad validation pending.
+
 ## 2.5.70 — Dec 16, 2026
 - Add Off, Standard, Deliberate and Extra firm pull-to-search sensitivity settings. Existing installs default to the less-sensitive 2.5.69 behavior.
 - Add an option to keep page headers visible while scrolling. Disable in-progress pull gestures when their configuration changes.
