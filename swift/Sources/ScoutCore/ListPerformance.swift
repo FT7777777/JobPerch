@@ -69,6 +69,9 @@ public actor JobResultIndex {
     private let matcher: ResumeMatcher?
     private var texts: [Int: String] = [:]
     private var scores: [Int: Int] = [:]
+    private var lastQuery: String?
+    private var positions: [Int] = []
+    private(set) var filterPasses = 0
     var cachedCounts: (texts: Int, scores: Int) { (texts.count, scores.count) }
 
     public init(_ jobs: [Job], profile: ResumeProfile?) {
@@ -77,16 +80,28 @@ public actor JobResultIndex {
     }
 
     public func results(query: String, bestFirst: Bool, minimum: Int = 0) throws -> [Row] {
-        let filter = JobQuery(query)
+        try Task.checkCancellation()
+        // Keep one unsorted snapshot. Changing rank or minimum fit can reuse it.
+        if lastQuery != query {
+            let filter = JobQuery(query)
+            var found: [Int] = []
+            for (i, job) in jobs.enumerated() {
+                try Task.checkCancellation()
+                if filter.matches(job, text: {
+                    if let cached = texts[i] { return cached }
+                    let value = jobSearchText(job)
+                    texts[i] = value
+                    return value
+                }) { found.append(i) }
+            }
+            positions = found
+            lastQuery = filter.timeSensitive ? nil : query
+            filterPasses += 1
+        }
         var rows: [Row] = []
-        for (i, job) in jobs.enumerated() {
+        for i in positions {
             try Task.checkCancellation()
-            guard filter.matches(job, text: {
-                if let cached = texts[i] { return cached }
-                let value = jobSearchText(job)
-                texts[i] = value
-                return value
-            }) else { continue }
+            let job = jobs[i]
             if let matcher, scores[i] == nil { scores[i] = matcher.match(job).percent }
             if let value = scores[i], value < minimum { continue }
             rows.append(Row(job: job, percent: scores[i]))

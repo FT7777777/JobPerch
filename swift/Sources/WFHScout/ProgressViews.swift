@@ -298,8 +298,9 @@ struct AchievementsView: View {
                     .frame(width: 220)
                     Spacer()
                 }
+                let grouped = Dictionary(grouping: model.achievements, by: \.group)
                 ForEach(groups, id: \.self) { g in
-                    AchievementGroupSection(group: g, show: show)
+                    AchievementGroupSection(group: g, show: show, inGroup: grouped[g] ?? [])
                 }
             }
             .padding(20)
@@ -338,11 +339,10 @@ struct AchievementsHeader: View {
 }
 
 struct AchievementGroupSection: View {
-    @Environment(AppModel.self) private var model
     let group: String
     let show: String
 
-    private var inGroup: [Achievement] { model.achievements.filter { $0.group == group } }
+    let inGroup: [Achievement]
     private var list: [Achievement] {
         let picked = inGroup.filter { a in show == "all" || (show == "earned") == (a.unlocked != nil) }
         return picked.sorted { a, b in

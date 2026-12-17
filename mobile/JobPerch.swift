@@ -141,6 +141,7 @@ private struct JobsPage: View {
     @State private var minimum = 0
     @State private var rows: [JobResultIndex.Row] = []
     @State private var index: JobResultIndex?
+    @State private var lastFilteredQuery = ""
     @State private var indexedRevision = -1
     @State private var filtering = true
 
@@ -154,7 +155,7 @@ private struct JobsPage: View {
     @MainActor private func update(_ request: Request) async {
         filtering = true
         do {
-            if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(140)) }
+            if !request.query.isEmpty && request.query != lastFilteredQuery { try await Task.sleep(for: .milliseconds(140)) }
             try Task.checkCancellation()
             if indexedRevision != request.revision {
                 let source: [Job]
@@ -169,6 +170,7 @@ private struct JobsPage: View {
             guard let index else { return }
             let found = try await index.results(query: request.query, bestFirst: request.bestFirst, minimum: request.minimum)
             try Task.checkCancellation()
+            lastFilteredQuery = request.query
             rows = found
             filtering = false
         } catch is CancellationError {
@@ -224,7 +226,7 @@ private struct JobsPage: View {
         }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try posted:24h mode:remote")
+        .searchable(text: $query, prompt: "Try title:\"service\"|\"support\"")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }

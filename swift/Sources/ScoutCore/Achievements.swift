@@ -39,6 +39,7 @@ public struct Stats: Sendable, Equatable {
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
     public var applicationsByMode: [WorkMode: Int] = [:]
+    public var organizedDays = 0, employersFollowedUp = 0
     public var recentApplications = 0, documentedInterviews = 0
     public var earlySubmissions = 0, interviewNotes = 0
     public var documentedFollowUps = 0, scheduledInterviews = 0
@@ -56,6 +57,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
     var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>(), systemsSeen = Set<String>()
     var weekStarts = Set<Date>(), weekdaySet = Set<Int>()
+    var notedDays = Set<Date>(), followedCompanies = Set<String>()
     let favorites = Set(st.favoriteCompanies)
     for t in st.tracker.values where t.applied >= since {
         let j = t.job
@@ -71,7 +73,11 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if t.applied >= today { s.today += 1 }
         if t.applied >= monday { s.week += 1 }
         if !j.category.isEmpty { s.perType[j.category, default: 0] += 1 }
-        if t.followedUp { s.followUps += 1 }
+        let company = j.company.trimmed.lowercased()
+        if t.followedUp {
+            s.followUps += 1
+            if !company.isEmpty { followedCompanies.insert(company) }
+        }
         weekdaySet.insert(cal.component(.weekday, from: t.applied))
         if j.category == Cat.callCenter || j.category == Cat.service || j.category == Cat.chat { s.callCenter += 1 }
         switch t.status {
@@ -82,11 +88,15 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         }
         if j.stars >= 5 { s.topRated += 1 }
         if j.stars >= 6 { s.perfect += 1 }
-        if !j.company.isEmpty { companies.insert(j.company.lowercased()) }
+        if !company.isEmpty { companies.insert(company) }
         if t.interviewAt != nil { s.scheduledInterviews += 1 }
         if !t.notes.trimmed.isEmpty {
+            notedDays.insert(day)
             s.notes += 1
-            if t.interviewAt != nil { s.interviewNotes += 1 }
+            if t.interviewAt != nil {
+                s.interviewNotes += 1
+                if t.followedUp { s.documentedInterviews += 1 }
+            }
             if t.followedUp { s.documentedFollowUps += 1 }
         }
         let h = cal.component(.hour, from: t.applied)
@@ -97,14 +107,13 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if let posted = j.posted, (0...48 * 3600).contains(t.applied.timeIntervalSince(posted)) {
             s.recentApplications += 1
         }
-        if t.followedUp && t.interviewAt != nil && !t.notes.trimmed.isEmpty { s.documentedInterviews += 1 }
         if let deadline = j.closes, deadline.timeIntervalSince(t.applied) >= 48 * 3600 { s.earlySubmissions += 1 }
         if readers[j.source] != nil { s.direct += 1 } else if !j.source.isEmpty { s.board += 1 }
         if j.scope != "US-wide" && !j.scope.isEmpty { s.stateOnly += 1 }
         if j.degree != "Degree required" { s.noDegree += 1 }
         for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
         if competition(j, now: t.applied).level == "Low" { s.lowCompetition += 1 }
-        if !favorites.isEmpty && favorites.contains(j.company.trimmingCharacters(in: .whitespaces).lowercased()) { s.favApplied += 1 }
+        if !favorites.isEmpty && favorites.contains(company) { s.favApplied += 1 }
         if j.category == Cat.chat { s.chatApplied += 1 }
         if j.category == Cat.data { s.dataApplied += 1 }
         let sys = j.applyVia.isEmpty ? j.source : j.applyVia
@@ -119,12 +128,14 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if let p = wprev, let next = cal.date(byAdding: .weekOfYear, value: 1, to: p), cal.isDate(next, inSameDayAs: w) { wrun += 1 } else { wrun = 1 }
         s.weekStreak = max(s.weekStreak, wrun); wprev = w
     }
+    s.organizedDays = notedDays.count
+    s.employersFollowedUp = followedCompanies.count
     s.companies = companies.count
     s.months = months.count
     s.activeDays = perDay.count
     // Coming back to applying after a week or more off.
     let days = perDay.keys.sorted()
-    for (a, b) in zip(days, days.dropFirst()) where b.timeIntervalSince(a) >= 7 * 86400 { s.comebacks += 1 }
+    for (a, b) in zip(days, days.dropFirst()) where (cal.dateComponents([.day], from: a, to: b).day ?? 0) >= 7 { s.comebacks += 1 }
     s.bestDay = perDay.values.max() ?? 0
     // Days you met your daily goal, and the longest run of them.
     let goal = max(st.settings.dailyGoal, 1)
@@ -458,6 +469,12 @@ private let allDefs: [Def] = {
     d += family("interviewtrail", "Interviews & offers", "checklist", [1, 2, 4],
                 names: ["All Set", "Keeping Track", "Interview Organizer"],
                 { "Add notes, set an interview date and mark a follow-up on \(plural($0, "application"))" }, { $0.documentedInterviews })
+    d += family("noteddays", "Applying", "calendar", [2, 4, 7],
+                names: ["Good Records", "Keep It Going", "A Week of Notes"],
+                { "Keep notes on applications submitted on \($0) different days" }, { $0.organizedDays })
+    d += family("followcompanies", "Applying", "building.2", [2, 3, 5],
+                names: ["Checking Back", "Keeping in Touch", "Follow-Up Network"],
+                { "Follow up with \($0) different employers" }, { $0.employersFollowedUp })
     return d
 }()
 
@@ -543,5 +560,13 @@ public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievem
         let leftA = max(0, a.goal - a.have), leftB = max(0, b.goal - b.have)
         return leftA != leftB ? leftA < leftB : a.id < b.id
     }
-    return Array(sorted.prefix(max(0, limit)))
+    // Show a range of goals before repeating the same category.
+    guard limit > 0 else { return [] }
+    var seen = Set<String>(), selected: [Achievement] = [], extra: [Achievement] = []
+    for badge in sorted {
+        if seen.insert(badge.group).inserted { selected.append(badge) }
+        else if extra.count < limit { extra.append(badge) }
+        if selected.count == limit { break }
+    }
+    return selected + extra.prefix(limit - selected.count)
 }

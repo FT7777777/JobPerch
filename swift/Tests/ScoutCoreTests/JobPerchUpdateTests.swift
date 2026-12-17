@@ -253,3 +253,71 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(achievements(&s).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testMixedEducationClauses() {
+        var p = ResumeProfile()
+        p.education = "bachelor"
+        var j = Job(id: "1", title: "Analyst", company: "Example")
+        j.degree = "Degree required"
+        j.snippet = "Bachelor's degree required, master's preferred."
+        let meets = matchJob(j, p)
+        XCTAssertFalse(meets.gaps.contains { $0.contains("degree level") })
+        j.snippet = "Bachelor's preferred. Master's degree required."
+        XCTAssertLessThan(matchJob(j, p).percent, meets.percent)
+        j.snippet = "MBA preferred"
+        j.asks = ["Associate degree required"]
+        p.education = "associate"
+        XCTAssertEqual(matchJob(j, p).percent, meets.percent)
+    }
+
+    func testQuotedAlternativesAndDegreeFilters() {
+        var j = Job(id: "1", title: "Member Support Specialist", company: "Acme Health")
+        j.degree = "No degree required"
+        j.reqs.experience = ["Entry level"]
+        XCTAssertTrue(jobMatchesQuery(j, #"title:"customer service"|"member support" degree:none experience:"entry level""#))
+        XCTAssertTrue(jobMatchesQuery(j, "company:Other|“Acme Health” -degree:required"))
+        XCTAssertFalse(jobMatchesQuery(j, #"title:"customer service"|"acme health""#))
+        XCTAssertFalse(jobMatchesQuery(j, #"-title:"sales lead"|"member support""#))
+        XCTAssertFalse(jobMatchesQuery(j, "degree:required"))
+        j.degree = "Degree not stated"
+        XCTAssertTrue(jobMatchesQuery(j, "degree:unknown"))
+        XCTAssertFalse(jobMatchesQuery(j, "degree:none"))
+    }
+
+    func testRankChangesReuseOnlyTimelessFilters() async throws {
+        var j = Job(id: "1", title: "Support", company: "Acme")
+        j.posted = Date().addingTimeInterval(-500)
+        let index = JobResultIndex([j], profile: ResumeProfile())
+        let first = try await index.results(query: "support", bestFirst: false, minimum: 100)
+        XCTAssertTrue(first.isEmpty)
+        let second = try await index.results(query: "support", bestFirst: true)
+        XCTAssertEqual(second.map(\.id), ["1"])
+        let passes = await index.filterPasses
+        XCTAssertEqual(passes, 1)
+        for _ in 0..<2 { _ = try await index.results(query: "posted:24h", bestFirst: false) }
+        let total = await index.filterPasses
+        XCTAssertEqual(total, 3)
+    }
+
+    func testUniqueEmployerAndDayProgress() {
+        var state = AppState()
+        let today = Date()
+        for (i, name) in ["Acme", " ACME ", "Beta"].enumerated() {
+            let job = Job(id: String(i), title: "Support", company: name)
+            let date = Calendar.current.date(byAdding: .day, value: i == 2 ? -1 : 0, to: today)!
+            var entry = Tracked(job: job, notes: "Called", applied: date)
+            entry.followedUp = true
+            state.tracker[job.id] = entry
+        }
+        let stats = computeStats(state)
+        XCTAssertEqual(stats.employersFollowedUp, 2)
+        XCTAssertEqual(stats.organizedDays, 2)
+        let result = achievements(&state)
+        XCTAssertTrue(result.fresh.contains { $0.id == "followcompanies-2" })
+        XCTAssertTrue(result.fresh.contains { $0.id == "noteddays-2" })
+        let next = nextMilestones(result.all)
+        XCTAssertEqual(Set(next.map(\.group)).count, 4)
+        XCTAssertTrue(achievements(&state).fresh.isEmpty)
+    }
+}

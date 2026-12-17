@@ -64,6 +64,23 @@ private func educationLevel(_ text: String) -> String {
     if reAssociate.matches(text) { return "associate" }
     return reHS.matches(text) ? "high school" : ""
 }
+// Prefer an explicitly required level over an unrelated preferred degree.
+private let degreeClauseBreak = Rx(#"(?i)[,;\n]|\.(?:\s+|$)|\b(?:but|however)\b"#)
+private let degreeRequired = Rx(#"(?i)\b(?:required|mandatory|must have|minimum|at least)\b"#)
+private let degreeOptional = Rx(#"(?i)\b(?:preferred|optional|not required|a plus|nice to have|desirable)\b"#)
+private func requiredEducationRank(_ job: Job) -> Int {
+    var required = 0, fallback = 0
+    for text in job.asks + [job.snippet] where !text.isEmpty {
+        for clause in degreeClauseBreak.split(text) {
+            let level = educationRank(educationLevel(clause))
+            guard level >= 2, !degreeOptional.matches(clause) else { continue }
+            if degreeRequired.matches(clause) { required = max(required, level) }
+            else { fallback = max(fallback, level) }
+        }
+    }
+    return required > 0 ? required : fallback > 0 ? fallback : 3
+}
+
 private func educationRank(_ level: String) -> Int {
     switch level.lowercased() {
     case "doctorate": return 5
@@ -370,12 +387,9 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
         score += 15 * Double(overlap.count) / Double(max(2, titleTerms.count))
     }
     if !overlap.isEmpty { good.append("Relevant past title words (\(overlap.sorted().prefix(3).joined(separator: ", ")))") }
-    // Degree (10). The stored degree flag is broad; use the snippet only
-    // when it identifies a specific level, otherwise retain a bachelor's default.
+    // Degree (10). Keep the bachelor's default for unspecified degrees.
     if j.degree == "Degree required" {
-        let mentioned = educationLevel(j.snippet)
-        let rank = educationRank(mentioned)
-        let needed = rank >= 2 ? rank : 3
+        let needed = requiredEducationRank(j)
         if educationRank(p.education) >= needed {
             score += 10
             good.append("Resume lists the degree level indicated; verify the field of study")

@@ -221,7 +221,9 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup):)?(?:"([^"]*)"?|(\S+))"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
+    var timeSensitive: Bool { !dates.isEmpty }
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
 
@@ -229,10 +231,12 @@ public struct JobQuery: Sendable {
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
 
     public init(_ query: String, now: Date = Date()) {
-        for g in Self.token.allGroups(query) {
+        let normalized = query.replacingOccurrences(of: "“", with: "\"").replacingOccurrences(of: "”", with: "\"")
+        for g in Self.token.allGroups(normalized) {
+            let rawValue = g[3].trimmingCharacters(in: CharacterSet(charactersIn: "\""))
             let field = g[2].lowercased()
             if field == "posted" || field == "closing" {
-                let raw = g[4].lowercased()
+                let raw = rawValue.lowercased()
                 let unit = raw.last
                 let amount = unit == "h" || unit == "d" ? String(raw.dropLast()) : raw
                 guard let n = Int(amount), (1...8760).contains(n) else {
@@ -246,7 +250,7 @@ public struct JobQuery: Sendable {
                 continue
             }
             if field == "minpay" || field == "maxpay" {
-                let raw = g[3].isEmpty ? g[4] : g[3]
+                let raw = rawValue
                 let number = raw.hasPrefix("$") ? String(raw.dropFirst()) : raw
                 if let amount = Double(number), amount.isFinite, amount >= 0 {
                     payFilters.append((field == "minpay", amount, g[1] == "-"))
@@ -255,7 +259,7 @@ public struct JobQuery: Sendable {
                 }
                 continue
             }
-            let parts = g[3].isEmpty ? g[4].components(separatedBy: "|") : [g[3]]
+            let parts = g[3].contains("|") ? Self.alternative.allGroups(g[3]).map { $0[1].isEmpty ? $0[2] : $0[1] } : [rawValue]
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
             if field == "mode" {
                 let allowed = choices.compactMap { choice -> WorkMode? in
@@ -293,6 +297,17 @@ public struct JobQuery: Sendable {
             }
             let hit: Bool
             switch term.field {
+            case "experience": hit = job.reqs.experience.contains { containsChoice(squashText($0)) }
+            case "degree":
+                hit = term.choices.contains { choice in
+                    switch choice {
+                    case "required", "degree required": return job.degree == "Degree required"
+                    case "none", "no", "no degree", "no degree required": return job.degree == "No degree required"
+                    case "preferred", "optional": return job.degree == "Degree preferred / or experience"
+                    case "unknown", "unstated": return job.degree.isEmpty || job.degree == "Degree not stated"
+                    default: return false
+                    }
+                }
             case "source": hit = containsChoice(squashText(job.source))
             case "setup": hit = job.reqs.setup.contains { containsChoice(squashText($0)) }
             case "title": hit = containsChoice(squashText(job.title))

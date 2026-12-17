@@ -1877,6 +1877,7 @@ struct SearchSuggestions: View {
     @Environment(AppModel.self) private var model
     let typed: String
     private static let handy: [(String, String)] = [
+        ("title:\"customer service\"|\"member support\"", "headphones"), ("experience:\"entry level\"", "briefcase"),
         ("posted:24h mode:remote", "clock"), ("closing:7d", "calendar"),
         ("mode:remote minpay:20", "house"), ("mode:hybrid|office minpay:18", "building.2"),
         ("title:claims|billing", "briefcase"), ("benefit:401k -schedule:weekends", "calendar"),

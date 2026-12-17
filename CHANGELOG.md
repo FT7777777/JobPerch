@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.90 — Dec 17, 2026
+- Distinguish required education from preferred degrees using the posting summary and qualification lines.
+- Combine quoted alternatives such as title:"customer service"|"member support" with degree:none, degree:preferred or experience:"entry level". Smart quotes work too.
+- Earn six new badges for taking notes across application days and following up with distinct employers. Next milestones now show more categories.
+- Group Mac badges in one pass. Reuse mobile results when changing sort order or minimum match, with fresh checks for time-based filters.
+
 ## 2.5.89 — Dec 17, 2026
 - Find fresh postings with posted:24h, upcoming deadlines with closing:7d, or filter by source:Greenhouse and setup:equipment. Positive date filters require a known date.
 - Distinguish Google Sheets, Docs and Slides, PowerPoint, pivot tables, VLOOKUP and XLOOKUP. Flag required skills supported only by related experience. Reimport your résumé to refresh extracted skills.
