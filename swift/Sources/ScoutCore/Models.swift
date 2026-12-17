@@ -276,6 +276,22 @@ public struct Settings: Codable, Hashable, Sendable {
     public var joobleKey = ""
     public var trustCompanies: [String] = []
     public var homeState = "GA"
+    /// Empty in legacy settings; the existing homeState remains the fallback.
+    public var selectedStates: Set<String> = []
+    public var searchStates: Set<String> {
+        let valid = selectedStates.intersection(Set(usStates.map(\.code)))
+        return valid.isEmpty ? [usStates.contains(where: { $0.code == homeState }) ? homeState : "GA"] : valid
+    }
+    public var searchStateNames: [String] {
+        usStates.filter { searchStates.contains($0.code) }.map(\.name)
+    }
+    public mutating func setSearchStates(_ codes: Set<String>) {
+        let valid = codes.intersection(Set(usStates.map(\.code)))
+        guard !valid.isEmpty else { return }
+        selectedStates = valid
+        if !valid.contains(homeState) { homeState = valid.sorted().first ?? "GA" }
+    }
+
     /// One shared state for remote eligibility and both local work arrangements.
     public var searchStateName: String {
         usStates.first(where: { $0.code == homeState })?.name ?? homeState
@@ -484,7 +500,7 @@ public struct Settings: Codable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case days, categories, useSaved, useFeeds, usajobsKey, usajobsEmail, requirePay, autoUpdate, excludeWords, extraKeywords,
-             workModes, minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, openSearchHours,
+             workModes, minPayHourly, notify, includeSenior, adzunaId, adzunaKey, joobleKey, trustCompanies, homeState, selectedStates, openSearchHours,
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
@@ -506,6 +522,8 @@ public struct Settings: Codable, Hashable, Sendable {
         adzunaId = v(.adzunaId, ""); adzunaKey = v(.adzunaKey, ""); joobleKey = v(.joobleKey, "")
         trustCompanies = v(.trustCompanies, []); homeState = v(.homeState, "GA")
         if homeState.isEmpty { homeState = "GA" }
+        selectedStates = v(.selectedStates, [])
+        if !selectedStates.isEmpty { setSearchStates(selectedStates) }
         openSearchHours = v(.openSearchHours, base.openSearchHours)
         autoAddCompanies = v(.autoAddCompanies, true); useCatalog = v(.useCatalog, true)
         sortBy = v(.sortBy, "stars")
@@ -616,6 +634,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(includeSenior, forKey: .includeSenior)
         try c.encode(adzunaId, forKey: .adzunaId); try c.encode(adzunaKey, forKey: .adzunaKey); try c.encode(joobleKey, forKey: .joobleKey)
         try c.encode(trustCompanies, forKey: .trustCompanies); try c.encode(homeState, forKey: .homeState)
+        try c.encode(selectedStates, forKey: .selectedStates)
         try c.encode(openSearchHours, forKey: .openSearchHours); try c.encode(autoAddCompanies, forKey: .autoAddCompanies)
         try c.encode(useCatalog, forKey: .useCatalog); try c.encode(dailySearchTime, forKey: .dailySearchTime)
         try c.encode(sortBy, forKey: .sortBy); try c.encode(true, forKey: .v20); try c.encode(true, forKey: .v202)
