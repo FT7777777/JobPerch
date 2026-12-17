@@ -13,30 +13,30 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 800
-        case .standard: return 520
-        case .extraFirm: return 1100
+        case .off, .deliberate: return 1050
+        case .standard: return 650
+        case .extraFirm: return 1400
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 200
-        case .standard: return 120
-        case .extraFirm: return 280
+        case .off, .deliberate: return 300
+        case .standard: return 180
+        case .extraFirm: return 400
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.55
-        case .standard: return 0.35
-        case .extraFirm: return 0.75
+        case .off, .deliberate: return 0.75
+        case .standard: return 0.45
+        case .extraFirm: return 1.0
         }
     }
     public var minimumSamples: Int {
         switch self {
-        case .standard: return 4
-        case .off, .deliberate: return 6
-        case .extraFirm: return 8
+        case .standard: return 5
+        case .off, .deliberate: return 8
+        case .extraFirm: return 10
         }
     }
     public var description: String {
@@ -61,6 +61,8 @@ public struct PullSearchIntent {
     private var distance = 0.0
     private var started = 0.0
     private var samples = 0
+    private var firstMovement: Double?
+    private var lastMovement: Double?
     private var armed = false
 
     public init(sensitivity: PullSearchSensitivity = .deliberate) {
@@ -87,14 +89,24 @@ public struct PullSearchIntent {
             cancel()
             return 0
         }
-        if vertical > 2 { samples += 1 }
-        distance = min(sensitivity.threshold, max(0, distance + vertical))
+        if vertical > 2 {
+            // A pause followed by a second movement is not a single sustained pull.
+            if let last = lastMovement, timestamp - last > 0.30 {
+                cancel()
+                return 0
+            }
+            if firstMovement == nil { firstMovement = timestamp }
+            lastMovement = timestamp
+            samples += 1
+        }
+        // Limit the influence of unusually large individual trackpad deltas.
+        distance = min(sensitivity.threshold, max(0, distance + min(vertical, 150)))
         // An idle event after a fast flick cannot arm the gesture. Only further
         // purposeful downward movement can arm it after the duration requirement.
         if distance < sensitivity.threshold { armed = false }
         else if vertical > 2 {
             armed = samples >= sensitivity.minimumSamples
-                && timestamp - started >= sensitivity.minimumDuration
+                && timestamp - (firstMovement ?? timestamp) >= sensitivity.minimumDuration
         }
         let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
         return armed ? 1 : min(0.95, progress)
@@ -110,6 +122,8 @@ public struct PullSearchIntent {
         active = false
         distance = 0
         samples = 0
+        firstMovement = nil
+        lastMovement = nil
         armed = false
         started = 0
     }

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.73 — Dec 16, 2026
+- Reduce pull-to-search sensitivity again: default requires 1050 accumulated scroll units, 750 ms of movement, and eight positive events; Extra firm requires 1400 units, one second and ten events.
+- Delay visual feedback, cap individual scroll deltas, and cancel interrupted pulls rather than combining separate motions.
+- Preserve selected sensitivity, Off, normal scrolling and manual search controls. Expand gesture regression coverage; native trackpad validation pending.
+
 ## 2.5.72 — Dec 16, 2026
 - Distribute secondary role keywords across keyword-based job boards for broad category selections, preserving custom keywords, core roles and each source's query budget.
 - Keep query ordering stable for narrow searches and deterministic for each board.
