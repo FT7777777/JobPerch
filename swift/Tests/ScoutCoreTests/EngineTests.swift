@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testProgressSnapshotOmitsUnchangedLiveResults() {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let scanner = Scanner(store: Store(dir: directory))
+        let initial = scanner.snapshot(since: nil)
+        XCTAssertEqual(initial.progress, ScanProgress())
+        XCTAssertEqual(initial.jobs?.count, 0)
+        let unchanged = scanner.snapshot(since: initial.revision)
+        XCTAssertNil(unchanged.jobs)
+        XCTAssertEqual(unchanged.revision, initial.revision)
+        XCTAssertEqual(unchanged.progress, initial.progress)
+    }
+
     func testCachePruningPreservesFreshFilesAndDirectories() throws {
         let fm = FileManager.default
         let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

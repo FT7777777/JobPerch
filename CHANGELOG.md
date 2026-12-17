@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.76 — Dec 16, 2026
+- Read scan progress and live-result revision in one locked snapshot; skip unchanged live arrays and progress publications.
+- Use actual source-array storage identity for the filtered list cache instead of count and endpoint hashes, preserving correctness when different searches have similar results.
+- Reject jobs on inexpensive employment, favorite and requirement filters before computing location scopes or advanced matches.
+- Add snapshot regression coverage. Native validation and measured performance pending.
+
 ## 2.5.75 — Dec 16, 2026
 - Batch CPU-heavy posting evaluation into bounded chunks instead of dispatching one iteration per posting; preserve result order.
 - Use verified employer index hints to avoid repeated linear lookups while updating search status; fall back to an ID lookup if the company list changes.

@@ -121,7 +121,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
 }
 
 /// Live state of a search, shown in the app.
-public struct ScanProgress: Sendable {
+public struct ScanProgress: Sendable, Equatable {
     public var running = false
     public var total = 0
     public var done = 0
@@ -139,6 +139,7 @@ public final class Scanner: @unchecked Sendable {
     private let lock = NSLock()
     private var _progress = ScanProgress()
     private var _live: [Job] = []
+    private var liveRevision: UInt64 = 0
     private var counts: [String: Int] = [:]
     private var boardIssues: [String: String] = [:]
     private var observedBoardIDs = Set<String>()
@@ -156,6 +157,13 @@ public final class Scanner: @unchecked Sendable {
 
     public var progress: ScanProgress { lock.lock(); defer { lock.unlock() }; return _progress }
     public var live: [Job] { lock.lock(); defer { lock.unlock() }; return _live }
+
+    /// One coherent snapshot; do not retain the growing array on progress-only updates.
+    public func snapshot(since revision: UInt64?) -> (progress: ScanProgress, revision: UInt64, jobs: [Job]?) {
+        lock.withLock {
+            (_progress, liveRevision, revision == liveRevision ? nil : _live)
+        }
+    }
 
     private var lastNotify = Date.distantPast
     /// Changes progress; tells the window at most ~12 times a second (always when a search starts or ends).
@@ -181,7 +189,8 @@ public final class Scanner: @unchecked Sendable {
         lock.lock()
         if _progress.running { lock.unlock(); return false }
         _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
-        _live = []; counts = [:]; boardIssues = [:]; observedBoardIDs = []; left = []; found = [:]; rejectedResults = []
+        _live = []; liveRevision &+= 1
+        counts = [:]; boardIssues = [:]; observedBoardIDs = []; left = []; found = [:]; rejectedResults = []
         // Publish the task while holding the lock, so Stop cannot miss a just-started search.
         task = Task.detached(priority: .userInitiated) { [self] in
             await run(problemsOnly: problemsOnly)
@@ -255,6 +264,7 @@ public final class Scanner: @unchecked Sendable {
         let add: @Sendable (Job) -> Void = { [self] j in
             update { progress in
                 _live.append(j)
+                liveRevision &+= 1
                 progress.found = _live.count
             }
         }

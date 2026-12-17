@@ -304,7 +304,8 @@ final class AppModel {
         }
     }
 
-    private var pullScheduled = false
+    @ObservationIgnored private var lastLiveRevision: UInt64?
+    @ObservationIgnored private var pullScheduled = false
     private func progressChanged() {
         if !scanner.progress.running { pullProgress(); return }
         guard !pullScheduled else { return }
@@ -317,12 +318,13 @@ final class AppModel {
     }
 
     private func pullProgress() {
-        progress = scanner.progress
-        if searching != progress.running { searching = progress.running }
-        let st = progress.running || !progress.message.isEmpty
+        let snapshot = scanner.snapshot(since: lastLiveRevision)
+        if progress != snapshot.progress { progress = snapshot.progress }
+        if searching != snapshot.progress.running { searching = snapshot.progress.running }
+        let st = snapshot.progress.running || !snapshot.progress.message.isEmpty
         if hasStatus != st { hasStatus = st }
-        let l = scanner.live
-        if l.count != live.count { live = l }
+        lastLiveRevision = snapshot.revision
+        if let jobs = snapshot.jobs, !sameStorage(live, jobs) { live = jobs }
         // The scanner's completion callback reloads persisted data once.
         // Progress notifications only publish progress, not the entire store.
     }
@@ -1206,6 +1208,7 @@ final class ListCache {
     private var settings: ScoutSettings?
     private var key: [Int] = []
     private var value: [Job] = []
+    private var input: [Job]?
     private(set) var companyCount = 0
     private(set) var newCount = 0
     private var cachedSections: [CachedJobSection]?
@@ -1215,9 +1218,18 @@ final class ListCache {
         cachedSections = sections
         return sections
     }
-    func get(settings s: ScoutSettings, key k: [Int], build: () -> [Job]) -> [Job] {
-        if let old = settings, old == s, k == key { return value }
-        value = build(); settings = s; key = k
+    func get(settings s: ScoutSettings, key k: [Int], source: [Job]? = nil, build: () -> [Job]) -> [Job] {
+        let sameInput: Bool
+        switch (input, source) {
+        case (nil, nil): sameInput = true
+        case let (a?, b?):
+            sameInput = a.count == b.count && (a.isEmpty || a.withUnsafeBufferPointer { x in
+                b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress }
+            })
+        default: sameInput = false
+        }
+        if sameInput, let old = settings, old == s, k == key { return value }
+        value = build(); settings = s; key = k; input = source
         cachedSections = nil
         var companies = Set<String>(), newJobs = 0
         for job in value {

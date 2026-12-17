@@ -47,6 +47,16 @@ extension AppModel {
             if !categories.isEmpty && !categories.contains(j.category) { return false }
             if j.stars < s.minStars { return false }
             if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
+            if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
+            if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
+            if s.hideUnknownType && j.jobType.isEmpty { return false }
+            if s.onlyFavorites && !isFav(j.company) { return false }
+            if s.hideNoMac && j.reqs.windowsOnly { return false }
+            if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
+            if s.hideNights && j.reqs.nights { return false }
+            if s.hideWeekends && j.reqs.weekends { return false }
+            if s.hide1099 && j.reqs.contractor { return false }
+            if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             guard resultFilters.matches(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
             return true
         }.compactMap { original -> Job? in
@@ -65,26 +75,16 @@ extension AppModel {
                 if !must.contains(where: { title.contains($0) }) { return false }
             }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
-            if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
-            if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
-            if s.hideUnknownType && j.jobType.isEmpty { return false }
             if !industryFilters.isEmpty && !industryFilters.contains(self.industry(of: j)) { return false }
-            if s.onlyFavorites && !isFav(j.company) { return false }
             if s.onlyVerified && self.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: profile) { return false }
             if s.minMatch > 0, let m = self.match(j), m.percent < s.minMatch { return false }
-            if s.hideNoMac && j.reqs.windowsOnly { return false }
-            if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
-            if s.hideNights && j.reqs.nights { return false }
             if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
             if s.hideFasterTyping, s.myWPM > 0, let n = typingNeeded(j.reqs), n > s.myWPM { return false }
             if s.hideFasterTyping, s.myKPH > 0, let n = tenKeyNeeded(j.reqs), n > s.myKPH { return false }
-            if s.hideWeekends && j.reqs.weekends { return false }
-            if s.hide1099 && j.reqs.contractor { return false }
             if s.hideGhost && ghostHint(j) != nil { return false }
             if s.lowEnergy && effortOf(j).level > 1 { return false }
             if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
-            if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             if !words.isEmpty && !self.searchText(j).hasAllWords(words) { return false }
             return true
         }
