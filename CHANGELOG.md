@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.3 — Dec 16, 2026
+- **More regional job-board coverage.** Add state-targeted Adzuna and Jooble searches for hybrid and in-office jobs when their API credentials are configured. Search two pages per job-type query, separately from the nationwide remote queries.
+- **Search efficiency.** Stop paging empty results and canceled searches. Skip board entries lacking usable application links; guard invalid feed skip counts.
+- Preserve work-arrangement and scam screening. Added regression tests for source selection and credentials; native builds and live authenticated API checks remain pending.
+
 ## 2.5.2 — Dec 16, 2026
 - **Smarter keyword search.** Find remote roles using work from home, WFH, telecommute or telework; find in-office roles using on-site, in person or office-based wording. Hybrid searches recognize blended and mixed schedules.
 - Search also includes eligibility scope, posting notes and source names. Accent, case and whitespace normalization makes pasted search text more reliable.
