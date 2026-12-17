@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.16 — Dec 16, 2026
+- **Nationwide remote jobs with state exceptions.** Interpret explicit nationwide exclusion lists in locations and descriptions without reversing eligibility. Do not label these jobs as unrestricted nationwide positions.
+- Keep existing location restrictions when descriptions contain broader state allowlists. Recheck cached remote results for explicit exceptions.
+- Clarify the shared state picker with postal abbreviations and guidance covering remote eligibility, hybrid and in-office jobs.
+- Added regression coverage. Native compilation and live search validation remain pending.
+
 ## 2.5.15 — Dec 16, 2026
 - **More accurate remote state eligibility.** Recognize explicit eligible-state lists in job descriptions and label qualifying listings with the applicable state scope instead of nationwide.
 - Apply the selected search state consistently to title restrictions, location labels, eligibility warnings and cached results.
