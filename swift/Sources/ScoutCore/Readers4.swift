@@ -10,18 +10,28 @@ private let reICIMSPosted = Rx(#"(?i)Posted Date\s*:?\s*(?:(\d+)\+?\s*(hour|day|
     guard let host = URL(string: link)?.host else { throw ReplyError() }
     let base = "https://" + host
     var seen: [String: (url: String, title: String)] = [:]
-    for q in sc.terms(16) {
+    let deadline = Date().addingTimeInterval(22)
+    var successful = 0
+    var firstError: Error?
+    for q in sc.employerTerms(16) {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         do {
-            let page = try await Net.text(base + "/jobs/search?ss=1&in_iframe=1&searchKeyword=" + esc(q))
+            let page = try await withTimeout(min(8, remaining)) { try await Net.text(base + "/jobs/search?ss=1&in_iframe=1&searchKeyword=" + esc(q)) }
+            successful += 1
             for g in reICIMSLink.allGroups(page) {
                 var title = stripHTML(g[3])
                 if title.hasPrefix("Title") { title = String(title.dropFirst(5)).trimmed }
                 if !title.isEmpty { seen[g[2]] = (g[1], title) }
             }
         } catch {
-            if seen.isEmpty && q == "remote" { throw error }
+            try Task.checkCancellation()
+            if firstError == nil { firstError = error }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
+    if successful == 0, let firstError { throw firstError }
     let cands = seen.filter { sc.wantTitle($0.value.title) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
@@ -104,19 +114,27 @@ func str(_ j: J) -> String {
 @Sendable func readPhenom(_ sc: ScanContext, _ base: String, _ progress: @escaping Progress) async throws -> [Raw] {
     var seen: [String: J] = [:]
     var firstErr: Error?
-    for q in sc.terms(16) {
+    let deadline = Date().addingTimeInterval(22)
+    var successful = 0
+    for q in sc.employerTerms(16) {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         do {
-            let page = try await Net.text(base + "/search-results?keywords=\(esc(q))&sortBy=Most%20recent")
-            for j in phenomDDO(page)?["eagerLoadRefineSearch"]["data"]["jobs"].array ?? [] {
+            let page = try await withTimeout(min(8, remaining)) { try await Net.text(base + "/search-results?keywords=\(esc(q))&sortBy=Most%20recent") }
+            guard let jobs = phenomDDO(page)?["eagerLoadRefineSearch"]["data"]["jobs"], jobs.isArray else { throw ReplyError() }
+            successful += 1
+            for j in jobs.array {
                 let id = [str(j["jobSeqNo"]), str(j["jobId"]), str(j["reqId"])].first { !$0.isEmpty } ?? ""
                 if !id.isEmpty { seen[id] = j }
             }
         } catch {
+            try Task.checkCancellation()
             if firstErr == nil { firstErr = error }
-            if seen.isEmpty && q == "remote" { throw error }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
-    if seen.isEmpty, let e = firstErr { throw e }
+    if successful == 0, let e = firstErr { throw e }
     let cands = seen.filter { sc.wantTitle(str($0.value["title"])) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
@@ -155,18 +173,26 @@ private let reDatePosted = Rx(#""datePosted"\s*:\s*"([^"]+)""#)
 @Sendable func readRadancy(_ sc: ScanContext, _ base: String, _ progress: @escaping Progress) async throws -> [Raw] {
     var seen: [String: String] = [:]
     var firstErr: Error?
-    for q in sc.terms(16) {
+    let deadline = Date().addingTimeInterval(22)
+    var successful = 0
+    for q in sc.employerTerms(16) {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         let api = base + "/search-jobs/results?ActiveFacetID=0&CurrentPage=1&RecordsPerPage=50&Distance=50&RadiusUnitType=0&Keywords=" + esc(q)
             + "&Location=&ShowRadius=False&IsPagination=False&FacetType=0&SearchResultsModuleName=Search+Results&SearchFiltersModuleName=Search+Filters&SortCriteria=0&SortDirection=0&SearchType=5"
         do {
-            let res = try await Net.json(api, headers: ["X-Requested-With": "XMLHttpRequest"])
+            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api, headers: ["X-Requested-With": "XMLHttpRequest"]) }
+            guard res["results"].exists else { throw ReplyError() }
+            successful += 1
             for g in reRadancyItem.allGroups(res["results"].string) { seen[g[1]] = g[2] }
         } catch {
+            try Task.checkCancellation()
             if firstErr == nil { firstErr = error }
-            if seen.isEmpty && q == "remote" { throw error }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
-    if seen.isEmpty, let e = firstErr { throw e }
+    if successful == 0, let e = firstErr { throw e }
     let cands: [(String, String, String)] = seen.compactMap { path, inner in
         let h2 = reH2.groups(inner)?[1] ?? ""
         let title = stripHTML(h2.isEmpty ? inner : h2)
