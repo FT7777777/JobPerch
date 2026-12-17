@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.98 — Dec 17, 2026
+- Fetch employer posting details with up to six simultaneous requests in normal mode and eight in fast mode, retaining the existing per-host cap and gentle mode limits.
+- Reuse employer keyword plans throughout a scan and parse SmartRecruiters posting dates once before sorting. All job screening and coverage rules remain unchanged.
+
 ## 2.5.97 — Dec 17, 2026
 - Faster shared search engine: normal mode checks up to 56 sources concurrently and fast mode up to 72, with the same per-host connection limits.
 - Reuse the saved-employer lookup for all job boards, publish employer results in batches, and precompute duplicate-sort priorities. Screening, source coverage and final ranking rules are unchanged.

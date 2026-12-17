@@ -43,7 +43,7 @@ func hostOf(_ link: String) -> String { URL(string: link)?.host ?? "" }
     }
     let cands = all.filter { sc.wantTitle($0["title"].string) && sc.recent(parseAnyTime($0["published"].string)) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let j = cands[i]
         progress(j["title"].string)
         let code = j["shortcode"].string
@@ -74,7 +74,7 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
     for g in reJobviteRow.allGroups(page) { seen[g[1]] = stripHTML(g[2]) }
     let cands = seen.filter { sc.wantTitle($0.value) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let (path, title) = cands[i]
         progress(title)
         guard let detail = try? await Net.cachedText("https://jobs.jobvite.com" + path) else { return }
@@ -96,7 +96,7 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
     guard res["result"].isArray else { throw ReplyError() }
     let cands = res["result"].array.filter { !$0["id"].string.trimmed.isEmpty && sc.wantTitle($0["jobOpeningName"].string) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let j = cands[i]
         let name = j["jobOpeningName"].string
         progress(name)
@@ -127,7 +127,7 @@ private let reJobviteMeta = Rx(#"(?s)class="jv-job-detail-meta"[^>]*>(.*?)</p>"#
     guard res.isArray else { throw ReplyError() }
     let cands = res.array.filter { !$0["id"].string.trimmed.isEmpty && !$0["url"].string.trimmed.isEmpty && sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["published_date"].string)) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let j = cands[i]
         progress(j["name"].string)
         let page = (try? await Net.cachedText(j["url"].string)) ?? ""

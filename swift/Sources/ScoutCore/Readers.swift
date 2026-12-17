@@ -47,6 +47,9 @@ public final class ScanContext: @unchecked Sendable {
     private let arrangementTerms: Set<String>
     let trustedEmployerNames: Set<String>
     let directLinks = DirectLinkMemo()
+    // Detail requests are bounded separately from source discovery and the shared per-host network cap.
+    let detailConcurrency: Int
+    private let employerTermCache = Locked([Int: [String]]())
     private let titleMemo = TitleCategoryMemo()
     private let latestPosting: Date
     let requiredPosting: [Rx]
@@ -56,6 +59,7 @@ public final class ScanContext: @unchecked Sendable {
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
+        detailConcurrency = st.searchSpeed == "gentle" ? 4 : st.searchSpeed == "fast" ? 8 : 6
         workModes = st.workModes
         selectedStates = st.searchStates
         advancedFilters = AdvancedSearchFilters(st)
@@ -154,6 +158,13 @@ public final class ScanContext: @unchecked Sendable {
     /// Employer APIs often have no separate state filter. Supplement ordinary
     /// role terms with the selected state without replacing the ordinary search.
     func employerTerms(_ max: Int) -> [String] {
+        if let hit = employerTermCache.with({ $0[max] }) { return hit }
+        let terms = makeEmployerTerms(max)
+        employerTermCache.with { if $0.count < 32 { $0[max] = terms } }
+        return terms
+    }
+
+    private func makeEmployerTerms(_ max: Int) -> [String] {
         guard max > 0 else { return [] }
         let general = terms(max)
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
@@ -537,7 +548,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
         if aDate != bDate { return aDate > bDate }
         return a.0 < b.0
     }
-    await parallel(4, fixedCands.count) { i in
+    await parallel(sc.detailConcurrency, fixedCands.count) { i in
         let (path, p, postedOn) = fixedCands[i]
         progress(p["title"].string)
         guard let d = try? await Net.cachedJSON(api + path, headers: ["Accept": "application/json"]) else { return }

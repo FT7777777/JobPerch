@@ -35,7 +35,7 @@ import Foundation
     if successful == 0, let firstError { throw firstError }
     let cands = seen.values.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let r = cands[i]
         progress(r["Title"].string)
         let loc = combinedPostingLocations(r["PrimaryLocation"].string, r["secondaryLocations"].array.map { $0["Name"].string })
@@ -86,7 +86,7 @@ import Foundation
     @Sendable func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
     let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(posted($0)) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let p = cands[i]
         progress(p["name"].string)
         let id = p["id"].string
@@ -151,7 +151,7 @@ func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool 
     }
     let cands = postings.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let o = cands[i]
         progress(o["Title"].string)
         let locs: [String] = o["Locations"].array.map { l in
@@ -208,7 +208,7 @@ func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool 
         return !id.isEmpty && sc.wantTitle(j["name"].string) && seen.insert(id).inserted
     }
     let out = Locked([Raw]())
-    await parallel(4, list.count) { i in
+    await parallel(sc.detailConcurrency, list.count) { i in
         let j = list[i]
         progress(j["name"].string)
         guard let d = try? await Net.cachedJSON(api + "/" + esc(j["uuid"].string)) else { return }

@@ -34,7 +34,7 @@ private let reICIMSPosted = Rx(#"(?i)Posted Date\s*:?\s*(?:(\d+)\+?\s*(hour|day|
     if successful == 0, let firstError { throw firstError }
     let cands = seen.filter { sc.wantTitle($0.value.title) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let (id, h) = cands[i]
         progress(h.title)
         guard let page = try? await Net.cachedText(h.url + "?in_iframe=1") else { return }
@@ -137,7 +137,7 @@ func str(_ j: J) -> String {
     if successful == 0, let e = firstErr { throw e }
     let cands = seen.filter { sc.wantTitle(str($0.value["title"])) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let (id, j) = cands[i]
         let title = str(j["title"])
         let postedS = str(j["postedDate"]).isEmpty ? str(j["dateCreated"]) : str(j["postedDate"])
@@ -200,7 +200,7 @@ private let reDatePosted = Rx(#""datePosted"\s*:\s*"([^"]+)""#)
         return sc.wantTitle(title) ? (path, title, listLoc) : nil
     }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
+    await parallel(sc.detailConcurrency, cands.count) { i in
         let (path, title, listLoc) = cands[i]
         progress(title)
         guard let page = try? await Net.cachedText(base + path) else { return }

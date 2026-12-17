@@ -135,16 +135,20 @@ func smartRecruitersNextOffset(offset: Int, count: Int, total: Double, pageSize:
         if nextOffsets.isEmpty { break }
     }
     if successfulQueries == 0, let firstError { throw firstError }
-    let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(parseAnyTime($0["releasedDate"].string)) }
-        .sorted { a, b in
-            let ad = parseAnyTime(a["releasedDate"].string) ?? .distantPast
-            let bd = parseAnyTime(b["releasedDate"].string) ?? .distantPast
-            if ad != bd { return ad > bd }
-            return a["id"].string < b["id"].string
-        }
+    let cands: [(job: J, posted: Date?, id: String)] = seen.values.compactMap { job in
+        guard sc.wantTitle(job["name"].string) else { return nil }
+        let posted = parseAnyTime(job["releasedDate"].string)
+        guard sc.recent(posted) else { return nil }
+        return (job, posted, job["id"].string)
+    }.sorted { a, b in
+        let ad = a.posted ?? .distantPast, bd = b.posted ?? .distantPast
+        if ad != bd { return ad > bd }
+        return a.id < b.id
+    }
     let out = Locked([Raw]())
-    await parallel(4, cands.count) { i in
-        let j = cands[i]
+    await parallel(sc.detailConcurrency, cands.count) { i in
+        let candidate = cands[i]
+        let j = candidate.job
         progress(j["name"].string)
         var desc = ""
         guard let d = try? await Net.cachedJSON(j["ref"].string) else { return }
@@ -156,7 +160,7 @@ func smartRecruitersNextOffset(offset: Int, count: Int, total: Double, pageSize:
         var r = Raw(id: "sr:" + j["id"].string, title: j["name"].string)
         r.location = loc; r.remote = l["remote"].bool; r.desc = desc
         r.workplace = l["workplaceType"].string + " " + j["workplaceType"].string
-        r.posted = parseAnyTime(j["releasedDate"].string)
+        r.posted = candidate.posted
         let pu = d["postingUrl"].string
         r.url = pu.isEmpty ? "https://jobs.smartrecruiters.com/\(co)/\(j["id"].string)" : pu
         out.with { $0.append(r) }
