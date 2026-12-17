@@ -18,6 +18,48 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testLocalResultFiltersAreIndependentAndPersistent() throws {
+        var settings = Settings()
+        let original = searchKey(settings)
+        let now = Date(timeIntervalSince1970: 1000000)
+        var job = Job(id: "result", title: "Contact Center Agent", company: "Acme")
+        job.jobType = "Full-time"
+        job.payHourly = 25
+        job.posted = now.addingTimeInterval(-86400)
+        job.closes = now.addingTimeInterval(86400)
+        job.source = "Test Board"
+        job.reqs.benefits = ["Paid training", "Health insurance"]
+        job.reqs.schedule = ["Day shift"]
+        job.followUrl = "https://example.com/jobs/123"
+        settings.resultFilters.employmentTypes = ["Full-time", "Part-time"]
+        settings.resultFilters.benefits = ["Paid training", "Health insurance"]
+        settings.resultFilters.schedules = ["Day shift"]
+        settings.resultFilters.sources = ["Test Board"]
+        settings.resultFilters.minHourlyPay = 20
+        settings.resultFilters.maxHourlyPay = 30
+        settings.resultFilters.postedWithinDays = 3
+        settings.resultFilters.closingWithinDays = 3
+        settings.resultFilters.directLinkOnly = true
+        XCTAssertTrue(settings.resultFilters.matches(job, isSaved: false, now: now))
+        XCTAssertEqual(searchKey(settings), original)
+        settings.resultFilters.savedOnly = true
+        XCTAssertFalse(settings.resultFilters.matches(job, isSaved: false, now: now))
+        XCTAssertTrue(settings.resultFilters.matches(job, isSaved: true, now: now))
+        job.payHourly = 0
+        XCTAssertFalse(settings.resultFilters.matches(job, isSaved: true, now: now))
+        job.payHourly = 25
+        job.posted = nil
+        XCTAssertFalse(settings.resultFilters.matches(job, isSaved: true, now: now))
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(decoded.resultFilters, settings.resultFilters)
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertEqual(legacy.resultFilters, ResultFilters())
+        settings.searchEmploymentTypes = ["Full-time"]
+        settings.resetView()
+        XCTAssertEqual(settings.resultFilters, ResultFilters())
+        XCTAssertEqual(settings.searchEmploymentTypes, ["Full-time"])
+    }
+
     func testSearchableJobTypePicker() {
         let grouped = Categories.searchGroups.flatMap { $0.categories }
         XCTAssertEqual(grouped.count, Categories.all.count)
