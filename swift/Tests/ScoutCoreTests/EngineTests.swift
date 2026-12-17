@@ -2,6 +2,14 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testBoardSearchPlanPrioritizesCoverage() {
+        let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
+        XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
+                       ["support:0", "claims:0", "support:1", "claims:1", "support:2", "claims:2"])
+        XCTAssertTrue(boardSearchPlan(queries: [], pages: [1]).isEmpty)
+        XCTAssertTrue(boardSearchPlan(queries: ["support"], pages: []).isEmpty)
+    }
+
     func testBuiltInSourcesLoad() {
         let s = builtInSources()
         XCTAssertGreaterThanOrEqual(s.count, 11)
