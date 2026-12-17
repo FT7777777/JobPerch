@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.62 — Dec 16, 2026
+- Move cache maintenance off the main actor at startup so cache cleanup no longer blocks the interface or automatic search scheduling.
+- Avoid publishing identical company/result arrays and favorite sets on reload, including empty arrays.
+- Consolidate completion reloads into the search-finished callback; avoid redundant full data refreshes from progress notifications.
+- Skip dock badge scanning when disabled and update the badge only when its text changes.
+- Add cache-pruning regression coverage. Native validation and measured speedup pending.
+
 ## 2.5.61 — Dec 16, 2026
 - Share a single live/final result buffer, reducing duplicate array allocations and lock acquisitions during search.
 - Reuse requisition identity keys during final deduplication and age checks, and reserve result capacity up front.

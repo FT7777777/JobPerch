@@ -125,11 +125,22 @@ public enum Net {
 
     /// Deletes cached pages older than the cache lifetime.
     public static func pruneCache() {
-        guard let dir = cacheDir, let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        guard let dir = cacheDir else { return }
+        pruneCache(in: dir)
+    }
+
+    /// Explicit directory permits maintenance off the UI actor without consulting global cache state.
+    public static func pruneCache(in dir: URL, now: Date = Date()) {
+        let fm = FileManager.default
+        guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey]) else { return }
+        let cutoff = now.addingTimeInterval(-detailTTL)
         for f in files {
-            if let m = try? f.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate, Date().timeIntervalSince(m) > detailTTL {
-                try? FileManager.default.removeItem(at: f)
-            }
+            guard let values = try? f.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
+                  values.isRegularFile == true, let modified = values.contentModificationDate, modified < cutoff else { continue }
+            // Recheck metadata in case a concurrent request atomically refreshed the file.
+            guard let current = try? fm.attributesOfItem(atPath: f.path)[.modificationDate] as? Date,
+                  current < cutoff else { continue }
+            try? fm.removeItem(at: f)
         }
     }
 }

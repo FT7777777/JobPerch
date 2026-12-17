@@ -225,7 +225,7 @@ final class AppModel {
     @ObservationIgnored private var lastCompanies: [Company] = []
     @ObservationIgnored private var lastResults: [Job] = []
     private func sameStorage<T>(_ a: [T], _ b: [T]) -> Bool {
-        !a.isEmpty && a.count == b.count && a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
+        a.count == b.count && (a.isEmpty || a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } })
     }
 
     /// Prints how long each part of `reload` takes (for the benchmark).
@@ -238,7 +238,9 @@ final class AppModel {
             print(String(format: "bench: reload part: %@ %.1f ms", what, Date().timeIntervalSince(mark) * 1000)); mark = Date()
         }
         let (c, s, r) = store.read { ($0, $1, $2) }
-        companies = c; state = s; results = r
+        if !sameStorage(companies, c) { companies = c }
+        state = s
+        if !sameStorage(results, r) { results = r }
         lap("read and publish")
         // Only when the companies or jobs changed (most reloads are a click that changes neither).
         if !sameStorage(c, lastCompanies) {
@@ -256,7 +258,8 @@ final class AppModel {
         lap("industries and typical pay")
         reloads += 1
         scheduleRemindersSoon()
-        favoriteSet = Set(s.favoriteCompanies)
+        let updatedFavorites = Set(s.favoriteCompanies)
+        if favoriteSet != updatedFavorites { favoriteSet = updatedFavorites }
         updateDockBadge()
         lap("reminders, favorites, dock badge")
         let h = store.history()
@@ -320,7 +323,8 @@ final class AppModel {
         if hasStatus != st { hasStatus = st }
         let l = scanner.live
         if l.count != live.count { live = l }
-        if !progress.running { reload() }
+        // The scanner's completion callback reloads persisted data once.
+        // Progress notifications only publish progress, not the entire store.
     }
 
     private func startup() async {
@@ -336,7 +340,10 @@ final class AppModel {
         }
         let added = await Catalog.refresh(store)
         if !added.isEmpty { reload(); show("Added \(added.count) companies from the shared list") }
-        Net.pruneCache()
+        let cacheDirectory = store.dir.appendingPathComponent("cache")
+        Task.detached(priority: .utility) {
+            Net.pruneCache(in: cacheDirectory)
+        }
         startAutoSearchTimer()
         maybeAutoSearch()
         if settings.notify { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
@@ -378,6 +385,7 @@ final class AppModel {
 
     private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
+        pullProgress()
         reload()
         if settings.searchDoneSound { play(settings.searchSound) }
         checkAlerts()
@@ -646,9 +654,17 @@ final class AppModel {
     }
 
     func updateDockBadge() {
+        guard let tile = NSApp?.dockTile else { return }
+        guard settings.dockBadge else {
+            if tile.badgeLabel != nil { tile.badgeLabel = nil }
+            return
+        }
         let hidden = state.hidden
-        let n = results.filter { $0.isNew && hidden[$0.id] == nil }.count
-        NSApp?.dockTile.badgeLabel = (settings.dockBadge && n > 0) ? "\(n)" : nil
+        let n = results.reduce(into: 0) { count, job in
+            if job.isNew && hidden[job.id] == nil { count += 1 }
+        }
+        let label = n > 0 ? "\(n)" : nil
+        if tile.badgeLabel != label { tile.badgeLabel = label }
     }
 
     // MARK: saved jobs and favorite companies

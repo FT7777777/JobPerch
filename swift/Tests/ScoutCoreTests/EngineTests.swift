@@ -2,6 +2,26 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testCachePruningPreservesFreshFilesAndDirectories() throws {
+        let fm = FileManager.default
+        let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: directory) }
+        let now = Date()
+        let old = directory.appendingPathComponent("old")
+        let fresh = directory.appendingPathComponent("fresh")
+        let subdirectory = directory.appendingPathComponent("folder")
+        try Data("old".utf8).write(to: old)
+        try Data("fresh".utf8).write(to: fresh)
+        try fm.createDirectory(at: subdirectory, withIntermediateDirectories: true)
+        try fm.setAttributes([.modificationDate: now.addingTimeInterval(-4 * 86400)], ofItemAtPath: old.path)
+        try fm.setAttributes([.modificationDate: now.addingTimeInterval(-4 * 86400)], ofItemAtPath: subdirectory.path)
+        Net.pruneCache(in: directory, now: now)
+        XCTAssertFalse(fm.fileExists(atPath: old.path))
+        XCTAssertTrue(fm.fileExists(atPath: fresh.path))
+        XCTAssertTrue(fm.fileExists(atPath: subdirectory.path))
+    }
+
     func testCacheDigestPreservesExistingFileNames() {
         XCTAssertEqual(Net.cacheDigest(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
         XCTAssertEqual(Net.cacheDigest("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d")
