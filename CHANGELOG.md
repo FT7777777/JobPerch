@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.30 — Dec 16, 2026
+- **Deeper SmartRecruiters employer searches.** Follow the documented offset-based posting API for up to three pages per keyword, prioritizing first-page coverage across keywords and stopping on empty or exhausted results.
+- Bound listing requests to 22 seconds per employer before fetching posting details; retain completed results and stop on rate limits or authorization failures. Slow employers may return incomplete coverage.
+- Added pagination regression tests, including overflow and termination cases. Native compilation and live search validation remain pending.
+
 ## 2.5.29 — Dec 16, 2026
 - **Improved custom keyword matching.** Recognize punctuation-bearing skills such as C++, C# and .NET and match ordinary phrases across spaces and common hyphens.
 - Preserve literal keyword interpretation and whole-word matching, including excluded keywords, rather than treating user-entered text as regular expression syntax.
