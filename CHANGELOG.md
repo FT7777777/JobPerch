@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.43 — Dec 16, 2026
+- Expand UKG employer searches from one page to up to three 100-posting pages, within a bounded request budget.
+- Retain earlier results if a later request fails; stop on repeated or short pages, reject malformed response arrays and deduplicate by posting ID.
+- Add pagination regression tests. Native and live-source validation remain pending.
+
 ## 2.5.42 — Dec 16, 2026
 - Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection.
 - Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations.
