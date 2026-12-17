@@ -111,6 +111,15 @@ func settingsValues(_ st: Settings) -> [String: String] {
 
 private let reTextRemote = Rx(#"(?i)\b(remote|work from home|wfh|telecommute|telework|virtual)\b"#)
 
+/// Visit shallow pages across all unique queries before deeper pages.
+func boardSearchPlan(queries: [String], pages: [Int]) -> [(String, Int)] {
+    var seenQueries = Set<String>()
+    let uniqueQueries = queries.filter { seenQueries.insert($0).inserted }
+    var seenPages = Set<Int>()
+    let uniquePages = pages.filter { seenPages.insert($0).inserted }
+    return uniquePages.flatMap { page in uniqueQueries.map { ($0, page) } }
+}
+
 /// Reads one job board described by `spec`.
 public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) async throws -> [BoardJob] {
     let vals = settingsValues(st)
@@ -124,12 +133,15 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
     var seen = Set<String>()
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
     let deadline = Date().addingTimeInterval(60)
-    queryLoop: for q0 in queries {
+    // Give every query a first-page opportunity before spending the time budget on deeper pages.
+    var finishedQueries = Set<String>()
+    queryLoop: for (q0, page) in boardSearchPlan(queries: queries, pages: pages) {
+        if finishedQueries.contains(q0) { continue }
         if Task.isCancelled { throw CancellationError() }
         let prefix = spec.queryPrefix ?? ""
         let broaden = spec.remoteQueryOnly != true && !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
         let q = broaden ? q0 : prefix + q0
-        for page in pages {
+        do {
             if Task.isCancelled { throw CancellationError() }
             let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
@@ -162,9 +174,10 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 if deadline.timeIntervalSinceNow <= 0 { break queryLoop }
                 // Do not keep hammering a rate-limited or unauthorized board.
                 if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break queryLoop }
-                break
+                finishedQueries.insert(q0)
+                continue queryLoop
             }
-            if items.isEmpty { break }
+            if items.isEmpty { finishedQueries.insert(q0); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
                 var company = str(field(item, spec, "company"))
