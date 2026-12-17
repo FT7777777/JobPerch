@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.47 — Dec 16, 2026
+- Extend the job-board reader to support nested posting arrays in shared source definitions, preserving individual JSON posting objects across wildcard paths.
+- Distinguish malformed collections and invalid array indices from legitimate empty result groups.
+- Add regression tests for nested collections and invalid responses. Native and live-source validation remain pending.
+
 ## 2.5.46 — Dec 16, 2026
 - Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier.
 - Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing.
