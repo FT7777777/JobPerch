@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.21 — Dec 16, 2026
+- **More resilient employer searches.** Workday tries alternative initial queries when an individual keyword request fails. SmartRecruiters preserves successful searches even when another keyword fails, rejects missing posting IDs and prioritizes newer postings.
+- Stop initial requests on authentication and rate-limit failures instead of repeatedly retrying the same endpoint. SmartRecruiters requires readable posting details before accepting a listing, retaining eligibility and scam checks.
+- Added regression coverage for employer endpoint failure handling. Native compilation and live search validation remain pending.
+
 ## 2.5.20 — Dec 16, 2026
 - **Fairer multi-state searches.** Prioritize the primary state and rotate other selected states daily for geographic job-board requests and employer keywords, reducing repeated alphabetical bias when time or query budgets limit coverage.
 - Fix the Swift compiler errors identified in the 2.5.19 Intel build: a shadowed maximum function in employer queries and an overly complex search summary expression.
