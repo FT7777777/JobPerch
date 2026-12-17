@@ -29,6 +29,35 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
     }
 
+    func testBoardDuplicateLocationAndDetails() {
+        var raw = Raw(id: "board:123", title: "Support Specialist")
+        raw.location = "Atlanta, GA"
+        raw.workplace = "hybrid"
+        raw.url = "https://example.com/jobs/123"
+        raw.desc = "Answer customer questions."
+        let first = BoardJob(raw: raw, company: "Acme", source: "Board")
+        raw.desc = "Answer customer questions and maintain customer records."
+        raw.pay = "$25/hour"
+        raw.posted = Date(timeIntervalSince1970: 100)
+        let richer = BoardJob(raw: raw, company: "Acme", source: "Board")
+        XCTAssertTrue(sameBoardPosting(first, richer))
+        let best = preferredBoardPosting(first, richer)
+        XCTAssertEqual(best.raw.id, first.raw.id)
+        XCTAssertEqual(best.raw.desc, richer.raw.desc)
+        XCTAssertEqual(best.raw.pay, richer.raw.pay)
+        XCTAssertEqual(best.raw.posted, richer.raw.posted)
+        raw.location = "Austin, TX"
+        XCTAssertFalse(sameBoardPosting(first, BoardJob(raw: raw, company: "Acme", source: "Board")))
+        var ga = Job(id: "ga", title: "Support Specialist", company: "Acme")
+        ga.workMode = .hybrid
+        ga.location = "Atlanta, GA"
+        ga.followUrl = raw.url
+        var tx = ga
+        tx.id = "tx"
+        tx.location = "Austin, TX"
+        XCTAssertNotEqual(ga.searchIdentityKey, tx.searchIdentityKey)
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
