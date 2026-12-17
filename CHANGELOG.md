@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.77 — Dec 16, 2026
+- Reuse thread-local ISO 8601 formatters for saved jobs, application records and search history instead of recreating them for every date.
+- Parse whole-second timestamps directly while preserving fractional-second and legacy date compatibility.
+- Record company/result save snapshots only after successful atomic writes; retry failed saves and serialize restore with ongoing disk writes.
+- Add date compatibility, concurrent formatting and failed-save retry tests. Native performance measurements pending.
+
 ## 2.5.76 — Dec 16, 2026
 - Read scan progress and live-result revision in one locked snapshot; skip unchanged live arrays and progress publications.
 - Use actual source-array storage identity for the filtered list cache instead of count and endpoint hashes, preserving correctness when different searches have similar results.

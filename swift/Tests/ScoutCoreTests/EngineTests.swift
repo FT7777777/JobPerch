@@ -2,6 +2,35 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testCachedDateCodingPreservesLegacyFormats() throws {
+        let base = try XCTUnwrap(GoDate.parse("2026-12-16T12:00:00Z"))
+        XCTAssertEqual(GoDate.parse("2026-12-16T07:00:00-05:00"), base)
+        let fractional = try XCTUnwrap(GoDate.parse("2026-12-16T12:00:00.123456789Z"))
+        XCTAssertEqual(fractional.timeIntervalSince(base), 0.123, accuracy: 0.001)
+        XCTAssertEqual(GoDate.format(fractional), "2026-12-16T12:00:00.123Z")
+        XCTAssertNil(GoDate.parse("0001-01-01T00:00:00Z"))
+        let dates = onAllCores(200) { _ in GoDate.parse(GoDate.format(fractional)) }
+        XCTAssertTrue(dates.allSatisfy { $0 == fractional })
+    }
+
+    func testFailedResultsWriteIsRetriedWithoutAnotherMutation() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: dir) }
+        let store = Store(dir: dir)
+        let target = dir.appendingPathComponent("results.json")
+        try fm.removeItem(at: target)
+        try fm.createDirectory(at: target, withIntermediateDirectories: false)
+        // A nonempty directory cannot be replaced by an atomic file write.
+        try Data("block".utf8).write(to: target.appendingPathComponent("block"))
+        store.write { _, _, jobs in jobs = [Job(id: "retry", title: "Support Specialist", company: "Example")] }
+        store.persist()
+        try fm.removeItem(at: target)
+        store.persist()
+        let jobs = try JSONDecoder().decode([Job].self, from: Data(contentsOf: target))
+        XCTAssertEqual(jobs.map(\.id), ["retry"])
+    }
+
     func testProgressSnapshotOmitsUnchangedLiveResults() {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

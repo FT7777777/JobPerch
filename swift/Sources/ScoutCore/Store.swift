@@ -289,11 +289,15 @@ public final class Store: @unchecked Sendable {
         }
         guard let st = decoded["state.json"], (try? JSONDecoder().decode(AppState.self, from: st)) != nil else { throw RestoreError.unreadable }
         if let safety = backup() { try? safety.write(to: file("before-restore-backup.json"), options: .atomic) }
-        lock.lock()
+        // Serialize restore against in-flight snapshot writes, using the same
+        // lock order as persist. An older snapshot must not overwrite restored data.
+        writeLock.lock(); defer { writeLock.unlock() }
+        lock.lock(); defer { lock.unlock() }
         for (name, d) in decoded { try? d.write(to: file(name), options: .atomic) }
         historyLock.lock(); historyCache = nil; historyLock.unlock()
+        savedCompanies = nil
+        savedResults = nil
         load()
-        lock.unlock()
     }
 
     /// Adds built-in companies you don't have yet (never ones you removed).
@@ -322,9 +326,8 @@ public final class Store: @unchecked Sendable {
     private struct Snapshot { let companies: [Company]?; let state: AppState; let results: [Job]? }
     /// The arrays as last saved. Holding them keeps their memory, so "same memory as last time" reliably
     /// means "unchanged" (arrays share memory until something changes them), and an unchanged list isn't rewritten.
-    private var savedCompanies: [Company] = []
-    private var savedResults: [Job] = []
-    private var savedOnce = false
+    private var savedCompanies: [Company]?
+    private var savedResults: [Job]?
     private let writeLock = NSLock()
 
     /// What to save (the caller holds `lock`). Instant: arrays are shared, not copied.
@@ -334,20 +337,26 @@ public final class Store: @unchecked Sendable {
         func same<T>(_ a: [T], _ b: [T]) -> Bool {
             a.count == b.count && a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
         }
-        let c = savedOnce && same(_companies, savedCompanies) ? nil : _companies
-        let r = savedOnce && same(_results, savedResults) ? nil : _results
-        savedCompanies = _companies; savedResults = _results; savedOnce = true
+        let c = savedCompanies.map { same(_companies, $0) } == true ? nil : _companies
+        let r = savedResults.map { same(_results, $0) } == true ? nil : _results
         return Snapshot(companies: c, state: _state, results: r)
     }
 
     private func writeSnapshot(_ snap: Snapshot) {
         let enc = JSONEncoder()
-        func put<T: Encodable>(_ v: T, _ name: String) {
-            if let d = try? enc.encode(v) { try? d.write(to: file(name), options: .atomic) }
+        @discardableResult
+        func put<T: Encodable>(_ v: T, _ name: String) -> Bool {
+            do {
+                let d = try enc.encode(v)
+                try d.write(to: file(name), options: .atomic)
+                return true
+            } catch { return false }
         }
-        if let c = snap.companies { put(c, "companies.json") }
+        // The cache records only successfully written arrays, so transient
+        // disk failures cannot suppress subsequent attempts.
+        if let c = snap.companies, put(c, "companies.json") { savedCompanies = c }
         put(snap.state, "state.json")
-        if let r = snap.results { put(r, "results.json") }
+        if let r = snap.results, put(r, "results.json") { savedResults = r }
     }
 
     /// Saves now. The data is only locked for the instant it takes to grab a snapshot; turning it into files

@@ -858,6 +858,19 @@ struct GoDate: Codable {
         var c = e.singleValueContainer()
         try c.encode(date.map { GoDate.format($0) } ?? "0001-01-01T00:00:00Z")
     }
+    // Date coding runs for every posting, application and seen-history entry.
+    // Keep immutable formatter configurations per thread: no shared mutable
+    // formatter and no repeated creation/format-option changes in the hot path.
+    private static func formatter(fractional: Bool) -> ISO8601DateFormatter {
+        let key = fractional ? "JobPerch.GoDate.fractional" : "JobPerch.GoDate.whole"
+        let cache = Thread.current.threadDictionary
+        if let existing = cache[key] as? ISO8601DateFormatter { return existing }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = fractional ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        cache[key] = f
+        return f
+    }
+
     static func parse(_ s: String) -> Date? {
         if s.hasPrefix("0001-01-01") || s.isEmpty { return nil }
         // Trim fractional seconds to milliseconds so ISO8601DateFormatter can read them.
@@ -867,16 +880,13 @@ struct GoDate: Codable {
             let ms = String((frac + "000").prefix(3))
             t = String(t[..<dot]) + "." + ms + String(t[zoneStart...])
         }
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let d = f.date(from: t) { return d }
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: t)
+        // Whole-second timestamps are common in older saved files.
+        if !t.contains("."), let d = formatter(fractional: false).date(from: t) { return d }
+        if let d = formatter(fractional: true).date(from: t) { return d }
+        return formatter(fractional: false).date(from: t)
     }
     static func format(_ d: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.string(from: d)
+        formatter(fractional: true).string(from: d)
     }
 }
 
