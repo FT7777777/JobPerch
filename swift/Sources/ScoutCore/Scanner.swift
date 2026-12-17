@@ -246,12 +246,12 @@ public final class Scanner: @unchecked Sendable {
                  $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with recently checked no-match results)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
 
-        let jobs = Locked([Job]())
+        // A single locked buffer feeds both live results and final processing.
         let add: @Sendable (Job) -> Void = { [self] j in
-            let n = jobs.with { $0.append(j); return $0.count }
-            lock.withLock { _live.append(j) }
-            // Parallel callbacks can arrive out of order; live progress never moves backward.
-            update { $0.found = max($0.found, n) }
+            update { progress in
+                _live.append(j)
+                progress.found = _live.count
+            }
         }
         // Job boards start first (they take longest), then companies, 32 at a time.
         // Companies that found jobs last time go before the rest so results show up sooner.
@@ -269,7 +269,7 @@ public final class Scanner: @unchecked Sendable {
             update { $0.done += 1 }
         }
         let stopped = Task.isCancelled
-        finish(jobs.get, sc: sc, st: st, started: now, companies: enabled.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
+        finish(live, sc: sc, st: st, started: now, companies: enabled.count, boards: boards.count, stopped: stopped, problemsOnly: problemsOnly)
     }
 
     private enum Either { case company(Company), board(SourceSpec) }
@@ -423,12 +423,14 @@ public final class Scanner: @unchecked Sendable {
         var newCount = 0
         store.write { cs, state, results in
             var dedup = Set<String>()
+            var listedNow = Set<String>()
+            final.reserveCapacity(sorted.count)
             for var j in sorted {
                 let key = j.searchIdentityKey
                 if dedup.contains(key) || dedup.contains("id:" + j.id) { continue }
                 let priorSeen = state.seen[j.id]
                 let priorListed = state.firstListed[key]
-                if undatedPostingOutsideWindow(j, previouslySeen: priorSeen, previouslyListed: priorListed, cutoff: sc.cutoff) {
+                if undatedPostingOutsideWindow(j, previouslySeen: priorSeen, previouslyListed: priorListed, cutoff: sc.cutoff, identityKey: key) {
                     filtered["too old", default: 0] += 1
                     continue
                 }
@@ -443,6 +445,7 @@ public final class Scanner: @unchecked Sendable {
                 }
                 // A stale discarded copy must not block another eligible posting.
                 dedup.insert(key); dedup.insert("id:" + j.id)
+                listedNow.insert(key)
                 // The same job at the same company, even when reposted under a new listing: when did it first show up?
                 let first = [state.firstListed[key], state.firstListed[j.listingKey], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
                 state.firstListed[key] = first
@@ -452,7 +455,6 @@ public final class Scanner: @unchecked Sendable {
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.
-            let listedNow = Set(final.map { $0.searchIdentityKey })
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
             let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == searchKey(st)
             if stopped || problemsOnly || (recoverBoards && !issues.isEmpty) {
@@ -615,10 +617,10 @@ func canReuseEmployerNoMatch(_ company: Company, now: Date) -> Bool {
 
 /// A known direct requisition can retain its age when a feed changes IDs.
 /// Do not apply title-only history to different jobs sharing a generic title.
-func undatedPostingOutsideWindow(_ job: Job, previouslySeen: Date?, previouslyListed: Date?, cutoff: Date?) -> Bool {
+func undatedPostingOutsideWindow(_ job: Job, previouslySeen: Date?, previouslyListed: Date?, cutoff: Date?, identityKey: String? = nil) -> Bool {
     guard job.posted == nil, let cutoff else { return false }
     if let previouslySeen, previouslySeen < cutoff { return true }
-    if job.searchIdentityKey.hasPrefix("direct:"), let previouslyListed, previouslyListed < cutoff { return true }
+    if let previouslyListed, previouslyListed < cutoff, (identityKey ?? job.searchIdentityKey).hasPrefix("direct:") { return true }
     return false
 }
 

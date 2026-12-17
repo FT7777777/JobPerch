@@ -2,6 +2,12 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testCacheDigestPreservesExistingFileNames() {
+        XCTAssertEqual(Net.cacheDigest(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
+        XCTAssertEqual(Net.cacheDigest("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d")
+        XCTAssertEqual(Net.cacheDigest("abc").count, 40)
+    }
+
     func testBoardFailureReasonsDoNotExposeCredentials() {
         XCTAssertEqual(boardFailureReason(SkipError()), "API credentials not configured")
         XCTAssertEqual(boardFailureReason(TimeoutError()), "timed out")

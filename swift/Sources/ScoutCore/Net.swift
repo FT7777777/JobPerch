@@ -83,19 +83,33 @@ public enum Net {
 
     static func cacheFile(_ url: String) -> URL? {
         guard let dir = cacheDir else { return nil }
-        let h = Insecure.SHA1.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined()
-        return dir.appendingPathComponent(h)
+        return dir.appendingPathComponent(cacheDigest(url))
+    }
+
+    /// Same SHA-1 filenames as older versions, without 20 separate format calls.
+    static func cacheDigest(_ url: String) -> String {
+        let digits = Array("0123456789abcdef".utf8)
+        var hex: [UInt8] = []
+        hex.reserveCapacity(40)
+        for byte in Insecure.SHA1.hash(data: Data(url.utf8)) {
+            hex.append(digits[Int(byte >> 4)])
+            hex.append(digits[Int(byte & 15)])
+        }
+        return String(decoding: hex, as: UTF8.self)
     }
 
     public static func cachedData(_ url: String, headers: [String: String] = [:], ttl: TimeInterval? = nil) async throws -> Data {
-        if let f = cacheFile(url),
-           let attrs = try? FileManager.default.attributesOfItem(atPath: f.path),
-           let m = attrs[.modificationDate] as? Date, Date().timeIntervalSince(m) < (ttl ?? detailTTL),
-           let d = try? Data(contentsOf: f) {
+        try Task.checkCancellation()
+        let file = cacheFile(url)
+        if let file,
+           let m = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+           Date().timeIntervalSince(m) < (ttl ?? detailTTL),
+           let d = try? Data(contentsOf: file), !d.isEmpty {
             return d
         }
         let d = try await data(url, headers: headers)
-        if let f = cacheFile(url), !d.isEmpty { try? d.write(to: f) }
+        // Atomic replacement prevents concurrent readers seeing a partial file.
+        if let file, !d.isEmpty { try? d.write(to: file, options: .atomic) }
         return d
     }
 
