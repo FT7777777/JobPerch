@@ -125,7 +125,9 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     let vals = settingsValues(st)
     for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
     var queries = spec.queries ?? [""]
-    if queries == ["@terms"] { queries = sc.terms(spec.termsMax ?? 10) }
+    if queries == ["@terms"] {
+        queries = spec.localOnly == true ? sc.localBoardTerms(spec.termsMax ?? 10) : sc.terms(spec.termsMax ?? 10)
+    }
     let pages = spec.pages ?? [1]
     let days = sc.cutoff.map { max(1, Int(sc.now.timeIntervalSince($0) / 86400)) } ?? 30
     var out: [BoardJob] = []
