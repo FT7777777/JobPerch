@@ -12,6 +12,13 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testWorkdayPaginationKeepsFullQueriesInPriorityOrder() {
+        XCTAssertEqual(workdayNextQueries(["remote", "hybrid", "claims", "support"],
+                                         full: ["support", "claims"]), ["claims", "support"])
+        XCTAssertTrue(workdayNextQueries(["remote"], full: []).isEmpty)
+        XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
