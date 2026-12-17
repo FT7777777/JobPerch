@@ -92,6 +92,9 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if loc.isEmpty { loc = "Remote" }
     var j = Job(id: r.id, title: r.title.trimmed, company: company)
     j.workMode = mode
+    if mode == .remote && (scope != "US-wide" || reStateLimit.matches(r.desc) || !statesIn(r.title).isEmpty) {
+        j.eligibleStateCodes = eligibleRemoteStateCodes(location: loc, workplace: r.workplace, title: r.title, description: r.desc)
+    }
     j.scamPts = scam.score
     j.saved = saved; j.category = cat; j.location = shortLocation(loc, state: st.homeState); j.scope = scope; j.pay = pay
     j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: st.homeState), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
