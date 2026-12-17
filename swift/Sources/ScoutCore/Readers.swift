@@ -75,7 +75,7 @@ public final class ScanContext: @unchecked Sendable {
         guard max > 0 else { return [] }
         let general = terms(max)
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
-        let stateTerms = Array(searchStateTerms.prefix(max(2, max / 2)))
+        let stateTerms = Array(searchStateTerms.prefix(Swift.max(2, max / 2)))
         let insertAt = min(3, general.count)
         var seen = Set<String>()
         return Array((Array(general.prefix(insertAt)) + stateTerms + Array(general.dropFirst(insertAt)))
