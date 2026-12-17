@@ -251,6 +251,10 @@ public struct Settings: Codable, Hashable, Sendable {
     public var joobleKey = ""
     public var trustCompanies: [String] = []
     public var homeState = "GA"
+    /// One shared state for remote eligibility and both local work arrangements.
+    public var searchStateName: String {
+        usStates.first(where: { $0.code == homeState })?.name ?? homeState
+    }
     /// While the app is open, search when results are older than this many hours (0 = off).
     public var openSearchHours = 4
     /// Add employers found on job boards to your companies automatically.
