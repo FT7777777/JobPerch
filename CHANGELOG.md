@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.54 — Dec 16, 2026
+- Add a searchable Job types panel beneath the main search controls and reuse it in the filters panel, with all 61 occupations grouped into eight sectors.
+- Match category labels and employer-search aliases; support selected-only display, select/clear visible types, sector-level selection, select/clear all and restore defaults.
+- Preserve actual search preferences, other filters and selected work arrangements; display the selected category count and add regression tests. Native validation remains pending.
+
 ## 2.5.53 — Dec 16, 2026
 - Expand advanced search with six employment-type choices, thirteen required benefit choices and ten schedule options, using any selected employment/schedule and all selected benefits.
 - Add entry-level/no-experience wording, provided-equipment and remote in-person-attendance filters, plus a minimum hourly pay slider up to $100.
