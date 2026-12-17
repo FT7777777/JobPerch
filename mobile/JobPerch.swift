@@ -26,6 +26,7 @@ final class MobileModel {
     var resultRevision = 0
     var results: [Job] = []
     var badges: [Achievement] = []
+    var stats: Stats? 
     var matcher: ResumeMatcher?
 
     init() {
@@ -45,7 +46,9 @@ final class MobileModel {
 
     func refresh(reloadResults: Bool = true) {
         var snapshot = store.state
-        let earned = achievements(&snapshot)
+        let computed = computeStats(snapshot)
+        stats = computed
+        let earned = achievements(&snapshot, stats: computed)
         if !earned.fresh.isEmpty {
             store.write { _, s, _ in s.unlocked = snapshot.unlocked }
             store.persistSoon()
@@ -91,10 +94,11 @@ final class MobileModel {
 }
 
 private enum SectionChoice: String, CaseIterable, Identifiable {
-    case jobs = "Jobs", saved = "Saved", applied = "Applied", badges = "Badges", profile = "Profile"
+    case today = "Today", jobs = "Jobs", saved = "Saved", applied = "Applied", badges = "Badges", profile = "Profile"
     var id: String { rawValue }
     var icon: String {
         switch self {
+        case .today: return "sun.max"
         case .jobs: return "magnifyingglass"
         case .saved: return "bookmark"
         case .applied: return "paperplane"
@@ -107,7 +111,7 @@ private enum SectionChoice: String, CaseIterable, Identifiable {
 private struct MobileHome: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(MobileModel.self) private var model
-    @State private var section: SectionChoice? = .jobs
+    @State private var section: SectionChoice? = .today
 
     var body: some View {
         if width == .regular {
@@ -135,11 +139,135 @@ private struct MobileHome: View {
                     .padding(.horizontal, 12).padding(.vertical, 8)
             }
             switch item {
+            case .today: MobileTodayPage()
             case .profile: ProfilePage()
             case .badges: BadgePage()
             default: JobsPage(section: item)
             }
         }
+    }
+}
+
+private struct MobileTodayPage: View {
+    @Environment(MobileModel.self) private var model
+    var body: some View {
+        let stats = model.stats
+        let goal = model.state.settings.dailyGoal
+        let today = stats?.today ?? 0
+        let key = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
+        let tracked = Array(model.state.tracker.values)
+        let upcoming = tracked.filter { $0.interviewAt.map { $0 >= Date() } ?? false }
+            .sorted { ($0.interviewAt ?? .distantFuture) < ($1.interviewAt ?? .distantFuture) }
+        let offers = tracked.filter { $0.status == "Offer" && $0.offerDeadline != nil }
+            .sorted { ($0.offerDeadline ?? .distantFuture) < ($1.offerDeadline ?? .distantFuture) }
+        let followups = tracked.filter { $0.needsFollowUp() }.sorted { $0.applied < $1.applied }
+        List {
+            Section("Daily application goal") {
+                Text("\(today) of \(goal) applications").font(.title2.bold())
+                if goal > 0 { ProgressView(value: Double(min(today, goal)), total: Double(goal)) }
+                Stepper("Goal: \(goal)", value: Binding(get: { model.state.settings.dailyGoal }, set: { n in
+                    model.change { $0.settings.dailyGoal = n }
+                }), in: 0...50)
+                LabeledContent("This week", value: "\(stats?.week ?? 0)")
+                LabeledContent("Day streak", value: "\(stats?.streak ?? 0)")
+            }
+            Section("Energy check-in") {
+                Picker("How are you feeling?", selection: Binding(get: { model.state.energyLog[key] ?? 0 }, set: { value in
+                    model.change { state in
+                        if value == 0 { state.energyLog.removeValue(forKey: key) }
+                        else { state.energyLog[key] = value }
+                    }
+                })) {
+                    Text("Not recorded").tag(0)
+                    ForEach(1...5, id: \.self) { level in Text(["Fresh", "Good", "Okay", "Tired", "Drained"][level - 1]).tag(level) }
+                }
+            }
+            Section("Coming up") {
+                if upcoming.isEmpty && offers.isEmpty && followups.isEmpty { Text("No upcoming deadlines or follow-ups").foregroundStyle(.secondary) }
+                ForEach(upcoming, id: \.job.id) { entry in
+                    NavigationLink { JobPage(job: entry.job) } label: {
+                        VStack(alignment: .leading) {
+                            Text("Interview · " + entry.job.company)
+                            if let date = entry.interviewAt { Text(date.formatted(date: .abbreviated, time: .shortened)).font(.caption) }
+                        }
+                    }
+                }
+                ForEach(offers, id: \.job.id) { entry in
+                    NavigationLink { JobPage(job: entry.job) } label: {
+                        VStack(alignment: .leading) {
+                            Text("Offer · " + entry.job.company)
+                            if let date = entry.offerDeadline { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption) }
+                        }
+                    }
+                }
+                ForEach(followups, id: \.job.id) { entry in
+                    NavigationLink { JobPage(job: entry.job) } label: { Label("Follow up · " + entry.job.company, systemImage: "arrow.turn.up.right") }
+                }
+            }
+            Section("Tools") {
+                NavigationLink { MobileWeekPage() } label: { Label("Weekly report", systemImage: "chart.bar") }
+                NavigationLink { MobileScamPage() } label: { Label("Check a job or offer", systemImage: "checkmark.shield") }
+            }
+        }.navigationTitle("Today")
+    }
+}
+
+private struct MobileWeekPage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var report: WeekReport?
+    var body: some View {
+        List {
+            if let report {
+                Section { Text(report.headline).font(.headline) }
+                Section("This week") {
+                    LabeledContent("Applications", value: "\(report.applied)")
+                    LabeledContent("Previous week", value: "\(report.appliedBefore)")
+                    LabeledContent("Interviews", value: "\(report.interviews)")
+                    LabeledContent("Offers", value: "\(report.offers)")
+                    LabeledContent("New jobs", value: "\(report.newJobs)")
+                    LabeledContent("Scams blocked", value: "\(report.scamsBlocked)")
+                    LabeledContent("Follow-ups waiting", value: "\(report.followUpsWaiting)")
+                    LabeledContent("Minutes spent", value: "\(report.minutesSpent)")
+                }
+            } else { Text("Preparing weekly report…") }
+        }
+        .navigationTitle("Weekly report")
+        .task {
+            let state = model.state
+            let store = model.store
+            report = await Task.detached(priority: .utility) { weekReport(state, history: store.history()) }.value
+        }
+    }
+}
+
+private struct MobileScamPage: View {
+    @State private var text = ""
+    @State private var company = ""
+    @State private var link = ""
+    @State private var result: JobCheckResult?
+    var body: some View {
+        Form {
+            Section("Job or offer") {
+                TextField("Company (optional)", text: $company)
+                TextField("Application URL (optional)", text: $link).textInputAutocapitalization(.never)
+                TextEditor(text: $text).frame(minHeight: 140)
+                Button("Check for scam signs") { result = checkJob(text: text, link: link, company: company) }
+                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && link.isEmpty)
+            }
+            if let result {
+                Section("Assessment") {
+                    switch result.verdict {
+                    case .empty: Text("Not enough information")
+                    case .clear: Text("No obvious scam signs found")
+                    case .caution: Text("Use caution").foregroundStyle(.orange)
+                    case .danger: Text("High-risk warning").foregroundStyle(.red)
+                    }
+                    ForEach(result.redFlags, id: \.self) { flag in Label(flag, systemImage: "exclamationmark.triangle") }
+                    ForEach(result.goodSigns, id: \.self) { sign in Label(sign, systemImage: "checkmark.circle") }
+                    Text("This is a screening aid, not proof that a job is legitimate.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }.navigationTitle("Scam check")
     }
 }
 

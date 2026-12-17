@@ -489,49 +489,61 @@ func shouldStopEmployerQueries(_ error: Error) -> Bool {
 func employerKeywordPages<T: Sendable>(_ queries: [String], concurrency: Int, deadline: Date,
                                         onStop: (@Sendable () -> Void)? = nil,
                                         fetch: @escaping @Sendable (String) async throws -> [T]) async throws -> [T] {
-    var output: [T] = []
+    var pages: [Int: [T]] = [:]
     var firstError: Error?
-    var successful = false
     var next = 0
-    while next < queries.count {
+    var successful = false
+    // Probe the endpoint sequentially before opening a bounded sliding window.
+    @Sendable func request(_ index: Int) async -> (Int, Result<[T], Error>) {
+        do {
+            try Task.checkCancellation()
+            let remaining = deadline.timeIntervalSinceNow
+            guard remaining > 0 else { throw TimeoutError() }
+            let page = try await withTimeout(min(8, remaining)) { try await fetch(queries[index]) }
+            return (index, .success(page))
+        } catch { return (index, .failure(error)) }
+    }
+    while next < queries.count && !successful && deadline.timeIntervalSinceNow > 0 {
         try Task.checkCancellation()
-        guard deadline.timeIntervalSinceNow > 0 else { break }
-        let count = min(successful ? max(1, concurrency) : 1, queries.count - next)
-        let batch = Array(queries[next..<(next + count)])
-        next += count
-        let replies = await withTaskGroup(of: (Int, Result<[T], Error>).self) { group in
-            for (index, query) in batch.enumerated() {
-                group.addTask {
-                    do {
-                        try Task.checkCancellation()
-                        let remaining = deadline.timeIntervalSinceNow
-                        guard remaining > 0 else { throw TimeoutError() }
-                        let page = try await withTimeout(min(8, remaining)) { try await fetch(query) }
-                        return (index, .success(page))
-                    } catch { return (index, .failure(error)) }
+        let (index, reply) = await request(next)
+        next += 1
+        switch reply {
+        case .success(let rows): pages[index] = rows; successful = true
+        case .failure(let error):
+            if firstError == nil { firstError = error }
+            if shouldStopEmployerQueries(error) { onStop?(); throw error }
+        }
+    }
+    if successful {
+        await withTaskGroup(of: (Int, Result<[T], Error>).self) { group in
+            var halted = false
+            for _ in 0..<min(max(1, concurrency), queries.count - next) {
+                guard deadline.timeIntervalSinceNow > 0, !Task.isCancelled else { break }
+                let index = next
+                next += 1
+                group.addTask { await request(index) }
+            }
+            while let (index, reply) = await group.next() {
+                switch reply {
+                case .success(let rows): pages[index] = rows
+                case .failure(let error):
+                    if shouldStopEmployerQueries(error), !halted {
+                        halted = true
+                        onStop?()
+                        group.cancelAll()
+                    }
+                }
+                if !halted, !Task.isCancelled, next < queries.count, deadline.timeIntervalSinceNow > 0 {
+                    let index = next
+                    next += 1
+                    group.addTask { await request(index) }
                 }
             }
-            var results: [(Int, Result<[T], Error>)] = []
-            for await reply in group {
-                results.append(reply)
-                if case .failure(let error) = reply.1, shouldStopEmployerQueries(error) { group.cancelAll() }
-            }
-            return results.sorted { $0.0 < $1.0 }
         }
-        try Task.checkCancellation()
-        var halted = false
-        for (_, reply) in replies {
-            switch reply {
-            case .success(let page): successful = true; output.append(contentsOf: page)
-            case .failure(let error):
-                if firstError == nil { firstError = error }
-                if shouldStopEmployerQueries(error) { halted = true }
-            }
-        }
-        if halted { onStop?(); break }
     }
+    try Task.checkCancellation()
     if !successful, let firstError { throw firstError }
-    return output
+    return pages.keys.sorted().flatMap { pages[$0] ?? [] }
 }
 
 /// Preserve query priority while paging only searches whose previous page was full.

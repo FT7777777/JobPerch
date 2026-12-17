@@ -2,6 +2,20 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testKeywordSlidingWindowKeepsOriginalOrder() async throws {
+        let completed = Locked([String]())
+        let rows = try await employerKeywordPages(["probe", "slow", "fast", "next"], concurrency: 2,
+                                                    deadline: Date().addingTimeInterval(5)) { query -> [String] in
+            if query == "slow" { try await Task.sleep(nanoseconds: 180_000_000) }
+            completed.with { $0.append(query) }
+            return [query]
+        }
+        XCTAssertEqual(rows, ["probe", "slow", "fast", "next"])
+        XCTAssertEqual(completed.get.first, "probe")
+        XCTAssertTrue((completed.get.firstIndex(of: "next") ?? 4) < (completed.get.firstIndex(of: "slow") ?? 0))
+    }
+
+
     func testBoardTermRotationPreservesBoundAndUniqueTerms() {
         var settings = Settings()
         settings.categories = Categories.all

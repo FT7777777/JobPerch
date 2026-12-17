@@ -349,6 +349,7 @@ public final class Scanner: @unchecked Sendable {
         }
         guard !Task.isCancelled else { return }
         var accepted: [Job] = []
+        let applicationMinutes = applyMinutes(ats)
         var rejectionBatch: [String: Int] = [:]
         defer { mergeRejectionCounts(rejectionBatch) }
         // Checking postings is processor work: do a company's postings on all cores at once, then add them in order.
@@ -360,7 +361,7 @@ public final class Scanner: @unchecked Sendable {
                 noteLeftOut(r, name, ats, why)
                 continue
             }
-            j.source = ats; j.applyVia = ats; j.applyMins = applyMinutes(ats)
+            j.source = ats; j.applyVia = ats; j.applyMins = applicationMinutes
             rate(&j, direct: true, weights: st)
             accepted.append(j)
         }

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.118 — Dec 17, 2026
+- Replace fixed keyword batches with a bounded sliding request window after a successful probe. Preserve query order, deadlines, cancellation and rate-limit stops while filling available slots sooner.
+- Reuse employer application-effort lookup across accepted listings.
+- Add native mobile Today dashboard, daily goals, energy check-in, interview and offer deadlines, follow-ups, weekly report and manual scam screening. Reuse shared stats calculations.
+- Update mobile parity roadmap and add sliding-window regression coverage.
+
 ## 2.5.117 — Dec 17, 2026
 - Bring Mac advanced search controls to iPhone and iPad: date range, speed, sources, scam settings, pay, posting phrases, custom keywords, employment types, benefits and schedules.
 - Document the remaining mobile feature parity and distribution requirements.
