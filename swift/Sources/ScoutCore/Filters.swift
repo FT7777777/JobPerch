@@ -165,7 +165,14 @@ private func parseStateList(_ line: String) -> Set<String>? {
 func eligibleRemoteStateCodes(location: String, workplace: String, title: String, description: String) -> [String] {
     let allowed = explicitEligibleStates(description)
     let excluded = nationwideExcludedStates(description) ?? []
-    return usStates.map(\.code).filter { code in
+    let locationExceptions = nationwideExcludedStates(location)
+    let locationStates = statesIn(location)
+    let candidates = usStates.map(\.code).filter { code in
+        if let locationExceptions { return !locationExceptions.contains(code) }
+        if locationStates.isEmpty || (locationStates.count == 1 && reNationwide.matches(location) && !reLocationOnly.matches(location)) { return true }
+        return locationStates.contains(code)
+    }
+    return candidates.filter { code in
         if let allowed, !allowed.contains(code) { return false }
         if excluded.contains(code) || excludesHomeState(description, state: code) { return false }
         if titleExcludesHome(title, state: code) { return false }
