@@ -66,6 +66,19 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "on-site", "US-tx"))
     }
 
+    func testExplicitStateAllowlists() {
+        XCTAssertEqual(explicitEligibleStates("Eligible states: Texas, Florida and Georgia."), Set(["TX", "FL", "GA"]))
+        XCTAssertEqual(explicitEligibleStates("Applicants must reside in one of the following states: TX, FL."), Set(["TX", "FL"]))
+        XCTAssertNil(explicitEligibleStates("Eligible states vary depending on the business unit."))
+        XCTAssertNil(explicitEligibleStates("Our headquarters are in Texas and Florida."))
+        XCTAssertNil(match([.remote], "remote", "United States", description: "Eligible states: Texas, Florida. Answer customer questions."))
+        let job = match([.remote], "remote", "United States", description: "Eligible states: Texas, Georgia. Answer customer questions.")
+        XCTAssertEqual(job?.scope, "2 eligible states (incl. GA)")
+        XCTAssertNotNil(match([.remote], "remote", "United States", description: "Our headquarters are in Texas and Florida."))
+        XCTAssertTrue(titleExcludesHome("Support Specialist - Texas", state: "GA"))
+        XCTAssertFalse(titleExcludesHome("Support Specialist - Texas", state: "TX"))
+    }
+
     func testCachedJobsFollowSelectedState() {
         var settings = Settings()
         settings.homeState = "GA"
