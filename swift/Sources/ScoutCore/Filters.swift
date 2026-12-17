@@ -47,10 +47,20 @@ private let reNationwide = Rx(#"(?i)(any|all|anywhere in the) (us|u\.s\.|united 
 
 private let reLocationOnly = Rx(#"(?i)\bonly\b"#)
 
+// State abbreviations can be lowercase in city/state pairs or ISO-style regions.
+// Require structured context for lowercase codes so words such as "in", "or" and
+// "me" in descriptions are not interpreted as state abbreviations.
+private let reStructuredStateCode = Rx(#"(?i)(?:\b(?:US|USA)[-_]\s*([a-z]{2})\b|,\s*([a-z]{2})(?=\s*(?:\d{5}(?:-\d{4})?\b|[,;|/)]|$)))"#)
+private let reDistrict = Rx(#"(?i)\bWashington\s*,?\s*D\.?\s*C\.?(?![a-z])"#)
+
+
 /// US state codes mentioned in a location string.
 func statesIn(_ loc: String) -> Set<String> {
     var found = Set<String>()
-    let low = loc.lowercased()
+    let district = reDistrict.matches(loc)
+    if district { found.insert("DC") }
+    let normalized = reDistrict.replace(loc, with: "District of Columbia")
+    let low = normalized.lowercased()
     for (name, re) in stateRes {
         var text = low
         if name == "virginia" { text = text.replacingOccurrences(of: "west virginia", with: "") }
@@ -61,8 +71,14 @@ func statesIn(_ loc: String) -> Set<String> {
     }
     // Split on separators so back-to-back codes like "US-FL | US-MI" are all read.
     let seps = CharacterSet(charactersIn: " ,-/()|;:.")
-    for tok in loc.components(separatedBy: seps) where tok.count == 2 && tok == tok.uppercased() && stateCodes.contains(tok) && tok != "US" {
+    for tok in normalized.components(separatedBy: seps) where tok.count == 2 && tok == tok.uppercased() && stateCodes.contains(tok) && tok != "US" {
         found.insert(tok)
+    }
+    for g in reStructuredStateCode.allGroups(normalized) {
+        for value in g.dropFirst() {
+            let code = value.uppercased()
+            if stateCodes.contains(code) { found.insert(code) }
+        }
     }
     return found
 }
