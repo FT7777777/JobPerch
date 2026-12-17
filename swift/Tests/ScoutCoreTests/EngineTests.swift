@@ -85,6 +85,34 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(try boardResponseItems(J([["id": "one"]]), items: "").count, 1)
     }
 
+    func testSearchCacheRespectsSourceAndFilterChanges() {
+        var settings = Settings()
+        settings.categories = [Cat.service]
+        settings.requirePay = false
+        settings.requireDirectLink = false
+        let original = searchKey(settings)
+        settings.disabledBoards = ["Board"]
+        XCTAssertNotEqual(searchKey(settings), original)
+        settings.disabledBoards = []
+        settings.useFeeds = false
+        XCTAssertNotEqual(searchKey(settings), original)
+        settings.useFeeds = true
+        settings.joobleKey = "secret-test-value"
+        XCTAssertNotEqual(searchKey(settings), original)
+        XCTAssertFalse(searchKey(settings).contains("secret-test-value"))
+        var job = Job(id: "board:1", title: "Customer Service Representative", company: "Acme")
+        job.source = "Board"
+        job.scope = "US-wide"
+        job.location = "United States"
+        job.eligibleStateCodes = ["GA"]
+        XCTAssertTrue(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
+        settings.disabledBoards = ["Board"]
+        XCTAssertFalse(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
+        settings.disabledBoards = []
+        settings.requirePay = true
+        XCTAssertFalse(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
+    }
+
     func testTemporaryBoardRecoveryIsBounded() throws {
         let now = Date(timeIntervalSince1970: 200000)
         var job = Job(id: "board:1", title: "Support Specialist", company: "Acme")
