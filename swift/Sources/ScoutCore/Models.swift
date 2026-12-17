@@ -92,7 +92,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         }
         guard !parts.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty || !items.isEmpty,
               let link = parts.string else { return "title:" + listingKey }
-        return "direct:" + company.trimmed.lowercased() + "|" + link + "|" + workMode.rawValue
+        return "direct:" + company.trimmed.lowercased() + "|" + link + "|" + workMode.rawValue + workLocationKey
     }
     public var scope = ""
     /// Explicit eligibility from the full posting; nil for older records.
