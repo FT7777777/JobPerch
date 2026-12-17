@@ -132,6 +132,7 @@ public final class Scanner: @unchecked Sendable {
     private var _live: [Job] = []
     private var counts: [String: Int] = [:]
     private var boardIssues: [String: String] = [:]
+    private var observedBoardIDs = Set<String>()
     private var left: [LeftOut] = []
     private var rejectedResults = Set<String>()
     private var found: [String: Suggestion] = [:]
@@ -171,7 +172,7 @@ public final class Scanner: @unchecked Sendable {
         lock.lock()
         if _progress.running { lock.unlock(); return false }
         _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
-        _live = []; counts = [:]; boardIssues = [:]; left = []; found = [:]; rejectedResults = []
+        _live = []; counts = [:]; boardIssues = [:]; observedBoardIDs = []; left = []; found = [:]; rejectedResults = []
         // Publish the task while holding the lock, so Stop cannot miss a just-started search.
         task = Task.detached(priority: .userInitiated) { [self] in
             await run(problemsOnly: problemsOnly)
@@ -341,6 +342,7 @@ public final class Scanner: @unchecked Sendable {
             return
         }
         guard !Task.isCancelled else { return }
+        lock.withLock { observedBoardIDs.formUnion(items.map { $0.raw.id }) }
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
@@ -408,7 +410,7 @@ public final class Scanner: @unchecked Sendable {
             if dateA != dateB { return dateA > dateB }
             return a.id < b.id
         }
-        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; lock.unlock()
+        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; let observed = observedBoardIDs; lock.unlock()
         var added: [String] = []
         var final: [Job] = []
         var newCount = 0
@@ -430,6 +432,7 @@ public final class Scanner: @unchecked Sendable {
                 state.firstListed[key] = first
                 j.listedSince = first
                 rate(&j, direct: readers[j.source] != nil, weights: st)   // again, now that it's known how long it's been listed
+                j.lastRetrieved = started
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.
@@ -440,12 +443,14 @@ public final class Scanner: @unchecked Sendable {
                 if (order[a.category] ?? 99) != (order[b.category] ?? 99) { return (order[a.category] ?? 99) < (order[b.category] ?? 99) }
                 return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
             }
-            if stopped || problemsOnly {
+            let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == searchKey(st)
+            if stopped || problemsOnly || (recoverBoards && !issues.isEmpty) {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
                 for job in results where st.workModes.contains(job.workMode) && jobMatchesSearchState(job, settings: st) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
+                    if !stopped && !problemsOnly && !canRecoverBoardJob(job, issues: issues, observed: observed, now: started, cutoff: sc.cutoff) { continue }
                     if let why = cachedResultIssue(job, now: started) {
                         let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"
                         filtered[group, default: 0] += 1
@@ -453,7 +458,13 @@ public final class Scanner: @unchecked Sendable {
                             leftOut.append(LeftOut(title: job.title, company: job.company, url: job.applyURL,
                                                   source: job.source, reason: why))
                         }
-                    } else { retained.append(job) }
+                    } else {
+                        var cached = job
+                        if !stopped && !problemsOnly && !cached.note.contains(cachedBoardNote) {
+                            cached.note = [cached.note, cachedBoardNote].filter { !$0.isEmpty }.joined(separator: ". ")
+                        }
+                        retained.append(cached)
+                    }
                 }
                 final = mergePartialResults(final, previous: retained, rejected: rejected)
             }
@@ -574,6 +585,21 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
                           pay: job.pay, category: job.category)
     if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
     return nil
+}
+
+let cachedBoardNote = "Previously retrieved — source search incomplete; confirm availability"
+
+/// Preserve only recently retrieved, unobserved listings from temporarily
+/// incomplete sources, and never extend the expiry on subsequent failures.
+func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<String>, now: Date, cutoff: Date?) -> Bool {
+    guard let issue = issues[job.source], !observed.contains(job.id),
+          let retrieved = job.lastRetrieved else { return false }
+    let reason = issue.replacingOccurrences(of: "partial: ", with: "")
+    guard ["timed out", "rate limited", "server unavailable", "connection or response error", "search time limit reached", "unexpected response"].contains(reason) else { return false }
+    let age = now.timeIntervalSince(retrieved)
+    guard age >= 0, age <= 86400 else { return false }
+    if let cutoff, let date = job.posted ?? job.firstSeen, date < cutoff { return false }
+    return cachedResultIssue(job, now: now) == nil
 }
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
