@@ -18,6 +18,48 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testStructuredAdvancedSearchFilters() throws {
+        var settings = Settings()
+        let original = searchKey(settings)
+        var job = Job(id: "a", title: "Contact Center Agent", company: "Acme")
+        job.workMode = .remote
+        job.jobType = "Full-time"
+        job.reqs.benefits = ["Health insurance", "Paid training"]
+        job.reqs.schedule = ["Day shift", "Monday–Friday"]
+        job.reqs.experience = ["No experience needed"]
+        job.reqs.setup = ["Equipment provided"]
+        XCTAssertNil(additionalSearchFilterReason(job, settings: settings))
+        settings.searchEmploymentTypes = ["Full-time", "Part-time"]
+        settings.searchRequiredBenefits = ["Health insurance", "Paid training"]
+        settings.searchSchedules = ["Day shift", "Evening shift"]
+        settings.searchEntryLevelOnly = true
+        settings.searchEquipmentProvided = true
+        settings.searchNoInPerson = true
+        XCTAssertNil(additionalSearchFilterReason(job, settings: settings))
+        XCTAssertNotEqual(searchKey(settings), original)
+        job.reqs.benefits = ["Health insurance"]
+        XCTAssertNotNil(additionalSearchFilterReason(job, settings: settings))
+        job.reqs.benefits.append("Paid training")
+        job.reqs.schedule = ["Night shift"]
+        XCTAssertNotNil(additionalSearchFilterReason(job, settings: settings))
+        job.reqs.schedule = ["Day shift"]
+        job.note = "Some in-person time (training or office visits): check the location before applying"
+        XCTAssertNotNil(additionalSearchFilterReason(job, settings: settings))
+        job.note = ""
+        job.jobType = ""
+        XCTAssertNotNil(additionalSearchFilterReason(job, settings: settings))
+        settings.searchEmploymentTypes.append("Not stated")
+        XCTAssertNil(additionalSearchFilterReason(job, settings: settings))
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(decoded.searchEmploymentTypes, settings.searchEmploymentTypes)
+        XCTAssertEqual(decoded.searchRequiredBenefits, settings.searchRequiredBenefits)
+        XCTAssertEqual(decoded.searchSchedules, settings.searchSchedules)
+        XCTAssertTrue(decoded.searchEntryLevelOnly && decoded.searchEquipmentProvided && decoded.searchNoInPerson)
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertTrue(legacy.searchEmploymentTypes.isEmpty && legacy.searchRequiredBenefits.isEmpty && legacy.searchSchedules.isEmpty)
+        XCTAssertFalse(legacy.searchEntryLevelOnly || legacy.searchEquipmentProvided || legacy.searchNoInPerson)
+    }
+
     func testAdvancedPostingSearchParameters() throws {
         var settings = Settings()
         let original = searchKey(settings)
