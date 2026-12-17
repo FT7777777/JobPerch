@@ -207,25 +207,27 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
             let remaining = deadline.timeIntervalSinceNow
             if remaining <= 0 { budgetReached = true; break queryLoop }
             attemptedPages += 1
-            let items: [J]
+            let response: (items: [J], complete: Bool)
             do {
                 // Bound each request by the remaining board budget. Completed pages survive
                 // a slow final request instead of losing the whole board to the outer timeout.
-                items = try await withTimeout(min(20, remaining)) {
+                response = try await withTimeout(min(20, remaining)) {
                     switch spec.kind ?? "json" {
                     case "rss":
-                        return parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
+                        let report = parseRSSReport(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
+                        if !report.complete && report.items.isEmpty { throw ReplyError() }
+                        return report
                     case "post-json":
                         let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: requestSettings, days: days)
                         let obj = try JSONSerialization.jsonObject(with: body)
-                        return try boardResponseItems(await Net.postJSON(u, body: obj, headers: headers), items: spec.items ?? "")
+                        return (try boardResponseItems(await Net.postJSON(u, body: obj, headers: headers), items: spec.items ?? ""), true)
                     default:
                         if URL(string: u)?.host == "jobseveryhour.com" {
                             let data = try await Net.cachedData(u, ttl: 3600)
                             guard let json = J(data: data) else { throw ReplyError() }
-                            return try boardResponseItems(json, items: spec.items ?? "")
+                            return (try boardResponseItems(json, items: spec.items ?? ""), true)
                         }
-                        return try boardResponseItems(await Net.json(u, headers: headers), items: spec.items ?? "")
+                        return (try boardResponseItems(await Net.json(u, headers: headers), items: spec.items ?? ""), true)
                     }
                 }
             } catch {
@@ -237,8 +239,14 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 finishedQueries.insert(queryKey)
                 continue queryLoop
             }
-            successfulPages += 1
-            answeredStates.insert(state)
+            let items = response.items
+            if response.complete {
+                successfulPages += 1
+                answeredStates.insert(state)
+            } else {
+                if firstErr == nil { firstErr = ReplyError() }
+                finishedQueries.insert(queryKey)
+            }
             if items.isEmpty { finishedQueries.insert(queryKey); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
@@ -301,7 +309,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
             }
         }
     }
-    if successfulPages == 0, let e = firstErr { throw e }
+    if successfulPages == 0, out.isEmpty, let e = firstErr { throw e }
     let reason = budgetReached ? "search time limit reached" : firstErr.map(boardFailureReason)
     if let reason {
         let coverage = geographic ? "; \(answeredStates.count)/\(states.count) states answered" : ""
@@ -353,7 +361,9 @@ func boardFailureReason(_ error: Error) -> String {
 
 
 /// Items of an RSS feed as {tag: text} objects.
-func parseRSS(_ data: Data) -> [J] {
+func parseRSS(_ data: Data) -> [J] { parseRSSReport(data).items }
+
+func parseRSSReport(_ data: Data) -> (items: [J], complete: Bool) {
     final class P: NSObject, XMLParserDelegate {
         struct Frame {
             var name: String
@@ -363,6 +373,7 @@ func parseRSS(_ data: Data) -> [J] {
         var cur: [String: String]?
         var stack: [Frame] = []
         var linkPriority = 0
+        var rootName: String?
 
         private func local(_ name: String) -> String {
             String(name.split(separator: ":").last ?? Substring(name))
@@ -381,6 +392,7 @@ func parseRSS(_ data: Data) -> [J] {
         }
         func parser(_ p: XMLParser, didStartElement e: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String] = [:]) {
             let name = local(e)
+            if rootName == nil { rootName = name.lowercased() }
             if cur == nil {
                 guard name == "item" || name == "entry" else { return }
                 cur = [:]; stack = []; linkPriority = 0
@@ -423,7 +435,8 @@ func parseRSS(_ data: Data) -> [J] {
         x.delegate = p
         x.shouldResolveExternalEntities = false
         let ok = x.parse()
-        return (p.items, ok)
+        let recognized = ["rss", "feed", "rdf"].contains(p.rootName ?? "")
+        return (recognized ? p.items : [], ok && recognized)
     }
     // Many job feeds have small XML mistakes (a bare "&", an HTML entity like &nbsp;, a stray control character),
     // which make a strict parser stop partway. Clean those up and try again, then fall back to reading item by item.
@@ -437,7 +450,7 @@ func parseRSS(_ data: Data) -> [J] {
             if loose.count > best.items.count { best = (loose, false) }
         }
     }
-    return best.items.map { item in
+    let items = best.items.map { item in
         var fields = item
         // RSS and Atom publishers use different names for the same basic fields.
         // Keep original values and supply aliases only when a field is absent.
@@ -450,6 +463,7 @@ func parseRSS(_ data: Data) -> [J] {
         }
         return J(fields)
     }
+    return (items, best.ok)
 }
 
 private let reBareAmp = Rx(#"&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)"#)
