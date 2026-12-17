@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.41 — Dec 16, 2026
+- Validate Greenhouse, Lever and Ashby response arrays to distinguish malformed responses from legitimate empty job feeds.
+- Require posting identifiers and application URLs for these sources; recover descriptions from HTML when plain-text descriptions are missing on Lever and Ashby.
+- Add description fallback regression tests. Native and live-source validation remain pending.
+
 ## 2.5.40 — Dec 16, 2026
 - Revisit bounded keyword-based employer searches after one hour instead of six when no matches were returned, including Workday, SmartRecruiters, Oracle, Eightfold and generic careers pages.
 - Invalidate negative cache for these sources at the UTC-day boundary so rotated keyword coverage takes effect on the next search.
