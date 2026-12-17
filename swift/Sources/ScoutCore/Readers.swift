@@ -131,6 +131,7 @@ public final class ScanContext: @unchecked Sendable {
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
         guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
+        if cats.contains(Cat.callCenter), explicitContactCenterTitle.matches(normalizedCategoryTitle(t)) { return Cat.callCenter }
         if let c = categorize(t, includeSenior: senior) {
             if cats.contains(c) { return c }
             // Newly added opt-in specialties must not remove roles that previously
