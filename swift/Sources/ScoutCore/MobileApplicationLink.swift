@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import SafariServices
+import WebKit
 
 private struct ApplicationSafari: UIViewControllerRepresentable {
     let url: URL
@@ -19,10 +20,12 @@ public struct MobileApplicationLink: View {
     let title: String
     let onOpen: (() -> Void)?
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
+    @AppStorage("jobperch.webControls") private var webControls = false
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var showing = false
+    @State private var privateSession = false
     @Environment(\.openURL) private var openURL
 
     public init(_ title: String, url: URL, onOpen: (() -> Void)? = nil) {
@@ -47,6 +50,10 @@ public struct MobileApplicationLink: View {
                 Label(title, systemImage: embedded ? "safari" : "arrow.up.right.square")
             }
             .contextMenu {
+                Button("Open in private session", systemImage: "eye.slash") {
+                    onOpen?()
+                    privateSession = true
+                }
                 if let address = browserHistoryAddress(url) {
                     let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
                     if saved.contains(where: { $0.url == address }) {
@@ -62,20 +69,29 @@ public struct MobileApplicationLink: View {
                 }
                 Button("Open externally") { onOpen?(); openURL(url) }
             }
-            .fullScreenCover(isPresented: $showing) { ApplicationSafari(url: url).ignoresSafeArea() }
+            .fullScreenCover(isPresented: $showing) {
+                if webControls { MobileWebBrowser(url: url, temporary: false) }
+                else { ApplicationSafari(url: url).ignoresSafeArea() }
+            }
+            .fullScreenCover(isPresented: $privateSession) { MobileWebBrowser(url: url, temporary: true) }
         }
     }
 }
 
 public struct MobileBrowserPreferences: View {
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
+    @AppStorage("jobperch.webControls") private var webControls = false
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var query = ""
     @State private var address = ""
+    @AppStorage("jobperch.blockWebTrackers") private var blockTrackers = true
     @State private var period: BrowserHistoryPeriod = .all
     @State private var confirmClear = false
+    @State private var clearWeb = false
+    @State private var clearingWeb = false
+    @State private var clearedWeb = false
     @State private var renameID: String?
     @State private var name = ""
 
@@ -85,6 +101,25 @@ public struct MobileBrowserPreferences: View {
         List {
             Section {
                 Toggle("Open applications in JobPerch", isOn: $embedded)
+                if embedded {
+                    Toggle("Use JobPerch browser controls", isOn: $webControls)
+                    Text("Adds page zoom, Find, bookmarks and site change notices. Uses a separate sign-in session from Safari. Long-press an application link for a temporary session without launch history.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Toggle("Block selected third-party trackers in JobPerch web views", isOn: $blockTrackers)
+                Button(clearingWeb ? "Clearing…" : "Clear JobPerch website data", role: .destructive) { clearWeb = true }
+                    .disabled(clearingWeb)
+                    .confirmationDialog("Sign out of sites and clear cookies and cache in JobPerch web views? Safari and bookmarks are unchanged.", isPresented: $clearWeb, titleVisibility: .visible) {
+                        Button("Clear website data", role: .destructive) {
+                            clearingWeb = true
+                            clearedWeb = false
+                            WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {
+                                clearingWeb = false
+                                clearedWeb = true
+                            }
+                        }
+                    }
+                if clearedWeb { Text("Website data cleared.").font(.caption) }
                 Toggle("Remember opened links", isOn: $remember)
                     .onChange(of: remember) { _, enabled in if !enabled { history = Data() } }
             } footer: {

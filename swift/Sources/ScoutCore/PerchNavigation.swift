@@ -143,3 +143,34 @@ public struct PerchProgressSummary: View {
             .accessibilityValue("\(today) today, daily goal \(goal), \(week) this week, \(streak)-day streak")
     }
 }
+
+public struct TodayAchievementCard: View {
+    let badges: [Achievement]
+    @AppStorage("jobperch.focusBadge") private var focus = ""
+    public init(badges: [Achievement]) { self.badges = badges }
+    public var body: some View {
+        if let badge = todayAchievement(badges, focus: focus) {
+            let earned = badge.unlocked != nil
+            let pinned = badge.id == focus
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label(earned ? "Goal achieved" : pinned ? "Your goal" : "Next achievement",
+                          systemImage: earned ? "checkmark.seal.fill" : "trophy.fill")
+                        .font(.subheadline.bold()).foregroundStyle(.teal)
+                    Spacer()
+                    Button(pinned ? (earned ? "Next goal" : "Unpin") : "Set goal") {
+                        focus = pinned ? "" : badge.id
+                    }.buttonStyle(.borderless)
+                }
+                Text(badge.name).font(.headline)
+                Text(badge.desc).font(.subheadline).foregroundStyle(.secondary)
+                if !earned {
+                    HStack {
+                        ProgressView(value: Double(min(badge.have, badge.goal)), total: Double(max(1, badge.goal)))
+                        Text("\(badge.have) / \(badge.goal)").monospacedDigit().font(.caption.bold())
+                    }
+                }
+            }.padding(.vertical, 4)
+        }
+    }
+}

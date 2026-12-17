@@ -40,6 +40,7 @@ final class MobileModel {
     var progress = ScanProgress()
     var state = AppState()
     var revision = 0
+    var hiddenIDs = Set<String>()
     var newCount = 0
     var resultRevision = 0
     var comparison: [Job] = []
@@ -87,7 +88,14 @@ final class MobileModel {
         state = snapshot
         companies = store.companies
         if profileChanged { matcher = snapshot.resumeProfile.map(ResumeMatcher.init) }
-        if reloadResults { results = store.results; newCount = results.lazy.filter(\.isNew).count }
+        if reloadResults { results = store.results }
+        let hiddenChanged = hiddenIDs != Set(snapshot.hidden.keys)
+        if reloadResults || hiddenChanged {
+            hiddenIDs = Set(snapshot.hidden.keys)
+            newCount = results.reduce(0) { sum, job in
+                sum + (job.isNew && !hiddenIDs.contains(job.id) ? 1 : 0)
+            }
+        }
         if reloadResults || profileChanged { resultRevision += 1 }
         revision += 1
         if updateAlerts { refreshAlerts() }
@@ -409,7 +417,6 @@ private struct DailyPlan: View {
 }
 
 private struct MobileTodayPage: View {
-    @AppStorage("jobperch.focusBadge") private var focus = ""
     @Environment(MobileModel.self) private var model
     var body: some View {
         let stats = model.stats
@@ -473,16 +480,9 @@ private struct MobileTodayPage: View {
             if !model.progress.running && !model.results.isEmpty && (goal == 0 || today < goal) {
                 DailyPlan(limit: goal > 0 ? goal - today : 5, quick: model.state.settings.lowEnergy || (model.state.energyLog[key] ?? 0) >= 4)
             }
-            if let goalBadge = model.badges.first(where: { $0.id == focus }) {
-                Section(goalBadge.unlocked == nil ? "Achievement goal" : "Goal achieved") {
-                    NavigationLink { BadgePage() } label: {
-                        VStack(alignment: .leading) {
-                            Label(goalBadge.name, systemImage: "trophy.fill").font(.headline)
-                            Text(goalBadge.desc).font(.caption)
-                            ProgressView(value: Double(min(goalBadge.have, goalBadge.goal)), total: Double(max(1, goalBadge.goal)))
-                        }
-                    }
-                }
+            Section {
+                TodayAchievementCard(badges: model.badges)
+                NavigationLink { BadgePage() } label: { Label("All achievements", systemImage: "trophy") }
             }
             Section("Tools") {
                 NavigationLink { MobileInsights() } label: { Label("Market insights", systemImage: "chart.line.uptrend.xyaxis") }
@@ -770,11 +770,14 @@ private struct JobsPage: View {
     @State private var showingOptions = false
     var history: HistoryEntry? = nil
     @State private var order = ListingOrder.original
+    @State private var hiddenOnly = false
+    @State private var favoritesOnly = false
     @State private var filters = ResultFilters()
     @State private var newOnly = false
     @State private var hideClosed = false
-    private var refined: Bool { newOnly || hideClosed || minimum > 0 || filters != ResultFilters() || !query.isEmpty }
+    private var refined: Bool { hiddenOnly || favoritesOnly || newOnly || hideClosed || minimum > 0 || filters != ResultFilters() || !query.isEmpty }
     private func clear() {
+        hiddenOnly = false; favoritesOnly = false
         query = ""; minimum = 0; order = .original; filters = ResultFilters(); newOnly = false; hideClosed = false
     }
 
@@ -794,6 +797,10 @@ private struct JobsPage: View {
         let newOnly: Bool
         let hideClosed: Bool
         let minimum: Int
+        let hiddenIDs: Set<String>
+        let hiddenOnly: Bool
+        let favorites: Set<String>?
+        let savedIDs: Set<String>
         let waiting: Bool
     }
 
@@ -816,7 +823,9 @@ private struct JobsPage: View {
             guard let index else { return }
             let found = try await index.results(query: request.query, bestFirst: false, minimum: request.minimum,
                                                 order: request.order, filters: request.filters,
-                                                newOnly: request.newOnly, hideClosed: request.hideClosed)
+                                                newOnly: request.newOnly, hideClosed: request.hideClosed,
+                                                savedIDs: request.savedIDs, hiddenIDs: request.hiddenIDs,
+                                                hiddenOnly: request.hiddenOnly, favorites: request.favorites)
             try Task.checkCancellation()
             lastFilteredQuery = request.query
             rows = found
@@ -840,20 +849,12 @@ private struct JobsPage: View {
             Picker("Sort by", selection: $order) {
                 ForEach(ListingOrder.allCases.filter { $0 != .match || model.matcher != nil }, id: \.self) { Text($0.rawValue).tag($0) }
             }
-            Toggle("Only new jobs", isOn: $newOnly)
-            Toggle("Hide closed jobs", isOn: $hideClosed)
-            Toggle("Pay listed", isOn: $filters.knownPayOnly)
-            Toggle("Direct application link", isOn: $filters.directLinkOnly)
-            Toggle("Entry level", isOn: $filters.entryLevelOnly)
-            Toggle("Equipment provided", isOn: $filters.equipmentProvidedOnly)
-            Picker("Posted within", selection: $filters.postedWithinDays) {
-                Text("Any time").tag(0)
-                ForEach([1,3,7,14,30], id: \.self) { Text("\($0) days").tag($0) }
+            Toggle("Favorite companies only", isOn: $favoritesOnly)
+            if section == .jobs && history == nil {
+                Toggle("Saved jobs only", isOn: $filters.savedOnly)
+                Toggle("Hidden jobs only", isOn: $hiddenOnly)
             }
-            Picker("Minimum hourly pay", selection: $filters.minHourlyPay) {
-                Text("Any").tag(0.0)
-                ForEach([15,20,25,30,40,50], id: \.self) { Text("$\($0)").tag(Double($0)) }
-            }
+            PerchResultControls(filters: $filters, newOnly: $newOnly, hideClosed: $hideClosed)
             Button("Clear filters") { clear() }
             if section == .jobs && history == nil {
                 Button("Search options") { showingOptions = true }
@@ -869,7 +870,10 @@ private struct JobsPage: View {
     var body: some View {
         let waiting = history == nil && section == .jobs && model.progress.running
         let request = Request(revision: section == .jobs ? model.resultRevision : model.revision, query: query,
-                              order: order, filters: filters, newOnly: newOnly, hideClosed: hideClosed, minimum: model.matcher == nil ? 0 : minimum, waiting: waiting)
+                              order: order, filters: filters, newOnly: newOnly, hideClosed: hideClosed, minimum: model.matcher == nil ? 0 : minimum,
+                              hiddenIDs: section == .jobs && history == nil ? model.hiddenIDs : [], hiddenOnly: hiddenOnly,
+                              favorites: favoritesOnly ? Set(model.state.favoriteCompanies) : nil,
+                              savedIDs: filters.savedOnly ? Set(model.state.savedJobs.keys) : [], waiting: waiting)
         Group {
         if waiting {
             SearchWaitingView()
@@ -929,7 +933,15 @@ private struct JobsPage: View {
                 MobileJobCard(job: job, percent: row.percent, showNew: section == .jobs)
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                     .listRowSeparator(.hidden).listRowBackground(Color.clear)
-                .swipeActions {
+                .swipeActions(allowsFullSwipe: false) {
+                    if section == .jobs && history == nil {
+                        Button(hiddenOnly ? "Restore" : "Hide", systemImage: hiddenOnly ? "eye" : "eye.slash") {
+                            model.change { state in
+                                if hiddenOnly { state.hidden[job.id] = nil }
+                                else { state.hidden[job.id] = Date(); state.bump(Counter.hidden) }
+                            }
+                        }.tint(.orange)
+                    }
                     Button(model.state.savedJobs[job.id] == nil ? "Save" : "Unsave") {
                         model.toggleSave(job)
                     }.tint(.teal)

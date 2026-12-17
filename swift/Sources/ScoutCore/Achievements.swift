@@ -600,12 +600,7 @@ public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement
 
 public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievement] {
     let open = badges.filter { $0.unlocked == nil && $0.goal > 0 && $0.have < $0.goal }
-    let sorted = open.sorted { a, b in
-        let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
-        if x != y { return x > y }
-        let leftA = max(0, a.goal - a.have), leftB = max(0, b.goal - b.have)
-        return leftA != leftB ? leftA < leftB : a.id < b.id
-    }
+    let sorted = open.sorted(by: milestonePrecedes)
     // Show a range of goals before repeating the same category.
     guard limit > 0 else { return [] }
     var seen = Set<String>(), selected: [Achievement] = [], extra: [Achievement] = []
@@ -615,4 +610,24 @@ public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievem
         if selected.count == limit { break }
     }
     return selected + extra.prefix(limit - selected.count)
+}
+
+/// A chosen goal stays visible when earned. Otherwise suggest the closest
+/// unfinished milestone and break ties by remaining steps and stable ID.
+public func todayAchievement(_ badges: [Achievement], focus: String) -> Achievement? {
+    if !focus.isEmpty, let pinned = badges.first(where: { $0.id == focus }) { return pinned }
+    var best: Achievement?
+    for candidate in badges where candidate.unlocked == nil && candidate.goal > candidate.have && candidate.goal > 0 {
+        if let current = best {
+            if milestonePrecedes(candidate, current) { best = candidate }
+        } else { best = candidate }
+    }
+    return best
+}
+
+private func milestonePrecedes(_ a: Achievement, _ b: Achievement) -> Bool {
+    let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
+    if x != y { return x > y }
+    let leftA = max(0, a.goal - a.have), leftB = max(0, b.goal - b.have)
+    return leftA != leftB ? leftA < leftB : a.id < b.id
 }

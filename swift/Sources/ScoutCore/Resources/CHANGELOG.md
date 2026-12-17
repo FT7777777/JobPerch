@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.123 — Dec 17, 2026
+- Rate each new listing once after duplicate removal. Keep distinct job routes in application links and reuse normalized fields across repeated search terms.
+- Filter saved results by arrangement, time, pay, rating and deadline. Show before-and-after changes and a pinned-only archive view.
+- Add optional iPhone and iPad WebKit controls for private sessions, zoom, Find, tracker blocking, bookmarks and site change notices. Keep Safari as the default.
+- Hide and restore mobile listings or narrow results to saved jobs and favorite employers. Show a suggested or pinned achievement on Today across all three platforms.
+
 ## 2.5.122 — Dec 17, 2026
 - Turn the Mac sidebar footer into a progress card with Today, résumé, settings and search history shortcuts.
 - Share sidebar groups, icons, company initials and progress across Mac, iPhone and iPad. Add mobile job comparison, favorites, daily picks, market insights, search history and appearance settings.

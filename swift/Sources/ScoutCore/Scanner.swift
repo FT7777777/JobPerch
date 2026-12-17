@@ -368,7 +368,6 @@ public final class Scanner: @unchecked Sendable {
                 continue
             }
             j.source = ats; j.applyVia = ats; j.applyMins = applicationMinutes
-            rate(&j, direct: true, weights: st)
             accepted.append(j)
         }
         let n = accepted.count
@@ -450,7 +449,6 @@ public final class Scanner: @unchecked Sendable {
                 return
             }
             guard !Task.isCancelled else { return }
-            rate(&j, direct: false, weights: st)
             add(j)
         }
     }
@@ -514,7 +512,7 @@ public final class Scanner: @unchecked Sendable {
                                 min(j.firstSeen ?? started, min(j.posted ?? started, started)))
                 state.firstListed[key] = first
                 j.listedSince = first
-                rate(&j, direct: priorities[position].direct, weights: st)   // again, now that it's known how long it's been listed
+                rate(&j, direct: priorities[position].direct, weights: st)   // Only score eligible, unique listings once age is known.
                 j.lastRetrieved = started
                 final.append(j)
             }
@@ -826,8 +824,8 @@ func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<Stri
 
 /// Rank after combining live and retained results, with a stable tie-breaker.
 func rankedSearchResults(_ jobs: [Job]) -> [Job] {
-    let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
     guard jobs.count > 1 else { return jobs }
+    let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
     // Compute expensive keys once per job, not on every sort comparison.
     let keys = jobs.map { job in
         (cached: job.note.contains(cachedBoardNote), stars: job.stars,

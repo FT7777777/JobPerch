@@ -47,7 +47,7 @@ These instructions describe the source on the main branch. Changes can appear he
 1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries.
 2. Start a search. The progress bar and bouncing logo stay visible until results are ready. Pull down to repeat a search using your saved options.
 3. Look for the **NEW** badge. With notifications enabled, a completed scan reports the total and new listings before you filter the list, even when there are zero new jobs. Stopping a scan skips the completion alert.
-4. Use **Filters** to narrow the current results. Search text and filters work locally without another network scan.
+4. Use **Filters** to narrow the current results. Search text and filters work locally without another network scan. On mobile, swipe a job to hide it. Choose **Filters → Hidden jobs only** and swipe again to restore it.
 
 | Try this query | Find |
 | --- | --- |
@@ -61,7 +61,8 @@ These instructions describe the source on the main branch. Changes can appear he
 ## Save a search or follow new jobs
 
 - **Pin search text** to reuse a filter on another list.
-- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, location, work arrangement, pay and closing date. A missing job may simply fall outside your latest filters.
+- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, location, work arrangement, pay and closing date. The **Changed details** and **In both searches** views show the previous and current values. A missing job may simply fall outside your latest filters.
+- In **Saved searches**, choose **View → Pinned only** to find a shortlist. Within a snapshot, filter by work arrangement, application time, pay, rating or deadline. The NEW filter reflects when the snapshot was saved.
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
 
@@ -73,9 +74,11 @@ On iPhone, the bottom shortcuts take you to Today, Jobs, Saved and Applied. Open
 
 ## Applications and progress
 
-Open listings inside JobPerch or in your external browser. Use the checklist to keep track of each application. Record notes and follow-ups, prepare for interviews, export calendar invitations and compare offers. Set a badge goal to keep one achievement and its progress in view.
+Open listings inside JobPerch or in your external browser. Use the checklist to keep track of each application. Record notes and follow-ups, prepare for interviews, export calendar invitations and compare offers. Today suggests the closest unfinished achievement. Tap **Set goal** to keep it in view, or pick another in Achievements. After earning it, **Next goal** returns to suggestions.
 
-Mac also supports scheduled searches, advanced browser session controls and data backups. Mobile uses a Safari view, optional local link history, bookmarks and foreground searches. Data stays separate across devices. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
+On iPhone and iPad, go to **Settings → Application browser and history → Use JobPerch browser controls** for zoom, Find on Page, site change notices, bookmarks and optional tracker blocking. Normal JobPerch web views use their own website data. Clear that data in the same settings screen. Long-press an application link for a private session with temporary website data and no entry in launch history. The default mobile browser is still the Safari view.
+
+Mac also supports scheduled searches, multiple open application windows, downloads and data backups. Mobile searches run in the foreground. Data stays separate across devices. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
 
 ## Privacy and listing quality
 

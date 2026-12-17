@@ -163,13 +163,33 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
               parts.user == nil, parts.password == nil else { return "title:" + listingKey }
         parts.scheme = "https"
         parts.host = host.lowercased()
+        // Some career sites route to the actual requisition after "#".
+        // Retain only job routes and ID fields, never arbitrary auth fragments.
+        let fragment = parts.fragment ?? ""
         parts.fragment = nil
+        if !fragment.isEmpty {
+            let route = fragment.prefix { $0 != "?" && $0 != "&" }
+            let components = route.split(separator: "/")
+            let labels: Set<String> = ["job", "jobs", "jobdetail", "requisition", "position", "vacancy", "opening"]
+            if let index = components.firstIndex(where: { labels.contains($0.lowercased()) }),
+               index + 1 < components.count {
+                parts.fragment = components[index...].joined(separator: "/")
+            }
+            let keys: Set<String> = ["jobid", "job_id", "job", "reqid", "requisitionid", "positionid"]
+            for pair in fragment.split(whereSeparator: { $0 == "?" || $0 == "&" }) {
+                let pieces = pair.split(separator: "=", maxSplits: 1)
+                if pieces.count == 2 && keys.contains(pieces[0].lowercased()) {
+                    parts.fragment = (parts.fragment ?? "") + "?" + pieces[0].lowercased() + "=" + String(pieces[1])
+                    break
+                }
+            }
+        }
         let items = (parts.queryItems ?? []).filter { !Self.searchTrackingParameters.contains($0.name.lowercased()) }
         parts.queryItems = items.isEmpty ? nil : items.sorted {
             if $0.name != $1.name { return $0.name < $1.name }
             return ($0.value ?? "") < ($1.value ?? "")
         }
-        guard !parts.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty || !items.isEmpty,
+        guard !parts.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty || !items.isEmpty || parts.fragment != nil,
               let link = parts.string else { return "title:" + listingKey }
         let employer = company.trimmed.lowercased()
         if direct { return "direct:" + employer + "|" + link + "|" + workMode.rawValue + workLocationKey }

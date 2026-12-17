@@ -311,7 +311,12 @@ public struct JobQuery: Sendable {
             if !choices.isEmpty { terms.append((field, choices, g[1] == "-")) }
         }
         // All clauses are ANDed. Check structured fields before loading large descriptions.
-        if terms.count > 1 { terms.sort { !$0.field.isEmpty && $1.field.isEmpty } }
+        if terms.count > 1 {
+            terms.sort { a, b in
+                if a.field.isEmpty != b.field.isEmpty { return !a.field.isEmpty }
+                return a.field < b.field
+            }
+        }
     }
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
@@ -350,7 +355,16 @@ public struct JobQuery: Sendable {
             if (actual.map { $0 <= rule.value } ?? false) == rule.exclude { return false }
         }
         var full: String?
+        // Terms sharing a scope reuse one normalization per job.
+        var lastField = "", normalized = ""
         for term in terms {
+            func scoped(_ value: String) -> String {
+                if lastField != term.field {
+                    normalized = squashText(value)
+                    lastField = term.field
+                }
+                return normalized
+            }
             func containsChoice(_ value: String) -> Bool {
                 term.choices.contains { value.contains($0) }
             }
@@ -367,12 +381,12 @@ public struct JobQuery: Sendable {
                     default: return false
                     }
                 }
-            case "source": hit = containsChoice(squashText(job.source))
+            case "source": hit = containsChoice(scoped(job.source))
             case "setup": hit = job.reqs.setup.contains { containsChoice(squashText($0)) }
-            case "title": hit = containsChoice(squashText(job.title))
-            case "company": hit = containsChoice(squashText(job.company))
+            case "title": hit = containsChoice(scoped(job.title))
+            case "company": hit = containsChoice(scoped(job.company))
             case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }
-            case "location": hit = containsChoice(squashText(job.location))
+            case "location": hit = containsChoice(scoped(job.location))
             case "benefit": hit = job.reqs.benefits.contains { containsChoice(squashText($0)) }
             case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }
             case "type": hit = containsChoice(squashText(job.jobType)) || containsChoice(squashText(job.category))

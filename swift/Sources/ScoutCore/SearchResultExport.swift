@@ -44,6 +44,60 @@ public enum SearchResultExport {
     }
 }
 
+public struct PerchResultControls: View {
+    @Binding var filters: ResultFilters
+    @Binding var newOnly: Bool
+    @Binding var hideClosed: Bool
+
+    public init(filters: Binding<ResultFilters>, newOnly: Binding<Bool>, hideClosed: Binding<Bool>) {
+        _filters = filters
+        _newOnly = newOnly
+        _hideClosed = hideClosed
+    }
+
+    public var body: some View {
+        Group {
+            Toggle("Only new jobs", isOn: $newOnly)
+            Toggle("Hide closed jobs", isOn: $hideClosed)
+            Toggle("Pay listed", isOn: $filters.knownPayOnly)
+            Toggle("Direct application link", isOn: $filters.directLinkOnly)
+            Toggle("Entry level", isOn: $filters.entryLevelOnly)
+            Toggle("Equipment provided", isOn: $filters.equipmentProvidedOnly)
+            Picker("Posted within", selection: $filters.postedWithinDays) {
+                Text("Any time").tag(0)
+                ForEach([1,3,7,14,30], id: \.self) { Text("\($0) days").tag($0) }
+            }
+            Picker("Minimum hourly pay", selection: $filters.minHourlyPay) {
+                Text("Any").tag(0.0)
+                ForEach([15,20,25,30,40,50], id: \.self) { Text("$\($0)").tag(Double($0)) }
+            }
+        }
+        Menu("Work arrangement") {
+            ForEach(WorkMode.allCases, id: \.self) { mode in
+                Toggle(mode.rawValue, isOn: Binding(get: { filters.detail.workModes.contains(mode.rawValue) }, set: { on in
+                    var detail = filters.detail
+                    detail.workModes.removeAll { $0 == mode.rawValue }
+                    if on { detail.workModes.append(mode.rawValue) }
+                    filters.detail = detail
+                }))
+            }
+            Button("All arrangements") { filters.detail.workModes = [] }
+        }
+        Picker("Application time", selection: $filters.detail.maxApplyMinutes) {
+            Text("Any duration").tag(0)
+            ForEach([5,10,15,30], id: \.self) { Text("Up to \($0) min").tag($0) }
+        }
+        Picker("Minimum rating", selection: $filters.detail.minRating) {
+            Text("Any rating").tag(0.0)
+            ForEach([2,3,4,5,6], id: \.self) { Text("\($0) stars").tag(Double($0)) }
+        }
+        Picker("Closing within", selection: $filters.closingWithinDays) {
+            Text("Any deadline").tag(0)
+            ForEach([1,3,7,14], id: \.self) { Text("\($0) days").tag($0) }
+        }
+    }
+}
+
 public enum SnapshotChange: String, CaseIterable, Sendable {
     case added = "Added"
     case removed = "Missing from this search"
@@ -59,6 +113,20 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
         let known = Set(earlier.jobs.lazy.map(\.id))
         return jobs.filter { !known.contains($0.id) }
+    }
+
+    public static func differences(from old: Job, to job: Job) -> [String] {
+        var changes: [String] = []
+        func record(_ label: String, _ before: String, _ after: String) {
+            changes.append("\(label) · \(before.isEmpty ? "Unlisted" : before) → \(after.isEmpty ? "Unlisted" : after)")
+        }
+        if old.title != job.title { record("Title", old.title, job.title) }
+        if old.location != job.location { record("Location", old.location, job.location) }
+        if old.workMode != job.workMode { record("Arrangement", old.workMode.rawValue, job.workMode.rawValue) }
+        if old.pay != job.pay { record("Pay", old.pay, job.pay) }
+        else if old.payHourly != job.payHourly { record("Rate", hourlyText(old.payHourly), hourlyText(job.payHourly)) }
+        if old.closes != job.closes { record("Deadline", old.closes?.formatted() ?? "", job.closes?.formatted() ?? "") }
+        return changes
     }
 
     public func compare(_ change: SnapshotChange, since earlier: SavedSearchSnapshot) -> [Job] {
@@ -239,6 +307,7 @@ private struct SavedSearchArchiveView: View {
     @State private var renamePresented = false
     @State private var query = ""
     @State private var largestFirst = false
+    @State private var pinnedOnly = false
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
     @State private var loading = true
     private var pinned: Set<UUID> { (try? JSONDecoder().decode(Set<UUID>.self, from: favorites)) ?? [] }
@@ -249,7 +318,7 @@ private struct SavedSearchArchiveView: View {
     }
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
-        let matches = snapshots.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+        let matches = snapshots.filter { (!pinnedOnly || ids.contains($0.id)) && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)) }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
             if largestFirst && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
@@ -265,7 +334,15 @@ private struct SavedSearchArchiveView: View {
                 else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
                 if !snapshots.isEmpty {
-                    Toggle("Largest searches first", isOn: $largestFirst)
+                    HStack {
+                        Text("\(rows.count) of \(snapshots.count) searches").font(.subheadline.bold())
+                        Spacer()
+                        Menu {
+                            Toggle("Pinned only", isOn: $pinnedOnly)
+                            Toggle("Largest searches first", isOn: $largestFirst)
+                        } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
+                    }
+                    .buttonStyle(.borderless)
                     if rows.isEmpty { Text("No matching saved searches").foregroundStyle(.secondary) }
                 }
                 ForEach(rows) { snapshot in
@@ -347,6 +424,9 @@ private struct SavedSearchDetail: View {
     @State private var change = SnapshotChange.added
     @State private var order = ListingOrder.original
     @State private var hideClosed = false
+    @State private var filters = ResultFilters()
+    @State private var newOnly = false
+    @State private var previous: [String: Job] = [:]
     @State private var total = 0
     @State private var matches: [Job] = []
     private struct Request: Equatable {
@@ -354,6 +434,8 @@ private struct SavedSearchDetail: View {
         let change: SnapshotChange
         let order: ListingOrder
         let hideClosed: Bool
+        let filters: ResultFilters
+        let newOnly: Bool
         let query: String
     }
     @State private var published: Request?
@@ -369,24 +451,30 @@ private struct SavedSearchDetail: View {
             if index == nil || indexedBaseline != request.baseline || indexedChange != request.change {
                 let prior = earlier.first { $0.id == request.baseline }
                 let current = snapshot
-                let source = await Task.detached(priority: .userInitiated) {
-                    prior.map { current.compare(request.change, since: $0) } ?? current.jobs
+                let (source, originals) = await Task.detached(priority: .userInitiated) {
+                    let jobs = prior.map { current.compare(request.change, since: $0) } ?? current.jobs
+                    var originals: [String: Job] = [:]
+                    if let prior, request.change == .updated || request.change == .retained {
+                        for job in prior.jobs where originals[job.id] == nil { originals[job.id] = job }
+                    }
+                    return (jobs, originals)
                 }.value
                 try Task.checkCancellation()
                 index = JobResultIndex(source, profile: nil)
+                previous = originals
                 total = source.count
                 indexedChange = request.change
                 indexedBaseline = request.baseline
             }
             guard let index else { return }
-            let rows = try await index.results(query: request.query, bestFirst: false, order: request.order, hideClosed: request.hideClosed)
+            let rows = try await index.results(query: request.query, bestFirst: false, order: request.order, filters: request.filters, newOnly: request.newOnly, hideClosed: request.hideClosed)
             try Task.checkCancellation()
             matches = rows.map(\.job)
             published = request
         } catch is CancellationError {} catch { self.error = error.localizedDescription }
     }
     var body: some View {
-        let request = Request(baseline: baseline, change: change, order: order, hideClosed: hideClosed, query: query)
+        let request = Request(baseline: baseline, change: change, order: order, hideClosed: hideClosed, filters: filters, newOnly: newOnly, query: query)
         let jobs = published == request ? matches : []
         List {
             if !earlier.isEmpty {
@@ -409,7 +497,10 @@ private struct SavedSearchDetail: View {
                     Picker("Order", selection: $order) {
                         ForEach(ListingOrder.allCases.filter { $0 != .match }, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                    Toggle("Hide closed jobs", isOn: $hideClosed)
+                    PerchResultControls(filters: $filters, newOnly: $newOnly, hideClosed: $hideClosed)
+                    Button("Clear filters") {
+                        query = ""; newOnly = false; hideClosed = false; order = .original; filters = ResultFilters()
+                    }
                 }
             }
             if published != request { ProgressView("Filtering saved jobs…") }
@@ -419,6 +510,11 @@ private struct SavedSearchDetail: View {
             ForEach(jobs.indices, id: \.self) { index in
                 let job = jobs[index]
                 VStack(alignment: .leading, spacing: 4) {
+                    if let old = previous[job.id] {
+                        ForEach(SavedSearchSnapshot.differences(from: old, to: job), id: \.self) { difference in
+                            Label(difference, systemImage: "arrow.left.arrow.right").font(.caption).foregroundStyle(.tint)
+                        }
+                    }
                     if job.isNew { Label("New when saved", systemImage: "sparkles").font(.caption.bold()).foregroundStyle(.teal) }
                     Text(job.title).font(.headline)
                     Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)

@@ -95,7 +95,8 @@ public actor JobResultIndex {
     public func results(query: String, bestFirst: Bool, minimum: Int = 0,
                         order: ListingOrder = .original, filters: ResultFilters = ResultFilters(),
                         newOnly: Bool = false, hideClosed: Bool = false,
-                        savedIDs: Set<String> = [], now: Date = Date()) throws -> [Row] {
+                        savedIDs: Set<String> = [], hiddenIDs: Set<String> = [],
+                        hiddenOnly: Bool = false, favorites: Set<String>? = nil, now: Date = Date()) throws -> [Row] {
         try Task.checkCancellation()
         // Reuse the prior selection on backspace or when toggling a shortcut.
         // Date-dependent queries never enter either cache.
@@ -140,6 +141,8 @@ public actor JobResultIndex {
         for i in positions {
             try Task.checkCancellation()
             let job = jobs[i]
+            if hiddenIDs.contains(job.id) != hiddenOnly { continue }
+            if let favorites, !favorites.contains(job.company.trimmingCharacters(in: .whitespaces).lowercased()) { continue }
             if newOnly && !job.isNew { continue }
             if hideClosed && (job.closes ?? .distantFuture) < now { continue }
             if refining && !filters.matches(job, isSaved: filters.savedOnly && savedIDs.contains(job.id), now: now) { continue }

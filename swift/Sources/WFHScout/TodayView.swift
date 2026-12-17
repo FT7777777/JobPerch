@@ -17,6 +17,7 @@ struct TodayView: View {
                 quickActions(freshCount: fresh.count)
                 EnergyCheckIn().padding(14).glassCard()
                 urgent
+                TodayAchievementCard(badges: model.achievements).padding(14).glassCard()
                 planCard(plan)
                 if !best.isEmpty { newJobs(best, total: fresh.count) }
                 searchCard

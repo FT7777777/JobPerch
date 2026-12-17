@@ -71,3 +71,55 @@ final class PerchParityTests: XCTestCase {
         XCTAssertNotNil(achievements(&state).all.first { $0.id == "favoritejournal-1" }?.unlocked)
     }
 }
+
+extension PerchParityTests {
+    func testHashRoutingRetainsJobIDsAndIgnoresPageAnchors() {
+        var job = Job(id: "1", title: "Specialist", company: "Example")
+        func identity(_ suffix: String) -> String {
+            job.followUrl = "https://careers.example.com/" + suffix
+            return job.searchIdentityKey
+        }
+        XCTAssertNotEqual(identity("#/jobs/123"), identity("#/jobs/124"))
+        XCTAssertNotEqual(identity("#?jobId=A"), identity("#?jobId=B"))
+        XCTAssertEqual(identity("jobs/1#apply"), identity("jobs/1#description"))
+        XCTAssertEqual(identity("#/jobs/123?utm_source=board"), identity("#/jobs/123"))
+        XCTAssertFalse(identity("#access_token=EXAMPLE").contains("EXAMPLE"))
+    }
+
+    func testScopedKeywordsAndVisibility() async throws {
+        let a = Job(id: "a", title: "Customer Support Agent", company: "Example")
+        let b = Job(id: "b", title: "Support Manager", company: "Other")
+        let index = JobResultIndex([a, b], profile: nil)
+        let scoped = try await index.results(query: "title:support title:agent company:example", bestFirst: false)
+        XCTAssertEqual(scoped.map(\.id), ["a"])
+        let active = try await index.results(query: "support", bestFirst: false, hiddenIDs: ["a"])
+        XCTAssertEqual(active.map(\.id), ["b"])
+        let hidden = try await index.results(query: "support", bestFirst: false, hiddenIDs: ["a"], hiddenOnly: true, favorites: ["example"])
+        XCTAssertEqual(hidden.map(\.id), ["a"])
+        let empty = try await index.results(query: "support", bestFirst: false, favorites: [])
+        XCTAssertTrue(empty.isEmpty)
+    }
+
+    func testSnapshotDescribesOnlyRealChanges() {
+        let job = Job(id: "a", title: "Agent", company: "Example")
+        var revised = job
+        revised.isNew = true
+        XCTAssertTrue(SavedSearchSnapshot.differences(from: job, to: revised).isEmpty)
+        revised.workMode = .hybrid
+        revised.pay = "$23/hour"
+        let changes = SavedSearchSnapshot.differences(from: job, to: revised)
+        XCTAssertEqual(changes.count, 2)
+        XCTAssertTrue(changes.contains { $0.contains("Remote → Hybrid") })
+        XCTAssertTrue(changes.contains { $0.contains("$23/hour") })
+    }
+
+    func testTodayGoalRespectsPinEvenAfterEarning() {
+        let a = Achievement(id: "a", icon: "star", name: "A", desc: "", goal: 5, have: 4, unlocked: nil)
+        let b = Achievement(id: "b", icon: "star", name: "B", desc: "", goal: 2, have: 1, unlocked: nil)
+        let c = Achievement(id: "c", icon: "star", name: "C", desc: "", goal: 1, have: 1, unlocked: Date())
+        XCTAssertEqual(todayAchievement([b, a, c], focus: "missing"), a)
+        XCTAssertEqual(todayAchievement([a, b, c], focus: "b"), b)
+        XCTAssertEqual(todayAchievement([a, b, c], focus: "c"), c)
+        XCTAssertNil(todayAchievement([c], focus: ""))
+    }
+}
