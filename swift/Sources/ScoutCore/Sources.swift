@@ -81,6 +81,30 @@ private func fill(_ t: String, q: String, page: Int, settings: Settings, days: I
     return s
 }
 
+/// JSON body templates contain string placeholders. Escape the values without changing the JSON structure.
+func boardBody(_ template: String, q: String, page: Int, settings: Settings, days: Int) throws -> Data {
+    func escaped(_ value: String) throws -> String {
+        let data = try JSONEncoder().encode(value)
+        return String(String(decoding: data, as: UTF8.self).dropFirst().dropLast())
+    }
+    var values = ["q": q, "state": Home.name, "page": String(page), "days": String(days)]
+    for (key, value) in settingsValues(settings) { values["setting:" + key] = value }
+    // Split the original template into placeholders so substituted text is never interpreted again.
+    let pattern = try NSRegularExpression(pattern: #"\{(q|state|page|days|setting:[A-Za-z0-9]+)\}"#)
+    var result = ""
+    var cursor = template.startIndex
+    for match in pattern.matches(in: template, range: NSRange(template.startIndex..., in: template)) {
+        guard let whole = Range(match.range, in: template), let key = Range(match.range(at: 1), in: template) else { continue }
+        result += String(template[cursor..<whole.lowerBound])
+        result += try escaped(values[String(template[key])] ?? "")
+        cursor = whole.upperBound
+    }
+    result += String(template[cursor...])
+    let data = Data(result.utf8)
+    guard (try JSONSerialization.jsonObject(with: data)) is [String: Any] else { throw ReplyError() }
+    return data
+}
+
 func settingsValues(_ st: Settings) -> [String: String] {
     ["usajobsKey": st.usajobsKey, "usajobsEmail": st.usajobsEmail, "adzunaId": st.adzunaId, "adzunaKey": st.adzunaKey, "joobleKey": st.joobleKey]
 }
@@ -120,8 +144,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                     case "rss":
                         return parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
                     case "post-json":
-                        let b = fill(spec.body ?? "{}", q: q, page: page, settings: st, days: days, encode: false)
-                        guard let obj = try? JSONSerialization.jsonObject(with: Data(b.utf8)) else { throw ReplyError() }
+                        let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: st, days: days)
+                        let obj = try JSONSerialization.jsonObject(with: body)
                         return path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
                     default:
                         if URL(string: u)?.host == "jobseveryhour.com" {
