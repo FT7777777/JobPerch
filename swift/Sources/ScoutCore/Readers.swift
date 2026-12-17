@@ -43,6 +43,8 @@ public final class ScanContext: @unchecked Sendable {
     let words: [String]
     private let generalTerms: [String]
     private let localTerms: [String]
+    private let customTerms: Set<String>
+    private let arrangementTerms: Set<String>
     let trustedEmployerNames: Set<String>
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
@@ -75,6 +77,7 @@ public final class ScanContext: @unchecked Sendable {
         let selected = categoryOrder.compactMap { name in catDefs.first { $0.name == name } }
         let depth = selected.map { $0.terms.count }.max() ?? 0
         var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
+        customTerms = Set(ordered.map { $0.lowercased() })
         // Preserve the canonical first term for the four core occupations.
         // For broad searches, rotate the aliases of other selected categories
         // so a capped API can discover alternate employer wording over time.
@@ -97,6 +100,7 @@ public final class ScanContext: @unchecked Sendable {
         generalTerms = (arrangements + roleWords + (st.workModes.contains(.remote) ? ["work from home"] : []))
             .filter { generalSeen.insert($0.lowercased()).inserted }
         let generic = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
+        arrangementTerms = generic
         localTerms = roleWords.filter { !generic.contains($0.lowercased()) }
     }
 
@@ -110,6 +114,37 @@ public final class ScanContext: @unchecked Sendable {
     func localBoardTerms(_ max: Int) -> [String] {
         guard max > 0 else { return [] }
         return Array(localTerms.prefix(max))
+    }
+
+    /// For broad selections, distribute secondary role keywords across boards
+    /// instead of using the same truncated prefix on every endpoint. Explicit
+    /// keywords and the first two ordinary role terms remain prioritized.
+    func boardTerms(_ max: Int, source: String, local: Bool) -> [String] {
+        guard max > 0 else { return [] }
+        let all = local ? localTerms : generalTerms
+        guard cats.count > 8, all.count > max else { return Array(all.prefix(max)) }
+        var anchorEnd = 0
+        var roles = 0
+        for term in all {
+            let lower = term.lowercased()
+            if customTerms.contains(lower) || arrangementTerms.contains(lower) {
+                anchorEnd += 1
+            } else if roles < 2 {
+                roles += 1
+                anchorEnd += 1
+            } else { break }
+        }
+        let prefix = all.prefix(anchorEnd)
+        guard prefix.count < max else { return Array(prefix.prefix(max)) }
+        let tail = Array(all.dropFirst(anchorEnd))
+        guard !tail.isEmpty else { return Array(prefix) }
+        // Stable across processes; Swift's randomized hashValue is unsuitable.
+        let seed = source.lowercased().utf8.reduce(UInt64(14695981039346656037)) {
+            ($0 ^ UInt64($1)) &* 1099511628211
+        }
+        let offset = Int(seed % UInt64(tail.count))
+        let rotated = tail.dropFirst(offset) + tail.prefix(offset)
+        return Array((Array(prefix) + rotated).prefix(max))
     }
 
     /// Employer APIs often have no separate state filter. Supplement ordinary

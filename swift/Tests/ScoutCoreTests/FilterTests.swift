@@ -255,6 +255,34 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(ScanContext(settings: settings, now: Date(timeIntervalSince1970: 86400)).localBoardTerms(1), ["custom role"])
     }
 
+    func testBroadBoardCoverageVariesBySourceAndKeepsCustomTerms() {
+        var settings = Settings()
+        settings.categories = Categories.all
+        settings.extraKeywords = ["my custom role"]
+        let sc = ScanContext(settings: settings, now: Date(timeIntervalSince1970: 0))
+        let lists = (0..<24).map { sc.boardTerms(8, source: "Board \($0)", local: true) }
+        for list in lists {
+            XCTAssertEqual(list.count, 8)
+            XCTAssertEqual(Array(list.prefix(3)), Array(sc.localBoardTerms(3)))
+            XCTAssertEqual(Set(list.map { $0.lowercased() }).count, list.count)
+        }
+        XCTAssertGreaterThan(Set(lists.flatMap { $0 }).count, 8)
+        XCTAssertEqual(lists[0], sc.boardTerms(8, source: "Board 0", local: true))
+        XCTAssertTrue(sc.boardTerms(0, source: "Board", local: true).isEmpty)
+        settings.categories = [Cat.data, Cat.service]
+        let narrow = ScanContext(settings: settings)
+        XCTAssertEqual(narrow.boardTerms(6, source: "Board", local: true), narrow.localBoardTerms(6))
+    }
+
+    func testPrimaryStatePriorityInvalidatesSearchCache() {
+        var settings = Settings()
+        settings.selectedStates = ["GA", "TX"]
+        settings.homeState = "GA"
+        let key = searchKey(settings)
+        settings.homeState = "TX"
+        XCTAssertNotEqual(searchKey(settings), key)
+    }
+
     func testBroadSearchRotatesAliasesAndCacheKeysAreUnambiguous() {
         var settings = Settings()
         settings.categories = Categories.all

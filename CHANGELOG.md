@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.72 — Dec 16, 2026
+- Distribute secondary role keywords across keyword-based job boards for broad category selections, preserving custom keywords, core roles and each source's query budget.
+- Keep query ordering stable for narrow searches and deterministic for each board.
+- Invalidate search reuse when the primary state changes, even if the selected state set stays the same.
+- Add regression tests for diversified coverage and primary-state cache invalidation. Native validation pending.
+
 ## 2.5.71 — Dec 16, 2026
 - Further reduce pull-to-search sensitivity across all enabled presets. Default now requires 800 precise scroll units, 550 ms and six positive events; Extra firm requires 1100 units, 750 ms and eight events.
 - Delay the progress indicator and prevent idle events or momentum from arming a refresh after a quick flick.

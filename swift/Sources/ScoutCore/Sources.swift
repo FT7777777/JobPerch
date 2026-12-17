@@ -171,7 +171,7 @@ func stateBoardSearchPlan(queries: [String], pages: [Int], states: [String]) -> 
 func sourceSearchQueries(_ spec: SourceSpec, _ sc: ScanContext) -> [String] {
     let fixed = spec.queries ?? [""]
     if fixed == ["@terms"] {
-        return spec.localOnly == true ? sc.localBoardTerms(spec.termsMax ?? 10) : sc.terms(spec.termsMax ?? 10)
+        return sc.boardTerms(spec.termsMax ?? 10, source: spec.name, local: spec.localOnly == true)
     }
     let isFederal = (spec.name == "USAJOBS" || spec.name == "USAJOBS (local)") &&
         spec.url.hasPrefix("https://data.usajobs.gov/api/search?") && spec.url.contains("Keyword={q}")
@@ -180,7 +180,7 @@ func sourceSearchQueries(_ spec: SourceSpec, _ sc: ScanContext) -> [String] {
     let isRemotive = spec.name == "Remotive" &&
         spec.url == "https://remotive.com/api/remote-jobs?{q}" && spec.rawQueries == true
     guard isFederal || isHimalayas || isRemotive else { return fixed }
-    let terms = sc.localBoardTerms(spec.termsMax ?? 12)
+    let terms = sc.boardTerms(spec.termsMax ?? 12, source: spec.name, local: true)
     let expanded = isRemotive ? terms.map {
         "search=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
     } : terms

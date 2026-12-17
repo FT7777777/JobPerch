@@ -775,7 +775,7 @@ func searchKey(_ s: Settings) -> String {
     func packed(_ values: [String]) -> String {
         values.map { "\($0.utf8.count):\($0)" }.joined(separator: "|")
     }
-    let filters = [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+    let filters = [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
                    packed(s.extraKeywords), packed(s.excludeWords), packed(s.trustCompanies.sorted()), s.scamLevel, "\(s.requireDirectLink)"]
     // Only credential availability is recorded; never persist API keys here.
     let sources = ["\(s.useSaved)", "\(s.useFeeds)", "\(s.useCatalog)", s.disabledBoards.sorted().joined(separator: ","),
