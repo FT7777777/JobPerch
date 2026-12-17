@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.23 — Dec 16, 2026
+- **Broader keyword coverage.** Himalayas, Remotive and both USAJOBS searches now prioritize selected job categories and custom keywords ahead of their fixed defaults. Preserve existing query formats and safely encode free-text searches.
+- Leave category-only boards unchanged and retain shared multi-state targeting, request budgets and credential requirements.
+- Added regression coverage for custom search terms and encoded punctuation. Native compilation and live search validation remain pending.
+
 ## 2.5.22 — Dec 16, 2026
 - **More complete job-board results.** Retain different location variants when boards reuse a posting ID. For matching copies, retain the original ID, prefer a more detailed description and fill missing pay and posting dates.
 - Preserve distinct local locations when employer application links are identical, avoiding loss of hybrid and on-site openings across selected states.
