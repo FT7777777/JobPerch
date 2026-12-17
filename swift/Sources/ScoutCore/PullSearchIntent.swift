@@ -3,8 +3,8 @@ import Foundation
 /// Deliberate Safari-style pull-to-refresh intent, independent of AppKit.
 /// Raw precise scroll deltas are accumulated only during a new top-edge gesture.
 public struct PullSearchIntent {
-    public static let threshold = 180.0
-    public static let feedbackStart = 24.0
+    public static let threshold = 320.0
+    public static let feedbackStart = 64.0
     public private(set) var active = false
     private var distance = 0.0
 
