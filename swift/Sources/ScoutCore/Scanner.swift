@@ -54,7 +54,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
         scope = region
     } else {
         guard statesIn(loc).contains(st.homeState) else { return (nil, "not open to your state") }
-        scope = Home.name
+        scope = st.searchStateName
     }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
@@ -408,7 +408,7 @@ public final class Scanner: @unchecked Sendable {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
-                for job in results where st.workModes.contains(job.workMode) && (job.workMode == .remote || job.scope == Home.name) {
+                for job in results where st.workModes.contains(job.workMode) && (job.workMode == .remote || job.scope == st.searchStateName) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if let why = cachedResultIssue(job, now: started) {
                         let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"
