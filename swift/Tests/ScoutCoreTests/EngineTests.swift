@@ -29,6 +29,23 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
     }
 
+    func testSeparateBoardRequisitionsWithSameTitle() {
+        var first = Job(id: "board:1", title: "Support Specialist", company: "Acme")
+        first.source = "Board"
+        first.url = "https://example.com/jobs/123?utm_source=feed"
+        var second = first
+        second.id = "board:2"
+        second.url = "https://example.com/jobs/456"
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        second.url = "https://example.com/jobs/123?utm_source=other"
+        XCTAssertEqual(first.searchIdentityKey, second.searchIdentityKey)
+        second.source = "Other Board"
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        first.followUrl = "https://employer.example.com/jobs/123"
+        second.followUrl = first.followUrl
+        XCTAssertEqual(first.searchIdentityKey, second.searchIdentityKey)
+    }
+
     func testBoardDuplicateLocationAndDetails() {
         var raw = Raw(id: "board:123", title: "Support Specialist")
         raw.location = "Atlanta, GA"
