@@ -76,7 +76,8 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
 @Sendable func readSmartRecruiters(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let co = lastPathPart(link)
     var seen: [String: J] = [:]
-    for q in sc.terms(16) {
+    for q in sc.employerTerms(16) {
+        if Task.isCancelled { throw CancellationError() }
         do {
             let res = try await Net.json("https://api.smartrecruiters.com/v1/companies/\(co)/postings?limit=100&q=\(esc(q))")
             for c in res["content"].array { seen[c["id"].string] = c }
