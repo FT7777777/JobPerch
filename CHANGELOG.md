@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.38 — Dec 16, 2026
+- Rank search results after combining fresh and retained postings, favoring freshly retrieved results over explicitly marked incomplete-source cached copies.
+- Use first-seen date when posting date is unavailable and stable listing identifiers for otherwise equal results.
+- Add regression tests for deterministic ordering. Native validation remains pending; custom UI sort options are unchanged.
+
 ## 2.5.37 — Dec 16, 2026
 - Preserve distinct board-only postings with identical employer and title when their listing links differ, rather than collapsing them based on title alone.
 - Continue merging copies with the same verified direct application link and ignore known URL tracking parameters. Separate unverified board copies may remain visible.
