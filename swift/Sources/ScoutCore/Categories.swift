@@ -204,6 +204,37 @@ public enum Categories {
     /// Display order: the original four first, then the rest.
     public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical, Cat.retail, Cat.food, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.security, Cat.driving, Cat.hospitality, Cat.personalCare, Cat.caregiving, Cat.labScience, Cat.childcare, Cat.automotive, Cat.publicSafety, Cat.agriculture, Cat.library, Cat.nonprofit, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.ecommerce, Cat.customerSuccess, Cat.technicalWriting, Cat.mediaProduction, Cat.gaming, Cat.telecom, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation, Cat.dental, Cat.veterinary, Cat.pharma, Cat.researchMarket, Cat.government, Cat.sports]
 
+    /// Stable groupings for the occupational search picker, independent of display priority.
+    public static let searchGroups: [(name: String, categories: [String])] = [
+        ("Customer support & office", [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.sales, Cat.customerSuccess]),
+        ("Business & finance", [Cat.accounting, Cat.finance, Cat.insClaim, Cat.hr, Cat.project, Cat.legal, Cat.realEstate, Cat.ecommerce, Cat.researchMarket]),
+        ("Technology & data", [Cat.it, Cat.tech, Cat.ai, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.technicalWriting, Cat.telecom]),
+        ("Health & science", [Cat.health, Cat.clinical, Cat.caregiving, Cat.labScience, Cat.dental, Cat.veterinary, Cat.pharma, Cat.personalCare]),
+        ("Creative & education", [Cat.marketing, Cat.writing, Cat.design, Cat.education, Cat.translation, Cat.mediaProduction, Cat.gaming, Cat.childcare, Cat.library, Cat.sports]),
+        ("Retail & hospitality", [Cat.retail, Cat.food, Cat.hospitality]),
+        ("Trades & transport", [Cat.logistics, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.driving, Cat.automotive, Cat.agriculture, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation]),
+        ("Public & community services", [Cat.security, Cat.publicSafety, Cat.government, Cat.nonprofit]),
+    ]
+
+    /// Filter category names and their real employer-search aliases.
+    public static func matchingSearchCategories(_ query: String) -> [String] {
+        let words = query.lowercased().split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard !words.isEmpty else { return all }
+        return all.filter { name in
+            let aliases = catDefs.first(where: { $0.name == name })?.terms ?? []
+            let text = ([name] + aliases).joined(separator: " ").lowercased()
+            return words.allSatisfy { text.contains($0) }
+        }
+    }
+
+    /// Apply a group or filtered selection without losing other selected types.
+    public static func updatingSelection(_ current: [String], categories: [String], enabled: Bool) -> [String] {
+        var selected = Set(current)
+        if enabled { selected.formUnion(categories) } else { selected.subtract(categories) }
+        let known = all.filter { selected.contains($0) }
+        return known + current.filter { !all.contains($0) && selected.contains($0) }
+    }
+
     /// Switched on for new users.
     public static var defaults: [String] {
         let on = Dictionary(uniqueKeysWithValues: catDefs.map { ($0.name, $0.isDefault) })
