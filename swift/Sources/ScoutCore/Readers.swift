@@ -51,6 +51,7 @@ public final class ScanContext: @unchecked Sendable {
     let detailConcurrency: Int
     let boardLinkConcurrency: Int
     var workdayQueryConcurrency: Int { detailConcurrency }
+    var keywordQueryConcurrency: Int { detailConcurrency == 4 ? 1 : detailConcurrency == 8 ? 4 : 3 }
     private let employerTermCache = Locked([Int: [String]]())
     private let titleMemo = TitleCategoryMemo()
     private let cleanTitleMemo = Locked([String: String]())
@@ -476,6 +477,55 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
 func shouldStopEmployerQueries(_ error: Error) -> Bool {
     guard let http = error as? HTTPError else { return false }
     return [401, 403, 429].contains(http.code)
+}
+
+/// Probe the endpoint first, then fetch independent keyword pages in bounded
+/// batches. Merge in query order so duplicate posting precedence stays stable.
+func employerKeywordPages<T: Sendable>(_ queries: [String], concurrency: Int, deadline: Date,
+                                        fetch: @escaping @Sendable (String) async throws -> [T]) async throws -> [T] {
+    var output: [T] = []
+    var firstError: Error?
+    var successful = false
+    var next = 0
+    while next < queries.count {
+        try Task.checkCancellation()
+        guard deadline.timeIntervalSinceNow > 0 else { break }
+        let count = min(successful ? max(1, concurrency) : 1, queries.count - next)
+        let batch = Array(queries[next..<(next + count)])
+        next += count
+        let replies = await withTaskGroup(of: (Int, Result<[T], Error>).self) { group in
+            for (index, query) in batch.enumerated() {
+                group.addTask {
+                    do {
+                        try Task.checkCancellation()
+                        let remaining = deadline.timeIntervalSinceNow
+                        guard remaining > 0 else { throw TimeoutError() }
+                        let page = try await withTimeout(min(8, remaining)) { try await fetch(query) }
+                        return (index, .success(page))
+                    } catch { return (index, .failure(error)) }
+                }
+            }
+            var results: [(Int, Result<[T], Error>)] = []
+            for await reply in group {
+                results.append(reply)
+                if case .failure(let error) = reply.1, shouldStopEmployerQueries(error) { group.cancelAll() }
+            }
+            return results.sorted { $0.0 < $1.0 }
+        }
+        try Task.checkCancellation()
+        var halted = false
+        for (_, reply) in replies {
+            switch reply {
+            case .success(let page): successful = true; output.append(contentsOf: page)
+            case .failure(let error):
+                if firstError == nil { firstError = error }
+                if shouldStopEmployerQueries(error) { halted = true }
+            }
+        }
+        if halted { break }
+    }
+    if !successful, let firstError { throw firstError }
+    return output
 }
 
 /// Preserve query priority while paging only searches whose previous page was full.

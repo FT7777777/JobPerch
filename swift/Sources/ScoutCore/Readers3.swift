@@ -6,33 +6,18 @@ import Foundation
     guard let u = URL(string: link), let h = u.host else { throw ReplyError() }
     let site = lastPathPart(link, after: "sites")
     let host = "\(u.scheme ?? "https")://\(h)"
-    var seen: [String: J] = [:]
-    let words = sc.employerTerms(30)
-    let deadline = Date().addingTimeInterval(22)
-    var successful = 0
-    var firstError: Error?
-    for q in words {
-        try Task.checkCancellation()
-        let remaining = deadline.timeIntervalSinceNow
-        if remaining <= 0 { break }
+    let rows = try await employerKeywordPages(sc.employerTerms(30), concurrency: sc.keywordQueryConcurrency,
+                                              deadline: Date().addingTimeInterval(22)) { q in
         let api = host + "/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations"
             + "&finder=findReqs;siteNumber=\(site),limit=50,keyword=%22\(q.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? q)%22,sortBy=POSTING_DATES_DESC"
-        do {
-            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api) }
-            guard res["items"].isArray else { throw ReplyError() }
-            let groups = res["items"].array
-            guard groups.allSatisfy({ $0["requisitionList"].isArray }) else { throw ReplyError() }
-            successful += 1
-            for it in groups {
-                for r in it["requisitionList"].array where !r["Id"].string.trimmed.isEmpty { seen[r["Id"].string] = r }
-            }
-        } catch {
-            try Task.checkCancellation()
-            if firstError == nil { firstError = error }
-            if shouldStopEmployerQueries(error) { break }
-        }
+        let res = try await Net.json(api)
+        guard res["items"].isArray else { throw ReplyError() }
+        let groups = res["items"].array
+        guard groups.allSatisfy({ $0["requisitionList"].isArray }) else { throw ReplyError() }
+        return groups.flatMap { $0["requisitionList"].array }
     }
-    if successful == 0, let firstError { throw firstError }
+    var seen: [String: J] = [:]
+    for row in rows where !row["Id"].string.trimmed.isEmpty { seen[row["Id"].string] = row }
     let cands = seen.values.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
     let out = Locked([Raw]())
     await parallel(sc.detailConcurrency, cands.count) { i in
@@ -62,27 +47,15 @@ import Foundation
     guard let u = URL(string: link), let h = u.host else { throw ReplyError() }
     let domain = queryValue(link, "domain")
     let host = "\(u.scheme ?? "https")://\(h)"
-    var seen: [String: J] = [:]
-    let deadline = Date().addingTimeInterval(22)
-    var successful = 0
-    var firstError: Error?
-    for q in sc.employerTerms(16) {
-        try Task.checkCancellation()
-        let remaining = deadline.timeIntervalSinceNow
-        if remaining <= 0 { break }
-        do {
-            let api = host + "/api/apply/v2/jobs?domain=\(esc(domain))&start=0&num=50&sort_by=timestamp&query=\(esc(q))"
-            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api) }
-            guard res["positions"].isArray else { throw ReplyError() }
-            successful += 1
-            for p in res["positions"].array where !p["id"].string.trimmed.isEmpty { seen[p["id"].string] = p }
-        } catch {
-            try Task.checkCancellation()
-            if firstError == nil { firstError = error }
-            if shouldStopEmployerQueries(error) { break }
-        }
+    let rows = try await employerKeywordPages(sc.employerTerms(16), concurrency: sc.keywordQueryConcurrency,
+                                              deadline: Date().addingTimeInterval(22)) { q in
+        let api = host + "/api/apply/v2/jobs?domain=\(esc(domain))&start=0&num=50&sort_by=timestamp&query=\(esc(q))"
+        let res = try await Net.json(api)
+        guard res["positions"].isArray else { throw ReplyError() }
+        return res["positions"].array
     }
-    if successful == 0, let firstError { throw firstError }
+    var seen: [String: J] = [:]
+    for row in rows where !row["id"].string.trimmed.isEmpty { seen[row["id"].string] = row }
     @Sendable func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
     let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(posted($0)) }
     let out = Locked([Raw]())

@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.106 — Dec 17, 2026
+- Oracle Recruiting Cloud and Eightfold now probe the first working keyword, then search up to three keywords concurrently in Normal mode or four in Fast mode. Gentle remains sequential. Preserve keyword budgets, 22-second discovery deadline, per-request timeout and per-host limit.
+- Merge successful pages in original keyword order; stop scheduling new batches on authorization or rate-limit errors. Keep all matching and screening rules unchanged.
+- Add regression coverage for query order, fallback and rate-limit handling.
+
 ## 2.5.105 — Dec 17, 2026
 - Share concurrent application-link resolutions for identical listing URLs within each scan, avoiding duplicate page fetches and parsing. Exact requisition URLs remain separate; failed lookups are retryable. Cancel shared work only when its last caller cancels.
 - Check job-board hostnames using exact and parent-domain set lookups instead of scanning every known board.

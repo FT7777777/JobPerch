@@ -2,6 +2,42 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testEmployerKeywordPagesRetainOrderAndRecoverFromKeywordFailure() async throws {
+        let rows = try await employerKeywordPages(["bad", "a", "b", "c"], concurrency: 3,
+                                                   deadline: Date().addingTimeInterval(5)) { query -> [String] in
+            if query == "bad" { throw ReplyError() }
+            if query == "b" { try await Task.sleep(nanoseconds: 30_000_000) }
+            return [query]
+        }
+        XCTAssertEqual(rows, ["a", "b", "c"])
+    }
+
+    func testEmployerKeywordPagesStopOnRateLimitedProbe() async {
+        let calls = Locked(0)
+        do {
+            let _: [String] = try await employerKeywordPages(["a", "b", "c"], concurrency: 4,
+                                                              deadline: Date().addingTimeInterval(5)) { _ in
+                calls.with { $0 += 1 }
+                throw HTTPError(code: 429)
+            }
+            XCTFail("Expected rate limit")
+        } catch let error as HTTPError {
+            XCTAssertEqual(error.code, 429)
+        } catch {
+            XCTFail("Unexpected error")
+        }
+        XCTAssertEqual(calls.get, 1)
+    }
+
+    func testEmployerKeywordConcurrencyRespectsSpeed() {
+        var settings = Settings()
+        for (mode, expected) in [("gentle", 1), ("normal", 3), ("fast", 4)] {
+            settings.searchSpeed = mode
+            XCTAssertEqual(ScanContext(settings: settings).keywordQueryConcurrency, expected)
+        }
+    }
+
+
     func testConcurrentDirectLinkRequestsShareResolution() async {
         let calls = Locked(0)
         let memo = DirectLinkMemo(resolver: { url in
