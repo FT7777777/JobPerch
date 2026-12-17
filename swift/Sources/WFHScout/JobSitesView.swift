@@ -14,16 +14,16 @@ struct JobSite: Identifiable {
 private func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
 
 /// A Google search of one site, for sites without a search address JobPerch can fill in. Keeps working when sites redesign.
-func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode> = [.remote]) -> String {
+func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode> = [.remote], state: String = Home.name) -> String {
     let recent = days <= 1 ? "&tbs=qdr:d" : days <= 7 ? "&tbs=qdr:w" : days <= 31 ? "&tbs=qdr:m" : ""
     let query = q.trimmingCharacters(in: .whitespacesAndNewlines)
     let topic = ["remote", "work from home"].contains(query.lowercased()) ? "" : query
     var options: [String] = []
     if modes.contains(.remote) { options.append("remote") }
-    if modes.contains(.hybrid) { options.append("hybrid \"\(Home.name)\"") }
+    if modes.contains(.hybrid) { options.append("hybrid \"\(state)\"") }
     // Many ordinary office postings list a location but never say “on-site”. Include those
     // in browser searches; users confirm the actual arrangement on the employer’s page.
-    if modes.contains(.office) { options.append("\"\(Home.name)\"") }
+    if modes.contains(.office) { options.append("\"\(state)\"") }
     let words = topic + " jobs" + (options.isEmpty ? "" : " (" + options.joined(separator: " OR ") + ")")
     return "https://www.google.com/search?q=" + enc(host.isEmpty ? words : "site:\(host) \(words)") + recent
 }
@@ -31,12 +31,12 @@ func siteSearchURL(_ host: String, _ q: String, _ days: Int, modes: Set<WorkMode
 extension JobSite {
     var remoteOnly: Bool { note.hasPrefix("Remote-only") || name == "Virtual Vocations" }
 
-    func searchURL(_ q: String, _ days: Int, _ modes: Set<WorkMode>) -> String {
+    func searchURL(_ q: String, _ days: Int, _ modes: Set<WorkMode>, state: String = Home.name) -> String {
         if modes == [.remote] || remoteOnly { return url(q.isEmpty ? "jobs" : q, days) }
         let base = URLComponents(string: url("", days))
         let target = base?.queryItems?.first(where: { $0.name == "q" })?.value ?? ""
         let domain = target.hasPrefix("site:") ? String(target.dropFirst(5).prefix { !$0.isWhitespace }) : (base?.host ?? "")
-        return siteSearchURL(name == "Google Jobs" ? "" : domain, q, days, modes: modes)
+        return siteSearchURL(name == "Google Jobs" ? "" : domain, q, days, modes: modes, state: state)
     }
 }
 
@@ -193,7 +193,7 @@ struct JobSitesView: View {
                         HStack {
                             Label("Job sites JobPerch found", systemImage: "sparkle.magnifyingglass").font(.sHeadline)
                             Spacer()
-                            Button { for h in found { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes)) } } label: {
+                            Button { for h in found { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes, state: s.searchStateName)) } } label: {
                                 Label("Search all \(found.count)", systemImage: "rectangle.stack.badge.plus")
                             }
                         }
@@ -201,7 +201,7 @@ struct JobSitesView: View {
                             .font(.sCaption).foregroundStyle(.secondary)
                         FlowLayout(spacing: 8) {
                             ForEach(found, id: \.self) { h in
-                                Button { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes)) } label: {
+                                Button { model.open(siteSearchURL(h, q, s.siteDays, modes: s.workModes, state: s.searchStateName)) } label: {
                                     Label(h, systemImage: "arrow.up.right.square")
                                 }
                                 .buttonStyle(.bordered)
@@ -221,7 +221,7 @@ struct JobSitesView: View {
     }
 
     private func open(_ site: JobSite, _ q: String, _ days: Int) {
-        model.open(site.searchURL(q, days, model.settings.workModes))
+        model.open(site.searchURL(q, days, model.settings.workModes, state: model.settings.searchStateName))
         model.store.write { _, s, _ in s.bump(Counter.sitesOpened) }
         model.store.persistSoon()
     }
@@ -233,7 +233,7 @@ struct JobSitesView: View {
     @MainActor static func openSites(_ model: AppModel, _ q: String, _ days: Int, count: Int = jobSites.count) {
         let modes = model.settings.workModes
         let sites = availableSites(modes).prefix(count)
-        for site in sites { model.open(site.searchURL(q, days, modes)) }
+        for site in sites { model.open(site.searchURL(q, days, modes, state: model.settings.searchStateName)) }
         model.store.write { _, s, _ in s.bump(Counter.sitesOpened, by: sites.count) }
         model.store.persistSoon(); model.reload()
         model.show("Opened \(sites.count) job sites in your browser")
