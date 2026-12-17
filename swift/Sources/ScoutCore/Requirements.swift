@@ -198,7 +198,10 @@ public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
 private let squashKeep = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " "))
 private func squashText(_ s: String) -> String {
     var out = String.UnicodeScalarView()
-    for u in s.lowercased().unicodeScalars where squashKeep.contains(u) { out.append(u) }
+    for u in s.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased().unicodeScalars {
+        if CharacterSet.whitespacesAndNewlines.contains(u) { out.append(" ") }
+        else if squashKeep.contains(u) { out.append(u) }
+    }
     return String(out)
 }
 
@@ -220,6 +223,13 @@ public func searchWords(_ query: String) -> [String] {
 public func jobSearchText(_ j: Job) -> String {
     let r = j.reqs
     var parts: [String] = [j.title, j.company, j.pay, j.location, j.workMode.rawValue, j.category, j.summary, j.snippet, j.degree, j.jobType]
+    // Search common work-arrangement wording even when the feed uses a different label.
+    switch j.workMode {
+    case .remote: parts.append("work from home WFH telecommute telework fully remote")
+    case .hybrid: parts.append("hybrid mixed schedule blended schedule")
+    case .office: parts.append("in office inoffice onsite on site in person inperson office based")
+    }
+    parts.append(contentsOf: [j.scope, j.note, j.source])
     parts.append(contentsOf: j.skills)
     parts.append(contentsOf: r.experience)
     parts.append(contentsOf: r.schedule)
