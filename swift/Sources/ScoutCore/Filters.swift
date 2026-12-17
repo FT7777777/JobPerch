@@ -83,6 +83,17 @@ func statesIn(_ loc: String) -> Set<String> {
     return found
 }
 
+/// Find a state in an explicit job location without relying on an incidental
+/// mention in the description, which might instead describe customers or headquarters.
+func localPostingStates(location: String, title: String) -> Set<String> {
+    let located = statesIn(location)
+    if !located.isEmpty { return located }
+    // A title may contain a structured city/state suffix even when the feed's
+    // location is blank or generic. Do not infer a state from a bare city name.
+    guard let suffix = title.range(of: #"(?:[-–—|]\s+|\()\s*[^()|]{1,100},\s*[A-Za-z]{2}\s*\)?\s*$"#, options: .regularExpression) else { return [] }
+    return statesIn(String(title[suffix]))
+}
+
 /// Whether a job is fully remote and open to someone in your state.
 /// Returns the scope ("US-wide", your state's name, or "N states (incl. XX)") or nil.
 public func locationCheck(_ location: String, remoteFlag: Bool, workplace: String = "", state: String = Home.state) -> String? {
