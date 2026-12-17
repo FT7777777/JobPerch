@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.42 — Dec 16, 2026
+- Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection.
+- Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations.
+- Native compilation and live-source validation remain pending.
+
 ## 2.5.41 — Dec 16, 2026
 - Validate Greenhouse, Lever and Ashby response arrays to distinguish malformed responses from legitimate empty job feeds.
 - Require posting identifiers and application URLs for these sources; recover descriptions from HTML when plain-text descriptions are missing on Lever and Ashby.
