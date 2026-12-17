@@ -39,7 +39,15 @@ extension AppModel {
         let filterNow = Date()
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
         // Discard cheaply excluded rows before copying jobs or recomputing location scopes.
-        let candidates = all.lazy.filter { [self] j in
+        let index: JobScopeIndex
+        if let cached = scopeIndex, cached.represents(all, selected: selectedStates) {
+            index = cached
+        } else {
+            index = JobScopeIndex(jobs: all, selected: selectedStates)
+            scopeIndex = index
+        }
+        let candidates = all.indices.lazy.filter { position in
+            let j = all[position]
             if hidden[j.id] != nil || !s.workModes.contains(j.workMode) { return false }
             if !s.viewShowApplied && isApplied(j) { return false }
             if s.viewOnlyNew && !j.isNew { return false }
@@ -59,13 +67,11 @@ extension AppModel {
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             guard resultFilters.matches(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
             return true
-        }.compactMap { original -> Job? in
-            guard let scope = matchingSearchScope(original, selected: selectedStates) else { return nil }
-            if scope == original.scope { return original }
-            var job = original
-            job.scope = scope
-            return job
-        }.filter { [self] j in
+        }.compactMap { position -> (Int, Job)? in
+            guard let job = index.scopedJob(at: position) else { return nil }
+            return (position, job)
+        }.filter { [self] pair in
+            let (position, j) = pair
             if !blocked.isEmpty {
                 let company = j.company.lowercased()
                 if blocked.contains(where: { company.contains($0) }) { return false }
@@ -76,7 +82,7 @@ extension AppModel {
             }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if !industryFilters.isEmpty && !industryFilters.contains(self.industry(of: j)) { return false }
-            guard query.matches(j, text: { self.searchText(j) }) else { return false }
+            guard query.matches(j, text: { index.searchText(at: position) }) else { return false }
             if s.onlyVerified && self.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, score: { self.match(j)?.percent }) { return false }
             if s.minMatch > 0, let m = self.match(j), m.percent < s.minMatch { return false }
@@ -88,7 +94,7 @@ extension AppModel {
             if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
             return true
         }
-        var list = Array(candidates)
+        var list: [Job] = candidates.map { $0.1 }
         switch s.sortBy {
         case "new": list.sort(by: AppModel.newer)
         case "pay": list.sort { $0.payHourly > $1.payHourly }
@@ -158,14 +164,5 @@ extension AppModel {
         }
         listCache.repeats = repeats
         return list
-    }
-
-    /// A job's searchable text, worked out once per job and kept until the results change.
-    func searchText(_ j: Job) -> String {
-        if searchTextCache.key != reloads { searchTextCache = (reloads, [:]) }
-        if let t = searchTextCache.map[j.id] { return t }
-        let t = jobSearchText(j)
-        searchTextCache.map[j.id] = t
-        return t
     }
 }

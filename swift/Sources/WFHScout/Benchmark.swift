@@ -92,6 +92,11 @@ enum Benchmark {
         time("state eligibility and scope x3000", 5) {
             for job in model.results { _ = matchingSearchScope(job, selected: selectedStates) }
         }
+        let scopeIndex = JobScopeIndex(jobs: model.results, selected: selectedStates)
+        for i in model.results.indices { _ = scopeIndex.scopedJob(at: i) }
+        time("cached state eligibility and scope x3000", 5) {
+            for i in model.results.indices { _ = scopeIndex.scopedJob(at: i) }
+        }
         let cache = ListCache()
         _ = cache.get(settings: model.settings, key: [1]) { model.filteredJobs(model.results, model.settings) }
         time("cached job list and counts", 100) {

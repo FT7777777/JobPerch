@@ -18,7 +18,7 @@ final class AppModel {
     /// Remembers the last filtered and sorted job list, so it's only rebuilt when something it depends on changes.
     @ObservationIgnored let listCache = ListCache()
     /// Each job's searchable text, kept until the results change (see `searchText`).
-    @ObservationIgnored var searchTextCache: (key: Int, map: [String: String]) = (-1, [:])
+    @ObservationIgnored var scopeIndex: JobScopeIndex?
     /// Each job's info line, kept until your data or settings change (see `facts`).
     @ObservationIgnored var factsCache: (key: Int, map: [String: [JobFact]]) = (-1, [:])
     /// Goes up whenever a setting changes.

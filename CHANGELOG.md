@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.94 — Dec 17, 2026
+- Pull down less to search on Mac. The default starts showing feedback sooner and arms after 0.52 seconds of sustained movement once the distance threshold is reached.
+- Pull down on the iPhone or iPad Jobs list to repeat a search with saved options. Turn this off in Search options.
+- Reuse state eligibility checks across Mac list filters and sorting. Refresh eligibility and search text together when listings or selected states change.
+- Select multiple states on iPhone and iPad, search by name or abbreviation, and choose a primary state. Job details now show the posting’s location scope.
+- Add regression tests for changes to listings, duplicate job IDs, excluded states and saved state selections.
+
 ## 2.5.93 — Dec 17, 2026
 - Open Search shortcuts above the job list to pin search text on your device, reuse it later, unpin it or restore your previous query. Other filters stay in place.
 - Choose from eight presets for the current results, including new jobs with pay, remote roles at $20/hour or more and jobs closing this week. Presets exclude known expired deadlines.

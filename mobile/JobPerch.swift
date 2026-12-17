@@ -70,6 +70,7 @@ final class MobileModel {
             state.settings = settings
             state.settings.searchSpeed = "gentle"
         }
+        state.settings = store.settings
         store.persistSoon()
         scanner.start()
         progress = scanner.progress
@@ -247,10 +248,29 @@ private struct JobsPage: View {
                 }
             }
         }
+        .modifier(PullToSearch(enabled: section == .jobs && model.state.settings.pullSearchSensitivity != .off))
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
         .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
+    }
+}
+
+private struct PullToSearch: ViewModifier {
+    @Environment(MobileModel.self) private var model
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.refreshable {
+                await MainActor.run {
+                    guard !model.scanner.progress.running, model.store.settings.pullSearchSensitivity != .off else { return }
+                    model.search(model.store.settings)
+                }
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -270,6 +290,9 @@ private struct ScanHeader: View {
                 Label("New job search", systemImage: "slider.horizontal.3")
             }
             if !p.message.isEmpty { Text(p.message).font(.caption) }
+            if model.store.settings.pullSearchSensitivity != .off {
+                Text("Pull down to search again with your saved options.").font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -287,11 +310,18 @@ private struct SearchOptions: View {
                             if enabled { settings.workModes.insert(mode) } else { settings.workModes.remove(mode) }
                         }))
                     }
-                    Picker("State", selection: Binding(get: { settings.homeState }, set: { settings.setSearchStates([$0]) })) {
-                        ForEach(usStates, id: \.code) { state in Text(state.name).tag(state.code) }
+                    NavigationLink {
+                        SearchStatesPage(settings: $settings)
+                    } label: {
+                        LabeledContent("Search states", value: settings.searchStates.count == 1
+                            ? settings.searchStateName : "\(settings.searchStates.count) selected")
                     }
                 }
                 Section("Preferences") {
+                    Toggle("Pull down to search again", isOn: Binding(
+                        get: { settings.pullSearchSensitivity != .off },
+                        set: { settings.pullSearchSensitivity = $0 ? .standard : .off }
+                    ))
                     Stepper("Last \(settings.days) days", value: $settings.days, in: 1...30)
                     Toggle("Require listed pay", isOn: $settings.requirePay)
                     Toggle("Include senior roles", isOn: $settings.includeSenior)
@@ -313,6 +343,59 @@ private struct SearchOptions: View {
     }
 }
 
+private struct SearchStatesPage: View {
+    @Binding var settings: ScoutCore.Settings
+    @State private var query = ""
+
+    var body: some View {
+        let selected = settings.searchStates
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let shown = usStates.filter { state in
+            term.isEmpty || state.name.localizedCaseInsensitiveContains(term) || state.code.lowercased() == term.lowercased()
+        }
+        List {
+            Section {
+                Picker("Primary state", selection: $settings.homeState) {
+                    ForEach(usStates.filter { selected.contains($0.code) }, id: \.code) { state in
+                        Text(state.name).tag(state.code)
+                    }
+                }
+                Button("Keep only \(settings.searchStateName)") {
+                    let primary = settings.homeState
+                    settings.setSearchStates([primary])
+                    query = ""
+                }.disabled(selected.count == 1)
+            } footer: {
+                Text("Search across selected states. Some sources use only the primary state. Keep at least one state selected.")
+            }
+            Section("\(selected.count) selected") {
+                if shown.isEmpty { Text("No matching states").foregroundStyle(.secondary) }
+                ForEach(shown, id: \.code) { state in
+                    let checked = selected.contains(state.code)
+                    Button {
+                        var next = settings.searchStates
+                        if next.contains(state.code) { next.remove(state.code) }
+                        else { next.insert(state.code) }
+                        settings.setSearchStates(next)
+                    } label: {
+                        HStack {
+                            Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(checked ? Color.accentColor : Color.secondary)
+                            Text(state.name).foregroundStyle(.primary)
+                            Spacer()
+                            Text(state.code).foregroundStyle(.secondary)
+                        }.contentShape(Rectangle())
+                    }
+                    .accessibilityValue(checked ? "Selected" : "Not selected")
+                    .disabled(checked && selected.count == 1)
+                }
+            }
+        }
+        .navigationTitle("Search states")
+        .searchable(text: $query, prompt: "State name or abbreviation")
+    }
+}
+
 private struct JobPage: View {
     @Environment(MobileModel.self) private var model
     let job: Job
@@ -323,6 +406,9 @@ private struct JobPage: View {
                 Text(job.title).font(.title2.bold())
                 Text(job.company).font(.headline).foregroundStyle(.teal)
                 Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
+                if !job.scope.isEmpty && job.scope != job.location {
+                    Label(job.scope, systemImage: "map").font(.subheadline)
+                }
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
                     Link("Open application at \(url.host ?? job.company)", destination: url)
                 } else {

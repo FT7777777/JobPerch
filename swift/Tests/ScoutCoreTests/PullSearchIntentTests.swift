@@ -33,7 +33,7 @@ final class PullSearchIntentTests: XCTestCase {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertEqual(pull.update(vertical: 150, horizontal: 0, timestamp: 0.1), 0)
-        XCTAssertEqual(pull.update(vertical: 150, horizontal: 0, timestamp: 0.2), 0)
+        XCTAssertEqual(pull.update(vertical: 20, horizontal: 0, timestamp: 0.2), 0)
         XCTAssertGreaterThan(pull.update(vertical: 30, horizontal: 0, timestamp: 0.3), 0)
         XCTAssertLessThan(pull.update(vertical: 150, horizontal: 0, timestamp: 0.5), 1)
         XCTAssertFalse(pull.release())
@@ -42,12 +42,23 @@ final class PullSearchIntentTests: XCTestCase {
     func testDeliberatePullSearchesOnlyOnceOnRelease() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...8 {
-            XCTAssertLessThan(pull.update(vertical: 130, horizontal: 0, timestamp: Double(i) * 0.1), 1)
+        for i in 1...6 {
+            XCTAssertLessThan(pull.update(vertical: 120, horizontal: 0, timestamp: Double(i) * 0.09), 1)
         }
-        XCTAssertEqual(pull.update(vertical: 20, horizontal: 0, timestamp: 0.9), 1)
+        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.63), 1)
         XCTAssertTrue(pull.release())
         XCTAssertFalse(pull.release())
+    }
+
+    func testShorterStandardGestureAndFastFlick() {
+        var pull = PullSearchIntent(sensitivity: .standard)
+        for interval in [0.03, 0.11] {
+            pull.begin(atTop: true, timestamp: 0)
+            for i in 1...4 {
+                _ = pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * interval)
+            }
+            XCTAssertEqual(pull.release(), interval == 0.11)
+        }
     }
 
     func testFastFlickCannotSearchEvenAfterIdleEvent() {

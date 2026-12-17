@@ -376,15 +376,17 @@ public struct Settings: Codable, Hashable, Sendable {
     public var homeState = "GA"
     /// Empty in legacy settings; the existing homeState remains the fallback.
     public var selectedStates: Set<String> = []
+    private static let validStateCodes = Set(usStates.map(\.code))
     public var searchStates: Set<String> {
-        let valid = selectedStates.intersection(Set(usStates.map(\.code)))
-        return valid.isEmpty ? [usStates.contains(where: { $0.code == homeState }) ? homeState : "GA"] : valid
+        let valid = selectedStates.intersection(Self.validStateCodes)
+        return valid.isEmpty ? [Self.validStateCodes.contains(homeState) ? homeState : "GA"] : valid
     }
     public var searchStateNames: [String] {
-        usStates.filter { searchStates.contains($0.code) }.map(\.name)
+        let selected = searchStates
+        return usStates.filter { selected.contains($0.code) }.map(\.name)
     }
     public mutating func setSearchStates(_ codes: Set<String>) {
-        let valid = codes.intersection(Set(usStates.map(\.code)))
+        let valid = codes.intersection(Self.validStateCodes)
         guard !valid.isEmpty else { return }
         selectedStates = valid
         if !valid.contains(homeState) { homeState = valid.sorted().first ?? "GA" }

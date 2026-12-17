@@ -124,3 +124,57 @@ public actor JobResultIndex {
         return rows
     }
 }
+
+/// Main-thread list snapshot. Cache both positive and negative eligibility
+/// checks by position so updated listings or duplicate IDs never share text.
+public final class JobScopeIndex {
+    private let source: [Job]
+    private let states: Set<String>
+    private enum Scope {
+        case unchecked, excluded, original, adjusted(String)
+    }
+    private var scopes: [Scope]
+    private var texts: [Int: String] = [:]
+    private(set) var evaluatedCount = 0
+
+    public init(jobs: [Job], selected: Set<String>) {
+        source = jobs
+        states = selected
+        scopes = Array(repeating: .unchecked, count: jobs.count)
+    }
+
+    public func represents(_ jobs: [Job], selected: Set<String>) -> Bool {
+        guard selected == states, source.count == jobs.count else { return false }
+        // Retaining source keeps its buffer alive across copy-on-write mutations.
+        return jobs.isEmpty || source.withUnsafeBufferPointer { original in
+            jobs.withUnsafeBufferPointer { original.baseAddress == $0.baseAddress }
+        }
+    }
+
+    public func scopedJob(at index: Int) -> Job? {
+        if case .unchecked = scopes[index] {
+            evaluatedCount += 1
+            guard let value = matchingSearchScope(source[index], selected: states) else {
+                scopes[index] = .excluded
+                return nil
+            }
+            scopes[index] = value == source[index].scope ? .original : .adjusted(value)
+        }
+        switch scopes[index] {
+        case .unchecked, .excluded: return nil
+        case .original: return source[index]
+        case .adjusted(let scope):
+            var job = source[index]
+            job.scope = scope
+            return job
+        }
+    }
+
+    public func searchText(at index: Int) -> String {
+        if let text = texts[index] { return text }
+        guard let job = scopedJob(at: index) else { return "" }
+        let text = jobSearchText(job)
+        texts[index] = text
+        return text
+    }
+}
