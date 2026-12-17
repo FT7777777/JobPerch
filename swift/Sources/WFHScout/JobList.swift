@@ -125,7 +125,7 @@ extension AppModel {
             var seen: [String: String] = [:]   // key -> id of the kept job
             var kept: [Job] = []
             for j in list {
-                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0 == " " } + j.workLocationKey
+                let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " } + j.workLocationKey
                 if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }
             }
             list = kept
