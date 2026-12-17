@@ -1,7 +1,7 @@
 {
- "version": "2.5.31",
- "notes": "**More resilient Workday searches.** Apply a shared 22-second listing budget and an eight-second per-request limit to every keyword and page, reserving time to retrieve the actual posting details. Stop further listing requests after authorization or rate-limit errors, retain previously retrieved candidates, and distinguish malformed responses from empty results. Require a readable job description before presenting Workday postings, and recognize remote workplace labels from either the listing or detail response. Slow employers can still return incomplete results; native compilation and live search validation remain pending.",
+ "version": "2.5.42",
+ "notes": "Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection. Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations. Native compilation and live-source validation remain pending.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "149597a84434a71253f5942c1c3c6dc57ffc6de5b03aaa922c8c36c5462aed24",
+ "sha256": "e391ad15c00610b230107426c11add05dd2e00d71a61c06e69275b7fa8195aa1",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
