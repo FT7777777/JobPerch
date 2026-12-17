@@ -34,7 +34,7 @@ extension AppModel {
         let types = Set(s.jobTypesShown)
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
         // Discard cheaply excluded rows before copying jobs or recomputing location scopes.
-        let candidates = all.lazy.filter { j in
+        let candidates = all.lazy.filter { [self] j in
             if hidden[j.id] != nil || !s.workModes.contains(j.workMode) { return false }
             if !s.viewShowApplied && isApplied(j) { return false }
             if s.viewOnlyNew && !j.isNew { return false }
@@ -44,19 +44,19 @@ extension AppModel {
             var job = original
             job.scope = scopeForSearchState(job, settings: s)
             return job
-        }.filter { j in
+        }.filter { [self] j in
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
             if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
             if s.hideUnknownType && j.jobType.isEmpty { return false }
-            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(industry(of: j)) { return false }
+            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(self.industry(of: j)) { return false }
             if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
             if s.onlyFavorites && !isFav(j.company) { return false }
-            if s.onlyVerified && verified(j) == nil { return false }
+            if s.onlyVerified && self.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: profile) { return false }
-            if s.minMatch > 0, let m = match(j), m.percent < s.minMatch { return false }
+            if s.minMatch > 0, let m = self.match(j), m.percent < s.minMatch { return false }
             if s.hideNoMac && j.reqs.windowsOnly { return false }
             if s.onlyHealthInsurance && !j.reqs.healthInsurance { return false }
             if s.hideNights && j.reqs.nights { return false }
@@ -71,7 +71,7 @@ extension AppModel {
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             if j.stars < s.minStars { return false }
             if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
-            if !words.isEmpty && !searchText(j).hasAllWords(words) { return false }
+            if !words.isEmpty && !self.searchText(j).hasAllWords(words) { return false }
             return true
         }
         var list = Array(candidates)
