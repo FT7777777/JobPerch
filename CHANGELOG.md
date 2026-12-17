@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.49 — Dec 16, 2026
+- Expand occupational search categories from 23 to 41, including retail, food service, warehouse, manufacturing, trades, facilities, security, driving, hospitality, wellness, caregiving, science, childcare, automotive, public safety, agriculture, libraries and nonprofit outreach.
+- Add matching title patterns, employer search keywords and category icons for each new type. New categories are opt-in; preserve existing defaults and legacy-category matching.
+- Add regression coverage for all new types. Native validation and live-source coverage remain pending.
+
 ## 2.5.48 — Dec 16, 2026
 - Add an Advanced search parameters panel beside the search button, with date-range, source selection, salary, seniority, direct-link and full-recheck controls.
 - Add optional known-posting-date filtering, required and excluded literal posting phrases, and all/any phrase matching against titles and available descriptions.
