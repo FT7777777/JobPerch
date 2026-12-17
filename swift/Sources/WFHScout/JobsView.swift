@@ -705,7 +705,8 @@ struct WorkModePicker: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         let modes = model.settings.workModes
-        HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
             ForEach(WorkMode.allCases, id: \.self) { mode in
                 Toggle(mode.rawValue, isOn: Binding(get: { modes.contains(mode) }, set: { on in
                     var next = model.settings
@@ -721,6 +722,15 @@ struct WorkModePicker: View {
                 .disabled(modes == [mode])
                 .help(modes == [mode] ? "Select another arrangement before clearing this one." : "Run a new search to include newly selected arrangements.")
             }
+            }
+            HStack(spacing: 8) {
+                Picker("Search state", selection: model.binding(\.homeState)) {
+                    ForEach(usStates, id: \.code) { Text($0.name).tag($0.code) }
+                }
+                .fixedSize()
+                Text("Shared by hybrid and in-office jobs")
+                    .font(.sCaption).foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -731,11 +741,8 @@ struct FiltersPanel: View {
     var body: some View {
         let s = model.settings
         Form {
-            Picker("I live in", selection: model.binding(\.homeState)) {
-                ForEach(usStates, id: \.code) { Text($0.name).tag($0.code) }
-            }
             LabeledContent("Work arrangement") { WorkModePicker().disabled(model.searching) }
-            Text("Hybrid and in-office jobs must list your state. Check the city before applying.")
+            Text("One state applies to both hybrid and in-office jobs, and remote eligibility. Check the city before applying.")
                 .font(.sCaption).foregroundStyle(.secondary)
             Picker("Posted within", selection: model.binding(\.days)) {
                 Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
