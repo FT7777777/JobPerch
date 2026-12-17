@@ -105,6 +105,33 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
+    func testSpecializedOccupationalCategories() {
+        let examples: [(String, String)] = [
+            ("Cybersecurity Analyst", Cat.cybersecurity), ("Data Analyst", Cat.dataAnalytics),
+            ("Software Tester", Cat.qualityTesting), ("UX Researcher", Cat.productUX),
+            ("Marketplace Specialist", Cat.ecommerce), ("Customer Success Specialist", Cat.customerSuccess),
+            ("Technical Writer", Cat.technicalWriting), ("Audio Engineer", Cat.mediaProduction),
+            ("Game Tester", Cat.gaming), ("Fiber Technician", Cat.telecom),
+            ("Solar Installer", Cat.energy), ("Environmental Technician", Cat.environment),
+            ("CAD Drafter", Cat.architecture), ("Flight Attendant", Cat.aviation),
+            ("Dental Assistant", Cat.dental), ("Veterinary Technician", Cat.veterinary),
+            ("Pharmacy Technician", Cat.pharma), ("Market Research Analyst", Cat.researchMarket),
+            ("Permit Technician", Cat.government), ("Recreation Specialist", Cat.sports)
+        ]
+        for (title, category) in examples {
+            XCTAssertEqual(categorize(title), category, title)
+            XCTAssertTrue(Categories.all.contains(category))
+            XCTAssertFalse(Categories.defaults.contains(category))
+            XCTAssertFalse(Categories.terms([category]).isEmpty)
+        }
+        var settings = Settings()
+        settings.categories = [Cat.tech]
+        XCTAssertEqual(ScanContext(settings: settings).category("Data Analyst"), Cat.tech)
+        settings.categories = [Cat.dataAnalytics]
+        XCTAssertEqual(ScanContext(settings: settings).category("Data Analyst"), Cat.dataAnalytics)
+        XCTAssertNil(ScanContext(settings: settings).category("Senior Data Analyst"))
+    }
+
     func testExpandedOccupationalCategories() {
         let examples: [(String, String)] = [
             ("Retail Sales Associate", Cat.retail), ("Barista", Cat.food),
@@ -148,7 +175,7 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(categorize("Senior Customer Service Manager"))
         XCTAssertEqual(categorize("Account Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Intern"))
-        XCTAssertEqual(Categories.all.count, 41)
+        XCTAssertEqual(Categories.all.count, 61)
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 
