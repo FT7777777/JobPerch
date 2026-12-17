@@ -72,7 +72,8 @@ public enum Discovery {
         "https://www.dynamitejobs.com", "https://www.realworkfromanywhere.com", "https://www.remotesource.com", "https://www.outerjoin.us",
         "https://www.callcenterjobs.com", "https://www.customerservicejobs.com", "https://www.chatsupportjobs.com", "https://www.dataentryjobs.org",
         "https://www.remotejobs.com", "https://www.flexhired.com", "https://www.insurancejobs.com", "https://www.healthecareers.com",
-        "https://www.workforgood.org", "https://www.higheredjobs.com", "https://www.remotehunt.com", "https://www.jobsinremote.com"]
+        "https://www.workforgood.org", "https://www.higheredjobs.com", "https://www.remotehunt.com", "https://www.jobsinremote.com",
+        "https://www.careeronestop.org", "https://careers.georgia.gov", "https://www.worksourcegaportal.com", "https://www.usajobs.gov"]
     private static let reFeedLink = Rx(#"(?i)<link[^>]+type=["']application/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']"#)
     static let feedPaths = ["/feed", "/feed/", "/rss", "/rss.xml", "/jobs/feed", "/jobs.rss", "/jobs/rss", "/remote-jobs/feed/", "/?feed=job_feed", "/index.xml", "/feed.xml", "/atom.xml"]
     private static let jobTitle = Rx(#"(?i)\b(representative|specialist|agent|assistant|coordinator|manager|analyst|engineer|developer|designer|writer|support|associate|clerk|nurse|recruiter|accountant|sales|advisor|technician|administrator)\b"#)
@@ -106,7 +107,7 @@ public enum Discovery {
         for j in results where settings.workModes.contains(j.workMode) && j.scamPts == 0 && readers[j.source] == nil && !j.company.isEmpty && !have.contains(j.company.lowercased()) {
             names[j.company, default: 0] += 1
         }
-        let candidates = names.sorted { $0.value > $1.value }.map(\.key).filter { due(st.triedTokens[$0.lowercased()]) }.prefix(80)
+        let candidates = names.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).filter { due(st.triedTokens[$0.lowercased()]) }.prefix(80)
         let found = Locked([Company]())
         await parallel(8, candidates.count) { i in
             let name = Array(candidates)[i]
@@ -116,21 +117,23 @@ public enum Discovery {
 
         // 1b. Listings that lead to an employer's own careers site: open it and see which hiring system it runs on
         //     (Workday, iCIMS, Phenom, UKG and the rest JobPerch can read), so all their jobs can be searched directly.
-        let tried = Set(candidates.map { $0.lowercased() })
+        // A failed ATS-name guess must not block a verified employer career link.
+        let discovered = Set(found.get.map { $0.name.lowercased() })
         var sites: [String: String] = [:]   // company -> careers link
         for j in results where settings.workModes.contains(j.workMode) && j.scamPts == 0 && readers[j.source] == nil && !j.company.isEmpty && !j.followUrl.isEmpty && j.applyVia.isEmpty {
             let k = j.company.lowercased()
-            guard !have.contains(k), !tried.contains(k), sites[j.company] == nil, due(st.triedTokens["site:" + k]),
+            guard !have.contains(k), !discovered.contains(k), sites[k] == nil, due(st.triedTokens["site:" + k]),
                   !isJobBoard(j.followUrl), linkMatchesCompany(j.followUrl, j.company) else { continue }
-            sites[j.company] = j.followUrl
+            sites[k] = j.followUrl
         }
-        let siteList = Array(sites.prefix(30))
+        let siteList = Array(sites.sorted { $0.key < $1.key }.prefix(30))
         await parallel(6, siteList.count) { i in
-            let (name, link) = siteList[i]
+            let (key, link) = siteList[i]
+            guard let name = results.first(where: { $0.company.lowercased() == key && $0.followUrl == link })?.company else { return }
             let d = await detectATS(link)
             guard !d.ats.isEmpty, readers[d.ats] != nil, !d.url.isEmpty else { return }
-            var c = company(name, d.ats, d.url)
-            if let u = URL(string: link), let h = u.host { c.url = "https://" + h }
+            // Retain the tenant-specific board address rather than collapsing shared ATS hosts.
+            let c = company(name, d.ats, d.url)
             found.with { $0.append(c) }
         }
         for (n, _) in siteList { st.triedTokens["site:" + n.lowercased()] = Date() }
@@ -139,7 +142,7 @@ public enum Discovery {
         let newOnes = found.get
         if !newOnes.isEmpty {
             store.write { cs, state, _ in
-                for c in newOnes where !cs.contains(where: { $0.name.lowercased() == c.name.lowercased() || normURL($0.url) == normURL(c.url) }) {
+                for c in newOnes where !state.removed.contains(c.name.lowercased()) && !state.removed.contains(normURL(c.url)) && !cs.contains(where: { $0.name.lowercased() == c.name.lowercased() || normURL($0.url) == normURL(c.url) }) {
                     cs.append(c); added.append(c.name)
                 }
                 state.bump(Counter.discovered, by: added.count)
