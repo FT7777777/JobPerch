@@ -111,6 +111,7 @@ public final class Scanner: @unchecked Sendable {
     private var _progress = ScanProgress()
     private var _live: [Job] = []
     private var counts: [String: Int] = [:]
+    private var boardIssues: [String: String] = [:]
     private var left: [LeftOut] = []
     private var rejectedResults = Set<String>()
     private var found: [String: Suggestion] = [:]
@@ -150,7 +151,7 @@ public final class Scanner: @unchecked Sendable {
         lock.lock()
         if _progress.running { lock.unlock(); return false }
         _progress = ScanProgress(); _progress.running = true; _progress.started = Date(); _progress.message = "Starting…"
-        _live = []; counts = [:]; left = []; found = [:]; rejectedResults = []
+        _live = []; counts = [:]; boardIssues = [:]; left = []; found = [:]; rejectedResults = []
         // Publish the task while holding the lock, so Stop cannot miss a just-started search.
         task = Task.detached(priority: .userInitiated) { [self] in
             await run(problemsOnly: problemsOnly)
@@ -302,9 +303,24 @@ public final class Scanner: @unchecked Sendable {
         status(n > 0 ? "ok" : "nomatch", n > 0 ? "\(n) matching job(s)" : "no matching jobs right now", n)
     }
 
+    private func noteBoardIssue(_ name: String, _ reason: String) {
+        lock.withLock { boardIssues[name] = reason }
+    }
+
     private func checkBoard(_ spec: SourceSpec, sc: ScanContext, st: Settings, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = "Job board: " + spec.name }
-        guard let items = try? await withTimeout(75, { try await readSource(spec, sc, st) }), !Task.isCancelled else { return }
+        let items: [BoardJob]
+        do {
+            items = try await withTimeout(75) { [self] in
+                try await readSource(spec, sc, st, onIncomplete: { [self] reason in
+                    noteBoardIssue(spec.name, "partial: " + reason)
+                })
+            }
+        } catch {
+            if !Task.isCancelled { noteBoardIssue(spec.name, boardFailureReason(error)) }
+            return
+        }
+        guard !Task.isCancelled else { return }
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
@@ -372,7 +388,7 @@ public final class Scanner: @unchecked Sendable {
             if dateA != dateB { return dateA > dateB }
             return a.id < b.id
         }
-        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; lock.unlock()
+        lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; lock.unlock()
         var added: [String] = []
         var final: [Job] = []
         var newCount = 0
@@ -465,6 +481,8 @@ public final class Scanner: @unchecked Sendable {
                                       stopped: stopped, jobs: final, leftOut: leftOut))
         let parts = ["possible scams", "closed or expired", "too old", "outside selected location or work arrangement", "outside the US", "no pay listed", "below minimum pay", "outside selected job types", "no link to the company's own application"]
             .compactMap { k in filtered[k].map { "\($0) \(k)" } }
+        let issueSummary = issues.keys.sorted().prefix(4).map { name in name + " (" + (issues[name] ?? "") + ")" }.joined(separator: ", ")
+        let additionalIssues = issues.count > 4 ? " + \(issues.count - 4) more" : ""
         let secs = Int(finished.timeIntervalSince(started))
         update {
             $0.running = false; $0.finished = finished; $0.current = ""
@@ -472,6 +490,7 @@ public final class Scanner: @unchecked Sendable {
                 : "Done in \(secs / 60 > 0 ? "\(secs / 60) min " : "")\(secs % 60) sec — \(final.count) jobs (\(newCount) new)"
                 + (parts.isEmpty ? "" : " · left out: " + parts.joined(separator: ", "))
                 + (added.isEmpty ? "" : " · added \(added.count) new compan\(added.count == 1 ? "y" : "ies")")
+                + (issues.isEmpty ? "" : " · board coverage incomplete: " + issueSummary + additionalIssues)
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
