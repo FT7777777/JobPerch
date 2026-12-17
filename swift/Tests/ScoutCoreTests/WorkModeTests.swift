@@ -66,6 +66,50 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "on-site", "US-tx"))
     }
 
+    func testMultiStateSelectionAndMigration() throws {
+        var s = try JSONDecoder().decode(Settings.self, from: Data(#"{"homeState":"TX"}"#.utf8))
+        XCTAssertEqual(s.searchStates, ["TX"])
+        s.setSearchStates(["GA", "TX", "FL"])
+        XCTAssertEqual(s.searchStates, ["GA", "TX", "FL"])
+        s.setSearchStates([])
+        XCTAssertEqual(s.searchStates, ["GA", "TX", "FL"])
+        let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(restored.searchStates, s.searchStates)
+        let oldKey = searchKey(s)
+        s.setSearchStates(["GA", "TX"])
+        XCTAssertNotEqual(searchKey(s), oldKey)
+        s.categories = Categories.all
+        s.workModes = [.remote, .hybrid, .office]
+        s.requirePay = false
+        let sc = ScanContext(settings: s)
+        func result(_ workplace: String, _ location: String, _ description: String = "Answer customer questions.") -> Job? {
+            var raw = Raw(id: "multi", title: "Customer Service Representative")
+            raw.workplace = workplace
+            raw.location = location
+            raw.desc = description
+            raw.url = "https://example.com/jobs/1"
+            return evaluate(raw, company: "Acme", saved: true, sc: sc, settings: s, isBoard: false).0
+        }
+        XCTAssertNotNil(result("hybrid", "Atlanta, GA"))
+        XCTAssertNotNil(result("on-site", "Austin, TX"))
+        XCTAssertNil(result("on-site", "Miami, FL"))
+        XCTAssertNotNil(result("remote", "United States", "Eligible states: Texas and Florida."))
+        XCTAssertNil(result("remote", "United States", "Eligible states: Florida and California."))
+        let local = try XCTUnwrap(result("hybrid", "Atlanta, GA; Austin, TX"))
+        XCTAssertEqual(local.eligibleStateCodes, ["GA", "TX"])
+        XCTAssertTrue(jobMatchesSearchState(local, settings: s))
+        XCTAssertEqual(scopeForSearchState(local, settings: s), "Georgia, Texas")
+        XCTAssertNotNil(result("hybrid", "", "Job location: Austin, TX."))
+        XCTAssertNil(result("hybrid", "", "Our customers live in Texas."))
+    }
+
+    func testMultiStateBoardPlan() {
+        let plan = stateBoardSearchPlan(queries: ["claims", "support"], pages: [1, 2], states: ["GA", "TX"])
+        XCTAssertEqual(plan.map { "\($0.0):\($0.1):\($0.2)" },
+            ["claims:1:GA", "claims:1:TX", "support:1:GA", "support:1:TX",
+             "claims:2:GA", "claims:2:TX", "support:2:GA", "support:2:TX"])
+    }
+
     func testRemoteStateEligibilitySurvivesStateChanges() throws {
         let original = try XCTUnwrap(match([.remote], "remote", "United States",
             description: "Eligible states: Georgia, Texas, Florida. Answer customer questions."))
