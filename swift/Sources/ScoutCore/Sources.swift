@@ -120,6 +120,18 @@ func boardSearchPlan(queries: [String], pages: [Int]) -> [(String, Int)] {
     return uniquePages.flatMap { page in uniqueQueries.map { ($0, page) } }
 }
 
+/// Keep the primary state first, and rotate the other states on each UTC day
+/// so a time-limited board does not always favor the same alphabetical prefix.
+func prioritizedSearchStates(_ settings: Settings, now: Date) -> [String] {
+    let states = settings.searchStates
+    let primary = states.contains(settings.homeState) ? settings.homeState : states.sorted().first
+    let others = states.sorted().filter { $0 != primary }
+    guard !others.isEmpty else { return primary.map { [$0] } ?? [] }
+    let day = Int(floor(now.timeIntervalSince1970 / 86400))
+    let offset = ((day % others.count) + others.count) % others.count
+    return (primary.map { [$0] } ?? []) + Array(others.dropFirst(offset)) + Array(others.prefix(offset))
+}
+
 /// Interleave state searches so every selected state gets the first query/page
 /// before deeper pages or additional keywords consume the board budget.
 func stateBoardSearchPlan(queries: [String], pages: [Int], states: [String]) -> [(String, Int, String)] {
@@ -148,7 +160,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     // Give every query a first-page opportunity before spending the time budget on deeper pages.
     var finishedQueries = Set<String>()
     let geographic = spec.url.contains("{state}") || (spec.body ?? "").contains("{state}")
-    let states = geographic ? st.searchStates.sorted() : [st.homeState]
+    let states = geographic ? prioritizedSearchStates(st, now: sc.now) : [st.homeState]
     queryLoop: for (q0, page, state) in stateBoardSearchPlan(queries: queries, pages: pages, states: states) {
         let queryKey = state + "|" + q0
         if finishedQueries.contains(queryKey) { continue }
