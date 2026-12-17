@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.10 — Dec 16, 2026
+- **Requisition-aware search results.** Retain separate direct employer openings with identical job titles, while merging copies that share the same application address and work arrangement. Remove known tracking parameters without dropping requisition identifiers.
+- Use the same identity during interrupted-search recovery and retain earlier listing-age metadata. Optional repeat grouping no longer treats numbered job levels as identical.
+- Added regression coverage for distinct requisitions, tracked links and partial result merging. Native validation remains pending.
+
 ## 2.5.9 — Dec 16, 2026
 - **Custom keyword search.** Prioritize explicitly selected keywords in job-board query budgets, trim whitespace, and remove duplicate keywords case-insensitively.
 - **Balanced category searches.** Interleave selected categories in display order, giving each category an opportunity before deeper keyword variations.
