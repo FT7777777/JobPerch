@@ -37,7 +37,7 @@ extension AppModel {
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
             if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
             if !s.workModes.contains(j.workMode) { return false }
-            if j.workMode != .remote && j.scope != s.searchStateName { return false }
+            if !jobMatchesSearchState(j, settings: s) { return false }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
