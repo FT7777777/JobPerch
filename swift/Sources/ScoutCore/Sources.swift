@@ -339,7 +339,19 @@ func parseRSS(_ data: Data) -> [J] {
             if loose.count > best.items.count { best = (loose, false) }
         }
     }
-    return best.items.map { J($0) }
+    return best.items.map { item in
+        var fields = item
+        // RSS and Atom publishers use different names for the same basic fields.
+        // Keep original values and supply aliases only when a field is absent.
+        for (target, alternatives) in [
+            ("guid", ["id"]), ("description", ["content:encoded", "content", "summary"]),
+            ("pubDate", ["published", "updated"]), ("company", ["companyName", "company_name"]),
+            ("location", ["job_location", "region"])
+        ] where (fields[target] ?? "").isEmpty {
+            fields[target] = alternatives.compactMap { fields[$0] }.first { !$0.isEmpty }
+        }
+        return J(fields)
+    }
 }
 
 private let reBareAmp = Rx(#"&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)"#)
