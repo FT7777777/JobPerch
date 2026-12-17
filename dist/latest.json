@@ -1,7 +1,7 @@
 {
- "version": "2.5.42",
- "notes": "Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection. Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations. Native compilation and live-source validation remain pending.",
+ "version": "2.5.46",
+ "notes": "Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier. Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing. Require readable Workable and BambooHR detail responses before evaluating applications. Native and live-source validation remain pending.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "e391ad15c00610b230107426c11add05dd2e00d71a61c06e69275b7fa8195aa1",
+ "sha256": "ce5a0531989d1cf3bb72d012148a2abc7bef61639a44ad74ec7d2d512e970dca",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
