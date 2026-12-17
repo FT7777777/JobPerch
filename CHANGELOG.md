@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.46 — Dec 16, 2026
+- Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier.
+- Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing.
+- Require readable Workable and BambooHR detail responses before evaluating applications. Native and live-source validation remain pending.
+
 ## 2.5.45 — Dec 16, 2026
 - Improve iCIMS, Phenom and Radancy employer searches using balanced role and state keywords instead of role-only searches.
 - Limit listing requests to a shared 22-second budget with eight-second request limits, continue past transient keyword failures and stop after authorization or rate-limit failures.
