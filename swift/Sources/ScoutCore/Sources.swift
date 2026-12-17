@@ -257,34 +257,73 @@ func boardFailureReason(_ error: Error) -> String {
 /// Items of an RSS feed as {tag: text} objects.
 func parseRSS(_ data: Data) -> [J] {
     final class P: NSObject, XMLParserDelegate {
+        struct Frame {
+            var name: String
+            var text = ""
+        }
         var items: [[String: String]] = []
         var cur: [String: String]?
-        var text = ""
-        func parser(_ p: XMLParser, didStartElement e: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String] = [:]) {
-            if e == "item" || e == "entry" { cur = [:] }
-            if e == "link", let h = attributes["href"], cur != nil { cur?["link"] = h }
-            text = ""
+        var stack: [Frame] = []
+        var linkPriority = 0
+
+        private func local(_ name: String) -> String {
+            String(name.split(separator: ":").last ?? Substring(name))
         }
-        func parser(_ p: XMLParser, foundCharacters s: String) { text += s }
-        func parser(_ p: XMLParser, foundCDATA d: Data) { text += String(decoding: d, as: UTF8.self) }
-        func parser(_ p: XMLParser, didEndElement e: String, namespaceURI: String?, qualifiedName: String?) {
-            if e == "item" || e == "entry" { if let c = cur { items.append(c) }; cur = nil }
-            else if cur != nil {
-                let t = text.trimmed
-                if !t.isEmpty && (cur?[e] ?? "").isEmpty { cur?[e] = t }
-                // Also keep the plain name (job_listing:company → company), since feeds use different prefixes.
-                if let colon = e.lastIndex(of: ":") {
-                    let local = String(e[e.index(after: colon)...])
-                    if !t.isEmpty && (cur?[local] ?? "").isEmpty { cur?[local] = t }
-                }
+        private func set(_ name: String, _ value: String) {
+            let value = value.trimmed
+            guard !value.isEmpty else { return }
+            if (cur?[name] ?? "").isEmpty { cur?[name] = value }
+            let plain = local(name)
+            if (cur?[plain] ?? "").isEmpty { cur?[plain] = value }
+        }
+        private func setLink(_ value: String, priority: Int) {
+            guard !value.trimmed.isEmpty, priority > linkPriority else { return }
+            cur?["link"] = value.trimmed
+            linkPriority = priority
+        }
+        func parser(_ p: XMLParser, didStartElement e: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String] = [:]) {
+            let name = local(e)
+            if cur == nil {
+                guard name == "item" || name == "entry" else { return }
+                cur = [:]; stack = []; linkPriority = 0
             }
-            text = ""
+            if stack.count == 1, name == "link", let href = attributes["href"] {
+                let rel = (attributes["rel"] ?? "alternate").lowercased()
+                if rel == "alternate" { setLink(href, priority: 2) }
+            }
+            stack.append(Frame(name: e))
+        }
+        func parser(_ p: XMLParser, foundCharacters s: String) {
+            if !stack.isEmpty { stack[stack.count - 1].text += s }
+        }
+        func parser(_ p: XMLParser, foundCDATA d: Data) {
+            parser(p, foundCharacters: String(decoding: d, as: UTF8.self))
+        }
+        func parser(_ p: XMLParser, didEndElement e: String, namespaceURI: String?, qualifiedName: String?) {
+            guard let frame = stack.popLast() else { return }
+            if stack.isEmpty {
+                if let item = cur { items.append(item) }
+                cur = nil
+                return
+            }
+            if stack.count == 1 {
+                if local(frame.name) == "link" {
+                    setLink(frame.text, priority: 1)
+                } else {
+                    set(frame.name, frame.text)
+                }
+            } else if !frame.text.isEmpty {
+                // Preserve nested XHTML text without fusing adjacent words or overwriting
+                // top-level fields with a nested title, company name, or link.
+                stack[stack.count - 1].text += " " + frame.text + " "
+            }
         }
     }
     func run(_ d: Data) -> (items: [[String: String]], ok: Bool) {
         let p = P()
         let x = XMLParser(data: d)
         x.delegate = p
+        x.shouldResolveExternalEntities = false
         let ok = x.parse()
         return (p.items, ok)
     }
@@ -294,7 +333,7 @@ func parseRSS(_ data: Data) -> [J] {
     if !best.ok {
         let cleaned = cleanXML(String(decoding: data, as: UTF8.self))
         let second = run(Data(cleaned.utf8))
-        if second.items.count > best.items.count { best = second }
+        if second.ok || second.items.count > best.items.count { best = second }
         if !second.ok {
             let loose = looseRSSItems(cleaned)
             if loose.count > best.items.count { best = (loose, false) }
