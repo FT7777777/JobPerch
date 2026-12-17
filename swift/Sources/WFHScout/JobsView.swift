@@ -725,10 +725,11 @@ struct WorkModePicker: View {
             }
             HStack(spacing: 8) {
                 Picker("Search state", selection: model.binding(\.homeState)) {
-                    ForEach(usStates, id: \.code) { Text($0.name).tag($0.code) }
+                    ForEach(usStates, id: \.code) { Text("\($0.name) (\($0.code))").tag($0.code) }
                 }
                 .fixedSize()
-                Text("Shared by hybrid and in-office jobs")
+                .help("One state for hybrid and in-office searches and remote hiring eligibility. Search again after changing it.")
+                Text("Local jobs and remote eligibility")
                     .font(.sCaption).foregroundStyle(.secondary)
             }
         }
