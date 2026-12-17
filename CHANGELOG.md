@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.40 — Dec 16, 2026
+- Revisit bounded keyword-based employer searches after one hour instead of six when no matches were returned, including Workday, SmartRecruiters, Oracle, Eightfold and generic careers pages.
+- Invalidate negative cache for these sources at the UTC-day boundary so rotated keyword coverage takes effect on the next search.
+- Preserve six-hour caching for other readers, manual full rechecks and existing safety filters. Added regression tests; native validation remains pending.
+
 ## 2.5.39 — Dec 16, 2026
 - Distinguish genuinely empty RSS/Atom feeds from malformed or unrelated XML responses.
 - Retain recoverable postings from truncated feeds and flag incomplete coverage so existing temporary-source recovery can be used.
