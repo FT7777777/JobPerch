@@ -594,7 +594,7 @@ let cachedBoardNote = "Previously retrieved — source search incomplete; confir
 func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<String>, now: Date, cutoff: Date?) -> Bool {
     guard let issue = issues[job.source], !observed.contains(job.id),
           let retrieved = job.lastRetrieved else { return false }
-    let reason = issue.replacingOccurrences(of: "partial: ", with: "")
+    let reason = issue.replacingOccurrences(of: "partial: ", with: "").components(separatedBy: " [").first ?? ""
     guard ["timed out", "rate limited", "server unavailable", "connection or response error", "search time limit reached", "unexpected response"].contains(reason) else { return false }
     let age = now.timeIntervalSince(retrieved)
     guard age >= 0, age <= 86400 else { return false }
