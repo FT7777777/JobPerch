@@ -72,7 +72,7 @@ private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
 
 private func fill(_ t: String, q: String, page: Int, settings: Settings, days: Int, encode: Bool = true, rawQ: Bool = false) -> String {
     let enc: (String) -> String = { encode ? ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) : $0 }
-    var s = t.replacingOccurrences(of: "{state}", with: enc(Home.name))
+    var s = t.replacingOccurrences(of: "{state}", with: enc(settings.searchStateName))
     s = s.replacingOccurrences(of: "{q}", with: rawQ ? q : enc(q))
     s = s.replacingOccurrences(of: "{page}", with: String(page))
     s = s.replacingOccurrences(of: "{days}", with: String(days))
@@ -87,7 +87,7 @@ func boardBody(_ template: String, q: String, page: Int, settings: Settings, day
         let data = try JSONEncoder().encode(value)
         return String(String(decoding: data, as: UTF8.self).dropFirst().dropLast())
     }
-    var values = ["q": q, "state": Home.name, "page": String(page), "days": String(days)]
+    var values = ["q": q, "state": settings.searchStateName, "page": String(page), "days": String(days)]
     for (key, value) in settingsValues(settings) { values["setting:" + key] = value }
     // Split the original template into placeholders so substituted text is never interpreted again.
     let pattern = try NSRegularExpression(pattern: #"\{(q|state|page|days|setting:[A-Za-z0-9]+)\}"#)
