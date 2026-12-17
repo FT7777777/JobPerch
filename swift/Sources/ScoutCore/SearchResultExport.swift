@@ -49,6 +49,11 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public var name: String
     public let savedAt: Date
     public let jobs: [Job]
+    public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
+        let known = Set(earlier.jobs.lazy.map(\.id))
+        return jobs.filter { !known.contains($0.id) }
+    }
+
     public init(name: String, jobs: [Job]) {
         id = UUID()
         self.name = name
@@ -212,7 +217,7 @@ private struct SavedSearchArchiveView: View {
                 }
                 ForEach(visible) { snapshot in
                     NavigationLink {
-                        SavedSearchDetail(snapshot: snapshot)
+                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt })
                     } label: {
                         VStack(alignment: .leading) {
                             Text(snapshot.name).font(.headline)
@@ -268,19 +273,57 @@ private struct SavedSearchArchiveView: View {
 
 private struct SavedSearchDetail: View {
     let snapshot: SavedSearchSnapshot
+    let earlier: [SavedSearchSnapshot]
+    @State private var baseline: UUID?
+    @State private var index: JobResultIndex?
+    @State private var indexedBaseline: UUID?
+    @State private var matches: [Job] = []
+    private struct Request: Equatable {
+        let baseline: UUID?
+        let query: String
+    }
+    @State private var published: Request?
     @State private var document: ResultExportDocument?
     @State private var type: UTType = .commaSeparatedText
     @State private var exporting = false
     @State private var error = ""
     @State private var query = ""
-    private var visible: [Job] {
-        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return snapshot.jobs }
-        let filter = JobQuery(query)
-        return snapshot.jobs.filter { job in filter.matches(job, text: { jobSearchText(job) }) }
+    private func update(_ request: Request) async {
+        do {
+            if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(90)) }
+            try Task.checkCancellation()
+            if index == nil || indexedBaseline != request.baseline {
+                let prior = earlier.first { $0.id == request.baseline }
+                let current = snapshot
+                let source = await Task.detached(priority: .userInitiated) {
+                    prior.map { current.additions(since: $0) } ?? current.jobs
+                }.value
+                try Task.checkCancellation()
+                index = JobResultIndex(source, profile: nil)
+                indexedBaseline = request.baseline
+            }
+            guard let index else { return }
+            let rows = try await index.results(query: request.query, bestFirst: false)
+            try Task.checkCancellation()
+            matches = rows.map(\.job)
+            published = request
+        } catch is CancellationError {} catch { self.error = error.localizedDescription }
     }
     var body: some View {
-        let jobs = visible
+        let request = Request(baseline: baseline, query: query)
+        let jobs = published == request ? matches : []
         List {
+            if !earlier.isEmpty {
+                Picker("Show jobs", selection: $baseline) {
+                    Text("All saved jobs").tag(nil as UUID?)
+                    ForEach(earlier) { prior in
+                        Text("Added since \(prior.name) · \(prior.savedAt.formatted())").tag(Optional(prior.id))
+                    }
+                }
+            }
+            SearchShortcutsMenu(query: $query)
+            if published != request { ProgressView("Filtering saved jobs…") }
+            else if jobs.isEmpty { Text("No matching jobs. Try another comparison or clear the search.").foregroundStyle(.secondary) }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             Text("\(jobs.count) of \(snapshot.jobs.count) jobs").font(.caption).foregroundStyle(.secondary)
             ForEach(jobs.indices, id: \.self) { index in
@@ -288,12 +331,17 @@ private struct SavedSearchDetail: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(job.title).font(.headline)
                     Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)
-                    if let url = URL(string: job.applyURL), ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+                    if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
+                        #if os(iOS)
+                        MobileApplicationLink("Open application", url: url)
+                        #else
                         Link("Open application", destination: url)
+                        #endif
                     }
                 }
             }
         }
+        .task(id: request) { await update(request) }
         .navigationTitle(snapshot.name)
         .searchable(text: $query, prompt: "Search saved jobs")
         .toolbar {

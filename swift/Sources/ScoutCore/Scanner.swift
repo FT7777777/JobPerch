@@ -242,8 +242,6 @@ public final class Scanner: @unchecked Sendable {
         // Every write checks the hint again, since the user may edit the list.
         let companySnapshot = store.companies
         // All boards share the same membership lookup for this scan.
-        let savedCompanyNames = Set(companySnapshot.map { $0.name.lowercased() })
-        let companyIndices = Dictionary(companySnapshot.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
         let enabled: [Company] = companySnapshot.filter { c in
             guard c.enabled else { return false }
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
@@ -257,6 +255,11 @@ public final class Scanner: @unchecked Sendable {
         }
         let skipped = enabled.count - comps.count
         let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) && $0.supports(st.workModes) } : []
+        // Skip unused indexes on single-source runs and avoid temporary tuple arrays.
+        let savedCompanyNames: Set<String> = boards.isEmpty ? [] : Set(companySnapshot.lazy.map { $0.name.lowercased() })
+        let companyIndices: [String: Int] = comps.isEmpty ? [:] : Dictionary(
+            companySnapshot.enumerated().lazy.map { ($0.element.id, $0.offset) },
+            uniquingKeysWith: { first, _ in first })
         update { $0.total = comps.count + boards.count
                  $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with recently checked no-match results)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
@@ -605,11 +608,11 @@ public final class Scanner: @unchecked Sendable {
 /// Prefer dated, fresh candidates without removing undated listings.
 func prioritizedBoardCandidates(_ jobs: [Job]) -> [Job] {
     guard jobs.count > 1 else { return jobs }
-    return jobs.enumerated().sorted { a, b in
-        let x = a.element.posted ?? .distantPast
-        let y = b.element.posted ?? .distantPast
-        return x == y ? a.offset < b.offset : x > y
-    }.map(\.element)
+    // Board feeds are often already newest-first. Sort only integer positions
+    // when needed, retaining source order for equal or unknown timestamps.
+    let dates = jobs.map { $0.posted ?? .distantPast }
+    guard dates.indices.dropFirst().contains(where: { dates[$0 - 1] < dates[$0] }) else { return jobs }
+    return jobs.indices.sorted { dates[$0] > dates[$1] }.map { jobs[$0] }
 }
 
 /// Shared classification for both batched and individual rejections.

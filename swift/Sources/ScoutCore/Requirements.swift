@@ -328,6 +328,8 @@ public struct JobQuery: Sendable {
                 case ("has", "benefits"): return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
                 case ("has", "skills"): return !job.skills.isEmpty
                 case ("has", "schedule"): return !job.reqs.schedule.isEmpty
+                case ("has", "summary"): return !job.summary.trimmed.isEmpty
+                case ("has", "estimate"): return job.applyMins > 0
                 case ("has", "date"): return job.posted != nil
                 default: return false
                 }

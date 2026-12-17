@@ -70,6 +70,7 @@ public actor JobResultIndex {
     private var texts: [Int: String] = [:]
     private var scores: [Int: Int] = [:]
     private var lastQuery: String?
+    private var previous: (query: String, indices: [Int])?
     private var positions: [Int] = []
     private(set) var filterPasses = 0
     private(set) var lastExamined = 0
@@ -82,7 +83,14 @@ public actor JobResultIndex {
 
     public func results(query: String, bestFirst: Bool, minimum: Int = 0) throws -> [Row] {
         try Task.checkCancellation()
-        // Keep one unsorted snapshot. Changing rank or minimum fit can reuse it.
+        // Reuse the prior selection on backspace or when toggling a shortcut.
+        // Date-dependent queries never enter either cache.
+        if lastQuery != query, let hit = previous, hit.query == query {
+            previous = lastQuery.map { ($0, positions) }
+            positions = hit.indices
+            lastQuery = query
+            lastExamined = 0
+        }
         if lastQuery != query {
             let filter = JobQuery(query)
             // Extending plain ASCII words can only narrow results. An OR,
@@ -107,6 +115,7 @@ public actor JobResultIndex {
                 }) { found.append(i) }
             }
             lastExamined = count
+            if let old = lastQuery { previous = (old, positions) }
             positions = found
             lastQuery = filter.timeSensitive ? nil : query
             filterPasses += 1

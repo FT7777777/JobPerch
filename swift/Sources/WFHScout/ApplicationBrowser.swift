@@ -1215,6 +1215,10 @@ struct ApplicationBrowserView: View {
                 Button("Zoom out") { session.stepZoom(-1) }.disabled(session.zoom <= 0.5)
                 Button("Actual size") { session.setZoom(1) }
                 Divider()
+                if let clean = browserHistoryAddress(session.address), clean != session.address.absoluteString {
+                    Button("Copy without query or fragment") { copyText(clean) }
+                        .help("Removes parameters and fragments. Check that the shortened link still works.")
+                }
                 Button("Copy current address") { copyText(session.address.absoluteString) }
                 Button("Open current page separately") { session.openSeparatePage(session.address) }
                     .disabled(session.hasPopup || session.trackerProtectionUpdating)

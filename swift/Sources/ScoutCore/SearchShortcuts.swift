@@ -47,6 +47,9 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(label: "Apply in about 10 minutes", icon: "stopwatch", query: "maxapply:10 -is:expired"),
         .init(label: "No degree required", icon: "graduationcap", query: "degree:none -is:expired"),
         .init(label: "Customer service or member support", icon: "headphones", query: #"title:"customer service"|"member support" -is:expired"#),
+        .init(label: "Phone, chat or email support", icon: "message", query: #"title:"call center"|"contact center"|"chat support"|"email support"|"phone support"|"customer care" -is:expired"#),
+        .init(label: "Paid roles posted this week", icon: "calendar", query: "posted:7d has:pay -is:expired"),
+        .init(label: "Quick applications with pay", icon: "timer", query: "has:pay maxapply:10 -is:expired"),
         .init(label: "Claims or billing", icon: "doc.text", query: "title:claims|billing -is:expired")
     ]
 }

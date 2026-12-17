@@ -112,3 +112,23 @@ public func fillAnswer(_ q: ApplicationQuestion, saved: String?, _ c: AnswerCont
     for (k, v) in values { out = out.replacingOccurrences(of: k, with: v) }
     return out
 }
+
+public func applicationCoverNote(_ j: Job, details d: [String: String], resumeSkills: [String]) -> String {
+    let mine = Set(resumeSkills)
+    let skills = j.skills.filter { mine.contains($0) }.prefix(3)
+    let name = (d["name"] ?? "").trimmingCharacters(in: .whitespaces)
+    var lines: [String] = ["Dear \(j.company) Hiring Team,", ""]
+    lines.append("I'm excited to apply for the \(j.title) position. I take pride in clear, friendly communication and reliable follow-through.")
+    if !skills.isEmpty {
+        lines.append("My experience with \(skills.joined(separator: ", ")) lines up well with what you're looking for.")
+    }
+    if let pitch = d["pitch"], !pitch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(pitch) }
+    if let why = d["why"], !why.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(why) }
+    lines.append("")
+    lines.append("Thank you for your time. I'd welcome the chance to talk about how I can help your team.")
+    lines.append("")
+    lines.append("Sincerely,")
+    lines.append(name.isEmpty ? "[Your name]" : name)
+    for k in ["email", "phone"] { if let v = d[k], !v.isEmpty { lines.append(v) } }
+    return lines.joined(separator: "\n")
+}

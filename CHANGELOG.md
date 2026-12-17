@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.120 — Dec 17, 2026
+- Skip unnecessary scan indexes and sorting for already ordered feeds. Reuse previous result filters on backspace and add shortcuts for support roles, pay and quick applications.
+- Compare saved snapshots by listing ID, filter additions off the UI thread and export the comparison. Add six badges for preparation and interview planning.
+- Add an optional parameter-free copy action to the Mac browser.
+- Bring the application queue, Safari view, local bookmarks, optional launch history, employer research, cover notes, reusable answers, interview prep, calendar export and offer comparison to the iPhone and iPad development target. Add badge categories and deadline details.
+
 ## 2.5.119 — Dec 17, 2026
 - Prioritize fresh matching board listings for application-link verification without dropping undated or older eligible jobs. Reduce temporary allocations in duplicate handling and employer discovery bookkeeping.
 - Add native mobile employer directory, company search, employer addition and enable controls, catalog refresh, on-device discovery and job-board controls.

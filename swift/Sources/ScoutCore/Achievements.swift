@@ -362,6 +362,15 @@ private let allDefs: [Def] = {
     d += family("datapro", "Job types", "tablecells", [3, 15, 40], names: ["Spreadsheet Starter", "Keystroke King", "Data Dynamo"],
                 { "Apply to \($0) data entry or admin jobs" }, { $0.dataApplied })
 
+    d += family("prepared-submission", "Applying", "list.clipboard", [1, 3, 7],
+                names: ["Ready to Send", "Prepared Trio", "Seven Strong"],
+                { "Add application notes, copy cover notes and save jobs at least \($0) times each" },
+                { min($0.notes, $0.counters[Counter.coverNotes] ?? 0, $0.counters[Counter.saved] ?? 0) })
+    d += family("interview-calendar", "Applying", "calendar.badge.clock", [1, 2, 5],
+                names: ["On the Calendar", "Second Date", "Practice Pays"],
+                { "Schedule interviews and open interview prep at least \($0) times each" },
+                { min($0.scheduledInterviews, $0.counters[Counter.prepOpened] ?? 0) })
+
     // Saving and favorites
     d += family("saved", "Your setup", "bookmark", [1, 5, 10, 25, 50, 100], names: ["Bookmarked", "Short List", "Wish List", "Long List", "Collector", "Archivist of Jobs"],
                 { "Save \(plural($0, "job")) to apply to later" }, { $0.counters[Counter.saved] ?? 0 })

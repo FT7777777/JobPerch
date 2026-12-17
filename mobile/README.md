@@ -14,9 +14,9 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 | Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
 | Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, deadlines, follow-ups and weekly report implemented; apply plan and deeper insights remain |
 | Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls implemented; quick-site searches and advanced management remain |
-| Full scam-check UI, company research and verification details | Manual scam check implemented; employer research and linked-page checks remain |
-| Application browser, apply queue, prepared answers and cover notes | Remaining |
-| Alerts, reminders, calendar integration and interview/offer tools | Partial tracker support; remaining features need mobile UI |
+| Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |
+| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, local launch history, bookmarks, saved-job queue, editable answers and shared cover notes implemented. Mac session, draft workspace, download and tracker controls remain |
+| Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Notifications and alert management remain |
 | Full settings, data backup/restore, accessibility and customization | Partial; remaining |
 | Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
 
@@ -29,6 +29,9 @@ Before paying for distribution, require successful current Mac and mobile CI, es
 - Save, rename and filter a search snapshot; export all and filtered jobs in each format. Verify pull-to-search confirmation and Reduce Motion.
 - Paste a sample résumé, sort by match, and try title:"customer service" -sales and skill:Excel.
 - Mark a job applied, add notes, mark a follow-up and set an interview. Verify badges and saved data after relaunch.
+- Compare two saved snapshots, pick a baseline, filter additions and check the export contains just visible jobs.
+- From Saved, open the queue. Review a draft, save a template and open a listing. Verify Done returns to the job, external opening works, and history starts off. Test bookmarking, pinning, clearing history and relaunch.
+- Check interview calendar export in Calendar and compare two offers. Confirm a newly tracked job leaves the queue.
 - Confirm removal of an application and removal of the profile. Check Dynamic Type and VoiceOver.
 
-This development build has device-local storage, multi-state job searches, shared occupation and search presets, foreground scans, a unified progress panel with an animated JobPerch wordmark, saved-search archives, and CSV/JSON/plain-text exports. It does not sync, schedule background searches, or include the Mac embedded browser or updater. Device testing, a distribution icon check, signing and TestFlight distribution are pending.
+This development build has device-local storage, multi-state job searches, shared occupation and search presets, foreground scans, a unified progress panel with an animated JobPerch wordmark, saved-search archives, and CSV/JSON/plain-text exports. It does not sync, schedule background searches, or include the Mac updater. Applications use the system Safari view by default. Device testing, a distribution icon check, signing and TestFlight distribution are pending.

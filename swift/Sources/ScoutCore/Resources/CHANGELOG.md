@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.120 — Dec 17, 2026
+- Skip unnecessary scan indexes and sorting for already ordered feeds. Reuse previous result filters on backspace and add shortcuts for support roles, pay and quick applications.
+- Compare saved snapshots by listing ID, filter additions off the UI thread and export the comparison. Add six badges for preparation and interview planning.
+- Add an optional parameter-free copy action to the Mac browser.
+- Bring the application queue, Safari view, local bookmarks, optional launch history, employer research, cover notes, reusable answers, interview prep, calendar export and offer comparison to the iPhone and iPad development target. Add badge categories and deadline details.
+
 ## 2.5.119 — Dec 17, 2026
 - Prioritize fresh matching board listings for application-link verification without dropping undated or older eligible jobs. Reduce temporary allocations in duplicate handling and employer discovery bookkeeping.
 - Add native mobile employer directory, company search, employer addition and enable controls, catalog refresh, on-device discovery and job-board controls.
@@ -124,6 +130,528 @@ Every version installs itself automatically. To install fresh, download the late
 - Mac pull-to-search responds to shorter, lighter downward or diagonal gestures in either direction; sideways swipes, accidental flicks and searches started away from the top remain guarded.
 - Faster search input on Mac, iPhone and iPad. Start job boards and employers together and increase bounded search concurrency without removing safety checks.
 - Mobile search respects the saved speed rather than forcing gentle mode; native pull-to-refresh remains system controlled.
+
+## 2.5.95 — Dec 17, 2026
+- Find jobs that say “No degree required” or “Degree not required” when searching with degree:none. Resume matching now ignores waived degrees while checking separate requirements.
+- Count only jobs labeled “No degree required” toward Skills First and the no-degree share in market insights. Previously unlocked badges stay earned.
+
+## 2.5.94 — Dec 17, 2026
+- Pull down less to search on Mac. The default starts showing feedback sooner and arms after 0.52 seconds of sustained movement once the distance threshold is reached.
+- Pull down on the iPhone or iPad Jobs list to repeat a search with saved options. Turn this off in Search options.
+- Reuse state eligibility checks across Mac list filters and sorting. Refresh eligibility and search text together when listings or selected states change.
+- Select multiple states on iPhone and iPad, search by name or abbreviation, and choose a primary state. Job details now show the posting’s location scope.
+- Add regression tests for changes to listings, duplicate job IDs, excluded states and saved state selections.
+
+## 2.5.93 — Dec 17, 2026
+- Open Search shortcuts above the job list to pin search text on your device, reuse it later, unpin it or restore your previous query. Other filters stay in place.
+- Choose from eight presets for the current results, including new jobs with pay, remote roles at $20/hour or more and jobs closing this week. Presets exclude known expired deadlines.
+- See the result count and active search text on iPhone and iPad. Clear search and minimum match together when the filtered list is empty.
+
+## 2.5.92 — Dec 17, 2026
+- Score title overlap against the strongest individual role in a newly imported résumé. Older profiles retain their previous matching behavior until reimported.
+- Filter results with is:new, has:pay, has:deadline, has:benefits, has:date, has:schedule, has:skills and -is:expired. An unknown deadline cannot confirm availability.
+- Search badges by name, group or description and select One away for goals with a single step remaining.
+- Narrow plain-text mobile searches using previous results when typing more letters. Skip unnecessary Mac autocomplete scans for structured queries.
+
+## 2.5.91 — Dec 17, 2026
+- Separate explicitly preferred experience from minimum requirements in new postings, including durations in months. Keep optional experience out of mandatory match penalties.
+- Use maxexp:1y or maxexp:18m for listed experience minimums and maxapply:10 for estimated applications of ten minutes or less. Unknown values do not pass these filters.
+- Add six weekly badges that allow breaks. Use Monday through Sunday for weekly milestones and the dashboard.
+- Compute weekly and monthly calendar information once per active day across the application tracker.
+
+## 2.5.90 — Dec 17, 2026
+- Distinguish required education from preferred degrees using the posting summary and qualification lines.
+- Combine quoted alternatives such as title:"customer service"|"member support" with degree:none, degree:preferred or experience:"entry level". Smart quotes work too.
+- Earn six new badges for taking notes across application days and following up with distinct employers. Next milestones now show more categories.
+- Group Mac badges in one pass. Reuse mobile results when changing sort order or minimum match, with fresh checks for time-based filters.
+
+## 2.5.89 — Dec 17, 2026
+- Find fresh postings with posted:24h, upcoming deadlines with closing:7d, or filter by source:Greenhouse and setup:equipment. Positive date filters require a known date.
+- Distinguish Google Sheets, Docs and Slides, PowerPoint, pivot tables, VLOOKUP and XLOOKUP. Flag required skills supported only by related experience. Reimport your résumé to refresh extracted skills.
+- Add six badges for applying within 48 hours of posting and organizing interviews. Flag future posting dates in competition estimates.
+- Prepare work arrangement filters once per query and reuse the mobile results index when saving jobs or editing applications.
+
+## 2.5.88 — Dec 17, 2026
+- Filter results with mode:remote minpay:20 or mode:hybrid|office maxpay:35. Pay filters use the estimated hourly rate and skip unknown rates.
+- Recognize customer support and contact-centre wording. Give partial credit for inbound phone and chat experience when a role requests customer service.
+- Add nine badges for remote, hybrid and in-office applications.
+- Check pay and structured filters before loading posting text. Speed up normalization of plain ASCII listings.
+- The shared changes also apply to the iPhone and iPad development target.
+
+## 2.5.87 — Dec 17, 2026
+- Count clear alternatives such as “Salesforce or HubSpot required” as one qualification. Either tool earns the same credit.
+- Search with title:claims|billing, benefit:401k, location:Atlanta, type:part-time and -schedule:weekends. Combine filters to narrow results.
+- Add six milestones for early applications and interview notes. Correct quick-application credit for listings with future timestamps.
+- Reuse match scores when checking Mac alerts. On iPhone and iPad, filter off the main thread, reuse scores and searchable text, and add a minimum match picker and Next up badges.
+- Mobile builds remain in development.
+
+## 2.5.86 — Dec 16, 2026
+- Retry damaged job feeds when the XML parser reports an error after returning partial results. This can recover missing listings across Mac, iPhone and iPad.
+
+## 2.5.85 — Dec 16, 2026
+- Filter results with title:"customer service" -sales, company:Acme or skill:Excel. Quoted words stay together.
+- Reuse normalized résumé terms across postings and recognize common variants such as claims/claim and centre/center.
+- Earn six badges for documented follow-ups and scheduled interviews.
+- Add a separate iPhone and iPad development target sharing the Mac search engine. Mobile installation and device testing are pending.
+
+## 2.5.84 — Dec 16, 2026
+- Estimate occupation-specific experience from dated resume titles and adjacent date-only lines, merging overlapping year ranges.
+- Exclude recognized non-work sections from the career-span estimate; distinguish general career span from dated experience in the target occupation.
+- Use a reduced experience bonus when dated evidence is incomplete, with an explanatory gap rather than an automatic rejection.
+- Keep older resume profiles readable and add roundtrip and occupation-duration regression tests. Reimport to populate new experience estimates; native validation pending.
+
+## 2.5.83 — Dec 16, 2026
+- Weight explicitly required skills more heavily than preferred skills in resume match scores.
+- Surface missing explicitly required skills separately from other missing keywords, without rejecting jobs or assuming the resume establishes eligibility.
+- Keep neutral weights for ambiguous alternatives and mixed qualification statements; handle blank skill entries safely.
+- Add regression tests for ranking, ambiguity and missing required skills. Native validation pending.
+
+## 2.5.82 — Dec 16, 2026
+- Improve resume profile extraction by excluding known non-work sections and responsibility bullets from occupational title detection.
+- Weight meaningful title overlap rather than generic job labels such as representative or specialist.
+- Distinguish associate, bachelor, master and doctoral education in new profiles, and flag unclear degree requirements instead of assuming they are met.
+- Add regression coverage for resume sections, title relevance and education matching. Existing profiles remain readable; reimport to refresh extracted information. Native validation pending.
+
+## 2.5.81 — Dec 16, 2026
+- Improve resume matching with conservative transferable occupational relationships and directional partial credit for specific tools that support broader skills.
+- Normalize and deduplicate skill names, flag unstated skills and compare stated experience duration with the resume's estimated career span.
+- Recognize additional customer service, order processing, data, analytics and collaboration skills; make profile title-word ordering deterministic.
+- Preserve legacy profile format, local resume processing and existing search eligibility and scam checks. Add matching regression tests; native validation pending.
+
+## 2.5.80 — Dec 16, 2026
+- Cache accepted and rejected title classifications per search, up to 8192 distinct titles, avoiding repeated regular-expression checks for recurring titles.
+- Precompute the latest permitted posting date; avoid sorting state matches or allocating a filtered array to count new jobs.
+- Preserve exact title classification, per-search settings isolation and existing eligibility and safety checks.
+- Add cache capacity, negative result and settings isolation regression tests. Native benchmarks pending.
+
+## 2.5.79 — Dec 16, 2026
+- Compile job-board field paths once per source; use direct JSON traversal for fields without wildcards and avoid duplicate application URL extraction.
+- Reuse successful exact-URL application-link resolutions within a scan using a bounded cache; do not cache failures or bypass per-job safety checks.
+- Reuse URL request configuration across retries without altering timeout or rate-limit behavior.
+- Add regression tests for field mapping and bounded link caching. Native benchmarks pending.
+
+## 2.5.78 — Dec 16, 2026
+- Compute application statistics once per reload and reuse them for achievements; publish badge and dashboard changes only when values differ.
+- Count achievement groups in one pass and reuse sorted application days and favorite-company sets.
+- Preserve successfully loaded company and result snapshots and avoid rewriting unchanged job records at startup while retaining migration, safety and rating checks.
+- Add regression coverage for precomputed stats and identical achievement unlocks. Native performance measurements pending.
+
+## 2.5.77 — Dec 16, 2026
+- Reuse thread-local ISO 8601 formatters for saved jobs, application records and search history instead of recreating them for every date.
+- Parse whole-second timestamps directly while preserving fractional-second and legacy date compatibility.
+- Record company/result save snapshots only after successful atomic writes; retry failed saves and serialize restore with ongoing disk writes.
+- Add date compatibility, concurrent formatting and failed-save retry tests. Native performance measurements pending.
+
+## 2.5.76 — Dec 16, 2026
+- Read scan progress and live-result revision in one locked snapshot; skip unchanged live arrays and progress publications.
+- Use actual source-array storage identity for the filtered list cache instead of count and endpoint hashes, preserving correctness when different searches have similar results.
+- Reject jobs on inexpensive employment, favorite and requirement filters before computing location scopes or advanced matches.
+- Add snapshot regression coverage. Native validation and measured performance pending.
+
+## 2.5.75 — Dec 16, 2026
+- Batch CPU-heavy posting evaluation into bounded chunks instead of dispatching one iteration per posting; preserve result order.
+- Use verified employer index hints to avoid repeated linear lookups while updating search status; fall back to an ID lookup if the company list changes.
+- Precompute ranking keys once per result, shorten board observation lock work, and avoid repeated lowercase conversions and allocations during list filtering.
+- Add regression coverage for ordered and optional-valued parallel processing. Native validation and measured speedup pending.
+
+## 2.5.74 — Dec 16, 2026
+- Recover explicit overlapping job roles when the first legacy category is not selected, without broad generic-title fallback or new fallback for licensed/specialized occupations.
+- Add common contact-center, customer support and records/document-processing title aliases and query terms.
+- Normalize titles once in search classification and apply custom inclusion/exclusion rules to normalized titles as well as original text.
+- Add regression tests for overlapping roles, excluded titles and aliases. Native validation pending.
+
+## 2.5.73 — Dec 16, 2026
+- Reduce pull-to-search sensitivity again: default requires 1050 accumulated scroll units, 750 ms of movement, and eight positive events; Extra firm requires 1400 units, one second and ten events.
+- Delay visual feedback, cap individual scroll deltas, and cancel interrupted pulls rather than combining separate motions.
+- Preserve selected sensitivity, Off, normal scrolling and manual search controls. Expand gesture regression coverage; native trackpad validation pending.
+
+## 2.5.72 — Dec 16, 2026
+- Distribute secondary role keywords across keyword-based job boards for broad category selections, preserving custom keywords, core roles and each source's query budget.
+- Keep query ordering stable for narrow searches and deterministic for each board.
+- Invalidate search reuse when the primary state changes, even if the selected state set stays the same.
+- Add regression tests for diversified coverage and primary-state cache invalidation. Native validation pending.
+
+## 2.5.71 — Dec 16, 2026
+- Further reduce pull-to-search sensitivity across all enabled presets. Default now requires 800 precise scroll units, 550 ms and six positive events; Extra firm requires 1100 units, 750 ms and eight events.
+- Delay the progress indicator and prevent idle events or momentum from arming a refresh after a quick flick.
+- Keep existing selected sensitivity and the Off option; normal scrolling, search button and keyboard shortcut are unchanged.
+- Update gesture regression tests; native trackpad validation pending.
+
+## 2.5.70 — Dec 16, 2026
+- Add Off, Standard, Deliberate and Extra firm pull-to-search sensitivity settings. Existing installs default to the less-sensitive 2.5.69 behavior.
+- Add an option to keep page headers visible while scrolling. Disable in-progress pull gestures when their configuration changes.
+- Preserve preferences across updates and add gesture and settings serialization tests. Native UI validation pending.
+
+## 2.5.69 — Dec 16, 2026
+- Make pull-to-search less sensitive: increase precise scroll threshold from 320 to 520 and feedback threshold from 64 to 120.
+- Require a deliberate gesture of at least 350 ms and four positive scroll events; a quick flick cannot trigger search.
+- Cancel gestures that first scroll into the list or cross into another scroll view. Keep the release-to-search indicator and existing mouse/momentum exclusions.
+- Expand gesture regression coverage. Native trackpad validation pending.
+
+## 2.5.68 — Dec 16, 2026
+- Expand automatic search intervals and daily scheduling to all half-hour times; retain existing custom schedules.
+- Show the last search time and expand notification rating thresholds and daily goal reminder hours.
+- Apply the same new-job notification count, rating and sound preferences to closed-app and regular searches, including optional no-new-job completion notices.
+- Respect Low Power Mode during closed-app scheduled searches and use arrangement-neutral notification wording.
+- Add schedule and notification regression tests; native validation pending.
+
+## 2.5.67 — Dec 16, 2026
+- Add separate browser and notification/sound preference resets with confirmation.
+- Preserve personal application details, answers, alerts, quick topics and typing speeds during full preference reset alongside selected states, trusted companies and API keys.
+- Confirm browser history removal, warn about sensitive backup contents and block restoring backups during an active scan.
+- Reschedule goal and weekly reminders when relevant settings change.
+- Add targeted-reset regression tests. Native validation pending.
+
+## 2.5.66 — Dec 16, 2026
+- Add Battery friendly, Balanced and High throughput search performance presets, plus a targeted performance reset.
+- Add Compact, Balanced and Detailed job card presets without changing search criteria or theme.
+- Improve employment-type layout, include internships, and prevent clearing the final selection from accidentally showing all types.
+- Expose additional existing job sorting options in Appearance settings.
+- Add regression tests for preset isolation and employment-type selection. Native validation pending.
+
+## 2.5.65 — Dec 16, 2026
+- Remember the last explicitly selected settings category and support Return to choose a search result.
+- Show configured job-board counts for the selected work modes, filter for missing keys or configured sources, and enable or disable displayed boards in bulk with confirmation.
+- Prevent repeated clicks on update and discovery actions in the same settings pane.
+- Add source credential readiness regression coverage. Native validation pending.
+
+## 2.5.64 — Dec 16, 2026
+- Replace eleven crowded settings tabs with searchable sidebar navigation, category descriptions and accessible selection indicators.
+- Add job-board name search, enabled/disabled filters and enabled counts.
+- Clarify search speed and no-match caching behavior.
+- Preserve multiple selected states when resetting settings. Existing settings storage and all sections remain intact.
+- Add settings navigation regression tests; native UI validation pending.
+
+## 2.5.63 — Dec 16, 2026
+- Prepare general and local query terms and trusted employer names once per search.
+- Stop composing employer queries once their request limit is reached.
+- Prioritize employers using stable linear-time partitioning instead of sorting the full company list.
+- Add query preparation regression coverage; native validation and measured speedup pending.
+
+## 2.5.62 — Dec 16, 2026
+- Move cache maintenance off the main actor at startup so cache cleanup no longer blocks the interface or automatic search scheduling.
+- Avoid publishing identical company/result arrays and favorite sets on reload, including empty arrays.
+- Consolidate completion reloads into the search-finished callback; avoid redundant full data refreshes from progress notifications.
+- Skip dock badge scanning when disabled and update the badge only when its text changes.
+- Add cache-pruning regression coverage. Native validation and measured speedup pending.
+
+## 2.5.61 — Dec 16, 2026
+- Share a single live/final result buffer, reducing duplicate array allocations and lock acquisitions during search.
+- Reuse requisition identity keys during final deduplication and age checks, and reserve result capacity up front.
+- Compute cached detail paths once per request; generate compatible SHA-1 names without per-byte formatting; use atomic cache replacement and skip empty cache files.
+- Add cache filename regression tests. Native validation and measured speedup pending.
+
+## 2.5.60 — Dec 16, 2026
+- Prepare state selections and advanced filter sets once per search instead of repeatedly allocating them for each listing.
+- Reject nonmatching employment types before parsing requirements, and reject other advanced-filter misses before building snippets, skills, summaries, degree status and application metadata.
+- Skip irrelevant state-name regexes and avoid repeated nationwide eligibility-set construction. Preserve existing scam screening and advanced-filter rejection order.
+- Add filter regression tests and state-matching benchmark instrumentation; native validation and measured speedup pending.
+
+## 2.5.59 — Dec 16, 2026
+- Use bounded stable top-N ranking for recommendations, daily application plans and fresh jobs instead of sorting thousands of candidates for a few cards.
+- Return immediately for completed daily goals; avoid unnecessary ghost and effort checks where possible.
+- Index unique company and job-title suggestions per result snapshot, reuse normalized text, and stop matching after four suggestions per group.
+- Add ranking equivalence and suggestion-index regression tests, plus native benchmark comparisons. Measured speedup and build validation pending.
+
+## 2.5.58 — Dec 16, 2026
+- Compute selected-state eligibility and display scope once per candidate, precompute filter sets, and skip location processing for jobs excluded by rating, pay or category.
+- Cache grouped sections and summary counts across view refreshes; defer keyboard navigation flattening until needed and partition favorites in one pass.
+- Avoid redundant settings publication, invalidate rating caches after rerating, and include history identity in the list cache key.
+- Add state-scope equivalence tests and 3,000-job performance benchmark instrumentation. Native validation and measured speedup pending.
+
+## 2.5.57 — Dec 16, 2026
+- Improve bounded search coverage by rotating four secondary occupations per day and varying their employer-search aliases while preserving the core occupation terms.
+- Prioritize distinct selected state names ahead of abbreviations for employer queries; keep existing request limits and work-mode checks.
+- Prevent search cache collisions from punctuation in custom keywords and exclusions. Add regression coverage; native validation pending.
+
+## 2.5.56 — Dec 16, 2026
+- Add local result filters for employer and detected skill text, work arrangement, education, experience, equipment/setup, minimum rating, estimated application effort, known posting dates and recent retrieval.
+- Keep filters independent of network searches, with removable chips, reset, and backward-compatible saved settings; add regression coverage.
+- Unknown values do not pass explicit positive requirements. Retrieval date does not establish vacancy status. Native validation pending.
+
+## 2.5.55 — Dec 16, 2026
+- Expand Filter results with independent local employment type, source, benefits, schedule, date range, application deadline, hourly pay range, saved-only, direct application, entry-level and equipment options.
+- Add removable active filter chips and reset controls; maintain independent next-search criteria and backward-compatible saved preferences.
+- Apply filters before expensive list transformations and add regression tests. Native validation remains pending.
+
+## 2.5.54 — Dec 16, 2026
+- Add a searchable Job types panel beneath the main search controls and reuse it in the filters panel, with all 61 occupations grouped into eight sectors.
+- Match category labels and employer-search aliases; support selected-only display, select/clear visible types, sector-level selection, select/clear all and restore defaults.
+- Preserve actual search preferences, other filters and selected work arrangements; display the selected category count and add regression tests. Native validation remains pending.
+
+## 2.5.53 — Dec 16, 2026
+- Expand advanced search with six employment-type choices, thirteen required benefit choices and ten schedule options, using any selected employment/schedule and all selected benefits.
+- Add entry-level/no-experience wording, provided-equipment and remote in-person-attendance filters, plus a minimum hourly pay slider up to $100.
+- Apply new optional constraints during fresh and retained-result searches, record exclusion diagnostics, persist preferences and include them in search cache identity. Add regression tests.
+- Results depend on available posting text; missing information may exclude legitimate jobs. Native validation remains pending.
+
+## 2.5.52 — Dec 16, 2026
+- Remove job-row and sidebar hover effects, cursor hooks and job-detail hover tooltips; click-to-expand details and accessible action labels remain.
+- Avoid location-scope recomputation for excluded rows and repeated industry lookups during sorting; reduce pull-indicator redraw frequency.
+- Increase pull-to-search activation from 180 to 320 accumulated scroll units and feedback onset from 24 to 64. Update gesture regression tests.
+- Prevent duplicate update relaunch requests, remove forced new-instance launching, abort relaunch if the old process has not exited, and declare single-instance behavior in the app bundle.
+- Native performance, UI and update-relaunch validation remain pending.
+
+## 2.5.51 — Dec 16, 2026
+- Add a Call / contact center quick toggle and a Call center only category shortcut beside the main search controls.
+- Expand recognition of explicit call-center and contact-center titles, including alternate spellings, telephone banking and call handling; prioritize those titles when the category is selected.
+- Retain the existing category identifier, saved preferences and all other search parameters. Add regression tests; native validation remains pending.
+
+## 2.5.50 — Dec 16, 2026
+- Expand occupational categories from 41 to 61, adding 20 optional specialties across technology, business, healthcare, media, infrastructure, public service and recreation.
+- Add role recognition, employer search keywords and category icons for each specialty. Preserve earlier selected categories when the more specific category is not enabled.
+- Add regression tests for specialty recognition and fallback. Native and live-source validation remain pending.
+
+## 2.5.49 — Dec 16, 2026
+- Expand occupational search categories from 23 to 41, including retail, food service, warehouse, manufacturing, trades, facilities, security, driving, hospitality, wellness, caregiving, science, childcare, automotive, public safety, agriculture, libraries and nonprofit outreach.
+- Add matching title patterns, employer search keywords and category icons for each new type. New categories are opt-in; preserve existing defaults and legacy-category matching.
+- Add regression coverage for all new types. Native validation and live-source coverage remain pending.
+
+## 2.5.48 — Dec 16, 2026
+- Add an Advanced search parameters panel beside the search button, with date-range, source selection, salary, seniority, direct-link and full-recheck controls.
+- Add optional known-posting-date filtering, required and excluded literal posting phrases, and all/any phrase matching against titles and available descriptions.
+- Persist new filters with backward-compatible defaults, invalidate search reuse when they change, and prevent cached snippets from being mistaken for full-description matches. Add regression tests; native validation remains pending.
+
+## 2.5.47 — Dec 16, 2026
+- Extend the job-board reader to support nested posting arrays in shared source definitions, preserving individual JSON posting objects across wildcard paths.
+- Distinguish malformed collections and invalid array indices from legitimate empty result groups.
+- Add regression tests for nested collections and invalid responses. Native and live-source validation remain pending.
+
+## 2.5.46 — Dec 16, 2026
+- Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier.
+- Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing.
+- Require readable Workable and BambooHR detail responses before evaluating applications. Native and live-source validation remain pending.
+
+## 2.5.45 — Dec 16, 2026
+- Improve iCIMS, Phenom and Radancy employer searches using balanced role and state keywords instead of role-only searches.
+- Limit listing requests to a shared 22-second budget with eight-second request limits, continue past transient keyword failures and stop after authorization or rate-limit failures.
+- Validate Phenom and Radancy listing response structures and retain completed keyword results. Native and live-source validation remain pending.
+
+## 2.5.44 — Dec 16, 2026
+- Validate Paylocity and Rippling feed structure and posting identifiers; avoid treating malformed responses as empty results.
+- Filter out stale listings, avoid duplicate Rippling detail requests, and require usable Rippling descriptions before further evaluation.
+- Improve Paylocity location formatting for incomplete city or state fields. Native and live-source validation remain pending.
+
+## 2.5.43 — Dec 16, 2026
+- Expand UKG employer searches from one page to up to three 100-posting pages, within a bounded request budget.
+- Retain earlier results if a later request fails; stop on repeated or short pages, reject malformed response arrays and deduplicate by posting ID.
+- Add pagination regression tests. Native and live-source validation remain pending.
+
+## 2.5.42 — Dec 16, 2026
+- Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection.
+- Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations.
+- Native compilation and live-source validation remain pending.
+
+## 2.5.41 — Dec 16, 2026
+- Validate Greenhouse, Lever and Ashby response arrays to distinguish malformed responses from legitimate empty job feeds.
+- Require posting identifiers and application URLs for these sources; recover descriptions from HTML when plain-text descriptions are missing on Lever and Ashby.
+- Add description fallback regression tests. Native and live-source validation remain pending.
+
+## 2.5.40 — Dec 16, 2026
+- Revisit bounded keyword-based employer searches after one hour instead of six when no matches were returned, including Workday, SmartRecruiters, Oracle, Eightfold and generic careers pages.
+- Invalidate negative cache for these sources at the UTC-day boundary so rotated keyword coverage takes effect on the next search.
+- Preserve six-hour caching for other readers, manual full rechecks and existing safety filters. Added regression tests; native validation remains pending.
+
+## 2.5.39 — Dec 16, 2026
+- Distinguish genuinely empty RSS/Atom feeds from malformed or unrelated XML responses.
+- Retain recoverable postings from truncated feeds and flag incomplete coverage so existing temporary-source recovery can be used.
+- Add regression tests for empty, malformed and partially recovered feeds. Native and live-source validation remain pending.
+
+## 2.5.38 — Dec 16, 2026
+- Rank search results after combining fresh and retained postings, favoring freshly retrieved results over explicitly marked incomplete-source cached copies.
+- Use first-seen date when posting date is unavailable and stable listing identifiers for otherwise equal results.
+- Add regression tests for deterministic ordering. Native validation remains pending; custom UI sort options are unchanged.
+
+## 2.5.37 — Dec 16, 2026
+- Preserve distinct board-only postings with identical employer and title when their listing links differ, rather than collapsing them based on title alone.
+- Continue merging copies with the same verified direct application link and ignore known URL tracking parameters. Separate unverified board copies may remain visible.
+- Added regression tests for requisition identities. Native validation remains pending.
+
+## 2.5.36 — Dec 16, 2026
+- Improve search freshness by applying known direct requisition history to undated listings with changed feed identifiers.
+- Avoid duplicate new-job alerts for undated postings already seen under the same direct application identity; do not use generic title-only history to reject separate openings.
+- Count older undated results in the age-filter diagnostics and add regression tests. Native validation remains pending.
+
+## 2.5.35 — Dec 16, 2026
+- Balance state and role keyword searches by interleaving geographic queries with ordinary job terms and reserving more of the request budget for job categories.
+- Prioritize the first role keyword even when all three work arrangements are selected; keep each selected state's name and abbreviation together in the geographic query order.
+- Add regression tests for multi-state, multi-arrangement keyword coverage. Native and live-search validation remain pending.
+
+## 2.5.34 — Dec 16, 2026
+- **Fairer broad searches.** When more than eight categories are selected, retain the first four categories in display order and rotate the remaining categories daily, improving coverage across repeated limited-budget searches.
+- Preserve custom keyword priority, all selected category filters and existing ordering for smaller selections. Added regression tests; native validation remains pending.
+
+## 2.5.33 — Dec 16, 2026
+- **Broader job-title recognition.** Normalize unusual hyphens and repeated spaces for matching, without altering the displayed employer title.
+- Expand customer support, customer relations, client experience and administrative/records-management aliases and search terms.
+- Preserve seniority and internship exclusions across normalized and custom keyword matches. Added regression tests; native validation remains pending.
+
+## 2.5.32 — Dec 16, 2026
+- **More accurate cached searches.** Invalidate search reuse when job-board settings, source selections or credential availability change, without storing credentials in the cache key.
+- Recheck retained postings against current work arrangement, location, job title, date, pay and enabled source settings, including when a search is stopped.
+- Added regression coverage. Staged on a separate branch to avoid superseding the pending stable build; native validation remains pending.
+
+## 2.5.31 — Dec 16, 2026
+- **More resilient Workday searches.** Apply a shared 22-second listing budget and an eight-second per-request limit to every keyword and page, reserving time to retrieve the actual posting details.
+- Stop further listing requests after authorization or rate-limit errors, retain previously retrieved candidates, and distinguish malformed responses from empty results.
+- Require a readable job description before presenting Workday postings, and recognize remote workplace labels from either the listing or detail response.
+- Slow employers can still return incomplete results; native compilation and live search validation remain pending.
+
+## 2.5.30 — Dec 16, 2026
+- **Deeper SmartRecruiters employer searches.** Follow the documented offset-based posting API for up to three pages per keyword, prioritizing first-page coverage across keywords and stopping on empty or exhausted results.
+- Bound listing requests to 22 seconds per employer before fetching posting details; retain completed results and stop on rate limits or authorization failures. Slow employers may return incomplete coverage.
+- Added pagination regression tests, including overflow and termination cases. Native compilation and live search validation remain pending.
+
+## 2.5.29 — Dec 16, 2026
+- **Improved custom keyword matching.** Recognize punctuation-bearing skills such as C++, C# and .NET and match ordinary phrases across spaces and common hyphens.
+- Preserve literal keyword interpretation and whole-word matching, including excluded keywords, rather than treating user-entered text as regular expression syntax.
+- Added regression tests for technical skills, punctuation, phrase separators and false positives. Native compilation and live search validation remain pending.
+
+## 2.5.28 — Dec 16, 2026
+- **Improved state eligibility parsing.** Recognize explicit hiring state lists written as bullet points or separated by semicolons, slashes, pipes, ampersands and conjunctions.
+- Apply the same formatting support to nationwide exclusions. Keep ambiguous prose from becoming an inferred state restriction.
+- Added regression tests for formatted allowlists and exclusions. Native compilation and live search validation remain pending.
+
+## 2.5.27 — Dec 16, 2026
+- **More transparent search coverage.** Distinguish valid empty JSON job lists from malformed or missing result arrays, preventing temporary API errors from being reported as successful searches with no jobs.
+- Partial board searches now report the number of answered requests and, for geographic boards, the number of selected states that returned a response. Existing temporary-outage recovery continues to recognize these failures.
+- Added regression coverage for malformed responses, genuine empty arrays and recovery diagnostics. Native compilation and live search validation remain pending.
+
+## 2.5.26 — Dec 16, 2026
+- **Resilient job-board searches.** Keep previously retrieved eligible jobs for up to 24 hours when a board temporarily fails or returns incomplete coverage, provided search criteria have not changed.
+- Label retained listings as previously retrieved and ask users to confirm availability. Do not recover listings observed in the current scan, known closed or unsafe jobs, or results from sources with access denied or missing credentials.
+- Persist the last successful retrieval timestamp without changing existing job IDs. Added regression coverage for bounded recovery and expiry. Native validation remains pending.
+
+## 2.5.25 — Dec 16, 2026
+- **More complete employer locations.** Combine primary and additional locations from Lever, Ashby and Workday without losing a single secondary location or repeating the same address.
+- Fix a geographic false positive that could exclude New Mexico remote jobs as international listings.
+- Add regression coverage for merged employer locations and New Mexico eligibility. Native compilation and live search validation remain pending.
+
+## 2.5.24 — Dec 16, 2026
+- **More precise work-arrangement detection.** Recognize explicit daily reporting requirements, unavailable remote work and mixed office/home schedules, even when a job lacks a workplace label.
+- Preserve state eligibility checks, and avoid inferring on-site or hybrid status from a city alone or from ambiguous federal telework eligibility.
+- Added regression coverage for attendance requirements, hybrid schedules and out-of-state filtering. Native compilation and live search validation remain pending.
+
+## 2.5.23 — Dec 16, 2026
+- **Broader keyword coverage.** Himalayas, Remotive and both USAJOBS searches now prioritize selected job categories and custom keywords ahead of their fixed defaults. Preserve existing query formats and safely encode free-text searches.
+- Leave category-only boards unchanged and retain shared multi-state targeting, request budgets and credential requirements.
+- Added regression coverage for custom search terms and encoded punctuation. Native compilation and live search validation remain pending.
+
+## 2.5.22 — Dec 16, 2026
+- **More complete job-board results.** Retain different location variants when boards reuse a posting ID. For matching copies, retain the original ID, prefer a more detailed description and fill missing pay and posting dates.
+- Preserve distinct local locations when employer application links are identical, avoiding loss of hybrid and on-site openings across selected states.
+- Added regression coverage for duplicate enrichment and local listing identities. Native compilation and live search validation remain pending.
+
+## 2.5.21 — Dec 16, 2026
+- **More resilient employer searches.** Workday tries alternative initial queries when an individual keyword request fails. SmartRecruiters preserves successful searches even when another keyword fails, rejects missing posting IDs and prioritizes newer postings.
+- Stop initial requests on authentication and rate-limit failures instead of repeatedly retrying the same endpoint. SmartRecruiters requires readable posting details before accepting a listing, retaining eligibility and scam checks.
+- Added regression coverage for employer endpoint failure handling. Native compilation and live search validation remain pending.
+
+## 2.5.20 — Dec 16, 2026
+- **Fairer multi-state searches.** Prioritize the primary state and rotate other selected states daily for geographic job-board requests and employer keywords, reducing repeated alphabetical bias when time or query budgets limit coverage.
+- Fix the Swift compiler errors identified in the 2.5.19 Intel build: a shadowed maximum function in employer queries and an overly complex search summary expression.
+- Added regression coverage for rotating state priorities. Keep both native build jobs and existing automatic update compatibility. New build validation remains pending.
+
+## 2.5.19 — Dec 16, 2026
+- **Choose multiple states at once.** Select any combination of the 50 states and Washington, D.C., or select all, from one shared state menu. Existing single-state settings migrate automatically.
+- Remote eligibility matches any selected state; hybrid and on-site searches share the same selection. Retain eligible locations and update labels for reused results.
+- Interleave geographic job-board requests across selected states within existing request budgets. Employer keyword searches, discovery and browser searches use the same selection; coverage is bounded by source and search limits.
+- Recover explicit local work locations from job descriptions when structured locations are missing, and compute state eligibility using set intersections.
+- Added regression tests for multi-state selection, migration, matching and geographic query planning. Native compilation and live search validation remain pending.
+
+## 2.5.18 — Dec 16, 2026
+- **Reusable multi-state remote results.** Persist optional eligible-state metadata from full job listings before shortening the displayed location. Reuse qualifying results when the shared state changes, including explicit allowlists and nationwide exceptions.
+- Refresh displayed eligibility labels for the selected state and preserve the existing local state filtering. Older saved records remain readable and keep conservative fallback behavior.
+- Added regression coverage for state changes and backward-compatible encoding. Native compilation and live searches remain unverified.
+
+## 2.5.17 — Dec 16, 2026
+- **State-aware employer queries.** Supplement Workday and SmartRecruiters searches with the selected state name and postal abbreviation when hybrid or on-site jobs are selected, while retaining ordinary role queries and remote-only behavior.
+- **More useful local board queries.** Adzuna and Jooble local searches use role and custom keywords instead of spending limited query slots on generic work arrangements; the existing shared state remains their location filter.
+- Capture state and category preferences in each search context and avoid capturing partially initialized context in category selection.
+- Added regression tests for state changes, query limits and remote-only searches. Native compilation and live search validation remain pending.
+
+## 2.5.16 — Dec 16, 2026
+- **Nationwide remote jobs with state exceptions.** Interpret explicit nationwide exclusion lists in locations and descriptions without reversing eligibility. Do not label these jobs as unrestricted nationwide positions.
+- Keep existing location restrictions when descriptions contain broader state allowlists. Recheck cached remote results for explicit exceptions.
+- Clarify the shared state picker with postal abbreviations and guidance covering remote eligibility, hybrid and in-office jobs.
+- Added regression coverage. Native compilation and live search validation remain pending.
+
+## 2.5.15 — Dec 16, 2026
+- **More accurate remote state eligibility.** Recognize explicit eligible-state lists in job descriptions and label qualifying listings with the applicable state scope instead of nationwide.
+- Apply the selected search state consistently to title restrictions, location labels, eligibility warnings and cached results.
+- Ambiguous state language remains a warning rather than an automatic exclusion. Preserve the shared hybrid/on-site state selector and existing safeguards. Added regression tests; native validation remains pending.
+
+## 2.5.14 — Dec 16, 2026
+- **Improved state matching.** Recognize lowercase state codes in structured city/state addresses, US-prefixed region codes, and Washington, D.C. without confusing it with Washington state.
+- Recover explicit city/state suffixes in job titles when the location field lacks a state; retain the location field's priority when it already identifies a state. Apply this logic to hybrid and in-office searches and employer discovery.
+- Preserve one shared selected state and existing eligibility and scam checks. Added regression tests. Native compilation and live search validation remain pending.
+
+## 2.5.13 — Dec 16, 2026
+- **Deeper direct-employer searches.** Workday now considers additional result pages for every full keyword query, not only the first search term. First-page coverage comes first; additional requests are bounded by page, request and elapsed-time budgets.
+- Prioritize newer matching Workday postings when fetching job details, with stable ordering for ties.
+- Added regression coverage for continuation query selection. Existing work arrangements, shared state and eligibility checks remain unchanged. Native validation and live employer testing remain pending.
+
+## 2.5.12 — Dec 16, 2026
+- **More compatible RSS and Atom searches.** Preserve nested job descriptions and namespaced employer fields without overwriting top-level listing metadata. Prefer Atom alternate job links over feed links.
+- Recognize common aliases for listing IDs, descriptions, publishing dates, employers and locations. Retain malformed-feed recovery and disable external XML entity resolution.
+- Added regression tests covering RSS, Atom, nested descriptions and application links. Native validation remains pending.
+
+## 2.5.11 — Dec 16, 2026
+- **Search coverage diagnostics.** Distinguish job boards with no matching jobs from incomplete searches, missing API credentials, timeouts, rate limits and unavailable servers. Show affected board names in the search summary.
+- Retain results from successful pages when subsequent queries fail, even if a successful page had no matching listings.
+- Keep sensitive request details out of diagnostics. Added regression tests for board error messages. Native validation remains pending.
+
+## 2.5.10 — Dec 16, 2026
+- **Requisition-aware search results.** Retain separate direct employer openings with identical job titles, while merging copies that share the same application address and work arrangement. Remove known tracking parameters without dropping requisition identifiers.
+- Use the same identity during interrupted-search recovery and retain earlier listing-age metadata. Optional repeat grouping no longer treats numbered job levels as identical.
+- Added regression coverage for distinct requisitions, tracked links and partial result merging. Native validation remains pending.
+
+## 2.5.9 — Dec 16, 2026
+- **Custom keyword search.** Prioritize explicitly selected keywords in job-board query budgets, trim whitespace, and remove duplicate keywords case-insensitively.
+- **Balanced category searches.** Interleave selected categories in display order, giving each category an opportunity before deeper keyword variations.
+- Allow custom keyword matches in otherwise unselected categories while preserving excluded terms, internship exclusions and senior-role preferences.
+- Added regression tests for query limits, category selection and custom keyword matching. Native validation remains pending.
+
+## 2.5.8 — Dec 16, 2026
+- **Six additional direct employer sources.** Add Integrated Specialty Coverages, Foundation Risk Partners, Evry Health, Quanata, SimplyInsured and WithCoverage. Existing installations import missing employers without duplicating or restoring removed entries.
+- **Broader keyword coverage.** Search the first page of every unique board query before deeper pages, skip duplicate query/page combinations and stop paging queries that are empty or failed. Keep existing request budgets and rate-limit safeguards.
+- Preserve the shared state selection and existing scam and eligibility checks. Added pagination regression tests. Native validation and live app search tests remain pending.
+
+## 2.5.7 — Dec 16, 2026
+- **Accurate state eligibility after changing locations.** Hide cached remote listings restricted to another state, and recheck explicit hiring exclusions in cached snippets. Hybrid and in-office results continue to follow one shared state.
+- Use the selected search state's snapshot when checking remote locations, employer exclusions and automatic employer discovery. Interrupted searches no longer restore results known to belong to a different state.
+- Added regression tests for cached listings and state-specific remote eligibility. Native validation remains pending.
+
+## 2.5.6 — Dec 16, 2026
+- **One shared search state.** Choose your state beside the work-arrangement controls; hybrid and in-office roles use the same saved selection. Regional board queries, local results and browser searches follow that setting.
+- **Broader browser search.** Add CareerCircle, iHire, National Labor Exchange and CareerOneStop. Include local postings that don't explicitly say on-site in browser searches; confirm the work arrangement before applying.
+- Added shared-state regression coverage. Native macOS validation remains pending.
+
+## 2.5.5 — Dec 16, 2026
+- **More resilient board searches.** Preserve completed pages when subsequent queries time out. Bound individual requests and stop repeated requests to boards reporting access or rate-limit errors.
+- **More reliable keyword requests.** Escape quotes, backslashes and other special characters in JSON search requests without changing their meaning. Reject malformed request bodies instead of submitting empty searches.
+- Trim listing links and skip entries with missing employer names before deduplication. Added regression tests for JSON request formatting. Native validation remains pending.
+
+## 2.5.4 — Dec 16, 2026
+- **Better automatic employer discovery.** Try a matching direct careers link even when guessing an employer's hiring system did not work. Preserve tenant-specific hiring-system URLs so employers sharing a platform aren't treated as the same company.
+- **More public job-site discovery candidates.** Probe CareerOneStop, Team Georgia Careers, WorkSource Georgia and USAJOBS for readable feeds or browser links. These are discovery candidates, not confirmed new automatic feeds.
+- Keep explicitly removed employers out of automatic additions, process tied candidates consistently and stop canceled ATS probing. Native validation remains pending.
+
+## 2.5.3 — Dec 16, 2026
+- **More regional job-board coverage.** Add state-targeted Adzuna and Jooble searches for hybrid and in-office jobs when their API credentials are configured. Search two pages per job-type query, separately from the nationwide remote queries.
+- **Search efficiency.** Stop paging empty results and canceled searches. Skip board entries lacking usable application links; guard invalid feed skip counts.
+- Preserve work-arrangement and scam screening. Added regression tests for source selection and credentials; native builds and live authenticated API checks remain pending.
+
+## 2.5.2 — Dec 16, 2026
+- **Smarter keyword search.** Find remote roles using work from home, WFH, telecommute or telework; find in-office roles using on-site, in person or office-based wording. Hybrid searches recognize blended and mixed schedules.
+- Search also includes eligibility scope, posting notes and source names. Accent, case and whitespace normalization makes pasted search text more reliable.
+- **More accurate work arrangements.** Distinguish explicit hybrid/on-site attendance tags and scheduling evidence from titles describing the type of work (such as hybrid cloud support).
+- Added regression tests for search normalization, work-arrangement aliases and misleading job titles. Native macOS validation pending.
+
+## 2.5.1 — Dec 16, 2026
+- **Safer automatic updates.** Accept only stable versions with official archive URLs and valid SHA-256 checksums. Try matching verified download alternatives when a source fails or delivers damaged data.
+- **Repository migration.** Use canonical JobPerch download and release links while retaining both older repository names, the original bundle identity and update archive.
+- Clean up temporary downloads after failed installations. Native macOS validation is pending.
 
 ## 2.5.0 — Dec 16, 2026
 - **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.

@@ -55,7 +55,7 @@ It covers more than 60 job types, with a focus on **call and contact centers, ch
 
 ## Features
 
-The sections below describe the full Mac experience. The mobile app shares the core search engine and offers native search, job browsing, saved searches and exports, résumé matching, application tracking and achievements; platform-specific Mac features are not all available on mobile.
+The sections below describe the full Mac experience. The mobile app shares the core search engine and offers native search, job browsing, saved searches and exports, résumé matching, application tracking and achievements. Compare a snapshot with an older saved search to filter and export added listings. On iPhone and iPad, use Saved for the application queue, Applied for offer comparisons, and Profile for browser settings, bookmarks and optional link history.
 
 ### ☀️ Today
 - **One page to start your day:** your goal and streak, an energy check-in, interviews and offer deadlines coming up, follow-ups due, and the best new jobs since your last search.

@@ -1536,24 +1536,7 @@ struct ApplyModeView: View {
 
 /// A short, editable cover note for a job, built from the job, your matching skills and your saved details.
 @MainActor func coverNote(_ j: Job, _ model: AppModel) -> String {
-    let d = model.settings.myDetails
-    let mine = Set(model.state.resumeSkills)
-    let skills = j.skills.filter { mine.contains($0) }.prefix(3)
-    let name = (d["name"] ?? "").trimmingCharacters(in: .whitespaces)
-    var lines: [String] = ["Dear \(j.company) Hiring Team,", ""]
-    lines.append("I'm excited to apply for the \(j.title) position. I take pride in clear, friendly communication and reliable follow-through.")
-    if !skills.isEmpty {
-        lines.append("My experience with \(skills.joined(separator: ", ")) lines up well with what you're looking for.")
-    }
-    if let pitch = d["pitch"], !pitch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(pitch) }
-    if let why = d["why"], !why.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(why) }
-    lines.append("")
-    lines.append("Thank you for your time. I'd welcome the chance to talk about how I can help your team.")
-    lines.append("")
-    lines.append("Sincerely,")
-    lines.append(name.isEmpty ? "[Your name]" : name)
-    for k in ["email", "phone"] { if let v = d[k], !v.isEmpty { lines.append(v) } }
-    return lines.joined(separator: "\n")
+    applicationCoverNote(j, details: model.settings.myDetails, resumeSkills: model.state.resumeSkills)
 }
 
 /// Your name and contact lines for the bottom of an email.
