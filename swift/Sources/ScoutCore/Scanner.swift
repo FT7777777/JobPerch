@@ -62,8 +62,8 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
             scope = "US remote with state exceptions (incl. \(st.homeState))"
         } else { scope = region }
     } else {
-        guard localPostingStates(location: loc, title: r.title).contains(st.homeState) else { return (nil, "not open to your state") }
-        if statesIn(loc).isEmpty { loc = st.searchStateName }
+        guard localPostingStates(location: loc, title: r.title, description: r.desc).contains(st.homeState) else { return (nil, "not open to your state") }
+        if statesIn(loc).isEmpty { loc = st.searchStateName + " (from posting)" }
         scope = st.searchStateName
     }
     if titleExcludesHome(r.title, state: st.homeState) { return (nil, "not open to your state") }
