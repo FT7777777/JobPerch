@@ -184,7 +184,8 @@ private let broadSkillEvidence: [String: Set<String>] = [
     "crm software": ["salesforce", "hubspot", "kustomer"],
     "ticketing systems": ["zendesk", "freshdesk", "servicenow", "gorgias", "intercom"],
     "ehr/emr": ["epic", "cerner", "athenahealth", "eclinicalworks"],
-    "microsoft office": ["excel", "word", "outlook"],
+    "microsoft office": ["excel", "word", "outlook", "powerpoint"],
+    "google workspace": ["google sheets", "google docs", "google slides"],
     "call center": ["five9", "genesys", "avaya", "ringcentral", "inbound calls", "outbound calls"]
 ]
 private func skillKey(_ skill: String) -> String {
@@ -193,6 +194,7 @@ private func skillKey(_ skill: String) -> String {
     case "ms office", "microsoft 365", "office 365": return "microsoft office"
     case "microsoft excel", "ms excel": return "excel"
     case "microsoft word", "ms word": return "word"
+    case "microsoft powerpoint", "ms powerpoint": return "powerpoint"
     case "g suite": return "google workspace"
     case "customer care", "customer support", "client support", "client service", "client services", "member service", "member services": return "customer service"
     case "call-center", "contact-center", "call-centre", "contact-centre": return "call center"
@@ -208,6 +210,7 @@ private func skillKey(_ skill: String) -> String {
 // keep normal weight; we cannot establish which individual skill is mandatory.
 private let requiredSkillMarker = Rx(#"(?i)\b(required|mandatory|must(?: have| possess| know)?|essential|minimum qualification[s]?)\b"#)
 private let preferredSkillMarker = Rx(#"(?i)\b(preferred|desirable|nice to have|a plus|bonus|advantageous|optional|not required)\b"#)
+private let notRequiredMarker = Rx(#"(?i)\bnot required\b"#)
 private let alternativeSkillMarker = Rx(#"(?i)\b(or|either|equivalent|similar|such as|e\.g\.)\b"#)
 
 func qualificationSkillWeights(_ job: Job) -> [String: Double] {
@@ -217,8 +220,7 @@ func qualificationSkillWeights(_ job: Job) -> [String: Double] {
         let preferred = preferredSkillMarker.matches(line)
         guard required || preferred, !alternativeSkillMarker.matches(line) else { continue }
         // "Not required" is not a mandatory marker.
-        let optional = line.range(of: #"\bnot required\b"#, options: [.regularExpression, .caseInsensitive]) != nil
-        guard !(required && preferred && !optional) else { continue }
+        if required && preferred && !notRequiredMarker.matches(line) { continue }
         let weight = preferred ? 0.5 : 2.0
         for skill in findSkills(line) {
             let key = skillKey(skill)
@@ -238,12 +240,14 @@ func qualificationSkillWeights(_ job: Job) -> [String: Double] {
 private let skillChoice = Rx(#"(?i)^\s*(?:[-•]\s*)?(?:(must have|required:|preferred:)\s+)?(?:experience (?:with|in) )?(?:either )?(.+?)\s+or\s+(.+?)(?:\s+(?:is )?(required|preferred|mandatory))?[.]?\s*$"#)
 
 private func skillChoices(_ job: Job, weights: [String: Double]) -> [(String, String, Double)] {
-    guard job.skills.count > 1, job.asks.contains(where: { $0.localizedCaseInsensitiveContains(" or ") }) else { return [] }
+    guard job.skills.count > 1 else { return [] }
+    let candidates = job.asks.filter { $0.lowercased().contains(" or ") }
+    guard !candidates.isEmpty else { return [] }
     var labels: [String: String] = [:]
     for label in job.skills where !label.trimmed.isEmpty { labels[skillKey(label)] = label.trimmed }
     var pairs: [(String, String, Double)] = []
     var uses: [String: Int] = [:]
-    for line in job.asks {
+    for line in candidates {
         guard let g = skillChoice.groups(line),
               let a = labels[skillKey(g[2])], let b = labels[skillKey(g[3])], a != b,
               weights[skillKey(a)] == nil, weights[skillKey(b)] == nil else { continue }
@@ -340,6 +344,7 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
                 matchedWeight += weight
             } else if let evidence = broadSkillEvidence[key], !evidence.isDisjoint(with: mine) {
                 related.append(skill)
+                if weight >= 2 { gaps.append("Related experience only. Verify the required skill: " + skill) }
                 matchedWeight += weight * 0.65
             } else if weight >= 2 {
                 requiredMissing.append(skill)

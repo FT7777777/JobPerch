@@ -221,13 +221,30 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay):)?(?:"([^"]*)"?|(\S+))"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup):)?(?:"([^"]*)"?|(\S+))"#)
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
 
-    public init(_ query: String) {
+    private var dates: [(posted: Bool, window: ClosedRange<Date>, exclude: Bool)] = []
+    private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
+
+    public init(_ query: String, now: Date = Date()) {
         for g in Self.token.allGroups(query) {
             let field = g[2].lowercased()
+            if field == "posted" || field == "closing" {
+                let raw = g[4].lowercased()
+                let unit = raw.last
+                let amount = unit == "h" || unit == "d" ? String(raw.dropLast()) : raw
+                guard let n = Int(amount), (1...8760).contains(n) else {
+                    terms.append(("", [], false))
+                    continue
+                }
+                let seconds = Double(n) * (unit == "h" ? 3600 : 86400)
+                let posted = field == "posted"
+                let window = posted ? now.addingTimeInterval(-seconds)...now : now...now.addingTimeInterval(seconds)
+                dates.append((posted, window, g[1] == "-"))
+                continue
+            }
             if field == "minpay" || field == "maxpay" {
                 let raw = g[3].isEmpty ? g[4] : g[3]
                 let number = raw.hasPrefix("$") ? String(raw.dropFirst()) : raw
@@ -240,6 +257,18 @@ public struct JobQuery: Sendable {
             }
             let parts = g[3].isEmpty ? g[4].components(separatedBy: "|") : [g[3]]
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
+            if field == "mode" {
+                let allowed = choices.compactMap { choice -> WorkMode? in
+                    switch choice.replacingOccurrences(of: " ", with: "") {
+                    case "remote", "wfh", "workfromhome": return .remote
+                    case "hybrid": return .hybrid
+                    case "office", "inoffice", "onsite", "inperson": return .office
+                    default: return nil
+                    }
+                }
+                modes.append((Set(allowed), g[1] == "-"))
+                continue
+            }
             if !choices.isEmpty { terms.append((field, choices, g[1] == "-")) }
         }
         // All clauses are ANDed. Check structured fields before loading large descriptions.
@@ -247,6 +276,12 @@ public struct JobQuery: Sendable {
     }
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
+        for rule in modes where rule.allowed.contains(job.workMode) == rule.exclude { return false }
+        for rule in dates {
+            let date = rule.posted ? job.posted : job.closes
+            let hit = date.map { rule.window.contains($0) } ?? false
+            if hit == rule.exclude { return false }
+        }
         for rule in payFilters {
             let hit = job.payHourly > 0 && (rule.minimum ? job.payHourly >= rule.amount : job.payHourly <= rule.amount)
             if hit == rule.exclude { return false }
@@ -258,15 +293,8 @@ public struct JobQuery: Sendable {
             }
             let hit: Bool
             switch term.field {
-            case "mode":
-                hit = term.choices.contains { choice in
-                    switch choice.replacingOccurrences(of: " ", with: "") {
-                    case "remote", "wfh", "workfromhome": return job.workMode == .remote
-                    case "hybrid": return job.workMode == .hybrid
-                    case "office", "inoffice", "onsite", "inperson": return job.workMode == .office
-                    default: return false
-                    }
-                }
+            case "source": hit = containsChoice(squashText(job.source))
+            case "setup": hit = job.reqs.setup.contains { containsChoice(squashText($0)) }
             case "title": hit = containsChoice(squashText(job.title))
             case "company": hit = containsChoice(squashText(job.company))
             case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }

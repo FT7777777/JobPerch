@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.89 — Dec 17, 2026
+- Find fresh postings with posted:24h, upcoming deadlines with closing:7d, or filter by source:Greenhouse and setup:equipment. Positive date filters require a known date.
+- Distinguish Google Sheets, Docs and Slides, PowerPoint, pivot tables, VLOOKUP and XLOOKUP. Flag required skills supported only by related experience. Reimport your résumé to refresh extracted skills.
+- Add six badges for applying within 48 hours of posting and organizing interviews. Flag future posting dates in competition estimates.
+- Prepare work arrangement filters once per query and reuse the mobile results index when saving jobs or editing applications.
+
 ## 2.5.88 — Dec 17, 2026
 - Filter results with mode:remote minpay:20 or mode:hybrid|office maxpay:35. Pay filters use the estimated hourly rate and skip unknown rates.
 - Recognize customer support and contact-centre wording. Give partial credit for inbound phone and chat experience when a role requests customer service.

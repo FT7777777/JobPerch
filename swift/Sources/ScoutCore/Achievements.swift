@@ -39,6 +39,7 @@ public struct Stats: Sendable, Equatable {
     public var notes = 0, early = 0, late = 0, weekend = 0, quick = 0, direct = 0, board = 0, stateOnly = 0, noDegree = 0
     public var callCenter = 0, bestWeek = 0, months = 0, lowCompetition = 0, favApplied = 0, systems = 0, weekStreak = 0, chatApplied = 0, dataApplied = 0, goalDays = 0, goalStreak = 0
     public var applicationsByMode: [WorkMode: Int] = [:]
+    public var recentApplications = 0, documentedInterviews = 0
     public var earlySubmissions = 0, interviewNotes = 0
     public var documentedFollowUps = 0, scheduledInterviews = 0
     public var followUps = 0, weekdays = 0, comebacks = 0
@@ -93,6 +94,10 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if h >= 22 { s.late += 1 }
         if cal.isDateInWeekend(t.applied) { s.weekend += 1 }
         if let seen = j.firstSeen ?? j.posted, (0..<86400).contains(t.applied.timeIntervalSince(seen)) { s.quick += 1 }
+        if let posted = j.posted, (0...48 * 3600).contains(t.applied.timeIntervalSince(posted)) {
+            s.recentApplications += 1
+        }
+        if t.followedUp && t.interviewAt != nil && !t.notes.trimmed.isEmpty { s.documentedInterviews += 1 }
         if let deadline = j.closes, deadline.timeIntervalSince(t.applied) >= 48 * 3600 { s.earlySubmissions += 1 }
         if readers[j.source] != nil { s.direct += 1 } else if !j.source.isEmpty { s.board += 1 }
         if j.scope != "US-wide" && !j.scope.isEmpty { s.stateOnly += 1 }
@@ -447,6 +452,12 @@ private let allDefs: [Def] = {
                     { "Apply to \($0) \(mode.rawValue.lowercased()) " + ($0 == 1 ? "job" : "jobs") },
                     { $0.applicationsByMode[mode] ?? 0 })
     }
+    d += family("freshposting", "Timing", "clock", [1, 3, 7],
+                names: ["Fresh Find", "Quick Start", "First in Line"],
+                { "Apply within 48 hours of posting for \(plural($0, "job"))" }, { $0.recentApplications })
+    d += family("interviewtrail", "Interviews & offers", "checklist", [1, 2, 4],
+                names: ["All Set", "Keeping Track", "Interview Organizer"],
+                { "Add notes, set an interview date and mark a follow-up on \(plural($0, "application"))" }, { $0.documentedInterviews })
     return d
 }()
 

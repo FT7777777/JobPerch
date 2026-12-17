@@ -23,6 +23,7 @@ final class MobileModel {
     var progress = ScanProgress()
     var state = AppState()
     var revision = 0
+    var resultRevision = 0
     var results: [Job] = []
     var badges: [Achievement] = []
     var matcher: ResumeMatcher?
@@ -41,7 +42,7 @@ final class MobileModel {
         refresh()
     }
 
-    func refresh() {
+    func refresh(reloadResults: Bool = true) {
         var snapshot = store.state
         let earned = achievements(&snapshot)
         if !earned.fresh.isEmpty {
@@ -49,16 +50,18 @@ final class MobileModel {
             store.persistSoon()
         }
         badges = earned.all
+        let profileChanged = state.resumeProfile != snapshot.resumeProfile
         state = snapshot
-        matcher = snapshot.resumeProfile.map(ResumeMatcher.init)
-        results = store.results
+        if profileChanged { matcher = snapshot.resumeProfile.map(ResumeMatcher.init) }
+        if reloadResults { results = store.results }
+        if reloadResults || profileChanged { resultRevision += 1 }
         revision += 1
     }
 
     func change(_ edit: (inout AppState) -> Void) {
         store.write { _, state, _ in edit(&state) }
         store.persistSoon()
-        refresh()
+        refresh(reloadResults: false)
     }
 
     func search(_ settings: ScoutCore.Settings) {
@@ -176,7 +179,7 @@ private struct JobsPage: View {
     }
 
     var body: some View {
-        let request = Request(revision: model.revision, query: query, bestFirst: bestFirst, minimum: minimum)
+        let request = Request(revision: section == .jobs ? model.resultRevision : model.revision, query: query, bestFirst: bestFirst, minimum: minimum)
         List {
             if section == .jobs {
                 ScanHeader(showingOptions: $showingOptions)
@@ -221,7 +224,7 @@ private struct JobsPage: View {
         }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try mode:remote minpay:20")
+        .searchable(text: $query, prompt: "Try posted:24h mode:remote")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }

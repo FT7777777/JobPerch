@@ -192,3 +192,64 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testFreshnessAndDeadlineWindows() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var j = Job(id: "a", title: "Analyst", company: "Example")
+        func matches(_ q: String) -> Bool {
+            JobQuery(q, now: now).matches(j) { XCTFail("Unneeded full-text lookup"); return "" }
+        }
+        XCTAssertFalse(matches("posted:24h"))
+        XCTAssertFalse(matches("closing:7d"))
+        XCTAssertTrue(matches("-closing:7d"))
+        j.posted = now.addingTimeInterval(-86400)
+        j.closes = now.addingTimeInterval(7 * 86400)
+        j.source = "Greenhouse"
+        j.reqs.setup = ["Equipment provided"]
+        XCTAssertTrue(matches("posted:24h closing:7d source:greenhouse setup:equipment"))
+        XCTAssertFalse(matches("posted:23h"))
+        XCTAssertFalse(matches("closing:6d"))
+        j.posted = now.addingTimeInterval(1)
+        j.closes = now.addingTimeInterval(-1)
+        XCTAssertFalse(matches("posted:2d"))
+        XCTAssertFalse(matches("closing:1d"))
+    }
+
+    func testSpecificOfficeToolsAndPartialEvidence() {
+        let p = resumeProfile("Skills\nGoogle Sheets, VLOOKUP, pivot tables")
+        XCTAssertTrue(p.skills.contains("Google Sheets"))
+        XCTAssertTrue(p.skills.contains("VLOOKUP"))
+        XCTAssertTrue(p.skills.contains("Pivot tables"))
+        var j = Job(id: "1", title: "Analyst", company: "A")
+        j.skills = findSkills("Google Docs required")
+        let unrelated = matchJob(j, p)
+        j.skills = ["Google Workspace"]
+        j.asks = ["Google Workspace required"]
+        let related = matchJob(j, p)
+        XCTAssertTrue(related.gaps.contains { $0.contains("Verify the required skill") })
+        XCTAssertGreaterThan(related.percent, unrelated.percent)
+        j.skills = ["Google Sheets"]
+        j.asks = ["Google Sheets required"]
+        XCTAssertGreaterThan(matchJob(j, p).percent, related.percent)
+        XCTAssertTrue(findSkills("Google Slides, PowerPoint, XLOOKUP").contains("Google Slides"))
+    }
+
+    func testFreshAndOrganizedBadges() {
+        let now = Date()
+        var s = AppState()
+        var j = Job(id: "fresh", title: "Analyst", company: "A")
+        j.posted = now.addingTimeInterval(-48 * 3600)
+        s.tracker[j.id] = Tracked(job: j, notes: "Ask about hours", applied: now)
+        s.tracker[j.id]?.interviewAt = now.addingTimeInterval(86400)
+        XCTAssertEqual(computeStats(s).documentedInterviews, 0)
+        s.tracker[j.id]?.followedUp = true
+        let fresh = achievements(&s).fresh.map(\.id)
+        XCTAssertTrue(fresh.contains("freshposting-1"))
+        XCTAssertTrue(fresh.contains("interviewtrail-1"))
+        s.tracker[j.id]?.job.posted = now.addingTimeInterval(1)
+        XCTAssertEqual(computeStats(s).recentApplications, 0)
+        XCTAssertFalse(competition(s.tracker[j.id]!.job, now: now).why.contains { $0.contains("last day") })
+        XCTAssertTrue(achievements(&s).fresh.isEmpty)
+    }
+}

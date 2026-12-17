@@ -183,6 +183,7 @@ public func competition(_ j: Job, now: Date = Date()) -> Competition {
     if let seen = j.posted ?? j.firstSeen {
         let days = now.timeIntervalSince(seen) / 86400
         switch days {
+        case ..<0: score += 1; why.append("Future posting date. Verify availability.")
         case ..<1: why.append("Posted in the last day, so apply early")
         case ..<4: score += 1; why.append("Posted a few days ago")
         case ..<8: score += 2; why.append("Posted about a week ago, so more people have seen it")
