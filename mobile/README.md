@@ -7,9 +7,10 @@ The universal target uses tabs at compact widths and a sidebar at regular widths
 ## Device checks before distribution
 
 - On iPhone, select two states, change the primary state, and choose job types and work arrangements. Run a foreground search, stop it, and repeat. Check network failure messages and results.
-- On iPad, rotate and resize the window. Open a job, save it and check the application link in the system browser.
+- On iPad, rotate and resize the window during a search; verify that the bouncing logo stays inside the available area and results remain hidden until completion. Open a job, save it and check the application link in the system browser.
+- Save, rename and filter a search snapshot; export all and filtered jobs in each format. Verify pull-to-search confirmation and Reduce Motion.
 - Paste a sample résumé, sort by match, and try title:"customer service" -sales and skill:Excel.
 - Mark a job applied, add notes, mark a follow-up and set an interview. Verify badges and saved data after relaunch.
 - Confirm removal of an application and removal of the profile. Check Dynamic Type and VoiceOver.
 
-This development build has device-local storage, multi-state job searches, and foreground scans. It does not sync, schedule background searches, or include the Mac embedded browser or updater. Device testing, a distribution icon check, signing and TestFlight distribution are pending.
+This development build has device-local storage, multi-state job searches, shared occupation and search presets, foreground scans, a unified progress panel with an animated JobPerch wordmark, saved-search archives, and CSV/JSON/plain-text exports. It does not sync, schedule background searches, or include the Mac embedded browser or updater. Device testing, a distribution icon check, signing and TestFlight distribution are pending.

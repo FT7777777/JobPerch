@@ -67,9 +67,11 @@ public struct SearchWaitingView: View {
             GeometryReader { geometry in
                 let width = max(0, geometry.size.width)
                 let height = max(0, geometry.size.height)
-                let logoWidth = min(172, width)
-                let logoHeight = min(76, height)
-                let scale = min(logoWidth / 172, logoHeight / 76)
+                // Reserve the true rendered dimensions for both axes, including
+                // the bounce stretch, so the mark stays inside compact layouts.
+                let scale = min(1.45, min(width / 188, height / 84))
+                let logoWidth = 188 * scale
+                let logoHeight = 84 * scale
                 if reduceMotion {
                     logo(color: .teal)
                         .scaleEffect(scale)
@@ -79,8 +81,8 @@ public struct SearchWaitingView: View {
                         let elapsed = max(0, context.date.timeIntervalSince(started))
                         let vx = 95 + random(1) * 60
                         let vy = 75 + random(2) * 65
-                        let dx = elapsed * vx + 24 * sin(elapsed * 1.4)
-                        let dy = elapsed * vy + 19 * sin(elapsed * 1.8)
+                        let dx = elapsed * vx + 32 * sin(elapsed * 1.4 + random(5) * 6.28) - 32 * sin(random(5) * 6.28)
+                        let dy = elapsed * vy + 25 * sin(elapsed * 1.8 + random(6) * 6.28) - 25 * sin(random(6) * 6.28)
                         let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
                         let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
                         let hits = x.hits + y.hits
@@ -88,9 +90,9 @@ public struct SearchWaitingView: View {
                         let colorIndex = Int(random(UInt64(hits) + 10) * 6) * 2 + hits % 2
                         let edge = min(min(x.position, max(0, width - logoWidth - x.position)),
                                        min(y.position, max(0, height - logoHeight - y.position)))
-                        let squash = 1 - 0.10 * max(0, 1 - edge / 18)
+                        let squash = 1 - 0.18 * max(0, 1 - edge / 24)
                         logo(color: colors[colorIndex])
-                            .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.2), y: scale * CGFloat(squash))
+                            .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
                             .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
                     }
                 }
@@ -120,10 +122,11 @@ public struct SearchWaitingView: View {
                     .tracking(-0.9)
             }
             Capsule()
-                .fill(color.opacity(0.8))
-                .frame(width: 136, height: 4)
+                .fill(LinearGradient(colors: [color.opacity(0.45), color, color.opacity(0.45)], startPoint: .leading, endPoint: .trailing))
+                .frame(width: 136, height: 5)
         }
         .foregroundStyle(color)
+        .shadow(color: color.opacity(0.16), radius: 4, y: 2)
         .frame(width: 172, height: 76)
         .accessibilityLabel("JobPerch")
     }

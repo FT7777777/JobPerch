@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.116 — Dec 17, 2026
+- Clarify Mac, iPhone and iPad support and mobile distribution limitations in the README; document current search presets, waiting screen and saved-result exports.
+- Enlarge the Mac pull-to-search indicator from 31 to 76 points, with a stronger ring, larger release icon and accessible progress feedback. Gesture sensitivity is unchanged.
+- Improve the bouncing wordmark with adaptive sizing, more varied motion, gradient accent, stronger squash and stretch, and safe bounds on compact displays.
+
 ## 2.5.115 — Dec 17, 2026
 - Refresh the bouncing JobPerch wordmark with a bird emblem, randomized initial position, speed and edge colors, and a subtle squash effect near edges.
 - Rename, search and sort saved searches by size; search jobs within saved snapshots and export all or filtered jobs as CSV, JSON or plain text. Use timestamped, sanitized export filenames.
