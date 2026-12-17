@@ -463,16 +463,25 @@ public func belowMinimumPay(_ pay: String, minimum: Double) -> Bool {
 
 // MARK: - Degree
 
-private let reDegreeReq = Rx(#"(?i)(bachelor'?s?|associate'?s? degree|b\.?a\.?/b\.?s\.?|4[- ]year degree|college degree|degree (is )?required|degree in)"#)
-private let reDegreeAlt = Rx(#"(?i)(or equivalent (work )?experience|or equivalent combination|degree (is )?preferred|preferred:? .{0,40}degree|in lieu of (a )?degree|degree or equivalent)"#)
-private let reHighSchool = Rx(#"(?i)(high school diploma|\bged\b|high school education|hs diploma|no degree)"#)
+// Remove only the negated phrase. A separate requirement can still apply.
+let reDegreeWaived = Rx(#"(?i)\b(?:no\s+(?:(?:college|university|four[- ]year|4[- ]year|bachelor['’]?s?)\s+)?degree(?:\s+(?:is\s+)?(?:required|necessary|needed))?|(?:(?:college|university|bachelor['’]?s?)\s+)?degree\s+(?:is\s+)?not\s+(?:required|needed|necessary)|(?:do|does)\s+not\s+require\s+(?:a\s+)?(?:college\s+)?degree)\b"#)
+private let reDegreeReq = Rx(#"(?i)\b(?:bachelor['’]?s?|(?:associate['’]?s?|master['’]?s?|doctoral|university|college|(?:4|four)[- ]year)\s+degree|b\.?a\.?/b\.?s\.?|degree\s+(?:(?:is\s+)?required|in))\b"#)
+private let reDegreeAlt = Rx(#"(?i)\b(?:or equivalent (work )?experience|or equivalent combination|degree (is )?(?:preferred|optional)|preferred:? .{0,40}degree|in lieu of (a )?degree|degree or equivalent)\b"#)
+private let reHighSchool = Rx(#"(?i)\b(high school diploma|ged|high school education|hs diploma)\b"#, anyOf: ["school", "ged", "diploma"])
 
 public func degreeStatus(_ raw: String) -> String {
     let desc = Rx.prepare(raw)
-    let req = reDegreeReq.matches(desc)
-    if req && !reDegreeAlt.matches(desc) { return "Degree required" }
-    if req { return "Degree preferred / or experience" }
-    if reHighSchool.matches(desc) { return "No degree required" }
+    let lower = LowerText(raw)
+    let mentionsDegree = lower.contains("degree")
+    let waived = mentionsDegree && reDegreeWaived.matches(desc)
+    let remaining = waived ? reDegreeWaived.replace(desc, with: " ") : desc
+    if (mentionsDegree || lower.contains("bachelor") || lower.contains("/b")) && reDegreeReq.matches(remaining) {
+        return reDegreeAlt.matches(remaining) ? "Degree preferred / or experience" : "Degree required"
+    }
+    if waived || reHighSchool.matches(desc, lower: lower) { return "No degree required" }
+    if mentionsDegree && reDegreeAlt.matches(desc) {
+        return "Degree preferred / or experience"
+    }
     return "Degree not stated"
 }
 

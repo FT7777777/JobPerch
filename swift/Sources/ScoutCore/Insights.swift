@@ -52,7 +52,7 @@ public func marketInsights(_ jobs: [Job]) -> MarketInsights {
         t.medianPay = percentile(pays, 0.5); t.lowPay = percentile(pays, 0.25); t.highPay = percentile(pays, 0.75)
         for j in list {
             if j.reqs.healthInsurance { t.healthInsurance += 1 }
-            if j.degree != "Degree required" { t.noDegree += 1 }
+            if j.degree == "No degree required" { t.noDegree += 1 }
             if effortOf(j).level == 1 && j.applyMins > 0 { t.quickApply += 1 }
             if !j.reqs.nights && !j.reqs.weekends { t.dayHours += 1 }
             if j.isNew { t.newJobs += 1 }
@@ -70,7 +70,7 @@ public func marketInsights(_ jobs: [Job]) -> MarketInsights {
     m.medianPay = percentile(all, 0.5)
     func share(_ f: (Job) -> Bool) -> Int { Int((Double(jobs.filter(f).count) / Double(jobs.count) * 100).rounded()) }
     m.healthShare = share { $0.reqs.healthInsurance }
-    m.noDegreeShare = share { $0.degree != "Degree required" }
+    m.noDegreeShare = share { $0.degree == "No degree required" }
     m.quickShare = share { effortOf($0).level == 1 && $0.applyMins > 0 }
     return m
 }

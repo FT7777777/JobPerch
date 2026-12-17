@@ -73,7 +73,7 @@ private let degreeOptional = Rx(#"(?i)\b(?:preferred|optional|not required|a plu
 private func requiredEducationRank(_ job: Job) -> Int {
     var required = 0, fallback = 0
     for text in job.asks + [job.snippet] where !text.isEmpty {
-        for clause in degreeClauseBreak.split(text) {
+        for clause in degreeClauseBreak.split(reDegreeWaived.replace(text, with: " ")) {
             let level = educationRank(educationLevel(clause))
             guard level >= 2, !degreeOptional.matches(clause) else { continue }
             if degreeRequired.matches(clause) { required = max(required, level) }

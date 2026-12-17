@@ -104,7 +104,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if let deadline = j.closes, deadline.timeIntervalSince(t.applied) >= 48 * 3600 { s.earlySubmissions += 1 }
         if readers[j.source] != nil { s.direct += 1 } else if !j.source.isEmpty { s.board += 1 }
         if j.scope != "US-wide" && !j.scope.isEmpty { s.stateOnly += 1 }
-        if j.degree != "Degree required" { s.noDegree += 1 }
+        if j.degree == "No degree required" { s.noDegree += 1 }
         for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
         if competition(j, now: t.applied).level == "Low" { s.lowCompetition += 1 }
         if !favorites.isEmpty && favorites.contains(company) { s.favApplied += 1 }
