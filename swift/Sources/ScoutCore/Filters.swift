@@ -160,6 +160,19 @@ private func parseStateList(_ line: String) -> Set<String>? {
     return result.isEmpty ? nil : result
 }
 
+/// Evaluate each state with the same location, title and description rules used
+/// for a new listing. Store the result before the display location is shortened.
+func eligibleRemoteStateCodes(location: String, workplace: String, title: String, description: String) -> [String] {
+    let allowed = explicitEligibleStates(description)
+    let excluded = nationwideExcludedStates(description) ?? []
+    return usStates.map(\.code).filter { code in
+        if let allowed, !allowed.contains(code) { return false }
+        if excluded.contains(code) || excludesHomeState(description, state: code) { return false }
+        if titleExcludesHome(title, state: code) { return false }
+        return locationCheck(location, remoteFlag: true, workplace: workplace, state: code) != nil
+    }.sorted()
+}
+
 /// Recheck stored search results against the current state without assuming that
 /// an eligibility decision made for another state still applies.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
@@ -169,6 +182,7 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
     if excludesHomeState(job.snippet, state: settings.homeState) { return false }
     if nationwideExcludedStates(job.location)?.contains(settings.homeState) == true || nationwideExcludedStates(job.snippet)?.contains(settings.homeState) == true { return false }
     if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(settings.homeState) { return false }
+    if let eligible = job.eligibleStateCodes { return eligible.contains(settings.homeState) }
     if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
     if let excluded = nationwideExcludedStates(job.location), !excluded.contains(settings.homeState), job.scope.hasPrefix("US remote with state exceptions") { return true }
     if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
