@@ -12,6 +12,16 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testEmployerQueryFailurePolicy() {
+        for code in [401, 403, 429] {
+            XCTAssertTrue(shouldStopEmployerQueries(HTTPError(code: code)))
+        }
+        for code in [400, 404, 500, 503] {
+            XCTAssertFalse(shouldStopEmployerQueries(HTTPError(code: code)))
+        }
+        XCTAssertFalse(shouldStopEmployerQueries(ReplyError()))
+    }
+
     func testWorkdayPaginationKeepsFullQueriesInPriorityOrder() {
         XCTAssertEqual(workdayNextQueries(["remote", "hybrid", "claims", "support"],
                                          full: ["support", "claims"]), ["claims", "support"])
