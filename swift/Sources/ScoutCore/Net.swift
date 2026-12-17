@@ -134,6 +134,7 @@ public struct J: @unchecked Sendable {
         return J(a[i])
     }
     public var array: [J] { (v as? [Any])?.map { J($0) } ?? [] }
+    public var isArray: Bool { v is [Any] }
     public var dict: [String: J] { (v as? [String: Any])?.mapValues { J($0) } ?? [:] }
     public var exists: Bool { v != nil && !(v is NSNull) }
     /// Text value; numbers become text too.
