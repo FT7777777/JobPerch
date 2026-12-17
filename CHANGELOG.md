@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.36 — Dec 16, 2026
+- Improve search freshness by applying known direct requisition history to undated listings with changed feed identifiers.
+- Avoid duplicate new-job alerts for undated postings already seen under the same direct application identity; do not use generic title-only history to reject separate openings.
+- Count older undated results in the age-filter diagnostics and add regression tests. Native validation remains pending.
+
 ## 2.5.35 — Dec 16, 2026
 - Balance state and role keyword searches by interleaving geographic queries with ordinary job terms and reserving more of the request budget for job categories.
 - Prioritize the first role keyword even when all three work arrangements are selected; keep each selected state's name and abbreviation together in the geographic query order.
