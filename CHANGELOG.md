@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.15 — Dec 16, 2026
+- **More accurate remote state eligibility.** Recognize explicit eligible-state lists in job descriptions and label qualifying listings with the applicable state scope instead of nationwide.
+- Apply the selected search state consistently to title restrictions, location labels, eligibility warnings and cached results.
+- Ambiguous state language remains a warning rather than an automatic exclusion. Preserve the shared hybrid/on-site state selector and existing safeguards. Added regression tests; native validation remains pending.
+
 ## 2.5.14 — Dec 16, 2026
 - **Improved state matching.** Recognize lowercase state codes in structured city/state addresses, US-prefixed region codes, and Washington, D.C. without confusing it with Washington state.
 - Recover explicit city/state suffixes in job titles when the location field lacks a state; retain the location field's priority when it already identifies a state. Apply this logic to hybrid and in-office searches and employer discovery.
