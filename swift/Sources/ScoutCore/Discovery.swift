@@ -271,7 +271,7 @@ public enum Discovery {
         guard let mode = postingMode(raw), settings.workModes.contains(mode),
               !foreignOnly(location: raw.location, desc: raw.desc, pay: "") else { return false }
         if mode != .remote { return statesIn(raw.location).contains(settings.homeState) }
-        return locationCheck(raw.location, remoteFlag: true) != nil
+        return locationCheck(raw.location, remoteFlag: true, state: settings.homeState) != nil
     }
 
     static func findHiringSystem(_ name: String, settings: Settings) async -> Company? {
