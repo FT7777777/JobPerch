@@ -50,3 +50,100 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testEitherToolIsEnoughAndBothDoNotDoubleScore() {
+        var j = Job(id: "pair", title: "Support", company: "Example")
+        j.skills = ["HubSpot", "Salesforce", "Excel"]
+        j.asks = ["Salesforce or HubSpot required", "Excel preferred"]
+        var p = ResumeProfile()
+        let neither = matchJob(j, p)
+        XCTAssertTrue(neither.gaps.contains { $0.contains("required skills") && $0.contains("Salesforce or HubSpot") })
+        p.skills = ["HubSpot"]
+        let one = matchJob(j, p)
+        XCTAssertGreaterThan(one.percent, neither.percent)
+        XCTAssertFalse(one.gaps.contains { $0.contains("Salesforce") })
+        XCTAssertTrue(one.good.contains { $0.contains("through HubSpot") })
+        p.skills.append("Salesforce")
+        XCTAssertEqual(one.percent, matchJob(j, p).percent)
+        p.skills = ["HubSpot"]
+        j.asks.append("Salesforce required")
+        XCTAssertTrue(matchJob(j, p).gaps.contains { $0.contains("required skills") && $0.contains("Salesforce") })
+        j.asks = ["Salesforce or HubSpot and Excel required"]
+        XCTAssertFalse(matchJob(j, p).good.contains { $0.contains("through HubSpot") })
+    }
+
+    func testScopedChoicesAndNegativeGroups() {
+        var j = Job(id: "j", title: "Billing Clerk", company: "Example")
+        j.jobType = "Part-time"
+        j.location = "Atlanta, GA"
+        j.reqs.benefits = ["401(k)", "Health insurance"]
+        j.reqs.schedule = ["Night shift"]
+        j.summary = "Denver office"
+        XCTAssertTrue(jobMatchesQuery(j, #"title:claims|billing location:atlanta benefit:"health insurance" type:parttime -schedule:weekends"#))
+        XCTAssertFalse(jobMatchesQuery(j, "location:denver"))
+        XCTAssertFalse(jobMatchesQuery(j, "benefit:401k -schedule:weekends|night"))
+        XCTAssertFalse(jobMatchesQuery(j, "title:support|sales"))
+        XCTAssertTrue(jobMatchesQuery(j, "denver|houston billing"))
+    }
+
+    func testCachedRowsAndMinimum() async throws {
+        var p = ResumeProfile()
+        p.categories = [Cat.service]
+        p.skills = ["Excel"]
+        var strong = Job(id: "1", title: "Support", company: "Acme")
+        strong.skills = ["Excel"]
+        strong.category = Cat.service
+        var weak = Job(id: "2", title: "Clerk", company: "Other")
+        weak.skills = ["Tableau"]
+        let index = JobResultIndex([weak, strong], profile: p)
+        let first = try await index.results(query: "company:acme", bestFirst: true)
+        XCTAssertEqual(first.map(\.id), ["1"])
+        let before = await index.cachedCounts
+        XCTAssertEqual(before.texts, 0)
+        XCTAssertEqual(before.scores, 1)
+        let sorted = try await index.results(query: "clerk|support", bestFirst: true)
+        XCTAssertEqual(sorted.map(\.id), ["1", "2"])
+        let filtered = try await index.results(query: "support|clerk", bestFirst: false, minimum: matchJob(strong, p).percent)
+        XCTAssertEqual(filtered.map(\.id), ["1"])
+        let after = await index.cachedCounts
+        XCTAssertEqual(after.texts, 2)
+        XCTAssertEqual(after.scores, 2)
+        let unranked = try await JobResultIndex([weak, strong], profile: nil).results(query: "", bestFirst: true, minimum: 90)
+        XCTAssertEqual(unranked.map(\.id), ["2", "1"])
+    }
+
+    func testPreparedAlertsSkipUnneededScoring() {
+        var a = JobAlert(words: ["  SUPPORT "], minStars: 3)
+        let j = Job(id: "id", title: "Support", company: "Acme")
+        a.minMatch = 75
+        XCTAssertFalse(a.prepared().matches(j) { XCTFail("Excluded by stars"); return 100 })
+        a.minStars = 0
+        XCTAssertTrue(a.prepared().matches(j) { 75 })
+        XCTAssertFalse(a.prepared().matches(j) { 74 })
+        XCTAssertTrue(a.prepared().matches(j) { nil })
+        a.minMatch = 0
+        XCTAssertTrue(a.prepared().matches(j) { XCTFail("No threshold"); return 0 })
+    }
+
+    func testTimeAndInterviewMilestones() {
+        let now = Date()
+        var job = Job(id: "a", title: "Support", company: "Acme")
+        job.closes = now.addingTimeInterval(48 * 3600)
+        job.firstSeen = now.addingTimeInterval(5)
+        var state = AppState()
+        state.tracker[job.id] = Tracked(job: job, notes: "Ask about shifts", applied: now)
+        state.tracker[job.id]?.interviewAt = now.addingTimeInterval(3600)
+        let stats = computeStats(state, now: now)
+        XCTAssertEqual(stats.quick, 0)
+        let result = achievements(&state, now: now)
+        XCTAssertTrue(result.fresh.contains { $0.id == "ahead-1" })
+        XCTAssertTrue(result.fresh.contains { $0.id == "interviewnotes-1" })
+        let next = nextMilestones(result.all, limit: 3)
+        XCTAssertEqual(next.count, 3)
+        XCTAssertTrue(next.allSatisfy { $0.unlocked == nil })
+        state.tracker[job.id]?.job.closes = now.addingTimeInterval(47 * 3600)
+        XCTAssertEqual(computeStats(state).earlySubmissions, 0)
+        XCTAssertTrue(achievements(&state).fresh.isEmpty)
+    }
+}

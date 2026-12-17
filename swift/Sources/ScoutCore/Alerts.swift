@@ -34,16 +34,10 @@ public struct JobAlert: Codable, Hashable, Identifiable, Sendable {
 
     /// Does this job match the alert?
     public func matches(_ j: Job, profile: ResumeProfile? = nil) -> Bool {
-        let t = j.title.lowercased()
-        let ws = words.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
-        if !ws.isEmpty && !ws.contains(where: { t.contains($0) }) { return false }
-        if !categories.isEmpty && !categories.contains(j.category) { return false }
-        if j.stars < minStars { return false }
-        if minPayHourly > 0 && j.payHourly < minPayHourly { return false }
-        if onlyVerified && verification(j) == nil { return false }
-        if minMatch > 0, let p = profile, matchJob(j, p).percent < minMatch { return false }
-        return true
+        prepared().matches(j) { profile.map { matchJob(j, $0).percent } }
     }
+
+    public func prepared() -> PreparedJobAlert { PreparedJobAlert(self) }
 
     /// A short description, e.g. "“chat”, “email” · 4+ stars · $18+/hr".
     public var summary: String {
@@ -65,3 +59,25 @@ public let defaultAlerts: [JobAlert] = [
     JobAlert(name: "Chat & email support", categories: [Cat.chat], minStars: 4),
     JobAlert(name: "Data entry", categories: [Cat.data], minStars: 4),
 ]
+
+/// Compile an alert once per list and defer scoring until simpler checks pass.
+public struct PreparedJobAlert: Sendable {
+    private let alert: JobAlert
+    private let words: [String]
+    fileprivate init(_ alert: JobAlert) {
+        self.alert = alert
+        words = alert.words.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
+    }
+
+    public func matches(_ job: Job, score: () -> Int?) -> Bool {
+        if job.stars < alert.minStars || (alert.minPayHourly > 0 && job.payHourly < alert.minPayHourly) { return false }
+        if !alert.categories.isEmpty && !alert.categories.contains(job.category) { return false }
+        if !words.isEmpty {
+            let title = job.title.lowercased()
+            guard words.contains(where: { title.contains($0) }) else { return false }
+        }
+        if alert.onlyVerified && verification(job) == nil { return false }
+        if alert.minMatch > 0, let value = score(), value < alert.minMatch { return false }
+        return true
+    }
+}

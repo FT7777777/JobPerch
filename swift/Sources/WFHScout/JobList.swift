@@ -28,7 +28,7 @@ extension AppModel {
         func isFav(_ c: String) -> Bool { !favorites.isEmpty && favorites.contains(c.trimmingCharacters(in: .whitespaces).lowercased()) }
         func isApplied(_ j: Job) -> Bool { applied[j.id] != nil || tracker[j.id] != nil }
         let query = JobQuery(s.viewQuery)
-        let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }
+        let activeAlert = s.activeAlert.isEmpty ? nil : s.alerts.first { $0.id == s.activeAlert }?.prepared()
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
@@ -78,7 +78,7 @@ extension AppModel {
             if !industryFilters.isEmpty && !industryFilters.contains(self.industry(of: j)) { return false }
             guard query.matches(j, text: { self.searchText(j) }) else { return false }
             if s.onlyVerified && self.verified(j) == nil { return false }
-            if let a = activeAlert, !a.matches(j, profile: profile) { return false }
+            if let a = activeAlert, !a.matches(j, score: { self.match(j)?.percent }) { return false }
             if s.minMatch > 0, let m = self.match(j), m.percent < s.minMatch { return false }
             if s.hideOddHours, let y = yourHours(j.reqs.schedule), y.early || y.late { return false }
             if s.hideFasterTyping, s.myWPM > 0, let n = typingNeeded(j.reqs), n > s.myWPM { return false }

@@ -207,27 +207,35 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill):)?(?:"([^"]*)"?|(\S+))"#)
-    private var terms: [(field: String, value: String, exclude: Bool)] = []
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type):)?(?:"([^"]*)"?|(\S+))"#)
+    private var terms: [(field: String, choices: [String], exclude: Bool)] = []
 
     public init(_ query: String) {
         for g in Self.token.allGroups(query) {
-            let value = searchWords(g[3].isEmpty ? g[4] : g[3]).joined(separator: " ")
-            if !value.isEmpty { terms.append((g[2].lowercased(), value, g[1] == "-")) }
+            let parts = g[3].isEmpty ? g[4].components(separatedBy: "|") : [g[3]]
+            let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
+            if !choices.isEmpty { terms.append((g[2].lowercased(), choices, g[1] == "-")) }
         }
     }
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
         var full: String?
         for term in terms {
+            func containsChoice(_ value: String) -> Bool {
+                term.choices.contains { value.contains($0) }
+            }
             let hit: Bool
             switch term.field {
-            case "title": hit = squashText(job.title).contains(term.value)
-            case "company": hit = squashText(job.company).contains(term.value)
-            case "skill": hit = job.skills.contains { squashText($0).contains(term.value) }
+            case "title": hit = containsChoice(squashText(job.title))
+            case "company": hit = containsChoice(squashText(job.company))
+            case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }
+            case "location": hit = containsChoice(squashText(job.location))
+            case "benefit": hit = job.reqs.benefits.contains { containsChoice(squashText($0)) }
+            case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }
+            case "type": hit = containsChoice(squashText(job.jobType)) || containsChoice(squashText(job.category))
             default:
                 if full == nil { full = text() }
-                hit = full?.contains(term.value) == true
+                hit = containsChoice(full ?? "")
             }
             if hit == term.exclude { return false }
         }

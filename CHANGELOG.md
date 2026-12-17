@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.87 — Dec 17, 2026
+- Count clear alternatives such as “Salesforce or HubSpot required” as one qualification. Either tool earns the same credit.
+- Search with title:claims|billing, benefit:401k, location:Atlanta, type:part-time and -schedule:weekends. Combine filters to narrow results.
+- Add six milestones for early applications and interview notes. Correct quick-application credit for listings with future timestamps.
+- Reuse match scores when checking Mac alerts. On iPhone and iPad, filter off the main thread, reuse scores and searchable text, and add a minimum match picker and Next up badges.
+- Mobile builds remain in development.
+
 ## 2.5.86 — Dec 16, 2026
 - Retry damaged job feeds when the XML parser reports an error after returning partial results. This can recover missing listings across Mac, iPhone and iPad.
 

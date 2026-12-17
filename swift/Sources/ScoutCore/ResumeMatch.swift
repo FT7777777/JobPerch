@@ -230,6 +230,29 @@ func qualificationSkillWeights(_ job: Job) -> [String: Double] {
     return weights
 }
 
+// Only collapse standalone two-skill choices. Mixed clauses, overlapping pairs
+// and separate requirements for either tool retain individual scoring.
+private let skillChoice = Rx(#"(?i)^\s*(?:[-•]\s*)?(?:(must have|required:|preferred:)\s+)?(?:experience (?:with|in) )?(?:either )?(.+?)\s+or\s+(.+?)(?:\s+(?:is )?(required|preferred|mandatory))?[.]?\s*$"#)
+
+private func skillChoices(_ job: Job, weights: [String: Double]) -> [(String, String, Double)] {
+    guard job.skills.count > 1, job.asks.contains(where: { $0.localizedCaseInsensitiveContains(" or ") }) else { return [] }
+    var labels: [String: String] = [:]
+    for label in job.skills where !label.trimmed.isEmpty { labels[skillKey(label)] = label.trimmed }
+    var pairs: [(String, String, Double)] = []
+    var uses: [String: Int] = [:]
+    for line in job.asks {
+        guard let g = skillChoice.groups(line),
+              let a = labels[skillKey(g[2])], let b = labels[skillKey(g[3])], a != b,
+              weights[skillKey(a)] == nil, weights[skillKey(b)] == nil else { continue }
+        let preferred = preferredSkillMarker.matches(line), required = requiredSkillMarker.matches(line)
+        guard !preferred || !required else { continue }
+        pairs.append((a, b, required ? 2 : preferred ? 0.5 : 1))
+        uses[a, default: 0] += 1
+        uses[b, default: 0] += 1
+    }
+    return pairs.filter { uses[$0.0] == 1 && uses[$0.1] == 1 }
+}
+
 private let experienceLabel = Rx(#"(?i)^\s*(\d{1,2})\s*\+?\s*(years?|yrs?|months?)\b"#)
 private func statedExperienceMonths(_ job: Job) -> Int? {
     job.reqs.experience.compactMap { label -> Int? in
@@ -285,9 +308,28 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
         var seen = Set<String>()
         var exact: [String] = [], related: [String] = [], missing: [String] = [], requiredMissing: [String] = []
         var totalWeight = 0.0, matchedWeight = 0.0
+        var individualCount = 0
+        for (a, b, weight) in skillChoices(j, weights: weights) {
+            let keys = [skillKey(a), skillKey(b)]
+            seen.formUnion(keys)
+            totalWeight += weight
+            let choice = "\(a) or \(b)"
+            if let index = keys.firstIndex(where: { mine.contains($0) }) {
+                matchedWeight += weight
+                good.append("Matches \(choice) through \(index == 0 ? a : b)")
+            } else if keys.contains(where: { broadSkillEvidence[$0]?.isDisjoint(with: mine) == false }) {
+                matchedWeight += weight * 0.65
+                related.append(choice)
+            } else if weight == 2 {
+                requiredMissing.append(choice)
+            } else {
+                missing.append(choice)
+            }
+        }
         for skill in j.skills {
             let key = skillKey(skill)
             guard !key.isEmpty, seen.insert(key).inserted else { continue }
+            individualCount += 1
             let weight = weights[key] ?? 1
             totalWeight += weight
             if mine.contains(key) {
@@ -303,7 +345,7 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
             }
         }
         score += totalWeight > 0 ? 30 * matchedWeight / totalWeight : 20
-        if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(seen.count) listed skills") }
+        if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(individualCount) individually listed skills") }
         if !related.isEmpty { good.append("Related tools or skills: " + related.prefix(3).joined(separator: ", ")) }
         if !requiredMissing.isEmpty { gaps.append("Stated required skills not found on resume: " + requiredMissing.prefix(3).joined(separator: ", ")) }
         if !missing.isEmpty { gaps.append("Not on your resume: " + missing.prefix(3).joined(separator: ", ")) }

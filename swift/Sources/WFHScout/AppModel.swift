@@ -888,7 +888,10 @@ final class AppModel {
         let fresh = results.filter { $0.isNew && !isHidden($0) && !isApplied($0) }
         var lines: [String] = []
         for a in settings.alerts where a.enabled {
-            let n = fresh.filter { a.matches($0, profile: state.resumeProfile) }.count
+            let alert = a.prepared()
+            let n = fresh.reduce(into: 0) { count, job in
+                if alert.matches(job, score: { match(job)?.percent }) { count += 1 }
+            }
             if n > 0 { lines.append("\(a.name): \(n) new") }
         }
         guard !lines.isEmpty else { return }
@@ -900,8 +903,14 @@ final class AppModel {
 
     /// How many current jobs match an alert (new ones first in the count).
     func alertCounts(_ a: JobAlert) -> (all: Int, new: Int) {
-        let m = results.filter { !isHidden($0) && a.matches($0, profile: state.resumeProfile) }
-        return (m.count, m.filter(\.isNew).count)
+        let alert = a.prepared()
+        var total = 0, fresh = 0
+        for job in results where !isHidden(job) {
+            guard alert.matches(job, score: { match(job)?.percent }) else { continue }
+            total += 1
+            if job.isNew { fresh += 1 }
+        }
+        return (total, fresh)
     }
 
     /// Company shown in the company sheet.

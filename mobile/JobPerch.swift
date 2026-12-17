@@ -22,6 +22,7 @@ final class MobileModel {
     let scanner: ScoutCore.Scanner
     var progress = ScanProgress()
     var state = AppState()
+    var revision = 0
     var results: [Job] = []
     var badges: [Achievement] = []
     var matcher: ResumeMatcher?
@@ -51,6 +52,7 @@ final class MobileModel {
         state = snapshot
         matcher = snapshot.resumeProfile.map(ResumeMatcher.init)
         results = store.results
+        revision += 1
     }
 
     func change(_ edit: (inout AppState) -> Void) {
@@ -133,34 +135,67 @@ private struct JobsPage: View {
     @State private var showingOptions = false
     @State private var bestFirst = false
 
-    private var rows: [Job] {
-        let source: [Job]
-        switch section {
-        case .saved: source = model.state.savedJobs.values.sorted { $0.saved > $1.saved }.map(\.job)
-        case .applied: source = model.state.tracker.values.sorted { $0.applied > $1.applied }.map(\.job)
-        default: source = model.results
+    @State private var minimum = 0
+    @State private var rows: [JobResultIndex.Row] = []
+    @State private var index: JobResultIndex?
+    @State private var indexedRevision = -1
+    @State private var filtering = true
+
+    private struct Request: Equatable {
+        let revision: Int
+        let query: String
+        let bestFirst: Bool
+        let minimum: Int
+    }
+
+    @MainActor private func update(_ request: Request) async {
+        filtering = true
+        do {
+            if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(140)) }
+            try Task.checkCancellation()
+            if indexedRevision != request.revision {
+                let source: [Job]
+                switch section {
+                case .saved: source = model.state.savedJobs.values.sorted { $0.saved > $1.saved }.map(\.job)
+                case .applied: source = model.state.tracker.values.sorted { $0.applied > $1.applied }.map(\.job)
+                default: source = model.results
+                }
+                index = JobResultIndex(source, profile: model.state.resumeProfile)
+                indexedRevision = request.revision
+            }
+            guard let index else { return }
+            let found = try await index.results(query: request.query, bestFirst: request.bestFirst, minimum: request.minimum)
+            try Task.checkCancellation()
+            rows = found
+            filtering = false
+        } catch is CancellationError {
+            // A newer request owns the progress indicator.
+        } catch {
+            filtering = false
         }
-        let filter = JobQuery(query)
-        let jobs = query.isEmpty ? source : source.filter { job in
-            filter.matches(job) { jobSearchText(job) }
-        }
-        guard bestFirst, let matcher = model.matcher else { return jobs }
-        return jobs.map { ($0, matcher.match($0).percent) }.sorted { $0.1 > $1.1 }.map(\.0)
     }
 
     var body: some View {
-        let jobs = rows
+        let request = Request(revision: model.revision, query: query, bestFirst: bestFirst, minimum: minimum)
         List {
             if section == .jobs {
                 ScanHeader(showingOptions: $showingOptions)
             }
-            if model.matcher != nil { Toggle("Best matches first", isOn: $bestFirst) }
-            if jobs.isEmpty {
-                ContentUnavailableView(query.isEmpty ? "No jobs here yet" : "No matching jobs",
-                                       systemImage: section.icon,
-                                       description: Text(query.isEmpty ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
+            if model.matcher != nil {
+                Toggle("Best matches first", isOn: $bestFirst)
+                Picker("Minimum match", selection: $minimum) {
+                    Text("Any").tag(0)
+                    ForEach([50, 60, 70, 75, 80, 90], id: \.self) { Text("\($0)%").tag($0) }
+                }
             }
-            ForEach(jobs) { job in
+            if filtering { ProgressView("Filtering jobs") }
+            if rows.isEmpty && !filtering {
+                ContentUnavailableView(query.isEmpty && minimum == 0 ? "No jobs here yet" : "No matching jobs",
+                                       systemImage: section.icon,
+                                       description: Text(query.isEmpty && minimum == 0 ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
+            }
+            ForEach(rows) { row in
+                let job = row.job
                 NavigationLink {
                     JobPage(job: job)
                 } label: {
@@ -169,8 +204,8 @@ private struct JobsPage: View {
                         Text(job.company).font(.subheadline.bold()).foregroundStyle(.teal)
                         Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(.secondary)
-                        if let match = model.matcher?.match(job) {
-                            Text("\(match.percent)% résumé match").font(.caption.bold())
+                        if let percent = row.percent {
+                            Text("\(percent)% résumé match").font(.caption.bold())
                         }
                         if let tracked = model.state.tracker[job.id] {
                             Label(tracked.status, systemImage: "checkmark.circle").font(.caption)
@@ -184,8 +219,9 @@ private struct JobsPage: View {
                 }
             }
         }
+        .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Filter jobs, e.g. title:claims -sales")
+        .searchable(text: $query, prompt: "Try title:claims|billing -sales")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }
@@ -347,12 +383,18 @@ private struct TrackerEditor: View {
 
 private struct BadgePage: View {
     @Environment(MobileModel.self) private var model
-    @State private var earnedOnly = false
+    @State private var mode = "All"
     var body: some View {
         let earned = model.badges.filter { $0.unlocked != nil }
         List {
-            Toggle("Earned only (\(earned.count) of \(model.badges.count))", isOn: $earnedOnly)
-            ForEach(earnedOnly ? earned : model.badges) { badge in
+            Section {
+                Picker("Show badges", selection: $mode) {
+                    ForEach(["All", "Next up", "Earned"], id: \.self) { Text($0) }
+                }.pickerStyle(.segmented)
+                ProgressView("\(earned.count) of \(model.badges.count) earned", value: Double(earned.count), total: Double(max(1, model.badges.count)))
+            }
+            let visible = mode == "Next up" ? nextMilestones(model.badges, limit: 8) : (mode == "Earned" ? earned : model.badges)
+            ForEach(visible) { badge in
                 VStack(alignment: .leading, spacing: 6) {
                     Label(badge.name, systemImage: badge.unlocked == nil ? badge.icon : "checkmark.seal.fill")
                         .font(.headline)

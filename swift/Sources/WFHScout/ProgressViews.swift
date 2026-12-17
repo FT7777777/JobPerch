@@ -269,22 +269,13 @@ struct AchievementsView: View {
     @State private var show = "all"
     @State private var group = "All"
 
-    private var nextUp: [Achievement] {
-        let open = model.achievements.filter { $0.unlocked == nil && $0.goal > 0 && $0.have < $0.goal }
-        let sorted = open.sorted { a, b in
-            let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
-            if x != y { return x > y }
-            let leftA = max(0, a.goal - a.have), leftB = max(0, b.goal - b.have)
-            return leftA != leftB ? leftA < leftB : a.id < b.id
-        }
-        return Array(sorted.prefix(4))
-    }
     private var groups: [String] { achievementGroups.filter { group == "All" || $0 == group } }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AchievementsHeader()
+                let nextUp = nextMilestones(model.achievements)
                 if !nextUp.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Next milestones", systemImage: "flag.checkered").font(.sTitle3.bold())
