@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.48 — Dec 16, 2026
+- Add an Advanced search parameters panel beside the search button, with date-range, source selection, salary, seniority, direct-link and full-recheck controls.
+- Add optional known-posting-date filtering, required and excluded literal posting phrases, and all/any phrase matching against titles and available descriptions.
+- Persist new filters with backward-compatible defaults, invalidate search reuse when they change, and prevent cached snippets from being mistaken for full-description matches. Add regression tests; native validation remains pending.
+
 ## 2.5.47 — Dec 16, 2026
 - Extend the job-board reader to support nested posting arrays in shared source definitions, preserving individual JSON posting objects across wildcard paths.
 - Distinguish malformed collections and invalid array indices from legitimate empty result groups.
