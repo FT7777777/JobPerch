@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.74 — Dec 16, 2026
+- Recover explicit overlapping job roles when the first legacy category is not selected, without broad generic-title fallback or new fallback for licensed/specialized occupations.
+- Add common contact-center, customer support and records/document-processing title aliases and query terms.
+- Normalize titles once in search classification and apply custom inclusion/exclusion rules to normalized titles as well as original text.
+- Add regression tests for overlapping roles, excluded titles and aliases. Native validation pending.
+
 ## 2.5.73 — Dec 16, 2026
 - Reduce pull-to-search sensitivity again: default requires 1050 accumulated scroll units, 750 ms of movement, and eight positive events; Extra firm requires 1400 units, one second and ten events.
 - Delay visual feedback, cap individual scroll deltas, and cancel interrupted pulls rather than combining separate motions.

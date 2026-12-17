@@ -188,17 +188,17 @@ public final class ScanContext: @unchecked Sendable {
 
     /// A title's job type using the built-in rules plus your own words.
     func category(_ t: String) -> String? {
-        if let ex = exclude, ex.matches(t) { return nil }
-        guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
-        if cats.contains(Cat.callCenter), explicitContactCenterTitle.matches(normalizedCategoryTitle(t)) { return Cat.callCenter }
-        if let c = categorize(t, includeSenior: senior) {
+        let normalized = normalizedCategoryTitle(t)
+        if let ex = exclude, ex.matches(t) || (normalized != t && ex.matches(normalized)) { return nil }
+        guard titleAllowedForSearch(normalized, includeSenior: senior) else { return nil }
+        if cats.contains(Cat.callCenter), explicitContactCenterTitle.matches(normalized) { return Cat.callCenter }
+        func matches(_ def: CatDef) -> Bool {
+            def.re.matches(normalized) || (normalized != t && def.re.matches(t))
+        }
+        if let c = catDefs.first(where: matches)?.name {
             if cats.contains(c) { return c }
             // Newly added opt-in specialties must not remove roles that previously
             // matched a selected legacy category.
-            let normalized = normalizedCategoryTitle(t)
-            func matches(_ def: CatDef) -> Bool {
-                def.re.matches(normalized) || (normalized != t && def.re.matches(t))
-            }
             // Search the earlier category tiers when a new specialized match
             // is not enabled, without changing legacy first-match semantics.
             if specializedCatDefs.contains(where: { $0.name == c }),
@@ -210,10 +210,18 @@ public final class ScanContext: @unchecked Sendable {
                     return legacy.name
                 }
             }
+            // Only recover explicit overlapping legacy roles. Licensed and
+            // specialized/local occupations retain their established behavior.
+            if c != Cat.clinical, legacyCatDefs.contains(where: { $0.name == c }),
+               let alternative = explicitSecondaryRoles.first(where: {
+                   cats.contains($0.name) && $0.re.matches(normalized)
+               }) {
+                return alternative.name
+            }
         }
         // A custom keyword can match a title belonging to an unselected built-in category.
         // Exclusions, senior preferences and unpaid/intern filters still take precedence.
-        if let x = extra, x.matches(t) { return Cat.extra }
+        if let x = extra, x.matches(t) || (normalized != t && x.matches(normalized)) { return Cat.extra }
         return nil
     }
 

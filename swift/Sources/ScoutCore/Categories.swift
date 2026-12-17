@@ -176,29 +176,46 @@ let legacyCatDefs: [CatDef] = [
 		["chat support", "live chat", "email support", "chat agent", "non-phone customer service"], true),
 	CatDef(name: Cat.callCenter, kw(#"\bcall\s*cent(er|re)\b"#, #"\bcontact\s*cent(er|re)\b"#, #"\b(customer care center|customer service center|telephone banking|phone banking|call handling|call taker|phone customer service|contact center csr)\b"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
 		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
-		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist)"#, #"service center (representative|agent)"#,
+		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist|advisor)"#, #"service center (representative|agent|advisor)"#, #"\b(contact centre advisor|telephone operator|switchboard operator|call support specialist)\b"#,
 		#"(work[- ]at[- ]home|work[- ]from[- ]home|wah|home[- ]based|virtual|remote) (call )?(agent|advisor|representative|rep|associate)"#,
 		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
 		#"(order|booking) (taker|agent)"#, #"inside sales (agent|representative)"#),
-		["call center", "contact center", "inbound call center", "contact center representative", "call center agent", "customer care", "phone support", "outbound call center", "telephone banking", "work from home agent", "reservations", "virtual agent"], true),
+		["call center", "contact center", "inbound call center", "contact center representative", "call center agent", "customer care", "phone support", "outbound call center", "telephone banking", "work from home agent", "reservations", "virtual agent", "contact centre advisor", "telephone operator", "switchboard operator"], true),
 	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions|relations|advocate|happiness)"#, #"member (service|support|advocate|experience|care)"#,
 		#"client (service|support|care|experience|relations)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
 		#"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
-		#"care (advocate|representative)"#, #"consumer (advocate|care)"#, #"cx (associate|specialist|agent)"#, #"account (representative|specialist)"#, #"collections? (specialist|representative|agent)"#, #"concierge"#),
-		["customer service", "call center", "member services", "support specialist", "customer advocate", "client experience", "customer relations"], true),
+		#"care (advocate|representative)"#, #"consumer (advocate|care)"#, #"\b(client care advisor|customer resolutions specialist|customer resolution specialist|customer liaison|member experience advisor|customer assistance representative)\b"#, #"cx (associate|specialist|agent)"#, #"account (representative|specialist)"#, #"collections? (specialist|representative|agent)"#, #"concierge"#),
+		["customer service", "call center", "member services", "support specialist", "customer advocate", "client experience", "customer relations", "customer resolutions", "customer liaison"], true),
 	CatDef(name: Cat.project, kw(#"project (coordinator|manager|assistant|associate|analyst|specialist)"#, #"program (coordinator|assistant|associate|specialist|manager)"#, #"implementation (specialist|consultant|coordinator)"#,
 		#"scrum"#, #"business analyst"#, #"event (coordinator|planner|specialist)"#, #"operations (analyst|manager)"#, #"strategy (&|and) operations"#, #"bizops"#, #"business operations"#, #"product (manager|owner|specialist)"#),
 		["project coordinator", "program coordinator", "coordinator"], true),
 	CatDef(name: Cat.data, kw(#"data entry"#, #"administrative"#, #"admin(istrator)? assistant"#, #"office (assistant|coordinator|clerk|administrator|manager)"#, #"clerk"#, #"receptionist"#,
 		#"virtual assistant"#, #"executive assistant"#, #"personal assistant"#, #"transcription"#, #"transcriptionist"#, #"typist"#, #"captioner"#, #"records (specialist|clerk|coordinator)"#,
 		#"document(ation)? (specialist|processor|clerk|control|coordinator)"#, #"back office"#, #"office support"#, #"administrative support"#, #"records management (specialist|associate|assistant)"#, #"operations (assistant|associate|specialist|coordinator)"#, #"assistant"#,
-		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#,
+		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"\b(document imaging (clerk|specialist|associate)|records technician|file clerk|data capture operator|data quality associate)\b"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#,
 		#"data (input|keyer|keying|capture|verification|validation|collection|cleanup|clean[- ]up|integrity|quality)"#, #"keyer"#, #"order (entry|processing|processor)"#, #"(claims|invoice|payment|application|enrollment|intake|loan|mortgage) (processor|processing)"#,
 		#"(intake|enrollment|registration|scheduling|admissions) (coordinator|specialist|clerk|representative)"#, #"(medical|legal|general) transcription"#, #"(catalog|product data|listing|content) (specialist|coordinator|associate)"#, #"\bentry level (admin|office)"#),
-		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing", "office support", "records management"], true),
+		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing", "office support", "records management", "document imaging", "records technician"], true),
 ]
 
 let catDefs = specializedCatDefs + expandedCatDefs + legacyCatDefs
+
+/// Explicit secondary roles can be recovered when a different legacy category
+/// won the first match. Do not use broad words such as assistant, support or
+/// sales alone: they would silently expand narrow occupational searches.
+let explicitSecondaryRoles: [(name: String, re: Rx)] = [
+    (Cat.chat, kw(#"\b(live chat|chat (agent|support|representative|specialist)|email support|non[- ]?(phone|voice)|messaging support|ticketing support)\b"#)),
+    (Cat.callCenter, kw(#"\b(call\s*cent(er|re)|contact\s*cent(er|re)|inbound call|outbound call|phone support|telephone banking|call handling|call taker)\b"#)),
+    (Cat.service, kw(#"\b(customer (service|support|care|experience|advocate)|member (services?|support|care)|client (services?|support|care)|customer happiness)\b"#)),
+    (Cat.data, kw(#"\b(data (entry|input|keying|capture|verification|validation)|administrative assistant|office clerk|records clerk|document processing|order entry|(claims|loan|invoice|payment|application) (processor|processing))\b"#)),
+    (Cat.accounting, kw(#"\b(accounts? (payable|receivable)|payroll (specialist|clerk|associate|coordinator)|bookkeep(er|ing)|invoice processing|general ledger)\b"#)),
+    (Cat.it, kw(#"\b(help ?desk|service desk|desktop support|technical support|it support|application support)\b"#)),
+    (Cat.insClaim, kw(#"\b(claims (processor|adjuster|examiner|representative|specialist)|insurance verification|policyholder service|first notice of loss)\b"#)),
+    (Cat.hr, kw(#"\b(human resources|talent acquisition|employee relations|hr (assistant|coordinator|specialist)|benefits administration)\b"#)),
+    (Cat.sales, kw(#"\b(inside sales|sales representative|account executive|business development representative|appointment setter)\b"#)),
+    (Cat.project, kw(#"\b(project coordinator|program coordinator|project assistant|implementation coordinator|business operations)\b"#))
+]
+
 
 public enum Categories {
     /// Display order: the original four first, then the rest.

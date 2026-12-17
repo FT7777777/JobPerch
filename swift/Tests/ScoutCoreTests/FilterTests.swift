@@ -342,6 +342,32 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
+    func testExplicitOverlappingRolesRespectSelectedCategories() {
+        var settings = Settings()
+        settings.categories = [Cat.service]
+        XCTAssertEqual(ScanContext(settings: settings).category("Patient Access / Customer Service Representative"), Cat.service)
+        XCTAssertNil(ScanContext(settings: settings).category("Registered Nurse / Customer Service Representative"))
+        XCTAssertNil(ScanContext(settings: settings).category("Warehouse Associate"))
+        settings.categories = [Cat.chat]
+        XCTAssertEqual(ScanContext(settings: settings).category("Technical Support / Live Chat Agent"), Cat.chat)
+        settings.categories = [Cat.data]
+        XCTAssertEqual(ScanContext(settings: settings).category("Claims Processor"), Cat.data)
+        XCTAssertNil(ScanContext(settings: settings).category("Legal Assistant"))
+        settings.categories = [Cat.insClaim, Cat.data]
+        XCTAssertEqual(ScanContext(settings: settings).category("Claims Processor"), Cat.insClaim)
+        settings.categories = [Cat.service]
+        XCTAssertNil(ScanContext(settings: settings).category("Senior Patient Access / Customer Service Representative"))
+        settings.excludeWords = ["customer service"]
+        XCTAssertNil(ScanContext(settings: settings).category("Patient Access / Customer‑Service Representative"))
+    }
+
+    func testAdditionalCommonTitleAliases() {
+        XCTAssertEqual(categorize("Switchboard Operator"), Cat.callCenter)
+        XCTAssertEqual(categorize("Customer Resolutions Specialist"), Cat.service)
+        XCTAssertEqual(categorize("Document Imaging Clerk"), Cat.data)
+        XCTAssertEqual(categorize("Records Technician"), Cat.data)
+    }
+
     func testExplicitCallAndContactCenterSearch() {
         var settings = Settings()
         settings.categories = [Cat.callCenter]
