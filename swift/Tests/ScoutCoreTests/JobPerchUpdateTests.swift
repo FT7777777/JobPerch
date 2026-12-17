@@ -378,3 +378,74 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(achievements(&state).fresh.isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testKeepTitleEvidenceTogether() throws {
+        let job = Job(id: "a", title: "Medical Billing Specialist", company: "A")
+        var split = ResumeProfile()
+        split.titleWords = ["medical", "billing", "clerk", "receptionist"]
+        split.roleTitleTerms = [["medical", "receptionist"], ["billing", "clerk"]]
+        var together = split
+        together.roleTitleTerms = [["medical", "billing"]]
+        let score = matchJob(job, together).percent
+        XCTAssertGreaterThan(score, matchJob(job, split).percent)
+        together.roleTitleTerms = nil
+        XCTAssertEqual(matchJob(job, together).percent, score)
+        let extracted = resumeProfile("WORK EXPERIENCE\nCustomer Service Representative | Acme\nMedical Billing Specialist | Health Co")
+        XCTAssertEqual(extracted.roleTitleTerms?.count, 2)
+        XCTAssertEqual(try JSONDecoder().decode(ResumeProfile.self, from: JSONEncoder().encode(extracted)), extracted)
+    }
+
+    func testStructuredFlagsRequireEvidence() {
+        let now = Date()
+        var j = Job(id: "1", title: "New benefits", company: "Pay")
+        j.reqs.benefits = ["No benefits"]
+        func check(_ q: String) -> Bool {
+            JobQuery(q, now: now).matches(j) { XCTFail("No description should be loaded"); return "" }
+        }
+        XCTAssertFalse(check("has:benefits|pay"))
+        XCTAssertFalse(check("is:new"))
+        XCTAssertTrue(check("-is:expired"))
+        j.isNew = true
+        j.pay = "$20 per hour"
+        j.reqs.benefits = ["Paid leave"]
+        XCTAssertTrue(check("is:new has:pay has:benefits -is:expired"))
+        j.closes = now.addingTimeInterval(-10)
+        XCTAssertTrue(check("is:expired has:deadline"))
+        XCTAssertFalse(check("-is:expired"))
+        XCTAssertTrue(JobQuery("-is:expired").timeSensitive)
+    }
+
+    func testNarrowingRestoresExcludedResults() async throws {
+        let jobs = ["Billing", "Billboard", "Sales"].map { Job(id: $0, title: $0, company: "A") }
+        let index = JobResultIndex(jobs, profile: nil)
+        func ids(_ query: String) async throws -> [String] {
+            try await index.results(query: query, bestFirst: false).map(\.id)
+        }
+        let initial = try await ids("bill")
+        XCTAssertEqual(initial, ["Billing", "Billboard"])
+        let narrow = try await ids("billing")
+        let scanned = await index.lastExamined
+        XCTAssertEqual(scanned, 2)
+        XCTAssertEqual(narrow, ["Billing"])
+        let expanded = try await ids("billing|sales")
+        XCTAssertEqual(expanded, ["Billing", "Sales"])
+        _ = try await ids("billing")
+        let back = try await ids("bill")
+        XCTAssertEqual(back, initial)
+        let excluded = try await ids("-bill")
+        XCTAssertEqual(excluded, ["Sales"])
+        let changed = try await ids("-billing")
+        XCTAssertEqual(changed, ["Billboard", "Sales"])
+    }
+
+    func testBadgeSearchAndOneAway() {
+        let badge = Achievement(id: "a", icon: "star", name: "Keep It Going", desc: "Add notes", goal: 4, have: 3, unlocked: nil, group: "Applying")
+        let earned = Achievement(id: "b", icon: "star", name: "First", desc: "Earn it", goal: 1, have: 0, unlocked: Date())
+        XCTAssertTrue(badge.oneAway)
+        XCTAssertFalse(earned.oneAway)
+        XCTAssertEqual(searchBadges([badge, earned], query: "NOTES applying keep"), [badge])
+        XCTAssertEqual(searchBadges([badge, earned], query: "  "), [badge, earned])
+        XCTAssertTrue(searchBadges([badge], query: "applying interview").isEmpty)
+    }
+}

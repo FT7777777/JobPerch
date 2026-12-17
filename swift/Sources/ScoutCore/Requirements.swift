@@ -235,9 +235,11 @@ private func squashText(_ s: String) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
-    var timeSensitive: Bool { !dates.isEmpty }
+    private var referenceTime: Date?
+    var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
+    private var flags: [(field: String, choices: [String], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
@@ -289,6 +291,11 @@ public struct JobQuery: Sendable {
             }
             let parts = g[3].contains("|") ? Self.alternative.allGroups(g[3]).map { $0[1].isEmpty ? $0[2] : $0[1] } : [rawValue]
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
+            if field == "has" || field == "is" {
+                if field == "is" && choices.contains("expired") { referenceTime = now }
+                flags.append((field, choices, g[1] == "-"))
+                continue
+            }
             if field == "mode" {
                 let allowed = choices.compactMap { choice -> WorkMode? in
                     switch choice.replacingOccurrences(of: " ", with: "") {
@@ -309,6 +316,24 @@ public struct JobQuery: Sendable {
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
         for rule in modes where rule.allowed.contains(job.workMode) == rule.exclude { return false }
+        for rule in flags {
+            let hit = rule.choices.contains { choice in
+                switch (rule.field, choice) {
+                case ("is", "new"): return job.isNew
+                case ("is", "expired"):
+                    guard let deadline = job.closes, let now = referenceTime else { return false }
+                    return deadline < now
+                case ("has", "pay"): return job.payHourly > 0 || !job.pay.trimmed.isEmpty
+                case ("has", "deadline"): return job.closes != nil
+                case ("has", "benefits"): return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
+                case ("has", "skills"): return !job.skills.isEmpty
+                case ("has", "schedule"): return !job.reqs.schedule.isEmpty
+                case ("has", "date"): return job.posted != nil
+                default: return false
+                }
+            }
+            if hit == rule.exclude { return false }
+        }
         for rule in dates {
             let date = rule.posted ? job.posted : job.closes
             let hit = date.map { rule.window.contains($0) } ?? false

@@ -226,7 +226,7 @@ private struct JobsPage: View {
         }
         .task(id: request) { await update(request) }
         .navigationTitle(section.rawValue)
-        .searchable(text: $query, prompt: "Try maxexp:1y maxapply:10")
+        .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
     }
 }
@@ -389,16 +389,19 @@ private struct TrackerEditor: View {
 private struct BadgePage: View {
     @Environment(MobileModel.self) private var model
     @State private var mode = "All"
+    @State private var query = ""
     var body: some View {
         let earned = model.badges.filter { $0.unlocked != nil }
         List {
             Section {
                 Picker("Show badges", selection: $mode) {
-                    ForEach(["All", "Next up", "Earned"], id: \.self) { Text($0) }
+                    ForEach(["All", "Next up", "One away", "Earned"], id: \.self) { Text($0) }
                 }.pickerStyle(.segmented)
                 ProgressView("\(earned.count) of \(model.badges.count) earned", value: Double(earned.count), total: Double(max(1, model.badges.count)))
             }
-            let visible = mode == "Next up" ? nextMilestones(model.badges, limit: 8) : (mode == "Earned" ? earned : model.badges)
+            let candidates = searchBadges(model.badges, query: query)
+            let visible = visibleBadges(candidates)
+            if visible.isEmpty { Text("No badges match these filters.").foregroundStyle(.secondary) }
             ForEach(visible) { badge in
                 VStack(alignment: .leading, spacing: 6) {
                     Label(badge.name, systemImage: badge.unlocked == nil ? badge.icon : "checkmark.seal.fill")
@@ -413,6 +416,16 @@ private struct BadgePage: View {
                 }.padding(.vertical, 4)
             }
         }.navigationTitle("Badges")
+            .searchable(text: $query, prompt: "Search badges")
+    }
+
+    private func visibleBadges(_ badges: [Achievement]) -> [Achievement] {
+        switch mode {
+        case "Next up": return nextMilestones(badges, limit: 8)
+        case "Earned": return badges.filter { $0.unlocked != nil }
+        case "One away": return badges.filter(\.oneAway)
+        default: return badges
+        }
     }
 }
 

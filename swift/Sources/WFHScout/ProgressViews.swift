@@ -267,6 +267,7 @@ struct StatTile: View {
 struct AchievementsView: View {
     @Environment(AppModel.self) private var model
     @State private var show = "all"
+    @State private var badgeQuery = ""
     @State private var group = "All"
 
     private var groups: [String] { achievementGroups.filter { group == "All" || $0 == group } }
@@ -275,7 +276,17 @@ struct AchievementsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AchievementsHeader()
-                let nextUp = nextMilestones(model.achievements)
+                let matches = searchBadges(model.achievements, query: badgeQuery)
+                let scoped = group == "All" ? matches : matches.filter { $0.group == group }
+                let visible = scoped.filter { badge in
+                    switch show {
+                    case "earned": return badge.unlocked != nil
+                    case "locked": return badge.unlocked == nil
+                    case "one": return badge.oneAway
+                    default: return true
+                    }
+                }
+                let nextUp = show == "all" ? nextMilestones(visible) : []
                 if !nextUp.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Next milestones", systemImage: "flag.checkered").font(.sTitle3.bold())
@@ -289,8 +300,9 @@ struct AchievementsView: View {
                         Text("All").tag("all")
                         Text("Earned").tag("earned")
                         Text("Not yet").tag("locked")
+                        Text("One away").tag("one")
                     }
-                    .pickerStyle(.segmented).frame(width: 240)
+                    .pickerStyle(.segmented).frame(width: 320)
                     Picker("Group", selection: $group) {
                         Text("All groups").tag("All")
                         ForEach(achievementGroups, id: \.self) { g in Text(g).tag(g) }
@@ -298,9 +310,12 @@ struct AchievementsView: View {
                     .frame(width: 220)
                     Spacer()
                 }
+                TextField("Search badges", text: $badgeQuery).textFieldStyle(.roundedBorder)
+                if visible.isEmpty { Text("No badges match these filters.").foregroundStyle(.secondary) }
                 let grouped = Dictionary(grouping: model.achievements, by: \.group)
+                let filtered = Dictionary(grouping: visible, by: \.group)
                 ForEach(groups, id: \.self) { g in
-                    AchievementGroupSection(group: g, show: show, inGroup: grouped[g] ?? [])
+                    AchievementGroupSection(group: g, inGroup: grouped[g] ?? [], picked: filtered[g] ?? [])
                 }
             }
             .padding(20)
@@ -340,11 +355,9 @@ struct AchievementsHeader: View {
 
 struct AchievementGroupSection: View {
     let group: String
-    let show: String
-
     let inGroup: [Achievement]
+    let picked: [Achievement]
     private var list: [Achievement] {
-        let picked = inGroup.filter { a in show == "all" || (show == "earned") == (a.unlocked != nil) }
         return picked.sorted { a, b in
             let x = (a.unlocked == nil ? 1 : 0, a.tier, a.goal), y = (b.unlocked == nil ? 1 : 0, b.tier, b.goal)
             return x < y

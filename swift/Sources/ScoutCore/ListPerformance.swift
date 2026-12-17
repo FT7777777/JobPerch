@@ -72,6 +72,7 @@ public actor JobResultIndex {
     private var lastQuery: String?
     private var positions: [Int] = []
     private(set) var filterPasses = 0
+    private(set) var lastExamined = 0
     var cachedCounts: (texts: Int, scores: Int) { (texts.count, scores.count) }
 
     public init(_ jobs: [Job], profile: ResumeProfile?) {
@@ -84,9 +85,20 @@ public actor JobResultIndex {
         // Keep one unsorted snapshot. Changing rank or minimum fit can reuse it.
         if lastQuery != query {
             let filter = JobQuery(query)
+            // Extending plain ASCII words can only narrow results. An OR,
+            // exclusion, edit, backspace or scoped query must start afresh.
+            let narrow = lastQuery.map { old in
+                !old.isEmpty && query.hasPrefix(old) && query.utf8.allSatisfy {
+                    $0 == 32 || (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0)
+                }
+            } ?? false
+            let count = narrow ? positions.count : jobs.count
             var found: [Int] = []
-            for (i, job) in jobs.enumerated() {
+            found.reserveCapacity(count)
+            for offset in 0..<count {
                 try Task.checkCancellation()
+                let i = narrow ? positions[offset] : offset
+                let job = jobs[i]
                 if filter.matches(job, text: {
                     if let cached = texts[i] { return cached }
                     let value = jobSearchText(job)
@@ -94,11 +106,13 @@ public actor JobResultIndex {
                     return value
                 }) { found.append(i) }
             }
+            lastExamined = count
             positions = found
             lastQuery = filter.timeSensitive ? nil : query
             filterPasses += 1
         }
         var rows: [Row] = []
+        if minimum == 0 { rows.reserveCapacity(positions.count) }
         for i in positions {
             try Task.checkCancellation()
             let job = jobs[i]

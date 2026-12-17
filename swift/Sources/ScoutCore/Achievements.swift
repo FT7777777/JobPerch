@@ -567,6 +567,19 @@ extension AppState {
     public mutating func bump(_ key: String, by n: Int = 1) { if n != 0 { counters[key, default: 0] += n } }
 }
 
+public extension Achievement {
+    var oneAway: Bool { unlocked == nil && goal > 0 && have == goal - 1 }
+}
+
+public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement] {
+    let words = searchWords(query)
+    guard !words.isEmpty else { return badges }
+    return badges.filter { badge in
+        let content = searchWords(badge.name + " " + badge.group + " " + badge.desc).joined(separator: " ")
+        return words.allSatisfy { content.contains($0) }
+    }
+}
+
 public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievement] {
     let open = badges.filter { $0.unlocked == nil && $0.goal > 0 && $0.have < $0.goal }
     let sorted = open.sorted { a, b in

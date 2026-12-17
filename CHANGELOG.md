@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.92 — Dec 17, 2026
+- Score title overlap against the strongest individual role in a newly imported résumé. Older profiles retain their previous matching behavior until reimported.
+- Filter results with is:new, has:pay, has:deadline, has:benefits, has:date, has:schedule, has:skills and -is:expired. An unknown deadline cannot confirm availability.
+- Search badges by name, group or description and select One away for goals with a single step remaining.
+- Narrow plain-text mobile searches using previous results when typing more letters. Skip unnecessary Mac autocomplete scans for structured queries.
+
 ## 2.5.91 — Dec 17, 2026
 - Separate explicitly preferred experience from minimum requirements in new postings, including durations in months. Keep optional experience out of mandatory match penalties.
 - Use maxexp:1y or maxexp:18m for listed experience minimums and maxapply:10 for estimated applications of ten minutes or less. Unknown values do not pass these filters.

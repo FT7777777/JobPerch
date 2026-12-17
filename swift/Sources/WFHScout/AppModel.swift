@@ -117,7 +117,9 @@ final class AppModel {
     @ObservationIgnored private var suggestionIndex = JobSuggestionIndex(jobs: [])
 
     func jobSuggestions(_ query: String) -> (companies: [String], titles: [String]) {
-        guard query.trimmingCharacters(in: .whitespaces).count >= 2 else { return ([], []) }
+        // Structured queries use the filter examples, never a raw label completion.
+        guard !query.contains(":"), !query.contains("|"),
+              query.trimmingCharacters(in: .whitespaces).count >= 2 else { return ([], []) }
         let current = results
         if !(current.isEmpty && suggestionJobs.isEmpty) && !sameStorage(current, suggestionJobs) {
             suggestionIndex = JobSuggestionIndex(jobs: current)

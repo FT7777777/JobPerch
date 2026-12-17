@@ -10,6 +10,8 @@ public struct ResumeProfile: Codable, Equatable, Sendable {
     public var categories: [String] = []
     /// Meaningful words from your past job titles ("billing", "claims", "support").
     public var titleWords: [String] = []
+    /// Normalized terms grouped by role. Older profiles retain the pooled fallback.
+    public var roleTitleTerms: [[String]]?
     public var skills: [String] = []
     /// Years from your earliest dated role to your latest (0 if no dates were found).
     public var years = 0
@@ -126,6 +128,7 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     // Job titles live on short lines ("Medical Billing Specialist | Acme Health | 2021 – Present").
     var counts: [String: Int] = [:], firstSeen: [String: Int] = [:]
     var tw: [String: Int] = [:]
+    var roleTitles: [[String]] = []
     var outsideWorkSection = false
     let thisYear = Calendar.current.component(.year, from: now)
     var roleRanges: [String: [RoleYearRange]] = [:]
@@ -157,7 +160,10 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
         counts[c, default: 0] += 1
         if firstSeen[c] == nil { firstSeen[c] = firstSeen.count }
         for w in words(head) { tw[w, default: 0] += 1 }
+        let terms = occupationalTitleWords(head).sorted()
+        if !terms.isEmpty && !roleTitles.contains(terms) { roleTitles.append(terms) }
     }
+    if !roleTitles.isEmpty { p.roleTitleTerms = roleTitles }
     // Most-held kind of work first; on a tie, the one higher on the resume (usually the most recent).
     p.categories = counts.sorted { $0.value != $1.value ? $0.value > $1.value : (firstSeen[$0.key] ?? 99) < (firstSeen[$1.key] ?? 99) }.map(\.key)
     p.titleWords = tw.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(30).map(\.key)
@@ -295,12 +301,13 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
 public struct ResumeMatcher: Sendable {
     private let profile: ResumeProfile
     private let skills: Set<String>
-    private let titles: Set<String>
+    private let titles: [Set<String>]
 
     public init(_ profile: ResumeProfile) {
         self.profile = profile
         skills = Set(profile.skills.map(skillKey).filter { !$0.isEmpty })
-        titles = Set(profile.titleWords.map(titleKey)).subtracting(genericTitleWords)
+        let groups = profile.roleTitleTerms ?? [profile.titleWords]
+        titles = groups.map { Set($0.map(titleKey)).subtracting(genericTitleWords) }
     }
 
     public func match(_ job: Job) -> MatchResult {
@@ -308,7 +315,7 @@ public struct ResumeMatcher: Sendable {
     }
 }
 
-private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms: Set<String>) -> MatchResult {
+private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms: [Set<String>]) -> MatchResult {
     var score = 0.0
     var good: [String] = [], gaps: [String] = []
     // Job type (40): the kind of work you've done.
@@ -382,7 +389,13 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
     }
     // Past titles (15): the same words as jobs you've held.
     let titleTerms = occupationalTitleWords(j.title)
-    let overlap = titleTerms.intersection(pastTerms)
+    // A single past role must support the overlap. Prefer the first on ties.
+    var overlap = Set<String>()
+    for role in pastTerms where role.count > overlap.count {
+        if overlap.count == titleTerms.count { break }
+        let shared = titleTerms.intersection(role)
+        if shared.count > overlap.count { overlap = shared }
+    }
     if !titleTerms.isEmpty {
         // One generic shared word must not give full credit for a long title.
         score += 15 * Double(overlap.count) / Double(max(2, titleTerms.count))
