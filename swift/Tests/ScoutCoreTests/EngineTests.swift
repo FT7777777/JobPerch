@@ -105,6 +105,31 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(evaluate(bad, company: "Humana", saved: true, sc: sc, settings: st, isBoard: false).1, "not open to your state")
     }
 
+    func testAtomFeedPreservesContentAndApplicationLink() {
+        let xml = #"<feed xmlns="http://www.w3.org/2005/Atom" xmlns:job="https://example.com/job"><entry><id>123</id><title>Support Specialist</title><job:company>Acme</job:company><link rel="alternate" href="https://example.com/jobs/123"/><link rel="self" href="https://example.com/feed/123"/><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Answer <b>customer</b> questions.</p><p>Paid training.</p><title>Nested heading</title></div></content></entry></feed>"#
+        let items = parseRSS(Data(xml.utf8))
+        XCTAssertEqual(items.count, 1)
+        guard let item = items.first else { return }
+        XCTAssertEqual(item["title"].string, "Support Specialist")
+        XCTAssertEqual(item["company"].string, "Acme")
+        XCTAssertEqual(item["job:company"].string, "Acme")
+        XCTAssertEqual(item["link"].string, "https://example.com/jobs/123")
+        XCTAssertTrue(item["content"].string.contains("customer"))
+        XCTAssertTrue(item["content"].string.contains("Paid training."))
+    }
+
+    func testRSSNestedDescriptionAndMultipleItems() {
+        let xml = #"<rss><channel><item><title>First job</title><link>https://example.com/1</link><description>Start <b>here</b> and finish.</description></item><item><title>Second job</title><link>https://example.com/2</link><description><![CDATA[<p>Benefits included</p>]]></description></item></channel></rss>"#
+        let items = parseRSS(Data(xml.utf8))
+        XCTAssertEqual(items.count, 2)
+        guard items.count == 2 else { return }
+        XCTAssertTrue(items[0]["description"].string.contains("Start"))
+        XCTAssertTrue(items[0]["description"].string.contains("here"))
+        XCTAssertTrue(items[0]["description"].string.contains("finish."))
+        XCTAssertEqual(items[1]["description"].string, "<p>Benefits included</p>")
+        XCTAssertEqual(items[1]["link"].string, "https://example.com/2")
+    }
+
     func testRSS() {
         let xml = #"<rss><channel><item><title>Acme: Support Rep</title><link>https://weworkremotely.com/x</link><pubDate>Mon, 08 Dec 2026 10:00:00 +0000</pubDate><description><![CDATA[<p>Hi</p>]]></description></item></channel></rss>"#
         let items = parseRSS(Data(xml.utf8))
