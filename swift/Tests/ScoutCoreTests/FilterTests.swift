@@ -105,6 +105,32 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
+    func testExpandedOccupationalCategories() {
+        let examples: [(String, String)] = [
+            ("Retail Sales Associate", Cat.retail), ("Barista", Cat.food),
+            ("Warehouse Associate", Cat.warehouse), ("Machine Operator", Cat.manufacturing),
+            ("HVAC Technician", Cat.trades), ("Maintenance Technician", Cat.facilities),
+            ("Security Officer", Cat.security), ("Delivery Driver", Cat.driving),
+            ("Hotel Front Desk Agent", Cat.hospitality), ("Massage Therapist", Cat.personalCare),
+            ("Home Health Aide", Cat.caregiving), ("Laboratory Technician", Cat.labScience),
+            ("Preschool Teacher", Cat.childcare), ("Automotive Technician", Cat.automotive),
+            ("Paramedic", Cat.publicSafety), ("Farm Worker", Cat.agriculture),
+            ("Library Assistant", Cat.library), ("Fundraising Coordinator", Cat.nonprofit)
+        ]
+        for (title, category) in examples {
+            XCTAssertEqual(categorize(title), category, title)
+            XCTAssertTrue(Categories.all.contains(category))
+            XCTAssertFalse(Categories.defaults.contains(category))
+            XCTAssertFalse(Categories.terms([category]).isEmpty)
+        }
+        var settings = Settings()
+        settings.categories = [Cat.sales]
+        XCTAssertEqual(ScanContext(settings: settings).category("Retail Sales Associate"), Cat.sales)
+        settings.categories = [Cat.retail]
+        XCTAssertEqual(ScanContext(settings: settings).category("Retail Sales Associate"), Cat.retail)
+        XCTAssertNil(ScanContext(settings: settings).category("Senior Retail Sales Associate"))
+    }
+
     func testCategories() {
         XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
@@ -122,7 +148,7 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(categorize("Senior Customer Service Manager"))
         XCTAssertEqual(categorize("Account Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Intern"))
-        XCTAssertEqual(Categories.all.count, 23)
+        XCTAssertEqual(Categories.all.count, 41)
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 
