@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.44 — Dec 16, 2026
+- Validate Paylocity and Rippling feed structure and posting identifiers; avoid treating malformed responses as empty results.
+- Filter out stale listings, avoid duplicate Rippling detail requests, and require usable Rippling descriptions before further evaluation.
+- Improve Paylocity location formatting for incomplete city or state fields. Native and live-source validation remain pending.
+
 ## 2.5.43 — Dec 16, 2026
 - Expand UKG employer searches from one page to up to three 100-posting pages, within a bounded request budget.
 - Retain earlier results if a later request fails; stop on repeated or short pages, reject malformed response arrays and deduplicate by posting ID.
