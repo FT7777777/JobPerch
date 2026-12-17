@@ -43,7 +43,7 @@ public final class ScanContext: @unchecked Sendable {
         Home.set(st.homeState)
         workModes = st.workModes
         let orderedStates = prioritizedSearchStates(st, now: now)
-        searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
+        searchStateTerms = orderedStates.flatMap { [Home.nameOf($0), $0] }
         self.now = now
         let selectedCats = Set(st.categories)
         cats = selectedCats
@@ -90,11 +90,33 @@ public final class ScanContext: @unchecked Sendable {
         guard max > 0 else { return [] }
         let general = terms(max)
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
-        let stateTerms = Array(searchStateTerms.prefix(Swift.max(2, max / 2)))
-        let insertAt = min(3, general.count)
+        // Interleave geography with role queries rather than spending a large
+        // consecutive block of the request budget on location-only searches.
+        let stateBudget = Swift.max(2, max / 3)
+        let stateTerms = Array(searchStateTerms.prefix(stateBudget))
+        var merged: [String] = []
         var seen = Set<String>()
-        return Array((Array(general.prefix(insertAt)) + stateTerms + Array(general.dropFirst(insertAt)))
-            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }.prefix(max))
+        func append(_ term: String) {
+            if !term.isEmpty && seen.insert(term.lowercased()).inserted { merged.append(term) }
+        }
+        let roleTerms = localBoardTerms(max)
+        // The leading role term (including custom terms) must survive even
+        // when all three work arrangements are selected.
+        if let first = roleTerms.first { append(first) }
+        let initial = min(3, general.count)
+        for term in general.prefix(initial) { append(term) }
+        var nextRole = initial
+        for state in stateTerms {
+            append(state)
+            while nextRole < general.count {
+                let count = merged.count
+                append(general[nextRole])
+                nextRole += 1
+                if merged.count > count { break }
+            }
+        }
+        for term in general.dropFirst(nextRole) { append(term) }
+        return Array(merged.prefix(max))
     }
 
     /// A title's job type using the built-in rules plus your own words.
