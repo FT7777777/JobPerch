@@ -270,7 +270,7 @@ public enum Discovery {
         raw.desc = stripHTML(item["description"].string)
         guard let mode = postingMode(raw), settings.workModes.contains(mode),
               !foreignOnly(location: raw.location, desc: raw.desc, pay: "") else { return false }
-        if mode != .remote { return statesIn(raw.location).contains(settings.homeState) }
+        if mode != .remote { return localPostingStates(location: raw.location, title: raw.title).contains(settings.homeState) }
         return locationCheck(raw.location, remoteFlag: true, state: settings.homeState) != nil
     }
 
