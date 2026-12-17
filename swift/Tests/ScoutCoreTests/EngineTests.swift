@@ -285,6 +285,20 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(evaluate(bad, company: "Humana", saved: true, sc: sc, settings: st, isBoard: false).1, "not open to your state")
     }
 
+    func testRSSResponseCompleteness() {
+        let empty = parseRSSReport(Data("<rss><channel></channel></rss>".utf8))
+        XCTAssertTrue(empty.complete)
+        XCTAssertTrue(empty.items.isEmpty)
+        let html = parseRSSReport(Data("<html><body>Service unavailable</body></html>".utf8))
+        XCTAssertFalse(html.complete)
+        XCTAssertTrue(html.items.isEmpty)
+        let broken = parseRSSReport(Data("<rss><channel><item><title>First job</title></item><item>".utf8))
+        XCTAssertFalse(broken.complete)
+        XCTAssertEqual(broken.items.first?["title"].string, "First job")
+        let atom = parseRSSReport(Data("<feed></feed>".utf8))
+        XCTAssertTrue(atom.complete)
+    }
+
     func testAtomFeedPreservesContentAndApplicationLink() {
         let xml = #"<feed xmlns="http://www.w3.org/2005/Atom" xmlns:job="https://example.com/job"><entry><id>123</id><title>Support Specialist</title><job:company>Acme</job:company><link rel="alternate" href="https://example.com/jobs/123"/><link rel="self" href="https://example.com/feed/123"/><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Answer <b>customer</b> questions.</p><p>Paid training.</p><title>Nested heading</title></div></content></entry></feed>"#
         let items = parseRSS(Data(xml.utf8))
