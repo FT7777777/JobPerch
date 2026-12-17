@@ -85,6 +85,23 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(try boardResponseItems(J([["id": "one"]]), items: "").count, 1)
     }
 
+    func testUndatedRepostsRespectOriginalListingAge() {
+        let cutoff = Date(timeIntervalSince1970: 10000)
+        let older = cutoff.addingTimeInterval(-3600)
+        let newer = cutoff.addingTimeInterval(3600)
+        var job = Job(id: "new-feed-id", title: "Customer Service Representative", company: "Acme")
+        job.followUrl = "https://example.com/careers/jobs/123"
+        XCTAssertTrue(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: cutoff))
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: newer, cutoff: cutoff))
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: nil))
+        job.posted = newer
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: older, previouslyListed: older, cutoff: cutoff))
+        job.posted = nil
+        job.followUrl = ""
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: cutoff))
+        XCTAssertTrue(undatedPostingOutsideWindow(job, previouslySeen: older, previouslyListed: nil, cutoff: cutoff))
+    }
+
     func testSearchCacheRespectsSourceAndFilterChanges() {
         var settings = Settings()
         settings.categories = [Cat.service]
