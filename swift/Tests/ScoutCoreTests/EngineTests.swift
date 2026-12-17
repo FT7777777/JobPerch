@@ -145,6 +145,15 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(sourceSearchQueries(jobicy, sc), jobicy.queries ?? [""])
     }
 
+    func testNestedBoardResponsePreservesPostingObjects() throws {
+        let response = J(["groups": [["jobs": [["id": "a"], ["id": "b"]]], ["jobs": [["id": "c"]]]]])
+        let items = try boardResponseItems(response, items: "groups.*.jobs")
+        XCTAssertEqual(items.map { $0["id"].string }, ["a", "b", "c"])
+        XCTAssertTrue(try boardResponseItems(J(["groups": []]), items: "groups.*.jobs").isEmpty)
+        XCTAssertThrowsError(try boardResponseItems(J(["groups": [["jobs": "invalid"]]]), items: "groups.*.jobs"))
+        XCTAssertThrowsError(try boardResponseItems(response, items: "groups.9.jobs"))
+    }
+
     func testBoardResponseDistinguishesEmptyFromMalformed() throws {
         let empty = J(["jobs": [Any]()])
         XCTAssertTrue(try boardResponseItems(empty, items: "jobs").isEmpty)
