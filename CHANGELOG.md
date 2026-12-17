@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.8 — Dec 16, 2026
+- **Six additional direct employer sources.** Add Integrated Specialty Coverages, Foundation Risk Partners, Evry Health, Quanata, SimplyInsured and WithCoverage. Existing installations import missing employers without duplicating or restoring removed entries.
+- **Broader keyword coverage.** Search the first page of every unique board query before deeper pages, skip duplicate query/page combinations and stop paging queries that are empty or failed. Keep existing request budgets and rate-limit safeguards.
+- Preserve the shared state selection and existing scam and eligibility checks. Added pagination regression tests. Native validation and live app search tests remain pending.
+
 ## 2.5.7 — Dec 16, 2026
 - **Accurate state eligibility after changing locations.** Hide cached remote listings restricted to another state, and recheck explicit hiring exclusions in cached snippets. Hybrid and in-office results continue to follow one shared state.
 - Use the selected search state's snapshot when checking remote locations, employer exclusions and automatic employer discovery. Interrupted searches no longer restore results known to belong to a different state.
