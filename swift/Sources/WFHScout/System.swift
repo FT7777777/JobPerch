@@ -191,16 +191,29 @@ func run(_ tool: String, _ args: [String], timeout: Double? = nil) -> Int32 {
     return p.terminationStatus
 }
 
-/// Opens the app at `url` a moment after this copy quits.
+/// Relaunch once, and only after this process has actually exited.
+@MainActor
+private enum RelaunchState {
+    static var scheduled = false
+}
+
 @MainActor
 func relaunch(_ url: URL) {
+    guard !RelaunchState.scheduled else { return }
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/bin/sh")
-    // Wait until this copy has really quit (up to 30 s), then open the new one.
-    p.arguments = ["-c", "i=0; while kill -0 $1 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; sleep 0.3; /usr/bin/open -n \"$0\"",
+    // Do not force a new instance. If termination is delayed, abort rather
+    // than opening another copy while the current app still owns its data.
+    p.arguments = ["-c", "i=0; while kill -0 \"$1\" 2>/dev/null && [ \"$i\" -lt 150 ]; do sleep 0.2; i=$((i+1)); done; if kill -0 \"$1\" 2>/dev/null; then exit 1; fi; /usr/bin/open \"$0\"",
                    url.path, String(ProcessInfo.processInfo.processIdentifier)]
-    try? p.run()
-    NSApp.terminate(nil)
+    do {
+        try p.run()
+        RelaunchState.scheduled = true
+        NSApp.terminate(nil)
+    } catch {
+        // Leave the current app open; the new bundle is already installed.
+        RelaunchState.scheduled = false
+    }
 }
 
 /// When opened straight from the DMG or Downloads, copy into Applications and reopen from there.

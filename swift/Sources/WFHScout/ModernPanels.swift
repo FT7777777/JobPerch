@@ -34,7 +34,6 @@ struct DashboardTile: View {
     let icon: String
     let tint: Color
     let action: () -> Void
-    @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -60,9 +59,6 @@ struct DashboardTile: View {
             .contentShape(RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
-        .scaleEffect(hovering && !reduceMotion ? 1.025 : 1)
-        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.62), value: hovering)
-        .onHover { hovering = $0 }
         .help(title + " · " + detail)
         .accessibilityLabel(title + ", " + detail)
     }

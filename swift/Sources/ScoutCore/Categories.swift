@@ -174,13 +174,13 @@ let legacyCatDefs: [CatDef] = [
 		#"text(ing)? (support|agent|specialist)"#, #"messaging (support|agent|specialist)"#, #"social (media )?(support|care) (agent|specialist|associate|representative)"#,
 		#"(written|digital|asynchronous) (support|customer support|care)"#, #"ticket(ing)? (support|specialist|agent)"#, #"help ?center (agent|specialist)"#),
 		["chat support", "live chat", "email support", "chat agent", "non-phone customer service"], true),
-	CatDef(name: Cat.callCenter, kw(#"call cent(er|re)"#, #"contact cent(er|re)"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
+	CatDef(name: Cat.callCenter, kw(#"\bcall\s*cent(er|re)\b"#, #"\bcontact\s*cent(er|re)\b"#, #"\b(customer care center|customer service center|telephone banking|phone banking|call handling|call taker|phone customer service|contact center csr)\b"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
 		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
 		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist)"#, #"service center (representative|agent)"#,
 		#"(work[- ]at[- ]home|work[- ]from[- ]home|wah|home[- ]based|virtual|remote) (call )?(agent|advisor|representative|rep|associate)"#,
 		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
 		#"(order|booking) (taker|agent)"#, #"inside sales (agent|representative)"#),
-		["call center", "contact center", "inbound", "phone", "work from home agent", "customer care", "reservations", "chat agent", "virtual agent", "inbound sales"], true),
+		["call center", "contact center", "inbound call center", "contact center representative", "call center agent", "customer care", "phone support", "outbound call center", "telephone banking", "work from home agent", "reservations", "virtual agent"], true),
 	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions|relations|advocate|happiness)"#, #"member (service|support|advocate|experience|care)"#,
 		#"client (service|support|care|experience|relations)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
 		#"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
@@ -219,6 +219,8 @@ public enum Categories {
 let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice president"#, #"\bvp\b"#, #"head of"#, #"principal"#, #"chief"#, #"supervisor"#, #"lead\b"#, #"staff (engineer|accountant)"#, #"executive director"#)
 let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
 let reIntern = kw(#"intern\b"#, #"internship"#, #"co[- ]?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
+
+let explicitContactCenterTitle = Rx(#"(?i)\b(?:call|contact)\s*cent(?:er|re)\b|\b(?:customer care|customer service)\s*cent(?:er|re)\b|\b(?:call taker|call handling|telephone banking|phone banking)\b"#)
 
 private let titleSeparators = Rx(#"(?<=\p{L})[-–—‑](?=\p{L})|[\s\u00A0]+"#)
 

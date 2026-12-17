@@ -33,15 +33,20 @@ extension AppModel {
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
-        var list = all.map { original in
+        // Discard cheaply excluded rows before copying jobs or recomputing location scopes.
+        let candidates = all.lazy.filter { j in
+            if hidden[j.id] != nil || !s.workModes.contains(j.workMode) { return false }
+            if !s.viewShowApplied && isApplied(j) { return false }
+            if s.viewOnlyNew && !j.isNew { return false }
+            if s.viewOnlyMine && !j.saved { return false }
+            return jobMatchesSearchState(j, settings: s)
+        }.map { original in
             var job = original
             job.scope = scopeForSearchState(job, settings: s)
             return job
         }.filter { j in
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
             if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
-            if !s.workModes.contains(j.workMode) { return false }
-            if !jobMatchesSearchState(j, settings: s) { return false }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
@@ -63,16 +68,13 @@ extension AppModel {
             if s.hideGhost && ghostHint(j) != nil { return false }
             if s.lowEnergy && effortOf(j).level > 1 { return false }
             if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
-            if hidden[j.id] != nil { return false }
-            if !s.viewShowApplied && isApplied(j) { return false }
-            if s.viewOnlyNew && !j.isNew { return false }
-            if s.viewOnlyMine && !j.saved { return false }
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
             if j.stars < s.minStars { return false }
             if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
             if !words.isEmpty && !searchText(j).hasAllWords(words) { return false }
             return true
         }
+        var list = Array(candidates)
         switch s.sortBy {
         case "new": list.sort(by: AppModel.newer)
         case "pay": list.sort { $0.payHourly > $1.payHourly }
@@ -85,8 +87,9 @@ extension AppModel {
             }
         case "industry":
             let order = Dictionary(uniqueKeysWithValues: industries.enumerated().map { ($1, $0) })
+            let ranks = Dictionary(list.map { ($0.id, order[industry(of: $0)] ?? 99) }, uniquingKeysWith: { first, _ in first })
             list.sort { a, b in
-                let x = order[industry(of: a)] ?? 99, y = order[industry(of: b)] ?? 99
+                let x = ranks[a.id] ?? 99, y = ranks[b.id] ?? 99
                 return x != y ? x < y : moreStars(a, b)
             }
         case "competition":

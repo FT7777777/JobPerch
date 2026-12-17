@@ -105,6 +105,20 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
+    func testExplicitCallAndContactCenterSearch() {
+        var settings = Settings()
+        settings.categories = [Cat.callCenter]
+        let scan = ScanContext(settings: settings)
+        for title in ["Call Center Agent", "Contact Centre Representative", "Callcenter Associate", "Customer Service Center Specialist", "Telephone Banking Representative", "Contact Center Sales Associate", "Call Taker"] {
+            XCTAssertEqual(scan.category(title), Cat.callCenter, title)
+        }
+        XCTAssertNil(scan.category("Senior Call Center Manager"))
+        XCTAssertNil(scan.category("Warehouse Associate"))
+        XCTAssertTrue(scan.localBoardTerms(4).contains("contact center"))
+        XCTAssertTrue(scan.localBoardTerms(4).contains("contact center representative"))
+        XCTAssertTrue(Categories.defaults.contains(Cat.callCenter))
+    }
+
     func testSpecializedOccupationalCategories() {
         let examples: [(String, String)] = [
             ("Cybersecurity Analyst", Cat.cybersecurity), ("Data Analyst", Cat.dataAnalytics),
