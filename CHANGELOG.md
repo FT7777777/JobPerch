@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.45 — Dec 16, 2026
+- Improve iCIMS, Phenom and Radancy employer searches using balanced role and state keywords instead of role-only searches.
+- Limit listing requests to a shared 22-second budget with eight-second request limits, continue past transient keyword failures and stop after authorization or rate-limit failures.
+- Validate Phenom and Radancy listing response structures and retain completed keyword results. Native and live-source validation remain pending.
+
 ## 2.5.44 — Dec 16, 2026
 - Validate Paylocity and Rippling feed structure and posting identifiers; avoid treating malformed responses as empty results.
 - Filter out stale listings, avoid duplicate Rippling detail requests, and require usable Rippling descriptions before further evaluation.
