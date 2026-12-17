@@ -23,15 +23,13 @@ public final class ScanContext: @unchecked Sendable {
     let exclude: Rx?
     let senior: Bool
     let workModes: Set<WorkMode>
-    let searchStateName: String
-    let searchStateCode: String
+    let searchStateTerms: [String]
     let words: [String]
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
         workModes = st.workModes
-        searchStateName = st.searchStateName
-        searchStateCode = st.homeState
+        searchStateTerms = st.searchStateNames + st.searchStates.sorted()
         self.now = now
         let selectedCats = Set(st.categories)
         cats = selectedCats
@@ -77,7 +75,7 @@ public final class ScanContext: @unchecked Sendable {
         guard max > 0 else { return [] }
         let general = terms(max)
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
-        let stateTerms = [searchStateName, searchStateCode]
+        let stateTerms = Array(searchStateTerms.prefix(max(2, max / 2)))
         let insertAt = min(3, general.count)
         var seen = Set<String>()
         return Array((Array(general.prefix(insertAt)) + stateTerms + Array(general.dropFirst(insertAt)))
