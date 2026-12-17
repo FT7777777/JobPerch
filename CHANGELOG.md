@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.52 — Dec 16, 2026
+- Remove job-row and sidebar hover effects, cursor hooks and job-detail hover tooltips; click-to-expand details and accessible action labels remain.
+- Avoid location-scope recomputation for excluded rows and repeated industry lookups during sorting; reduce pull-indicator redraw frequency.
+- Increase pull-to-search activation from 180 to 320 accumulated scroll units and feedback onset from 24 to 64. Update gesture regression tests.
+- Prevent duplicate update relaunch requests, remove forced new-instance launching, abort relaunch if the old process has not exited, and declare single-instance behavior in the app bundle.
+- Native performance, UI and update-relaunch validation remain pending.
+
 ## 2.5.51 — Dec 16, 2026
 - Add a Call / contact center quick toggle and a Call center only category shortcut beside the main search controls.
 - Expand recognition of explicit call-center and contact-center titles, including alternate spellings, telephone banking and call handling; prioritize those titles when the category is selected.
