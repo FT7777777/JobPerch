@@ -224,6 +224,11 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
     return WorkdaySite(host: host, tenant: tenant, site: site, publicBase: "https://\(host)/en-US/\(site)")
 }
 
+/// Preserve query priority while paging only searches whose previous page was full.
+func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
+    queries.filter { full.contains($0) }
+}
+
 @Sendable func readWorkday(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let w = try parseWorkday(link)
     let api = "https://\(w.host)/wday/cxs/\(w.tenant)/\(w.site)"
@@ -235,14 +240,35 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
         seen.with { s in for p in posts where !p["externalPath"].string.isEmpty { s[p["externalPath"].string] = p } }
         return posts.count
     }
-    // The first call checks that the site answers at all.
-    let first = sc.terms(1).first ?? "remote"
+    // Check the first page for each search term before spending requests on deeper pages.
+    let queries = sc.terms(24)
+    guard let first = queries.first else { return [] }
     let n = try await search(first, 0)
-    var plan: [(String, Int)] = []
-    if n == 20 { for pg in 1..<8 { plan.append((first, pg)) } }
-    for q in sc.terms(24) where q != first { plan.append((q, 0)) }
-    let fixedPlan = plan
-    await parallel(4, fixedPlan.count) { i in _ = try? await search(fixedPlan[i].0, fixedPlan[i].1) }
+    let firstPageCounts = Locked([first: n])
+    let remaining = Array(queries.dropFirst())
+    await parallel(4, remaining.count) { i in
+        let q = remaining[i]
+        if let count = try? await search(q, 0) {
+            firstPageCounts.with { $0[q] = count }
+        }
+    }
+    // A full first page can hide more matches for ANY keyword, not just "remote".
+    // Bound additional requests per employer and favor breadth over depth.
+    var active = queries.filter { (firstPageCounts.get[$0] ?? 0) >= 20 }
+    var budget = 24
+    for page in 1..<8 {
+        if active.isEmpty || budget <= 0 || Task.isCancelled { break }
+        let batch = Array(active.prefix(budget))
+        budget -= batch.count
+        let full = Locked(Set<String>())
+        await parallel(4, batch.count) { i in
+            let q = batch[i]
+            if let count = try? await search(q, page), count >= 20 {
+                full.with { $0.insert(q) }
+            }
+        }
+        active = workdayNextQueries(batch, full: full.get)
+    }
 
     var cands: [(String, J, Date?)] = []
     for (path, p) in seen.get where sc.wantTitle(p["title"].string) {
@@ -250,7 +276,11 @@ func parseWorkday(_ link: String) throws -> WorkdaySite {
         if sc.recent(posted) { cands.append((path, p, posted)) }
     }
     let out = Locked([Raw]())
-    let fixedCands = cands
+    let fixedCands = cands.sorted { a, b in
+        let aDate = a.2 ?? .distantPast, bDate = b.2 ?? .distantPast
+        if aDate != bDate { return aDate > bDate }
+        return a.0 < b.0
+    }
     await parallel(4, fixedCands.count) { i in
         let (path, p, postedOn) = fixedCands[i]
         progress(p["title"].string)
