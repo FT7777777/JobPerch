@@ -18,6 +18,27 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testBroadCategorySearchRotation() {
+        let all = Set(Categories.all)
+        let first = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 0))
+        let next = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 86400))
+        XCTAssertEqual(Set(first), all)
+        XCTAssertEqual(Set(next), all)
+        XCTAssertEqual(Array(first.prefix(4)), Array(next.prefix(4)))
+        XCTAssertNotEqual(Array(first.dropFirst(4)), Array(next.dropFirst(4)))
+        let small = Set([Cat.data, Cat.service])
+        XCTAssertEqual(prioritizedCategoryNames(small, now: Date(timeIntervalSince1970: 86400)), [Cat.data, Cat.service])
+        var covered = Set<String>()
+        for day in 0..<Categories.all.count {
+            covered.formUnion(prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: Double(day) * 86400)).prefix(8))
+        }
+        XCTAssertEqual(covered, all)
+        var settings = Settings()
+        settings.categories = Categories.all
+        settings.extraKeywords = ["custom role"]
+        XCTAssertEqual(ScanContext(settings: settings, now: Date(timeIntervalSince1970: 86400)).localBoardTerms(1), ["custom role"])
+    }
+
     func testCustomSearchTermsAndCategoryCoverage() {
         var settings = Settings()
         settings.workModes = [.remote, .hybrid, .office]
