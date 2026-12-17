@@ -403,7 +403,6 @@ struct JobRow: View {
     @Environment(AppModel.self) private var model
     let job: Job
     let showCategory: Bool
-    @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var expanded: Bool { model.expandedJobs.contains(job.id) }
 
@@ -421,13 +420,11 @@ struct JobRow: View {
                         Text(j.title).font(.sTitle2.bold()).foregroundStyle(.primary)
                             .lineLimit(s.compactRows ? 2 : 3).fixedSize(horizontal: false, vertical: true)
                             .layoutPriority(1).accessibilityAddTraits(.isHeader)
-                            .help(jobHoverSummary(j))
                         if j.isNew { Text("NEW").font(.sCaption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
                         if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.sCaption.bold()).foregroundStyle(.green) }
                         if let more = model.listCache.repeats[j.id], more > 0 {
                             Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.sCaption.bold())
                                 .padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.15), in: Capsule())
-                                .help("\(j.company) posted this same job \(more + 1) times (for example in different states or teams). Shown once to keep the list tidy.")
                         }
                     }
                     HStack(spacing: 6) {
@@ -435,18 +432,17 @@ struct JobRow: View {
                             Text(j.company).font(.sTitle3.bold()).foregroundStyle(.primary)
                                 .lineLimit(2).fixedSize(horizontal: false, vertical: true).underline(false)
                         }
-                        .buttonStyle(.plain).help(companyHoverSummary(j, verification: model.verified(j)))
-                        .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
-                        if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.sCaption).help("A favorite company") }
-                        if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.sCaption).help("One of your companies") }
+                        .buttonStyle(.plain)
+                        if model.isFavorite(j.company) { Image(systemName: "heart.fill").foregroundStyle(.green).font(.sCaption).accessibilityLabel("Favorite company") }
+                        if j.saved { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.sCaption).accessibilityLabel("One of your companies") }
                     }
                     HStack(spacing: 6) {
                         if j.source == "Jobs Every Hour", let source = URL(string: "https://jobseveryhour.com/") {
                             Link("Jobs Every Hour", destination: source).font(.sCaption)
                         }
                         Text(j.workMode.rawValue).font(.sCaption.bold()).foregroundStyle(Color.accentColor)
-                        if s.showLocation && !j.location.isEmpty { Text(j.location).foregroundStyle(.secondary).lineLimit(1).help([j.location, j.scope, j.note].filter { !$0.isEmpty }.joined(separator: "\n")) }
-                        if s.showStars { StarsView(stars: j.stars).help(j.starWhy.isEmpty ? "Job fit rating based on available listing details. Open Details to review the requirements." : j.starWhy.joined(separator: "\n")).padding(.leading, 4) }
+                        if s.showLocation && !j.location.isEmpty { Text(j.location).foregroundStyle(.secondary).lineLimit(1) }
+                        if s.showStars { StarsView(stars: j.stars).padding(.leading, 4) }
                     }
                     .font(.sCallout)
                 }
@@ -457,23 +453,19 @@ struct JobRow: View {
                             .font(.sHeadline).frame(minWidth: 96)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                        .help((s.useApplicationBrowser ? "Open in the JobPerch application browser." : "Open in your selected external browser.") + "\n" + j.applyURL)
                     Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
                         .controlSize(.large)
-                        .help("Open in external browser selected in Settings")
                         .accessibilityLabel("Open in external browser")
                     Button { model.toggleSaved(j) } label: {
                         Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
                             .symbolEffect(.bounce, value: !reduceMotion && model.isSaved(j))
                     }
-                    .controlSize(.large)
-                    .help(model.isSaved(j) ? "Saved — click to remove" : "Save to apply later")
+                    .controlSize(.large).accessibilityLabel(model.isSaved(j) ? "Remove saved job" : "Save job")
                     Button { model.toggleCompare(j) } label: {
                         Image(systemName: model.isComparing(j) ? "rectangle.split.3x1.fill" : "rectangle.split.3x1")
                             .symbolEffect(.bounce, value: !reduceMotion && model.isComparing(j))
                     }
-                    .controlSize(.large)
-                    .help(model.isComparing(j) ? "Picked for comparing — click to remove" : "Compare side by side (pick 2 or 3 jobs)")
+                    .controlSize(.large).accessibilityLabel(model.isComparing(j) ? "Remove from comparison" : "Compare job")
                     Menu {
                         Button(applied ? "Mark as not applied" : "Mark as applied") { applied ? model.unmarkApplied(j) : model.markApplied(j) }
                         Button(model.isFavorite(j.company) ? "Unfavorite \(j.company)" : "Favorite \(j.company)") { model.toggleFavorite(j.company) }
@@ -493,12 +485,11 @@ struct JobRow: View {
                         Button("Copy a cover note") { copyText(coverNote(j, model)); model.tally(Counter.coverNotes); model.show("Cover note copied. Paste it and make it yours") }
                         Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string); model.show("Link copied") }
                     } label: { Image(systemName: "ellipsis.circle") }
-                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .help("Mark applied, favorite or hide this job, check or report a scam, and copy application details.")
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More job actions")
                 }
             }
             if s.showSummaries && !j.summary.isEmpty && !s.compactRows {
-                Text(j.summary).font(.sCallout).foregroundStyle(.secondary).lineLimit(2).help(j.summary)
+                Text(j.summary).font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
             }
             FlowChips(job: j, showCategory: showCategory)
             if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }
@@ -510,11 +501,9 @@ struct JobRow: View {
                     .background(Color.accentColor.opacity(0.09), in: Capsule())
             }
                 .buttonStyle(.plain).foregroundStyle(Color.accentColor)
-                .help("Show or hide requirements, resume fit, job source, pay comparisons and application details.")
         }
         .padding(.horizontal, 14).padding(.vertical, s.compactRows ? 8 : 12)
         .opacity(applied ? 0.85 : 1)
-        .background(hovering ? Color.accentColor.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10))
         .overlay(alignment: .leading) {
             Capsule().fill(rowTint).frame(width: 3).padding(.vertical, 10).allowsHitTesting(false)
         }
@@ -522,11 +511,7 @@ struct JobRow: View {
         .contentShape(Rectangle())
         // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
         .onTapGesture { model.selectedJob = j.id; model.toggleExpanded(j.id) }
-        .scaleEffect(hovering && !expanded && !reduceMotion ? 1.004 : 1)
-        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.70), value: hovering)
         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.78), value: expanded)
-        .onHover { hovering = $0 }
-        .help(jobHoverSummary(j) + "\n\nClick to " + (expanded ? "hide" : "show") + " job details.")
         .contextMenu {
             Button("Apply") { model.apply(j) }
             Button("Open in private application browser") { model.applyPrivately(j) }
@@ -541,53 +526,6 @@ struct JobRow: View {
             Button("Copy link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(j.applyURL, forType: .string) }
         }
     }
-}
-
-/// Hover content stays local and uses the facts already loaded for this job.
-private func jobHoverSummary(_ job: Job) -> String {
-    var lines = [job.title, job.company]
-    lines += [job.pay, job.jobType, job.workMode.rawValue, job.location, job.scope].filter { !$0.isEmpty }
-    let summary = job.summary.isEmpty ? job.snippet : job.summary
-    if !summary.isEmpty { lines.append(String(summary.prefix(600))) }
-    if !job.note.isEmpty { lines.append(job.note) }
-    lines.append(jobSourceText(job))
-    return lines.joined(separator: "\n")
-}
-
-private func companyHoverSummary(_ job: Job, verification: String?) -> String {
-    [job.company, jobSourceText(job),
-     verification ?? "Employer ownership has not been verified.",
-     "Open the company profile for jobs, research links and company details."]
-        .joined(separator: "\n")
-}
-
-private func jobFactHelp(_ fact: JobFact, job: Job) -> String {
-    switch fact.icon {
-    case "dollarsign.circle":
-        return "Pay shown in the listing\n" + job.pay + "\nDisplay conversions are estimates. Confirm the rate and pay period in the posting."
-    case "house":
-        return [job.location, job.scope, job.note, "Confirm your location is eligible before applying."]
-            .filter { !$0.isEmpty }.joined(separator: "\n")
-    case "calendar":
-        if let posted = job.posted { return "Reported posting date\n" + posted.formatted(date: .complete, time: .shortened) }
-    case "building.2", "globe":
-        return jobSourceText(job) + "\nApplication destination\n" + job.applyURL
-    case "graduationcap":
-        return job.degree + "\nCheck the posting for education requirements and equivalent experience."
-    case "hourglass.bottomhalf.filled":
-        if let closes = job.closes { return "Reported application deadline\n" + closes.formatted(date: .complete, time: .shortened) + "\nConfirm the deadline in the posting." }
-    case "questionmark.folder":
-        return "This appears to be a talent pool. It may collect candidates for future openings."
-    case "hourglass":
-        return "First observed listing age, including recognized reposts. Check the employer’s careers page to confirm whether the vacancy is still open."
-    default:
-        break
-    }
-    let effort = effortOf(job)
-    if fact.icon == effort.icon {
-        return "Estimated application effort\n" + effort.why.joined(separator: "\n") + "\nActual application time may vary."
-    }
-    return fact.text + (job.note.isEmpty ? "" : "\n" + job.note)
 }
 
 struct JobFact: Identifiable {
@@ -682,25 +620,22 @@ struct FlowChips: View {
                     Label(f.text, systemImage: f.icon)
                         .font(.sCallout)
                         .foregroundStyle(f.color)
-                        .help(jobFactHelp(f, job: j))
                 }
             }
             FlowLayout(spacing: 6) {
                 if s.showSkills, let m = model.match(j) {
                     Chip(text: "\(m.percent)% match", color: m.percent >= 75 ? .green : m.percent >= 50 ? .teal : .orange, icon: "person.text.rectangle")
-                        .help((["How well this job fits your resume:"] + m.good.map { "✓ " + $0 } + m.gaps.map { "• " + $0 }).joined(separator: "\n"))
                 }
-                if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: categoryIcon(j.category)).help("Job type inferred from the listing title. Review the responsibilities to confirm the fit.") }
+                if showCategory { Chip(text: j.category, color: categoryColor(j.category), icon: categoryIcon(j.category)) }
                 let ind = model.industry(of: j)
-                if ind != "Other" && model.settings.groupBy != "industry" { Chip(text: ind, color: .secondary, icon: industryIcon(ind)).help("Industry grouping for this company. Open its profile to research the employer.") }
+                if ind != "Other" && model.settings.groupBy != "industry" { Chip(text: ind, color: .secondary, icon: industryIcon(ind)) }
                 if s.showVerified {
-                    if let v = model.verified(j) { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill").help(v) }
-                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond").help("JobPerch couldn't confirm this listing goes to the employer's own hiring site. Check the company before sharing personal details.") }
+                    if model.verified(j) != nil { Chip(text: "Verified employer", color: .green, icon: "checkmark.seal.fill") }
+                    else { Chip(text: "Not verified", color: .orange, icon: "questionmark.diamond") }
                 }
                 if s.showCompetition {
                     let c = competition(j)
                     Chip(text: "\(c.level) competition", color: c.level == "Low" ? .green : c.level == "High" ? .orange : .secondary, icon: "person.3")
-                        .help("An estimate: hiring sites don't share applicant counts.\n• " + c.why.joined(separator: "\n• "))
                 }
             }
         }
@@ -1318,7 +1253,7 @@ struct ApplyModeView: View {
                             CompanyBadge(name: j.company, size: 48)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(j.title).font(.sLargeTitle.bold()).fixedSize(horizontal: false, vertical: true)
-                                Text(j.company).font(.sTitle2.bold()).foregroundStyle(.primary).help(companyHoverSummary(j, verification: model.verified(j)))
+                                Text(j.company).font(.sTitle2.bold()).foregroundStyle(.primary)
                             }
                             Spacer()
                             StarsView(stars: j.stars)
@@ -1471,9 +1406,9 @@ struct TopPicks: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 8) {
                                 CompanyBadge(name: j.company, size: 26)
-                                Text(j.company).font(.sHeadline.bold()).foregroundStyle(.primary).lineLimit(2).help(companyHoverSummary(j, verification: model.verified(j)))
+                                Text(j.company).font(.sHeadline.bold()).foregroundStyle(.primary).lineLimit(2)
                             }
-                            Text(j.title).font(.sTitle3.bold()).foregroundStyle(.primary).lineLimit(3).fixedSize(horizontal: false, vertical: true).help(jobHoverSummary(j))
+                            Text(j.title).font(.sTitle3.bold()).foregroundStyle(.primary).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 6) {
                                 StarsView(stars: j.stars)
                                 if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.sCaption.bold()).foregroundStyle(.green).lineLimit(1) }
