@@ -18,10 +18,19 @@ import Foundation
     }
     var seen: [String: J] = [:]
     for row in rows where !row["Id"].string.trimmed.isEmpty { seen[row["Id"].string] = row }
-    let cands = seen.values.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
+    let cands: [(job: J, posted: Date?, id: String)] = seen.values.compactMap { job in
+        guard sc.wantTitle(job["Title"].string) else { return nil }
+        let posted = parseAnyTime(job["PostedDate"].string)
+        guard sc.recent(posted) else { return nil }
+        return (job, posted, job["Id"].string)
+    }.sorted {
+        let a = $0.posted ?? .distantPast, b = $1.posted ?? .distantPast
+        return a == b ? $0.id < $1.id : a > b
+    }
     let out = Locked([Raw]())
     await parallel(sc.detailConcurrency, cands.count) { i in
-        let r = cands[i]
+        let candidate = cands[i]
+        let r = candidate.job
         progress(r["Title"].string)
         let loc = combinedPostingLocations(r["PrimaryLocation"].string, r["secondaryLocations"].array.map { $0["Name"].string })
         var desc = "", wp = r["WorkplaceType"].string
@@ -34,7 +43,7 @@ import Foundation
         }
         var raw = Raw(id: "or:\(h):\(id)", title: r["Title"].string)
         raw.location = loc; raw.workplace = wp; raw.remote = reStrongRemote.matches(desc); raw.desc = desc
-        raw.posted = parseAnyTime(r["PostedDate"].string)
+        raw.posted = candidate.posted
         raw.url = host + "/hcmUI/CandidateExperience/en/sites/\(site)/job/\(id)"
         out.with { $0.append(raw) }
     }
@@ -57,10 +66,19 @@ import Foundation
     var seen: [String: J] = [:]
     for row in rows where !row["id"].string.trimmed.isEmpty { seen[row["id"].string] = row }
     @Sendable func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
-    let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(posted($0)) }
+    let cands: [(job: J, date: Date?, id: String)] = seen.values.compactMap { job in
+        guard sc.wantTitle(job["name"].string) else { return nil }
+        let date = posted(job)
+        guard sc.recent(date) else { return nil }
+        return (job, date, job["id"].string)
+    }.sorted {
+        let a = $0.date ?? .distantPast, b = $1.date ?? .distantPast
+        return a == b ? $0.id < $1.id : a > b
+    }
     let out = Locked([Raw]())
     await parallel(sc.detailConcurrency, cands.count) { i in
-        let p = cands[i]
+        let candidate = cands[i]
+        let p = candidate.job
         progress(p["name"].string)
         let id = p["id"].string
         let d = try? await Net.cachedJSON(host + "/api/apply/v2/jobs/\(id)?domain=\(esc(domain))")
@@ -71,7 +89,7 @@ import Foundation
         r.location = combinedPostingLocations(p["location"].string, locs)
         r.workplace = wo
         r.remote = wo.lowercased().contains("remote") || reStrongRemote.matches(desc)
-        r.desc = desc; r.posted = posted(p)
+        r.desc = desc; r.posted = candidate.date
         let canon = p["canonicalPositionUrl"].string
         r.url = canon.isEmpty ? host + "/careers/job/\(id)?domain=\(domain)" : canon
         out.with { $0.append(r) }

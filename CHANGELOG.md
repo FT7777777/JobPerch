@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.109 — Dec 17, 2026
+- SmartRecruiters searches independent keyword pages concurrently after an endpoint probe, keeping breadth-first pagination, existing three-round and 22-second limits, and stopping deeper pages after a rate-limit or authorization response. Gentle mode remains sequential.
+- Oracle and Eightfold prioritize newer eligible details and reuse parsed posting dates. No changes to matching or safety rules.
+- Add regression coverage for preserving partial keyword results and signaling endpoint-wide stops.
+
 ## 2.5.108 — Dec 17, 2026
 - iCIMS, Phenom and Radancy use the shared bounded keyword search engine: up to three concurrent keyword requests in Normal and four in Fast after a successful probe. Gentle remains sequential. Existing request limits, deadlines and rate-limit handling remain in place.
 - Phenom filters outdated listings before scheduling detail requests and prioritizes newer eligible postings, with stable ID ordering for ties. Screening and keyword selection remain unchanged.

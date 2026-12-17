@@ -482,6 +482,7 @@ func shouldStopEmployerQueries(_ error: Error) -> Bool {
 /// Probe the endpoint first, then fetch independent keyword pages in bounded
 /// batches. Merge in query order so duplicate posting precedence stays stable.
 func employerKeywordPages<T: Sendable>(_ queries: [String], concurrency: Int, deadline: Date,
+                                        onStop: (@Sendable () -> Void)? = nil,
                                         fetch: @escaping @Sendable (String) async throws -> [T]) async throws -> [T] {
     var output: [T] = []
     var firstError: Error?
@@ -522,7 +523,7 @@ func employerKeywordPages<T: Sendable>(_ queries: [String], concurrency: Int, de
                 if shouldStopEmployerQueries(error) { halted = true }
             }
         }
-        if halted { break }
+        if halted { onStop?(); break }
     }
     if !successful, let firstError { throw firstError }
     return output

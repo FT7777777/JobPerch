@@ -2,6 +2,22 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testKeywordPageStopSignalPreventsFurtherPagination() async throws {
+        let halted = Locked(false)
+        let calls = Locked([String]())
+        let rows = try await employerKeywordPages(["first", "limited", "later"], concurrency: 1,
+                                                    deadline: Date().addingTimeInterval(5),
+                                                    onStop: { halted.with { $0 = true } }) { q -> [String] in
+            calls.with { $0.append(q) }
+            if q == "limited" { throw HTTPError(code: 429) }
+            return [q]
+        }
+        XCTAssertEqual(rows, ["first"])
+        XCTAssertTrue(halted.get)
+        XCTAssertEqual(calls.get, ["first", "limited"])
+    }
+
+
     func testEmployerKeywordPagesRetainOrderAndRecoverFromKeywordFailure() async throws {
         let rows = try await employerKeywordPages(["bad", "a", "b", "c"], concurrency: 3,
                                                    deadline: Date().addingTimeInterval(5)) { query -> [String] in

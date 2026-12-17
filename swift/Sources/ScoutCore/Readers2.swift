@@ -99,42 +99,49 @@ func smartRecruitersNextOffset(offset: Int, count: Int, total: Double, pageSize:
 @Sendable func readSmartRecruiters(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let co = lastPathPart(link)
     var seen: [String: J] = [:]
-    var firstError: Error?
-    var successfulQueries = 0
     // First pages for every keyword take priority over deeper pages.
     let queries = sc.employerTerms(16)
     var nextOffsets: [String: Int] = [:]
     let pageSize = 100
     let deadline = Date().addingTimeInterval(22)
-    queryLoop: for round in 0..<3 {
-        for q in queries {
-            try Task.checkCancellation()
-            if Date() >= deadline { break queryLoop }
-            guard round == 0 || nextOffsets[q] != nil else { continue }
-            let offset = nextOffsets.removeValue(forKey: q) ?? 0
-            do {
-                let remaining = deadline.timeIntervalSinceNow
-                guard remaining > 0 else { break queryLoop }
+    var successful = false
+    let halted = Locked(false)
+    for round in 0..<3 {
+        try Task.checkCancellation()
+        guard Date() < deadline, !halted.get else { break }
+        let offsets = nextOffsets
+        let active = round == 0 ? queries : queries.filter { offsets[$0] != nil }
+        guard !active.isEmpty else { break }
+        nextOffsets.removeAll(keepingCapacity: true)
+        let pages: [(query: String, offset: Int, response: J)]
+        do {
+            pages = try await employerKeywordPages(active, concurrency: sc.keywordQueryConcurrency,
+                                                    deadline: deadline, onStop: { halted.with { $0 = true } }) { q in
+                let offset = offsets[q] ?? 0
                 let url = "https://api.smartrecruiters.com/v1/companies/\(co)/postings?limit=\(pageSize)&offset=\(offset)&q=\(esc(q))"
-                let res = try await withTimeout(min(8, remaining)) { try await Net.json(url) }
-                guard res["content"].isArray else { throw ReplyError() }
-                successfulQueries += 1
-                let page = res["content"].array
-                for c in page where !c["id"].string.trimmed.isEmpty {
-                    seen[c["id"].string] = c
-                }
-                if let next = smartRecruitersNextOffset(offset: offset, count: page.count, total: res["totalFound"].double, pageSize: pageSize) {
-                    nextOffsets[q] = next
-                }
-            } catch {
-                try Task.checkCancellation()
-                if firstError == nil { firstError = error }
-                if shouldStopEmployerQueries(error) { break queryLoop }
+                let response = try await Net.json(url)
+                guard response["content"].isArray else { throw ReplyError() }
+                return [(q, offset, response)]
+            }
+        } catch {
+            try Task.checkCancellation()
+            if !successful { throw error }
+            break
+        }
+        if !pages.isEmpty { successful = true }
+        for entry in pages {
+            let page = entry.response["content"].array
+            for job in page {
+                let id = job["id"].string
+                if !id.trimmed.isEmpty { seen[id] = job }
+            }
+            if let next = smartRecruitersNextOffset(offset: entry.offset, count: page.count,
+                                                    total: entry.response["totalFound"].double, pageSize: pageSize) {
+                nextOffsets[entry.query] = next
             }
         }
         if nextOffsets.isEmpty { break }
     }
-    if successfulQueries == 0, let firstError { throw firstError }
     let cands: [(job: J, posted: Date?, id: String)] = seen.values.compactMap { job in
         guard sc.wantTitle(job["name"].string) else { return nil }
         let posted = parseAnyTime(job["releasedDate"].string)
