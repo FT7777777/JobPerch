@@ -223,6 +223,23 @@ struct ProgressCard: View {
                 }
             }
             WorkModePicker().disabled(p.running)
+            HStack {
+                Toggle(isOn: Binding(get: { model.settings.categories.contains(Cat.callCenter) }, set: { enabled in
+                    var settings = model.settings
+                    if enabled && !settings.categories.contains(Cat.callCenter) { settings.categories.append(Cat.callCenter) }
+                    if !enabled { settings.categories.removeAll { $0 == Cat.callCenter } }
+                    model.settings = settings
+                })) {
+                    Label("Call / contact center", systemImage: "headphones")
+                }.toggleStyle(.checkbox)
+                Button("Call center only") {
+                    var settings = model.settings
+                    settings.categories = [Cat.callCenter]
+                    model.settings = settings
+                }.buttonStyle(.link)
+                .help("Select only the call and contact center category; custom keywords and other search parameters remain unchanged.")
+                Spacer()
+            }.disabled(p.running)
             AdvancedSearchParameters().disabled(p.running)
         }
         .padding(18).modernPanel(tint: .blue)
