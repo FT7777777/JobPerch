@@ -33,7 +33,11 @@ extension AppModel {
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
-        var list = all.filter { j in
+        var list = all.map { original in
+            var job = original
+            job.scope = scopeForSearchState(job, settings: s)
+            return job
+        }.filter { j in
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
             if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
             if !s.workModes.contains(j.workMode) { return false }
