@@ -448,7 +448,7 @@ public final class Scanner: @unchecked Sendable {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
-                for job in results where st.workModes.contains(job.workMode) && jobMatchesSearchState(job, settings: st) {
+                for job in results where cachedJobMatchesSearch(job, sc: sc, settings: st) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if !stopped && !problemsOnly && !canRecoverBoardJob(job, issues: issues, observed: observed, now: started, cutoff: sc.cutoff) { continue }
                     if let why = cachedResultIssue(job, now: started) {
@@ -585,6 +585,23 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
                           pay: job.pay, category: job.category)
     if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
     return nil
+}
+
+/// Recheck a cached result against current settings, even when a search is
+/// stopped early. Do not resurrect jobs from disabled sources or old filters.
+func cachedJobMatchesSearch(_ job: Job, sc: ScanContext, settings st: Settings) -> Bool {
+    guard st.workModes.contains(job.workMode), jobMatchesSearchState(job, settings: st),
+          sc.wantTitle(job.title), sc.recent(job.posted ?? job.firstSeen) else { return false }
+    let direct = readers[job.source] != nil
+    if direct {
+        guard st.useSaved else { return false }
+    } else {
+        guard st.useFeeds, !st.disabledBoards.contains(job.source) else { return false }
+        if st.requireDirectLink && job.followUrl.isEmpty { return false }
+    }
+    if st.requirePay && job.pay.isEmpty { return false }
+    if belowMinimumPay(job.pay, minimum: st.minPayHourly) { return false }
+    return true
 }
 
 let cachedBoardNote = "Previously retrieved — source search incomplete; confirm availability"
