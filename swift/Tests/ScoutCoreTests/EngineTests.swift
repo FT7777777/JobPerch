@@ -103,6 +103,16 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(canRecoverBoardJob(job, issues: issues, observed: [], now: now, cutoff: nil))
     }
 
+    func testSmartRecruitersPagination() {
+        XCTAssertEqual(smartRecruitersNextOffset(offset: 0, count: 100, total: 250, pageSize: 100), 100)
+        XCTAssertEqual(smartRecruitersNextOffset(offset: 100, count: 100, total: 250, pageSize: 100), 200)
+        XCTAssertNil(smartRecruitersNextOffset(offset: 200, count: 50, total: 250, pageSize: 100))
+        XCTAssertNil(smartRecruitersNextOffset(offset: 0, count: 100, total: 100, pageSize: 100))
+        XCTAssertEqual(smartRecruitersNextOffset(offset: 0, count: 100, total: 0, pageSize: 100), 100)
+        XCTAssertNil(smartRecruitersNextOffset(offset: 0, count: 0, total: 0, pageSize: 100))
+        XCTAssertNil(smartRecruitersNextOffset(offset: Int.max, count: 100, total: 0, pageSize: 100))
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
