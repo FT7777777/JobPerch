@@ -99,7 +99,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
     var firstErr: Error?
     var seen = Set<String>()
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
-    for q0 in queries {
+    let deadline = Date().addingTimeInterval(60)
+    queryLoop: for q0 in queries {
         if Task.isCancelled { throw CancellationError() }
         let prefix = spec.queryPrefix ?? ""
         let broaden = spec.remoteQueryOnly != true && !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
@@ -108,27 +109,36 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
             if Task.isCancelled { throw CancellationError() }
             let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
+            let remaining = deadline.timeIntervalSinceNow
+            if remaining <= 0 { break queryLoop }
             let items: [J]
             do {
-                switch spec.kind ?? "json" {
-                case "rss":
-                    items = parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
-                case "post-json":
-                    let b = fill(spec.body ?? "{}", q: q, page: page, settings: st, days: days, encode: false)
-                    let obj = (try? JSONSerialization.jsonObject(with: Data(b.utf8))) ?? [String: Any]()
-                    items = path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
-                default:
-                    if URL(string: u)?.host == "jobseveryhour.com" {
-                        let data = try await Net.cachedData(u, ttl: 3600)
-                        guard let json = J(data: data) else { throw ReplyError() }
-                        items = path(json, spec.items ?? "").array
-                    } else {
-                        items = path(try await Net.json(u, headers: headers), spec.items ?? "").array
+                // Bound each request by the remaining board budget. Completed pages survive
+                // a slow final request instead of losing the whole board to the outer timeout.
+                items = try await withTimeout(min(20, remaining)) {
+                    switch spec.kind ?? "json" {
+                    case "rss":
+                        return parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
+                    case "post-json":
+                        let b = fill(spec.body ?? "{}", q: q, page: page, settings: st, days: days, encode: false)
+                        guard let obj = try? JSONSerialization.jsonObject(with: Data(b.utf8)) else { throw ReplyError() }
+                        return path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
+                    default:
+                        if URL(string: u)?.host == "jobseveryhour.com" {
+                            let data = try await Net.cachedData(u, ttl: 3600)
+                            guard let json = J(data: data) else { throw ReplyError() }
+                            return path(json, spec.items ?? "").array
+                        }
+                        return path(try await Net.json(u, headers: headers), spec.items ?? "").array
                     }
                 }
             } catch {
+                if Task.isCancelled { throw CancellationError() }
                 if firstErr == nil { firstErr = error }
-                break   // stop paging this query
+                if deadline.timeIntervalSinceNow <= 0 { break queryLoop }
+                // Do not keep hammering a rate-limited or unauthorized board.
+                if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break queryLoop }
+                break
             }
             if items.isEmpty { break }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
@@ -139,8 +149,9 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings) as
                 } else if spec.titleFormat == "title at company", let r = title.range(of: " at ", options: .backwards) {
                     company = String(title[r.upperBound...]); title = String(title[..<r.lowerBound])
                 }
-                guard !title.isEmpty, sc.wantTitle(title) else { continue }
-                let link = str(field(item, spec, "applyUrl")).isEmpty ? str(field(item, spec, "url")) : str(field(item, spec, "applyUrl"))
+                title = title.trimmed; company = company.trimmed
+                guard !title.isEmpty, !company.isEmpty, sc.wantTitle(title) else { continue }
+                let link = str(field(item, spec, "applyUrl")).trimmed.isEmpty ? str(field(item, spec, "url")).trimmed : str(field(item, spec, "applyUrl")).trimmed
                 var id = str(field(item, spec, "id"))
                 if id.isEmpty { id = link }
                 guard !id.isEmpty, !link.isEmpty else { continue }
