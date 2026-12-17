@@ -111,6 +111,8 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(items.count, 1)
         guard let item = items.first else { return }
         XCTAssertEqual(item["title"].string, "Support Specialist")
+        XCTAssertEqual(item["guid"].string, "123")
+        XCTAssertEqual(item["description"].string, item["content"].string)
         XCTAssertEqual(item["company"].string, "Acme")
         XCTAssertEqual(item["job:company"].string, "Acme")
         XCTAssertEqual(item["link"].string, "https://example.com/jobs/123")
