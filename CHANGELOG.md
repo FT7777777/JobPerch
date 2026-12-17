@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.24 — Dec 16, 2026
+- **More precise work-arrangement detection.** Recognize explicit daily reporting requirements, unavailable remote work and mixed office/home schedules, even when a job lacks a workplace label.
+- Preserve state eligibility checks, and avoid inferring on-site or hybrid status from a city alone or from ambiguous federal telework eligibility.
+- Added regression coverage for attendance requirements, hybrid schedules and out-of-state filtering. Native compilation and live search validation remain pending.
+
 ## 2.5.23 — Dec 16, 2026
 - **Broader keyword coverage.** Himalayas, Remotive and both USAJOBS searches now prioritize selected job categories and custom keywords ahead of their fixed defaults. Preserve existing query formats and safely encode free-text searches.
 - Leave category-only boards unchanged and retain shared multi-state targeting, request budgets and credential requirements.
