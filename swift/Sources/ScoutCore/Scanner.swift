@@ -268,12 +268,16 @@ public final class Scanner: @unchecked Sendable {
                 progress.found = _live.count
             }
         }
-        // Job boards start first (they take longest), then companies, 32 at a time.
-        // Companies that found jobs last time go before the rest so results show up sooner.
-        // Companies whose site failed last time go last, so they don't hold up the rest.
+        // Interleave boards and prioritized employers so neither source type blocks the other.
+        // Keep per-host connection limits and all screening checks unchanged.
         let ordered = prioritizedEmployers(comps)
-        let work: [Either] = boards.map { .board($0) } + ordered.map { .company($0) }
-        let limit = st.searchSpeed == "gentle" ? 16 : st.searchSpeed == "fast" ? 64 : 40
+        var work: [Either] = []
+        work.reserveCapacity(boards.count + ordered.count)
+        for i in 0..<max(boards.count, ordered.count) {
+            if i < boards.count { work.append(.board(boards[i])) }
+            if i < ordered.count { work.append(.company(ordered[i])) }
+        }
+        let limit = st.searchSpeed == "gentle" ? 24 : st.searchSpeed == "fast" ? 64 : 48
         await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {

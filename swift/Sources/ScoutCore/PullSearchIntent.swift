@@ -13,29 +13,29 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 780
-        case .standard: return 440
+        case .off, .deliberate: return 420
+        case .standard: return 240
         case .extraFirm: return 1120
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 170
-        case .standard: return 100
+        case .off, .deliberate: return 85
+        case .standard: return 45
         case .extraFirm: return 290
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.52
-        case .standard: return 0.30
+        case .off, .deliberate: return 0.30
+        case .standard: return 0.16
         case .extraFirm: return 0.82
         }
     }
     public var minimumSamples: Int {
         switch self {
-        case .standard: return 4
-        case .off, .deliberate: return 7
+        case .standard: return 3
+        case .off, .deliberate: return 4
         case .extraFirm: return 9
         }
     }
@@ -43,7 +43,7 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
         switch self {
         case .off: return "Search only with the button or keyboard shortcut."
         case .standard: return "A shorter, intentional pull."
-        case .deliberate: return "A steady pull of about half a second. This is the default."
+        case .deliberate: return "A short, steady downward or diagonal pull. This is the default."
         case .extraFirm: return "A longer, slower pull to prevent accidental searches."
         }
     }
@@ -59,6 +59,7 @@ public struct PullSearchIntent {
     private let sensitivity: PullSearchSensitivity
     public private(set) var active = false
     private var distance = 0.0
+    private var downwardDistance = 0.0
     private var started = 0.0
     private var samples = 0
     private var firstMovement: Double?
@@ -80,7 +81,7 @@ public struct PullSearchIntent {
     public mutating func update(vertical: Double, horizontal: Double, timestamp: Double) -> Double {
         guard active, vertical.isFinite, horizontal.isFinite,
               timestamp.isFinite, timestamp >= started else { cancel(); return 0 }
-        if abs(horizontal) > max(4, abs(vertical)) {
+        if abs(vertical) > 1_000 || abs(horizontal) > 1_000 || (vertical <= 2 && abs(horizontal) > 4) {
             cancel()
             return 0
         }
@@ -100,12 +101,15 @@ public struct PullSearchIntent {
             samples += 1
         }
         // Limit the influence of unusually large individual trackpad deltas.
-        distance = min(sensitivity.threshold, max(0, distance + min(vertical, 150)))
+        // Accept diagonal pulls in either direction, but require a real downward component.
+        let movement = vertical > 2 ? min(hypot(vertical, horizontal), 150) : min(0, vertical)
+        downwardDistance = max(0, downwardDistance + min(vertical, 150))
+        distance = min(sensitivity.threshold, max(0, distance + movement))
         // An idle event after a fast flick cannot arm the gesture. Only further
         // purposeful downward movement can arm it after the duration requirement.
         if distance < sensitivity.threshold { armed = false }
         else if vertical > 2 {
-            armed = samples >= sensitivity.minimumSamples
+            armed = downwardDistance >= 32 && samples >= sensitivity.minimumSamples
                 && timestamp - (firstMovement ?? timestamp) >= sensitivity.minimumDuration
         }
         let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
@@ -121,6 +125,7 @@ public struct PullSearchIntent {
     public mutating func cancel() {
         active = false
         distance = 0
+        downwardDistance = 0
         samples = 0
         firstMovement = nil
         lastMovement = nil

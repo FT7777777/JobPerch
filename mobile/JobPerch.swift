@@ -68,7 +68,6 @@ final class MobileModel {
         Home.set(settings.homeState)
         store.write { _, state, _ in
             state.settings = settings
-            state.settings.searchSpeed = "gentle"
         }
         state.settings = store.settings
         store.persistSoon()
@@ -156,7 +155,7 @@ private struct JobsPage: View {
     @MainActor private func update(_ request: Request) async {
         filtering = true
         do {
-            if !request.query.isEmpty && request.query != lastFilteredQuery { try await Task.sleep(for: .milliseconds(140)) }
+            if !request.query.isEmpty && request.query != lastFilteredQuery { try await Task.sleep(for: .milliseconds(80)) }
             try Task.checkCancellation()
             if indexedRevision != request.revision {
                 let source: [Job]

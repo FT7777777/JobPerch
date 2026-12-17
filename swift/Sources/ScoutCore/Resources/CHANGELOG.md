@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.96 — Dec 17, 2026
+- Mac pull-to-search responds to shorter, lighter downward or diagonal gestures in either direction; sideways swipes, accidental flicks and searches started away from the top remain guarded.
+- Faster search input on Mac, iPhone and iPad. Start job boards and employers together and increase bounded search concurrency without removing safety checks.
+- Mobile search respects the saved speed rather than forcing gentle mode; native pull-to-refresh remains system controlled.
+
 ## 2.5.0 — Dec 16, 2026
 - **WFHbook is now JobPerch.** Existing installations keep their settings, history, applications and update channel. Older app bundles can move to the new name without replacing another installation.
 - **Search button follows your choices.** Its label names the selected work arrangements and shows Find All Jobs when all three are selected.

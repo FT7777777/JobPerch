@@ -11,7 +11,8 @@ final class PullSearchIntentTests: XCTestCase {
         }
         XCTAssertFalse(refreshes(.off, delta: 1000))
         XCTAssertTrue(refreshes(.standard, delta: 60))
-        XCTAssertFalse(refreshes(.deliberate, delta: 60))
+        XCTAssertFalse(refreshes(.deliberate, delta: 30))
+        XCTAssertTrue(refreshes(.deliberate, delta: 60))
         XCTAssertTrue(refreshes(.deliberate, delta: 90))
         XCTAssertFalse(refreshes(.extraFirm, delta: 90))
         XCTAssertTrue(refreshes(.extraFirm, delta: 120))
@@ -32,20 +33,20 @@ final class PullSearchIntentTests: XCTestCase {
     func testShortPullDoesNotSearch() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        XCTAssertEqual(pull.update(vertical: 150, horizontal: 0, timestamp: 0.1), 0)
+        XCTAssertEqual(pull.update(vertical: 40, horizontal: 0, timestamp: 0.1), 0)
         XCTAssertEqual(pull.update(vertical: 20, horizontal: 0, timestamp: 0.2), 0)
         XCTAssertGreaterThan(pull.update(vertical: 30, horizontal: 0, timestamp: 0.3), 0)
-        XCTAssertLessThan(pull.update(vertical: 150, horizontal: 0, timestamp: 0.5), 1)
+        XCTAssertLessThan(pull.update(vertical: 100, horizontal: 0, timestamp: 0.4), 1)
         XCTAssertFalse(pull.release())
     }
 
     func testDeliberatePullSearchesOnlyOnceOnRelease() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...6 {
-            XCTAssertLessThan(pull.update(vertical: 120, horizontal: 0, timestamp: Double(i) * 0.09), 1)
+        for i in 1...4 {
+            XCTAssertLessThan(pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.09), 1)
         }
-        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.63), 1)
+        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.45), 1)
         XCTAssertTrue(pull.release())
         XCTAssertFalse(pull.release())
     }
@@ -113,6 +114,19 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertFalse(pull.release())
         arm()
         XCTAssertEqual(pull.update(vertical: 1, horizontal: 50, timestamp: 0.9), 0)
+        XCTAssertFalse(pull.release())
+    }
+
+    func testSteepDiagonalPullsBothWaysAndRejectsSidewaysMotion() {
+        for horizontal in [-120.0, 120.0] {
+            var pull = PullSearchIntent()
+            pull.begin(atTop: true, timestamp: 0)
+            for i in 1...5 { _ = pull.update(vertical: 12, horizontal: horizontal, timestamp: Double(i) * 0.1) }
+            XCTAssertTrue(pull.release())
+        }
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...8 { _ = pull.update(vertical: 0, horizontal: 120, timestamp: Double(i) * 0.1) }
         XCTAssertFalse(pull.release())
     }
 

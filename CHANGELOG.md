@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.96 — Dec 17, 2026
+- Mac pull-to-search responds to shorter, lighter downward or diagonal gestures in either direction; sideways swipes, accidental flicks and searches started away from the top remain guarded.
+- Faster search input on Mac, iPhone and iPad. Start job boards and employers together and increase bounded search concurrency without removing safety checks.
+- Mobile search respects the saved speed rather than forcing gentle mode; native pull-to-refresh remains system controlled.
+
 ## 2.5.95 — Dec 17, 2026
 - Find jobs that say “No degree required” or “Degree not required” when searching with degree:none. Resume matching now ignores waived degrees while checking separate requirements.
 - Count only jobs labeled “No degree required” toward Skills First and the no-degree share in market insights. Previously unlocked badges stay earned.

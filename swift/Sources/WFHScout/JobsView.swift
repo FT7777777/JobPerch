@@ -84,7 +84,7 @@ struct JobsView: View {
         .onChange(of: searchText) { _, t in
             searchTask?.cancel()
             searchTask = Task {
-                try? await Task.sleep(nanoseconds: 250_000_000)
+                try? await Task.sleep(nanoseconds: 100_000_000)
                 guard !Task.isCancelled, t != model.settings.viewQuery else { return }
                 var s = model.settings; s.viewQuery = t; model.settings = s
             }
