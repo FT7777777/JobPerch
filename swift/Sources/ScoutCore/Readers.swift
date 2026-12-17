@@ -86,8 +86,7 @@ public final class ScanContext: @unchecked Sendable {
     /// A title's job type using the built-in rules plus your own words.
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
-        if reIntern.matches(t) { return nil }
-        if !senior && reSenior.matches(reNotSenior.replace(t, with: "")) { return nil }
+        guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
         if let c = categorize(t, includeSenior: senior), cats.contains(c) { return c }
         // A custom keyword can match a title belonging to an unselected built-in category.
         // Exclusions, senior preferences and unpaid/intern filters still take precedence.
