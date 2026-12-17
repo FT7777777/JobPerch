@@ -18,6 +18,27 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testSearchableJobTypePicker() {
+        let grouped = Categories.searchGroups.flatMap { $0.categories }
+        XCTAssertEqual(grouped.count, Categories.all.count)
+        XCTAssertEqual(Set(grouped), Set(Categories.all))
+        XCTAssertEqual(Categories.matchingSearchCategories(""), Categories.all)
+        XCTAssertTrue(Categories.matchingSearchCategories("call center").contains(Cat.callCenter))
+        XCTAssertTrue(Categories.matchingSearchCategories("payroll").contains(Cat.accounting))
+        XCTAssertTrue(Categories.matchingSearchCategories("forklift").contains(Cat.warehouse))
+        XCTAssertTrue(Categories.matchingSearchCategories("impossible-unmatched-type").isEmpty)
+        let initial = [Cat.callCenter, Cat.data]
+        let expanded = Categories.updatingSelection(initial, categories: [Cat.callCenter, Cat.chat], enabled: true)
+        XCTAssertEqual(Set(expanded), Set([Cat.callCenter, Cat.chat, Cat.data]))
+        XCTAssertEqual(expanded.count, 3)
+        XCTAssertEqual(Set(Categories.updatingSelection(expanded, categories: [Cat.callCenter, Cat.chat], enabled: false)), Set([Cat.data]))
+        XCTAssertTrue(Categories.updatingSelection(expanded, categories: Categories.all, enabled: false).isEmpty)
+        var settings = Settings()
+        settings.categories = Categories.updatingSelection([], categories: [Cat.callCenter], enabled: true)
+        XCTAssertEqual(ScanContext(settings: settings).category("Contact Center Agent"), Cat.callCenter)
+        XCTAssertNil(ScanContext(settings: settings).category("Warehouse Associate"))
+    }
+
     func testStructuredAdvancedSearchFilters() throws {
         var settings = Settings()
         let original = searchKey(settings)
