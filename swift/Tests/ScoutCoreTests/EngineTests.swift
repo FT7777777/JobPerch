@@ -58,6 +58,25 @@ final class EngineTests: XCTestCase {
         XCTAssertNotEqual(ga.searchIdentityKey, tx.searchIdentityKey)
     }
 
+    func testFreeTextBoardsHonorCustomKeywords() throws {
+        var s = Settings()
+        s.categories = [Cat.data]
+        s.extraKeywords = ["payroll assistant", "C++ support"]
+        let sc = ScanContext(settings: s)
+        let boards = builtInSources()
+        for name in ["Himalayas", "USAJOBS", "USAJOBS (local)"] {
+            let board = try XCTUnwrap(boards.first { $0.name == name })
+            let queries = sourceSearchQueries(board, sc)
+            XCTAssertEqual(queries.first, "payroll assistant")
+            XCTAssertTrue(queries.contains("C++ support"))
+            XCTAssertTrue(queries.contains("data entry"))
+        }
+        let remotive = try XCTUnwrap(boards.first { $0.name == "Remotive" })
+        XCTAssertTrue(sourceSearchQueries(remotive, sc).contains("search=C%2B%2B%20support"))
+        let jobicy = try XCTUnwrap(boards.first { $0.name == "Jobicy" })
+        XCTAssertEqual(sourceSearchQueries(jobicy, sc), jobicy.queries ?? [""])
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
