@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.34 — Dec 16, 2026
+- **Fairer broad searches.** When more than eight categories are selected, retain the first four categories in display order and rotate the remaining categories daily, improving coverage across repeated limited-budget searches.
+- Preserve custom keyword priority, all selected category filters and existing ordering for smaller selections. Added regression tests; native validation remains pending.
+
 ## 2.5.33 — Dec 16, 2026
 - **Broader job-title recognition.** Normalize unusual hyphens and repeated spaces for matching, without altering the displayed employer title.
 - Expand customer support, customer relations, client experience and administrative/records-management aliases and search terms.
