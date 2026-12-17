@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.6 — Dec 16, 2026
+- **One shared search state.** Choose your state beside the work-arrangement controls; hybrid and in-office roles use the same saved selection. Regional board queries, local results and browser searches follow that setting.
+- **Broader browser search.** Add CareerCircle, iHire, National Labor Exchange and CareerOneStop. Include local postings that don't explicitly say on-site in browser searches; confirm the work arrangement before applying.
+- Added shared-state regression coverage. Native macOS validation remains pending.
+
 ## 2.5.5 — Dec 16, 2026
 - **More resilient board searches.** Preserve completed pages when subsequent queries time out. Bound individual requests and stop repeated requests to boards reporting access or rate-limit errors.
 - **More reliable keyword requests.** Escape quotes, backslashes and other special characters in JSON search requests without changing their meaning. Reject malformed request bodies instead of submitting empty searches.
