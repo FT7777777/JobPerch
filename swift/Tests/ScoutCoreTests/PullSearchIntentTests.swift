@@ -214,6 +214,14 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertTrue(pull.release(timestamp: 0.55))
     }
 
+    func testArmedPullToleratesSmallSidewaysWobble() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...5 { _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1) }
+        XCTAssertEqual(pull.update(vertical: 0, horizontal: 7, timestamp: 0.52), 1)
+        XCTAssertTrue(pull.release(timestamp: 0.55))
+    }
+
     func testCancelledGestureCannotSearch() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)

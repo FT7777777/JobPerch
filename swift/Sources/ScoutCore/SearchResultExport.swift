@@ -21,6 +21,22 @@ public enum SearchResultExport {
         }
         return Data(("\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n").utf8)
     }
+    public static func text(_ jobs: [Job]) -> Data {
+        let blocks = jobs.enumerated().map { index, job in
+            ["\(index + 1). \(job.title)", job.company,
+             [job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "),
+             job.summary, job.applyURL].filter { !$0.isEmpty }.joined(separator: "\n")
+        }
+        return Data(("JobPerch — \(jobs.count) results\n\n" + blocks.joined(separator: "\n\n")).utf8)
+    }
+
+    public static func filename(_ name: String, date: Date = Date()) -> String {
+        let safe = name.components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }.joined(separator: "-")
+        let stamp = ISO8601DateFormatter().string(from: date).replacingOccurrences(of: ":", with: "-")
+        return String((safe.isEmpty ? "JobPerch-results" : safe).prefix(80)) + "-" + stamp
+    }
+
     public static func json(_ jobs: [Job]) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -30,7 +46,7 @@ public enum SearchResultExport {
 
 public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public let id: UUID
-    public let name: String
+    public var name: String
     public let savedAt: Date
     public let jobs: [Job]
     public init(name: String, jobs: [Job]) {
@@ -61,13 +77,21 @@ public enum SavedSearchArchive {
             try JSONDecoder().decode(SavedSearchSnapshot.self, from: Data(contentsOf: $0))
         }.sorted { $0.savedAt > $1.savedAt }
     }
+    public static func rename(_ snapshot: SavedSearchSnapshot, to name: String, in directory: URL) throws -> SavedSearchSnapshot {
+        var updated = snapshot
+        let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return snapshot }
+        updated.name = cleaned
+        try save(updated, in: directory)
+        return updated
+    }
     public static func remove(_ snapshot: SavedSearchSnapshot, in directory: URL) throws {
         try FileManager.default.removeItem(at: file(snapshot, in: directory))
     }
 }
 
 private struct ResultExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.commaSeparatedText, .json] }
+    static var readableContentTypes: [UTType] { [.commaSeparatedText, .json, .plainText] }
     var data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
@@ -87,6 +111,7 @@ public struct SearchResultsActions: View {
     @State private var exportDocument: ResultExportDocument?
     @State private var exportType: UTType = .commaSeparatedText
     @State private var exporting = false
+    @State private var exportName = "JobPerch-results"
     public init(directory: URL, all: [Job], visible: [Job]?) {
         self.directory = directory
         self.all = all
@@ -123,7 +148,7 @@ public struct SearchResultsActions: View {
             Button("Cancel", role: .cancel) { pending = [] }
         }
         .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory) }
-        .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: "JobPerch-results") { result in
+        .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
             if case .failure(let error) = result { notify(error.localizedDescription) }
             exportDocument = nil
         }
@@ -139,13 +164,20 @@ public struct SearchResultsActions: View {
         Menu("\(label) (\(jobs.count))") {
             Button("CSV (spreadsheet)") { prepare(jobs, type: .commaSeparatedText) }
             Button("JSON") { prepare(jobs, type: .json) }
+            Button("Plain text") { prepare(jobs, type: .plainText) }
         }.disabled(jobs.isEmpty)
     }
     private func prepare(_ jobs: [Job], type: UTType) {
         let csv = type == .commaSeparatedText
+        let plain = type == .plainText
         Task {
             do {
-                let data = try await Task.detached(priority: .utility) { try csv ? SearchResultExport.csv(jobs) : SearchResultExport.json(jobs) }.value
+                let data = try await Task.detached(priority: .utility) {
+                    if csv { return SearchResultExport.csv(jobs) }
+                    if plain { return SearchResultExport.text(jobs) }
+                    return try SearchResultExport.json(jobs)
+                }.value
+                exportName = SearchResultExport.filename("JobPerch-results")
                 exportType = type
                 exportDocument = ResultExportDocument(data: data)
                 exporting = true
@@ -160,12 +192,25 @@ private struct SavedSearchArchiveView: View {
     @State private var snapshots: [SavedSearchSnapshot] = []
     @State private var error = ""
     @State private var removing: SavedSearchSnapshot?
+    @State private var renaming: SavedSearchSnapshot?
+    @State private var renameText = ""
+    @State private var renamePresented = false
+    @State private var query = ""
+    @State private var largestFirst = false
+    private var visible: [SavedSearchSnapshot] {
+        let matches = snapshots.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+        return largestFirst ? matches.sorted { $0.jobs.count == $1.jobs.count ? $0.savedAt > $1.savedAt : $0.jobs.count > $1.jobs.count } : matches
+    }
     var body: some View {
         NavigationStack {
             List {
                 if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
-                ForEach(snapshots) { snapshot in
+                if !snapshots.isEmpty {
+                    Toggle("Largest searches first", isOn: $largestFirst)
+                    if visible.isEmpty { Text("No matching saved searches").foregroundStyle(.secondary) }
+                }
+                ForEach(visible) { snapshot in
                     NavigationLink {
                         SavedSearchDetail(snapshot: snapshot)
                     } label: {
@@ -174,10 +219,31 @@ private struct SavedSearchArchiveView: View {
                             Text("\(snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    Button("Delete \(snapshot.name)", role: .destructive) { removing = snapshot }
+                    Menu {
+                        Button("Rename") {
+                            renaming = snapshot
+                            renameText = snapshot.name
+                            renamePresented = true
+                        }
+                        Button("Delete", role: .destructive) { removing = snapshot }
+                    } label: { Label("Manage \(snapshot.name)", systemImage: "ellipsis.circle") }
                 }
             }
             .navigationTitle("Saved searches")
+            .searchable(text: $query, prompt: "Find saved searches")
+            .alert("Rename saved search", isPresented: $renamePresented) {
+                TextField("Name", text: $renameText)
+                Button("Save") {
+                    if let snapshot = renaming {
+                        do {
+                            let updated = try SavedSearchArchive.rename(snapshot, to: renameText, in: directory)
+                            if let index = snapshots.firstIndex(where: { $0.id == updated.id }) { snapshots[index] = updated }
+                        } catch { self.error = error.localizedDescription }
+                    }
+                    renaming = nil
+                }
+                Button("Cancel", role: .cancel) { renaming = nil }
+            }
             .toolbar { Button("Done") { dismiss() } }
             .confirmationDialog("Delete saved search?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
@@ -206,11 +272,19 @@ private struct SavedSearchDetail: View {
     @State private var type: UTType = .commaSeparatedText
     @State private var exporting = false
     @State private var error = ""
+    @State private var query = ""
+    private var visible: [Job] {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return snapshot.jobs }
+        let filter = JobQuery(query)
+        return snapshot.jobs.filter { job in filter.matches(job, text: { jobSearchText(job) }) }
+    }
     var body: some View {
+        let jobs = visible
         List {
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
-            ForEach(snapshot.jobs.indices, id: \.self) { index in
-                let job = snapshot.jobs[index]
+            Text("\(jobs.count) of \(snapshot.jobs.count) jobs").font(.caption).foregroundStyle(.secondary)
+            ForEach(jobs.indices, id: \.self) { index in
+                let job = jobs[index]
                 VStack(alignment: .leading, spacing: 4) {
                     Text(job.title).font(.headline)
                     Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)
@@ -221,23 +295,36 @@ private struct SavedSearchDetail: View {
             }
         }
         .navigationTitle(snapshot.name)
+        .searchable(text: $query, prompt: "Search saved jobs")
         .toolbar {
             Menu("Export") {
-                Button("CSV") { prepare(.commaSeparatedText) }
-                Button("JSON") { prepare(.json) }
+                Menu("All jobs") {
+                    Button("CSV") { prepare(.commaSeparatedText, jobs: snapshot.jobs) }
+                    Button("JSON") { prepare(.json, jobs: snapshot.jobs) }
+                    Button("Plain text") { prepare(.plainText, jobs: snapshot.jobs) }
+                }
+                Menu("Filtered jobs") {
+                    Button("CSV") { prepare(.commaSeparatedText, jobs: jobs) }
+                    Button("JSON") { prepare(.json, jobs: jobs) }
+                    Button("Plain text") { prepare(.plainText, jobs: jobs) }
+                }.disabled(jobs.isEmpty)
             }
         }
-        .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: "JobPerch-saved-search") { result in
+        .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: SearchResultExport.filename(snapshot.name, date: snapshot.savedAt)) { result in
             if case .failure(let failure) = result { error = failure.localizedDescription }
             document = nil
         }
     }
-    private func prepare(_ format: UTType) {
-        let jobs = snapshot.jobs
+    private func prepare(_ format: UTType, jobs: [Job]) {
         let csv = format == .commaSeparatedText
+        let plain = format == .plainText
         Task {
             do {
-                let data = try await Task.detached(priority: .utility) { try csv ? SearchResultExport.csv(jobs) : SearchResultExport.json(jobs) }.value
+                let data = try await Task.detached(priority: .utility) {
+                    if csv { return SearchResultExport.csv(jobs) }
+                    if plain { return SearchResultExport.text(jobs) }
+                    return try SearchResultExport.json(jobs)
+                }.value
                 type = format
                 document = ResultExportDocument(data: data)
                 exporting = true

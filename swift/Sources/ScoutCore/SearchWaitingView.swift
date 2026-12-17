@@ -51,7 +51,15 @@ struct SearchLogoBounce {
 public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var started = Date()
-    private let colors: [Color] = [.teal, .blue, .purple, .pink, .orange, .green]
+    @State private var seed = UInt64.random(in: 1...UInt64.max)
+    private let colors: [Color] = [.teal, .purple, .blue, .pink, .orange, .indigo, .green, .cyan, .red, .mint, .yellow, .brown]
+
+    private func random(_ salt: UInt64) -> Double {
+        var value = seed &+ salt &* 0x9E3779B97F4A7C15
+        value = (value ^ (value >> 30)) &* 0xBF58476D1CE4E5B9
+        value = (value ^ (value >> 27)) &* 0x94D049BB133111EB
+        return Double((value ^ (value >> 31)) % 10_000) / 10_000
+    }
     public init() {}
 
     public var body: some View {
@@ -69,10 +77,20 @@ public struct SearchWaitingView: View {
                 } else {
                     TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
                         let elapsed = max(0, context.date.timeIntervalSince(started))
-                        let x = SearchLogoBounce.axis(distance: (width - logoWidth) * 0.22 + elapsed * 118, span: width - logoWidth)
-                        let y = SearchLogoBounce.axis(distance: (height - logoHeight) * 0.31 + elapsed * 91, span: height - logoHeight)
-                        logo(color: colors[(x.hits + y.hits) % colors.count])
-                            .scaleEffect(scale)
+                        let vx = 95 + random(1) * 60
+                        let vy = 75 + random(2) * 65
+                        let dx = elapsed * vx + 24 * sin(elapsed * 1.4)
+                        let dy = elapsed * vy + 19 * sin(elapsed * 1.8)
+                        let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
+                        let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
+                        let hits = x.hits + y.hits
+                        // Alternate palettes to guarantee a different color at each single-edge hit.
+                        let colorIndex = Int(random(UInt64(hits) + 10) * 6) * 2 + hits % 2
+                        let edge = min(min(x.position, max(0, width - logoWidth - x.position)),
+                                       min(y.position, max(0, height - logoHeight - y.position)))
+                        let squash = 1 - 0.10 * max(0, 1 - edge / 18)
+                        logo(color: colors[colorIndex])
+                            .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.2), y: scale * CGFloat(squash))
                             .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
                     }
                 }
@@ -93,16 +111,20 @@ public struct SearchWaitingView: View {
     private func logo(color: Color) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 7) {
-                Image(systemName: "briefcase.fill")
-                    .font(.system(size: 25, weight: .semibold))
+                Image(systemName: "bird.fill")
+                    .font(.system(size: 26, weight: .bold))
+                    .padding(6)
+                    .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                 Text("JobPerch")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
+                    .font(.system(size: 23, weight: .heavy, design: .rounded))
+                    .tracking(-0.9)
             }
             Capsule()
                 .fill(color.opacity(0.8))
-                .frame(width: 126, height: 5)
+                .frame(width: 136, height: 4)
         }
         .foregroundStyle(color)
         .frame(width: 172, height: 76)
+        .accessibilityLabel("JobPerch")
     }
 }

@@ -97,8 +97,14 @@ public struct PullSearchIntent {
                 if initialSidewaysDistance > 12 { cancel() }
                 return 0
             }
-            guard !armed, downwardDistance > 2,
+            guard downwardDistance > 2,
                   let last = lastMovement, timestamp - last <= 0.30 else { cancel(); return 0 }
+            // A small sideways wobble after arming is not a reversal.
+            if armed {
+                if abs(horizontal) <= 10 && vertical >= 0 { return 1 }
+                cancel()
+                return 0
+            }
             let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
             return min(0.95, progress)
         }

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.115 — Dec 17, 2026
+- Refresh the bouncing JobPerch wordmark with a bird emblem, randomized initial position, speed and edge colors, and a subtle squash effect near edges.
+- Rename, search and sort saved searches by size; search jobs within saved snapshots and export all or filtered jobs as CSV, JSON or plain text. Use timestamped, sanitized export filenames.
+- Keep the Mac header steady during pull-to-search and tolerate small sideways jitter after arming while preserving the firmer threshold and reversal guards.
+- Add archive rename, text export and gesture regression tests.
+
 ## 2.5.114 — Dec 17, 2026
 - Save named completed search-result snapshots locally outside the rolling search history; reopen, export or delete them from Saved searches.
 - Export all or filtered results as CSV or JSON on Mac, iPhone and iPad. CSV escapes quoted fields and protects spreadsheet cells from formula injection.

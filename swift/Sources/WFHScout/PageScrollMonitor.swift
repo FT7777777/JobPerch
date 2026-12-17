@@ -149,6 +149,11 @@ final class PageScrollProbe: NSView {
             cancelPull()
         }
 
+        // Keep the header steady during a recognized pull, avoiding layout shifts.
+        if pull.active {
+            intent.reset()
+            return
+        }
         guard document.bounds.height > scroll.contentView.bounds.height + 1 else {
             intent.reset()
             return

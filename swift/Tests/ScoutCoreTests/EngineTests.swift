@@ -2,6 +2,24 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testArchiveRenameAndTextExport() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var job = Job(id: "1", title: "Agent", company: "Example")
+        job.url = "https://example.com/apply"
+        let snapshot = SavedSearchSnapshot(name: "Original", jobs: [job])
+        try SavedSearchArchive.save(snapshot, in: directory)
+        let renamed = try SavedSearchArchive.rename(snapshot, to: " Support ", in: directory)
+        XCTAssertEqual(renamed.id, snapshot.id)
+        XCTAssertEqual(renamed.savedAt, snapshot.savedAt)
+        XCTAssertEqual(try SavedSearchArchive.load(in: directory).first?.name, "Support")
+        let text = String(decoding: SearchResultExport.text([job]), as: UTF8.self)
+        XCTAssertTrue(text.contains("1. Agent"))
+        XCTAssertTrue(text.contains(job.url))
+        XCTAssertFalse(SearchResultExport.filename("a/b:c").contains("/"))
+    }
+
+
     func testSearchExportEscapesCSVAndNeutralizesFormulas() throws {
         var job = Job(id: "1", title: "Support, \"Agent\"", company: "=1+1")
         job.followUrl = "https://example.com/apply"
