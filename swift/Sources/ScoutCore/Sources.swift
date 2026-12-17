@@ -120,6 +120,14 @@ func boardSearchPlan(queries: [String], pages: [Int]) -> [(String, Int)] {
     return uniquePages.flatMap { page in uniqueQueries.map { ($0, page) } }
 }
 
+/// Interleave state searches so every selected state gets the first query/page
+/// before deeper pages or additional keywords consume the board budget.
+func stateBoardSearchPlan(queries: [String], pages: [Int], states: [String]) -> [(String, Int, String)] {
+    boardSearchPlan(queries: queries, pages: pages).flatMap { q, page in
+        states.map { (q, page, $0) }
+    }
+}
+
 /// Reads one job board described by `spec`.
 public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, onIncomplete: (@Sendable (String) -> Void)? = nil) async throws -> [BoardJob] {
     let vals = settingsValues(st)
@@ -139,16 +147,22 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     let deadline = Date().addingTimeInterval(60)
     // Give every query a first-page opportunity before spending the time budget on deeper pages.
     var finishedQueries = Set<String>()
-    queryLoop: for (q0, page) in boardSearchPlan(queries: queries, pages: pages) {
-        if finishedQueries.contains(q0) { continue }
+    let geographic = spec.url.contains("{state}") || (spec.body ?? "").contains("{state}")
+    let states = geographic ? st.searchStates.sorted() : [st.homeState]
+    queryLoop: for (q0, page, state) in stateBoardSearchPlan(queries: queries, pages: pages, states: states) {
+        let queryKey = state + "|" + q0
+        if finishedQueries.contains(queryKey) { continue }
+        var regional = st
+        regional.homeState = state
+        let requestSettings = regional
         if Task.isCancelled { throw CancellationError() }
         let prefix = spec.queryPrefix ?? ""
         let broaden = spec.remoteQueryOnly != true && !spec.isRemote && st.workModes != [.remote] && prefix.trimmed.lowercased() == "remote"
         let q = broaden ? q0 : prefix + q0
         do {
             if Task.isCancelled { throw CancellationError() }
-            let u = fill(spec.url, q: q, page: page, settings: st, days: days, rawQ: spec.rawQueries ?? false)
-            let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: st, days: days, encode: false) }
+            let u = fill(spec.url, q: q, page: page, settings: requestSettings, days: days, rawQ: spec.rawQueries ?? false)
+            let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: requestSettings, days: days, encode: false) }
             let remaining = deadline.timeIntervalSinceNow
             if remaining <= 0 { budgetReached = true; break queryLoop }
             let items: [J]
@@ -160,7 +174,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                     case "rss":
                         return parseRSS(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
                     case "post-json":
-                        let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: st, days: days)
+                        let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: requestSettings, days: days)
                         let obj = try JSONSerialization.jsonObject(with: body)
                         return path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
                     default:
@@ -178,11 +192,11 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 if deadline.timeIntervalSinceNow <= 0 { budgetReached = true; break queryLoop }
                 // Do not keep hammering a rate-limited or unauthorized board.
                 if let http = error as? HTTPError, [401, 403, 429].contains(http.code) { break queryLoop }
-                finishedQueries.insert(q0)
+                finishedQueries.insert(queryKey)
                 continue queryLoop
             }
             successfulPages += 1
-            if items.isEmpty { finishedQueries.insert(q0); continue queryLoop }
+            if items.isEmpty { finishedQueries.insert(queryKey); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
                 var company = str(field(item, spec, "company"))
