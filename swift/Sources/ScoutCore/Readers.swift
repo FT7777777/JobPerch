@@ -23,20 +23,25 @@ public final class ScanContext: @unchecked Sendable {
     let exclude: Rx?
     let senior: Bool
     let workModes: Set<WorkMode>
+    let searchStateName: String
+    let searchStateCode: String
     let words: [String]
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
         workModes = st.workModes
+        searchStateName = st.searchStateName
+        searchStateCode = st.homeState
         self.now = now
-        cats = Set(st.categories)
+        let selectedCats = Set(st.categories)
+        cats = selectedCats
         cutoff = (st.days >= 365 || st.days <= 0) ? nil : Calendar.current.date(byAdding: .day, value: -st.days, to: now)
         extra = wordsRegex(st.extraKeywords)
         exclude = wordsRegex(st.excludeWords)
         senior = st.includeSenior
         // Explicit keywords deserve priority. Interleave category terms in display order,
         // rather than letting the category classifier's specificity order dominate API searches.
-        let selected = Categories.all.compactMap { name in catDefs.first { $0.name == name && cats.contains(name) } }
+        let selected = Categories.all.compactMap { name in catDefs.first { $0.name == name && selectedCats.contains(name) } }
         let depth = selected.map { $0.terms.count }.max() ?? 0
         var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
         for i in 0..<depth {
@@ -55,6 +60,28 @@ public final class ScanContext: @unchecked Sendable {
         var seen = Set<String>()
         return Array((arrangements + words + (workModes.contains(.remote) ? ["work from home"] : []))
             .filter { seen.insert($0.lowercased()).inserted }.prefix(max))
+    }
+
+    /// Keyword-only terms for boards that already apply a geographic filter.
+    /// Do not spend local search slots on generic arrangement labels.
+    func localBoardTerms(_ max: Int) -> [String] {
+        guard max > 0 else { return [] }
+        let arrangements = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
+        let filtered = words.filter { !arrangements.contains($0.lowercased()) }
+        return Array(filtered.prefix(max))
+    }
+
+    /// Employer APIs often have no separate state filter. Supplement ordinary
+    /// role terms with the selected state without replacing the ordinary search.
+    func employerTerms(_ max: Int) -> [String] {
+        guard max > 0 else { return [] }
+        let general = terms(max)
+        guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
+        let stateTerms = [searchStateName, searchStateCode]
+        let insertAt = min(3, general.count)
+        var seen = Set<String>()
+        return Array((Array(general.prefix(insertAt)) + stateTerms + Array(general.dropFirst(insertAt)))
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }.prefix(max))
     }
 
     /// A title's job type using the built-in rules plus your own words.
@@ -242,7 +269,7 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
     }
     // Check the first page for each search term before spending requests on deeper pages.
     let pagingDeadline = Date().addingTimeInterval(20)
-    let queries = sc.terms(24)
+    let queries = sc.employerTerms(24)
     guard let first = queries.first else { return [] }
     let n = try await search(first, 0)
     let firstPageCounts = Locked([first: n])
