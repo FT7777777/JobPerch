@@ -77,6 +77,16 @@ enum Benchmark {
         time("achievements") { var st = model.state; _ = achievements(&st) }
         time("stats") { _ = computeStats(model.state) }
         time("job list (filter and sort)", 5) { _ = model.filteredJobs(model.results, model.settings) }
+        let selectedStates = model.settings.searchStates
+        time("state eligibility and scope x3000", 5) {
+            for job in model.results { _ = matchingSearchScope(job, selected: selectedStates) }
+        }
+        let cache = ListCache()
+        _ = cache.get(settings: model.settings, key: [1]) { model.filteredJobs(model.results, model.settings) }
+        time("cached job list and counts", 100) {
+            _ = cache.get(settings: model.settings, key: [1]) { model.filteredJobs(model.results, model.settings) }
+            _ = cache.companyCount + cache.newCount
+        }
         time("search box (\"billing\")", 5) {
             var s = model.settings; s.viewQuery = "billing"
             _ = model.filteredJobs(model.results, s)

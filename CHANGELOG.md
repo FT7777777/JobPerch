@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.58 — Dec 16, 2026
+- Compute selected-state eligibility and display scope once per candidate, precompute filter sets, and skip location processing for jobs excluded by rating, pay or category.
+- Cache grouped sections and summary counts across view refreshes; defer keyboard navigation flattening until needed and partition favorites in one pass.
+- Avoid redundant settings publication, invalidate rating caches after rerating, and include history identity in the list cache key.
+- Add state-scope equivalence tests and 3,000-job performance benchmark instrumentation. Native validation and measured speedup pending.
+
 ## 2.5.57 — Dec 16, 2026
 - Improve bounded search coverage by rotating four secondary occupations per day and varying their employer-search aliases while preserving the core occupation terms.
 - Prioritize distinct selected state names ahead of abbreviations for employer queries; keep existing request limits and work-mode checks.

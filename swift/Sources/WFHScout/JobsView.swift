@@ -15,12 +15,10 @@ struct JobsView: View {
         // Rebuilt only when the jobs, your filters, or what you've applied to, hidden, saved or favorited change.
         let key = [shown.count, shown.first?.id.hashValue ?? 0, shown.last?.id.hashValue ?? 0, model.state.hidden.count,
                    model.state.tracker.count, model.state.savedJobs.count, model.favoriteSet.count, model.results.count, model.live.count,
-                   model.reloads, model.viewingHistory == nil ? 0 : 1]
+                   model.reloads, model.state.applied.count, model.viewingHistory?.id.hashValue ?? 0]
         let jobs = model.listCache.get(settings: s, key: key) { model.filteredJobs(shown, s) }
-        let secs = sections(jobs, s)
+        let secs = model.listCache.sections { sections(jobs, s) }
         let grouped = secs.count > 1
-        // Keyboard moves only through groups that are open.
-        let ordered = secs.filter { !(grouped && model.collapsedSections.contains($0.title)) }.flatMap(\.jobs)
         ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -35,7 +33,7 @@ struct JobsView: View {
                 if s.showTopPicks && model.viewingHistory == nil && !model.searching {
                     TopPicks(jobs: jobs, startPlan: { applyQueue = ApplyQueue(jobs: $0) })
                 }
-                FilterBar(count: jobs.count, companies: Set(jobs.map(\.company)).count, new: jobs.filter(\.isNew).count,
+                FilterBar(count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
@@ -75,7 +73,11 @@ struct JobsView: View {
         .focused($listFocused)
         .onAppear { listFocused = true }
         .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
-        .onKeyPress(phases: .down) { press in handleKey(press, ordered, proxy) }
+        .onKeyPress(phases: .down) { press in
+            // Flatten only for keyboard navigation, not every view refresh.
+            let ordered = grouped ? secs.filter { !model.collapsedSections.contains($0.title) }.flatMap(\.jobs) : jobs
+            return handleKey(press, ordered, proxy)
+        }
         }
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search jobs")
         .searchSuggestions { SearchSuggestions(typed: searchText) }
@@ -124,15 +126,13 @@ struct JobsView: View {
         }
     }
 
-    private struct ListSection { let title: String; let jobs: [Job] }
-
-    /// Splits the (already sorted) list into sections by the chosen grouping.
-    private func sections(_ jobs: [Job], _ s: ScoutSettings) -> [ListSection] {
-        func by(_ key: (Job) -> String, order: [String]) -> [ListSection] {
+     /// Splits the (already sorted) list into sections by the chosen grouping.
+    private func sections(_ jobs: [Job], _ s: ScoutSettings) -> [CachedJobSection] {
+        func by(_ key: (Job) -> String, order: [String]) -> [CachedJobSection] {
             var buckets: [String: [Job]] = [:]
             for j in jobs { buckets[key(j), default: []].append(j) }
             let extra = buckets.keys.filter { !order.contains($0) }.sorted()
-            return (order + extra).compactMap { k in buckets[k].map { ListSection(title: k, jobs: $0) } }
+            return (order + extra).compactMap { k in buckets[k].map { CachedJobSection(title: k, jobs: $0) } }
         }
         switch s.groupBy {
         case "type": return by({ $0.category }, order: Categories.all + [Cat.extra])
@@ -142,7 +142,7 @@ struct JobsView: View {
         default:
             let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
                          "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first", "closing": "Closing soonest first"][s.sortBy] ?? "All jobs"
-            return [ListSection(title: label, jobs: jobs)]
+            return [CachedJobSection(title: label, jobs: jobs)]
         }
     }
 
@@ -464,7 +464,8 @@ struct JobSection: View {
                     .background(Color.accentColor.opacity(0.15), in: Capsule())
                 if closed {
                     // A peek at what's inside while it's folded.
-                    Text(Array(Set(jobs.map(\.company))).sorted().prefix(3).joined(separator: ", ") + (Set(jobs.map(\.company)).count > 3 ? "…" : ""))
+                    let names = Set(jobs.map(\.company))
+                    Text(names.sorted().prefix(3).joined(separator: ", ") + (names.count > 3 ? "…" : ""))
                         .font(.sCallout).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()

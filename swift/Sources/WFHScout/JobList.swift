@@ -32,6 +32,8 @@ extension AppModel {
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
+        let selectedStates = s.searchStates
+        let categories = Set(s.filterCategories), industryFilters = Set(s.filterIndustries)
         let resultFilters = s.resultFilters
         let saved = st.savedJobs
         let filterNow = Date()
@@ -42,11 +44,16 @@ extension AppModel {
             if !s.viewShowApplied && isApplied(j) { return false }
             if s.viewOnlyNew && !j.isNew { return false }
             if s.viewOnlyMine && !j.saved { return false }
+            if !categories.isEmpty && !categories.contains(j.category) { return false }
+            if j.stars < s.minStars { return false }
+            if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
             guard resultFilters.matches(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
-            return jobMatchesSearchState(j, settings: s)
-        }.map { original in
+            return true
+        }.compactMap { original -> Job? in
+            guard let scope = matchingSearchScope(original, selected: selectedStates) else { return nil }
+            if scope == original.scope { return original }
             var job = original
-            job.scope = scopeForSearchState(job, settings: s)
+            job.scope = scope
             return job
         }.filter { [self] j in
             if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
@@ -55,8 +62,7 @@ extension AppModel {
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
             if s.hideUnknownType && j.jobType.isEmpty { return false }
-            if !s.filterIndustries.isEmpty && !s.filterIndustries.contains(self.industry(of: j)) { return false }
-            if !s.filterCategories.isEmpty && !s.filterCategories.contains(j.category) { return false }
+            if !industryFilters.isEmpty && !industryFilters.contains(self.industry(of: j)) { return false }
             if s.onlyFavorites && !isFav(j.company) { return false }
             if s.onlyVerified && self.verified(j) == nil { return false }
             if let a = activeAlert, !a.matches(j, profile: profile) { return false }
@@ -73,8 +79,6 @@ extension AppModel {
             if s.lowEnergy && effortOf(j).level > 1 { return false }
             if let cut = hideAppliedBefore, let when = tracker[j.id]?.applied ?? applied[j.id], when < cut { return false }
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
-            if j.stars < s.minStars { return false }
-            if s.minPayHourly > 0 && j.payHourly > 0 && j.payHourly < s.minPayHourly { return false }
             if !words.isEmpty && !self.searchText(j).hasAllWords(words) { return false }
             return true
         }
@@ -127,8 +131,11 @@ extension AppModel {
         default: list.sort(by: moreStars)
         }
         if s.favoritesFirst && !favorites.isEmpty {
-            let fav = list.filter { isFav($0.company) }
-            if !fav.isEmpty { list = fav + list.filter { !isFav($0.company) } }
+            var fav: [Job] = [], other: [Job] = []
+            for job in list {
+                if isFav(job.company) { fav.append(job) } else { other.append(job) }
+            }
+            if !fav.isEmpty { list = fav + other }
         }
         // Repeat postings (same title at the same company): keep the first (best-sorted) one and count the rest.
         var repeats: [String: Int] = [:]

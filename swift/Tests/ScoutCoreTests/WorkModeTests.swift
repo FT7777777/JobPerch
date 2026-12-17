@@ -196,6 +196,22 @@ final class WorkModeTests: XCTestCase {
         XCTAssertTrue(sc.employerTerms(0).isEmpty)
     }
 
+    func testSinglePassResultScopeMatchesExistingRules() {
+        var settings = Settings()
+        settings.selectedStates = ["GA", "TX"]
+        var job = Job(id: "scope", title: "Support", company: "Acme")
+        job.scope = "US-wide"
+        for mode in WorkMode.allCases {
+            job.workMode = mode
+            let cases: [[String]?] = [nil, [], ["GA"], ["FL"], ["GA", "TX"], usStates.map(\.code)]
+            for codes in cases {
+                job.eligibleStateCodes = codes
+                let expected = jobMatchesSearchState(job, settings: settings) ? scopeForSearchState(job, settings: settings) : nil
+                XCTAssertEqual(matchingSearchScope(job, selected: settings.searchStates), expected)
+            }
+        }
+    }
+
     func testMultiStateEmployerQueriesFavorDistinctStates() {
         var settings = Settings()
         settings.homeState = "GA"

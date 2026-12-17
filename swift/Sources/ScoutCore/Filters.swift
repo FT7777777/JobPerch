@@ -227,10 +227,12 @@ func eligibleRemoteStateCodes(location: String, workplace: String, title: String
     return eligible.sorted()
 }
 
+private let allEligibilityStateCodes = Set(usStates.map(\.code))
+
 /// Format the actual overlap with the active state selection.
 func eligibilityScope(_ eligible: Set<String>, selected: Set<String>, mode: WorkMode) -> String {
     let matches = eligible.intersection(selected).sorted()
-    if mode == .remote && eligible == Set(usStates.map(\.code)) { return "US-wide" }
+    if mode == .remote && eligible == allEligibilityStateCodes { return "US-wide" }
     if mode != .remote || eligible.count == 1 {
         return matches.map { Home.nameOf($0) }.joined(separator: ", ")
     }
@@ -247,10 +249,14 @@ public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
 /// Recheck cached jobs against any selected state. Older records keep their
 /// conservative single-state fallbacks until a new search refreshes them.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
+    jobMatchesSearchState(job, selected: settings.searchStates)
+}
+
+private func jobMatchesSearchState(_ job: Job, selected: Set<String>) -> Bool {
     if let codes = job.eligibleStateCodes {
-        return !Set(codes).isDisjoint(with: settings.searchStates)
+        return !Set(codes).isDisjoint(with: selected)
     }
-    return settings.searchStates.contains { state in
+    return selected.contains { state in
         let name = Home.nameOf(state)
         if job.workMode != .remote { return job.scope == name }
         if excludesHomeState(job.snippet, state: state) { return false }
@@ -261,6 +267,16 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
         if job.scope.hasSuffix("(incl. \(state))") { return true }
         return job.scope.isEmpty && locationCheck(job.location, remoteFlag: true, state: state) != nil
     }
+}
+
+/// Filter and format in a single pass using the caller's precomputed state selection.
+public func matchingSearchScope(_ job: Job, selected: Set<String>) -> String? {
+    if let codes = job.eligibleStateCodes {
+        let eligible = Set(codes)
+        guard !eligible.isDisjoint(with: selected) else { return nil }
+        return eligibilityScope(eligible, selected: selected, mode: job.workMode)
+    }
+    return jobMatchesSearchState(job, selected: selected) ? job.scope : nil
 }
 
 // Only reject explicit hiring exclusions, not a general mention of a state.

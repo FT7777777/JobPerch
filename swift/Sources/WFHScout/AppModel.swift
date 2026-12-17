@@ -397,14 +397,14 @@ final class AppModel {
 
     func saveSettings(_ s: ScoutSettings) {
         let old = state.settings
-        state.settings = s
         guard s != old else { return }
+        state.settings = s
         settingsRev += 1
         store.write { _, st, _ in st.settings = s }
         store.persistSoon()   // sliders and toggles can change many times a second
         Home.set(s.homeState)
         let weightsChanged = [old.weightCompany, old.weightPay, old.weightDegree, old.weightReal, old.weightFit] != [s.weightCompany, s.weightPay, s.weightDegree, s.weightReal, s.weightFit]
-        if weightsChanged { store.rerateAll(); results = store.results }
+        if weightsChanged { store.rerateAll(); results = store.results; reloads += 1 }
         if old.openSearchHours != s.openSearchHours { startAutoSearchTimer() }
         if old.dockBadge != s.dockBadge { updateDockBadge() }
         if old.dailySearchTime != s.dailySearchTime { MorningSearch.set(s.dailySearchTime) }
@@ -1160,16 +1160,35 @@ final class AppModel {
     }
 }
 
-/// Keeps the last filtered job list and what it was built from.
+struct CachedJobSection { let title: String; let jobs: [Job] }
+
+/// Keeps the last filtered job list and derived display data.
 final class ListCache {
     /// For each job shown, how many repeat postings were folded into it.
     var repeats: [String: Int] = [:]
     private var settings: ScoutSettings?
     private var key: [Int] = []
     private var value: [Job] = []
+    private(set) var companyCount = 0
+    private(set) var newCount = 0
+    private var cachedSections: [CachedJobSection]?
+    func sections(build: () -> [CachedJobSection]) -> [CachedJobSection] {
+        if let cachedSections { return cachedSections }
+        let sections = build()
+        cachedSections = sections
+        return sections
+    }
     func get(settings s: ScoutSettings, key k: [Int], build: () -> [Job]) -> [Job] {
         if let old = settings, old == s, k == key { return value }
         value = build(); settings = s; key = k
+        cachedSections = nil
+        var companies = Set<String>(), newJobs = 0
+        for job in value {
+            companies.insert(job.company)
+            if job.isNew { newJobs += 1 }
+        }
+        companyCount = companies.count
+        newCount = newJobs
         return value
     }
 }
