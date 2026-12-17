@@ -4,6 +4,20 @@ import XCTest
 final class FilterTests: XCTestCase {
     override func setUp() { Home.set("GA") }
 
+    func testLiteralKeywordPunctuationAndFlexibleSeparators() {
+        let skills = wordsRegex(["C++", "C#", ".NET", "customer service", "claims-processing"])
+        XCTAssertTrue(skills?.matches("C++ Developer") == true)
+        XCTAssertTrue(skills?.matches("C# Developer") == true)
+        XCTAssertTrue(skills?.matches(".NET Engineer") == true)
+        XCTAssertTrue(skills?.matches("Customer-Service Representative") == true)
+        XCTAssertTrue(skills?.matches("Claims Processing Specialist") == true)
+        XCTAssertFalse(skills?.matches("Customer Services Manager") == true)
+        XCTAssertFalse(skills?.matches("C Developer") == true)
+        XCTAssertFalse(skills?.matches("ASPNET Engineer") == true)
+        XCTAssertFalse(wordsRegex(["claims"])?.matches("reclaims") == true)
+        XCTAssertNil(wordsRegex(["", " "]))
+    }
+
     func testCustomSearchTermsAndCategoryCoverage() {
         var settings = Settings()
         settings.workModes = [.remote, .hybrid, .office]
