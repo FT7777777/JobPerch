@@ -225,17 +225,16 @@ public final class Scanner: @unchecked Sendable {
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
             return st.useSaved
         }
-        // Companies that had no matching jobs in the last 6 hours (with the same search settings) are skipped:
-        // usually most of them, and the biggest time saver.
+        // Bounded keyword-based employer searches are not proof of no openings.
+        // Revisit those sooner, and revisit yesterday's rotated search coverage.
         let reuse = !problemsOnly && !st.recheckAll && store.state.lastSearchKey == searchKey(st)
-        let skipCut = now.addingTimeInterval(-6 * 3600)
         let comps = enabled.filter { c in
-            !(reuse && c.lastStatus == "nomatch" && (c.lastCheck ?? .distantPast) > skipCut)
+            !(reuse && canReuseEmployerNoMatch(c, now: now))
         }
         let skipped = enabled.count - comps.count
         let boards = (st.useFeeds && !problemsOnly) ? Catalog.activeSources(store).filter { !st.disabledBoards.contains($0.name) && $0.supports(st.workModes) } : []
         update { $0.total = comps.count + boards.count
-                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with no matches in the last 6 hours)" : "Checking companies…"
+                 $0.message = skipped > 0 ? "Checking companies… (skipping \(skipped) with recently checked no-match results)" : "Checking companies…"
                  if pausedCompanies > 0 { $0.message += " · paused \(pausedCompanies) automatic companies for review" } }
 
         let jobs = Locked([Job]())
@@ -400,7 +399,6 @@ public final class Scanner: @unchecked Sendable {
     }
 
     private func finish(_ jobs: [Job], sc: ScanContext, st: Settings, started: Date, companies: Int, boards: Int, stopped: Bool, problemsOnly: Bool) {
-        let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
         let sorted = jobs.sorted { a, b in
             // Prefer the employer feed over duplicate job-board copies, then the newest posting.
             let directA = readers[a.source] != nil, directB = readers[b.source] != nil
@@ -419,11 +417,20 @@ public final class Scanner: @unchecked Sendable {
             for var j in sorted {
                 let key = j.searchIdentityKey
                 if dedup.contains(key) || dedup.contains("id:" + j.id) { continue }
-                if let t = state.seen[j.id] {
-                    if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
+                let priorSeen = state.seen[j.id]
+                let priorListed = state.firstListed[key]
+                if undatedPostingOutsideWindow(j, previouslySeen: priorSeen, previouslyListed: priorListed, cutoff: sc.cutoff) {
+                    filtered["too old", default: 0] += 1
+                    continue
+                }
+                if let t = priorSeen {
                     j.firstSeen = t
                 } else {
-                    j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
+                    // An undated posting already known by its direct application
+                    // identity must not become a new alert merely because its feed ID changed.
+                    j.isNew = !(j.posted == nil && key.hasPrefix("direct:") && priorListed != nil)
+                    j.firstSeen = started
+                    state.seen[j.id] = started
                 }
                 // A stale discarded copy must not block another eligible posting.
                 dedup.insert(key); dedup.insert("id:" + j.id)
@@ -438,17 +445,12 @@ public final class Scanner: @unchecked Sendable {
             // Forget jobs that haven't been listed for a long while.
             let listedNow = Set(final.map { $0.searchIdentityKey })
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
-            final.sort { a, b in
-                if a.stars != b.stars { return a.stars > b.stars }
-                if (order[a.category] ?? 99) != (order[b.category] ?? 99) { return (order[a.category] ?? 99) < (order[b.category] ?? 99) }
-                return (a.posted ?? .distantPast) > (b.posted ?? .distantPast)
-            }
             let recoverBoards = !stopped && !problemsOnly && state.lastSearchKey == searchKey(st)
             if stopped || problemsOnly || (recoverBoards && !issues.isEmpty) {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
-                for job in results where st.workModes.contains(job.workMode) && jobMatchesSearchState(job, settings: st) {
+                for job in results where cachedJobMatchesSearch(job, sc: sc, settings: st) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if !stopped && !problemsOnly && !canRecoverBoardJob(job, issues: issues, observed: observed, now: started, cutoff: sc.cutoff) { continue }
                     if let why = cachedResultIssue(job, now: started) {
@@ -468,6 +470,7 @@ public final class Scanner: @unchecked Sendable {
                 }
                 final = mergePartialResults(final, previous: retained, rejected: rejected)
             }
+            final = rankedSearchResults(final)
             newCount = final.filter(\.isNew).count
             results = final
             state.lastScan = started
@@ -587,6 +590,46 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
     return nil
 }
 
+/// Limit negative caching for readers that use bounded keyword queries.
+/// The daily rotation must take effect immediately when the UTC day changes.
+func canReuseEmployerNoMatch(_ company: Company, now: Date) -> Bool {
+    guard company.lastStatus == "nomatch", let checked = company.lastCheck else { return false }
+    let age = now.timeIntervalSince(checked)
+    guard age >= 0 else { return false }
+    let keywordBased = ["Workday", "SmartRecruiters", "Oracle", "Eightfold", "Careers page"].contains(company.ats)
+    if keywordBased {
+        guard floor(checked.timeIntervalSince1970 / 86400) == floor(now.timeIntervalSince1970 / 86400) else { return false }
+        return age < 3600
+    }
+    return age < 6 * 3600
+}
+
+/// A known direct requisition can retain its age when a feed changes IDs.
+/// Do not apply title-only history to different jobs sharing a generic title.
+func undatedPostingOutsideWindow(_ job: Job, previouslySeen: Date?, previouslyListed: Date?, cutoff: Date?) -> Bool {
+    guard job.posted == nil, let cutoff else { return false }
+    if let previouslySeen, previouslySeen < cutoff { return true }
+    if job.searchIdentityKey.hasPrefix("direct:"), let previouslyListed, previouslyListed < cutoff { return true }
+    return false
+}
+
+/// Recheck a cached result against current settings, even when a search is
+/// stopped early. Do not resurrect jobs from disabled sources or old filters.
+func cachedJobMatchesSearch(_ job: Job, sc: ScanContext, settings st: Settings) -> Bool {
+    guard st.workModes.contains(job.workMode), jobMatchesSearchState(job, settings: st),
+          sc.wantTitle(job.title), sc.recent(job.posted ?? job.firstSeen) else { return false }
+    let direct = readers[job.source] != nil
+    if direct {
+        guard st.useSaved else { return false }
+    } else {
+        guard st.useFeeds, !st.disabledBoards.contains(job.source) else { return false }
+        if st.requireDirectLink && job.followUrl.isEmpty { return false }
+    }
+    if st.requirePay && job.pay.isEmpty { return false }
+    if belowMinimumPay(job.pay, minimum: st.minPayHourly) { return false }
+    return true
+}
+
 let cachedBoardNote = "Previously retrieved — source search incomplete; confirm availability"
 
 /// Preserve only recently retrieved, unobserved listings from temporarily
@@ -600,6 +643,22 @@ func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<Stri
     guard age >= 0, age <= 86400 else { return false }
     if let cutoff, let date = job.posted ?? job.firstSeen, date < cutoff { return false }
     return cachedResultIssue(job, now: now) == nil
+}
+
+/// Rank after combining live and retained results, with a stable tie-breaker.
+func rankedSearchResults(_ jobs: [Job]) -> [Job] {
+    let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
+    return jobs.sorted { a, b in
+        let cachedA = a.note.contains(cachedBoardNote), cachedB = b.note.contains(cachedBoardNote)
+        if cachedA != cachedB { return !cachedA }
+        if a.stars != b.stars { return a.stars > b.stars }
+        let categoryA = order[a.category] ?? 99, categoryB = order[b.category] ?? 99
+        if categoryA != categoryB { return categoryA < categoryB }
+        let dateA = a.posted ?? a.firstSeen ?? .distantPast
+        let dateB = b.posted ?? b.firstSeen ?? .distantPast
+        if dateA != dateB { return dateA > dateB }
+        return a.id < b.id
+    }
 }
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
@@ -634,8 +693,12 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 
 /// The settings that decide which jobs a search keeps. When they change, every company is checked again.
 func searchKey(_ s: Settings) -> String {
-    [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
-     s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
+    let filters = [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+                   s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"]
+    // Only credential availability is recorded; never persist API keys here.
+    let sources = ["\(s.useSaved)", "\(s.useFeeds)", "\(s.useCatalog)", s.disabledBoards.sorted().joined(separator: ","),
+                   "\(!s.usajobsKey.isEmpty && !s.usajobsEmail.isEmpty)", "\(!s.adzunaId.isEmpty && !s.adzunaKey.isEmpty)", "\(!s.joobleKey.isEmpty)"]
+    return (filters + sources).joined(separator: "|")
 }
 
 

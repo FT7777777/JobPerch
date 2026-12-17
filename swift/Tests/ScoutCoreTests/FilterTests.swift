@@ -18,6 +18,27 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testBroadCategorySearchRotation() {
+        let all = Set(Categories.all)
+        let first = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 0))
+        let next = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 86400))
+        XCTAssertEqual(Set(first), all)
+        XCTAssertEqual(Set(next), all)
+        XCTAssertEqual(Array(first.prefix(4)), Array(next.prefix(4)))
+        XCTAssertNotEqual(Array(first.dropFirst(4)), Array(next.dropFirst(4)))
+        let small = Set([Cat.data, Cat.service])
+        XCTAssertEqual(prioritizedCategoryNames(small, now: Date(timeIntervalSince1970: 86400)), [Cat.data, Cat.service])
+        var covered = Set<String>()
+        for day in 0..<Categories.all.count {
+            covered.formUnion(prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: Double(day) * 86400)).prefix(8))
+        }
+        XCTAssertEqual(covered, all)
+        var settings = Settings()
+        settings.categories = Categories.all
+        settings.extraKeywords = ["custom role"]
+        XCTAssertEqual(ScanContext(settings: settings, now: Date(timeIntervalSince1970: 86400)).localBoardTerms(1), ["custom role"])
+    }
+
     func testCustomSearchTermsAndCategoryCoverage() {
         var settings = Settings()
         settings.workModes = [.remote, .hybrid, .office]
@@ -38,6 +59,25 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(ScanContext(settings: settings).category("Payroll Director"), Cat.extra)
         settings.excludeWords = ["payroll"]
         XCTAssertNil(ScanContext(settings: settings).category("Payroll Specialist"))
+    }
+
+    func testNormalizedTitlesAndExpandedRoleAliases() {
+        XCTAssertEqual(categorize("Call‑Center Agent"), Cat.callCenter)
+        XCTAssertEqual(categorize("Data–Entry Specialist"), Cat.data)
+        XCTAssertEqual(categorize("Customer   Service Representative"), Cat.service)
+        XCTAssertEqual(categorize("Customer Happiness Specialist"), Cat.service)
+        XCTAssertEqual(categorize("Client Experience Associate"), Cat.service)
+        XCTAssertEqual(categorize("Records Management Associate"), Cat.data)
+        XCTAssertEqual(categorize("Account‑Manager"), Cat.sales)
+        XCTAssertNil(categorize("Customer Service Co-op"))
+        XCTAssertNil(categorize("Senior Customer-Service Representative"))
+        var settings = Settings()
+        settings.categories = [Cat.service, Cat.sales, Cat.data, Cat.callCenter]
+        settings.extraKeywords = ["customer service"]
+        let scan = ScanContext(settings: settings)
+        XCTAssertEqual(scan.category("Customer‑Service Representative"), Cat.service)
+        XCTAssertEqual(scan.category("Account‑Manager"), Cat.sales)
+        XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
     func testCategories() {

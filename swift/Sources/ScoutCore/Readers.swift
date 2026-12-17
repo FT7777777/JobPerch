@@ -14,6 +14,19 @@ public struct Raw: Sendable {
     public init(id: String, title: String) { self.id = id; self.title = title }
 }
 
+/// Keep the first four selected categories stable, and rotate the remainder
+/// on a UTC-day schedule so bounded API searches do not always omit the same
+/// job types. Small selections retain their original ordering.
+func prioritizedCategoryNames(_ selected: Set<String>, now: Date) -> [String] {
+    let ordered = Categories.all.filter { selected.contains($0) }
+    guard ordered.count > 8 else { return ordered }
+    let primary = Array(ordered.prefix(4))
+    let secondary = Array(ordered.dropFirst(4))
+    let day = Int(floor(now.timeIntervalSince1970 / 86400))
+    let shift = (day % secondary.count + secondary.count) % secondary.count
+    return primary + Array(secondary.dropFirst(shift)) + Array(secondary.prefix(shift))
+}
+
 /// What one search is looking for.
 public final class ScanContext: @unchecked Sendable {
     public let cutoff: Date?
@@ -30,7 +43,7 @@ public final class ScanContext: @unchecked Sendable {
         Home.set(st.homeState)
         workModes = st.workModes
         let orderedStates = prioritizedSearchStates(st, now: now)
-        searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
+        searchStateTerms = orderedStates.flatMap { [Home.nameOf($0), $0] }
         self.now = now
         let selectedCats = Set(st.categories)
         cats = selectedCats
@@ -40,7 +53,8 @@ public final class ScanContext: @unchecked Sendable {
         senior = st.includeSenior
         // Explicit keywords deserve priority. Interleave category terms in display order,
         // rather than letting the category classifier's specificity order dominate API searches.
-        let selected = Categories.all.compactMap { name in catDefs.first { $0.name == name && selectedCats.contains(name) } }
+        let categoryOrder = prioritizedCategoryNames(selectedCats, now: now)
+        let selected = categoryOrder.compactMap { name in catDefs.first { $0.name == name } }
         let depth = selected.map { $0.terms.count }.max() ?? 0
         var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
         for i in 0..<depth {
@@ -76,18 +90,39 @@ public final class ScanContext: @unchecked Sendable {
         guard max > 0 else { return [] }
         let general = terms(max)
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
-        let stateTerms = Array(searchStateTerms.prefix(Swift.max(2, max / 2)))
-        let insertAt = min(3, general.count)
+        // Interleave geography with role queries rather than spending a large
+        // consecutive block of the request budget on location-only searches.
+        let stateBudget = Swift.max(2, max / 3)
+        let stateTerms = Array(searchStateTerms.prefix(stateBudget))
+        var merged: [String] = []
         var seen = Set<String>()
-        return Array((Array(general.prefix(insertAt)) + stateTerms + Array(general.dropFirst(insertAt)))
-            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }.prefix(max))
+        func append(_ term: String) {
+            if !term.isEmpty && seen.insert(term.lowercased()).inserted { merged.append(term) }
+        }
+        let roleTerms = localBoardTerms(max)
+        // The leading role term (including custom terms) must survive even
+        // when all three work arrangements are selected.
+        if let first = roleTerms.first { append(first) }
+        let initial = min(3, general.count)
+        for term in general.prefix(initial) { append(term) }
+        var nextRole = initial
+        for state in stateTerms {
+            append(state)
+            while nextRole < general.count {
+                let count = merged.count
+                append(general[nextRole])
+                nextRole += 1
+                if merged.count > count { break }
+            }
+        }
+        for term in general.dropFirst(nextRole) { append(term) }
+        return Array(merged.prefix(max))
     }
 
     /// A title's job type using the built-in rules plus your own words.
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
-        if reIntern.matches(t) { return nil }
-        if !senior && reSenior.matches(reNotSenior.replace(t, with: "")) { return nil }
+        guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
         if let c = categorize(t, includeSenior: senior), cats.contains(c) { return c }
         // A custom keyword can match a title belonging to an unselected built-in category.
         // Exclusions, senior preferences and unpaid/intern filters still take precedence.

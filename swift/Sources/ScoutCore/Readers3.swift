@@ -7,24 +7,38 @@ import Foundation
     let site = lastPathPart(link, after: "sites")
     let host = "\(u.scheme ?? "https")://\(h)"
     var seen: [String: J] = [:]
-    let words = sc.terms(30)
+    let words = sc.employerTerms(30)
+    let deadline = Date().addingTimeInterval(22)
+    var successful = 0
+    var firstError: Error?
     for q in words {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         let api = host + "/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations"
             + "&finder=findReqs;siteNumber=\(site),limit=50,keyword=%22\(q.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? q)%22,sortBy=POSTING_DATES_DESC"
         do {
-            let res = try await Net.json(api)
-            for it in res["items"].array { for r in it["requisitionList"].array { seen[r["Id"].string] = r } }
+            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api) }
+            guard res["items"].isArray else { throw ReplyError() }
+            let groups = res["items"].array
+            guard groups.allSatisfy({ $0["requisitionList"].isArray }) else { throw ReplyError() }
+            successful += 1
+            for it in groups {
+                for r in it["requisitionList"].array where !r["Id"].string.trimmed.isEmpty { seen[r["Id"].string] = r }
+            }
         } catch {
-            if seen.isEmpty && q == words[0] { throw error }
+            try Task.checkCancellation()
+            if firstError == nil { firstError = error }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
+    if successful == 0, let firstError { throw firstError }
     let cands = seen.values.filter { sc.wantTitle($0["Title"].string) && sc.recent(parseAnyTime($0["PostedDate"].string)) }
     let out = Locked([Raw]())
     await parallel(4, cands.count) { i in
         let r = cands[i]
         progress(r["Title"].string)
-        var loc = r["PrimaryLocation"].string
-        for s in r["secondaryLocations"].array { loc += "; " + s["Name"].string }
+        let loc = combinedPostingLocations(r["PrimaryLocation"].string, r["secondaryLocations"].array.map { $0["Name"].string })
         var desc = "", wp = r["WorkplaceType"].string
         let id = r["Id"].string
         if let d = try? await Net.cachedJSON(host + "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22\(id)%22,siteNumber=\(site)"),
@@ -49,14 +63,26 @@ import Foundation
     let domain = queryValue(link, "domain")
     let host = "\(u.scheme ?? "https")://\(h)"
     var seen: [String: J] = [:]
-    for q in sc.terms(16) {
+    let deadline = Date().addingTimeInterval(22)
+    var successful = 0
+    var firstError: Error?
+    for q in sc.employerTerms(16) {
+        try Task.checkCancellation()
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { break }
         do {
-            let res = try await Net.json(host + "/api/apply/v2/jobs?domain=\(esc(domain))&start=0&num=50&sort_by=timestamp&query=\(esc(q))")
-            for p in res["positions"].array { seen[p["id"].string] = p }
+            let api = host + "/api/apply/v2/jobs?domain=\(esc(domain))&start=0&num=50&sort_by=timestamp&query=\(esc(q))"
+            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api) }
+            guard res["positions"].isArray else { throw ReplyError() }
+            successful += 1
+            for p in res["positions"].array where !p["id"].string.trimmed.isEmpty { seen[p["id"].string] = p }
         } catch {
-            if seen.isEmpty && q == "remote" { throw error }
+            try Task.checkCancellation()
+            if firstError == nil { firstError = error }
+            if shouldStopEmployerQueries(error) { break }
         }
     }
+    if successful == 0, let firstError { throw firstError }
     @Sendable func posted(_ p: J) -> Date? { let t = p["t_create"].double; return t > 0 ? Date(timeIntervalSince1970: t) : nil }
     let cands = seen.values.filter { sc.wantTitle($0["name"].string) && sc.recent(posted($0)) }
     let out = Locked([Raw]())
@@ -69,7 +95,7 @@ import Foundation
         let locs = p["locations"].array.map { $0.string }
         let wo = p["work_location_option"].string
         var r = Raw(id: "ef:\(domain):\(id)", title: p["name"].string)
-        r.location = locs.count > 1 ? locs.joined(separator: "; ") : p["location"].string
+        r.location = combinedPostingLocations(p["location"].string, locs)
         r.workplace = wo
         r.remote = wo.lowercased().contains("remote") || reStrongRemote.matches(desc)
         r.desc = desc; r.posted = posted(p)

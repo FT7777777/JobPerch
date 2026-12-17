@@ -99,21 +99,21 @@ let catDefs: [CatDef] = [
 		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
 		#"(order|booking) (taker|agent)"#, #"inside sales (agent|representative)"#),
 		["call center", "contact center", "inbound", "phone", "work from home agent", "customer care", "reservations", "chat agent", "virtual agent", "inbound sales"], true),
-	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions)"#, #"member (service|support|advocate|experience)"#,
-		#"client (service|support|care)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
+	CatDef(name: Cat.service, kw(#"customer (service|support|care|experience|solutions|relations|advocate|happiness)"#, #"member (service|support|advocate|experience|care)"#,
+		#"client (service|support|care|experience|relations)"#, #"service (representative|rep|associate|agent|advisor|specialist)"#, #"support (specialist|representative|rep|associate|agent|advocate)"#,
 		#"retention (specialist|agent)"#, #"guest (service|relations)"#, #"reservations? (agent|specialist|sales)"#, #"travel (agent|advisor|consultant)"#,
 		#"care (advocate|representative)"#, #"consumer (advocate|care)"#, #"cx (associate|specialist|agent)"#, #"account (representative|specialist)"#, #"collections? (specialist|representative|agent)"#, #"concierge"#),
-		["customer service", "call center", "member services", "support specialist"], true),
+		["customer service", "call center", "member services", "support specialist", "customer advocate", "client experience", "customer relations"], true),
 	CatDef(name: Cat.project, kw(#"project (coordinator|manager|assistant|associate|analyst|specialist)"#, #"program (coordinator|assistant|associate|specialist|manager)"#, #"implementation (specialist|consultant|coordinator)"#,
 		#"scrum"#, #"business analyst"#, #"event (coordinator|planner|specialist)"#, #"operations (analyst|manager)"#, #"strategy (&|and) operations"#, #"bizops"#, #"business operations"#, #"product (manager|owner|specialist)"#),
 		["project coordinator", "program coordinator", "coordinator"], true),
 	CatDef(name: Cat.data, kw(#"data entry"#, #"administrative"#, #"admin(istrator)? assistant"#, #"office (assistant|coordinator|clerk|administrator|manager)"#, #"clerk"#, #"receptionist"#,
 		#"virtual assistant"#, #"executive assistant"#, #"personal assistant"#, #"transcription"#, #"transcriptionist"#, #"typist"#, #"captioner"#, #"records (specialist|clerk|coordinator)"#,
-		#"document(ation)? (specialist|processor|clerk|control)"#, #"back office"#, #"operations (assistant|associate|specialist|coordinator)"#, #"assistant"#,
+		#"document(ation)? (specialist|processor|clerk|control|coordinator)"#, #"back office"#, #"office support"#, #"administrative support"#, #"records management (specialist|associate|assistant)"#, #"operations (assistant|associate|specialist|coordinator)"#, #"assistant"#,
 		#"processing (specialist|associate|clerk)"#, #"processor"#, #"data (specialist|coordinator|associate|processor)"#, #"quality (reviewer|auditor)"#, #"mail ?room"#, #"indexing"#, #"secretary"#,
 		#"data (input|keyer|keying|capture|verification|validation|collection|cleanup|clean[- ]up|integrity|quality)"#, #"keyer"#, #"order (entry|processing|processor)"#, #"(claims|invoice|payment|application|enrollment|intake|loan|mortgage) (processor|processing)"#,
 		#"(intake|enrollment|registration|scheduling|admissions) (coordinator|specialist|clerk|representative)"#, #"(medical|legal|general) transcription"#, #"(catalog|product data|listing|content) (specialist|coordinator|associate)"#, #"\bentry level (admin|office)"#),
-		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing"], true),
+		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing", "office support", "records management"], true),
 ]
 
 public enum Categories {
@@ -134,13 +134,25 @@ public enum Categories {
 
 let reSenior = kw(#"senior"#, #"sr\b\.?"#, #"manager"#, #"director"#, #"vice president"#, #"\bvp\b"#, #"head of"#, #"principal"#, #"chief"#, #"supervisor"#, #"lead\b"#, #"staff (engineer|accountant)"#, #"executive director"#)
 let reNotSenior = kw(#"(account|case|care|community|social media|content|property|project|program|product|office|claims|benefits|(customer|client) success) manager"#, #"team lead\b"#, #"lead generation"#)
-let reIntern = kw(#"intern\b"#, #"internship"#, #"co-?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
+let reIntern = kw(#"intern\b"#, #"internship"#, #"co[- ]?op\b"#, #"externship"#, #"volunteer"#, #"unpaid"#)
+
+private let titleSeparators = Rx(#"(?<=\p{L})[-–—‑](?=\p{L})|[\s\u00A0]+"#)
+
+/// Normalize only search text; preserve the original title for display and application.
+func normalizedCategoryTitle(_ title: String) -> String {
+    titleSeparators.replace(title, with: " ").trimmed
+}
+
+func titleAllowedForSearch(_ normalized: String, includeSenior: Bool) -> Bool {
+    if reIntern.matches(normalized) { return false }
+    return includeSenior || !reSenior.matches(reNotSenior.replace(normalized, with: ""))
+}
 
 /// A job type for a title, or nil if it doesn't fit any (senior roles excluded unless asked).
 public func categorize(_ title: String, includeSenior: Bool = false) -> String? {
-    if reIntern.matches(title) { return nil }
-    if !includeSenior && reSenior.matches(reNotSenior.replace(title, with: "")) { return nil }
-    return catDefs.first { $0.re.matches(title) }?.name
+    let normalized = normalizedCategoryTitle(title)
+    guard titleAllowedForSearch(normalized, includeSenior: includeSenior) else { return nil }
+    return catDefs.first { $0.re.matches(normalized) || (normalized != title && $0.re.matches(title)) }?.name
 }
 
 // MARK: - Industries

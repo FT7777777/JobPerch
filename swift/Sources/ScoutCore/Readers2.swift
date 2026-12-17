@@ -11,13 +11,19 @@ func combinedPostingLocations(_ primary: String, _ additional: [String]) -> Stri
         .joined(separator: "; ")
 }
 
+/// Use the publisher's plain text when present, otherwise recover its HTML description.
+func preferredPostingDescription(_ plain: String, html: String) -> String {
+    plain.trimmed.isEmpty ? stripHTML(html) : plain
+}
+
 // MARK: - Greenhouse
 
 @Sendable func readGreenhouse(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let token = lastPathPart(link, after: "boards")
     let res = try await Net.json("https://boards-api.greenhouse.io/v1/boards/\(token)/jobs?content=true")
+    guard res["jobs"].isArray else { throw ReplyError() }
     return res["jobs"].array.compactMap { j in
-        guard sc.wantTitle(j["title"].string) else { return nil }
+        guard !j["id"].string.trimmed.isEmpty, !j["absolute_url"].string.trimmed.isEmpty, sc.wantTitle(j["title"].string) else { return nil }
         let desc = stripHTML(j["content"].string)
         var r = Raw(id: "gh:" + j["id"].string, title: j["title"].string)
         r.location = j["location"]["name"].string
@@ -33,9 +39,10 @@ func combinedPostingLocations(_ primary: String, _ additional: [String]) -> Stri
 @Sendable func readLever(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     let co = lastPathPart(link)
     let res = try await Net.json("https://api.lever.co/v0/postings/\(co)?mode=json")
+    guard res.isArray else { throw ReplyError() }
     return res.array.compactMap { j in
-        guard sc.wantTitle(j["text"].string) else { return nil }
-        var desc = j["descriptionPlain"].string + " " + j["additionalPlain"].string
+        guard !j["id"].string.trimmed.isEmpty, !j["hostedUrl"].string.trimmed.isEmpty, sc.wantTitle(j["text"].string) else { return nil }
+        var desc = preferredPostingDescription(j["descriptionPlain"].string, html: j["description"].string) + " " + preferredPostingDescription(j["additionalPlain"].string, html: j["additional"].string)
         for l in j["lists"].array { desc += " " + l["text"].string + " " + stripHTML(l["content"].string) }
         var pay = ""
         if j["salaryRange"].exists { pay = formatRange(j["salaryRange"]["min"].double, j["salaryRange"]["max"].double, interval: j["salaryRange"]["interval"].string) }
@@ -58,8 +65,9 @@ func combinedPostingLocations(_ primary: String, _ additional: [String]) -> Stri
     let org = lastPathPart(link).removingPercentEncoding ?? lastPathPart(link)
     let enc = org.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? org
     let res = try await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(enc)?includeCompensation=true")
+    guard res["jobs"].isArray else { throw ReplyError() }
     return res["jobs"].array.compactMap { j in
-        guard sc.wantTitle(j["title"].string) else { return nil }
+        guard !j["id"].string.trimmed.isEmpty, !j["jobUrl"].string.trimmed.isEmpty, sc.wantTitle(j["title"].string) else { return nil }
         let loc = combinedPostingLocations(j["location"].string, j["secondaryLocations"].array.map { $0["location"].string })
         var pay = ""
         let comp = j["compensation"]
@@ -73,7 +81,7 @@ func combinedPostingLocations(_ primary: String, _ additional: [String]) -> Stri
         }
         var r = Raw(id: "ab:" + j["id"].string, title: j["title"].string)
         r.location = loc; r.workplace = j["workplaceType"].string; r.remote = j["isRemote"].bool
-        r.desc = j["descriptionPlain"].string; r.posted = parseAnyTime(j["publishedAt"].string)
+        r.desc = preferredPostingDescription(j["descriptionPlain"].string, html: j["descriptionHtml"].string); r.posted = parseAnyTime(j["publishedAt"].string)
         r.url = j["jobUrl"].string; r.pay = pay
         return r
     }

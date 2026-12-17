@@ -12,6 +12,32 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testEmployerDescriptionFallback() {
+        XCTAssertEqual(preferredPostingDescription("Customer support", html: "<p>Other text</p>"), "Customer support")
+        XCTAssertTrue(preferredPostingDescription("  ", html: "<p>Customer support</p>").contains("Customer support"))
+        XCTAssertTrue(preferredPostingDescription("", html: "").isEmpty)
+    }
+
+    func testEmployerNegativeCacheRespectsSearchCoverage() {
+        let now = Date(timeIntervalSince1970: 86400 + 1800)
+        var company = Company(id: "acme", name: "Acme", group: "Test", url: "https://example.com", enabled: true, origin: "manual")
+        company.lastStatus = "nomatch"
+        company.ats = "Workday"
+        company.lastCheck = now.addingTimeInterval(-600)
+        XCTAssertTrue(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(-1900)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.ats = "Greenhouse"
+        XCTAssertTrue(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(-21600)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(60)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.lastStatus = "error"
+        company.lastCheck = now
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+    }
+
     func testEmployerQueryFailurePolicy() {
         for code in [401, 403, 429] {
             XCTAssertTrue(shouldStopEmployerQueries(HTTPError(code: code)))
@@ -27,6 +53,40 @@ final class EngineTests: XCTestCase {
                                          full: ["support", "claims"]), ["claims", "support"])
         XCTAssertTrue(workdayNextQueries(["remote"], full: []).isEmpty)
         XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
+    }
+
+    func testRankedSearchResultsPreferCurrentResultsAndStableTies() {
+        var a = Job(id: "a", title: "Support Specialist", company: "Acme")
+        a.stars = 3
+        a.firstSeen = Date(timeIntervalSince1970: 100)
+        var b = a
+        b.id = "b"
+        var recent = a
+        recent.id = "recent"
+        recent.firstSeen = Date(timeIntervalSince1970: 200)
+        var cached = a
+        cached.id = "cached"
+        cached.stars = 5
+        cached.note = cachedBoardNote
+        XCTAssertEqual(rankedSearchResults([cached, b, a, recent]).map(\.id), ["recent", "a", "b", "cached"])
+        XCTAssertEqual(rankedSearchResults([recent, a, cached, b]).map(\.id), ["recent", "a", "b", "cached"])
+    }
+
+    func testSeparateBoardRequisitionsWithSameTitle() {
+        var first = Job(id: "board:1", title: "Support Specialist", company: "Acme")
+        first.source = "Board"
+        first.url = "https://example.com/jobs/123?utm_source=feed"
+        var second = first
+        second.id = "board:2"
+        second.url = "https://example.com/jobs/456"
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        second.url = "https://example.com/jobs/123?utm_source=other"
+        XCTAssertEqual(first.searchIdentityKey, second.searchIdentityKey)
+        second.source = "Other Board"
+        XCTAssertNotEqual(first.searchIdentityKey, second.searchIdentityKey)
+        first.followUrl = "https://employer.example.com/jobs/123"
+        second.followUrl = first.followUrl
+        XCTAssertEqual(first.searchIdentityKey, second.searchIdentityKey)
     }
 
     func testBoardDuplicateLocationAndDetails() {
@@ -83,6 +143,51 @@ final class EngineTests: XCTestCase {
         XCTAssertThrowsError(try boardResponseItems(J(["error": "unavailable"]), items: "jobs"))
         XCTAssertThrowsError(try boardResponseItems(J(["jobs": "temporarily unavailable"]), items: "jobs"))
         XCTAssertEqual(try boardResponseItems(J([["id": "one"]]), items: "").count, 1)
+    }
+
+    func testUndatedRepostsRespectOriginalListingAge() {
+        let cutoff = Date(timeIntervalSince1970: 10000)
+        let older = cutoff.addingTimeInterval(-3600)
+        let newer = cutoff.addingTimeInterval(3600)
+        var job = Job(id: "new-feed-id", title: "Customer Service Representative", company: "Acme")
+        job.followUrl = "https://example.com/careers/jobs/123"
+        XCTAssertTrue(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: cutoff))
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: newer, cutoff: cutoff))
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: nil))
+        job.posted = newer
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: older, previouslyListed: older, cutoff: cutoff))
+        job.posted = nil
+        job.followUrl = ""
+        XCTAssertFalse(undatedPostingOutsideWindow(job, previouslySeen: nil, previouslyListed: older, cutoff: cutoff))
+        XCTAssertTrue(undatedPostingOutsideWindow(job, previouslySeen: older, previouslyListed: nil, cutoff: cutoff))
+    }
+
+    func testSearchCacheRespectsSourceAndFilterChanges() {
+        var settings = Settings()
+        settings.categories = [Cat.service]
+        settings.requirePay = false
+        settings.requireDirectLink = false
+        let original = searchKey(settings)
+        settings.disabledBoards = ["Board"]
+        XCTAssertNotEqual(searchKey(settings), original)
+        settings.disabledBoards = []
+        settings.useFeeds = false
+        XCTAssertNotEqual(searchKey(settings), original)
+        settings.useFeeds = true
+        settings.joobleKey = "secret-test-value"
+        XCTAssertNotEqual(searchKey(settings), original)
+        XCTAssertFalse(searchKey(settings).contains("secret-test-value"))
+        var job = Job(id: "board:1", title: "Customer Service Representative", company: "Acme")
+        job.source = "Board"
+        job.scope = "US-wide"
+        job.location = "United States"
+        job.eligibleStateCodes = ["GA"]
+        XCTAssertTrue(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
+        settings.disabledBoards = ["Board"]
+        XCTAssertFalse(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
+        settings.disabledBoards = []
+        settings.requirePay = true
+        XCTAssertFalse(cachedJobMatchesSearch(job, sc: ScanContext(settings: settings), settings: settings))
     }
 
     func testTemporaryBoardRecoveryIsBounded() throws {
@@ -204,6 +309,20 @@ final class EngineTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(j.stars, 4)
         var bad = r; bad.location = "Remote - Texas"
         XCTAssertEqual(evaluate(bad, company: "Humana", saved: true, sc: sc, settings: st, isBoard: false).1, "not open to your state")
+    }
+
+    func testRSSResponseCompleteness() {
+        let empty = parseRSSReport(Data("<rss><channel></channel></rss>".utf8))
+        XCTAssertTrue(empty.complete)
+        XCTAssertTrue(empty.items.isEmpty)
+        let html = parseRSSReport(Data("<html><body>Service unavailable</body></html>".utf8))
+        XCTAssertFalse(html.complete)
+        XCTAssertTrue(html.items.isEmpty)
+        let broken = parseRSSReport(Data("<rss><channel><item><title>First job</title></item><item>".utf8))
+        XCTAssertFalse(broken.complete)
+        XCTAssertEqual(broken.items.first?["title"].string, "First job")
+        let atom = parseRSSReport(Data("<feed></feed>".utf8))
+        XCTAssertTrue(atom.complete)
     }
 
     func testAtomFeedPreservesContentAndApplicationLink() {

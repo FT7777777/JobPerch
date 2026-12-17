@@ -2,6 +2,60 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.42 — Dec 16, 2026
+- Improve Oracle and Eightfold employer searches with balanced role and state queries, bounded request times, fallback after transient keyword errors and rate-limit protection.
+- Validate listing response arrays and require posting identifiers; preserve single or multiple secondary locations.
+- Native compilation and live-source validation remain pending.
+
+## 2.5.41 — Dec 16, 2026
+- Validate Greenhouse, Lever and Ashby response arrays to distinguish malformed responses from legitimate empty job feeds.
+- Require posting identifiers and application URLs for these sources; recover descriptions from HTML when plain-text descriptions are missing on Lever and Ashby.
+- Add description fallback regression tests. Native and live-source validation remain pending.
+
+## 2.5.40 — Dec 16, 2026
+- Revisit bounded keyword-based employer searches after one hour instead of six when no matches were returned, including Workday, SmartRecruiters, Oracle, Eightfold and generic careers pages.
+- Invalidate negative cache for these sources at the UTC-day boundary so rotated keyword coverage takes effect on the next search.
+- Preserve six-hour caching for other readers, manual full rechecks and existing safety filters. Added regression tests; native validation remains pending.
+
+## 2.5.39 — Dec 16, 2026
+- Distinguish genuinely empty RSS/Atom feeds from malformed or unrelated XML responses.
+- Retain recoverable postings from truncated feeds and flag incomplete coverage so existing temporary-source recovery can be used.
+- Add regression tests for empty, malformed and partially recovered feeds. Native and live-source validation remain pending.
+
+## 2.5.38 — Dec 16, 2026
+- Rank search results after combining fresh and retained postings, favoring freshly retrieved results over explicitly marked incomplete-source cached copies.
+- Use first-seen date when posting date is unavailable and stable listing identifiers for otherwise equal results.
+- Add regression tests for deterministic ordering. Native validation remains pending; custom UI sort options are unchanged.
+
+## 2.5.37 — Dec 16, 2026
+- Preserve distinct board-only postings with identical employer and title when their listing links differ, rather than collapsing them based on title alone.
+- Continue merging copies with the same verified direct application link and ignore known URL tracking parameters. Separate unverified board copies may remain visible.
+- Added regression tests for requisition identities. Native validation remains pending.
+
+## 2.5.36 — Dec 16, 2026
+- Improve search freshness by applying known direct requisition history to undated listings with changed feed identifiers.
+- Avoid duplicate new-job alerts for undated postings already seen under the same direct application identity; do not use generic title-only history to reject separate openings.
+- Count older undated results in the age-filter diagnostics and add regression tests. Native validation remains pending.
+
+## 2.5.35 — Dec 16, 2026
+- Balance state and role keyword searches by interleaving geographic queries with ordinary job terms and reserving more of the request budget for job categories.
+- Prioritize the first role keyword even when all three work arrangements are selected; keep each selected state's name and abbreviation together in the geographic query order.
+- Add regression tests for multi-state, multi-arrangement keyword coverage. Native and live-search validation remain pending.
+
+## 2.5.34 — Dec 16, 2026
+- **Fairer broad searches.** When more than eight categories are selected, retain the first four categories in display order and rotate the remaining categories daily, improving coverage across repeated limited-budget searches.
+- Preserve custom keyword priority, all selected category filters and existing ordering for smaller selections. Added regression tests; native validation remains pending.
+
+## 2.5.33 — Dec 16, 2026
+- **Broader job-title recognition.** Normalize unusual hyphens and repeated spaces for matching, without altering the displayed employer title.
+- Expand customer support, customer relations, client experience and administrative/records-management aliases and search terms.
+- Preserve seniority and internship exclusions across normalized and custom keyword matches. Added regression tests; native validation remains pending.
+
+## 2.5.32 — Dec 16, 2026
+- **More accurate cached searches.** Invalidate search reuse when job-board settings, source selections or credential availability change, without storing credentials in the cache key.
+- Recheck retained postings against current work arrangement, location, job title, date, pay and enabled source settings, including when a search is stopped.
+- Added regression coverage. Staged on a separate branch to avoid superseding the pending stable build; native validation remains pending.
+
 ## 2.5.31 — Dec 16, 2026
 - **More resilient Workday searches.** Apply a shared 22-second listing budget and an eight-second per-request limit to every keyword and page, reserving time to retrieve the actual posting details.
 - Stop further listing requests after authorization or rate-limit errors, retain previously retrieved candidates, and distinguish malformed responses from empty results.

@@ -174,6 +174,28 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(legacy.eligibleStateCodes)
     }
 
+    func testBalancedEmployerSearchTerms() {
+        var s = Settings()
+        s.homeState = "GA"
+        s.setSearchStates(["GA", "TX", "FL"])
+        s.workModes = [.remote, .hybrid, .office]
+        s.categories = [Cat.data, Cat.service]
+        s.extraKeywords = ["claims"]
+        let sc = ScanContext(settings: s, now: Date(timeIntervalSince1970: 0))
+        let terms = sc.employerTerms(16)
+        XCTAssertEqual(terms.first, "claims")
+        XCTAssertTrue(terms.contains("Georgia"))
+        XCTAssertTrue(terms.contains("GA"))
+        XCTAssertTrue(terms.contains("data entry"))
+        XCTAssertTrue(terms.contains("customer service"))
+        XCTAssertTrue(terms.contains("remote"))
+        XCTAssertTrue(terms.contains("hybrid"))
+        XCTAssertTrue(terms.contains("on-site"))
+        XCTAssertEqual(Set(terms.map { $0.lowercased() }).count, terms.count)
+        XCTAssertLessThanOrEqual(terms.count, 16)
+        XCTAssertTrue(sc.employerTerms(0).isEmpty)
+    }
+
     func testStateAwareSearchQueries() {
         var s = Settings()
         s.homeState = "GA"
