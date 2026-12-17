@@ -32,6 +32,9 @@ extension AppModel {
         let blocked = Set(s.blockedCompanies.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty })
         let must = s.mustIncludeWords.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         let types = Set(s.jobTypesShown)
+        let resultFilters = s.resultFilters
+        let saved = st.savedJobs
+        let filterNow = Date()
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
         // Discard cheaply excluded rows before copying jobs or recomputing location scopes.
         let candidates = all.lazy.filter { [self] j in
@@ -39,6 +42,7 @@ extension AppModel {
             if !s.viewShowApplied && isApplied(j) { return false }
             if s.viewOnlyNew && !j.isNew { return false }
             if s.viewOnlyMine && !j.saved { return false }
+            guard resultFilters.matches(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
             return jobMatchesSearchState(j, settings: s)
         }.map { original in
             var job = original
