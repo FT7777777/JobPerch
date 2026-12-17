@@ -233,6 +233,18 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(jobSourceText(b), "Found on Remotive → application page (Greenhouse)")
     }
 
+    func testWorkModeTitleTags() {
+        var r = Raw(id: "mode", title: "Hybrid Cloud Support Specialist")
+        r.remote = true
+        XCTAssertEqual(postingMode(r), .remote)
+        r.title = "Customer Service Representative (Hybrid)"
+        XCTAssertEqual(postingMode(r), .hybrid)
+        r.title = "Customer Service Representative - On-site"
+        XCTAssertEqual(postingMode(r), .office)
+        r.title = "On-site Support Specialist"
+        XCTAssertEqual(postingMode(r), .remote)
+    }
+
     func testSearchNormalizationAndWorkModeAliases() {
         var j = Job(id: "search", title: "Customer Care Representative", company: "Café Health")
         j.scope = "US-wide"
