@@ -34,57 +34,75 @@ public struct SearchProgressPanel: View {
     }
 }
 
-/// Decorative animation, independent of progress, with a low-frequency clock
-/// only while visible. It never displays partial listings or fake result counts.
+/// Reflect travel at the two edges rather than accumulating frame-by-frame
+/// movement. The logo stays inside the available space even after a resize.
+struct SearchLogoBounce {
+    static func axis(distance: Double, span: Double) -> (position: Double, hits: Int) {
+        guard span > 0, span.isFinite, distance.isFinite, distance >= 0 else { return (0, 0) }
+        let segments = floor(distance / span)
+        // Only the small modulo is needed for selecting a color.
+        let hits = Int(segments.truncatingRemainder(dividingBy: 60))
+        let remainder = distance.truncatingRemainder(dividingBy: span)
+        return (hits.isMultiple(of: 2) ? remainder : span - remainder, hits)
+    }
+}
+
+/// A DVD-style bouncing JobPerch wordmark, independent of real search progress.
 public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var started = Date()
+    private let colors: [Color] = [.teal, .blue, .purple, .pink, .orange, .green]
     public init() {}
+
     public var body: some View {
-        VStack(spacing: 20) {
-            if reduceMotion {
-                illustration(phase: 0)
-            } else {
-                TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { context in
-                    let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3.2) / 3.2 * 2 * Double.pi
-                    illustration(phase: phase)
+        VStack(spacing: 12) {
+            GeometryReader { geometry in
+                let width = max(0, geometry.size.width)
+                let height = max(0, geometry.size.height)
+                let logoWidth = min(172, width)
+                let logoHeight = min(76, height)
+                let scale = min(logoWidth / 172, logoHeight / 76)
+                if reduceMotion {
+                    logo(color: .teal)
+                        .scaleEffect(scale)
+                        .position(x: width / 2, y: height / 2)
+                } else {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                        let elapsed = max(0, context.date.timeIntervalSince(started))
+                        let x = SearchLogoBounce.axis(distance: (width - logoWidth) * 0.22 + elapsed * 118, span: width - logoWidth)
+                        let y = SearchLogoBounce.axis(distance: (height - logoHeight) * 0.31 + elapsed * 91, span: height - logoHeight)
+                        logo(color: colors[(x.hits + y.hits) % colors.count])
+                            .scaleEffect(scale)
+                            .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
+                    }
                 }
             }
-            VStack(spacing: 6) {
-                Text("Finding your next opportunity").font(.title2.bold())
-                Text("Checking job boards and employers. Your results will appear when the search is complete.")
+            .clipped()
+            .accessibilityHidden(true)
+            VStack(spacing: 5) {
+                Text("Finding your next opportunity").font(.headline)
+                Text("Your results will appear when the search is complete.")
                     .font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
         }
-        .padding(24)
+        .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    private func illustration(phase: Double) -> some View {
-        ZStack {
-            Circle().fill(Color.accentColor.opacity(0.06)).frame(width: 170, height: 170)
-            ForEach(0..<3, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.regularMaterial)
-                    .overlay {
-                        VStack(alignment: .leading, spacing: 7) {
-                            Image(systemName: "briefcase.fill").font(.system(size: 16)).foregroundStyle(Color.accentColor)
-                            Capsule().fill(Color.secondary.opacity(0.23)).frame(width: 70, height: 6)
-                            Capsule().fill(Color.secondary.opacity(0.14)).frame(width: 45, height: 5)
-                        }
-                    }
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor.opacity(0.16)))
-                    .frame(width: 105, height: 72)
-                    .rotationEffect(.degrees(Double(i - 1) * 12))
-                    .offset(x: CGFloat(i - 1) * 33, y: CGFloat(11 + 5 * sin(phase + Double(i) * 0.8)))
+
+    private func logo(color: Color) -> some View {
+        VStack(spacing: 3) {
+            HStack(spacing: 7) {
+                Image(systemName: "briefcase.fill")
+                    .font(.system(size: 25, weight: .semibold))
+                Text("JobPerch")
+                    .font(.system(size: 24, weight: .heavy, design: .rounded))
             }
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 48, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .padding(10)
-                .background(.regularMaterial, in: Circle())
-                .offset(x: CGFloat(38 * sin(phase)), y: CGFloat(-29 + 8 * cos(phase)))
+            Capsule()
+                .fill(color.opacity(0.8))
+                .frame(width: 126, height: 5)
         }
-        .frame(width: 210, height: 180)
-        .accessibilityHidden(true)
+        .foregroundStyle(color)
+        .frame(width: 172, height: 76)
     }
 }

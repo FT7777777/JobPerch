@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.113 — Dec 17, 2026
+- Replace the waiting illustration with a DVD-style bouncing JobPerch wordmark that changes color at each edge and uses the available results area.
+- Use a lightweight time-based animation with resize-safe bounds and a static centered wordmark for Reduce Motion. The unified progress panel and hidden-until-complete results remain unchanged.
+- Add regression coverage for edge reflection and collapsed animation bounds.
+
 ## 2.5.112 — Dec 17, 2026
 - Show one unified search progress bar at the top of the active page across Mac, iPhone and iPad. Remove the duplicate sidebar progress and circular search progress.
 - Hide existing and incoming job rows while a network search is running. Publish the final result snapshot after completion (or after stopping); avoid live job-list rebuilds and stale mobile results.

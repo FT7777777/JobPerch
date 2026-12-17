@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testSearchLogoReflectsAtBothEdges() {
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 25, span: 100).position, 25)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 100, span: 100).position, 100)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 100, span: 100).hits, 1)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 125, span: 100).position, 75)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 200, span: 100).position, 0)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 225, span: 100).position, 25)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 225, span: 100).hits, 2)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 500, span: 0).position, 0)
+        XCTAssertEqual(SearchLogoBounce.axis(distance: 6025, span: 100).position, 25)
+    }
+
+
     func testUnifiedContactCenterPresetAcrossChannelsAndIndustries() {
         var settings = Settings()
         settings.filterIndustries = ["Insurance"]
