@@ -233,6 +233,26 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(jobSourceText(b), "Found on Remotive → application page (Greenhouse)")
     }
 
+    func testSearchNormalizationAndWorkModeAliases() {
+        var j = Job(id: "search", title: "Customer Care Representative", company: "Café Health")
+        j.scope = "US-wide"
+        j.note = "Paid orientation"
+        XCTAssertTrue(jobMatchesQuery(j, "cafe"))
+        XCTAssertTrue(jobMatchesQuery(j, "customer\tcare\nrepresentative"))
+        XCTAssertTrue(jobMatchesQuery(j, "CUSTOMER"))
+        XCTAssertTrue(jobMatchesQuery(j, "work from home"))
+        XCTAssertTrue(jobMatchesQuery(j, "telecommute"))
+        XCTAssertTrue(jobMatchesQuery(j, "orientation"))
+        XCTAssertTrue(jobMatchesQuery(j, "us-wide"))
+        j.workMode = .office
+        XCTAssertTrue(jobMatchesQuery(j, "on-site"))
+        XCTAssertTrue(jobMatchesQuery(j, "in person"))
+        XCTAssertFalse(jobMatchesQuery(j, "telecommute"))
+        j.workMode = .hybrid
+        XCTAssertTrue(jobMatchesQuery(j, "blended schedule"))
+        XCTAssertFalse(jobMatchesQuery(j, "telecommute"))
+    }
+
     func testSearchFindsDegreeAndType() {
         var j = Job(id: "s", title: "Support Agent", company: "Acme"); j.degree = "No degree required"; j.jobType = "Part-time"
         XCTAssertTrue(jobMatchesQuery(j, "no degree"))
