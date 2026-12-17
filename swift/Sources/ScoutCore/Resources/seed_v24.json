@@ -110,5 +110,47 @@
     "ats": "Ashby",
     "url": "https://jobs.ashbyhq.com/tillo",
     "atsUrl": "https://jobs.ashbyhq.com/tillo"
+  },
+  {
+    "name": "Integrated Specialty Coverages",
+    "group": "Insurance & financial services",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/isccareers",
+    "atsUrl": "https://boards.greenhouse.io/isccareers"
+  },
+  {
+    "name": "Foundation Risk Partners",
+    "group": "Insurance & financial services",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/foundationriskpartners",
+    "atsUrl": "https://boards.greenhouse.io/foundationriskpartners"
+  },
+  {
+    "name": "Evry Health",
+    "group": "Insurance & financial services",
+    "ats": "Lever",
+    "url": "https://jobs.lever.co/evry-health",
+    "atsUrl": "https://jobs.lever.co/evry-health"
+  },
+  {
+    "name": "Quanata",
+    "group": "Insurance & financial services",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/quanata",
+    "atsUrl": "https://boards.greenhouse.io/quanata"
+  },
+  {
+    "name": "SimplyInsured",
+    "group": "Insurance & financial services",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/si",
+    "atsUrl": "https://boards.greenhouse.io/si"
+  },
+  {
+    "name": "WithCoverage",
+    "group": "Insurance & financial services",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/withcoverage",
+    "atsUrl": "https://boards.greenhouse.io/withcoverage"
   }
 ]
