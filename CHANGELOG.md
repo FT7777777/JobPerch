@@ -5,7 +5,8 @@ Every version installs itself automatically. To install fresh, download the late
 ## 2.5.2 — Dec 16, 2026
 - **Smarter keyword search.** Find remote roles using work from home, WFH, telecommute or telework; find in-office roles using on-site, in person or office-based wording. Hybrid searches recognize blended and mixed schedules.
 - Search also includes eligibility scope, posting notes and source names. Accent, case and whitespace normalization makes pasted search text more reliable.
-- Added regression tests for search normalization and work-arrangement aliases. Native macOS validation pending.
+- **More accurate work arrangements.** Distinguish explicit hybrid/on-site attendance tags and scheduling evidence from titles describing the type of work (such as hybrid cloud support).
+- Added regression tests for search normalization, work-arrangement aliases and misleading job titles. Native macOS validation pending.
 
 ## 2.5.1 — Dec 16, 2026
 - **Safer automatic updates.** Accept only stable versions with official archive URLs and valid SHA-256 checksums. Try matching verified download alternatives when a source fails or delivers damaged data.
