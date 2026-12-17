@@ -724,12 +724,37 @@ struct WorkModePicker: View {
             }
             }
             HStack(spacing: 8) {
-                Picker("Search state", selection: model.binding(\.homeState)) {
-                    ForEach(usStates, id: \.code) { Text("\($0.name) (\($0.code))").tag($0.code) }
+                Menu {
+                    Button("Select all states") {
+                        var next = model.settings
+                        next.setSearchStates(Set(usStates.map(\.code)))
+                        model.settings = next
+                    }
+                    Button("Keep only \(model.settings.searchStateName)") {
+                        var next = model.settings
+                        next.setSearchStates([next.homeState])
+                        model.settings = next
+                    }
+                    Divider()
+                    ForEach(usStates, id: \.code) { state in
+                        Toggle("\(state.name) (\(state.code))", isOn: Binding(
+                            get: { model.settings.searchStates.contains(state.code) },
+                            set: { on in
+                                var next = model.settings
+                                var selected = next.searchStates
+                                if on { selected.insert(state.code) }
+                                else if selected.count > 1 { selected.remove(state.code) }
+                                next.setSearchStates(selected)
+                                model.settings = next
+                            }
+                        ))
+                    }
+                } label: {
+                    Label(model.settings.searchStates.count == 1 ? model.settings.searchStateNames.joined() : "\(model.settings.searchStates.count) states selected", systemImage: "map")
                 }
                 .fixedSize()
-                .help("One state for hybrid and in-office searches and remote hiring eligibility. Search again after changing it.")
-                Text("Local jobs and remote eligibility")
+                .help("Select multiple states for hybrid, on-site and remote eligibility. Keep at least one state selected.")
+                Text(model.settings.searchStates.count <= 3 ? model.settings.searchStateNames.joined(separator: ", ") : "Shared search states")
                     .font(.sCaption).foregroundStyle(.secondary)
             }
         }
@@ -743,7 +768,7 @@ struct FiltersPanel: View {
         let s = model.settings
         Form {
             LabeledContent("Work arrangement") { WorkModePicker().disabled(model.searching) }
-            Text("One state applies to both hybrid and in-office jobs, and remote eligibility. Check the city before applying.")
+            Text("The same selected states apply to hybrid and in-office jobs, and remote eligibility. Check the city before applying.")
                 .font(.sCaption).foregroundStyle(.secondary)
             Picker("Posted within", selection: model.binding(\.days)) {
                 Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
