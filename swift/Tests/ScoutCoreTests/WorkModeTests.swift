@@ -66,6 +66,16 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "on-site", "US-tx"))
     }
 
+    func testNationwideStateExceptions() {
+        XCTAssertEqual(nationwideExcludedStates("Remote - United States except California, New York."), Set(["CA", "NY"]))
+        XCTAssertNotNil(locationCheck("Remote - US except CA, NY", remoteFlag: true, state: "GA"))
+        XCTAssertNil(locationCheck("Remote - US except CA, NY", remoteFlag: true, state: "CA"))
+        XCTAssertNil(match([.remote], "remote", "United States", description: "Nationwide except Georgia and Florida."))
+        XCTAssertEqual(match([.remote], "remote", "United States", description: "Nationwide except Texas and Florida.")?.scope, "US remote with state exceptions (incl. GA)")
+        XCTAssertEqual(match([.remote], "remote", "Georgia", description: "Eligible states: Georgia, Texas.")?.scope, "Georgia")
+        XCTAssertNil(nationwideExcludedStates("United States except during company holidays."))
+    }
+
     func testExplicitStateAllowlists() {
         XCTAssertEqual(explicitEligibleStates("Eligible states: Texas, Florida and Georgia."), Set(["TX", "FL", "GA"]))
         XCTAssertEqual(explicitEligibleStates("Applicants must reside in one of the following states: TX, FL."), Set(["TX", "FL"]))
