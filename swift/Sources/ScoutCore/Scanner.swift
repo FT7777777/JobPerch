@@ -85,8 +85,9 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if !isBoard, let why = impersonation(company: company, applyLink: r.url) {
         return (nil, "possible scam: " + why)
     }
-    let trusted = st.trustCompanies.contains { $0.trimmed.lowercased() == company.trimmed.lowercased() && !company.isEmpty }
-    if company.trimmed.isEmpty { return (nil, "possible scam: missing employer name") }
+    let normalizedEmployer = company.trimmed.lowercased()
+    if normalizedEmployer.isEmpty { return (nil, "possible scam: missing employer name") }
+    let trusted = sc.trustedEmployerNames.contains(normalizedEmployer)
     if let why = unsafeApplicationLink(r.url) { return (nil, "possible scam: " + why) }
     // One scam check supplies warnings and filtering for all feed sources.
     let scam = scamScore(title: r.title, desc: r.desc, company: company, pay: pay, category: cat)
@@ -256,8 +257,7 @@ public final class Scanner: @unchecked Sendable {
         // Job boards start first (they take longest), then companies, 32 at a time.
         // Companies that found jobs last time go before the rest so results show up sooner.
         // Companies whose site failed last time go last, so they don't hold up the rest.
-        func rank(_ c: Company) -> Int { c.lastStatus == "error" ? 2 : c.lastFound > 0 ? 0 : 1 }
-        let ordered = comps.sorted { rank($0) < rank($1) }
+        let ordered = prioritizedEmployers(comps)
         let work: [Either] = boards.map { .board($0) } + ordered.map { .company($0) }
         let limit = st.searchSpeed == "gentle" ? 16 : st.searchSpeed == "fast" ? 64 : 40
         await parallel(limit, work.count) { [self] i in
@@ -544,6 +544,20 @@ public final class Scanner: @unchecked Sendable {
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
+}
+
+/// Stable linear-time equivalent of sorting employers by previous search outcome.
+func prioritizedEmployers(_ companies: [Company]) -> [Company] {
+    var successful: [Company] = [], ordinary: [Company] = [], failed: [Company] = []
+    for company in companies {
+        if company.lastStatus == "error" { failed.append(company) }
+        else if company.lastFound > 0 { successful.append(company) }
+        else { ordinary.append(company) }
+    }
+    successful.reserveCapacity(companies.count)
+    successful.append(contentsOf: ordinary)
+    successful.append(contentsOf: failed)
+    return successful
 }
 
 /// Automatic discoveries can be paused reversibly. Manual company records are retained.

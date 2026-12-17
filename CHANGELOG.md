@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.63 — Dec 16, 2026
+- Prepare general and local query terms and trusted employer names once per search.
+- Stop composing employer queries once their request limit is reached.
+- Prioritize employers using stable linear-time partitioning instead of sorting the full company list.
+- Add query preparation regression coverage; native validation and measured speedup pending.
+
 ## 2.5.62 — Dec 16, 2026
 - Move cache maintenance off the main actor at startup so cache cleanup no longer blocks the interface or automatic search scheduling.
 - Avoid publishing identical company/result arrays and favorite sets on reload, including empty arrays.

@@ -41,6 +41,9 @@ public final class ScanContext: @unchecked Sendable {
     let selectedStates: Set<String>
     let advancedFilters: AdvancedSearchFilters
     let words: [String]
+    private let generalTerms: [String]
+    private let localTerms: [String]
+    let trustedEmployerNames: Set<String>
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
     let matchAllPosting: Bool
@@ -51,6 +54,7 @@ public final class ScanContext: @unchecked Sendable {
         workModes = st.workModes
         selectedStates = st.searchStates
         advancedFilters = AdvancedSearchFilters(st)
+        trustedEmployerNames = Set(st.trustCompanies.map { $0.trimmed.lowercased() })
         let orderedStates = prioritizedSearchStates(st, now: now)
         // Give distinct states a chance before spending more requests on aliases.
         searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
@@ -83,27 +87,29 @@ public final class ScanContext: @unchecked Sendable {
             }
         }
         var seen = Set<String>()
-        words = ordered.filter { seen.insert($0.lowercased()).inserted }
+        let roleWords = ordered.filter { seen.insert($0.lowercased()).inserted }
+        words = roleWords
+        var arrangements: [String] = []
+        if st.workModes.contains(.remote) { arrangements.append("remote") }
+        if st.workModes.contains(.hybrid) { arrangements.append("hybrid") }
+        if st.workModes.contains(.office) { arrangements.append("on-site") }
+        var generalSeen = Set<String>()
+        generalTerms = (arrangements + roleWords + (st.workModes.contains(.remote) ? ["work from home"] : []))
+            .filter { generalSeen.insert($0.lowercased()).inserted }
+        let generic = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
+        localTerms = roleWords.filter { !generic.contains($0.lowercased()) }
     }
 
     func terms(_ max: Int) -> [String] {
         guard max > 0 else { return [] }
-        var arrangements: [String] = []
-        if workModes.contains(.remote) { arrangements.append("remote") }
-        if workModes.contains(.hybrid) { arrangements.append("hybrid") }
-        if workModes.contains(.office) { arrangements.append("on-site") }
-        var seen = Set<String>()
-        return Array((arrangements + words + (workModes.contains(.remote) ? ["work from home"] : []))
-            .filter { seen.insert($0.lowercased()).inserted }.prefix(max))
+        return Array(generalTerms.prefix(max))
     }
 
     /// Keyword-only terms for boards that already apply a geographic filter.
     /// Do not spend local search slots on generic arrangement labels.
     func localBoardTerms(_ max: Int) -> [String] {
         guard max > 0 else { return [] }
-        let arrangements = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
-        let filtered = words.filter { !arrangements.contains($0.lowercased()) }
-        return Array(filtered.prefix(max))
+        return Array(localTerms.prefix(max))
     }
 
     /// Employer APIs often have no separate state filter. Supplement ordinary
@@ -115,21 +121,22 @@ public final class ScanContext: @unchecked Sendable {
         // Interleave geography with role queries rather than spending a large
         // consecutive block of the request budget on location-only searches.
         let stateBudget = Swift.max(2, max / 3)
-        let stateTerms = Array(searchStateTerms.prefix(stateBudget))
+        let stateTerms = searchStateTerms.prefix(stateBudget)
         var merged: [String] = []
         var seen = Set<String>()
         func append(_ term: String) {
             if !term.isEmpty && seen.insert(term.lowercased()).inserted { merged.append(term) }
         }
-        let roleTerms = localBoardTerms(max)
         // The leading role term (including custom terms) must survive even
         // when all three work arrangements are selected.
-        if let first = roleTerms.first { append(first) }
+        if let first = localTerms.first { append(first) }
         let initial = min(3, general.count)
         for term in general.prefix(initial) { append(term) }
         var nextRole = initial
         for state in stateTerms {
+            if merged.count >= max { break }
             append(state)
+            if merged.count >= max { break }
             while nextRole < general.count {
                 let count = merged.count
                 append(general[nextRole])
@@ -137,7 +144,10 @@ public final class ScanContext: @unchecked Sendable {
                 if merged.count > count { break }
             }
         }
-        for term in general.dropFirst(nextRole) { append(term) }
+        for term in general.dropFirst(nextRole) {
+            if merged.count >= max { break }
+            append(term)
+        }
         return Array(merged.prefix(max))
     }
 

@@ -4,6 +4,24 @@ import XCTest
 final class FilterTests: XCTestCase {
     override func setUp() { Home.set("GA") }
 
+    func testPreparedSearchTermsAndTrustNames() {
+        var settings = Settings()
+        settings.extraKeywords = ["Remote", "customer service", "REMOTE", "work from home"]
+        settings.workModes = [.remote, .hybrid]
+        settings.trustCompanies = ["  Example Employer  ", "EXAMPLE EMPLOYER"]
+        let context = ScanContext(settings: settings)
+        var seen = Set<String>()
+        let expected = (["remote", "hybrid"] + context.words + ["work from home"])
+            .filter { seen.insert($0.lowercased()).inserted }
+        let excluded = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
+        for limit in [0, 1, 4, 16, 1000] {
+            XCTAssertEqual(context.terms(limit), Array(expected.prefix(limit)))
+            XCTAssertEqual(context.localBoardTerms(limit), Array(context.words.filter { !excluded.contains($0.lowercased()) }.prefix(limit)))
+            XCTAssertLessThanOrEqual(context.employerTerms(limit).count, limit)
+        }
+        XCTAssertEqual(context.trustedEmployerNames, Set(["example employer"]))
+    }
+
     func testLiteralKeywordPunctuationAndFlexibleSeparators() {
         let skills = wordsRegex(["C++", "C#", ".NET", "customer service", "claims-processing"])
         XCTAssertTrue(skills?.matches("C++ Developer") == true)
