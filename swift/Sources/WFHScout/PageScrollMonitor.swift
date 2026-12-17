@@ -36,12 +36,14 @@ final class PageScrollProbe: NSView {
     private var monitor: Any?
     private var intent = PageHeaderScrollIntent()
     private var pull = PullSearchIntent()
+    private weak var pullScrollView: NSScrollView?
     var pullEnabled = false
     var onPull: ((Double) -> Void)?
     var onRefresh: (() -> Void)?
 
     private func cancelPull() {
         if pull.active { pull.cancel(); onPull?(0) }
+        pullScrollView = nil
     }
 
     // A background probe must not intercept clicks, drags or scrolling.
@@ -62,6 +64,7 @@ final class PageScrollProbe: NSView {
         monitor = nil
         intent.reset()
         pull.cancel()
+        pullScrollView = nil
     }
 
     private func observe(_ event: NSEvent) {
@@ -96,17 +99,21 @@ final class PageScrollProbe: NSView {
                     ? visible.minY <= document.bounds.minY + 3
                     : visible.maxY >= document.bounds.maxY - 3
                 cancelPull()
-                pull.begin(atTop: atTop)
+                pull.begin(atTop: atTop, timestamp: event.timestamp)
+                if pull.active { pullScrollView = scroll }
             }
+            if pull.active && pullScrollView !== scroll { cancelPull() }
             if event.phase.contains(.cancelled) {
                 cancelPull()
             } else if event.phase.contains(.ended) {
                 let shouldRefresh = pull.release()
+                pullScrollView = nil
                 onPull?(0)
                 if shouldRefresh { onRefresh?() }
             } else if pull.active && (event.phase.contains(.began) || event.phase.contains(.changed)) {
                 onPull?(pull.update(vertical: Double(event.scrollingDeltaY),
-                                    horizontal: Double(event.scrollingDeltaX)))
+                                    horizontal: Double(event.scrollingDeltaX),
+                                    timestamp: event.timestamp))
             }
         } else {
             cancelPull()

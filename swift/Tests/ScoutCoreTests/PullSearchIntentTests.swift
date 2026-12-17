@@ -4,45 +4,71 @@ import XCTest
 final class PullSearchIntentTests: XCTestCase {
     func testShortPullDoesNotSearch() {
         var pull = PullSearchIntent()
-        pull.begin(atTop: true)
-        XCTAssertEqual(pull.update(vertical: 20, horizontal: 0), 0)
-        XCTAssertGreaterThan(pull.update(vertical: 60, horizontal: 0), 0)
-        XCTAssertLessThan(pull.update(vertical: 100, horizontal: 0), 1)
+        pull.begin(atTop: true, timestamp: 0)
+        XCTAssertEqual(pull.update(vertical: 100, horizontal: 0, timestamp: 0.1), 0)
+        XCTAssertGreaterThan(pull.update(vertical: 30, horizontal: 0, timestamp: 0.2), 0)
+        XCTAssertLessThan(pull.update(vertical: 190, horizontal: 0, timestamp: 0.4), 1)
         XCTAssertFalse(pull.release())
     }
 
-    func testLongPullSearchesOnlyOnceOnRelease() {
+    func testDeliberatePullSearchesOnlyOnceOnRelease() {
         var pull = PullSearchIntent()
-        pull.begin(atTop: true)
-        XCTAssertLessThan(pull.update(vertical: 319, horizontal: 0), 1)
-        XCTAssertEqual(pull.update(vertical: 1, horizontal: 0), 1)
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...4 {
+            XCTAssertLessThan(pull.update(vertical: 125, horizontal: 0, timestamp: Double(i) * 0.1), 1)
+        }
+        XCTAssertEqual(pull.update(vertical: 20, horizontal: 0, timestamp: 0.5), 1)
         XCTAssertTrue(pull.release())
+        XCTAssertFalse(pull.release())
+    }
+
+    func testFastFlickCannotSearch() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...4 {
+            XCTAssertLessThan(pull.update(vertical: 150, horizontal: 0, timestamp: Double(i) * 0.02), 1)
+        }
+        XCTAssertFalse(pull.release())
+        pull.begin(atTop: true, timestamp: 0)
+        XCTAssertLessThan(pull.update(vertical: 1000, horizontal: 0, timestamp: 0.5), 1)
         XCTAssertFalse(pull.release())
     }
 
     func testCannotArmWhenGestureBeginsAwayFromTop() {
         var pull = PullSearchIntent()
-        pull.begin(atTop: false)
-        XCTAssertEqual(pull.update(vertical: 500, horizontal: 0), 0)
+        pull.begin(atTop: false, timestamp: 0)
+        XCTAssertEqual(pull.update(vertical: 800, horizontal: 0, timestamp: 0.5), 0)
+        XCTAssertFalse(pull.release())
+    }
+
+    func testScrollIntoListCannotBecomePull() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        XCTAssertEqual(pull.update(vertical: -10, horizontal: 0, timestamp: 0.1), 0)
+        for i in 1...5 {
+            XCTAssertEqual(pull.update(vertical: 200, horizontal: 0, timestamp: Double(i) * 0.1), 0)
+        }
         XCTAssertFalse(pull.release())
     }
 
     func testReversalAndHorizontalCancellation() {
         var pull = PullSearchIntent()
-        pull.begin(atTop: true)
-        XCTAssertEqual(pull.update(vertical: 350, horizontal: 0), 1)
-        XCTAssertLessThan(pull.update(vertical: -10, horizontal: 0), 1)
+        func arm() {
+            pull.begin(atTop: true, timestamp: 0)
+            for i in 1...4 { _ = pull.update(vertical: 140, horizontal: 0, timestamp: Double(i) * 0.1) }
+        }
+        arm()
+        XCTAssertLessThan(pull.update(vertical: -10, horizontal: 0, timestamp: 0.5), 1)
         XCTAssertFalse(pull.release())
-        pull.begin(atTop: true)
-        _ = pull.update(vertical: 350, horizontal: 0)
-        XCTAssertEqual(pull.update(vertical: 1, horizontal: 50), 0)
+        arm()
+        XCTAssertEqual(pull.update(vertical: 1, horizontal: 50, timestamp: 0.5), 0)
         XCTAssertFalse(pull.release())
     }
 
     func testCancelledGestureCannotSearch() {
         var pull = PullSearchIntent()
-        pull.begin(atTop: true)
-        _ = pull.update(vertical: 350, horizontal: 0)
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...4 { _ = pull.update(vertical: 140, horizontal: 0, timestamp: Double(i) * 0.1) }
         pull.cancel()
         XCTAssertFalse(pull.release())
     }

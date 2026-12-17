@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.69 — Dec 16, 2026
+- Make pull-to-search less sensitive: increase precise scroll threshold from 320 to 520 and feedback threshold from 64 to 120.
+- Require a deliberate gesture of at least 350 ms and four positive scroll events; a quick flick cannot trigger search.
+- Cancel gestures that first scroll into the list or cross into another scroll view. Keep the release-to-search indicator and existing mouse/momentum exclusions.
+- Expand gesture regression coverage. Native trackpad validation pending.
+
 ## 2.5.68 — Dec 16, 2026
 - Expand automatic search intervals and daily scheduling to all half-hour times; retain existing custom schedules.
 - Show the last search time and expand notification rating thresholds and daily goal reminder hours.

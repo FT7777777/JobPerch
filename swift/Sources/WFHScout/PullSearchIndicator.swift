@@ -23,7 +23,7 @@ struct PullSearchIndicator: View {
                     .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.62), value: armed)
             }
             .frame(width: 31, height: 31)
-            Text(armed ? "Release to search" : "Pull down to search")
+            Text(armed ? "Release to search" : "Keep pulling to search")
                 .font(.sCallout.weight(armed ? .semibold : .medium))
                 .foregroundStyle(armed ? Color.primary : Color.secondary)
         }
