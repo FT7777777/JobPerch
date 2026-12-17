@@ -338,8 +338,8 @@ func workdayNextQueries(_ queries: [String], full: Set<String>) -> [String] {
         progress(p["title"].string)
         guard let d = try? await Net.cachedJSON(api + path, headers: ["Accept": "application/json"]) else { return }
         let info = d["jobPostingInfo"]
-        var loc = (info["location"].string + "; " + info["additionalLocations"].array.map { $0.string }.joined(separator: "; ")).trimmed
-        if loc == ";" || loc.isEmpty { loc = p["locationsText"].string }
+        var loc = combinedPostingLocations(info["location"].string, info["additionalLocations"].array.map { $0.string })
+        if loc.isEmpty { loc = p["locationsText"].string }
         let desc = stripHTML(info["jobDescription"].string)
         var posted = postedOn
         if posted == nil { posted = parseAnyTime(info["startDate"].string) }
