@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.80 — Dec 16, 2026
+- Cache accepted and rejected title classifications per search, up to 8192 distinct titles, avoiding repeated regular-expression checks for recurring titles.
+- Precompute the latest permitted posting date; avoid sorting state matches or allocating a filtered array to count new jobs.
+- Preserve exact title classification, per-search settings isolation and existing eligibility and safety checks.
+- Add cache capacity, negative result and settings isolation regression tests. Native benchmarks pending.
+
 ## 2.5.79 — Dec 16, 2026
 - Compile job-board field paths once per source; use direct JSON traversal for fields without wildcards and avoid duplicate application URL extraction.
 - Reuse successful exact-URL application-link resolutions within a scan using a bounded cache; do not cache failures or bypass per-job safety checks.

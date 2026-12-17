@@ -75,7 +75,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
             .filter { !titleExcludesHome(r.title, state: $0) }
         matching = eligible.intersection(sc.selectedStates)
     }
-    guard let matched = matching.sorted().first else { return (nil, "not open to your state") }
+    guard let matched = matching.min() else { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
     let scope = eligibilityScope(eligible, selected: sc.selectedStates, mode: mode)
     if mode != .remote && statesIn(loc).isEmpty { loc = matching.sorted().map { Home.nameOf($0) }.joined(separator: ", ") + " (from posting)" }
@@ -503,7 +503,7 @@ public final class Scanner: @unchecked Sendable {
                 final = mergePartialResults(final, previous: retained, rejected: rejected)
             }
             final = rankedSearchResults(final)
-            newCount = final.filter(\.isNew).count
+            newCount = final.reduce(into: 0) { if $1.isNew { $0 += 1 } }
             results = final
             state.lastScan = started
             if !stopped && !problemsOnly { state.lastSearchKey = searchKey(st) }

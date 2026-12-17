@@ -47,6 +47,8 @@ public final class ScanContext: @unchecked Sendable {
     private let arrangementTerms: Set<String>
     let trustedEmployerNames: Set<String>
     let directLinks = DirectLinkMemo()
+    private let titleMemo = TitleCategoryMemo()
+    private let latestPosting: Date
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
     let matchAllPosting: Bool
@@ -62,6 +64,7 @@ public final class ScanContext: @unchecked Sendable {
         // Give distinct states a chance before spending more requests on aliases.
         searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
         self.now = now
+        latestPosting = now.addingTimeInterval(2 * 86400)
         let selectedCats = Set(st.categories)
         cats = selectedCats
         cutoff = (st.days >= 365 || st.days <= 0) ? nil : Calendar.current.date(byAdding: .day, value: -st.days, to: now)
@@ -189,6 +192,10 @@ public final class ScanContext: @unchecked Sendable {
 
     /// A title's job type using the built-in rules plus your own words.
     func category(_ t: String) -> String? {
+        titleMemo.value(for: t) { classifyTitle(t) }
+    }
+
+    private func classifyTitle(_ t: String) -> String? {
         let normalized = normalizedCategoryTitle(t)
         if let ex = exclude, ex.matches(t) || (normalized != t && ex.matches(normalized)) { return nil }
         guard titleAllowedForSearch(normalized, includeSenior: senior) else { return nil }
@@ -247,9 +254,36 @@ public final class ScanContext: @unchecked Sendable {
     func recent(_ d: Date?) -> Bool {
         guard let d else { return true }
         // Tolerate time-zone and feed clock differences, but not impossible future postings.
-        guard d <= now.addingTimeInterval(2 * 86400) else { return false }
+        guard d <= latestPosting else { return false }
         guard let cutoff else { return true }
         return d >= cutoff
+    }
+}
+
+/// A bounded, per-search title cache. Both accepted and rejected titles are
+/// deterministic under a ScanContext's immutable settings. Compute misses
+/// outside the lock, so unrelated titles never block on regular expressions.
+final class TitleCategoryMemo: @unchecked Sendable {
+    private enum Entry { case match(String), rejected }
+    private let lock = NSLock()
+    private var entries: [String: Entry] = [:]
+    private let capacity: Int
+    init(capacity: Int = 8192) { self.capacity = max(0, capacity) }
+
+    func value(for title: String, compute: () -> String?) -> String? {
+        if let entry = lock.withLock({ entries[title] }) {
+            switch entry {
+            case .match(let category): return category
+            case .rejected: return nil
+            }
+        }
+        let result = compute()
+        lock.withLock {
+            if entries.count < capacity {
+                entries[title] = result.map { .match($0) } ?? .rejected
+            }
+        }
+        return result
     }
 }
 

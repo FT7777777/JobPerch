@@ -361,6 +361,30 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(ScanContext(settings: settings).category("Patient Access / Customer‑Service Representative"))
     }
 
+    func testTitleCategoryMemoCachesMatchesAndRejections() {
+        let memo = TitleCategoryMemo(capacity: 2)
+        var calls = 0
+        for _ in 0..<10 {
+            XCTAssertEqual(memo.value(for: "Support Agent") { calls += 1; return Cat.service }, Cat.service)
+            XCTAssertNil(memo.value(for: "Unmatched Role") { calls += 1; return nil })
+        }
+        XCTAssertEqual(calls, 2)
+        XCTAssertEqual(memo.value(for: "Another Role") { calls += 1; return Cat.data }, Cat.data)
+        XCTAssertEqual(memo.value(for: "Another Role") { calls += 1; return Cat.data }, Cat.data)
+        XCTAssertEqual(calls, 4)
+    }
+
+    func testTitleCacheRemainsSpecificToSearchSettings() {
+        var settings = Settings()
+        settings.categories = [Cat.service]
+        let first = ScanContext(settings: settings)
+        XCTAssertEqual(first.category("Customer Service Representative"), Cat.service)
+        settings.excludeWords = ["customer service"]
+        let second = ScanContext(settings: settings)
+        XCTAssertNil(second.category("Customer Service Representative"))
+        XCTAssertEqual(first.category("Customer Service Representative"), Cat.service)
+    }
+
     func testAdditionalCommonTitleAliases() {
         XCTAssertEqual(categorize("Switchboard Operator"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Resolutions Specialist"), Cat.service)
