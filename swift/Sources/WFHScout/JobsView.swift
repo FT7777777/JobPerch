@@ -240,10 +240,90 @@ struct ProgressCard: View {
                 .help("Select only the call and contact center category; custom keywords and other search parameters remain unchanged.")
                 Spacer()
             }.disabled(p.running)
+            JobTypeSearchPicker().disabled(p.running)
             AdvancedSearchParameters().disabled(p.running)
         }
         .padding(18).modernPanel(tint: .blue)
         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
+    }
+}
+
+/// Shared picker for the actual next-search occupation selection.
+private struct JobTypeSearchPicker: View {
+    @Environment(AppModel.self) private var model
+    @State private var expanded = false
+    @State private var query = ""
+    @State private var selectedOnly = false
+
+    private func apply(_ types: [String], enabled: Bool) {
+        var s = model.settings
+        s.categories = Categories.updatingSelection(s.categories, categories: types, enabled: enabled)
+        model.settings = s
+    }
+
+    private func replace(_ types: [String]) {
+        var s = model.settings
+        s.categories = types
+        model.settings = s
+    }
+
+    var body: some View {
+        let selected = Set(model.settings.categories)
+        let matches = Categories.matchingSearchCategories(query)
+        let visible = selectedOnly ? matches.filter { selected.contains($0) } : matches
+        let visibleSet = Set(visible)
+        let count = Categories.all.filter { selected.contains($0) }.count
+        DisclosureGroup(isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 10) {
+                TextField("Find job types or keywords (e.g. call center, payroll)", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                HStack {
+                    Toggle("Selected only", isOn: $selectedOnly).toggleStyle(.checkbox)
+                    Spacer()
+                    Button("Select all") { apply(Categories.all, enabled: true) }
+                    Button("Clear all") { apply(Categories.all, enabled: false) }
+                    Button("Defaults") { replace(Categories.defaults) }
+                }.buttonStyle(.link)
+                HStack {
+                    Button("Select visible") { apply(visible, enabled: true) }
+                    Button("Clear visible") { apply(visible, enabled: false) }
+                    Spacer()
+                    Text("\(visible.count) matching types").font(.sCaption).foregroundStyle(.secondary)
+                }.buttonStyle(.link).disabled(visible.isEmpty)
+                if visible.isEmpty {
+                    Text("No matching job types. Clear the category search or change Selected only.")
+                        .font(.sCaption).foregroundStyle(.secondary)
+                }
+                ForEach(Categories.searchGroups.map(\.name), id: \.self) { groupName in
+                    if let group = Categories.searchGroups.first(where: { $0.name == groupName }) {
+                        let types = group.categories.filter { visibleSet.contains($0) }
+                        if !types.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(groupName).font(.sHeadline)
+                                    Spacer()
+                                    Text("\(types.filter { selected.contains($0) }.count)/\(types.count)").font(.sCaption)
+                                    Button("All") { apply(types, enabled: true) }
+                                    Button("None") { apply(types, enabled: false) }
+                                }.buttonStyle(.link)
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), alignment: .leading)], alignment: .leading, spacing: 6) {
+                                    ForEach(types, id: \.self) { type in
+                                        Toggle(isOn: Binding(get: { model.settings.categories.contains(type) }, set: { apply([type], enabled: $0) })) {
+                                            Label(type, systemImage: categoryIcon(type))
+                                        }.toggleStyle(.checkbox)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(count == 0 ? "No occupational categories selected. Only custom title keywords can match, if configured." : "Selections apply to the next search across your chosen work arrangements and states.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+            }.padding(.top, 8)
+        } label: {
+            Label("Job types · \(count) of \(Categories.all.count) selected", systemImage: "briefcase.fill")
+                .font(.sHeadline)
+        }
     }
 }
 
@@ -258,6 +338,29 @@ private struct AdvancedSearchParameters: View {
             settings[keyPath: key] = value
             model.settings = settings
         })
+    }
+
+    private func choices(_ title: String, values: [String], key: WritableKeyPath<ScoutSettings, [String]>, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(title).font(.sHeadline)
+                Spacer()
+                Button("Any") { binding(key).wrappedValue = [] }.buttonStyle(.link)
+            }
+            Text(detail).font(.sCaption).foregroundStyle(.secondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], alignment: .leading, spacing: 6) {
+                ForEach(values, id: \.self) { value in
+                    Toggle(value, isOn: Binding(get: { model.settings[keyPath: key].contains(value) }, set: { on in
+                        var settings = model.settings
+                        var items = settings[keyPath: key]
+                        if on && !items.contains(value) { items.append(value) }
+                        if !on { items.removeAll { $0 == value } }
+                        settings[keyPath: key] = items
+                        model.settings = settings
+                    })).toggleStyle(.checkbox)
+                }
+            }
+        }
     }
 
     var body: some View {
@@ -298,12 +401,32 @@ private struct AdvancedSearchParameters: View {
                     .textFieldStyle(.roundedBorder)
                 Text("Separate phrases with commas or semicolons. Filters apply to the next search and check the title and available description. Matching is literal, not a guarantee of eligibility.")
                     .font(.sCaption).foregroundStyle(.secondary)
+                Divider()
+                choices("Employment type", values: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Not stated"], key: \.searchEmploymentTypes, detail: "Match any selected type; none selected means any.")
+                choices("Required benefits", values: ["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training", "Tuition help", "Sign-on bonus", "Bonuses", "Home office stipend", "Paid weekly", "Parental leave", "Employee perks"], key: \.searchRequiredBenefits, detail: "Require all selected benefits to be mentioned.")
+                choices("Schedule", values: ["Monday–Friday", "Day shift", "Evening shift", "Night shift", "Overnight shift", "Swing shift", "Flexible schedule", "Weekends", "Rotating shifts", "On call"], key: \.searchSchedules, detail: "Match any selected schedule mentioned in the listing.")
+                Toggle("Entry-level or no experience stated", isOn: binding(\.searchEntryLevelOnly))
+                Toggle("Employer-provided equipment stated", isOn: binding(\.searchEquipmentProvided))
+                Toggle("Hide remote jobs mentioning in-person attendance", isOn: binding(\.searchNoInPerson))
+                HStack {
+                    Text("Minimum hourly pay")
+                    Slider(value: binding(\.minPayHourly), in: 0...100, step: 1)
+                    Text(model.settings.minPayHourly == 0 ? "Any" : "$\(Int(model.settings.minPayHourly))/hr").monospacedDigit()
+                }
+                Text("Strict filters may omit legitimate jobs that don't mention a selected benefit or schedule. Check the original posting.")
+                    .font(.sCaption).foregroundStyle(.secondary)
                 Button("Clear additional posting filters") {
                     var s = model.settings
                     s.requirePostingDate = false
                     s.requiredPostingPhrases = ""
                     s.excludedPostingPhrases = ""
                     s.matchAllPostingPhrases = true
+                    s.searchEmploymentTypes = []
+                    s.searchRequiredBenefits = []
+                    s.searchSchedules = []
+                    s.searchEntryLevelOnly = false
+                    s.searchEquipmentProvided = false
+                    s.searchNoInPerson = false
                     model.settings = s
                 }.buttonStyle(.borderless)
             }.padding(.top, 8)
@@ -792,23 +915,7 @@ struct FiltersPanel: View {
             Picker("Posted within", selection: model.binding(\.days)) {
                 Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
             }
-            LabeledContent("Job types") {
-                VStack(alignment: .leading) {
-                    HStack {
-                        Button("Select all") { var x = s; x.categories = Categories.all; model.settings = x }
-                        Button("Clear") { var x = s; x.categories = []; model.settings = x }
-                    }.buttonStyle(.link)
-                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading) {
-                        ForEach(Categories.all, id: \.self) { c in
-                            Toggle(isOn: Binding(get: { s.categories.contains(c) }, set: { on in
-                                var x = model.settings
-                                if on { x.categories.append(c) } else { x.categories.removeAll { $0 == c } }
-                                model.settings = x
-                            })) { Label(c, systemImage: categoryIcon(c)) }.toggleStyle(.checkbox)
-                        }
-                    }
-                }
-            }
+            JobTypeSearchPicker().disabled(model.searching)
             Toggle("Include senior and manager roles", isOn: model.binding(\.includeSenior))
             Toggle("Only jobs that list pay", isOn: model.binding(\.requirePay))
             Toggle("Hide jobs that need a degree", isOn: model.binding(\.hideDegreeRequired))
