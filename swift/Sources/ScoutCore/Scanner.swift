@@ -48,27 +48,21 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
     r.desc = Rx.prepare(r.desc)
     guard let mode = postingMode(r), st.workModes.contains(mode) else { return (nil, "not open to your state") }
-    let scope: String
+    let matching: Set<String>
+    let eligible: Set<String>
     if mode == .remote {
-        guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace, state: st.homeState) else { return (nil, "not open to your state") }
-        let exceptions = nationwideExcludedStates(r.desc) ?? []
-        guard !exceptions.contains(st.homeState) else { return (nil, "not open to your state") }
-        if let eligible = explicitEligibleStates(r.desc) {
-            let allowed = eligible.subtracting(exceptions)
-            guard allowed.contains(st.homeState) else { return (nil, "not open to your state") }
-            // An explicit location restriction must not be widened by a description list.
-            scope = region == "US-wide" ? (allowed.count == 1 ? st.searchStateName : "\(allowed.count) eligible states (incl. \(st.homeState))") : region
-        } else if region == "US-wide" && !exceptions.isEmpty {
-            scope = "US remote with state exceptions (incl. \(st.homeState))"
-        } else { scope = region }
+        eligible = Set(eligibleRemoteStateCodes(location: loc, workplace: r.workplace, title: r.title, description: r.desc))
+        matching = eligible.intersection(st.searchStates)
     } else {
-        guard localPostingStates(location: loc, title: r.title, description: r.desc).contains(st.homeState) else { return (nil, "not open to your state") }
-        if statesIn(loc).isEmpty { loc = st.searchStateName + " (from posting)" }
-        scope = st.searchStateName
+        eligible = localPostingStates(location: loc, title: r.title, description: r.desc)
+            .subtracting(hiringExcludedStates(r.desc))
+            .filter { !titleExcludesHome(r.title, state: $0) }
+        matching = eligible.intersection(st.searchStates)
     }
-    if titleExcludesHome(r.title, state: st.homeState) { return (nil, "not open to your state") }
+    guard let matched = matching.sorted().first else { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
-    if excludesHomeState(r.desc, state: st.homeState) { return (nil, "not open to your state") }
+    let scope = eligibilityScope(eligible, selected: st.searchStates, mode: mode)
+    if mode != .remote && statesIn(loc).isEmpty { loc = matching.sorted().map { Home.nameOf($0) }.joined(separator: ", ") + " (from posting)" }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
@@ -92,12 +86,10 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if loc.isEmpty { loc = "Remote" }
     var j = Job(id: r.id, title: r.title.trimmed, company: company)
     j.workMode = mode
-    if mode == .remote && (scope != "US-wide" || reStateLimit.matches(r.desc) || !statesIn(r.title).isEmpty) {
-        j.eligibleStateCodes = eligibleRemoteStateCodes(location: loc, workplace: r.workplace, title: r.title, description: r.desc)
-    }
+    j.eligibleStateCodes = eligible.sorted()
     j.scamPts = scam.score
-    j.saved = saved; j.category = cat; j.location = shortLocation(loc, state: st.homeState); j.scope = scope; j.pay = pay
-    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: st.homeState), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
+    j.saved = saved; j.category = cat; j.location = shortLocation(loc, state: matched); j.scope = scope; j.pay = pay
+    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: matched), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
     j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc); j.closes = closingDate(r.desc); j.asks = requirementItems(r.desc)
     if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
@@ -596,7 +588,7 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 
 /// The settings that decide which jobs a search keeps. When they change, every company is checked again.
 func searchKey(_ s: Settings) -> String {
-    [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.homeState, "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
+    [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
      s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"].joined(separator: "|")
 }
 
