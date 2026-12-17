@@ -1,7 +1,7 @@
 {
- "version": "2.5.93",
- "notes": "Open Search shortcuts above the job list to pin search text on your device, reuse it later, unpin it or restore your previous query. Other filters stay in place. Choose from eight presets for the current results, including new jobs with pay, remote roles at $20/hour or more and jobs closing this week. Presets exclude known expired deadlines. See the result count and active search text on iPhone and iPad. Clear search and minimum match together when the filtered list is empty.",
+ "version": "2.5.94",
+ "notes": "Pull down less to search on Mac. The default starts showing feedback sooner and arms after 0.52 seconds of sustained movement once the distance threshold is reached. Pull down on the iPhone or iPad Jobs list to repeat a search with saved options. Turn this off in Search options. Reuse state eligibility checks across Mac list filters and sorting. Refresh eligibility and search text together when listings or selected states change. Select multiple states on iPhone and iPad, search by name or abbreviation, and choose a primary state. Job details now show the posting’s location scope. Add regression tests for changes to listings, duplicate job IDs, excluded states and saved state selections.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "ac2ef95aabf479a48b399ba98908557eb9502e17a95551653564d5533a467868",
+ "sha256": "919fc52f506d1343670fe33d6eecae5a3ee6cbb890c656d235a7c15dac7f1ee3",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
