@@ -68,16 +68,16 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     let eligible: Set<String>
     if mode == .remote {
         eligible = Set(eligibleRemoteStateCodes(location: loc, workplace: r.workplace, title: r.title, description: r.desc))
-        matching = eligible.intersection(st.searchStates)
+        matching = eligible.intersection(sc.selectedStates)
     } else {
         eligible = localPostingStates(location: loc, title: r.title, description: r.desc)
             .subtracting(hiringExcludedStates(r.desc))
             .filter { !titleExcludesHome(r.title, state: $0) }
-        matching = eligible.intersection(st.searchStates)
+        matching = eligible.intersection(sc.selectedStates)
     }
     guard let matched = matching.sorted().first else { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
-    let scope = eligibilityScope(eligible, selected: st.searchStates, mode: mode)
+    let scope = eligibilityScope(eligible, selected: sc.selectedStates, mode: mode)
     if mode != .remote && statesIn(loc).isEmpty { loc = matching.sorted().map { Home.nameOf($0) }.joined(separator: ", ") + " (from posting)" }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
@@ -105,10 +105,16 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     j.eligibleStateCodes = eligible.sorted()
     j.scamPts = scam.score
     j.saved = saved; j.category = cat; j.location = shortLocation(loc, state: matched); j.scope = scope; j.pay = pay
-    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: matched), mode == .remote ? inPersonNote(r.desc) : ""].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
+    // Only analyze fields required for advanced filters before building display metadata.
+    j.jobType = jobTypeOf(r.title, r.desc)
+    if let reason = sc.advancedFilters.employmentReason(j.jobType) { return (nil, reason) }
+    j.reqs = jobRequirements(r.desc)
+    let attendance = mode == .remote ? inPersonNote(r.desc) : ""
+    j.note = attendance
+    if let reason = sc.advancedFilters.reason(j) { return (nil, reason) }
+    j.degree = degreeStatus(r.desc); j.note = [stateNote(r.desc, state: matched), attendance].filter { !$0.isEmpty }.joined(separator: ". "); j.posted = r.posted; j.url = r.url
     j.snippet = snippet(r.desc); j.payHourly = payHourly(pay); j.skills = findSkills(r.title + " " + r.desc)
-    j.jobType = jobTypeOf(r.title, r.desc); j.summary = summaryOf(j.snippet); j.reqs = jobRequirements(r.desc); j.closes = closingDate(r.desc); j.asks = requirementItems(r.desc)
-    if let reason = additionalSearchFilterReason(j, settings: st) { return (nil, reason) }
+    j.summary = summaryOf(j.snippet); j.closes = closingDate(r.desc); j.asks = requirementItems(r.desc)
     if j.location.count > 140 { j.location = String(j.location.prefix(137)) + "…" }
     return (j, "")
 }
@@ -633,32 +639,58 @@ func cachedJobMatchesSearch(_ job: Job, sc: ScanContext, settings st: Settings) 
     }
     if st.requirePay && job.pay.isEmpty { return false }
     if belowMinimumPay(job.pay, minimum: st.minPayHourly) { return false }
-    return additionalSearchFilterReason(job, settings: st) == nil
+    return sc.advancedFilters.reason(job) == nil
+}
+
+/// Immutable search-wide filter sets; shared by every posting evaluation.
+struct AdvancedSearchFilters: Sendable {
+    let types: Set<String>
+    let benefits: Set<String>
+    let schedules: Set<String>
+    let entryLevel: Bool
+    let equipment: Bool
+    let noInPerson: Bool
+
+    init(_ settings: Settings) {
+        types = Set(settings.searchEmploymentTypes)
+        benefits = Set(settings.searchRequiredBenefits)
+        schedules = Set(settings.searchSchedules)
+        entryLevel = settings.searchEntryLevelOnly
+        equipment = settings.searchEquipmentProvided
+        noInPerson = settings.searchNoInPerson
+    }
+
+    func employmentReason(_ type: String) -> String? {
+        if !types.isEmpty && !types.contains(type.isEmpty ? "Not stated" : type) {
+            return "advanced filter: employment type"
+        }
+        return nil
+    }
+
+    func reason(_ job: Job) -> String? {
+        if let reason = employmentReason(job.jobType) { return reason }
+        if !benefits.isEmpty && !benefits.allSatisfy({ job.reqs.benefits.contains($0) }) {
+            return "advanced filter: required benefits not stated"
+        }
+        if !schedules.isEmpty && schedules.isDisjoint(with: job.reqs.schedule) {
+            return "advanced filter: selected schedule not stated"
+        }
+        if entryLevel && !job.reqs.experience.contains(where: { $0 == "Entry level" || $0 == "No experience needed" }) {
+            return "advanced filter: entry-level or no-experience wording not stated"
+        }
+        if equipment && !job.reqs.setup.contains("Equipment provided") {
+            return "advanced filter: employer-provided equipment not stated"
+        }
+        if noInPerson && job.workMode == .remote && job.note.contains("Some in-person time") {
+            return "advanced filter: in-person attendance"
+        }
+        return nil
+    }
 }
 
 /// These filters use normalized fields derived from the available full posting.
 func additionalSearchFilterReason(_ job: Job, settings: Settings) -> String? {
-    let types = Set(settings.searchEmploymentTypes)
-    if !types.isEmpty && !types.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) {
-        return "advanced filter: employment type"
-    }
-    if !Set(settings.searchRequiredBenefits).isSubset(of: Set(job.reqs.benefits)) {
-        return "advanced filter: required benefits not stated"
-    }
-    let schedules = Set(settings.searchSchedules)
-    if !schedules.isEmpty && schedules.isDisjoint(with: job.reqs.schedule) {
-        return "advanced filter: selected schedule not stated"
-    }
-    if settings.searchEntryLevelOnly && !job.reqs.experience.contains(where: { $0 == "Entry level" || $0 == "No experience needed" }) {
-        return "advanced filter: entry-level or no-experience wording not stated"
-    }
-    if settings.searchEquipmentProvided && !job.reqs.setup.contains("Equipment provided") {
-        return "advanced filter: employer-provided equipment not stated"
-    }
-    if settings.searchNoInPerson && job.workMode == .remote && job.note.contains("Some in-person time") {
-        return "advanced filter: in-person attendance"
-    }
-    return nil
+    AdvancedSearchFilters(settings).reason(job)
 }
 
 let cachedBoardNote = "Previously retrieved — source search incomplete; confirm availability"

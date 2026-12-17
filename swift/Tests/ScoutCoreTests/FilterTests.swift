@@ -125,6 +125,23 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(ScanContext(settings: settings).category("Warehouse Associate"))
     }
 
+    func testPreparedAdvancedFiltersPreserveReasonOrder() {
+        var settings = Settings()
+        settings.searchEmploymentTypes = ["Full-time"]
+        settings.searchRequiredBenefits = ["Health insurance", "Paid training"]
+        settings.searchSchedules = ["Day shift"]
+        let filters = AdvancedSearchFilters(settings)
+        var job = Job(id: "prepared", title: "Support", company: "Acme")
+        XCTAssertEqual(filters.reason(job), "advanced filter: employment type")
+        job.jobType = "Full-time"
+        XCTAssertEqual(filters.reason(job), "advanced filter: required benefits not stated")
+        job.reqs.benefits = ["Paid training", "Health insurance"]
+        XCTAssertEqual(filters.reason(job), "advanced filter: selected schedule not stated")
+        job.reqs.schedule = ["Day shift"]
+        XCTAssertNil(filters.reason(job))
+        XCTAssertNil(AdvancedSearchFilters(Settings()).reason(Job(id: "empty", title: "Support", company: "Acme")))
+    }
+
     func testStructuredAdvancedSearchFilters() throws {
         var settings = Settings()
         let original = searchKey(settings)

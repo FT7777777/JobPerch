@@ -43,6 +43,7 @@ enum Benchmark {
         time("posting: closedReason x3000") { for _ in 0..<3000 { _ = closedReason(pdesc) } }
         time("posting: parsePay x3000") { for _ in 0..<3000 { _ = parsePay(pdesc) } }
         time("posting: stateNote x3000") { for _ in 0..<3000 { _ = stateNote(pdesc) } }
+        time("posting: state name matching x3000") { for _ in 0..<3000 { _ = locationCheck("Atlanta, GA — Remote", remoteFlag: true) } }
         time("posting: inPersonNote x3000") { for _ in 0..<3000 { _ = inPersonNote(pdesc) } }
         time("posting: locationCheck x3000") { for _ in 0..<3000 { _ = locationCheck("Remote, US", remoteFlag: true) } }
         time("posting: summaryOf x3000") { let sn = snippet(desc); for _ in 0..<3000 { _ = summaryOf(sn) } }

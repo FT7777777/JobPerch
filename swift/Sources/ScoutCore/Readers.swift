@@ -38,6 +38,8 @@ public final class ScanContext: @unchecked Sendable {
     let senior: Bool
     let workModes: Set<WorkMode>
     let searchStateTerms: [String]
+    let selectedStates: Set<String>
+    let advancedFilters: AdvancedSearchFilters
     let words: [String]
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
@@ -47,6 +49,8 @@ public final class ScanContext: @unchecked Sendable {
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
         workModes = st.workModes
+        selectedStates = st.searchStates
+        advancedFilters = AdvancedSearchFilters(st)
         let orderedStates = prioritizedSearchStates(st, now: now)
         // Give distinct states a chance before spending more requests on aliases.
         searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates

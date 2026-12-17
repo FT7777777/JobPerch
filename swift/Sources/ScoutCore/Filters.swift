@@ -61,7 +61,7 @@ func statesIn(_ loc: String) -> Set<String> {
     if district { found.insert("DC") }
     let normalized = reDistrict.replace(loc, with: "District of Columbia")
     let low = normalized.lowercased()
-    for (name, re) in stateRes {
+    for (name, re) in stateRes where low.contains(name) {
         var text = low
         if name == "virginia" { text = text.replacingOccurrences(of: "west virginia", with: "") }
         if name == "washington" {
@@ -206,7 +206,7 @@ private func parseStateList(_ line: String) -> Set<String>? {
 /// Evaluate each state with the same location, title and description rules used
 /// for a new listing. Store the result before the display location is shortened.
 func eligibleRemoteStateCodes(location: String, workplace: String, title: String, description: String) -> [String] {
-    let all = Set(usStates.map(\.code))
+    let all = allEligibilityStateCodes
     let loc = location.trimmed
     let wp = workplace.lowercased()
     if ["hybrid", "onsite", "on-site", "on site"].contains(where: { wp.contains($0) }) || reHybrid.matches(loc) { return [] }
@@ -231,8 +231,8 @@ private let allEligibilityStateCodes = Set(usStates.map(\.code))
 
 /// Format the actual overlap with the active state selection.
 func eligibilityScope(_ eligible: Set<String>, selected: Set<String>, mode: WorkMode) -> String {
-    let matches = eligible.intersection(selected).sorted()
     if mode == .remote && eligible == allEligibilityStateCodes { return "US-wide" }
+    let matches = eligible.intersection(selected).sorted()
     if mode != .remote || eligible.count == 1 {
         return matches.map { Home.nameOf($0) }.joined(separator: ", ")
     }

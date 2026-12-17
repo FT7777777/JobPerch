@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.60 — Dec 16, 2026
+- Prepare state selections and advanced filter sets once per search instead of repeatedly allocating them for each listing.
+- Reject nonmatching employment types before parsing requirements, and reject other advanced-filter misses before building snippets, skills, summaries, degree status and application metadata.
+- Skip irrelevant state-name regexes and avoid repeated nationwide eligibility-set construction. Preserve existing scam screening and advanced-filter rejection order.
+- Add filter regression tests and state-matching benchmark instrumentation; native validation and measured speedup pending.
+
 ## 2.5.59 — Dec 16, 2026
 - Use bounded stable top-N ranking for recommendations, daily application plans and fresh jobs instead of sorting thousands of candidates for a few cards.
 - Return immediately for completed daily goals; avoid unnecessary ghost and effort checks where possible.
