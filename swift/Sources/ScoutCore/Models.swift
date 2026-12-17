@@ -84,7 +84,7 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         parts.scheme = "https"
         parts.host = host.lowercased()
         parts.fragment = nil
-        let tracking = Set(["source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "gclid", "fbclid", "gh_src", "ref"])
+        let tracking = Set(["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "gclid", "fbclid", "gh_src"])
         let items = (parts.queryItems ?? []).filter { !tracking.contains($0.name.lowercased()) }
         parts.queryItems = items.isEmpty ? nil : items.sorted {
             if $0.name != $1.name { return $0.name < $1.name }
