@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.51 — Dec 16, 2026
+- Add a Call / contact center quick toggle and a Call center only category shortcut beside the main search controls.
+- Expand recognition of explicit call-center and contact-center titles, including alternate spellings, telephone banking and call handling; prioritize those titles when the category is selected.
+- Retain the existing category identifier, saved preferences and all other search parameters. Add regression tests; native validation remains pending.
+
 ## 2.5.50 — Dec 16, 2026
 - Expand occupational categories from 41 to 61, adding 20 optional specialties across technology, business, healthcare, media, infrastructure, public service and recreation.
 - Add role recognition, employer search keywords and category icons for each specialty. Preserve earlier selected categories when the more specific category is not enabled.
