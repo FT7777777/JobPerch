@@ -23,7 +23,8 @@ func prioritizedCategoryNames(_ selected: Set<String>, now: Date) -> [String] {
     let primary = Array(ordered.prefix(4))
     let secondary = Array(ordered.dropFirst(4))
     let day = Int(floor(now.timeIntervalSince1970 / 86400))
-    let shift = (day % secondary.count + secondary.count) % secondary.count
+    // Advance a whole four-category window, not just one slot per day.
+    let shift = ((day % secondary.count + secondary.count) % secondary.count * 4) % secondary.count
     return primary + Array(secondary.dropFirst(shift)) + Array(secondary.prefix(shift))
 }
 
@@ -47,7 +48,8 @@ public final class ScanContext: @unchecked Sendable {
         Home.set(st.homeState)
         workModes = st.workModes
         let orderedStates = prioritizedSearchStates(st, now: now)
-        searchStateTerms = orderedStates.flatMap { [Home.nameOf($0), $0] }
+        // Give distinct states a chance before spending more requests on aliases.
+        searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
         self.now = now
         let selectedCats = Set(st.categories)
         cats = selectedCats
@@ -65,8 +67,16 @@ public final class ScanContext: @unchecked Sendable {
         let selected = categoryOrder.compactMap { name in catDefs.first { $0.name == name } }
         let depth = selected.map { $0.terms.count }.max() ?? 0
         var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
+        // Preserve the canonical first term for the four core occupations.
+        // For broad searches, rotate the aliases of other selected categories
+        // so a capped API can discover alternate employer wording over time.
+        let day = Int(floor(now.timeIntervalSince1970 / 86400))
         for i in 0..<depth {
-            for def in selected where i < def.terms.count { ordered.append(def.terms[i]) }
+            for (index, def) in selected.enumerated() where i < def.terms.count {
+                let count = def.terms.count
+                let offset = selected.count > 8 && index >= 4 ? (day % count + count) % count : 0
+                ordered.append(def.terms[(i + offset) % count])
+            }
         }
         var seen = Set<String>()
         words = ordered.filter { seen.insert($0.lowercased()).inserted }

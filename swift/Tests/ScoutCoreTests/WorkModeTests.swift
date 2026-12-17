@@ -196,6 +196,22 @@ final class WorkModeTests: XCTestCase {
         XCTAssertTrue(sc.employerTerms(0).isEmpty)
     }
 
+    func testMultiStateEmployerQueriesFavorDistinctStates() {
+        var settings = Settings()
+        settings.homeState = "GA"
+        settings.selectedStates = ["GA", "TX", "FL", "NC"]
+        settings.workModes = [.hybrid, .office]
+        settings.categories = [Cat.data, Cat.service]
+        let now = Date(timeIntervalSince1970: 0)
+        let ordered = prioritizedSearchStates(settings, now: now)
+        let scan = ScanContext(settings: settings, now: now)
+        XCTAssertEqual(Array(scan.searchStateTerms.prefix(4)), ordered.map { Home.nameOf($0) })
+        XCTAssertEqual(Array(scan.searchStateTerms.suffix(4)), ordered)
+        let queries = scan.employerTerms(16)
+        XCTAssertTrue(ordered.allSatisfy { queries.contains(Home.nameOf($0)) })
+        XCTAssertLessThanOrEqual(queries.count, 16)
+    }
+
     func testStateAwareSearchQueries() {
         var s = Settings()
         s.homeState = "GA"

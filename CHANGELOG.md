@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.57 — Dec 16, 2026
+- Improve bounded search coverage by rotating four secondary occupations per day and varying their employer-search aliases while preserving the core occupation terms.
+- Prioritize distinct selected state names ahead of abbreviations for employer queries; keep existing request limits and work-mode checks.
+- Prevent search cache collisions from punctuation in custom keywords and exclusions. Add regression coverage; native validation pending.
+
 ## 2.5.56 — Dec 16, 2026
 - Add local result filters for employer and detected skill text, work arrangement, education, experience, equipment/setup, minimum rating, estimated application effort, known posting dates and recent retrieval.
 - Keep filters independent of network searches, with removable chips, reset, and backward-compatible saved settings; add regression coverage.

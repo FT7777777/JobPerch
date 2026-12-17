@@ -724,8 +724,11 @@ public func withTimeout<T: Sendable>(_ seconds: Double, _ op: @escaping @Sendabl
 
 /// The settings that decide which jobs a search keeps. When they change, every company is checked again.
 func searchKey(_ s: Settings) -> String {
+    func packed(_ values: [String]) -> String {
+        values.map { "\($0.utf8.count):\($0)" }.joined(separator: "|")
+    }
     let filters = [AppInfo.version, s.workModes.map(\.rawValue).sorted().joined(separator: ","), s.categories.sorted().joined(separator: ","), "\(s.days)", s.searchStates.sorted().joined(separator: ","), "\(s.includeSenior)", "\(s.requirePay)", "\(s.minPayHourly)",
-                   s.extraKeywords.joined(separator: ","), s.excludeWords.joined(separator: ","), s.trustCompanies.sorted().joined(separator: ","), s.scamLevel, "\(s.requireDirectLink)"]
+                   packed(s.extraKeywords), packed(s.excludeWords), packed(s.trustCompanies.sorted()), s.scamLevel, "\(s.requireDirectLink)"]
     // Only credential availability is recorded; never persist API keys here.
     let sources = ["\(s.useSaved)", "\(s.useFeeds)", "\(s.useCatalog)", s.disabledBoards.sorted().joined(separator: ","),
                    "\(!s.usajobsKey.isEmpty && !s.usajobsEmail.isEmpty)", "\(!s.adzunaId.isEmpty && !s.adzunaKey.isEmpty)", "\(!s.joobleKey.isEmpty)"]
@@ -734,7 +737,7 @@ func searchKey(_ s: Settings) -> String {
                           s.searchSchedules.sorted().joined(separator: ","), "\(s.searchEntryLevelOnly)", "\(s.searchEquipmentProvided)", "\(s.searchNoInPerson)"]
     // Encode phrase strings unambiguously even when users type delimiters.
     let phraseKey = postingFilters.map { "\($0.utf8.count):\($0)" }.joined(separator: "|")
-    return (filters + sources + [phraseKey]).joined(separator: "|")
+    return packed(filters + sources + [phraseKey])
 }
 
 

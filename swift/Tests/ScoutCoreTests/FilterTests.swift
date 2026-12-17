@@ -207,10 +207,35 @@ final class FilterTests: XCTestCase {
             covered.formUnion(prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: Double(day) * 86400)).prefix(8))
         }
         XCTAssertEqual(covered, all)
+        // Four secondary slots should explore the entire selection in roughly
+        // one pass, rather than advancing a single category each day.
+        var fastCoverage = Set<String>()
+        for day in 0..<((Categories.all.count - 4 + 3) / 4) {
+            fastCoverage.formUnion(prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: Double(day) * 86400)).prefix(8))
+        }
+        XCTAssertEqual(fastCoverage, all)
         var settings = Settings()
         settings.categories = Categories.all
         settings.extraKeywords = ["custom role"]
         XCTAssertEqual(ScanContext(settings: settings, now: Date(timeIntervalSince1970: 86400)).localBoardTerms(1), ["custom role"])
+    }
+
+    func testBroadSearchRotatesAliasesAndCacheKeysAreUnambiguous() {
+        var settings = Settings()
+        settings.categories = Categories.all
+        let first = ScanContext(settings: settings, now: Date(timeIntervalSince1970: 0)).localBoardTerms(12)
+        let second = ScanContext(settings: settings, now: Date(timeIntervalSince1970: 86400)).localBoardTerms(12)
+        XCTAssertEqual(Array(first.prefix(4)), Array(second.prefix(4)))
+        XCTAssertNotEqual(first, second)
+        XCTAssertEqual(Set(second.map { $0.lowercased() }).count, second.count)
+        settings.extraKeywords = ["claims,payroll"]
+        let original = searchKey(settings)
+        settings.extraKeywords = ["claims", "payroll"]
+        XCTAssertNotEqual(searchKey(settings), original)
+        settings.excludeWords = ["support|admin"]
+        let exclusion = searchKey(settings)
+        settings.excludeWords = ["support", "admin"]
+        XCTAssertNotEqual(searchKey(settings), exclusion)
     }
 
     func testCustomSearchTermsAndCategoryCoverage() {
