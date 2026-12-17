@@ -9,29 +9,17 @@ private let reICIMSPosted = Rx(#"(?i)Posted Date\s*:?\s*(?:(\d+)\+?\s*(hour|day|
 @Sendable func readICIMS(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
     guard let host = URL(string: link)?.host else { throw ReplyError() }
     let base = "https://" + host
-    var seen: [String: (url: String, title: String)] = [:]
-    let deadline = Date().addingTimeInterval(22)
-    var successful = 0
-    var firstError: Error?
-    for q in sc.employerTerms(16) {
-        try Task.checkCancellation()
-        let remaining = deadline.timeIntervalSinceNow
-        if remaining <= 0 { break }
-        do {
-            let page = try await withTimeout(min(8, remaining)) { try await Net.text(base + "/jobs/search?ss=1&in_iframe=1&searchKeyword=" + esc(q)) }
-            successful += 1
-            for g in reICIMSLink.allGroups(page) {
-                var title = stripHTML(g[3])
-                if title.hasPrefix("Title") { title = String(title.dropFirst(5)).trimmed }
-                if !title.isEmpty { seen[g[2]] = (g[1], title) }
-            }
-        } catch {
-            try Task.checkCancellation()
-            if firstError == nil { firstError = error }
-            if shouldStopEmployerQueries(error) { break }
-        }
+    let rows = try await employerKeywordPages(sc.employerTerms(16), concurrency: sc.keywordQueryConcurrency,
+                                              deadline: Date().addingTimeInterval(22)) { q in
+        let page = try await Net.text(base + "/jobs/search?ss=1&in_iframe=1&searchKeyword=" + esc(q))
+        return reICIMSLink.allGroups(page)
     }
-    if successful == 0, let firstError { throw firstError }
+    var seen: [String: (url: String, title: String)] = [:]
+    for g in rows {
+        var title = stripHTML(g[3])
+        if title.hasPrefix("Title") { title = String(title.dropFirst(5)).trimmed }
+        if !title.isEmpty { seen[g[2]] = (g[1], title) }
+    }
     let cands = seen.filter { sc.wantTitle($0.value.title) }.map { ($0.key, $0.value) }
     let out = Locked([Raw]())
     await parallel(sc.detailConcurrency, cands.count) { i in
@@ -112,37 +100,31 @@ func str(_ j: J) -> String {
 }
 
 @Sendable func readPhenom(_ sc: ScanContext, _ base: String, _ progress: @escaping Progress) async throws -> [Raw] {
-    var seen: [String: J] = [:]
-    var firstErr: Error?
-    let deadline = Date().addingTimeInterval(22)
-    var successful = 0
-    for q in sc.employerTerms(16) {
-        try Task.checkCancellation()
-        let remaining = deadline.timeIntervalSinceNow
-        if remaining <= 0 { break }
-        do {
-            let page = try await withTimeout(min(8, remaining)) { try await Net.text(base + "/search-results?keywords=\(esc(q))&sortBy=Most%20recent") }
-            guard let jobs = phenomDDO(page)?["eagerLoadRefineSearch"]["data"]["jobs"], jobs.isArray else { throw ReplyError() }
-            successful += 1
-            for j in jobs.array {
-                let id = [str(j["jobSeqNo"]), str(j["jobId"]), str(j["reqId"])].first { !$0.isEmpty } ?? ""
-                if !id.isEmpty { seen[id] = j }
-            }
-        } catch {
-            try Task.checkCancellation()
-            if firstErr == nil { firstErr = error }
-            if shouldStopEmployerQueries(error) { break }
-        }
+    let rows = try await employerKeywordPages(sc.employerTerms(16), concurrency: sc.keywordQueryConcurrency,
+                                              deadline: Date().addingTimeInterval(22)) { q in
+        let page = try await Net.text(base + "/search-results?keywords=\(esc(q))&sortBy=Most%20recent")
+        guard let jobs = phenomDDO(page)?["eagerLoadRefineSearch"]["data"]["jobs"], jobs.isArray else { throw ReplyError() }
+        return jobs.array
     }
-    if successful == 0, let e = firstErr { throw e }
-    let cands = seen.filter { sc.wantTitle(str($0.value["title"])) }.map { ($0.key, $0.value) }
+    var seen: [String: J] = [:]
+    for j in rows {
+        let id = [str(j["jobSeqNo"]), str(j["jobId"]), str(j["reqId"])].first { !$0.isEmpty } ?? ""
+        if !id.isEmpty { seen[id] = j }
+    }
+    let cands: [(id: String, job: J, title: String, posted: Date?)] = seen.compactMap { id, job in
+        let title = str(job["title"])
+        guard sc.wantTitle(title) else { return nil }
+        let date = str(job["postedDate"])
+        let posted = parseAnyTime(date.isEmpty ? str(job["dateCreated"]) : date)
+        guard sc.recent(posted) else { return nil }
+        return (id, job, title, posted)
+    }.sorted {
+        let a = $0.posted ?? .distantPast, b = $1.posted ?? .distantPast
+        return a == b ? $0.id < $1.id : a > b
+    }
     let out = Locked([Raw]())
     await parallel(sc.detailConcurrency, cands.count) { i in
-        let (id, j) = cands[i]
-        let title = str(j["title"])
-        let postedS = str(j["postedDate"]).isEmpty ? str(j["dateCreated"]) : str(j["postedDate"])
-        let posted = parseAnyTime(postedS)
-        guard sc.recent(posted) else { return }
+        let (id, j, title, posted) = cands[i]
         progress(title)
         let loc = [str(j["multi_location"]), str(j["location"]), str(j["cityStateCountry"])].first { !$0.isEmpty } ?? ""
         let wp = [str(j["workplaceType"]), str(j["locationType"]), str(j["remote"])].first { !$0.isEmpty } ?? ""
@@ -171,28 +153,16 @@ private let reJobLoc = Rx(#"(?s)class="job-location"[^>]*>(.*?)<"#)
 private let reDatePosted = Rx(#""datePosted"\s*:\s*"([^"]+)""#)
 
 @Sendable func readRadancy(_ sc: ScanContext, _ base: String, _ progress: @escaping Progress) async throws -> [Raw] {
-    var seen: [String: String] = [:]
-    var firstErr: Error?
-    let deadline = Date().addingTimeInterval(22)
-    var successful = 0
-    for q in sc.employerTerms(16) {
-        try Task.checkCancellation()
-        let remaining = deadline.timeIntervalSinceNow
-        if remaining <= 0 { break }
+    let rows = try await employerKeywordPages(sc.employerTerms(16), concurrency: sc.keywordQueryConcurrency,
+                                              deadline: Date().addingTimeInterval(22)) { q in
         let api = base + "/search-jobs/results?ActiveFacetID=0&CurrentPage=1&RecordsPerPage=50&Distance=50&RadiusUnitType=0&Keywords=" + esc(q)
             + "&Location=&ShowRadius=False&IsPagination=False&FacetType=0&SearchResultsModuleName=Search+Results&SearchFiltersModuleName=Search+Filters&SortCriteria=0&SortDirection=0&SearchType=5"
-        do {
-            let res = try await withTimeout(min(8, remaining)) { try await Net.json(api, headers: ["X-Requested-With": "XMLHttpRequest"]) }
-            guard res["results"].exists else { throw ReplyError() }
-            successful += 1
-            for g in reRadancyItem.allGroups(res["results"].string) { seen[g[1]] = g[2] }
-        } catch {
-            try Task.checkCancellation()
-            if firstErr == nil { firstErr = error }
-            if shouldStopEmployerQueries(error) { break }
-        }
+        let res = try await Net.json(api, headers: ["X-Requested-With": "XMLHttpRequest"])
+        guard res["results"].exists else { throw ReplyError() }
+        return reRadancyItem.allGroups(res["results"].string)
     }
-    if successful == 0, let e = firstErr { throw e }
+    var seen: [String: String] = [:]
+    for g in rows { seen[g[1]] = g[2] }
     let cands: [(String, String, String)] = seen.compactMap { path, inner in
         let h2 = reH2.groups(inner)?[1] ?? ""
         let title = stripHTML(h2.isEmpty ? inner : h2)

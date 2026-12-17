@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.108 — Dec 17, 2026
+- iCIMS, Phenom and Radancy use the shared bounded keyword search engine: up to three concurrent keyword requests in Normal and four in Fast after a successful probe. Gentle remains sequential. Existing request limits, deadlines and rate-limit handling remain in place.
+- Phenom filters outdated listings before scheduling detail requests and prioritizes newer eligible postings, with stable ID ordering for ties. Screening and keyword selection remain unchanged.
+
 ## 2.5.107 — Dec 17, 2026
 - Mac default pull-to-search threshold decreases from 280 to 260 and minimum motion duration from 0.19 to 0.18 seconds. Permit a small initial sideways wobble without accepting sideways swipes; reject out-of-order idle samples.
 - Suppress redundant pull-progress callbacks before reaching SwiftUI and skip unnecessary job-list flattening for unrelated keyboard input. Use set membership for group ordering.
