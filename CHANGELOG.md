@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.20 — Dec 16, 2026
+- **Fairer multi-state searches.** Prioritize the primary state and rotate other selected states daily for geographic job-board requests and employer keywords, reducing repeated alphabetical bias when time or query budgets limit coverage.
+- Fix the Swift compiler errors identified in the 2.5.19 Intel build: a shadowed maximum function in employer queries and an overly complex search summary expression.
+- Added regression coverage for rotating state priorities. Keep both native build jobs and existing automatic update compatibility. New build validation remains pending.
+
 ## 2.5.19 — Dec 16, 2026
 - **Choose multiple states at once.** Select any combination of the 50 states and Washington, D.C., or select all, from one shared state menu. Existing single-state settings migrate automatically.
 - Remote eligibility matches any selected state; hybrid and on-site searches share the same selection. Retain eligible locations and update labels for reused results.
