@@ -419,11 +419,20 @@ public final class Scanner: @unchecked Sendable {
             for var j in sorted {
                 let key = j.searchIdentityKey
                 if dedup.contains(key) || dedup.contains("id:" + j.id) { continue }
-                if let t = state.seen[j.id] {
-                    if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
+                let priorSeen = state.seen[j.id]
+                let priorListed = state.firstListed[key]
+                if undatedPostingOutsideWindow(j, previouslySeen: priorSeen, previouslyListed: priorListed, cutoff: sc.cutoff) {
+                    filtered["too old", default: 0] += 1
+                    continue
+                }
+                if let t = priorSeen {
                     j.firstSeen = t
                 } else {
-                    j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
+                    // An undated posting already known by its direct application
+                    // identity must not become a new alert merely because its feed ID changed.
+                    j.isNew = !(j.posted == nil && key.hasPrefix("direct:") && priorListed != nil)
+                    j.firstSeen = started
+                    state.seen[j.id] = started
                 }
                 // A stale discarded copy must not block another eligible posting.
                 dedup.insert(key); dedup.insert("id:" + j.id)
@@ -585,6 +594,15 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
                           pay: job.pay, category: job.category)
     if let why = criticalScamWarning(score.why) { return "possible scam: " + why }
     return nil
+}
+
+/// A known direct requisition can retain its age when a feed changes IDs.
+/// Do not apply title-only history to different jobs sharing a generic title.
+func undatedPostingOutsideWindow(_ job: Job, previouslySeen: Date?, previouslyListed: Date?, cutoff: Date?) -> Bool {
+    guard job.posted == nil, let cutoff else { return false }
+    if let previouslySeen, previouslySeen < cutoff { return true }
+    if job.searchIdentityKey.hasPrefix("direct:"), let previouslyListed, previouslyListed < cutoff { return true }
+    return false
 }
 
 /// Recheck a cached result against current settings, even when a search is
