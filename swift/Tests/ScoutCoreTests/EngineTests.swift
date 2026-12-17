@@ -77,6 +77,14 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(sourceSearchQueries(jobicy, sc), jobicy.queries ?? [""])
     }
 
+    func testBoardResponseDistinguishesEmptyFromMalformed() throws {
+        let empty = J(["jobs": [Any]()])
+        XCTAssertTrue(try boardResponseItems(empty, items: "jobs").isEmpty)
+        XCTAssertThrowsError(try boardResponseItems(J(["error": "unavailable"]), items: "jobs"))
+        XCTAssertThrowsError(try boardResponseItems(J(["jobs": "temporarily unavailable"]), items: "jobs"))
+        XCTAssertEqual(try boardResponseItems(J([["id": "one"]]), items: "").count, 1)
+    }
+
     func testTemporaryBoardRecoveryIsBounded() throws {
         let now = Date(timeIntervalSince1970: 200000)
         var job = Job(id: "board:1", title: "Support Specialist", company: "Acme")
@@ -85,7 +93,7 @@ final class EngineTests: XCTestCase {
         job.lastRetrieved = now.addingTimeInterval(-3600)
         let restored = try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(job))
         XCTAssertEqual(restored.lastRetrieved, job.lastRetrieved)
-        let issues = ["Board": "partial: search time limit reached"]
+        let issues = ["Board": "partial: search time limit reached [2/3 requests answered; 1/2 states answered]"]
         XCTAssertTrue(canRecoverBoardJob(job, issues: issues, observed: [], now: now, cutoff: nil))
         XCTAssertFalse(canRecoverBoardJob(job, issues: issues, observed: [job.id], now: now, cutoff: nil))
         XCTAssertFalse(canRecoverBoardJob(job, issues: ["Board": "access denied"], observed: [], now: now, cutoff: nil))
