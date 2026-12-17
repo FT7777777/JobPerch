@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.37 — Dec 16, 2026
+- Preserve distinct board-only postings with identical employer and title when their listing links differ, rather than collapsing them based on title alone.
+- Continue merging copies with the same verified direct application link and ignore known URL tracking parameters. Separate unverified board copies may remain visible.
+- Added regression tests for requisition identities. Native validation remains pending.
+
 ## 2.5.36 — Dec 16, 2026
 - Improve search freshness by applying known direct requisition history to undated listings with changed feed identifiers.
 - Avoid duplicate new-job alerts for undated postings already seen under the same direct application identity; do not use generic title-only history to reject separate openings.
