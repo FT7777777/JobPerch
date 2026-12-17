@@ -103,6 +103,19 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(result("hybrid", "", "Our customers live in Texas."))
     }
 
+    func testStateSearchPriorityRotatesWithoutLosingPrimary() {
+        var s = Settings()
+        s.homeState = "GA"
+        s.setSearchStates(["GA", "CA", "TX", "FL"])
+        let day = Date(timeIntervalSince1970: 0)
+        let a = prioritizedSearchStates(s, now: day)
+        let b = prioritizedSearchStates(s, now: day.addingTimeInterval(86400))
+        XCTAssertEqual(a, ["GA", "CA", "FL", "TX"])
+        XCTAssertEqual(b, ["GA", "FL", "TX", "CA"])
+        XCTAssertEqual(Set(a), s.searchStates)
+        XCTAssertEqual(Set(b), s.searchStates)
+    }
+
     func testMultiStateBoardPlan() {
         let plan = stateBoardSearchPlan(queries: ["claims", "support"], pages: [1, 2], states: ["GA", "TX"])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1):\($0.2)" },
