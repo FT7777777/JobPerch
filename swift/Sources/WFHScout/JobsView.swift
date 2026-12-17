@@ -1008,7 +1008,7 @@ struct FilterBar: View {
                     .toggleStyle(.button).controlSize(.large)
                     .help("Low-energy mode: show only quick applications, without long forms, tests, cover letters or video interviews")
                 Button { showFilters.toggle() } label: {
-                    Label(activeCount == 0 ? "Filters" : "Filters (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                    Label(activeCount == 0 ? "Filter results" : "Filter results (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .buttonStyle(.bordered).controlSize(.large)
                 .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
@@ -1085,6 +1085,20 @@ struct FilterBar: View {
         if !s.viewShowApplied { c.append(FilterChip(label: "Hiding applied") { $0.viewShowApplied = true }) }
         for i in s.filterIndustries { c.append(FilterChip(label: i) { $0.filterIndustries.removeAll { $0 == i } }) }
         for t in s.filterCategories { c.append(FilterChip(label: t) { $0.filterCategories.removeAll { $0 == t } }) }
+        let r = s.resultFilters
+        if !r.employmentTypes.isEmpty { c.append(FilterChip(label: "Employment: " + r.employmentTypes.joined(separator: ", ")) { $0.resultFilters.employmentTypes = [] }) }
+        if !r.benefits.isEmpty { c.append(FilterChip(label: "Benefits: " + r.benefits.joined(separator: ", ")) { $0.resultFilters.benefits = [] }) }
+        if !r.schedules.isEmpty { c.append(FilterChip(label: "Schedule: " + r.schedules.joined(separator: ", ")) { $0.resultFilters.schedules = [] }) }
+        if !r.sources.isEmpty { c.append(FilterChip(label: "Sources: \(r.sources.count)") { $0.resultFilters.sources = [] }) }
+        if r.postedWithinDays > 0 { c.append(FilterChip(label: "Posted within \(r.postedWithinDays)d") { $0.resultFilters.postedWithinDays = 0 }) }
+        if r.closingWithinDays > 0 { c.append(FilterChip(label: "Closing within \(r.closingWithinDays)d") { $0.resultFilters.closingWithinDays = 0 }) }
+        if r.minHourlyPay > 0 { c.append(FilterChip(label: "$\(Int(r.minHourlyPay))+ /hr") { $0.resultFilters.minHourlyPay = 0 }) }
+        if r.maxHourlyPay > 0 { c.append(FilterChip(label: "Up to $\(Int(r.maxHourlyPay))/hr") { $0.resultFilters.maxHourlyPay = 0 }) }
+        if r.knownPayOnly { c.append(FilterChip(label: "Known pay") { $0.resultFilters.knownPayOnly = false }) }
+        if r.savedOnly { c.append(FilterChip(label: "Saved jobs") { $0.resultFilters.savedOnly = false }) }
+        if r.directLinkOnly { c.append(FilterChip(label: "Direct application") { $0.resultFilters.directLinkOnly = false }) }
+        if r.entryLevelOnly { c.append(FilterChip(label: "Entry-level") { $0.resultFilters.entryLevelOnly = false }) }
+        if r.equipmentProvidedOnly { c.append(FilterChip(label: "Equipment provided") { $0.resultFilters.equipmentProvidedOnly = false }) }
         let q = s.viewQuery.trimmingCharacters(in: .whitespaces)
         if !q.isEmpty { c.append(FilterChip(label: "“\(q)”") { $0.viewQuery = "" }) }
         return c
@@ -1137,7 +1151,54 @@ struct FiltersPopover: View {
                         }
                     }
                     Section("Industry") { checkboxes(industries, \.filterIndustries) }
-                    Section("Job type") { checkboxes(model.settings.categories, \.filterCategories) }
+                    Section("Job type") {
+                        checkboxes(Categories.all.filter { type in model.shownJobs.contains { $0.category == type } || model.settings.filterCategories.contains(type) } + (model.shownJobs.contains { $0.category == Cat.extra } || model.settings.filterCategories.contains(Cat.extra) ? [Cat.extra] : []), \.filterCategories)
+                        Button("Any job type") { var s = model.settings; s.filterCategories = []; model.settings = s }
+                    }
+                    Section("Employment type") {
+                        resultChoices(["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"], \.employmentTypes)
+                    }
+                    Section("Posting dates") {
+                        Picker("Posted within", selection: resultBinding(\.postedWithinDays)) {
+                            Text("Any time").tag(0)
+                            ForEach([1, 3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }
+                        }
+                        Picker("Application closes within", selection: resultBinding(\.closingWithinDays)) {
+                            Text("Any time").tag(0)
+                            ForEach([1, 3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }
+                        }
+                    }
+                    Section("Hourly equivalent pay") {
+                        Toggle("Known hourly equivalent only", isOn: resultBinding(\.knownPayOnly))
+                        HStack {
+                            Text("Minimum")
+                            Slider(value: resultBinding(\.minHourlyPay), in: 0...100, step: 1)
+                            Text(model.settings.resultFilters.minHourlyPay == 0 ? "Any" : "$\(Int(model.settings.resultFilters.minHourlyPay))").monospacedDigit()
+                        }
+                        HStack {
+                            Text("Maximum")
+                            Slider(value: resultBinding(\.maxHourlyPay), in: 0...100, step: 1)
+                            Text(model.settings.resultFilters.maxHourlyPay == 0 ? "Any" : "$\(Int(model.settings.resultFilters.maxHourlyPay))").monospacedDigit()
+                        }
+                        if model.settings.resultFilters.maxHourlyPay > 0 && model.settings.resultFilters.minHourlyPay > model.settings.resultFilters.maxHourlyPay {
+                            Text("Minimum exceeds maximum. Adjust your pay range.").foregroundStyle(.orange)
+                        }
+                    }
+                    Section("Benefits — require all selected") {
+                        resultChoices(["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training", "Tuition help", "Sign-on bonus", "Bonuses", "Home office stipend", "Paid weekly", "Parental leave", "Employee perks"], \.benefits)
+                    }
+                    Section("Schedule — match any selected") {
+                        resultChoices(["Monday–Friday", "Day shift", "Evening shift", "Night shift", "Overnight shift", "Flexible schedule", "Weekends", "Rotating shifts", "Swing shift", "On call"], \.schedules)
+                    }
+                    Section("Listing and application") {
+                        Toggle("Saved jobs only", isOn: resultBinding(\.savedOnly))
+                        Toggle("Direct employer application", isOn: resultBinding(\.directLinkOnly))
+                        Toggle("Entry-level or no experience stated", isOn: resultBinding(\.entryLevelOnly))
+                        Toggle("Equipment provided stated", isOn: resultBinding(\.equipmentProvidedOnly))
+                    }
+                    Section("Listing source") {
+                        resultChoices(Array(Set(model.shownJobs.map { $0.source.isEmpty ? "Not stated" : $0.source }).union(model.settings.resultFilters.sources)).sorted(), \.sources)
+                    }
                 }
                 .formStyle(.grouped)
                 HStack {
@@ -1152,6 +1213,30 @@ struct FiltersPopover: View {
         .padding(14)
         .frame(width: 460, height: 560)
     }
+    private func resultBinding<T>(_ key: WritableKeyPath<ResultFilters, T>) -> Binding<T> {
+        Binding(get: { model.settings.resultFilters[keyPath: key] }, set: { value in
+            var s = model.settings
+            s.resultFilters[keyPath: key] = value
+            model.settings = s
+        })
+    }
+
+    private func resultChoices(_ items: [String], _ key: WritableKeyPath<ResultFilters, [String]>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button("Any / clear selection") { resultBinding(key).wrappedValue = [] }.buttonStyle(.link)
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
+                ForEach(items, id: \.self) { item in
+                    Toggle(item, isOn: Binding(get: { model.settings.resultFilters[keyPath: key].contains(item) }, set: { on in
+                        var s = model.settings
+                        if on && !s.resultFilters[keyPath: key].contains(item) { s.resultFilters[keyPath: key].append(item) }
+                        if !on { s.resultFilters[keyPath: key].removeAll { $0 == item } }
+                        model.settings = s
+                    })).toggleStyle(.checkbox)
+                }
+            }
+        }
+    }
+
     private func checkboxes(_ items: [String], _ key: WritableKeyPath<ScoutSettings, [String]>) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(items, id: \.self) { item in
