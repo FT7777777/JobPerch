@@ -61,6 +61,44 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertTrue(settings.jobTypesShown.isEmpty)
     }
 
+    func testResetKeepsUserAuthoredApplicationData() {
+        var s = Settings()
+        s.selectedStates = ["GA", "TX"]
+        s.myDetails = ["name": "Example"]
+        s.answers = ["question": "Example answer"]
+        s.adzunaKey = "example"
+        s.quickTopics = ["support"]
+        s.myWPM = 80
+        s.scamLevel = "strict"
+        s.searchSpeed = "fast"
+        let result = s.resetPreservingPersonalData()
+        XCTAssertEqual(result.selectedStates, s.selectedStates)
+        XCTAssertEqual(result.myDetails, s.myDetails)
+        XCTAssertEqual(result.answers, s.answers)
+        XCTAssertEqual(result.alerts, s.alerts)
+        XCTAssertEqual(result.adzunaKey, s.adzunaKey)
+        XCTAssertEqual(result.quickTopics, s.quickTopics)
+        XCTAssertEqual(result.myWPM, s.myWPM)
+        XCTAssertEqual(result.searchSpeed, Settings().searchSpeed)
+    }
+
+    func testTargetedResetsDoNotTouchOtherPreferences() {
+        var s = Settings()
+        s.extraKeywords = ["custom"]
+        s.dailyGoal = 12
+        s.openSearchHours = 8
+        s.useApplicationBrowser = false
+        s.notify = false
+        s.resetBrowserPreferences()
+        XCTAssertEqual(s.useApplicationBrowser, Settings().useApplicationBrowser)
+        XCTAssertFalse(s.notify)
+        s.resetNotificationPreferences()
+        XCTAssertEqual(s.notify, Settings().notify)
+        XCTAssertEqual(s.dailyGoal, 12)
+        XCTAssertEqual(s.openSearchHours, 8)
+        XCTAssertEqual(s.extraKeywords, ["custom"])
+    }
+
     func testAllCategoriesRemainReachable() {
         XCTAssertEqual(SettingsCategory.matching(""), SettingsCategory.allCases)
         XCTAssertEqual(SettingsCategory.matching("   "), SettingsCategory.allCases)

@@ -494,6 +494,8 @@ struct BehaviorSettings: View {
     @Environment(AppModel.self) private var model
     @State private var confirmReset = false
     @State private var confirmClearBrowser = false
+    @State private var confirmClearHistory = false
+    @State private var confirmResetBrowser = false
     @State private var confirmClearBookmarks = false
     @State private var showWebsiteData = false
     var body: some View {
@@ -524,7 +526,7 @@ struct BehaviorSettings: View {
                 Text("Changes to session storage take effect in new application windows. Private sessions do not record history. Right-click a job to open it privately without changing your default. Websites decide when their login sessions expire; JobPerch does not save passwords.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Button("Clear browser bookmarks…", role: .destructive) { confirmClearBookmarks = true }
-                Button("Clear browsing history") { model.clearApplicationBrowserHistory() }
+                Button("Clear browsing history…", role: .destructive) { confirmClearHistory = true }
                     .disabled(model.clearingBrowserData)
                 Button("Manage website data…") { showWebsiteData = true }
                     .disabled(model.clearingBrowserData)
@@ -532,9 +534,11 @@ struct BehaviorSettings: View {
                     .disabled(model.clearingBrowserData)
                 if model.clearingBrowserData { ProgressView().controlSize(.small) }
             }
-            Section {
-                Button("Reset all settings…", role: .destructive) { confirmReset = true }
-                Text("Keeps your selected states, job board keys and the companies you trust. Your companies and applications aren't touched.").font(.sCaption).foregroundStyle(.secondary)
+            Section("Reset preferences") {
+                Button("Reset browser preferences…") { confirmResetBrowser = true }
+                Text("Restores browser controls without deleting website data, bookmarks or history.").font(.sCaption).foregroundStyle(.secondary)
+                Button("Reset all settings…", role: .destructive) { confirmReset = true }.disabled(model.searching)
+                Text("Keeps your selected states, API keys, trusted companies, personal details, answers, alerts, quick topics and typing speeds. Saved jobs, resume and applications are not deleted. Other preferences return to defaults.").font(.sCaption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -551,17 +555,27 @@ struct BehaviorSettings: View {
         } message: {
             Text("Closes embedded application windows and clears their cookies, website storage and browsing history. Browser bookmarks, external browsers and job records are not affected.")
         }
+        .confirmationDialog("Clear browsing history?", isPresented: $confirmClearHistory) {
+            Button("Clear history", role: .destructive) { model.clearApplicationBrowserHistory() }
+        } message: {
+            Text("Removes JobPerch's embedded browsing history, not website logins, bookmarks or application records.")
+        }
+        .confirmationDialog("Reset browser preferences?", isPresented: $confirmResetBrowser) {
+            Button("Reset browser preferences") {
+                var next = model.settings
+                next.resetBrowserPreferences()
+                model.settings = next
+                model.show("Browser preferences reset")
+            }
+        } message: { Text("Only browser and Apply preferences are changed.") }
         .confirmationDialog("Reset all settings to how they started?", isPresented: $confirmReset) {
             Button("Reset settings", role: .destructive) {
-                let old = model.settings
-                var x = ScoutSettings()
-                x.homeState = old.homeState; x.selectedStates = old.selectedStates
-                x.trustCompanies = old.trustCompanies
-                x.usajobsKey = old.usajobsKey; x.usajobsEmail = old.usajobsEmail
-                x.adzunaId = old.adzunaId; x.adzunaKey = old.adzunaKey; x.joobleKey = old.joobleKey
-                model.settings = x
-                model.show("Settings reset")
+                guard !model.searching else { return }
+                model.settings = model.settings.resetPreservingPersonalData()
+                model.show("Settings reset; personal data kept")
             }
+        } message: {
+            Text("Your personal details, answers, alerts, API keys, trusted companies and selected states will be kept. Other preferences will return to defaults.")
         }
     }
 }
@@ -573,6 +587,7 @@ struct ComfortSettings: View {
     @State private var importing = false
     @State private var backupDoc: BackupDoc?
     @State private var pendingRestore: Data?
+    @State private var confirmNotificationReset = false
     var body: some View {
         Form {
             Section("While searching") {
@@ -597,6 +612,7 @@ struct ComfortSettings: View {
             Section("More notifications") {
                 Toggle("Notify me when I earn an achievement", isOn: model.binding(\.notifyAchievements))
                 Toggle("Notify me when a search finishes, even with no new jobs", isOn: model.binding(\.notifySearchDone))
+                Button("Reset notification and sound preferences…") { confirmNotificationReset = true }
             }
             Section("Daily goal") {
                 Stepper(model.settings.dailyGoal == 0 ? "No daily goal" : "Apply to \(model.settings.dailyGoal) job\(model.settings.dailyGoal == 1 ? "" : "s") a day", value: model.binding(\.dailyGoal), in: 0...30)
@@ -617,7 +633,8 @@ struct ComfortSettings: View {
                     if let d = model.store.backup() { backupDoc = BackupDoc(data: d); exporting = true }
                 }
                 .help("Saves your companies, applications, saved jobs, alerts, settings and history in one file")
-                Button("Restore from a backup…") { importing = true }
+                Text("Backups contain personal application data and API keys. Keep exported files private.").font(.sCaption).foregroundStyle(.secondary)
+                Button("Restore from a backup…") { importing = true }.disabled(model.searching)
                 Button("Open automatic backups") {
                     let f = model.store.dir.appendingPathComponent("Backups", isDirectory: true)
                     try? FileManager.default.createDirectory(at: f, withIntermediateDirectories: true)
@@ -646,9 +663,17 @@ struct ComfortSettings: View {
                 if pendingRestore == nil { model.show("Couldn't read that file") }
             }
         }
+        .confirmationDialog("Reset notification and sound preferences?", isPresented: $confirmNotificationReset) {
+            Button("Reset preferences") {
+                var next = model.settings
+                next.resetNotificationPreferences()
+                model.settings = next
+                model.show("Notification preferences reset")
+            }
+        } message: { Text("Your daily goal, search schedule and personal data will not change.") }
         .confirmationDialog("Replace your data with this backup?", isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } })) {
             Button("Restore", role: .destructive) {
-                guard let d = pendingRestore else { return }
+                guard !model.searching, let d = pendingRestore else { pendingRestore = nil; return }
                 do { try model.store.restore(d); model.reload(); model.show("Backup restored") }
                 catch { model.show("Could not read this JobPerch or WFHbook backup") }
                 pendingRestore = nil

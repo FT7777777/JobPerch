@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.67 — Dec 16, 2026
+- Add separate browser and notification/sound preference resets with confirmation.
+- Preserve personal application details, answers, alerts, quick topics and typing speeds during full preference reset alongside selected states, trusted companies and API keys.
+- Confirm browser history removal, warn about sensitive backup contents and block restoring backups during an active scan.
+- Reschedule goal and weekly reminders when relevant settings change.
+- Add targeted-reset regression tests. Native validation pending.
+
 ## 2.5.66 — Dec 16, 2026
 - Add Battery friendly, Balanced and High throughput search performance presets, plus a targeted performance reset.
 - Add Compact, Balanced and Detailed job card presets without changing search criteria or theme.

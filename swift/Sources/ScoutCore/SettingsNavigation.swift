@@ -161,3 +161,58 @@ extension Settings {
         recheckAll = defaults.recheckAll
     }
 }
+
+
+extension Settings {
+    /// Restore preferences without discarding user-authored application material.
+    public func resetPreservingPersonalData() -> Settings {
+        var next = Settings()
+        next.homeState = homeState
+        next.selectedStates = selectedStates
+        next.trustCompanies = trustCompanies
+        next.usajobsKey = usajobsKey
+        next.usajobsEmail = usajobsEmail
+        next.adzunaId = adzunaId
+        next.adzunaKey = adzunaKey
+        next.joobleKey = joobleKey
+        next.myDetails = myDetails
+        next.answers = answers
+        next.alerts = alerts
+        next.quickTopics = quickTopics
+        next.myWPM = myWPM
+        next.myKPH = myKPH
+        next.lastSeenVersion = lastSeenVersion
+        return next
+    }
+
+    public mutating func resetBrowserPreferences() {
+        let defaults = Settings()
+        useApplicationBrowser = defaults.useApplicationBrowser
+        openLinksWith = defaults.openLinksWith
+        markAppliedOnApply = defaults.markAppliedOnApply
+        rememberBrowserSessions = defaults.rememberBrowserSessions
+        rememberBrowserHistory = defaults.rememberBrowserHistory
+        browserShowJobDetails = defaults.browserShowJobDetails
+        browserBlockTrackers = defaults.browserBlockTrackers
+        browserConfirmReload = defaults.browserConfirmReload
+        browserConfirmClose = defaults.browserConfirmClose
+    }
+
+    public mutating func resetNotificationPreferences() {
+        let defaults = Settings()
+        notify = defaults.notify
+        notifyMinNew = defaults.notifyMinNew
+        notifyMinStars = defaults.notifyMinStars
+        notifySound = defaults.notifySound
+        notifyAchievements = defaults.notifyAchievements
+        notifySearchDone = defaults.notifySearchDone
+        searchDoneSound = defaults.searchDoneSound
+        searchSound = defaults.searchSound
+        unlockSound = defaults.unlockSound
+        soundVolume = defaults.soundVolume
+        goalReminder = defaults.goalReminder
+        goalReminderHour = defaults.goalReminderHour
+        weeklyReport = defaults.weeklyReport
+        dockBadge = defaults.dockBadge
+    }
+}

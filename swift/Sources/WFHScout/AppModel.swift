@@ -432,6 +432,11 @@ final class AppModel {
         if old.openSearchHours != s.openSearchHours { startAutoSearchTimer() }
         if old.dockBadge != s.dockBadge { updateDockBadge() }
         if old.dailySearchTime != s.dailySearchTime { MorningSearch.set(s.dailySearchTime) }
+        if old.notify != s.notify || old.notifySound != s.notifySound || old.dailyGoal != s.dailyGoal
+            || old.goalReminder != s.goalReminder || old.goalReminderHour != s.goalReminderHour
+            || old.weeklyReport != s.weeklyReport {
+            scheduleRemindersSoon()
+        }
     }
 
     func binding<T>(_ kp: WritableKeyPath<ScoutSettings, T>) -> Binding<T> {
