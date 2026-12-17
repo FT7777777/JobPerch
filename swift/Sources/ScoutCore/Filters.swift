@@ -115,7 +115,7 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     let isRemote = remoteFlag || wp.contains("remote") || reRemote.matches(loc)
     if !isRemote || reHybrid.matches(loc) { return nil }
     if let excluded = nationwideExcludedStates(loc) {
-        return excluded.contains(state) ? nil : "\(50 - excluded.intersection(Set(usStates.map(\.code).filter { $0 != "DC" })).count) states eligible (incl. \(state))"
+        return excluded.contains(state) ? nil : "US remote with state exceptions (incl. \(state))"
     }
     let st = statesIn(loc)
     if !st.isEmpty {
@@ -170,6 +170,7 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
     if nationwideExcludedStates(job.location)?.contains(settings.homeState) == true || nationwideExcludedStates(job.snippet)?.contains(settings.homeState) == true { return false }
     if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(settings.homeState) { return false }
     if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
+    if let excluded = nationwideExcludedStates(job.location), !excluded.contains(settings.homeState), job.scope.hasPrefix("US remote with state exceptions") { return true }
     if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
     // Older saved results may lack a scope. Recheck their original location.
     if job.scope.isEmpty {
