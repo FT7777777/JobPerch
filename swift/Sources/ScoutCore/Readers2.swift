@@ -2,6 +2,15 @@ import Foundation
 
 func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#?/"))) ?? s }
 
+/// Merge structured locations without discarding a lone secondary location or
+/// repeating the same address with different capitalization.
+func combinedPostingLocations(_ primary: String, _ additional: [String]) -> String {
+    var seen = Set<String>()
+    return ([primary] + additional).map { $0.trimmed }
+        .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        .joined(separator: "; ")
+}
+
 // MARK: - Greenhouse
 
 @Sendable func readGreenhouse(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
@@ -32,7 +41,7 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
         if j["salaryRange"].exists { pay = formatRange(j["salaryRange"]["min"].double, j["salaryRange"]["max"].double, interval: j["salaryRange"]["interval"].string) }
         let all = j["categories"]["allLocations"].array.map { $0.string }
         var r = Raw(id: "lv:" + j["id"].string, title: j["text"].string)
-        r.location = all.count > 1 ? all.joined(separator: "; ") : j["categories"]["location"].string
+        r.location = combinedPostingLocations(j["categories"]["location"].string, all)
         r.workplace = j["workplaceType"].string
         r.remote = r.workplace == "remote"
         r.desc = desc
@@ -51,8 +60,7 @@ func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
     let res = try await Net.json("https://api.ashbyhq.com/posting-api/job-board/\(enc)?includeCompensation=true")
     return res["jobs"].array.compactMap { j in
         guard sc.wantTitle(j["title"].string) else { return nil }
-        var loc = j["location"].string
-        for s in j["secondaryLocations"].array { loc += "; " + s["location"].string }
+        let loc = combinedPostingLocations(j["location"].string, j["secondaryLocations"].array.map { $0["location"].string })
         var pay = ""
         let comp = j["compensation"]
         if comp.exists {
