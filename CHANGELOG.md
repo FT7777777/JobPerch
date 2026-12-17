@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.9 — Dec 16, 2026
+- **Custom keyword search.** Prioritize explicitly selected keywords in job-board query budgets, trim whitespace, and remove duplicate keywords case-insensitively.
+- **Balanced category searches.** Interleave selected categories in display order, giving each category an opportunity before deeper keyword variations.
+- Allow custom keyword matches in otherwise unselected categories while preserving excluded terms, internship exclusions and senior-role preferences.
+- Added regression tests for query limits, category selection and custom keyword matching. Native validation remains pending.
+
 ## 2.5.8 — Dec 16, 2026
 - **Six additional direct employer sources.** Add Integrated Specialty Coverages, Foundation Risk Partners, Evry Health, Quanata, SimplyInsured and WithCoverage. Existing installations import missing employers without duplicating or restoring removed entries.
 - **Broader keyword coverage.** Search the first page of every unique board query before deeper pages, skip duplicate query/page combinations and stop paging queries that are empty or failed. Keep existing request budgets and rate-limit safeguards.
