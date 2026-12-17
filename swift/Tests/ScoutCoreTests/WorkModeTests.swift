@@ -66,6 +66,26 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "on-site", "US-tx"))
     }
 
+    func testRemoteStateEligibilitySurvivesStateChanges() throws {
+        let original = try XCTUnwrap(match([.remote], "remote", "United States",
+            description: "Eligible states: Georgia, Texas, Florida. Answer customer questions."))
+        XCTAssertEqual(original.eligibleStateCodes, ["FL", "GA", "TX"])
+        let restored = try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(original))
+        var s = Settings()
+        s.homeState = "TX"
+        XCTAssertTrue(jobMatchesSearchState(restored, settings: s))
+        XCTAssertEqual(scopeForSearchState(restored, settings: s), "3 eligible states (incl. TX)")
+        s.homeState = "CA"
+        XCTAssertFalse(jobMatchesSearchState(restored, settings: s))
+        let exceptions = try XCTUnwrap(match([.remote], "remote", "United States",
+            description: "Nationwide except California and New York. Answer customer questions."))
+        XCTAssertFalse(jobMatchesSearchState(exceptions, settings: s))
+        s.homeState = "FL"
+        XCTAssertTrue(jobMatchesSearchState(exceptions, settings: s))
+        let legacy = try JSONDecoder().decode(Job.self, from: Data("{}".utf8))
+        XCTAssertNil(legacy.eligibleStateCodes)
+    }
+
     func testStateAwareSearchQueries() {
         var s = Settings()
         s.homeState = "GA"
