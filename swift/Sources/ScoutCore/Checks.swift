@@ -122,29 +122,30 @@ private let titleRegions: [(re: Rx, states: String)] = [
 ]
 
 /// A title that limits the job to places without your state: "… – TX, FL Only", "Account Executive - Florida", "Mid-Atlantic Rep".
-public func titleExcludesHome(_ title: String, state: String = Home.state) -> Bool {
-    let h = state
-    var inRegion = false, outRegion = false
-    for r in titleRegions where r.re.matches(title) {
-        if (" " + r.states + " ").contains(" \(h) ") { inRegion = true } else { outRegion = true }
+func titleEligibleStates(_ title: String) -> Set<String> {
+    let all = Set(usStates.map(\.code))
+    let regions = titleRegions.filter { $0.re.matches(title) }
+    if !regions.isEmpty {
+        return Set(regions.flatMap { $0.states.split(separator: " ").map(String.init) }).intersection(all)
     }
-    if inRegion { return false }
+    var allowed = all
     for g in reTitleOnly.allGroups(title) {
-        let st = statesIn(g[1])
-        if !st.isEmpty && !st.contains(h) { return true }
+        let codes = statesIn(g[1])
+        if !codes.isEmpty { allowed.formIntersection(codes) }
     }
-    if outRegion { return true }
-    let segs = reTitleSeg.split(title)
-    for seg in segs where seg.trimmed == h || statesIn(seg).contains(h) { return false }
-    for raw in segs {
-        var seg = raw.trimmed
-        for suffix in [" Only", " only"] where seg.hasSuffix(suffix) { seg = String(seg.dropLast(suffix.count)) }
-        seg = seg.trimmed
-        if seg.isEmpty { continue }
-        if let code = stateNames[seg.lowercased()], code != h { return true }
-        if seg.count == 2 && stateCodes.contains(seg) && seg != h && seg != "US" && seg != "IT" { return true }
+    let segments = reTitleSeg.split(title).map { $0.trimmed }
+    let mentioned = segments.reduce(into: Set<String>()) { $0.formUnion(statesIn($1)) }
+    let restricted = segments.contains { raw in
+        let seg = raw.replacingOccurrences(of: #"(?i)\s+only$"#, with: "", options: .regularExpression).trimmed
+        return stateNames[seg.lowercased()] != nil ||
+            (seg.count == 2 && stateCodes.contains(seg) && seg != "IT")
     }
-    return false
+    if restricted { allowed.formIntersection(mentioned) }
+    return allowed
+}
+
+public func titleExcludesHome(_ title: String, state: String = Home.state) -> Bool {
+    !titleEligibleStates(title).contains(state)
 }
 
 /// "US-Remote | US-AZ | US-AR | …" → "Remote · 24 states (incl. GA)".
