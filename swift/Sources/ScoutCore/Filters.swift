@@ -94,6 +94,18 @@ func localPostingStates(location: String, title: String) -> Set<String> {
     return statesIn(String(title[suffix]))
 }
 
+// A nationwide listing can explicitly exclude a small list of states. Those
+// names must not be mistaken for an allowlist of the only eligible states.
+private let reNationwideException = Rx(#"(?i)\b(?:all\s+(?:50\s+)?(?:US\s+)?states|(?:the\s+)?(?:US|USA|United States)|nationwide|anywhere in the (?:US|United States))\s*[,–—-]?\s*(?:except(?: for)?|excluding|with the exception of)\s*:?\s*"#)
+
+func nationwideExcludedStates(_ text: String) -> Set<String>? {
+    guard let r = reNationwideException.firstRange(text) else { return nil }
+    let end = text.index(r.upperBound, offsetBy: 400, limitedBy: text.endIndex) ?? text.endIndex
+    let tail = String(text[r.upperBound..<end].prefix { !".;!?\n".contains($0) })
+    guard let codes = parseStateList(tail), !codes.isEmpty else { return nil }
+    return codes
+}
+
 /// Whether a job is fully remote and open to someone in your state.
 /// Returns the scope ("US-wide", your state's name, or "N states (incl. XX)") or nil.
 public func locationCheck(_ location: String, remoteFlag: Bool, workplace: String = "", state: String = Home.state) -> String? {
@@ -102,6 +114,9 @@ public func locationCheck(_ location: String, remoteFlag: Bool, workplace: Strin
     if ["hybrid", "onsite", "on-site", "on site"].contains(where: { wp.contains($0) }) { return nil }
     let isRemote = remoteFlag || wp.contains("remote") || reRemote.matches(loc)
     if !isRemote || reHybrid.matches(loc) { return nil }
+    if let excluded = nationwideExcludedStates(loc) {
+        return excluded.contains(state) ? nil : "\(50 - excluded.intersection(Set(usStates.map(\.code).filter { $0 != "DC" })).count) states eligible (incl. \(state))"
+    }
     let st = statesIn(loc)
     if !st.isEmpty {
         let h = state
@@ -126,6 +141,10 @@ func explicitEligibleStates(_ desc: String) -> Set<String>? {
     let end = desc.index(match.upperBound, offsetBy: 700, limitedBy: desc.endIndex) ?? desc.endIndex
     let tail = String(desc[match.upperBound..<end])
     let line = String(tail.prefix { !".;!?\n".contains($0) })
+    return parseStateList(line)
+}
+
+private func parseStateList(_ line: String) -> Set<String>? {
     let normalized = line.replacingOccurrences(of: #"(?i)\s+(?:and|or)\s+"#, with: ",", options: .regularExpression)
     let parts = normalized.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     guard !parts.isEmpty else { return nil }
@@ -148,6 +167,7 @@ public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
         return job.scope == settings.searchStateName
     }
     if excludesHomeState(job.snippet, state: settings.homeState) { return false }
+    if nationwideExcludedStates(job.location)?.contains(settings.homeState) == true || nationwideExcludedStates(job.snippet)?.contains(settings.homeState) == true { return false }
     if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(settings.homeState) { return false }
     if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
     if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
