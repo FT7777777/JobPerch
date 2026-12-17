@@ -12,6 +12,14 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testUKGPaginationStopsAtRepeatedOrShortPages() {
+        XCTAssertTrue(ukgHasMorePostings(received: 100, uniqueAdded: 100, pageSize: 100))
+        XCTAssertTrue(ukgHasMorePostings(received: 100, uniqueAdded: 20, pageSize: 100))
+        XCTAssertFalse(ukgHasMorePostings(received: 100, uniqueAdded: 0, pageSize: 100))
+        XCTAssertFalse(ukgHasMorePostings(received: 25, uniqueAdded: 25, pageSize: 100))
+        XCTAssertFalse(ukgHasMorePostings(received: 0, uniqueAdded: 0, pageSize: 100))
+    }
+
     func testEmployerDescriptionFallback() {
         XCTAssertEqual(preferredPostingDescription("Customer support", html: "<p>Other text</p>"), "Customer support")
         XCTAssertTrue(preferredPostingDescription("  ", html: "<p>Customer support</p>").contains("Customer support"))
