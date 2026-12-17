@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.29 — Dec 16, 2026
+- **Improved custom keyword matching.** Recognize punctuation-bearing skills such as C++, C# and .NET and match ordinary phrases across spaces and common hyphens.
+- Preserve literal keyword interpretation and whole-word matching, including excluded keywords, rather than treating user-entered text as regular expression syntax.
+- Added regression tests for technical skills, punctuation, phrase separators and false positives. Native compilation and live search validation remain pending.
+
 ## 2.5.28 — Dec 16, 2026
 - **Improved state eligibility parsing.** Recognize explicit hiring state lists written as bullet points or separated by semicolons, slashes, pipes, ampersands and conjunctions.
 - Apply the same formatting support to nationwide exclusions. Keep ambiguous prose from becoming an inferred state restriction.
