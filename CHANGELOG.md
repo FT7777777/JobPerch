@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.13 — Dec 16, 2026
+- **Deeper direct-employer searches.** Workday now considers additional result pages for every full keyword query, not only the first search term. First-page coverage comes first; additional requests are bounded by page, request and elapsed-time budgets.
+- Prioritize newer matching Workday postings when fetching job details, with stable ordering for ties.
+- Added regression coverage for continuation query selection. Existing work arrangements, shared state and eligibility checks remain unchanged. Native validation and live employer testing remain pending.
+
 ## 2.5.12 — Dec 16, 2026
 - **More compatible RSS and Atom searches.** Preserve nested job descriptions and namespaced employer fields without overwriting top-level listing metadata. Prefer Atom alternate job links over feed links.
 - Recognize common aliases for listing IDs, descriptions, publishing dates, employers and locations. Retain malformed-feed recovery and disable external XML entity resolution.
