@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.31 — Dec 16, 2026
+- **More resilient Workday searches.** Apply a shared 22-second listing budget and an eight-second per-request limit to every keyword and page, reserving time to retrieve the actual posting details.
+- Stop further listing requests after authorization or rate-limit errors, retain previously retrieved candidates, and distinguish malformed responses from empty results.
+- Require a readable job description before presenting Workday postings, and recognize remote workplace labels from either the listing or detail response.
+- Slow employers can still return incomplete results; native compilation and live search validation remain pending.
+
 ## 2.5.30 — Dec 16, 2026
 - **Deeper SmartRecruiters employer searches.** Follow the documented offset-based posting API for up to three pages per keyword, prioritizing first-page coverage across keywords and stopping on empty or exhausted results.
 - Bound listing requests to 22 seconds per employer before fetching posting details; retain completed results and stop on rate limits or authorization failures. Slow employers may return incomplete coverage.
