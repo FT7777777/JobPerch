@@ -53,7 +53,8 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
         guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace, state: st.homeState) else { return (nil, "not open to your state") }
         scope = region
     } else {
-        guard statesIn(loc).contains(st.homeState) else { return (nil, "not open to your state") }
+        guard localPostingStates(location: loc, title: r.title).contains(st.homeState) else { return (nil, "not open to your state") }
+        if statesIn(loc).isEmpty { loc = st.searchStateName }
         scope = st.searchStateName
     }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
