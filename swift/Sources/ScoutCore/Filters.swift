@@ -182,21 +182,25 @@ private func parseStateList(_ line: String) -> Set<String>? {
 /// Evaluate each state with the same location, title and description rules used
 /// for a new listing. Store the result before the display location is shortened.
 func eligibleRemoteStateCodes(location: String, workplace: String, title: String, description: String) -> [String] {
-    let allowed = explicitEligibleStates(description)
-    let excluded = (nationwideExcludedStates(description) ?? []).union(hiringExcludedStates(description))
-    let locationExceptions = nationwideExcludedStates(location)
-    let locationStates = statesIn(location)
-    let candidates = usStates.map(\.code).filter { code in
-        if let locationExceptions { return !locationExceptions.contains(code) }
-        if locationStates.isEmpty || (locationStates.count == 1 && reNationwide.matches(location) && !reLocationOnly.matches(location)) { return true }
-        return locationStates.contains(code)
+    let all = Set(usStates.map(\.code))
+    let loc = location.trimmed
+    let wp = workplace.lowercased()
+    if ["hybrid", "onsite", "on-site", "on site"].contains(where: { wp.contains($0) }) || reHybrid.matches(loc) { return [] }
+    if (reForeign.matches(loc) || reForeignPlace.matches(loc)) && !reUS.matches(loc) { return [] }
+    let locationStates = statesIn(loc)
+    var eligible = all
+    if let exceptions = nationwideExcludedStates(loc) {
+        eligible.subtract(exceptions)
+    } else if !locationStates.isEmpty {
+        // An explicit state in a location is a restriction, not an unrestricted
+        // US-wide search. A broad "US remote" label does not widen a state list.
+        eligible.formIntersection(locationStates)
     }
-    return candidates.filter { code in
-        if let allowed, !allowed.contains(code) { return false }
-        if excluded.contains(code) { return false }
-        if titleExcludesHome(title, state: code) { return false }
-        return locationCheck(location, remoteFlag: true, workplace: workplace, state: code) != nil
-    }.sorted()
+    if let allowed = explicitEligibleStates(description) { eligible.formIntersection(allowed) }
+    eligible.subtract(nationwideExcludedStates(description) ?? [])
+    eligible.subtract(hiringExcludedStates(description))
+    eligible.formIntersection(titleEligibleStates(title))
+    return eligible.sorted()
 }
 
 /// Format the actual overlap with the active state selection.
@@ -206,6 +210,7 @@ func eligibilityScope(_ eligible: Set<String>, selected: Set<String>, mode: Work
     if mode != .remote || eligible.count == 1 {
         return matches.map { Home.nameOf($0) }.joined(separator: ", ")
     }
+    if eligible.count >= 45 { return "US remote with state exceptions (incl. \(matches.joined(separator: ", ")))" }
     return "\(eligible.count) eligible states (incl. \(matches.joined(separator: ", ")))"
 }
 
