@@ -1099,6 +1099,17 @@ struct FilterBar: View {
         if r.directLinkOnly { c.append(FilterChip(label: "Direct application") { $0.resultFilters.directLinkOnly = false }) }
         if r.entryLevelOnly { c.append(FilterChip(label: "Entry-level") { $0.resultFilters.entryLevelOnly = false }) }
         if r.equipmentProvidedOnly { c.append(FilterChip(label: "Equipment provided") { $0.resultFilters.equipmentProvidedOnly = false }) }
+        let d = r.detail
+        if !d.company.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { c.append(FilterChip(label: "Company: " + d.company) { $0.resultFilters.detail.company = "" }) }
+        if !d.skill.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { c.append(FilterChip(label: "Skill: " + d.skill) { $0.resultFilters.detail.skill = "" }) }
+        if !d.workModes.isEmpty { c.append(FilterChip(label: d.workModes.joined(separator: ", ")) { $0.resultFilters.detail.workModes = [] }) }
+        if !d.degrees.isEmpty { c.append(FilterChip(label: "Education: \(d.degrees.count)") { $0.resultFilters.detail.degrees = [] }) }
+        if !d.experience.isEmpty { c.append(FilterChip(label: "Experience: \(d.experience.count)") { $0.resultFilters.detail.experience = [] }) }
+        if !d.setup.isEmpty { c.append(FilterChip(label: "Setup: \(d.setup.count)") { $0.resultFilters.detail.setup = [] }) }
+        if d.minRating > 0 { c.append(FilterChip(label: "\(Int(d.minRating))+ stars") { $0.resultFilters.detail.minRating = 0 }) }
+        if d.maxApplyMinutes > 0 { c.append(FilterChip(label: "Apply in ≤\(d.maxApplyMinutes)m") { $0.resultFilters.detail.maxApplyMinutes = 0 }) }
+        if d.retrievedWithinDays > 0 { c.append(FilterChip(label: "Retrieved within \(d.retrievedWithinDays)d") { $0.resultFilters.detail.retrievedWithinDays = 0 }) }
+        if d.knownPostedOnly { c.append(FilterChip(label: "Known posting date") { $0.resultFilters.detail.knownPostedOnly = false }) }
         let q = s.viewQuery.trimmingCharacters(in: .whitespaces)
         if !q.isEmpty { c.append(FilterChip(label: "“\(q)”") { $0.viewQuery = "" }) }
         return c
@@ -1155,10 +1166,41 @@ struct FiltersPopover: View {
                         checkboxes(Categories.all.filter { type in model.shownJobs.contains { $0.category == type } || model.settings.filterCategories.contains(type) } + (model.shownJobs.contains { $0.category == Cat.extra } || model.settings.filterCategories.contains(Cat.extra) ? [Cat.extra] : []), \.filterCategories)
                         Button("Any job type") { var s = model.settings; s.filterCategories = []; model.settings = s }
                     }
+                    Section("Company, skills and work arrangement") {
+                        TextField("Company contains", text: resultBinding(\.detail.company))
+                        TextField("Detected skill contains", text: resultBinding(\.detail.skill))
+                        resultChoices(WorkMode.allCases.map(\.rawValue), \.detail.workModes)
+                        Text("Only filters jobs in the current search; it cannot restore jobs excluded by search settings.")
+                            .font(.sCaption).foregroundStyle(.secondary)
+                    }
+                    Section("Qualifications and equipment") {
+                        Text("Education — match any selected").font(.sCaption)
+                        resultChoices(Array(Set(model.shownJobs.map { $0.degree.isEmpty ? "Not stated" : $0.degree }).union(model.settings.resultFilters.detail.degrees)).sorted(), \.detail.degrees)
+                        Text("Experience — match any selected").font(.sCaption)
+                        resultChoices(Array(Set(model.shownJobs.flatMap { $0.reqs.experience }).union(model.settings.resultFilters.detail.experience)).sorted(), \.detail.experience)
+                        Text("Equipment and setup — require all selected").font(.sCaption)
+                        resultChoices(Array(Set(model.shownJobs.flatMap { $0.reqs.setup }).union(model.settings.resultFilters.detail.setup)).sorted(), \.detail.setup)
+                    }
+                    Section("Rating and application effort") {
+                        Picker("Minimum job rating", selection: resultBinding(\.detail.minRating)) {
+                            Text("Any").tag(0.0)
+                            ForEach(1...6, id: \.self) { Text("\($0)+ stars").tag(Double($0)) }
+                        }
+                        Picker("Estimated application time", selection: resultBinding(\.detail.maxApplyMinutes)) {
+                            Text("Any").tag(0)
+                            ForEach([5, 10, 15, 20, 30], id: \.self) { Text("Up to \($0) min").tag($0) }
+                        }
+                    }
                     Section("Employment type") {
                         resultChoices(["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"], \.employmentTypes)
                     }
                     Section("Posting dates") {
+                        Toggle("Known posting date only", isOn: resultBinding(\.detail.knownPostedOnly))
+                        Picker("Last retrieved within", selection: resultBinding(\.detail.retrievedWithinDays)) {
+                            Text("Any time").tag(0)
+                            ForEach([1, 3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }
+                        }
+                        Text("Retrieval date is not proof that applications are still open.").font(.sCaption).foregroundStyle(.secondary)
                         Picker("Posted within", selection: resultBinding(\.postedWithinDays)) {
                             Text("Any time").tag(0)
                             ForEach([1, 3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }

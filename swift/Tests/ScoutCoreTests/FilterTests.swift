@@ -60,6 +60,50 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(settings.searchEmploymentTypes, ["Full-time"])
     }
 
+    func testAdditionalResultRefinementsAndLegacyDecoding() throws {
+        let now = Date(timeIntervalSince1970: 1000000)
+        var job = Job(id: "a", title: "Support", company: "Acme Services")
+        job.workMode = .hybrid
+        job.degree = "Degree required"
+        job.skills = ["Zendesk"]
+        job.reqs.experience = ["Entry level"]
+        job.reqs.setup = ["Equipment provided"]
+        job.applyMins = 10
+        job.stars = 4
+        job.posted = now
+        job.lastRetrieved = now.addingTimeInterval(-3600)
+        var s = Settings()
+        let original = searchKey(s)
+        let old = try JSONEncoder().encode(s.resultFilters)
+        s.resultFilters.detail.company = "acme"
+        s.resultFilters.detail.skill = "zendesk"
+        s.resultFilters.detail.workModes = ["Hybrid"]
+        s.resultFilters.detail.degrees = ["Degree required"]
+        s.resultFilters.detail.experience = ["Entry level"]
+        s.resultFilters.detail.setup = ["Equipment provided"]
+        s.resultFilters.detail.minRating = 4
+        s.resultFilters.detail.maxApplyMinutes = 10
+        s.resultFilters.detail.retrievedWithinDays = 1
+        s.resultFilters.detail.knownPostedOnly = true
+        XCTAssertTrue(s.resultFilters.matches(job, isSaved: false, now: now))
+        for key in [false, true] {
+            var other = job
+            if key { other.lastRetrieved = nil } else { other.applyMins = 0 }
+            XCTAssertFalse(s.resultFilters.matches(other, isSaved: false, now: now))
+        }
+        var other = job
+        other.workMode = .remote
+        XCTAssertFalse(s.resultFilters.matches(other, isSaved: false, now: now))
+        other = job; other.skills = []
+        XCTAssertFalse(s.resultFilters.matches(other, isSaved: false, now: now))
+        XCTAssertEqual(searchKey(s), original)
+        let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(restored.resultFilters, s.resultFilters)
+        XCTAssertEqual(try JSONDecoder().decode(ResultFilters.self, from: old), ResultFilters())
+        s.resetView()
+        XCTAssertEqual(s.resultFilters, ResultFilters())
+    }
+
     func testSearchableJobTypePicker() {
         let grouped = Categories.searchGroups.flatMap { $0.categories }
         XCTAssertEqual(grouped.count, Categories.all.count)

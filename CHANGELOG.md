@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.56 — Dec 16, 2026
+- Add local result filters for employer and detected skill text, work arrangement, education, experience, equipment/setup, minimum rating, estimated application effort, known posting dates and recent retrieval.
+- Keep filters independent of network searches, with removable chips, reset, and backward-compatible saved settings; add regression coverage.
+- Unknown values do not pass explicit positive requirements. Retrieval date does not establish vacancy status. Native validation pending.
+
 ## 2.5.55 — Dec 16, 2026
 - Expand Filter results with independent local employment type, source, benefits, schedule, date range, application deadline, hourly pay range, saved-only, direct application, entry-level and equipment options.
 - Add removable active filter chips and reset controls; maintain independent next-search criteria and backward-compatible saved preferences.

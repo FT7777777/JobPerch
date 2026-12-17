@@ -60,6 +60,40 @@ public enum WorkMode: String, CaseIterable, Codable, Sendable {
     case office = "In-office"
 }
 
+/// Additional local refinements, stored optionally so older saved filters still decode.
+public struct ResultRefinements: Codable, Hashable, Sendable {
+    public var company = ""
+    public var skill = ""
+    public var workModes: [String] = []
+    public var degrees: [String] = []
+    public var experience: [String] = []
+    public var setup: [String] = []
+    public var minRating: Double = 0
+    public var maxApplyMinutes = 0
+    public var retrievedWithinDays = 0
+    public var knownPostedOnly = false
+    public init() {}
+
+    public func matches(_ job: Job, now: Date) -> Bool {
+        let employer = company.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !employer.isEmpty && !job.company.localizedCaseInsensitiveContains(employer) { return false }
+        let keyword = skill.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !keyword.isEmpty && !job.skills.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) { return false }
+        if !workModes.isEmpty && !workModes.contains(job.workMode.rawValue) { return false }
+        if !degrees.isEmpty && !degrees.contains(job.degree.isEmpty ? "Not stated" : job.degree) { return false }
+        if !experience.isEmpty && !experience.contains(where: { job.reqs.experience.contains($0) }) { return false }
+        if !setup.allSatisfy({ job.reqs.setup.contains($0) }) { return false }
+        if minRating > 0 && job.stars < minRating { return false }
+        if maxApplyMinutes > 0 && (job.applyMins <= 0 || job.applyMins > maxApplyMinutes) { return false }
+        if knownPostedOnly && job.posted == nil { return false }
+        if retrievedWithinDays > 0 {
+            guard let retrieved = job.lastRetrieved, retrieved <= now,
+                  retrieved >= now.addingTimeInterval(-Double(retrievedWithinDays) * 86400) else { return false }
+        }
+        return true
+    }
+}
+
 /// Local-only controls over already retrieved jobs. No network search is required.
 public struct ResultFilters: Codable, Hashable, Sendable {
     public var employmentTypes: [String] = []
@@ -75,9 +109,15 @@ public struct ResultFilters: Codable, Hashable, Sendable {
     public var entryLevelOnly = false
     public var equipmentProvidedOnly = false
     public var closingWithinDays = 0
+    private var refinements: ResultRefinements?
+    public var detail: ResultRefinements {
+        get { refinements ?? ResultRefinements() }
+        set { refinements = newValue == ResultRefinements() ? nil : newValue }
+    }
     public init() {}
 
     public func matches(_ job: Job, isSaved: Bool, now: Date) -> Bool {
+        if let refinements, !refinements.matches(job, now: now) { return false }
         if !employmentTypes.isEmpty && !employmentTypes.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) { return false }
         if !benefits.allSatisfy({ job.reqs.benefits.contains($0) }) { return false }
         if !schedules.isEmpty && !schedules.contains(where: { job.reqs.schedule.contains($0) }) { return false }
