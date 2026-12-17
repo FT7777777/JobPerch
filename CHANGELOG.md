@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.35 — Dec 16, 2026
+- Balance state and role keyword searches by interleaving geographic queries with ordinary job terms and reserving more of the request budget for job categories.
+- Prioritize the first role keyword even when all three work arrangements are selected; keep each selected state's name and abbreviation together in the geographic query order.
+- Add regression tests for multi-state, multi-arrangement keyword coverage. Native and live-search validation remain pending.
+
 ## 2.5.34 — Dec 16, 2026
 - **Fairer broad searches.** When more than eight categories are selected, retain the first four categories in display order and rotate the remaining categories daily, improving coverage across repeated limited-budget searches.
 - Preserve custom keyword priority, all selected category filters and existing ordering for smaller selections. Added regression tests; native validation remains pending.
