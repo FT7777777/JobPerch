@@ -489,13 +489,18 @@ public final class Scanner: @unchecked Sendable {
         let issueSummary = issues.keys.sorted().prefix(4).map { name in name + " (" + (issues[name] ?? "") + ")" }.joined(separator: ", ")
         let additionalIssues = issues.count > 4 ? " + \(issues.count - 4) more" : ""
         let secs = Int(finished.timeIntervalSince(started))
+        let minutes = secs / 60 > 0 ? "\(secs / 60) min " : ""
+        var message = stopped ? "Stopped — \(final.count) jobs so far" : "Done in \(minutes)\(secs % 60) sec — \(final.count) jobs (\(newCount) new)"
+        if !stopped {
+            if !parts.isEmpty { message += " · left out: " + parts.joined(separator: ", ") }
+            if !added.isEmpty { message += " · added \(added.count) new compan\(added.count == 1 ? "y" : "ies")" }
+            if !issues.isEmpty { message += " · board coverage incomplete: " + issueSummary + additionalIssues }
+        }
         update {
-            $0.running = false; $0.finished = finished; $0.current = ""
-            $0.message = stopped ? "Stopped — \(final.count) jobs so far"
-                : "Done in \(secs / 60 > 0 ? "\(secs / 60) min " : "")\(secs % 60) sec — \(final.count) jobs (\(newCount) new)"
-                + (parts.isEmpty ? "" : " · left out: " + parts.joined(separator: ", "))
-                + (added.isEmpty ? "" : " · added \(added.count) new compan\(added.count == 1 ? "y" : "ies")")
-                + (issues.isEmpty ? "" : " · board coverage incomplete: " + issueSummary + additionalIssues)
+            $0.running = false
+            $0.finished = finished
+            $0.current = ""
+            $0.message = message
         }
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
