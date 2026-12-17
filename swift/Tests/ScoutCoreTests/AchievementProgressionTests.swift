@@ -2,6 +2,24 @@ import XCTest
 @testable import ScoutCore
 
 final class AchievementProgressionTests: XCTestCase {
+    func testPrecomputedStatsProduceIdenticalAchievements() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var original = AppState()
+        original.searches = 5
+        original.counters[Counter.jobsFound] = 100
+        original.favoriteCompanies = ["example"]
+        let job = Job(id: "a", title: "Support Specialist", company: "Example")
+        original.tracker[job.id] = Tracked(job: job, applied: now)
+        var direct = original, prepared = original
+        let first = achievements(&direct, now: now)
+        let stats = computeStats(prepared, now: now)
+        let second = achievements(&prepared, stats: stats, now: now)
+        XCTAssertEqual(first.all, second.all)
+        XCTAssertEqual(first.fresh, second.fresh)
+        XCTAssertEqual(direct.unlocked, prepared.unlocked)
+        XCTAssertEqual(stats.favApplied, 1)
+    }
+
     func testEasierGoalsPreserveLegacyIDs() {
         var state = AppState()
         state.counters[Counter.saved] = 2

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.78 — Dec 16, 2026
+- Compute application statistics once per reload and reuse them for achievements; publish badge and dashboard changes only when values differ.
+- Count achievement groups in one pass and reuse sorted application days and favorite-company sets.
+- Preserve successfully loaded company and result snapshots and avoid rewriting unchanged job records at startup while retaining migration, safety and rating checks.
+- Add regression coverage for precomputed stats and identical achievement unlocks. Native performance measurements pending.
+
 ## 2.5.77 — Dec 16, 2026
 - Reuse thread-local ISO 8601 formatters for saved jobs, application records and search history instead of recreating them for every date.
 - Parse whole-second timestamps directly while preserving fractional-second and legacy date compatibility.

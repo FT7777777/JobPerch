@@ -220,14 +220,29 @@ public final class Store: @unchecked Sendable {
 
     private func load() {
         let dec = JSONDecoder()
-        if let d = try? Data(contentsOf: file("companies.json")), let c = try? dec.decode([Company].self, from: d) { _companies = c }
+        if let d = try? Data(contentsOf: file("companies.json")), let c = try? dec.decode([Company].self, from: d) {
+            _companies = c
+            savedCompanies = c
+        }
         if let d = try? Data(contentsOf: file("state.json")), let s = try? dec.decode(AppState.self, from: d) { _state = s }
-        if let d = try? Data(contentsOf: file("results.json")), let r = try? dec.decode([Job].self, from: d) { _results = r }
+        if let d = try? Data(contentsOf: file("results.json")), let r = try? dec.decode([Job].self, from: d) {
+            _results = r
+            savedResults = r
+        }
         Home.set(_state.settings.homeState)
         mergeSeeds()
         if _state.quickLinks.isEmpty { _state.quickLinks = defaultQuickLinks }
         // Drop saved jobs that turn out to be only for people outside the US.
-        _results.removeAll { foreignOnly(location: $0.location + " " + $0.title, desc: $0.snippet, pay: $0.pay) || locationCheck($0.location, remoteFlag: true) == nil && !$0.location.isEmpty && $0.location != "Remote" && reForeignPlace.matches($0.location) }
+        // Preserve the original array storage if no entries need migration.
+        let foreignIndices = _results.indices.filter { i in
+            let j = _results[i]
+            return foreignOnly(location: j.location + " " + j.title, desc: j.snippet, pay: j.pay)
+                || locationCheck(j.location, remoteFlag: true) == nil && !j.location.isEmpty && j.location != "Remote" && reForeignPlace.matches(j.location)
+        }
+        if !foreignIndices.isEmpty {
+            let excluded = Set(foreignIndices)
+            _results = _results.enumerated().compactMap { excluded.contains($0.offset) ? nil : $0.element }
+        }
         // Fill in details for jobs saved by older versions.
         for i in _results.indices {
             var j = _results[i]
@@ -236,7 +251,7 @@ public final class Store: @unchecked Sendable {
             if j.applyMins == 0, readers[j.source] != nil { j.applyVia = j.source; j.applyMins = applyMinutes(j.source) }
             // Rated again each time: how long a job has been listed (a ghost-job sign) changes from day to day.
             rate(&j, direct: readers[j.source] != nil, weights: _state.settings)
-            _results[i] = j
+            if j != _results[i] { _results[i] = j }
         }
         _state.starsVersion = starsVersion
         save()

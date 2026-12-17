@@ -6,7 +6,7 @@ import Foundation
 // Progress comes from your Applied list, your searches and a few lifetime counters in state.json.
 // The first 17 keep their original ids, so badges earned in earlier versions stay earned.
 
-public struct Achievement: Identifiable, Sendable {
+public struct Achievement: Identifiable, Sendable, Equatable {
     public let id: String, icon: String, name: String, desc: String
     public let goal: Int, have: Int
     public let unlocked: Date?
@@ -32,7 +32,7 @@ public enum Counter {
     public static let jobChecks = "jobChecks", scamsCaught = "scamsCaught"
 }
 
-public struct Stats: Sendable {
+public struct Stats: Sendable, Equatable {
     public init() {}
     public var today = 0, week = 0, total = 0, streak = 0, bestDay = 0, searches = 0, types = 0, interviews = 0, topRated = 0
     public var longestStreak = 0, activeDays = 0, bigWeeks = 0, offers = 0, rejections = 0, perfect = 0, companies = 0
@@ -52,6 +52,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     let monday = cal.date(byAdding: .day, value: -((cal.component(.weekday, from: today) + 5) % 7), to: today) ?? today
     var perDay: [Date: Int] = [:], perWeek: [String: Int] = [:], months = Set<String>(), companies = Set<String>(), systemsSeen = Set<String>()
     var weekStarts = Set<Date>(), weekdaySet = Set<Int>()
+    let favorites = Set(st.favoriteCompanies)
     for t in st.tracker.values where t.applied >= since {
         let j = t.job
         s.total += 1
@@ -88,7 +89,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
         if j.degree != "Degree required" { s.noDegree += 1 }
         for p in [15, 18, 20, 25, 30, 40, 50] where j.payHourly >= Double(p) { s.payAtLeast[p, default: 0] += 1 }
         if competition(j, now: t.applied).level == "Low" { s.lowCompetition += 1 }
-        if st.isFavorite(j.company) { s.favApplied += 1 }
+        if !favorites.isEmpty && favorites.contains(j.company.trimmingCharacters(in: .whitespaces).lowercased()) { s.favApplied += 1 }
         if j.category == Cat.chat { s.chatApplied += 1 }
         if j.category == Cat.data { s.dataApplied += 1 }
         let sys = j.applyVia.isEmpty ? j.source : j.applyVia
@@ -112,7 +113,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     s.bestDay = perDay.values.max() ?? 0
     // Days you met your daily goal, and the longest run of them.
     let goal = max(st.settings.dailyGoal, 1)
-    let goalDates = perDay.filter { $0.value >= goal }.keys.sorted()
+    let goalDates = st.settings.dailyGoal > 0 ? days.filter { (perDay[$0] ?? 0) >= goal } : []
     s.goalDays = st.settings.dailyGoal > 0 ? goalDates.count : 0
     var grun = 0, gprev: Date?
     for d in goalDates where st.settings.dailyGoal > 0 {
@@ -126,7 +127,7 @@ public func computeStats(_ st: AppState, now: Date = Date()) -> Stats {
     if perDay[day] == nil { day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
     while perDay[day] != nil { s.streak += 1; guard let d = cal.date(byAdding: .day, value: -1, to: day) else { break }; day = d }
     var run = 0, prev: Date?
-    for d in perDay.keys.sorted() {
+    for d in days {
         if let p = prev, let next = cal.date(byAdding: .day, value: 1, to: p), cal.isDate(next, inSameDayAs: d) { run += 1 } else { run = 1 }
         s.longestStreak = max(s.longestStreak, run); prev = d
     }
@@ -420,9 +421,14 @@ private let allDefs: [Def] = {
 
 /// Every badge with progress; newly earned ones are recorded in `state.unlocked` and returned in `fresh`.
 public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [Achievement], fresh: [Achievement]) {
-    let st = computeStats(state, now: now)
+    achievements(&state, stats: computeStats(state, now: now), now: now)
+}
+
+/// Reuse the same computed stats for the dashboard and badges.
+public func achievements(_ state: inout AppState, stats st: Stats, now: Date = Date()) -> (all: [Achievement], fresh: [Achievement]) {
     var all: [Achievement] = [], fresh: [Achievement] = []
     all.reserveCapacity(allDefs.count)
+    var totals: [String: Int] = [:], earnedByGroup: [String: Int] = [:]
     for d in allDefs {
         let have = min(d.have(st), d.goal)
         var when = state.unlocked[d.id]
@@ -431,14 +437,15 @@ public func achievements(_ state: inout AppState, now: Date = Date()) -> (all: [
         let a = Achievement(id: d.id, icon: d.icon, name: d.name, desc: d.desc, goal: d.goal, have: have, unlocked: when, group: d.group, tier: d.tier)
         if isNew { fresh.append(a) }
         all.append(a)
+        totals[d.group, default: 0] += 1
+        if when != nil { earnedByGroup[d.group, default: 0] += 1 }
     }
     // Category milestones require three badges. Existing completion unlocks stay earned.
     var completions: [Achievement] = []
     for (g, c) in completionBadges {
-        let inGroup = all.filter { $0.group == g }
-        guard !inGroup.isEmpty else { continue }
-        let target = min(3, inGroup.count)
-        let earned = inGroup.filter { $0.unlocked != nil }.count
+        guard let count = totals[g], count > 0 else { continue }
+        let target = min(3, count)
+        let earned = earnedByGroup[g] ?? 0
         let id = "complete-" + slug(g)
         var when = state.unlocked[id]
         var isNew = false

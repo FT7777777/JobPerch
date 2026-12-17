@@ -266,9 +266,11 @@ final class AppModel {
         if h.count != history.count || h.first?.id != history.first?.id { history = h }
         lap("history")
         var st = state
-        let a = ScoutCore.achievements(&st)
-        achievements = a.all
-        stats = computeStats(st)
+        let now = Date()
+        let computed = computeStats(st, now: now)
+        let a = ScoutCore.achievements(&st, stats: computed, now: now)
+        if achievements != a.all { achievements = a.all }
+        if stats != computed { stats = computed }
         lap("achievements and stats")
         if !a.fresh.isEmpty {
             store.write { _, s, _ in s.unlocked = st.unlocked }
