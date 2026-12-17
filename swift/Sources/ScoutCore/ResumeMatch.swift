@@ -13,13 +13,15 @@ public struct ResumeProfile: Codable, Equatable, Sendable {
     public var skills: [String] = []
     /// Years from your earliest dated role to your latest (0 if no dates were found).
     public var years = 0
-    /// "bachelor", "associate", "high school" or "".
+    /// Highest education level mentioned: doctorate, master, bachelor, associate, high school, or unknown.
     public var education = ""
     public init() {}
 }
 
 private let reYearRange = Rx(#"(?i)\b((?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?:\w+\.?\s+)?((?:19|20)\d{2}|present|current|now|today)\b"#)
 private let reBachelor = Rx(#"(?i)\b(bachelor'?s?|master'?s?|mba|ph\.?\s?d|doctorate|b\.\s?[as]\.|b\.?s\.? in|b\.?a\.? in|m\.?s\.? in)\b"#)
+private let reMaster = Rx(#"(?i)\b(master'?s?|mba|master of (?:science|arts|business administration)|m\.?s\.? in|m\.?a\.? in)\b"#)
+private let reDoctorate = Rx(#"(?i)\b(doctorate|doctoral degree|ph\.?\s?d\.?)\b"#)
 private let reAssociate = Rx(#"(?i)\bassociate'?s? (degree|of|in)\b|\ba\.?a\.?s\.? in\b"#)
 private let reHS = Rx(#"(?i)\b(high school|ged|diploma)\b"#)
 private let reSeniorTitle = Rx(#"(?i)\b(senior|sr\.?|lead|manager|supervisor|director|head of|principal)\b"#)
@@ -30,6 +32,34 @@ private func words(_ s: String) -> [String] {
     s.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { $0.count >= 3 && !stopWords.contains($0) }
 }
 
+// Generic rank and role words alone do not establish occupational similarity.
+private let genericTitleWords: Set<String> = ["specialist", "representative", "associate", "assistant", "agent", "coordinator", "manager", "senior", "junior", "lead", "advisor", "analyst", "officer", "professional", "technician", "administrator"]
+private let nonWorkHeadings: Set<String> = ["education", "skills", "technical skills", "core skills", "key skills", "certifications", "licenses", "certifications and licenses", "awards", "interests", "references", "professional summary", "summary", "objective"]
+private let workHeadings: Set<String> = ["experience", "work experience", "professional experience", "employment", "employment history", "work history", "career history", "relevant experience", "professional history"]
+private let dutyLead = Rx(#"(?i)^\s*(?:[-•●▪*]|(?:responsible for|managed|assisted|handled|processed|provided|supported|performed|maintained|developed|coordinated|trained|answered|resolved|prepared|reviewed|created|delivered|worked|led|operated)\b)"#)
+
+private func occupationalTitleWords(_ title: String) -> Set<String> {
+    Set(words(title)).subtracting(genericTitleWords)
+}
+
+private func educationLevel(_ text: String) -> String {
+    if reDoctorate.matches(text) { return "doctorate" }
+    if reMaster.matches(text) { return "master" }
+    if reBachelor.matches(text) { return "bachelor" }
+    if reAssociate.matches(text) { return "associate" }
+    return reHS.matches(text) ? "high school" : ""
+}
+private func educationRank(_ level: String) -> Int {
+    switch level.lowercased() {
+    case "doctorate": return 5
+    case "master": return 4
+    case "bachelor": return 3
+    case "associate": return 2
+    case "high school": return 1
+    default: return 0
+    }
+}
+
 /// Builds a profile from a resume's text.
 public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     var p = ResumeProfile()
@@ -37,9 +67,14 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     // Job titles live on short lines ("Medical Billing Specialist | Acme Health | 2021 – Present").
     var counts: [String: Int] = [:], firstSeen: [String: Int] = [:]
     var tw: [String: Int] = [:]
+    var outsideWorkSection = false
     for raw in text.components(separatedBy: .newlines) {
         let line = raw.trimmingCharacters(in: .whitespaces)
-        guard line.count >= 4, line.count <= 90 else { continue }
+        let heading = line.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+        if workHeadings.contains(heading) { outsideWorkSection = false; continue }
+        if nonWorkHeadings.contains(heading) { outsideWorkSection = true; continue }
+        guard !outsideWorkSection, line.count >= 4, line.count <= 90,
+              !dutyLead.matches(line) else { continue }
         let head = line.components(separatedBy: CharacterSet(charactersIn: "|•·,–—(")).first ?? line
         guard let c = categorize(head, includeSenior: true) else { continue }
         counts[c, default: 0] += 1
@@ -59,7 +94,7 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
         lo = min(lo, a); hi = max(hi, b)
     }
     if hi > 0 && lo != Int.max { p.years = min(45, max(0, hi - lo)) }
-    p.education = reBachelor.matches(text) ? "bachelor" : reAssociate.matches(text) ? "associate" : reHS.matches(text) ? "high school" : ""
+    p.education = educationLevel(text)
     return p
 }
 
@@ -157,16 +192,35 @@ public func matchJob(_ j: Job, _ p: ResumeProfile) -> MatchResult {
         gaps.append("No recognized skills listed; check the posting")
     }
     // Past titles (15): the same words as jobs you've held.
-    let tw = Set(p.titleWords)
-    let overlap = Set(words(j.title)).intersection(tw)
-    score += 15 * min(1, Double(overlap.count) / 2)
-    if !overlap.isEmpty { good.append("Like jobs you've had (\(overlap.sorted().prefix(3).joined(separator: ", ")))") }
-    // Degree (10).
+    let titleTerms = occupationalTitleWords(j.title)
+    let pastTerms = Set(p.titleWords.map { $0.lowercased() }).subtracting(genericTitleWords)
+    let overlap = titleTerms.intersection(pastTerms)
+    if !titleTerms.isEmpty {
+        // One generic shared word must not give full credit for a long title.
+        score += 15 * Double(overlap.count) / Double(max(2, titleTerms.count))
+    }
+    if !overlap.isEmpty { good.append("Relevant past title words (\(overlap.sorted().prefix(3).joined(separator: ", ")))") }
+    // Degree (10). The stored degree flag is broad; use the snippet only
+    // when it identifies a specific level, otherwise retain a bachelor's default.
     if j.degree == "Degree required" {
-        if p.education == "bachelor" { score += 10 } else { gaps.append("Asks for a degree your resume doesn't list") }
-    } else {
+        let mentioned = educationLevel(j.snippet)
+        let rank = educationRank(mentioned)
+        let needed = rank >= 2 ? rank : 3
+        if educationRank(p.education) >= needed {
+            score += 10
+            good.append("Resume lists the degree level indicated; verify the field of study")
+        } else {
+            gaps.append("Asks for a degree level your resume doesn't establish")
+        }
+    } else if j.degree == "No degree required" {
         score += 10
-        if j.degree == "No degree required" { good.append("No degree needed") }
+        good.append("No degree needed")
+    } else if j.degree == "Degree preferred / or experience" {
+        score += educationRank(p.education) >= 2 ? 10 : 8
+        gaps.append("Check preferred education or equivalent experience")
+    } else {
+        score += 8
+        gaps.append("Degree requirements not established")
     }
     // Experience (5) and a modest penalty for a stated experience gap.
     // Resume years are an approximate career span, not years in a specialty.

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.82 — Dec 16, 2026
+- Improve resume profile extraction by excluding known non-work sections and responsibility bullets from occupational title detection.
+- Weight meaningful title overlap rather than generic job labels such as representative or specialist.
+- Distinguish associate, bachelor, master and doctoral education in new profiles, and flag unclear degree requirements instead of assuming they are met.
+- Add regression coverage for resume sections, title relevance and education matching. Existing profiles remain readable; reimport to refresh extracted information. Native validation pending.
+
 ## 2.5.81 — Dec 16, 2026
 - Improve resume matching with conservative transferable occupational relationships and directional partial credit for specific tools that support broader skills.
 - Normalize and deduplicate skill names, flag unstated skills and compare stated experience duration with the resume's estimated career span.

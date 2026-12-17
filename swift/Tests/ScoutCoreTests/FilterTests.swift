@@ -518,6 +518,53 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(checkJob(text: "Help us target the right audience at the target price.").claimedEmployer)
     }
 
+    func testResumeSectionsAndMeaningfulTitleOverlap() {
+        let resume = """
+        PROFESSIONAL SUMMARY
+        Software Developer
+        EXPERIENCE
+        Customer Service Representative | Acme | 2021 - Present
+        - Supported technical support and software teams
+        KEY SKILLS
+        Python
+        Data Analyst
+        EDUCATION
+        Associate degree in business
+        """
+        let profile = resumeProfile(resume)
+        XCTAssertEqual(profile.categories, [Cat.service])
+        XCTAssertEqual(profile.education, "associate")
+        XCTAssertTrue(profile.skills.contains("Python"))
+        var job = Job(id: "a", title: "Customer Service Representative", company: "Acme")
+        job.category = Cat.service
+        job.degree = "No degree required"
+        let good = matchJob(job, profile)
+        job.title = "Warehouse Representative"
+        let generic = matchJob(job, profile)
+        XCTAssertGreaterThan(good.percent, generic.percent)
+        XCTAssertFalse(generic.good.contains { $0.contains("Relevant past title") })
+    }
+
+    func testSpecificDegreeLevelsAndUnstatedEducation() {
+        var p = ResumeProfile()
+        p.education = "associate"
+        var job = Job(id: "a", title: "Support Specialist", company: "Acme")
+        job.degree = "Degree required"
+        job.snippet = "Associate degree required."
+        let associate = matchJob(job, p)
+        XCTAssertFalse(associate.gaps.contains { $0.contains("degree level") })
+        job.snippet = "Bachelor's degree required."
+        let bachelor = matchJob(job, p)
+        XCTAssertLessThan(bachelor.percent, associate.percent)
+        XCTAssertTrue(bachelor.gaps.contains { $0.contains("degree level") })
+        p.education = "master"
+        XCTAssertGreaterThan(matchJob(job, p).percent, bachelor.percent)
+        XCTAssertEqual(resumeProfile("EDUCATION\nMaster of Science").education, "master")
+        XCTAssertEqual(resumeProfile("EDUCATION\nPh.D. in History").education, "doctorate")
+        job.degree = "Degree not stated"
+        XCTAssertTrue(matchJob(job, p).gaps.contains { $0.contains("Degree requirements not established") })
+    }
+
     func testTransferableResumeMatchingAndDirectionalSkills() {
         var profile = ResumeProfile()
         profile.categories = [Cat.callCenter]
