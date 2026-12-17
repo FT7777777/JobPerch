@@ -29,6 +29,23 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
     }
 
+    func testRankedSearchResultsPreferCurrentResultsAndStableTies() {
+        var a = Job(id: "a", title: "Support Specialist", company: "Acme")
+        a.stars = 3
+        a.firstSeen = Date(timeIntervalSince1970: 100)
+        var b = a
+        b.id = "b"
+        var recent = a
+        recent.id = "recent"
+        recent.firstSeen = Date(timeIntervalSince1970: 200)
+        var cached = a
+        cached.id = "cached"
+        cached.stars = 5
+        cached.note = cachedBoardNote
+        XCTAssertEqual(rankedSearchResults([cached, b, a, recent]).map(\.id), ["recent", "a", "b", "cached"])
+        XCTAssertEqual(rankedSearchResults([recent, a, cached, b]).map(\.id), ["recent", "a", "b", "cached"])
+    }
+
     func testSeparateBoardRequisitionsWithSameTitle() {
         var first = Job(id: "board:1", title: "Support Specialist", company: "Acme")
         first.source = "Board"
