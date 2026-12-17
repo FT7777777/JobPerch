@@ -72,6 +72,16 @@ final class WorkModeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(office)).workMode, .office)
     }
 
+    func testCombinedEmployerLocations() {
+        XCTAssertEqual(combinedPostingLocations("", ["Austin, TX"]), "Austin, TX")
+        XCTAssertEqual(combinedPostingLocations("Atlanta, GA", [" atlanta, ga ", "Austin, TX", ""]), "Atlanta, GA; Austin, TX")
+        XCTAssertEqual(combinedPostingLocations("", []), "")
+        XCTAssertEqual(statesIn(combinedPostingLocations("Atlanta, GA", ["Austin, TX"])), ["GA", "TX"])
+        XCTAssertEqual(locationCheck("Remote - New Mexico", remoteFlag: true, state: "NM"), "New Mexico")
+        XCTAssertEqual(eligibleRemoteStateCodes(location: "Remote - New Mexico", workplace: "remote", title: "Support Specialist", description: ""), ["NM"])
+        XCTAssertTrue(eligibleRemoteStateCodes(location: "Remote - Mexico", workplace: "remote", title: "Support Specialist", description: "").isEmpty)
+    }
+
     func testStructuredStateLocations() {
         XCTAssertEqual(statesIn("Atlanta, ga"), ["GA"])
         XCTAssertEqual(statesIn("US-ga | US-TX"), ["GA", "TX"])
