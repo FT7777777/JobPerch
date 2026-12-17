@@ -12,6 +12,26 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
     }
 
+    func testEmployerNegativeCacheRespectsSearchCoverage() {
+        let now = Date(timeIntervalSince1970: 86400 + 1800)
+        var company = Company(id: "acme", name: "Acme", group: "Test", url: "https://example.com", enabled: true, origin: "manual")
+        company.lastStatus = "nomatch"
+        company.ats = "Workday"
+        company.lastCheck = now.addingTimeInterval(-600)
+        XCTAssertTrue(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(-1900)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.ats = "Greenhouse"
+        XCTAssertTrue(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(-21600)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.lastCheck = now.addingTimeInterval(60)
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+        company.lastStatus = "error"
+        company.lastCheck = now
+        XCTAssertFalse(canReuseEmployerNoMatch(company, now: now))
+    }
+
     func testEmployerQueryFailurePolicy() {
         for code in [401, 403, 429] {
             XCTAssertTrue(shouldStopEmployerQueries(HTTPError(code: code)))
