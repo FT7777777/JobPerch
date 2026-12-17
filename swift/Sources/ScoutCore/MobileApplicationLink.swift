@@ -17,6 +17,7 @@ private struct ApplicationSafari: UIViewControllerRepresentable {
 public struct MobileApplicationLink: View {
     let url: URL
     let title: String
+    let onOpen: (() -> Void)?
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
@@ -24,7 +25,8 @@ public struct MobileApplicationLink: View {
     @State private var showing = false
     @Environment(\.openURL) private var openURL
 
-    public init(_ title: String, url: URL) {
+    public init(_ title: String, url: URL, onOpen: (() -> Void)? = nil) {
+        self.onOpen = onOpen
         self.title = title
         self.url = url
     }
@@ -32,6 +34,7 @@ public struct MobileApplicationLink: View {
     public var body: some View {
         if applicationBrowserURLAllowed(url) {
             Button {
+                onOpen?()
                 if embedded {
                     if remember {
                         let entries = (try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []
@@ -57,7 +60,7 @@ public struct MobileApplicationLink: View {
                         }
                     }
                 }
-                Button("Open externally") { openURL(url) }
+                Button("Open externally") { onOpen?(); openURL(url) }
             }
             .fullScreenCover(isPresented: $showing) { ApplicationSafari(url: url).ignoresSafeArea() }
         }
@@ -70,6 +73,12 @@ public struct MobileBrowserPreferences: View {
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var query = ""
+    @State private var address = ""
+    @State private var period: BrowserHistoryPeriod = .all
+    @State private var confirmClear = false
+    @State private var renameID: String?
+    @State private var name = ""
+
     public init() {}
     public var body: some View {
         let entries = (try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []
@@ -81,12 +90,41 @@ public struct MobileBrowserPreferences: View {
             } footer: {
                 Text("Saves up to 75 in-app launch links locally without query parameters or fragments. Shortened links may not reopen. Turning history off clears this list.")
             }
+            Section("Open a site") {
+                TextField("Paste an HTTPS address", text: $address)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                if let url = parsedApplicationBrowserAddress(address) {
+                    MobileApplicationLink("Open " + (url.host ?? "site"), url: url)
+                } else if !address.isEmpty {
+                    Text("Enter a supported HTTPS address.").font(.caption)
+                }
+            }
+            bookmarksSection
+            if remember { historySection(entries) }
+        }
+        .searchable(text: $query, prompt: "Search bookmarks and history")
+        .navigationTitle("Application browser")
+        .alert("Rename bookmark", isPresented: Binding(get: { renameID != nil }, set: { if !$0 { renameID = nil } }), presenting: renameID) { id in
+            TextField("Bookmark name", text: $name)
+            Button("Save") {
+                let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
+                if let next = editedBrowserBookmark(saved, id: id, name: name),
+                   let data = try? JSONEncoder().encode(next) { bookmarks = data }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private var bookmarksSection: some View {
             Section("Bookmarks") {
                 let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
                 if saved.isEmpty { Text("Touch and hold a supported application link to bookmark it.").foregroundStyle(.secondary) }
                 ForEach(matchingBrowserBookmarks(saved, query: query)) { item in
                     if let url = URL(string: item.url) {
-                        MobileApplicationLink(item.name, url: url)
+                        MobileApplicationLink((item.isPinned ? "Pinned · " : "") + item.name, url: url)
+                            .swipeActions(edge: .leading) {
+                                Button("Rename") { name = item.name; renameID = item.id }.tint(.indigo)
+                            }
                             .swipeActions {
                                 Button(item.isPinned ? "Unpin" : "Pin") {
                                     if let next = editedBrowserBookmark(saved, id: item.id, pinned: !item.isPinned),
@@ -99,19 +137,35 @@ public struct MobileBrowserPreferences: View {
                     }
                 }
             }
-            if remember {
-                Section("Recently opened") {
-                    ForEach(matchingBrowserHistory(entries, query: query)) { entry in
-                        if let url = URL(string: entry.url) {
-                            MobileApplicationLink(entry.url, url: url)
-                        }
+    }
+
+    @ViewBuilder private func historySection(_ entries: [BrowserHistoryEntry]) -> some View {
+        let groups = groupedBrowserHistory(entries, query: query, period: period)
+        Section("Recently opened") {
+            Picker("Period", selection: $period) {
+                ForEach(BrowserHistoryPeriod.allCases) { Text($0.title).tag($0) }
+            }
+            if groups.isEmpty { Text("No matching visits").foregroundStyle(.secondary) }
+        }
+        ForEach(groups) { group in
+            Section(group.day.formatted(date: .abbreviated, time: .omitted)) {
+                ForEach(group.entries) { entry in
+                    if let url = URL(string: entry.url) {
+                        MobileApplicationLink(entry.url, url: url)
+                            .swipeActions {
+                                Button("Delete", role: .destructive) {
+                                    if let data = try? JSONEncoder().encode(entries.filter { $0.id != entry.id }) { history = data }
+                                }
+                            }
                     }
-                    Button("Clear link history", role: .destructive) { history = Data() }.disabled(entries.isEmpty)
                 }
             }
         }
-        .searchable(text: $query, prompt: "Find an opened link")
-        .navigationTitle("Application browser")
+        Button("Clear all link history", role: .destructive) { confirmClear = true }
+            .disabled(entries.isEmpty)
+            .confirmationDialog("Clear all visits, including hidden dates?", isPresented: $confirmClear, titleVisibility: .visible) {
+                Button("Clear all", role: .destructive) { history = Data() }
+            }
     }
 }
 #endif

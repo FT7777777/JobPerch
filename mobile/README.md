@@ -13,16 +13,24 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 | Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
 | Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
 | Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, deadlines, follow-ups and weekly report implemented; apply plan and deeper insights remain |
-| Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls implemented; quick-site searches and advanced management remain |
+| Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls and More Job Sites implemented. Advanced management remains |
 | Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |
-| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, local launch history, bookmarks, saved-job queue, editable answers and shared cover notes implemented. Mac session, draft workspace, download and tracker controls remain |
-| Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Notifications and alert management remain |
+| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, editable answers and shared cover notes implemented. Mac session, draft workspace, download and tracker controls remain |
+| Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Job alert editing and scan completion notifications implemented. Scheduled reminders remain |
 | Full settings, data backup/restore, accessibility and customization | Partial; remaining |
 | Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
 
 Before paying for distribution, require successful current Mac and mobile CI, essential parity implementation, a stable bundle identifier and a documented device-test plan. Physical-device testing and signing remain separate.
 
+## Where to find features
+
+Open Today → Tools → More Job Sites for browser searches. Saved contains job alerts and the application queue. Profile contains browser preferences. Jobs keeps search, save, export and filter actions in two compact rows. Search preferences include completion notifications and sound.
+
 ## Device checks before distribution
+
+- Allow notifications, finish a search and compare the reported totals with the unfiltered list. Check a repeat with no new jobs, a stopped search and denied notification permission.
+- Create overlapping alerts, pause one, edit its title phrases and confirm a new job counts only once on Today. Verify NEW badges, filtering and saved snapshot pins.
+- Open More Job Sites, add a topic, test a multi-state query and relaunch. Save a checklist, rename a bookmark, filter history by date and set a badge goal.
 
 - On iPhone, select two states, change the primary state, and choose job types and work arrangements. Run a foreground search, stop it, and repeat. Check network failure messages and results.
 - On iPad, rotate and resize the window during a search; verify that the bouncing logo stays inside the available area and results remain hidden until completion. Open a job, save it and check the application link in the system browser.

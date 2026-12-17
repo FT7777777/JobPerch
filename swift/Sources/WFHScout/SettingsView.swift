@@ -196,7 +196,7 @@ struct SearchSettings: View {
             }
             Section("New job notifications") {
                 Toggle("Enable job notifications", isOn: model.binding(\.notify))
-                Stepper("Minimum matching new jobs: \(model.settings.notifyMinNew)", value: model.binding(\.notifyMinNew), in: 1...50)
+                Stepper("Feature a listing after this many new matches: \(model.settings.notifyMinNew)", value: model.binding(\.notifyMinNew), in: 1...50)
                     .disabled(!model.settings.notify)
                 Picker("Minimum rating", selection: model.binding(\.notifyMinStars)) {
                     ForEach(Array(Set([0.0, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6, model.settings.notifyMinStars])).sorted(), id: \.self) { rating in
@@ -204,8 +204,8 @@ struct SearchSettings: View {
                     }
                 }.disabled(!model.settings.notify)
                 Toggle("Play a notification sound", isOn: model.binding(\.notifySound)).disabled(!model.settings.notify)
-                Toggle("Notify even when no new jobs are found", isOn: model.binding(\.notifySearchDone)).disabled(!model.settings.notify)
-                Text("The same rating and quantity thresholds apply to both scheduled and regular searches.").font(.sCaption).foregroundStyle(.secondary)
+                Toggle("Show total and new job counts after every search", isOn: model.binding(\.notifySearchDone)).disabled(!model.settings.notify)
+                Text("Minimums control the featured listing. Search totals always include every result.").font(.sCaption).foregroundStyle(.secondary)
             }
             Section("Search gestures") {
                 Picker("Pull to search", selection: model.binding(\.pullSearchSensitivity)) {
@@ -631,7 +631,7 @@ struct ComfortSettings: View {
             }
             Section("More notifications") {
                 Toggle("Notify me when I earn an achievement", isOn: model.binding(\.notifyAchievements))
-                Toggle("Notify me when a search finishes, even with no new jobs", isOn: model.binding(\.notifySearchDone))
+                Toggle("Show total and new job counts after every search", isOn: model.binding(\.notifySearchDone))
                 Button("Reset notification and sound preferences…") { confirmNotificationReset = true }
             }
             Section("Daily goal") {

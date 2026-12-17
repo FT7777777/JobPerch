@@ -75,12 +75,25 @@ public enum SavedSearchArchive {
         try JSONEncoder().encode(snapshot).write(to: file(snapshot, in: directory), options: .atomic)
     }
     public static func load(in directory: URL) throws -> [SavedSearchSnapshot] {
+        try read(directory, skipUnreadable: false).snapshots
+    }
+
+    static func read(_ directory: URL, skipUnreadable: Bool) throws -> (snapshots: [SavedSearchSnapshot], skipped: Int) {
         let location = folder(directory)
-        guard FileManager.default.fileExists(atPath: location.path) else { return [] }
+        guard FileManager.default.fileExists(atPath: location.path) else { return ([], 0) }
         let files = try FileManager.default.contentsOfDirectory(at: location, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-        return try files.filter { $0.pathExtension == "json" }.map {
-            try JSONDecoder().decode(SavedSearchSnapshot.self, from: Data(contentsOf: $0))
-        }.sorted { $0.savedAt > $1.savedAt }
+        let decoder = JSONDecoder()
+        var saved: [SavedSearchSnapshot] = []
+        var skipped = 0
+        for url in files where url.pathExtension == "json" {
+            do {
+                saved.append(try decoder.decode(SavedSearchSnapshot.self, from: Data(contentsOf: url)))
+            } catch {
+                if !skipUnreadable { throw error }
+                skipped += 1
+            }
+        }
+        return (saved.sorted { $0.savedAt > $1.savedAt }, skipped)
     }
     public static func rename(_ snapshot: SavedSearchSnapshot, to name: String, in directory: URL) throws -> SavedSearchSnapshot {
         var updated = snapshot
@@ -202,29 +215,49 @@ private struct SavedSearchArchiveView: View {
     @State private var renamePresented = false
     @State private var query = ""
     @State private var largestFirst = false
+    @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
+    @State private var loading = true
+    private var pinned: Set<UUID> { (try? JSONDecoder().decode(Set<UUID>.self, from: favorites)) ?? [] }
+    private func toggle(_ id: UUID) {
+        var ids = pinned
+        if !ids.insert(id).inserted { ids.remove(id) }
+        if let data = try? JSONEncoder().encode(ids) { favorites = data }
+    }
     private var visible: [SavedSearchSnapshot] {
+        let ids = pinned
         let matches = snapshots.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
-        return largestFirst ? matches.sorted { $0.jobs.count == $1.jobs.count ? $0.savedAt > $1.savedAt : $0.jobs.count > $1.jobs.count } : matches
+        return matches.sorted { a, b in
+            if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
+            if largestFirst && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
+            return a.savedAt > b.savedAt
+        }
     }
     var body: some View {
         NavigationStack {
             List {
-                if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
+                let rows = visible
+                let ids = pinned
+                if loading { ProgressView("Loading saved searches…") }
+                else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
                 if !snapshots.isEmpty {
                     Toggle("Largest searches first", isOn: $largestFirst)
-                    if visible.isEmpty { Text("No matching saved searches").foregroundStyle(.secondary) }
+                    if rows.isEmpty { Text("No matching saved searches").foregroundStyle(.secondary) }
                 }
-                ForEach(visible) { snapshot in
+                ForEach(rows) { snapshot in
                     NavigationLink {
                         SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt })
                     } label: {
                         VStack(alignment: .leading) {
-                            Text(snapshot.name).font(.headline)
+                            HStack {
+                                if ids.contains(snapshot.id) { Image(systemName: "pin.fill").foregroundStyle(.teal).accessibilityLabel("Pinned") }
+                                Text(snapshot.name).font(.headline)
+                            }
                             Text("\(snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Menu {
+                        Button(ids.contains(snapshot.id) ? "Unpin" : "Pin to top") { toggle(snapshot.id) }
                         Button("Rename") {
                             renaming = snapshot
                             renameText = snapshot.name
@@ -253,7 +286,11 @@ private struct SavedSearchArchiveView: View {
             .confirmationDialog("Delete saved search?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
                     if let snapshot = removing {
-                        do { try SavedSearchArchive.remove(snapshot, in: directory); snapshots.removeAll { $0.id == snapshot.id } }
+                        do {
+                            try SavedSearchArchive.remove(snapshot, in: directory)
+                            snapshots.removeAll { $0.id == snapshot.id }
+                            if pinned.contains(snapshot.id) { toggle(snapshot.id) }
+                        }
                         catch { self.error = error.localizedDescription }
                     }
                     removing = nil
@@ -261,7 +298,12 @@ private struct SavedSearchArchiveView: View {
                 Button("Cancel", role: .cancel) { removing = nil }
             }
             .task {
-                do { snapshots = try await Task.detached(priority: .utility) { try SavedSearchArchive.load(in: directory) }.value }
+                defer { loading = false }
+                do {
+                    let report = try await Task.detached(priority: .utility) { try SavedSearchArchive.read(directory, skipUnreadable: true) }.value
+                    snapshots = report.snapshots
+                    if report.skipped > 0 { error = "Unreadable saved searches: \(report.skipped). Original files were kept." }
+                }
                 catch { self.error = error.localizedDescription }
             }
         }
@@ -329,6 +371,7 @@ private struct SavedSearchDetail: View {
             ForEach(jobs.indices, id: \.self) { index in
                 let job = jobs[index]
                 VStack(alignment: .leading, spacing: 4) {
+                    if job.isNew { Label("New when saved", systemImage: "sparkles").font(.caption.bold()).foregroundStyle(.teal) }
                     Text(job.title).font(.headline)
                     Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)
                     if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {

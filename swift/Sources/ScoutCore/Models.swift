@@ -538,7 +538,7 @@ public struct Settings: Codable, Hashable, Sendable {
     public var alerts: [JobAlert] = defaultAlerts
     /// The alert being used to filter the job list (its id), or "".
     public var activeAlert: String = ""
-    /// Topics in the sidebar's Quick searches (each opens outside job sites in your browser).
+    /// Saved topics on More Job Sites.
     public var quickTopics: [String] = ["remote", "call center", "customer service", "chat support", "data entry", "virtual assistant", "medical billing", "insurance", "bank", "work from home"]
     /// Only show jobs whose employer could be verified.
     public var onlyVerified: Bool = false
@@ -579,8 +579,8 @@ public struct Settings: Codable, Hashable, Sendable {
     public var unlockSound: String = "Hero"
     /// Notify about new achievements when the app is in the background.
     public var notifyAchievements: Bool = true
-    /// Notify when a search finishes even without new jobs.
-    public var notifySearchDone: Bool = false
+    /// Report full search totals independently of top-job thresholds.
+    public var notifySearchDone: Bool = true
     /// Volume for JobPerch's sounds.
     public var soundVolume: Double = 0.8
     /// Keep the Mac from sleeping during a search.
@@ -610,6 +610,7 @@ public struct Settings: Codable, Hashable, Sendable {
         case requirePostingDate, requiredPostingPhrases, excludedPostingPhrases, matchAllPostingPhrases
         case searchEmploymentTypes, searchRequiredBenefits, searchSchedules, searchEntryLevelOnly, searchEquipmentProvided, searchNoInPerson
         case resultFilters, pullSearchSensitivity, autoHidePageHeader
+        case notifySearchTotals
         case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory, browserShowJobDetails, browserBlockTrackers, browserConfirmReload, browserConfirmClose
     }
     public init(from d: Decoder) throws {
@@ -726,7 +727,7 @@ public struct Settings: Codable, Hashable, Sendable {
         searchSound = v(.searchSound, base.searchSound)
         unlockSound = v(.unlockSound, base.unlockSound)
         notifyAchievements = v(.notifyAchievements, base.notifyAchievements)
-        notifySearchDone = v(.notifySearchDone, base.notifySearchDone)
+        notifySearchDone = v(.notifySearchTotals, base.notifySearchDone)
         soundVolume = v(.soundVolume, base.soundVolume)
         keepAwake = v(.keepAwake, base.keepAwake)
         skipAutoOnLowPower = v(.skipAutoOnLowPower, base.skipAutoOnLowPower)
@@ -840,7 +841,7 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(searchSound, forKey: .searchSound)
         try c.encode(unlockSound, forKey: .unlockSound)
         try c.encode(notifyAchievements, forKey: .notifyAchievements)
-        try c.encode(notifySearchDone, forKey: .notifySearchDone)
+        try c.encode(notifySearchDone, forKey: .notifySearchTotals)
         try c.encode(soundVolume, forKey: .soundVolume)
         try c.encode(keepAwake, forKey: .keepAwake)
         try c.encode(skipAutoOnLowPower, forKey: .skipAutoOnLowPower)

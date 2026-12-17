@@ -310,20 +310,13 @@ enum MorningSearch {
         if store.settings.skipAutoOnLowPower && ProcessInfo.processInfo.isLowPowerModeEnabled { return }
         let scanner = ScoutCore.Scanner(store: store)
         let done = DispatchSemaphore(value: 0)
-        scanner.onFinish = { newCount, total, _, _ in
+        scanner.onSearchEnd = { summary, _ in
             let settings = store.settings
-            let fresh = qualifyingNewJobs(store.results, settings: settings)
-            guard settings.notify, !fresh.isEmpty || (newCount == 0 && settings.notifySearchDone) else { done.signal(); return }
-            let c = UNMutableNotificationContent()
-            if fresh.isEmpty {
-                c.title = "Search finished"
-                c.body = "\(total) jobs in JobPerch, no new ones this time."
-            } else {
-                c.title = "\(fresh.count) new job\(fresh.count == 1 ? "" : "s")"
-                c.body = fresh.max { $0.stars < $1.stars }.map { "\($0.title) — \($0.company)" } ?? "\(total) jobs in JobPerch"
-            }
-            if settings.notifySound { c.sound = .default }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { _ in done.signal() }
+            guard let summary, settings.notify else { done.signal(); return }
+            let top = qualifyingNewJobs(store.results, settings: settings).max { $0.stars < $1.stars }
+            guard settings.notifySearchDone || top != nil else { done.signal(); return }
+            let detail = top.map { "\($0.title) — \($0.company)" }
+            UNUserNotificationCenter.current().add(summary.request(sound: settings.notifySound, detail: detail)) { _ in done.signal() }
         }
         Task { _ = await Catalog.refresh(store); scanner.start() }
         _ = done.wait(timeout: .now() + 25 * 60)

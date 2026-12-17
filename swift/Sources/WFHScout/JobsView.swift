@@ -28,7 +28,7 @@ struct JobsView: View {
         let grouped = secs.count > 1
         ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 9) {
                 ProgressCard()
                 if let h = model.viewingHistory {
                     HStack {
@@ -37,12 +37,17 @@ struct JobsView: View {
                         Button("Back to latest results") { model.viewingHistory = nil }
                     }.padding(12).glassCard()
                 }
+                FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
+                          startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
+                FlowLayout(spacing: 10) {
+                    SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs)
+                    Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }.buttonStyle(.link)
+                    ResumeButton()
+                    if !jobs.isEmpty { ShortcutsButton() }
+                }.controlSize(.small)
                 if s.showTopPicks && model.viewingHistory == nil && !model.searching {
                     TopPicks(jobs: jobs, startPlan: { applyQueue = ApplyQueue(jobs: $0) })
                 }
-                FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
-                          startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
-                SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs)
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {
@@ -71,7 +76,7 @@ struct JobsView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .focusable()
         .focusEffectDisabled()
@@ -163,43 +168,36 @@ struct JobsView: View {
 /// Search controls shown when the search is not running.
 struct ProgressCard: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
     var body: some View {
         let p = model.progress
-        VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
-                    Button { model.search() } label: {
-                        Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass")
-                            .font(.sTitle3.bold()).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 10).padding(.vertical, 4)
-                    }
-                    .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                    .help(model.settings.pullSearchSensitivity == .off
-                          ? "Search every company and job board for new jobs (⌘R)."
-                          : "Search for new jobs (⌘R), or pull down until Release to search appears. Change sensitivity in Searching settings.")
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let last = model.state.lastScan {
-                            HStack(spacing: 8) {
-                                Text("Last searched " + last.formatted(.relative(presentation: .named))).font(.sHeadline)
-                                Button { model.page = .history } label: { Label("Past searches", systemImage: "clock.arrow.circlepath") }
-                                    .buttonStyle(.link).font(.sCallout)
-                                    .help("See and reopen your last 30 searches")
-                            }
-                        } else {
-                            Text("You haven't searched yet").font(.sHeadline)
-                        }
-                        Text(p.message.isEmpty ? "Checks \(model.companies.filter(\.enabled).count) companies and the job boards, usually in 1–2 minutes." : p.message)
-                            .font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                    Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Button { model.search() } label: {
+                    Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.sHeadline)
+                }.buttonStyle(.borderedProminent).controlSize(.large)
+                    .help("Search with your saved options (⌘R)")
+                Button { expanded.toggle() } label: {
+                    Label("Options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
+                }.help("Work arrangements, presets, job types and advanced search")
+                Spacer(minLength: 4)
+                if let last = model.state.lastScan {
+                    Button { model.page = .history } label: {
+                        Label(last.formatted(.relative(presentation: .named)), systemImage: "clock.arrow.circlepath")
+                    }.buttonStyle(.link).help("Past searches")
                 }
-            WorkModePicker().disabled(p.running)
-            SearchPresetPicker().disabled(p.running)
-            JobTypeSearchPicker().disabled(p.running)
-            AdvancedSearchParameters().disabled(p.running)
+            }
+            if !p.message.isEmpty {
+                Text(p.message).font(.sCaption).foregroundStyle(.secondary).lineLimit(expanded ? nil : 1).help(p.message)
+            }
+            if expanded {
+                WorkModePicker()
+                SearchPresetPicker()
+                JobTypeSearchPicker()
+                AdvancedSearchParameters()
+            }
         }
-        .padding(18).modernPanel(tint: .blue)
-        .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
+        .padding(10).modernPanel(tint: .blue)
     }
 }
 
@@ -521,7 +519,7 @@ struct JobRow: View {
                         Text(j.title).font(.sTitle2.bold()).foregroundStyle(.primary)
                             .lineLimit(s.compactRows ? 2 : 3).fixedSize(horizontal: false, vertical: true)
                             .layoutPriority(1).accessibilityAddTraits(.isHeader)
-                        if j.isNew { Text("NEW").font(.sCaption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
+                        if j.isNew { Text("NEW").accessibilityLabel("New job").font(.sCaption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
                         if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.sCaption.bold()).foregroundStyle(.green) }
                         if let more = model.listCache.repeats[j.id], more > 0 {
                             Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.sCaption.bold())
@@ -960,91 +958,60 @@ struct FilterBar: View {
     @State private var showFilters = false
 
     var body: some View {
-        let s = model.settings
-        VStack(alignment: .leading, spacing: 10) {
-            // Top row: what you're looking at, and the main actions.
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text("\(count)").font(.system(size: 27 * TextScale.factor, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                        Text(count == 1 ? "job" : "jobs").font(.sTitle3.weight(.medium)).foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 6) {
-                        Text("\(companies) companies").font(.sCallout).foregroundStyle(.secondary)
-                        if new > 0 {
-                            Text("\(new) new").font(.sCaption.bold()).foregroundStyle(.green)
-                                .padding(.horizontal, 7).padding(.vertical, 3)
-                                .background(Color.green.opacity(0.12), in: Capsule())
-                        }
-                        Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }
-                            .buttonStyle(.link).font(.sCallout)
-                            .help("Typical pay, benefits and more for each job type in your search")
-                    }
-                }
-                .layoutPriority(1)
-                Spacer(minLength: 8)
-                Toggle(isOn: model.binding(\.lowEnergy)) { Label("Low energy", systemImage: "bolt.fill") }
-                    .toggleStyle(.button).controlSize(.large)
-                    .help("Low-energy mode: show only quick applications, without long forms, tests, cover letters or video interviews")
-                Button { showFilters.toggle() } label: {
-                    Label(activeCount == 0 ? "Filter results" : "Filter results (\(activeCount))", systemImage: activeCount == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-                }
-                .buttonStyle(.bordered).controlSize(.large)
-                .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
-                Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill").font(.sHeadline) }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .help("Go through these jobs one at a time: Apply, Skip, Save or Hide")
-                    .disabled(count == 0)
-            }
-            // Fast, independent filters; the full filter popover remains available.
-            FlowLayout(spacing: 8) {
-                SearchShortcutsMenu(query: $query)
-                    .fixedSize()
-                    .help("Pin search text or choose a filter for the current list")
-                BrowseFilterChip(title: "New", icon: "sparkles", tint: .blue,
-                                 isOn: s.viewOnlyNew) { update { $0.viewOnlyNew.toggle() } }
-                BrowseFilterChip(title: "Verified", icon: "checkmark.shield.fill", tint: .teal,
-                                 isOn: s.onlyVerified) { update { $0.onlyVerified.toggle() } }
-                BrowseFilterChip(title: "Favorites", icon: "heart.fill", tint: .pink,
-                                 isOn: s.onlyFavorites) { update { $0.onlyFavorites.toggle() } }
-                BrowseFilterChip(title: "Health insurance", icon: "cross.case.fill", tint: .green,
-                                 isOn: s.onlyHealthInsurance) { update { $0.onlyHealthInsurance.toggle() } }
-                BrowseFilterChip(title: "No likely ghosts", icon: "clock.badge.checkmark", tint: .indigo,
-                                 isOn: s.hideGhost) { update { $0.hideGhost.toggle() } }
-            }
-            // How the list is arranged, and your resume.
-            HStack(spacing: 10) {
+        let active = chips
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(count == 1 ? "1 job" : "\(count) jobs").font(.sHeadline).monospacedDigit()
+                    .help("\(companies) companies")
+                if new > 0 { Text("\(new) new").font(.sCaption.bold()).foregroundStyle(.teal) }
+                Spacer(minLength: 2)
+                SearchShortcutsMenu(query: $query).labelStyle(.iconOnly)
+                    .fixedSize().help("Search shortcuts and pinned queries")
+                Menu {
+                    Toggle("Quick applications", isOn: model.binding(\.lowEnergy))
+                    Toggle("New", isOn: model.binding(\.viewOnlyNew))
+                    Toggle("Verified", isOn: model.binding(\.onlyVerified))
+                    Toggle("Favorites", isOn: model.binding(\.onlyFavorites))
+                    Toggle("Health insurance", isOn: model.binding(\.onlyHealthInsurance))
+                    Toggle("No likely ghosts", isOn: model.binding(\.hideGhost))
+                    Divider()
                 Picker(selection: model.binding(\.sortBy)) {
                     Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
                     Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick"); Text("Closing soon").tag("closing")
                     Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
                 } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
-                .fixedSize()
+                .pickerStyle(.inline)
                 Picker(selection: model.binding(\.groupBy)) {
                     Text("No groups").tag("none"); Text("By job type").tag("type"); Text("By industry").tag("industry")
                     Text("By company").tag("company"); Text("By full/part-time").tag("employment")
                 } label: { Label("Group", systemImage: "square.grid.2x2") }
-                .fixedSize()
-                ResumeButton()
-                Spacer(minLength: 8)
-                if count > 0 { ShortcutsButton() }
+                .pickerStyle(.inline)
+                } label: { Image(systemName: "arrow.up.arrow.down") }
+                    .fixedSize().accessibilityLabel("Sort, group and quick filters").help("Sort, group and quick filters")
+                Button { showFilters.toggle() } label: {
+                    Label(active.isEmpty ? "Filters" : "Filters (\(active.count))", systemImage: "line.3.horizontal.decrease.circle")
+                }
+                .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
+                Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
+                    .buttonStyle(.borderedProminent).disabled(count == 0)
             }
-            if activeCount > 0 {
-                FlowLayout(spacing: 6) {
-                    ForEach(chips, id: \.label) { chip in
-                        Button { update(chip.clear) } label: {
-                            HStack(spacing: 4) { Text(chip.label); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                                .font(.sCallout).padding(.horizontal, 10).padding(.vertical, 4)
-                                .background(Color.accentColor.opacity(0.15), in: Capsule())
+            if !active.isEmpty {
+                HStack {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(active, id: \.label) { chip in
+                                Button { update(chip.clear) } label: {
+                                    HStack(spacing: 4) { Text(chip.label); Image(systemName: "xmark.circle.fill") }
+                                        .font(.sCaption).padding(.horizontal, 8).padding(.vertical, 3)
+                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                                }.buttonStyle(.plain).help("Remove this filter")
+                            }
                         }
-                        .buttonStyle(.plain).help("Remove this filter")
                     }
-                    Button("Reset view") { model.resetView() }.buttonStyle(.link).padding(.leading, 4)
+                    Button("Reset view") { model.resetView() }.buttonStyle(.link)
                 }
             }
-        }
-        .padding(16).modernPanel(tint: .teal)
+        }.padding(9).modernPanel(tint: .teal)
     }
 
     private struct FilterChip { let label: String; let clear: (inout ScoutSettings) -> Void }
@@ -1097,7 +1064,6 @@ struct FilterBar: View {
         if !q.isEmpty { c.append(FilterChip(label: "“\(q)”") { $0.viewQuery = "" }) }
         return c
     }
-    private var activeCount: Int { chips.count }
     private func update(_ f: (inout ScoutSettings) -> Void) { var x = model.settings; f(&x); model.settings = x }
 }
 

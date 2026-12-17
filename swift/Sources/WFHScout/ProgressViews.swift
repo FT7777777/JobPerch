@@ -265,6 +265,7 @@ struct StatTile: View {
 }
 
 struct AchievementsView: View {
+    @AppStorage("jobperch.focusBadge") private var focus = ""
     @Environment(AppModel.self) private var model
     @State private var show = "all"
     @State private var badgeQuery = ""
@@ -276,6 +277,12 @@ struct AchievementsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 AchievementsHeader()
+                if let badge = model.achievements.first(where: { $0.id == focus }) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(badge.unlocked == nil ? "Your goal" : "Goal achieved", systemImage: "flag.fill").foregroundStyle(.teal)
+                        BadgeView(a: badge)
+                    }
+                }
                 let matches = searchBadges(model.achievements, query: badgeQuery)
                 let scoped = group == "All" ? matches : matches.filter { $0.group == group }
                 let visible = scoped.filter { badge in
@@ -410,6 +417,7 @@ func tierColors(_ tier: Int) -> [Color] {
 }
 
 struct BadgeView: View {
+    @AppStorage("jobperch.focusBadge") private var focus = ""
     let a: Achievement
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
@@ -425,6 +433,11 @@ struct BadgeView: View {
                         .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 }
                 Spacer()
+                if !on || focus == a.id {
+                    Button { focus = focus == a.id ? "" : a.id } label: {
+                        Image(systemName: focus == a.id ? "flag.fill" : "flag")
+                    }.buttonStyle(.borderless).help(focus == a.id ? "Clear goal" : "Set as my badge goal")
+                }
                 if a.tier > 1 { Text(tierName(a.tier)).font(.sCaption2.bold()).foregroundStyle(.secondary) }
             }
             Text(a.name).font(.sHeadline).lineLimit(2)

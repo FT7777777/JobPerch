@@ -49,6 +49,7 @@ extension AppModel {
         let candidates = all.indices.lazy.filter { position in
             let j = all[position]
             if hidden[j.id] != nil || !s.workModes.contains(j.workMode) { return false }
+            if activeAlert != nil && (isApplied(j) || (j.closes ?? .distantFuture) < filterNow) { return false }
             if !s.viewShowApplied && isApplied(j) { return false }
             if s.viewOnlyNew && !j.isNew { return false }
             if s.viewOnlyMine && !j.saved { return false }

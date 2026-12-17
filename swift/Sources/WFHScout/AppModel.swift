@@ -213,8 +213,9 @@ final class AppModel {
         updater = Updater()
         // Progress can change hundreds of times a second; the window refreshes at most ~6 times a second.
         scanner.onChange = { [weak self] in Task { @MainActor in self?.progressChanged() } }
-        scanner.onFinish = { [weak self] newCount, total, first, added in
-            Task { @MainActor in self?.searchFinished(newCount: newCount, total: total, first: first, added: added) }
+        if !UITest.on { UNUserNotificationCenter.current().delegate = SearchNotificationPresenter.shared }
+        scanner.onSearchEnd = { [weak self] summary, added in
+            Task { @MainActor in self?.searchFinished(summary: summary, added: added) }
         }
         reload()
         // Start with a fresh view unless you chose to remember it.
@@ -392,17 +393,27 @@ final class AppModel {
         if Date().timeIntervalSince(last) >= Double(h) * 3600 { search() }
     }
 
-    private func searchFinished(newCount: Int, total: Int, first: Job?, added: [String]) {
+    private func searchFinished(summary: SearchSummary?, added: [String]) {
         if let a = awake { ProcessInfo.processInfo.endActivity(a); awake = nil }
         reload()
         searching = false
         pullProgress()
+        guard let summary else { return }
         if settings.searchDoneSound { play(settings.searchSound) }
-        checkAlerts()
-        if settings.notify && settings.notifySearchDone && newCount == 0 && !NSApp.isActive {
-            notify(title: "Search finished", body: "\(total) jobs in JobPerch, no new ones this time.")
+        let alerts = matchingAlertSummary()
+        var details: [String] = []
+        if !alerts.isEmpty { details.append(alerts) }
+        if !added.isEmpty { details.append("Added \(added.count) companies") }
+        if !details.isEmpty { show(details.joined(separator: " · ")) }
+        if settings.notify && !UITest.on {
+            let top = qualifyingNewJobs(results, settings: settings).max { $0.stars < $1.stars }
+            if let job = top { details.append("\(job.title) — \(job.company)") }
+            if settings.notifySearchDone || top != nil || !alerts.isEmpty {
+                let request = summary.request(sound: settings.notifySound && (!NSApp.isActive || !settings.searchDoneSound),
+                                              detail: details.joined(separator: "\n"))
+                UNUserNotificationCenter.current().add(request)
+            }
         }
-        if !added.isEmpty { show("Added \(added.count) new compan\(added.count == 1 ? "y" : "ies") found on job boards") }
         // Look for new employers and job boards in the background (at most once a day).
         let st = store
         Task.detached(priority: .utility) {
@@ -417,14 +428,6 @@ final class AppModel {
                 }
             }
         }
-        let fresh = qualifyingNewJobs(results, settings: settings)
-        guard !fresh.isEmpty, !NSApp.isActive else { return }
-        let top = fresh.max { $0.stars < $1.stars } ?? first
-        let c = UNMutableNotificationContent()
-        c.title = "\(fresh.count) new job\(fresh.count == 1 ? "" : "s")"
-        c.body = top.map { "\($0.title) — \($0.company)\($0.pay.isEmpty ? "" : ", " + $0.pay)" } ?? "\(total) jobs in JobPerch"
-        if settings.notifySound { c.sound = .default }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
 
     // MARK: settings
@@ -887,33 +890,25 @@ final class AppModel {
     }
 
     /// After a search: tell you about new jobs that match your alerts.
-    private func checkAlerts() {
-        let fresh = results.filter { $0.isNew && !isHidden($0) && !isApplied($0) }
+    private func matchingAlertSummary() -> String {
+        let alerts = settings.alerts.filter(\.enabled)
+        guard !alerts.isEmpty else { return "" }
+        let hits = AlertMatches(jobs: results.filter(\.isNew), alerts: alerts, excluding: alertExclusions) {
+            match($0)?.percent
+        }
         var lines: [String] = []
-        for a in settings.alerts where a.enabled {
-            let alert = a.prepared()
-            let n = fresh.reduce(into: 0) { count, job in
-                if alert.matches(job, score: { match(job)?.percent }) { count += 1 }
-            }
-            if n > 0 { lines.append("\(a.name): \(n) new") }
+        for a in alerts {
+            if let n = hits.fresh[a.id] { lines.append("\(a.name): \(n) new") }
         }
-        guard !lines.isEmpty else { return }
-        show("🔔 " + lines.joined(separator: " · "))
-        if settings.notify && NSApp?.isActive == false {
-            notify(title: "Job alerts", body: lines.joined(separator: "\n"))
-        }
+        return lines.joined(separator: " · ")
     }
 
-    /// How many current jobs match an alert (new ones first in the count).
-    func alertCounts(_ a: JobAlert) -> (all: Int, new: Int) {
-        let alert = a.prepared()
-        var total = 0, fresh = 0
-        for job in results where !isHidden(job) {
-            guard alert.matches(job, score: { match(job)?.percent }) else { continue }
-            total += 1
-            if job.isNew { fresh += 1 }
-        }
-        return (total, fresh)
+    private var alertExclusions: Set<String> {
+        Set(state.hidden.keys).union(state.applied.keys).union(state.tracker.keys)
+    }
+
+    func alertMatches(_ alerts: [JobAlert]) -> AlertMatches {
+        AlertMatches(jobs: results, alerts: alerts, excluding: alertExclusions) { match($0)?.percent }
     }
 
     /// Company shown in the company sheet.

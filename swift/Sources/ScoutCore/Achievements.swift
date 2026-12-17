@@ -371,6 +371,11 @@ private let allDefs: [Def] = {
                 { "Schedule interviews and open interview prep at least \($0) times each" },
                 { min($0.scheduledInterviews, $0.counters[Counter.prepOpened] ?? 0) })
 
+    d += family("site-shortlist", "Searching", "safari", [1, 3, 5],
+                names: ["Branching Out", "Wider Search", "Beyond the Boards"],
+                { "Open \($0) site searches and save \($0) jobs across your searches" },
+                { min($0.counters[Counter.sitesOpened] ?? 0, $0.counters[Counter.saved] ?? 0) })
+
     // Saving and favorites
     d += family("saved", "Your setup", "bookmark", [1, 5, 10, 25, 50, 100], names: ["Bookmarked", "Short List", "Wish List", "Long List", "Collector", "Archivist of Jobs"],
                 { "Save \(plural($0, "job")) to apply to later" }, { $0.counters[Counter.saved] ?? 0 })

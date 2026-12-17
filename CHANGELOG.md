@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.121 — Dec 17, 2026
+- Show total and new job counts in one completion notification for full searches. Skip stopped searches and problem-only retries. Highlight new listings.
+- Compact the search and filter controls. Combine browser search topics into More Job Sites and share the 50-site catalog with mobile.
+- Reduce scan allocations and share résumé scoring between overlapping alerts. Exclude applied, hidden and expired listings from alert counts.
+- Pin saved snapshots, open readable archives even when one file fails, set a badge goal and earn three new badges.
+- Add mobile alert management, a per-job checklist, bookmark renaming, history periods and individual visit removal. Mobile distribution is pending.
+
 ## 2.5.120 — Dec 17, 2026
 - Skip unnecessary scan indexes and sorting for already ordered feeds. Reuse previous result filters on backspace and add shortcuts for support roles, pay and quick applications.
 - Compare saved snapshots by listing ID, filter additions off the UI thread and export the comparison. Add six badges for preparation and interview planning.

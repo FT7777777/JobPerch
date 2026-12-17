@@ -150,7 +150,9 @@ public final class Scanner: @unchecked Sendable {
 
     /// Called on any thread when progress or live results change.
     public var onChange: (@Sendable () -> Void)?
-    /// Called when a search finishes: (new jobs, total jobs, first new job, newly added companies).
+    /// A nil summary ends the UI wait without notifying for stops or problem-only retries.
+    public var onSearchEnd: (@Sendable (SearchSummary?, [String]) -> Void)?
+    /// Compatibility callback with the first new listing and newly added employers.
     public var onFinish: (@Sendable (Int, Int, Job?, [String]) -> Void)?
 
     public init(store: Store) { self.store = store }
@@ -470,7 +472,7 @@ public final class Scanner: @unchecked Sendable {
             if a.saved != b.saved { return a.saved }
             if a.date != b.date { return a.date > b.date }
             return jobs[i].id < jobs[j].id
-        }.map { jobs[$0] }
+        }
         lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; let observed = observedBoardIDs; lock.unlock()
         var added: [String] = []
         var final: [Job] = []
@@ -481,7 +483,8 @@ public final class Scanner: @unchecked Sendable {
             var listedNow = Set<String>()
             listedNow.reserveCapacity(sorted.count)
             final.reserveCapacity(sorted.count)
-            for var j in sorted {
+            for position in sorted {
+                var j = jobs[position]
                 let idKey = "id:" + j.id
                 if dedup.contains(idKey) { continue }
                 let key = j.searchIdentityKey
@@ -509,7 +512,7 @@ public final class Scanner: @unchecked Sendable {
                                 min(j.firstSeen ?? started, min(j.posted ?? started, started)))
                 state.firstListed[key] = first
                 j.listedSince = first
-                rate(&j, direct: readers[j.source] != nil, weights: st)   // again, now that it's known how long it's been listed
+                rate(&j, direct: priorities[position].direct, weights: st)   // again, now that it's known how long it's been listed
                 j.lastRetrieved = started
                 final.append(j)
             }
@@ -548,7 +551,15 @@ public final class Scanner: @unchecked Sendable {
             if !problemsOnly { state.searches += 1 }
             // Real employers found on job boards (their own hiring site, clean listings) join your companies.
             if st.autoAddCompanies {
-                var have = Set(cs.map { $0.name.lowercased() } + cs.map { normURL($0.url) } + state.removed)
+                var have = Set<String>()
+                if suggestions.contains(where: { $0.jobs >= st.autoAddMinJobs }) {
+                    have.reserveCapacity(cs.count * 2 + state.removed.count)
+                    have.formUnion(state.removed)
+                    for company in cs {
+                        have.insert(company.name.lowercased())
+                        have.insert(normURL(company.url))
+                    }
+                }
                 for s in suggestions where s.jobs >= st.autoAddMinJobs && !have.contains(s.company.lowercased()) && !have.contains(normURL(s.url)) {
                     var c = Company(id: slug(s.company) + "-auto", name: s.company, group: "Found automatically", url: s.url, enabled: true, origin: "auto")
                     c.ats = s.ats; c.atsUrl = s.url
@@ -601,6 +612,7 @@ public final class Scanner: @unchecked Sendable {
             $0.current = ""
             $0.message = message
         }
+        onSearchEnd?(SearchSummary(total: final.count, new: newCount, stopped: stopped, problemsOnly: problemsOnly), added)
         onFinish?(newCount, final.count, final.first(where: \.isNew), added)
     }
 }

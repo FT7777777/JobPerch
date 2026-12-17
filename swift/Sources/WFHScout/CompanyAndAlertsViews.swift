@@ -120,15 +120,16 @@ struct AlertsSection: View {
                 Button { editing = JobAlert(name: "New alert", minStars: 4) } label: { Label("New alert", systemImage: "bell.badge") }
                     .buttonStyle(.borderedProminent)
             }
-            Text("After every search, JobPerch tells you about new jobs that match an alert, even when the app is in the background.")
+            Text("Alerts count open jobs you haven’t hidden or applied to. Enabled alerts announce new matches after a search.")
                 .font(.sCallout).foregroundStyle(.secondary)
             if model.settings.alerts.isEmpty {
                 Text("No alerts yet. Click New alert to make one.").foregroundStyle(.secondary).padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading).glassCard()
             } else {
                 VStack(spacing: 0) {
+                    let hits = model.alertMatches(model.settings.alerts)
                     ForEach(model.settings.alerts) { a in
-                        let n = model.alertCounts(a)
+                        let n = (all: hits.positions[a.id]?.count ?? 0, new: hits.fresh[a.id] ?? 0)
                         HStack(spacing: 12) {
                             Toggle("", isOn: Binding(get: { a.enabled }, set: { on in update(a.id) { $0.enabled = on } })).labelsHidden()
                                 .help(a.enabled ? "On: you'll be told about new matches" : "Off")
@@ -175,17 +176,18 @@ struct AlertEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State var alert: JobAlert
+    @State private var titleInput: String? = nil
     let onSave: (JobAlert) -> Void
 
     var body: some View {
-        let n = model.results.filter { alert.matches($0, profile: model.state.resumeProfile) }.count
+        let n = model.alertMatches([alert]).positions[alert.id]?.count ?? 0
         VStack(alignment: .leading, spacing: 12) {
             Text("Job alert").font(.sTitle2.bold())
             Form {
                 TextField("Name", text: $alert.name)
                 TextField("Title words (any of them, comma-separated)", text: Binding(
-                    get: { alert.words.joined(separator: ", ") },
-                    set: { alert.words = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }))
+                    get: { titleInput ?? alert.words.joined(separator: ", ") },
+                    set: { titleInput = $0; alert.words = JobAlert.titleTerms($0) }))
                 Picker("At least", selection: $alert.minStars) {
                     Text("Any stars").tag(0.0); Text("3 stars").tag(3.0); Text("4 stars").tag(4.0); Text("4.5 stars").tag(4.5); Text("5 stars").tag(5.0)
                 }
