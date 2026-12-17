@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.19 — Dec 16, 2026
+- **Choose multiple states at once.** Select any combination of the 50 states and Washington, D.C., or select all, from one shared state menu. Existing single-state settings migrate automatically.
+- Remote eligibility matches any selected state; hybrid and on-site searches share the same selection. Retain eligible locations and update labels for reused results.
+- Interleave geographic job-board requests across selected states within existing request budgets. Employer keyword searches, discovery and browser searches use the same selection; coverage is bounded by source and search limits.
+- Recover explicit local work locations from job descriptions when structured locations are missing, and compute state eligibility using set intersections.
+- Added regression tests for multi-state selection, migration, matching and geographic query planning. Native compilation and live search validation remain pending.
+
 ## 2.5.18 — Dec 16, 2026
 - **Reusable multi-state remote results.** Persist optional eligible-state metadata from full job listings before shortening the displayed location. Reuse qualifying results when the shared state changes, including explicit allowlists and nationwide exceptions.
 - Refresh displayed eligibility labels for the selected state and preserve the existing local state filtering. Older saved records remain readable and keep conservative fallback behavior.
