@@ -14,6 +14,19 @@ public struct Raw: Sendable {
     public init(id: String, title: String) { self.id = id; self.title = title }
 }
 
+/// Keep the first four selected categories stable, and rotate the remainder
+/// on a UTC-day schedule so bounded API searches do not always omit the same
+/// job types. Small selections retain their original ordering.
+func prioritizedCategoryNames(_ selected: Set<String>, now: Date) -> [String] {
+    let ordered = Categories.all.filter { selected.contains($0) }
+    guard ordered.count > 8 else { return ordered }
+    let primary = Array(ordered.prefix(4))
+    let secondary = Array(ordered.dropFirst(4))
+    let day = Int(floor(now.timeIntervalSince1970 / 86400))
+    let shift = (day % secondary.count + secondary.count) % secondary.count
+    return primary + Array(secondary.dropFirst(shift)) + Array(secondary.prefix(shift))
+}
+
 /// What one search is looking for.
 public final class ScanContext: @unchecked Sendable {
     public let cutoff: Date?
@@ -40,7 +53,8 @@ public final class ScanContext: @unchecked Sendable {
         senior = st.includeSenior
         // Explicit keywords deserve priority. Interleave category terms in display order,
         // rather than letting the category classifier's specificity order dominate API searches.
-        let selected = Categories.all.compactMap { name in catDefs.first { $0.name == name && selectedCats.contains(name) } }
+        let categoryOrder = prioritizedCategoryNames(selectedCats, now: now)
+        let selected = categoryOrder.compactMap { name in catDefs.first { $0.name == name } }
         let depth = selected.map { $0.terms.count }.max() ?? 0
         var ordered = st.extraKeywords.map { $0.trimmed }.filter { !$0.isEmpty }
         for i in 0..<depth {
