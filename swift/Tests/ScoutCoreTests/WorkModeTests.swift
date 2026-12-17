@@ -17,6 +17,27 @@ final class WorkModeTests: XCTestCase {
         return evaluate(r, company: "Acme", saved: true, sc: ScanContext(settings: s), settings: s, isBoard: false).0
     }
 
+    func testExplicitAttendanceRequirements() {
+        var raw = Raw(id: "attendance", title: "Customer Service Representative")
+        raw.location = "Atlanta, GA"
+        raw.desc = "Remote work is not available."
+        XCTAssertEqual(postingMode(raw), .office)
+        raw.desc = "You must report daily to the office."
+        XCTAssertEqual(postingMode(raw), .office)
+        raw.desc = "You may work two days per week from home."
+        XCTAssertEqual(postingMode(raw), .hybrid)
+        raw.desc = "Remote job: No. Telework eligible: Yes."
+        XCTAssertNil(postingMode(raw))
+        raw.desc = "Remote job: No. Telework eligible: No."
+        XCTAssertEqual(postingMode(raw), .office)
+        raw.desc = "Our customers work in an office."
+        XCTAssertNil(postingMode(raw))
+        raw.desc = "On-site training, then fully remote."
+        XCTAssertEqual(postingMode(raw), .remote)
+        XCTAssertNotNil(match([.office], "", "Atlanta, GA", description: "Remote work is not available."))
+        XCTAssertNil(match([.office], "", "Dallas, TX", description: "Remote work is not available."))
+    }
+
     func testAllCombinations() throws {
         var keys = Set<String>()
         for mask in 1...7 {
