@@ -140,14 +140,34 @@ func stateBoardSearchPlan(queries: [String], pages: [Int], states: [String]) -> 
     }
 }
 
+/// Free-text keyword endpoints can search the user's categories directly.
+/// Keep category/industry slugs on other boards intact. Match both source name
+/// and URL so a catalog override cannot send free text to a different endpoint.
+func sourceSearchQueries(_ spec: SourceSpec, _ sc: ScanContext) -> [String] {
+    let fixed = spec.queries ?? [""]
+    if fixed == ["@terms"] {
+        return spec.localOnly == true ? sc.localBoardTerms(spec.termsMax ?? 10) : sc.terms(spec.termsMax ?? 10)
+    }
+    let isFederal = (spec.name == "USAJOBS" || spec.name == "USAJOBS (local)") &&
+        spec.url.hasPrefix("https://data.usajobs.gov/api/search?") && spec.url.contains("Keyword={q}")
+    let isHimalayas = spec.name == "Himalayas" &&
+        spec.url.hasPrefix("https://himalayas.app/jobs/api/search?") && spec.url.contains("q={q}")
+    let isRemotive = spec.name == "Remotive" &&
+        spec.url == "https://remotive.com/api/remote-jobs?{q}" && spec.rawQueries == true
+    guard isFederal || isHimalayas || isRemotive else { return fixed }
+    let terms = sc.localBoardTerms(spec.termsMax ?? 12)
+    let expanded = isRemotive ? terms.map {
+        "search=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
+    } : terms
+    var seen = Set<String>()
+    return (expanded + fixed).filter { seen.insert($0.lowercased()).inserted }
+}
+
 /// Reads one job board described by `spec`.
 public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, onIncomplete: (@Sendable (String) -> Void)? = nil) async throws -> [BoardJob] {
     let vals = settingsValues(st)
     for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
-    var queries = spec.queries ?? [""]
-    if queries == ["@terms"] {
-        queries = spec.localOnly == true ? sc.localBoardTerms(spec.termsMax ?? 10) : sc.terms(spec.termsMax ?? 10)
-    }
+    var queries = sourceSearchQueries(spec, sc)
     let pages = spec.pages ?? [1]
     let days = sc.cutoff.map { max(1, Int(sc.now.timeIntervalSince($0) / 86400)) } ?? 30
     var out: [BoardJob] = []
