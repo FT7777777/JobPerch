@@ -60,6 +60,13 @@ private func path(_ j: J, _ p: String) -> J {
     return J(cur.map { str($0) }.filter { !$0.isEmpty }.joined(separator: "; "))
 }
 
+/// A valid empty array means no postings; a missing or malformed array means incomplete coverage.
+func boardResponseItems(_ response: J, items: String) throws -> [J] {
+    let value = path(response, items)
+    guard value.isArray else { throw ReplyError() }
+    return value.array
+}
+
 private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
     guard let p = spec.fields[name] else { return J(nil) }
     if p.hasPrefix("=") { return J(String(p.dropFirst())) }
@@ -173,6 +180,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     var out: [BoardJob] = []
     var firstErr: Error?
     var successfulPages = 0
+    var attemptedPages = 0
+    var answeredStates = Set<String>()
     var budgetReached = false
     var seen: [String: [Int]] = [:]
     if spec.name == "Jobs Every Hour" && !st.workModes.contains(.remote) { queries.removeAll { $0 == "remote" } }
@@ -197,6 +206,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
             let headers = (spec.headers ?? [:]).mapValues { fill($0, q: q, page: page, settings: requestSettings, days: days, encode: false) }
             let remaining = deadline.timeIntervalSinceNow
             if remaining <= 0 { budgetReached = true; break queryLoop }
+            attemptedPages += 1
             let items: [J]
             do {
                 // Bound each request by the remaining board budget. Completed pages survive
@@ -208,14 +218,14 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                     case "post-json":
                         let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: requestSettings, days: days)
                         let obj = try JSONSerialization.jsonObject(with: body)
-                        return path(try await Net.postJSON(u, body: obj, headers: headers), spec.items ?? "").array
+                        return try boardResponseItems(await Net.postJSON(u, body: obj, headers: headers), items: spec.items ?? "")
                     default:
                         if URL(string: u)?.host == "jobseveryhour.com" {
                             let data = try await Net.cachedData(u, ttl: 3600)
                             guard let json = J(data: data) else { throw ReplyError() }
-                            return path(json, spec.items ?? "").array
+                            return try boardResponseItems(json, items: spec.items ?? "")
                         }
-                        return path(try await Net.json(u, headers: headers), spec.items ?? "").array
+                        return try boardResponseItems(await Net.json(u, headers: headers), items: spec.items ?? "")
                     }
                 }
             } catch {
@@ -228,6 +238,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 continue queryLoop
             }
             successfulPages += 1
+            answeredStates.insert(state)
             if items.isEmpty { finishedQueries.insert(queryKey); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
                 var title = stripHTML(str(field(item, spec, "title")))
@@ -291,8 +302,11 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
         }
     }
     if successfulPages == 0, let e = firstErr { throw e }
-    if budgetReached { onIncomplete?("search time limit reached") }
-    else if let e = firstErr { onIncomplete?(boardFailureReason(e)) }
+    let reason = budgetReached ? "search time limit reached" : firstErr.map(boardFailureReason)
+    if let reason {
+        let coverage = geographic ? "; \(answeredStates.count)/\(states.count) states answered" : ""
+        onIncomplete?("\(reason) [\(successfulPages)/\(attemptedPages) requests answered\(coverage)]")
+    }
     return out
 }
 
