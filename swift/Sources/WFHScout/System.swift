@@ -8,6 +8,7 @@ struct UpdateInfo: Sendable {
     var latest = ""
     var notes = ""
     var zip = ""
+    var alternateZips: [String] = []
     var sha256 = ""
     var dmg = ""
 }
@@ -23,26 +24,55 @@ struct Updater: Sendable {
     func manifestURL(_ repo: String) -> String { "https://raw.githubusercontent.com/\(repo)/main/dist/latest.json" }
     func releaseAPI(_ repo: String) -> String { "https://api.github.com/repos/\(repo)/releases/latest" }
 
+    // Only accept stable version numbers and official archive addresses.
+    private func archiveURL(_ value: String) -> Bool {
+        guard let url = URL(string: value), url.scheme == "https",
+              url.user == nil, url.password == nil, url.port == nil,
+              url.lastPathComponent == "WFHScout.zip" else { return false }
+        let path = url.path.lowercased()
+        return AppInfo.repos.contains { repo in
+            let prefix = "/" + repo.lowercased()
+            if url.host == "raw.githubusercontent.com" {
+                return path == prefix + "/main/dist/wfhscout.zip"
+            }
+            return url.host == "github.com" && path.hasPrefix(prefix + "/releases/download/")
+        }
+    }
+
+    private func consider(_ candidate: UpdateInfo, best: inout UpdateInfo) {
+        guard candidate.latest.range(of: #"^[0-9]+\.[0-9]+\.[0-9]+$"#, options: .regularExpression) != nil,
+              archiveURL(candidate.zip) else { return }
+        let hash = candidate.sha256.lowercased()
+        // An unverified or malformed source must not displace a verified update.
+        guard hash.range(of: #"^[0-9a-f]{64}$"#, options: .regularExpression) != nil else { return }
+        if best.latest.isEmpty || isNewer(candidate.latest, than: best.latest) {
+            best = candidate
+            best.sha256 = hash
+        } else if candidate.latest == best.latest && hash == best.sha256 &&
+                    candidate.zip != best.zip && !best.alternateZips.contains(candidate.zip) {
+            best.alternateZips.append(candidate.zip)
+        }
+    }
+
     func check() async -> UpdateInfo {
         var best = UpdateInfo()
-        // The repo's latest.json, at the new address and the old one; the newest wins.
+        // Prefer the current repository, but retain verified alternative downloads.
         for repo in AppInfo.repos {
             guard let j = try? await Net.json(manifestURL(repo) + "?t=\(Int(Date().timeIntervalSince1970))") else { continue }
-            let v = j["version"].string
-            guard !v.isEmpty, !j["url"].string.isEmpty, isNewer(v, than: best.latest.isEmpty ? "0" : best.latest) else { continue }
-            best.latest = v; best.notes = j["notes"].string
-            best.zip = j["url"].string; best.sha256 = j["sha256"].string; best.dmg = j["dmg"].string
+            var candidate = UpdateInfo()
+            candidate.latest = j["version"].string; candidate.notes = j["notes"].string
+            candidate.zip = j["url"].string; candidate.sha256 = j["sha256"].string; candidate.dmg = j["dmg"].string
+            consider(candidate, best: &best)
         }
-        // The release page is a second source (and can be newer if the first is cached).
         for repo in AppInfo.repos {
             guard let r = try? await Net.json(releaseAPI(repo), headers: ["Accept": "application/vnd.github+json"]) else { continue }
             let v = r["tag_name"].string.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-            if !v.isEmpty, !v.contains("-"), isNewer(v, than: best.latest.isEmpty ? "0" : best.latest) {
-                for a in r["assets"].array where a["name"].string == "WFHScout.zip" {
-                    best.latest = v; best.zip = a["browser_download_url"].string
-                    best.sha256 = a["digest"].string.replacingOccurrences(of: "sha256:", with: "")
-                    best.notes = r["body"].string
-                }
+            for a in r["assets"].array where a["name"].string == "WFHScout.zip" {
+                var candidate = UpdateInfo()
+                candidate.latest = v; candidate.zip = a["browser_download_url"].string
+                candidate.sha256 = a["digest"].string.replacingOccurrences(of: "sha256:", with: "")
+                candidate.notes = r["body"].string
+                consider(candidate, best: &best)
             }
         }
         best.available = !best.latest.isEmpty && isNewer(best.latest, than: AppInfo.version) && !best.zip.isEmpty
@@ -66,21 +96,34 @@ struct Updater: Sendable {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 60; cfg.timeoutIntervalForResource = 600
         let session = URLSession(configuration: cfg)
+        defer { session.invalidateAndCancel() }
+        let sources = ([u.zip] + u.alternateZips).filter { archiveURL($0) }
+        guard !sources.isEmpty,
+              u.sha256.range(of: #"^[0-9a-fA-F]{64}$"#, options: .regularExpression) != nil
+        else { return fail("no verified download source") }
         var got: Data?
+        var checksumFailed = false
         for attempt in 0..<3 where got == nil {
             if attempt > 0 { try? await Task.sleep(nanoseconds: 3_000_000_000) }
-            if let url = URL(string: u.zip), let res = try? await session.data(from: url), ((res.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400, res.0.count > 100_000 { got = res.0 }
+            for source in sources where got == nil {
+                if Task.isCancelled { return fail("update canceled") }
+                guard let url = URL(string: source),
+                      let res = try? await session.data(from: url),
+                      let http = res.1 as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+                      res.0.count > 100_000 else { continue }
+                let hash = SHA256.hash(data: res.0).map { String(format: "%02x", $0) }.joined()
+                if hash == u.sha256.lowercased() { got = res.0 }
+                else { checksumFailed = true }
+            }
         }
-        guard let data = got else { return fail("couldn't download it") }
-        // 2. Checksum.
-        if !u.sha256.isEmpty {
-            let h = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            guard h == u.sha256.lowercased() else { return fail("the download was damaged (checksum didn't match)") }
+        guard let data = got else {
+            return fail(checksumFailed ? "download checksum didn't match on the available sources" : "couldn't download it from any verified source")
         }
         // 3. Unpack.
         let fm = FileManager.default
         let tmp = fm.temporaryDirectory.appendingPathComponent("wfh-update-\(UUID().uuidString)")
         try? fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tmp) }
         let zip = tmp.appendingPathComponent("WFHScout.zip")
         guard (try? data.write(to: zip)) != nil else { return fail("couldn't save the download") }
         guard run("/usr/bin/ditto", ["-x", "-k", zip.path, tmp.path]) == 0,
