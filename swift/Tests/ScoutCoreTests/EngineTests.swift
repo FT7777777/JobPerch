@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testBoardFailureReasonsDoNotExposeCredentials() {
+        XCTAssertEqual(boardFailureReason(SkipError()), "API credentials not configured")
+        XCTAssertEqual(boardFailureReason(TimeoutError()), "timed out")
+        XCTAssertEqual(boardFailureReason(HTTPError(code: 429)), "rate limited")
+        XCTAssertEqual(boardFailureReason(HTTPError(code: 403)), "access denied")
+        XCTAssertEqual(boardFailureReason(HTTPError(code: 503)), "server unavailable")
+        XCTAssertEqual(boardFailureReason(ReplyError()), "unexpected response")
+        XCTAssertEqual(boardFailureReason(NSError(domain: "https://example.com?key=secret", code: 1)), "connection or response error")
+    }
+
     func testBoardSearchPlanPrioritizesCoverage() {
         let plan = boardSearchPlan(queries: ["support", "claims", "support"], pages: [0, 1, 1, 2])
         XCTAssertEqual(plan.map { "\($0.0):\($0.1)" },
