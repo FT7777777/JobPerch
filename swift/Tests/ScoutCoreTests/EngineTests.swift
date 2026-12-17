@@ -2,6 +2,35 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testCompiledBoardFieldsPreservePathsAndFallbacks() {
+        let item = J(["title": "Support", "locations": [["name": "Georgia"], ["name": "Texas"]],
+                      "company": ["name": "Example"], "pay": ["amount": 18]] as [String: Any])
+        let fields = BoardFieldReader(["title": "missing|title", "locations": "locations.*.name",
+                                      "company": "company.name", "first": "locations.0.name",
+                                      "pay": "pay.amount", "constant": "=Remote", "empty": "missing"])
+        XCTAssertEqual(fields.value(item, "title").string, "Support")
+        XCTAssertEqual(fields.value(item, "locations").string, "Georgia; Texas")
+        XCTAssertEqual(fields.value(item, "company").string, "Example")
+        XCTAssertEqual(fields.value(item, "first").string, "Georgia")
+        XCTAssertEqual(fields.value(item, "pay").double, 18)
+        XCTAssertEqual(fields.value(item, "constant").string, "Remote")
+        XCTAssertFalse(fields.value(item, "empty").exists)
+        XCTAssertFalse(fields.value(item, "unknown").exists)
+    }
+
+    func testDirectLinkMemoIsBoundedAndKeepsExactURLs() {
+        let memo = DirectLinkMemo(capacity: 1)
+        let first = "https://example.com/jobs?id=1"
+        let second = "https://example.com/jobs?id=2"
+        XCTAssertNil(memo.lookup(first))
+        memo.remember(("Greenhouse", first), for: first)
+        XCTAssertEqual(memo.lookup(first)?.url, first)
+        XCTAssertNil(memo.lookup(second))
+        memo.remember(("", second), for: second)
+        XCTAssertNil(memo.lookup(second))
+        XCTAssertEqual(memo.lookup(first)?.ats, "Greenhouse")
+    }
+
     func testCachedDateCodingPreservesLegacyFormats() throws {
         let base = try XCTUnwrap(GoDate.parse("2026-12-16T12:00:00Z"))
         XCTAssertEqual(GoDate.parse("2026-12-16T07:00:00-05:00"), base)

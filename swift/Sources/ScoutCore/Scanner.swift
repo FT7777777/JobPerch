@@ -390,7 +390,7 @@ public final class Scanner: @unchecked Sendable {
             j.source = spec.name
             if spec.isEmployerSite == true {
                 j.followUrl = j.url
-            } else if let d = await directApplyLink(j.url) {
+            } else if let d = await sc.directLinks.resolve(j.url) {
                 // A big brand's name on a listing that doesn't go to that brand's own hiring site is a classic scam.
                 if let why = unsafeApplicationLink(d.url) ?? impersonation(company: j.company, applyLink: d.url) {
                     countReason("possible scam: " + why)

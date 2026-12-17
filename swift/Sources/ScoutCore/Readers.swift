@@ -46,6 +46,7 @@ public final class ScanContext: @unchecked Sendable {
     private let customTerms: Set<String>
     private let arrangementTerms: Set<String>
     let trustedEmployerNames: Set<String>
+    let directLinks = DirectLinkMemo()
     let requiredPosting: [Rx]
     let excludedPosting: Rx?
     let matchAllPosting: Bool

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.79 — Dec 16, 2026
+- Compile job-board field paths once per source; use direct JSON traversal for fields without wildcards and avoid duplicate application URL extraction.
+- Reuse successful exact-URL application-link resolutions within a scan using a bounded cache; do not cache failures or bypass per-job safety checks.
+- Reuse URL request configuration across retries without altering timeout or rate-limit behavior.
+- Add regression tests for field mapping and bounded link caching. Native benchmarks pending.
+
 ## 2.5.78 — Dec 16, 2026
 - Compute application statistics once per reload and reuse them for achievements; publish badge and dashboard changes only when values differ.
 - Count achievement groups in one pass and reuse sorted application days and favorite-company sets.

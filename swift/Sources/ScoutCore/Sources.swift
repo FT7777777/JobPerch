@@ -54,15 +54,42 @@ public struct BoardJob: Sendable {
     public var source: String
 }
 
-private func path(_ j: J, _ p: String) -> J {
-    if p.isEmpty { return j }
-    var cur = [j]
-    for part in p.split(separator: ".").map(String.init) {
-        if part == "*" { cur = cur.flatMap { $0.array }; continue }
-        if let i = Int(part) { cur = cur.map { $0[i] } } else { cur = cur.map { $0[part] } }
+/// Compile the catalog's field paths once per board, not once per posting.
+struct BoardFieldPath: Sendable {
+    private enum Part: Sendable { case key(String), index(Int), wildcard }
+    private let parts: [Part]
+    private let expands: Bool
+    init(_ path: String) {
+        parts = path.split(separator: ".").map { part in
+            if part == "*" { return .wildcard }
+            if let index = Int(part) { return .index(index) }
+            return .key(String(part))
+        }
+        expands = parts.contains { if case .wildcard = $0 { return true }; return false }
     }
-    if cur.count == 1 { return cur[0] }
-    return J(cur.map { str($0) }.filter { !$0.isEmpty }.joined(separator: "; "))
+    func value(in item: J) -> J {
+        if !expands {
+            var current = item
+            for part in parts {
+                switch part {
+                case .key(let key): current = current[key]
+                case .index(let index): current = current[index]
+                case .wildcard: break
+                }
+            }
+            return current
+        }
+        var nodes = [item]
+        for part in parts {
+            switch part {
+            case .wildcard: nodes = nodes.flatMap { $0.array }
+            case .index(let index): nodes = nodes.map { $0[index] }
+            case .key(let key): nodes = nodes.map { $0[key] }
+            }
+        }
+        if nodes.count == 1 { return nodes[0] }
+        return J(nodes.map { str($0) }.filter { !$0.isEmpty }.joined(separator: "; "))
+    }
 }
 
 /// A valid empty array means no postings; a missing or malformed array means incomplete coverage.
@@ -85,14 +112,27 @@ func boardResponseItems(_ response: J, items: String) throws -> [J] {
     return nodes.flatMap { $0.array }
 }
 
-private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {
-    guard let p = spec.fields[name] else { return J(nil) }
-    if p.hasPrefix("=") { return J(String(p.dropFirst())) }
-    for alt in p.split(separator: "|").map(String.init) {   // "a|b": first that has a value
-        let v = path(item, alt)
-        if !str(v).isEmpty { return v }
+struct BoardFieldReader: Sendable {
+    private enum Field: Sendable { case literal(String), alternatives([BoardFieldPath]) }
+    private let fields: [String: Field]
+    init(_ mappings: [String: String]) {
+        fields = mappings.mapValues { path in
+            if path.hasPrefix("=") { return .literal(String(path.dropFirst())) }
+            return .alternatives(path.split(separator: "|").map { BoardFieldPath(String($0)) })
+        }
     }
-    return J(nil)
+    func value(_ item: J, _ name: String) -> J {
+        guard let field = fields[name] else { return J(nil) }
+        switch field {
+        case .literal(let text): return J(text)
+        case .alternatives(let paths):
+            for path in paths {
+                let value = path.value(in: item)
+                if !str(value).isEmpty { return value }
+            }
+            return J(nil)
+        }
+    }
 }
 
 private func fill(_ t: String, q: String, page: Int, settings: Settings, days: Int, encode: Bool = true, rawQ: Bool = false) -> String {
@@ -193,6 +233,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
     let vals = settingsValues(st)
     for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
     var queries = sourceSearchQueries(spec, sc)
+    let fields = BoardFieldReader(spec.fields)
+    let ignorePayPath = spec.ignorePayIf.map(BoardFieldPath.init)
     let pages = spec.pages ?? [1]
     let days = sc.cutoff.map { max(1, Int(sc.now.timeIntervalSince($0) / 86400)) } ?? 30
     var out: [BoardJob] = []
@@ -267,8 +309,8 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
             }
             if items.isEmpty { finishedQueries.insert(queryKey); continue queryLoop }
             for item in items.dropFirst(max(0, spec.skip ?? 0)) {
-                var title = stripHTML(str(field(item, spec, "title")))
-                var company = str(field(item, spec, "company"))
+                var title = stripHTML(str(fields.value(item, "title")))
+                var company = str(fields.value(item, "company"))
                 if spec.companyFromTitle == true, let r = title.range(of: ": ") {
                     company = String(title[..<r.lowerBound]); title = String(title[r.upperBound...])
                 } else if spec.titleFormat == "title at company", let r = title.range(of: " at ", options: .backwards) {
@@ -276,13 +318,14 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 }
                 title = title.trimmed; company = company.trimmed
                 guard !title.isEmpty, !company.isEmpty, sc.wantTitle(title) else { continue }
-                let link = str(field(item, spec, "applyUrl")).trimmed.isEmpty ? str(field(item, spec, "url")).trimmed : str(field(item, spec, "applyUrl")).trimmed
-                var id = str(field(item, spec, "id"))
+                let apply = str(fields.value(item, "applyUrl")).trimmed
+                let link = apply.isEmpty ? str(fields.value(item, "url")).trimmed : apply
+                var id = str(fields.value(item, "id"))
                 if id.isEmpty { id = link }
                 guard !id.isEmpty, !link.isEmpty else { continue }
                 let key = spec.name + ":" + id
-                let desc = stripHTML(str(field(item, spec, "desc")))
-                var loc = str(field(item, spec, "location"))
+                let desc = stripHTML(str(fields.value(item, "desc")))
+                var loc = str(fields.value(item, "location"))
                 if loc.isEmpty { loc = spec.defaultLocation ?? (spec.isRemote ? "Remote" : "") }
                 var remote = spec.isRemote
                 if !remote {
@@ -291,22 +334,22 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 }
                 if let p = spec.locationPrefix, !reRemote.matches(loc) { loc = p + loc }
                 var pay = ""
-                let cur = str(field(item, spec, "currency"))
-                let estimate = spec.ignorePayIf.map { path(item, $0).bool } ?? false
+                let cur = str(fields.value(item, "currency"))
+                let estimate = ignorePayPath?.value(in: item).bool ?? false
                 if (cur.isEmpty || cur.uppercased() == "USD") && !estimate {
-                    let lo = field(item, spec, "payMin").double, hi = field(item, spec, "payMax").double
+                    let lo = fields.value(item, "payMin").double, hi = fields.value(item, "payMax").double
                     if lo > 0 || hi > 0 {
-                        var period = str(field(item, spec, "payPeriod"))
+                        var period = str(fields.value(item, "payPeriod"))
                         if period.isEmpty { period = spec.payPeriod ?? "" }
                         if period == "PH" { period = "hour" } else if period == "PA" { period = "year" }
                         pay = formatPeriodRange(lo, hi, period: period)
                     }
-                    if pay.isEmpty { pay = parsePay(str(field(item, spec, "pay"))) }
+                    if pay.isEmpty { pay = parsePay(str(fields.value(item, "pay"))) }
                 }
                 var r = Raw(id: key, title: title)
-                r.workplace = str(field(item, spec, "workplace"))
-                r.location = loc; r.remote = remote || field(item, spec, "remote").bool; r.desc = desc
-                r.posted = parseAnyTime(str(field(item, spec, "posted")))
+                r.workplace = str(fields.value(item, "workplace"))
+                r.location = loc; r.remote = remote || fields.value(item, "remote").bool; r.desc = desc
+                r.posted = parseAnyTime(str(fields.value(item, "posted")))
                 r.url = link; r.pay = pay
                 let candidate = BoardJob(raw: r, company: company, source: spec.name)
                 // Some boards reuse an ID across state-specific results. Only
@@ -565,6 +608,31 @@ public func isJobBoard(_ link: String) -> Bool {
 
 private let reApplyAnchor = Rx(#"(?is)<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(?:(?!</a>).){0,200}?\bapply\b"#)
 private let socialHosts = ["facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "tiktok.com", "google.com", "apple.com"]
+
+/// Bounded, scan-local cache of successful resolutions. Exact URL keys keep
+/// distinct requisitions separate. Failures are never cached; concurrent misses
+/// may resolve independently so cancellation cannot affect another caller.
+final class DirectLinkMemo: @unchecked Sendable {
+    private let lock = NSLock()
+    private var links: [String: (ats: String, url: String)] = [:]
+    private let capacity: Int
+    init(capacity: Int = 2048) { self.capacity = max(0, capacity) }
+    func lookup(_ url: String) -> (ats: String, url: String)? {
+        lock.withLock { links[url] }
+    }
+    func remember(_ result: (ats: String, url: String), for url: String) {
+        lock.withLock {
+            if links.count < capacity || links[url] != nil { links[url] = result }
+        }
+    }
+    func resolve(_ url: String) async -> (ats: String, url: String)? {
+        guard !Task.isCancelled else { return nil }
+        if let hit = lookup(url) { return hit }
+        guard let result = await directApplyLink(url), !Task.isCancelled else { return nil }
+        remember(result, for: url)
+        return result
+    }
+}
 
 /// Traces a job-board listing to the employer's own application page.
 /// Returns (hiring system or "", link) or nil when the listing can't be traced.

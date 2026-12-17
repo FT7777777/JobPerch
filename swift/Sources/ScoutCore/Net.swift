@@ -29,16 +29,16 @@ public enum Net {
     public static func data(_ url: String, method: String = "GET", body: Data? = nil, headers: [String: String] = [:]) async throws -> Data {
         guard let u = URL(string: url) else { throw ReplyError() }
         var lastError: Error = ReplyError()
+        var req = URLRequest(url: u)
+        req.httpMethod = method
+        req.httpBody = body
+        req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        req.setValue("application/json, text/html;q=0.9, */*;q=0.8", forHTTPHeaderField: "Accept")
+        req.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
+        if body != nil { req.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
         for attempt in 0..<2 {
             try Task.checkCancellation()
-            var req = URLRequest(url: u)
-            req.httpMethod = method
-            req.httpBody = body
-            req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-            req.setValue("application/json, text/html;q=0.9, */*;q=0.8", forHTTPHeaderField: "Accept")
-            req.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
-            if body != nil { req.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-            for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
             do {
                 let (d, resp) = try await session.data(for: req)
                 let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
