@@ -62,6 +62,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     if !sc.recent(r.posted) { return (nil, "older than your date range") }
     var loc = r.location.trimmingCharacters(in: CharacterSet(charactersIn: "; ")).trimmed
     r.desc = Rx.prepare(r.desc)
+    if let reason = sc.postingFilterReason(title: r.title, description: r.desc, posted: r.posted) { return (nil, reason) }
     guard let mode = postingMode(r), st.workModes.contains(mode) else { return (nil, "not open to your state") }
     let matching: Set<String>
     let eligible: Set<String>
@@ -618,6 +619,9 @@ func undatedPostingOutsideWindow(_ job: Job, previouslySeen: Date?, previouslyLi
 func cachedJobMatchesSearch(_ job: Job, sc: ScanContext, settings st: Settings) -> Bool {
     guard st.workModes.contains(job.workMode), jobMatchesSearchState(job, settings: st),
           sc.wantTitle(job.title), sc.recent(job.posted ?? job.firstSeen) else { return false }
+    // Cached snippets cannot establish full-description phrase matches safely.
+    if !sc.requiredPosting.isEmpty || sc.excludedPosting != nil { return false }
+    if sc.requirePostingDate && job.posted == nil { return false }
     let direct = readers[job.source] != nil
     if direct {
         guard st.useSaved else { return false }
@@ -698,7 +702,10 @@ func searchKey(_ s: Settings) -> String {
     // Only credential availability is recorded; never persist API keys here.
     let sources = ["\(s.useSaved)", "\(s.useFeeds)", "\(s.useCatalog)", s.disabledBoards.sorted().joined(separator: ","),
                    "\(!s.usajobsKey.isEmpty && !s.usajobsEmail.isEmpty)", "\(!s.adzunaId.isEmpty && !s.adzunaKey.isEmpty)", "\(!s.joobleKey.isEmpty)"]
-    return (filters + sources).joined(separator: "|")
+    let postingFilters = [s.requiredPostingPhrases, s.excludedPostingPhrases, "\(s.matchAllPostingPhrases)", "\(s.requirePostingDate)"]
+    // Encode phrase strings unambiguously even when users type delimiters.
+    let phraseKey = postingFilters.map { "\($0.utf8.count):\($0)" }.joined(separator: "|")
+    return (filters + sources + [phraseKey]).joined(separator: "|")
 }
 
 

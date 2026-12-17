@@ -267,6 +267,10 @@ public struct Settings: Codable, Hashable, Sendable {
     public var usajobsKey = ""
     public var usajobsEmail = ""
     public var requirePay = true
+    public var requirePostingDate = false
+    public var requiredPostingPhrases = ""
+    public var excludedPostingPhrases = ""
+    public var matchAllPostingPhrases = true
     public var autoUpdate = true
     public var excludeWords: [String] = []
     public var extraKeywords: [String] = []
@@ -513,6 +517,7 @@ public struct Settings: Codable, Hashable, Sendable {
              autoAddCompanies, useCatalog, dailySearchTime, sortBy, v20, v202, scamLevel, requireDirectLink, autoAddMinJobs, minReputation,
              weightCompany, weightPay, weightDegree, weightReal, weightFit, minStars, minMatch, hideNoMac, onlyHealthInsurance, hideNights, hideOddHours, myWPM, myKPH, hideFasterTyping, hideWeekends, hide1099, hideGhost, lowEnergy, answers, hideDegreeRequired, showSummaries, compactRows, accent, disabledBoards
         case jobTypesShown, blockedCompanies, mustIncludeWords, onlyUSWide, maxApplyMinutes, hideUnknownType, payDisplay, searchSpeed, recheckAll, lastSeenVersion, notifyMinNew, notifyMinStars, notifySound, markAppliedOnApply, openLinksWith, startPage, autoHideAppliedDays, textSize, appearance, backdrop, v208, v238, v2310, v2313, reduceGlass, showCompanyBadges, showStars, showPay, showLocation, showApplyTime, showSkills, showCelebrations, highlightNewHours, callCenterFirst, favoritesFirst, onlyFavorites, showCompetition, showTopPicks, collapseRepeats, myDetails, dailyGoal, goalReminder, goalReminderHour, weeklyReport, alerts, activeAlert, quickTopics, onlyVerified, showVerified, rememberView, viewOnlyNew, viewOnlyMine, viewShowApplied, viewQuery, groupBy, filterIndustries, filterCategories, dockBadge, searchDoneSound, siteKeywords, siteDays, discoverOnDevice, searchSound, unlockSound, notifyAchievements, notifySearchDone, soundVolume, keepAwake, skipAutoOnLowPower
+        case requirePostingDate, requiredPostingPhrases, excludedPostingPhrases, matchAllPostingPhrases
         case autoSearch, autoTime, useApplicationBrowser, v240, v243, rememberBrowserSessions, rememberBrowserHistory, browserShowJobDetails, browserBlockTrackers, browserConfirmReload, browserConfirmClose
     }
     public init(from d: Decoder) throws {
@@ -524,6 +529,10 @@ public struct Settings: Codable, Hashable, Sendable {
         useSaved = v(.useSaved, base.useSaved); useFeeds = v(.useFeeds, base.useFeeds)
         usajobsKey = v(.usajobsKey, ""); usajobsEmail = v(.usajobsEmail, "")
         requirePay = v(.requirePay, base.requirePay); autoUpdate = v(.autoUpdate, true)
+        requirePostingDate = v(.requirePostingDate, false)
+        requiredPostingPhrases = v(.requiredPostingPhrases, "")
+        excludedPostingPhrases = v(.excludedPostingPhrases, "")
+        matchAllPostingPhrases = v(.matchAllPostingPhrases, true)
         excludeWords = v(.excludeWords, []); extraKeywords = v(.extraKeywords, [])
         workModes = v(.workModes, base.workModes)
         if workModes.isEmpty { workModes = base.workModes }
@@ -637,6 +646,10 @@ public struct Settings: Codable, Hashable, Sendable {
         try c.encode(useSaved, forKey: .useSaved); try c.encode(useFeeds, forKey: .useFeeds)
         try c.encode(usajobsKey, forKey: .usajobsKey); try c.encode(usajobsEmail, forKey: .usajobsEmail)
         try c.encode(requirePay, forKey: .requirePay); try c.encode(autoUpdate, forKey: .autoUpdate)
+        try c.encode(requirePostingDate, forKey: .requirePostingDate)
+        try c.encode(requiredPostingPhrases, forKey: .requiredPostingPhrases)
+        try c.encode(excludedPostingPhrases, forKey: .excludedPostingPhrases)
+        try c.encode(matchAllPostingPhrases, forKey: .matchAllPostingPhrases)
         try c.encode(excludeWords, forKey: .excludeWords); try c.encode(extraKeywords, forKey: .extraKeywords)
         try c.encode(workModes, forKey: .workModes)
         try c.encode(minPayHourly, forKey: .minPayHourly); try c.encode(notify, forKey: .notify)

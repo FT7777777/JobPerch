@@ -62,9 +62,22 @@ private func path(_ j: J, _ p: String) -> J {
 
 /// A valid empty array means no postings; a missing or malformed array means incomplete coverage.
 func boardResponseItems(_ response: J, items: String) throws -> [J] {
-    let value = path(response, items)
-    guard value.isArray else { throw ReplyError() }
-    return value.array
+    // Unlike scalar display fields, a posting collection must preserve JSON
+    // objects when a catalog path traverses multiple nested arrays.
+    var nodes = [response]
+    for component in items.split(separator: ".").map(String.init) {
+        if component == "*" {
+            guard nodes.allSatisfy({ $0.isArray }) else { throw ReplyError() }
+            nodes = nodes.flatMap { $0.array }
+        } else if let index = Int(component) {
+            guard index >= 0, nodes.allSatisfy({ $0.isArray && $0.array.indices.contains(index) }) else { throw ReplyError() }
+            nodes = nodes.map { $0[index] }
+        } else {
+            nodes = nodes.map { $0[component] }
+        }
+    }
+    guard nodes.allSatisfy({ $0.isArray }) else { throw ReplyError() }
+    return nodes.flatMap { $0.array }
 }
 
 private func field(_ item: J, _ spec: SourceSpec, _ name: String) -> J {

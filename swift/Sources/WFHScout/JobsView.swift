@@ -223,9 +223,76 @@ struct ProgressCard: View {
                 }
             }
             WorkModePicker().disabled(p.running)
+            AdvancedSearchParameters().disabled(p.running)
         }
         .padding(18).modernPanel(tint: .blue)
         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: p.running)
+    }
+}
+
+/// Search-time constraints, not just filters over previously downloaded results.
+private struct AdvancedSearchParameters: View {
+    @Environment(AppModel.self) private var model
+    @State private var expanded = false
+
+    private func binding<T>(_ key: WritableKeyPath<ScoutSettings, T>) -> Binding<T> {
+        Binding(get: { model.settings[keyPath: key] }, set: { value in
+            var settings = model.settings
+            settings[keyPath: key] = value
+            model.settings = settings
+        })
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Posted within")
+                    Picker("Posted within", selection: binding(\.days)) {
+                        ForEach([1, 3, 7, 14, 30, 90, 365], id: \.self) { days in
+                            Text(days == 365 ? "Any time" : "\(days) day\(days == 1 ? "" : "s")").tag(days)
+                        }
+                        if ![1, 3, 7, 14, 30, 90, 365].contains(model.settings.days) {
+                            Text("Current (\(model.settings.days) days)").tag(model.settings.days)
+                        }
+                    }.labelsHidden().frame(maxWidth: 180)
+                    Spacer()
+                    Toggle("Known posting date only", isOn: binding(\.requirePostingDate))
+                }
+                HStack {
+                    Toggle("Company career sites", isOn: binding(\.useSaved))
+                    Toggle("Job boards", isOn: binding(\.useFeeds))
+                    Toggle("Include senior roles", isOn: binding(\.includeSenior))
+                }
+                HStack {
+                    Toggle("Salary listed", isOn: binding(\.requirePay))
+                    Toggle("Direct application link", isOn: binding(\.requireDirectLink))
+                    Toggle("Recheck all employers", isOn: binding(\.recheckAll))
+                }
+                Divider()
+                Text("Search the full posting").font(.sHeadline)
+                TextField("Required phrases, e.g. paid training, benefits", text: binding(\.requiredPostingPhrases))
+                    .textFieldStyle(.roundedBorder)
+                Picker("Match required phrases", selection: binding(\.matchAllPostingPhrases)) {
+                    Text("Match all").tag(true)
+                    Text("Match any").tag(false)
+                }.pickerStyle(.segmented)
+                TextField("Excluded phrases, e.g. commission only", text: binding(\.excludedPostingPhrases))
+                    .textFieldStyle(.roundedBorder)
+                Text("Separate phrases with commas or semicolons. Filters apply to the next search and check the title and available description. Matching is literal, not a guarantee of eligibility.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+                Button("Clear additional posting filters") {
+                    var s = model.settings
+                    s.requirePostingDate = false
+                    s.requiredPostingPhrases = ""
+                    s.excludedPostingPhrases = ""
+                    s.matchAllPostingPhrases = true
+                    model.settings = s
+                }.buttonStyle(.borderless)
+            }.padding(.top, 8)
+        } label: {
+            Label("Advanced search parameters", systemImage: "slider.horizontal.3").font(.sHeadline)
+        }
     }
 }
 

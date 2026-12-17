@@ -2,6 +2,26 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.50 — Dec 16, 2026
+- Expand occupational categories from 41 to 61, adding 20 optional specialties across technology, business, healthcare, media, infrastructure, public service and recreation.
+- Add role recognition, employer search keywords and category icons for each specialty. Preserve earlier selected categories when the more specific category is not enabled.
+- Add regression tests for specialty recognition and fallback. Native and live-source validation remain pending.
+
+## 2.5.49 — Dec 16, 2026
+- Expand occupational search categories from 23 to 41, including retail, food service, warehouse, manufacturing, trades, facilities, security, driving, hospitality, wellness, caregiving, science, childcare, automotive, public safety, agriculture, libraries and nonprofit outreach.
+- Add matching title patterns, employer search keywords and category icons for each new type. New categories are opt-in; preserve existing defaults and legacy-category matching.
+- Add regression coverage for all new types. Native validation and live-source coverage remain pending.
+
+## 2.5.48 — Dec 16, 2026
+- Add an Advanced search parameters panel beside the search button, with date-range, source selection, salary, seniority, direct-link and full-recheck controls.
+- Add optional known-posting-date filtering, required and excluded literal posting phrases, and all/any phrase matching against titles and available descriptions.
+- Persist new filters with backward-compatible defaults, invalidate search reuse when they change, and prevent cached snippets from being mistaken for full-description matches. Add regression tests; native validation remains pending.
+
+## 2.5.47 — Dec 16, 2026
+- Extend the job-board reader to support nested posting arrays in shared source definitions, preserving individual JSON posting objects across wildcard paths.
+- Distinguish malformed collections and invalid array indices from legitimate empty result groups.
+- Add regression tests for nested collections and invalid responses. Native and live-source validation remain pending.
+
 ## 2.5.46 — Dec 16, 2026
 - Improve Workable search pagination with bounded request times, repeated-token detection and deduplication by posting identifier.
 - Validate BambooHR, Breezy and Recruitee feed structures and required listing fields; reject stale Recruitee postings before further processing.

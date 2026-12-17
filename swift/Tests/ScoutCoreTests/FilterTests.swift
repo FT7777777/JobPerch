@@ -18,6 +18,31 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testAdvancedPostingSearchParameters() throws {
+        var settings = Settings()
+        let original = searchKey(settings)
+        settings.requiredPostingPhrases = "paid training; health insurance"
+        settings.excludedPostingPhrases = "commission only"
+        settings.requirePostingDate = true
+        let now = Date()
+        let scan = ScanContext(settings: settings, now: now)
+        XCTAssertNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance; commission-only", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance", posted: nil))
+        settings.matchAllPostingPhrases = false
+        XCTAssertNil(ScanContext(settings: settings).postingFilterReason(title: "Support", description: "Paid training", posted: now))
+        XCTAssertNotEqual(searchKey(settings), original)
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(decoded.requiredPostingPhrases, settings.requiredPostingPhrases)
+        XCTAssertEqual(decoded.excludedPostingPhrases, settings.excludedPostingPhrases)
+        XCTAssertTrue(decoded.requirePostingDate)
+        XCTAssertFalse(decoded.matchAllPostingPhrases)
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertFalse(legacy.requirePostingDate)
+        XCTAssertTrue(legacy.requiredPostingPhrases.isEmpty)
+    }
+
     func testBroadCategorySearchRotation() {
         let all = Set(Categories.all)
         let first = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 0))
@@ -80,6 +105,59 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(scan.category("Customer Service Co‑op"))
     }
 
+    func testSpecializedOccupationalCategories() {
+        let examples: [(String, String)] = [
+            ("Cybersecurity Analyst", Cat.cybersecurity), ("Data Analyst", Cat.dataAnalytics),
+            ("Software Tester", Cat.qualityTesting), ("UX Researcher", Cat.productUX),
+            ("Marketplace Specialist", Cat.ecommerce), ("Customer Success Specialist", Cat.customerSuccess),
+            ("Technical Writer", Cat.technicalWriting), ("Audio Engineer", Cat.mediaProduction),
+            ("Game Tester", Cat.gaming), ("Fiber Technician", Cat.telecom),
+            ("Solar Installer", Cat.energy), ("Environmental Technician", Cat.environment),
+            ("CAD Drafter", Cat.architecture), ("Flight Attendant", Cat.aviation),
+            ("Dental Assistant", Cat.dental), ("Veterinary Technician", Cat.veterinary),
+            ("Pharmacy Technician", Cat.pharma), ("Market Research Analyst", Cat.researchMarket),
+            ("Permit Technician", Cat.government), ("Recreation Specialist", Cat.sports)
+        ]
+        for (title, category) in examples {
+            XCTAssertEqual(categorize(title), category, title)
+            XCTAssertTrue(Categories.all.contains(category))
+            XCTAssertFalse(Categories.defaults.contains(category))
+            XCTAssertFalse(Categories.terms([category]).isEmpty)
+        }
+        var settings = Settings()
+        settings.categories = [Cat.tech]
+        XCTAssertEqual(ScanContext(settings: settings).category("Data Analyst"), Cat.tech)
+        settings.categories = [Cat.dataAnalytics]
+        XCTAssertEqual(ScanContext(settings: settings).category("Data Analyst"), Cat.dataAnalytics)
+        XCTAssertNil(ScanContext(settings: settings).category("Senior Data Analyst"))
+    }
+
+    func testExpandedOccupationalCategories() {
+        let examples: [(String, String)] = [
+            ("Retail Sales Associate", Cat.retail), ("Barista", Cat.food),
+            ("Warehouse Associate", Cat.warehouse), ("Machine Operator", Cat.manufacturing),
+            ("HVAC Technician", Cat.trades), ("Maintenance Technician", Cat.facilities),
+            ("Security Officer", Cat.security), ("Delivery Driver", Cat.driving),
+            ("Hotel Front Desk Agent", Cat.hospitality), ("Massage Therapist", Cat.personalCare),
+            ("Home Health Aide", Cat.caregiving), ("Laboratory Technician", Cat.labScience),
+            ("Preschool Teacher", Cat.childcare), ("Automotive Technician", Cat.automotive),
+            ("Paramedic", Cat.publicSafety), ("Farm Worker", Cat.agriculture),
+            ("Library Assistant", Cat.library), ("Fundraising Coordinator", Cat.nonprofit)
+        ]
+        for (title, category) in examples {
+            XCTAssertEqual(categorize(title), category, title)
+            XCTAssertTrue(Categories.all.contains(category))
+            XCTAssertFalse(Categories.defaults.contains(category))
+            XCTAssertFalse(Categories.terms([category]).isEmpty)
+        }
+        var settings = Settings()
+        settings.categories = [Cat.sales]
+        XCTAssertEqual(ScanContext(settings: settings).category("Retail Sales Associate"), Cat.sales)
+        settings.categories = [Cat.retail]
+        XCTAssertEqual(ScanContext(settings: settings).category("Retail Sales Associate"), Cat.retail)
+        XCTAssertNil(ScanContext(settings: settings).category("Senior Retail Sales Associate"))
+    }
+
     func testCategories() {
         XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
@@ -97,7 +175,7 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(categorize("Senior Customer Service Manager"))
         XCTAssertEqual(categorize("Account Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Intern"))
-        XCTAssertEqual(Categories.all.count, 23)
+        XCTAssertEqual(Categories.all.count, 61)
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 

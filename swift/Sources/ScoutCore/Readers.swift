@@ -38,6 +38,10 @@ public final class ScanContext: @unchecked Sendable {
     let workModes: Set<WorkMode>
     let searchStateTerms: [String]
     let words: [String]
+    let requiredPosting: [Rx]
+    let excludedPosting: Rx?
+    let matchAllPosting: Bool
+    let requirePostingDate: Bool
 
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
@@ -51,6 +55,10 @@ public final class ScanContext: @unchecked Sendable {
         extra = wordsRegex(st.extraKeywords)
         exclude = wordsRegex(st.excludeWords)
         senior = st.includeSenior
+        requiredPosting = postingPhrases(st.requiredPostingPhrases).compactMap { wordsRegex([$0]) }
+        excludedPosting = wordsRegex(postingPhrases(st.excludedPostingPhrases))
+        matchAllPosting = st.matchAllPostingPhrases
+        requirePostingDate = st.requirePostingDate
         // Explicit keywords deserve priority. Interleave category terms in display order,
         // rather than letting the category classifier's specificity order dominate API searches.
         let categoryOrder = prioritizedCategoryNames(selectedCats, now: now)
@@ -123,7 +131,26 @@ public final class ScanContext: @unchecked Sendable {
     func category(_ t: String) -> String? {
         if let ex = exclude, ex.matches(t) { return nil }
         guard titleAllowedForSearch(normalizedCategoryTitle(t), includeSenior: senior) else { return nil }
-        if let c = categorize(t, includeSenior: senior), cats.contains(c) { return c }
+        if let c = categorize(t, includeSenior: senior) {
+            if cats.contains(c) { return c }
+            // Newly added opt-in specialties must not remove roles that previously
+            // matched a selected legacy category.
+            let normalized = normalizedCategoryTitle(t)
+            func matches(_ def: CatDef) -> Bool {
+                def.re.matches(normalized) || (normalized != t && def.re.matches(t))
+            }
+            // Search the earlier category tiers when a new specialized match
+            // is not enabled, without changing legacy first-match semantics.
+            if specializedCatDefs.contains(where: { $0.name == c }),
+               let expanded = expandedCatDefs.first(where: matches), cats.contains(expanded.name) {
+                return expanded.name
+            }
+            if specializedCatDefs.contains(where: { $0.name == c }) || expandedCatDefs.contains(where: { $0.name == c }) {
+                if let legacy = legacyCatDefs.first(where: matches), cats.contains(legacy.name) {
+                    return legacy.name
+                }
+            }
+        }
         // A custom keyword can match a title belonging to an unselected built-in category.
         // Exclusions, senior preferences and unpaid/intern filters still take precedence.
         if let x = extra, x.matches(t) { return Cat.extra }
@@ -136,6 +163,18 @@ public final class ScanContext: @unchecked Sendable {
         return cats.contains(c) || c == Cat.extra
     }
 
+    func postingFilterReason(title: String, description: String, posted: Date?) -> String? {
+        if requirePostingDate && posted == nil { return "posting date not stated" }
+        guard !requiredPosting.isEmpty || excludedPosting != nil else { return nil }
+        let text = title + " " + description
+        if excludedPosting?.matches(text) == true { return "excluded posting phrase" }
+        if !requiredPosting.isEmpty {
+            let matches = matchAllPosting ? requiredPosting.allSatisfy { $0.matches(text) } : requiredPosting.contains { $0.matches(text) }
+            if !matches { return "required posting phrase not found" }
+        }
+        return nil
+    }
+
     func recent(_ d: Date?) -> Bool {
         guard let d else { return true }
         // Tolerate time-zone and feed clock differences, but not impossible future postings.
@@ -143,6 +182,10 @@ public final class ScanContext: @unchecked Sendable {
         guard let cutoff else { return true }
         return d >= cutoff
     }
+}
+
+func postingPhrases(_ text: String) -> [String] {
+    text.components(separatedBy: CharacterSet(charactersIn: ",;\n")).map { $0.trimmed }.filter { !$0.isEmpty }
 }
 
 /// Match literal custom phrases, including punctuation-bearing skills such as

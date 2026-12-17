@@ -25,6 +25,44 @@ public enum Cat {
     public static let tech = "Software, data & engineering"
     public static let clinical = "Clinical & telehealth (licensed)"
     public static let realEstate = "Real estate & property"
+    public static let retail = "Retail & store operations"
+    public static let food = "Food service & culinary"
+    public static let warehouse = "Warehouse & fulfillment"
+    public static let manufacturing = "Manufacturing & production"
+    public static let trades = "Skilled trades & construction"
+    public static let facilities = "Facilities, cleaning & maintenance"
+    public static let security = "Security & protective services"
+    public static let driving = "Driving & delivery"
+    public static let hospitality = "Hospitality, tourism & events"
+    public static let personalCare = "Personal care & wellness"
+    public static let caregiving = "Caregiving & direct support"
+    public static let labScience = "Laboratory & scientific research"
+    public static let childcare = "Childcare & youth programs"
+    public static let automotive = "Automotive & equipment service"
+    public static let publicSafety = "Public safety & emergency response"
+    public static let agriculture = "Agriculture & outdoor services"
+    public static let library = "Libraries, archives & museums"
+    public static let nonprofit = "Nonprofit, outreach & community services"
+    public static let cybersecurity = "Cybersecurity & information security"
+    public static let dataAnalytics = "Data analytics & business intelligence"
+    public static let qualityTesting = "Software testing & quality assurance"
+    public static let productUX = "Product management & UX research"
+    public static let ecommerce = "E-commerce & marketplace operations"
+    public static let customerSuccess = "Customer success & implementation"
+    public static let technicalWriting = "Technical documentation & knowledge management"
+    public static let mediaProduction = "Media, audio & video production"
+    public static let gaming = "Gaming, esports & interactive entertainment"
+    public static let telecom = "Telecommunications & network field services"
+    public static let energy = "Energy, utilities & renewables"
+    public static let environment = "Environmental & sustainability services"
+    public static let architecture = "Architecture, surveying & drafting"
+    public static let aviation = "Aviation, airport & aerospace services"
+    public static let dental = "Dental & oral healthcare"
+    public static let veterinary = "Veterinary & animal care"
+    public static let pharma = "Pharmacy & pharmaceutical operations"
+    public static let researchMarket = "Market research & consumer insights"
+    public static let government = "Government & public administration"
+    public static let sports = "Sports, recreation & athletics"
     public static let extra = "My extra keywords"
 }
 
@@ -39,7 +77,51 @@ struct CatDef {
 }
 
 /// Checked in order; the first match wins, so specific types come before general ones.
-let catDefs: [CatDef] = [
+let specializedCatDefs: [CatDef] = [
+    CatDef(name: Cat.cybersecurity, kw(#"\b(cyber ?security|information security|soc analyst|penetration tester|security engineer|incident response analyst|security operations analyst)\b"#), ["security analyst","cybersecurity","penetration tester","SOC analyst"], false),
+    CatDef(name: Cat.dataAnalytics, kw(#"\b(data (analyst|scientist|visualization specialist)|business intelligence (analyst|developer)|bi (analyst|developer)|reporting analyst|analytics (analyst|specialist)|statistician)\b"#), ["data analyst","business intelligence","reporting analyst","data scientist"], false),
+    CatDef(name: Cat.qualityTesting, kw(#"\b(qa (tester|analyst|engineer|specialist)|software (tester|test engineer)|test automation (engineer|specialist)|quality assurance (analyst|tester|engineer)|manual tester|automation tester)\b"#), ["QA tester","software tester","test automation","QA analyst"], false),
+    CatDef(name: Cat.productUX, kw(#"\b(product (owner|manager|analyst|operations specialist)|ux researcher|user researcher|user experience researcher|usability researcher)\b"#), ["product owner","product analyst","UX researcher","product manager"], false),
+    CatDef(name: Cat.ecommerce, kw(#"\b(e[ -]?commerce (specialist|associate|coordinator|analyst)|marketplace (specialist|associate|coordinator)|online merchandising (specialist|associate)|catalog specialist|digital merchandising (specialist|associate))\b"#), ["ecommerce specialist","marketplace specialist","catalog specialist","online merchandising"], false),
+    CatDef(name: Cat.customerSuccess, kw(#"\b((customer|client) success (specialist|associate|manager|partner|coordinator)|implementation (specialist|consultant|coordinator)|customer onboarding (specialist|coordinator))\b"#), ["customer success","client success","implementation specialist","customer onboarding"], false),
+    CatDef(name: Cat.technicalWriting, kw(#"\b(technical (writer|editor|author|documentation specialist)|knowledge (base|management) (specialist|writer|coordinator)|documentation (writer|analyst)|information architect)\b"#), ["technical writer","documentation specialist","knowledge management","technical editor"], false),
+    CatDef(name: Cat.mediaProduction, kw(#"\b(audio (engineer|technician|editor|producer)|video (producer|editor|technician)|podcast (producer|editor)|broadcast (technician|operator|engineer)|sound (engineer|technician)|camera operator|production assistant)\b"#), ["audio engineer","video producer","podcast producer","broadcast technician"], false),
+    CatDef(name: Cat.gaming, kw(#"\b(game (tester|developer|designer|producer)|gameplay programmer|video game tester|esports (coordinator|producer|analyst)|level designer|game qa)\b"#), ["game tester","game developer","game designer","esports coordinator"], false),
+    CatDef(name: Cat.telecom, kw(#"\b(fiber (optic )?(technician|installer|splicer)|telecom(munications)? (technician|installer)|cable (technician|installer)|tower technician|broadband technician|telecommunications field engineer)\b"#), ["fiber technician","telecommunications technician","cable installer","tower technician"], false),
+    CatDef(name: Cat.energy, kw(#"\b(solar (installer|technician)|wind turbine technician|utility (technician|worker|operator)|meter reader|power plant operator|substation technician|energy auditor|water treatment operator)\b"#), ["solar installer","wind turbine technician","utility technician","meter reader"], false),
+    CatDef(name: Cat.environment, kw(#"\b(environmental (technician|scientist|specialist|analyst|consultant)|sustainability (analyst|specialist|coordinator)|recycling (coordinator|technician)|conservation technician|ecologist)\b"#), ["environmental technician","sustainability analyst","environmental scientist","recycling coordinator"], false),
+    CatDef(name: Cat.architecture, kw(#"\b(architectural (designer|drafter|technician)|cad (drafter|technician|designer)|bim (technician|modeler|coordinator)|land surveyor|survey technician|drafting technician|architect)\b"#), ["architectural designer","CAD drafter","land surveyor","BIM technician"], false),
+    CatDef(name: Cat.aviation, kw(#"\b(flight attendant|ramp agent|baggage handler|aircraft (mechanic|technician|maintenance technician)|airport (operations agent|operations specialist|agent)|air traffic controller|avionics technician)\b"#), ["flight attendant","ramp agent","aircraft mechanic","aircraft technician"], false),
+    CatDef(name: Cat.dental, kw(#"\b(dental (assistant|hygienist|technician|receptionist|lab technician)|orthodontic assistant|dentist|orthodontist)\b"#), ["dental assistant","dental hygienist","dental technician","dental receptionist"], false),
+    CatDef(name: Cat.veterinary, kw(#"\b(veterinar(y|ian)( (technician|assistant|receptionist))?|vet tech|animal care (technician|assistant|attendant)|kennel attendant|pet groomer|animal shelter worker)\b"#), ["veterinary technician","veterinary assistant","animal care technician","pet groomer"], false),
+    CatDef(name: Cat.pharma, kw(#"\b(pharmacy (technician|assistant|clerk)|pharmacist|pharmaceutical (technician|manufacturing associate)|pharmacovigilance (associate|specialist)|drug safety associate)\b"#), ["pharmacy technician","pharmacist","pharmacy assistant","pharmaceutical technician"], false),
+    CatDef(name: Cat.researchMarket, kw(#"\b(market research (analyst|associate|specialist)|consumer insights (analyst|specialist|associate)|survey researcher|research interviewer|market intelligence analyst)\b"#), ["market research analyst","consumer insights","survey researcher","research interviewer"], false),
+    CatDef(name: Cat.government, kw(#"\b(public affairs (specialist|analyst|officer)|government (program analyst|program specialist|administrative assistant)|municipal clerk|permit (technician|specialist)|city clerk|public administration specialist)\b"#), ["public affairs specialist","government program analyst","municipal clerk","permit technician"], false),
+    CatDef(name: Cat.sports, kw(#"\b(athletic trainer|recreation (specialist|coordinator|attendant|assistant)|sports (coach|official|coordinator)|lifeguard|athletics (coordinator|assistant)|referee|swim instructor)\b"#), ["athletic trainer","recreation specialist","sports coach","recreation attendant"], false),
+]
+
+let expandedCatDefs: [CatDef] = [
+    CatDef(name: Cat.retail, kw(#"\b(retail (sales )?associate|store associate|cashier|stock(er| associate| clerk)|merchandis(er|ing associate)|loss prevention associate)\b"#), ["retail associate","cashier","stocker","merchandiser"], false),
+    CatDef(name: Cat.food, kw(#"\b(barista|restaurant server|food server|waiter|waitress|line cook|prep cook|dishwasher|chef|baker|food service (worker|associate)|kitchen (crew|assistant)|restaurant crew)\b"#), ["barista","server","line cook","food service worker"], false),
+    CatDef(name: Cat.warehouse, kw(#"\b(warehouse (associate|worker|operator|technician|clerk)|fulfillment (associate|worker)|order picker|picker packer|forklift operator|package handler|material handler|distribution center associate)\b"#), ["warehouse associate","order picker","forklift operator","package handler"], false),
+    CatDef(name: Cat.manufacturing, kw(#"\b(production (associate|worker|operator|technician)|manufacturing (associate|worker|operator|technician)|machine operator|assembly (worker|technician|operator)|assembler|cnc (operator|machinist)|machinist|quality control inspector)\b"#), ["production associate","machine operator","assembler","production technician"], false),
+    CatDef(name: Cat.trades, kw(#"\b(electrician|plumber|hvac (technician|installer|mechanic)|carpenter|welder|construction (worker|laborer|technician|estimator)|roofer|pipefitter|drywall installer|mason)\b"#), ["electrician","plumber","HVAC technician","carpenter"], false),
+    CatDef(name: Cat.facilities, kw(#"\b(maintenance (technician|worker|mechanic|assistant)|facilities (technician|coordinator|assistant)|custodian|janitor|housekeeper|housekeeping (attendant|associate)|groundskeeper|building maintenance)\b"#), ["maintenance technician","custodian","janitor","housekeeper"], false),
+    CatDef(name: Cat.security, kw(#"\b(security (guard|officer|patrol|dispatcher|screener)|access control officer|protective services officer|asset protection officer|unarmed guard)\b"#), ["security officer","security guard","security dispatcher","access control officer"], false),
+    CatDef(name: Cat.driving, kw(#"\b(delivery driver|truck driver|cdl driver|bus driver|shuttle driver|courier|route driver|chauffeur|van driver|driver helper|parcel delivery driver)\b"#), ["delivery driver","truck driver","courier","bus driver"], false),
+    CatDef(name: Cat.hospitality, kw(#"\b(hotel (front desk|receptionist|concierge|night auditor)|front desk (agent|attendant)|guest services attendant|guest room attendant|event staff|banquet (server|attendant)|tour guide|valet attendant|bell attendant)\b"#), ["hotel front desk","hotel receptionist","guest services attendant","event staff"], false),
+    CatDef(name: Cat.personalCare, kw(#"\b(hair ?stylist|barber|esthetician|aesthetician|nail technician|massage therapist|personal trainer|fitness instructor|spa attendant|beauty advisor)\b"#), ["hair stylist","esthetician","massage therapist","fitness instructor"], false),
+    CatDef(name: Cat.caregiving, kw(#"\b(caregiver|home health aide|personal care (aide|assistant)|direct support professional|residential support worker|companion caregiver|nursing assistant|certified nursing assistant|cna)\b"#), ["caregiver","home health aide","direct support professional","personal care aide"], false),
+    CatDef(name: Cat.labScience, kw(#"\b(lab(oratory)? (technician|assistant|technologist|associate)|research (assistant|associate|technician|scientist)|clinical research (coordinator|associate)|chemist|microbiologist|biologist|scientist)\b"#), ["laboratory technician","research assistant","lab technician","scientist"], false),
+    CatDef(name: Cat.childcare, kw(#"\b(child ?care (worker|assistant|provider|teacher)|day ?care (worker|assistant|teacher)|preschool (aide|assistant|teacher)|after school (counselor|assistant|instructor)|camp counselor|nanny)\b"#), ["childcare worker","daycare assistant","preschool aide","after school counselor"], false),
+    CatDef(name: Cat.automotive, kw(#"\b(automotive (technician|mechanic|service advisor)|auto mechanic|diesel mechanic|tire technician|lube technician|vehicle technician|auto body technician|equipment (technician|mechanic))\b"#), ["automotive technician","auto mechanic","tire technician","service technician"], false),
+    CatDef(name: Cat.publicSafety, kw(#"\b(firefighter|police officer|correctional officer|emergency (dispatcher|medical technician)|911 dispatcher|paramedic|emt|public safety officer)\b"#), ["firefighter","police officer","emergency dispatcher","paramedic"], false),
+    CatDef(name: Cat.agriculture, kw(#"\b(farm (worker|hand|laborer)|agricultural (worker|technician)|greenhouse (worker|technician)|landscap(er|ing technician)|horticulturist|nursery worker|irrigation technician|arborist)\b"#), ["farm worker","greenhouse technician","landscape technician","horticulture"], false),
+    CatDef(name: Cat.library, kw(#"\b(librarian|library (assistant|technician|clerk|associate)|archivist|archives (assistant|technician)|museum (attendant|assistant|technician)|collections curator)\b"#), ["library assistant","librarian","archivist","museum attendant"], false),
+    CatDef(name: Cat.nonprofit, kw(#"\b(community outreach (worker|coordinator|specialist)|outreach (coordinator|specialist)|fundraising (coordinator|associate|specialist)|donor relations (associate|coordinator)|nonprofit program assistant)\b"#), ["community outreach","fundraising coordinator","nonprofit program assistant"], false),
+]
+
+let legacyCatDefs: [CatDef] = [
 	CatDef(name: Cat.clinical, kw(#"nurse"#, #"\brn\b"#, #"\blpn\b"#, #"\blvn\b"#, #"\bnp\b"#, #"physician"#, #"pharmacist"#, #"therapist"#, #"psycholog"#, #"(mental health|licensed|professional|clinical|substance( abuse)?|addiction|behavioral health|genetic) counselor"#, #"social worker"#, #"\blcsw\b"#, #"\blpc\b"#,
 		#"clinician"#, #"clinical (reviewer|documentation|pharmacist|educator)"#, #"dietitian"#, #"nutritionist"#, #"case manager"#, #"care manager"#, #"telehealth"#, #"medical director"#, #"psychiatr"#, #"optometr"#, #"dentist"#, #"audiolog"#),
 		["nurse", "telehealth", "case manager"], false),
@@ -116,9 +198,11 @@ let catDefs: [CatDef] = [
 		["data entry", "administrative", "assistant", "transcription", "data entry clerk", "order entry", "data processor", "typist", "document processing", "office support", "records management"], true),
 ]
 
+let catDefs = specializedCatDefs + expandedCatDefs + legacyCatDefs
+
 public enum Categories {
     /// Display order: the original four first, then the rest.
-    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical]
+    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical, Cat.retail, Cat.food, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.security, Cat.driving, Cat.hospitality, Cat.personalCare, Cat.caregiving, Cat.labScience, Cat.childcare, Cat.automotive, Cat.publicSafety, Cat.agriculture, Cat.library, Cat.nonprofit, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.ecommerce, Cat.customerSuccess, Cat.technicalWriting, Cat.mediaProduction, Cat.gaming, Cat.telecom, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation, Cat.dental, Cat.veterinary, Cat.pharma, Cat.researchMarket, Cat.government, Cat.sports]
 
     /// Switched on for new users.
     public static var defaults: [String] {
@@ -206,6 +290,44 @@ public func categoryIcon(_ cat: String) -> String {
     case Cat.tech: return "chevron.left.forwardslash.chevron.right"
     case Cat.clinical: return "stethoscope"
     case Cat.realEstate: return "house.fill"
+    case Cat.retail: return "cart.fill"
+    case Cat.food: return "fork.knife"
+    case Cat.warehouse: return "shippingbox.fill"
+    case Cat.manufacturing: return "gearshape.2.fill"
+    case Cat.trades: return "hammer.fill"
+    case Cat.facilities: return "wrench.and.screwdriver.fill"
+    case Cat.security: return "shield.fill"
+    case Cat.driving: return "truck.box.fill"
+    case Cat.hospitality: return "bed.double.fill"
+    case Cat.personalCare: return "figure.mind.and.body"
+    case Cat.caregiving: return "heart.fill"
+    case Cat.labScience: return "testtube.2"
+    case Cat.childcare: return "figure.2.and.child.holdinghands"
+    case Cat.automotive: return "car.fill"
+    case Cat.publicSafety: return "cross.case.fill"
+    case Cat.agriculture: return "leaf.fill"
+    case Cat.library: return "books.vertical.fill"
+    case Cat.nonprofit: return "hands.sparkles.fill"
+    case Cat.cybersecurity: return "lock.shield.fill"
+    case Cat.dataAnalytics: return "chart.bar.xaxis"
+    case Cat.qualityTesting: return "checkmark.seal.fill"
+    case Cat.productUX: return "square.stack.3d.up.fill"
+    case Cat.ecommerce: return "bag.fill"
+    case Cat.customerSuccess: return "person.crop.circle.badge.checkmark"
+    case Cat.technicalWriting: return "doc.text.fill"
+    case Cat.mediaProduction: return "waveform"
+    case Cat.gaming: return "gamecontroller.fill"
+    case Cat.telecom: return "antenna.radiowaves.left.and.right"
+    case Cat.energy: return "bolt.fill"
+    case Cat.environment: return "leaf.circle.fill"
+    case Cat.architecture: return "ruler.fill"
+    case Cat.aviation: return "airplane"
+    case Cat.dental: return "cross.case.fill"
+    case Cat.veterinary: return "pawprint.fill"
+    case Cat.pharma: return "pills.fill"
+    case Cat.researchMarket: return "chart.pie.fill"
+    case Cat.government: return "building.columns.fill"
+    case Cat.sports: return "sportscourt.fill"
     case Cat.extra: return "text.magnifyingglass"
     default: return "briefcase.fill"
     }
