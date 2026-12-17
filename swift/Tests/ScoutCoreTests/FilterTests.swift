@@ -18,6 +18,31 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(wordsRegex(["", " "]))
     }
 
+    func testAdvancedPostingSearchParameters() throws {
+        var settings = Settings()
+        let original = searchKey(settings)
+        settings.requiredPostingPhrases = "paid training; health insurance"
+        settings.excludedPostingPhrases = "commission only"
+        settings.requirePostingDate = true
+        let now = Date()
+        let scan = ScanContext(settings: settings, now: now)
+        XCTAssertNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance; commission-only", posted: now))
+        XCTAssertNotNil(scan.postingFilterReason(title: "Support", description: "Paid training and health insurance", posted: nil))
+        settings.matchAllPostingPhrases = false
+        XCTAssertNil(ScanContext(settings: settings).postingFilterReason(title: "Support", description: "Paid training", posted: now))
+        XCTAssertNotEqual(searchKey(settings), original)
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(decoded.requiredPostingPhrases, settings.requiredPostingPhrases)
+        XCTAssertEqual(decoded.excludedPostingPhrases, settings.excludedPostingPhrases)
+        XCTAssertTrue(decoded.requirePostingDate)
+        XCTAssertFalse(decoded.matchAllPostingPhrases)
+        let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertFalse(legacy.requirePostingDate)
+        XCTAssertTrue(legacy.requiredPostingPhrases.isEmpty)
+    }
+
     func testBroadCategorySearchRotation() {
         let all = Set(Categories.all)
         let first = prioritizedCategoryNames(all, now: Date(timeIntervalSince1970: 0))
