@@ -106,6 +106,11 @@ import Foundation
     return out.get
 }
 
+/// A short page or a repeated page ends the bounded UKG search.
+func ukgHasMorePostings(received: Int, uniqueAdded: Int, pageSize: Int) -> Bool {
+    pageSize > 0 && received >= pageSize && uniqueAdded > 0
+}
+
 // MARK: - UKG (UltiPro)
 
 @Sendable func readUKG(_ sc: ScanContext, _ link: String, _ progress: @escaping Progress) async throws -> [Raw] {
@@ -137,7 +142,7 @@ import Foundation
                 if !id.isEmpty && seen.insert(id).inserted { postings.append(job) }
             }
             // Stop if the endpoint ignores Skip and repeats its first page.
-            if batch.count < pageSize || postings.count == countBefore { break }
+            if !ukgHasMorePostings(received: batch.count, uniqueAdded: postings.count - countBefore, pageSize: pageSize) { break }
         } catch {
             try Task.checkCancellation()
             if page == 0 { throw error }
