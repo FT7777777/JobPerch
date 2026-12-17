@@ -77,6 +77,16 @@ enum Benchmark {
         time("achievements") { var st = model.state; _ = achievements(&st) }
         time("stats") { _ = computeStats(model.state) }
         time("job list (filter and sort)", 5) { _ = model.filteredJobs(model.results, model.settings) }
+        time("recommendations: full sort", 20) {
+            _ = model.results.map { ($0, model.pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(3).map(\.0)
+        }
+        time("recommendations: bounded top 3", 20) {
+            _ = bestJobs(model.results, limit: 3, score: { model.pickScore($0) })
+        }
+        let suggestions = JobSuggestionIndex(jobs: model.results)
+        time("search suggestions: indexed", 50) {
+            _ = suggestions.matches("support")
+        }
         let selectedStates = model.settings.searchStates
         time("state eligibility and scope x3000", 5) {
             for job in model.results { _ = matchingSearchScope(job, selected: selectedStates) }

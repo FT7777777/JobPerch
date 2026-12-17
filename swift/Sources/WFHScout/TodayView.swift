@@ -10,7 +10,7 @@ struct TodayView: View {
         let jobs = model.results.filter { !model.isHidden($0) }
         let plan = model.todaysPlan(jobs)
         let fresh = jobs.filter { $0.isNew && !model.isApplied($0) }
-        let best = Array(fresh.map { ($0, model.pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(3).map(\.0))
+        let best = bestJobs(fresh, limit: 3, score: { model.pickScore($0) })
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header

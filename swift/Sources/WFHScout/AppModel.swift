@@ -102,9 +102,25 @@ final class AppModel {
         let tired = (todayEnergy ?? 0) >= 4 || settings.lowEnergy
         let goal = settings.dailyGoal
         let left = goal > 0 ? max(0, goal - stats.today) : 5
-        var pool = jobs.filter { !isApplied($0) && !isHidden($0) && ghostHint($0) == nil }
-        if tired { pool = pool.filter { effortOf($0).level == 1 } }
-        return (Array(pool.map { ($0, pickScore($0)) }.sorted { $0.1 > $1.1 }.prefix(left).map(\.0)), tired)
+        let applied = state.applied, tracker = state.tracker, hidden = state.hidden
+        let picks = bestJobs(jobs, limit: left, include: { job in
+            applied[job.id] == nil && tracker[job.id] == nil && hidden[job.id] == nil
+                && (!tired || effortOf(job).level == 1) && ghostHint(job) == nil
+        }, score: { pickScore($0) })
+        return (picks, tired)
+    }
+
+    @ObservationIgnored private var suggestionJobs: [Job] = []
+    @ObservationIgnored private var suggestionIndex = JobSuggestionIndex(jobs: [])
+
+    func jobSuggestions(_ query: String) -> (companies: [String], titles: [String]) {
+        guard query.trimmingCharacters(in: .whitespaces).count >= 2 else { return ([], []) }
+        let current = results
+        if !(current.isEmpty && suggestionJobs.isEmpty) && !sameStorage(current, suggestionJobs) {
+            suggestionIndex = JobSuggestionIndex(jobs: current)
+            suggestionJobs = current
+        }
+        return suggestionIndex.matches(query)
     }
 
     /// Jobs to go through in Apply mode, started from another page (the Jobs page picks it up).

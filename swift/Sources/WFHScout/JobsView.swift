@@ -1614,8 +1614,7 @@ struct TopPicks: View {
 
     private var plan: (jobs: [Job], tired: Bool) { model.todaysPlan(jobs) }
     var body: some View {
-        let picks = Array(jobs.filter { !model.isApplied($0) && !model.isSaved($0) }.map { ($0, model.pickScore($0)) }
-            .sorted { $0.1 > $1.1 }.prefix(3).map(\.0))
+        let picks = bestJobs(jobs, limit: 3, include: { !model.isApplied($0) && !model.isSaved($0) }, score: { model.pickScore($0) })
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -1883,11 +1882,12 @@ struct SearchSuggestions: View {
     ]
     var body: some View {
         let t = typed.trimmingCharacters(in: .whitespaces).lowercased()
-        let companies = Array(Set(model.results.map(\.company))).filter { t.count >= 2 && $0.lowercased().contains(t) && $0.lowercased() != t }.sorted().prefix(4)
-        let titles = Array(Set(model.results.map(\.title))).filter { t.count >= 2 && $0.lowercased().contains(t) && $0.lowercased() != t }.sorted().prefix(4)
+        let suggestions = model.jobSuggestions(t)
+        let companies = suggestions.companies
+        let titles = suggestions.titles
         let handy = Self.handy.filter { t.isEmpty || ($0.0.hasPrefix(t) && $0.0 != t) }.prefix(t.isEmpty ? 6 : 3)
-        ForEach(Array(companies), id: \.self) { c in Label(c, systemImage: "building.2").searchCompletion(c) }
-        ForEach(Array(titles), id: \.self) { c in Label(c, systemImage: "briefcase").searchCompletion(c) }
+        ForEach(companies, id: \.self) { c in Label(c, systemImage: "building.2").searchCompletion(c) }
+        ForEach(titles, id: \.self) { c in Label(c, systemImage: "briefcase").searchCompletion(c) }
         ForEach(Array(handy), id: \.0) { h in Label(h.0, systemImage: h.1).searchCompletion(h.0) }
     }
 }

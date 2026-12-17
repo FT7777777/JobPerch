@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.59 — Dec 16, 2026
+- Use bounded stable top-N ranking for recommendations, daily application plans and fresh jobs instead of sorting thousands of candidates for a few cards.
+- Return immediately for completed daily goals; avoid unnecessary ghost and effort checks where possible.
+- Index unique company and job-title suggestions per result snapshot, reuse normalized text, and stop matching after four suggestions per group.
+- Add ranking equivalence and suggestion-index regression tests, plus native benchmark comparisons. Measured speedup and build validation pending.
+
 ## 2.5.58 — Dec 16, 2026
 - Compute selected-state eligibility and display scope once per candidate, precompute filter sets, and skip location processing for jobs excluded by rating, pay or category.
 - Cache grouped sections and summary counts across view refreshes; defer keyboard navigation flattening until needed and partition favorites in one pass.

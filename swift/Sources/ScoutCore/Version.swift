@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AppInfo {
-    public static let version = "2.5.58"
+    public static let version = "2.5.59"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"
     // Existing installs, launch agents and browser storage share this identity.
