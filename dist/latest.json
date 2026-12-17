@@ -1,7 +1,7 @@
 {
- "version": "2.5.94",
- "notes": "Pull down less to search on Mac. The default starts showing feedback sooner and arms after 0.52 seconds of sustained movement once the distance threshold is reached. Pull down on the iPhone or iPad Jobs list to repeat a search with saved options. Turn this off in Search options. Reuse state eligibility checks across Mac list filters and sorting. Refresh eligibility and search text together when listings or selected states change. Select multiple states on iPhone and iPad, search by name or abbreviation, and choose a primary state. Job details now show the posting’s location scope. Add regression tests for changes to listings, duplicate job IDs, excluded states and saved state selections.",
+ "version": "2.5.95",
+ "notes": "Find jobs that say “No degree required” or “Degree not required” when searching with degree:none. Resume matching now ignores waived degrees while checking separate requirements. Count only jobs labeled “No degree required” toward Skills First and the no-degree share in market insights. Previously unlocked badges stay earned.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "919fc52f506d1343670fe33d6eecae5a3ee6cbb890c656d235a7c15dac7f1ee3",
+ "sha256": "4624f5bccbbfe711763898d753938c85b1787e7edbc2f061a5b31002b554ecd2",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
