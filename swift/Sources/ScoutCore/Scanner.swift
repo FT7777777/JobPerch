@@ -51,9 +51,15 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     let scope: String
     if mode == .remote {
         guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace, state: st.homeState) else { return (nil, "not open to your state") }
+        let exceptions = nationwideExcludedStates(r.desc) ?? []
+        guard !exceptions.contains(st.homeState) else { return (nil, "not open to your state") }
         if let eligible = explicitEligibleStates(r.desc) {
-            guard eligible.contains(st.homeState) else { return (nil, "not open to your state") }
-            scope = eligible.count == 1 ? st.searchStateName : "\(eligible.count) eligible states (incl. \(st.homeState))"
+            let allowed = eligible.subtracting(exceptions)
+            guard allowed.contains(st.homeState) else { return (nil, "not open to your state") }
+            // An explicit location restriction must not be widened by a description list.
+            scope = region == "US-wide" ? (allowed.count == 1 ? st.searchStateName : "\(allowed.count) eligible states (incl. \(st.homeState))") : region
+        } else if region == "US-wide" && !exceptions.isEmpty {
+            scope = "US remote with state exceptions (incl. \(st.homeState))"
         } else { scope = region }
     } else {
         guard localPostingStates(location: loc, title: r.title).contains(st.homeState) else { return (nil, "not open to your state") }
