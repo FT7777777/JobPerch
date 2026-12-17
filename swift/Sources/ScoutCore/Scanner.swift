@@ -50,7 +50,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     guard let mode = postingMode(r), st.workModes.contains(mode) else { return (nil, "not open to your state") }
     let scope: String
     if mode == .remote {
-        guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace) else { return (nil, "not open to your state") }
+        guard let region = locationCheck(loc, remoteFlag: true, workplace: r.workplace, state: st.homeState) else { return (nil, "not open to your state") }
         scope = region
     } else {
         guard statesIn(loc).contains(st.homeState) else { return (nil, "not open to your state") }
@@ -58,7 +58,7 @@ public func evaluate(_ r0: Raw, company: String, saved: Bool, sc: ScanContext, s
     }
     if titleExcludesHome(r.title) { return (nil, "not open to your state") }
     if foreignOnly(location: loc + " " + r.title, desc: r.desc, pay: r.pay) { return (nil, "not open to US residents") }
-    if excludesHomeState(r.desc) { return (nil, "not open to your state") }
+    if excludesHomeState(r.desc, state: st.homeState) { return (nil, "not open to your state") }
     let closed = closedReason(r.desc)
     if !closed.isEmpty { return (nil, "closed: " + closed) }
     let pay = r.pay.isEmpty ? parsePay(r.desc) : r.pay
@@ -408,7 +408,7 @@ public final class Scanner: @unchecked Sendable {
                 // Never restore a result rejected in this scan, including when the visible
                 // Left out list reached its display cap. Recheck stored snippets as well.
                 var retained: [Job] = []
-                for job in results where st.workModes.contains(job.workMode) && (job.workMode == .remote || job.scope == st.searchStateName) {
+                for job in results where st.workModes.contains(job.workMode) && jobMatchesSearchState(job, settings: st) {
                     if rejected.contains(resultSafetyKey(company: job.company, title: job.title)) { continue }
                     if let why = cachedResultIssue(job, now: started) {
                         let group = why.hasPrefix("closed") ? "closed or expired" : "possible scams"
