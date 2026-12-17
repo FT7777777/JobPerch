@@ -42,6 +42,7 @@ struct JobsView: View {
                 }
                 FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
+                SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs)
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
                 } else if jobs.isEmpty {

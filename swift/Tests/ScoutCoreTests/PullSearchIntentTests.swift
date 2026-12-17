@@ -51,13 +51,14 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertFalse(pull.release())
     }
 
-    func testLighterDefaultPullWithEarlierFeedback() {
+    func testFirmerDefaultPullWithFeedback() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertGreaterThan(pull.update(vertical: 70, horizontal: 0, timestamp: 0.05), 0)
         _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.12)
         _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.19)
-        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.26), 1)
+        XCTAssertLessThan(pull.update(vertical: 70, horizontal: 0, timestamp: 0.26), 1)
+        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.33), 1)
         XCTAssertTrue(pull.release())
     }
 
@@ -173,7 +174,7 @@ final class PullSearchIntentTests: XCTestCase {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertEqual(pull.update(vertical: 0, horizontal: 8, timestamp: 0.01), 0)
-        for i in 1...4 {
+        for i in 1...5 {
             _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.065)
         }
         XCTAssertTrue(pull.release())
@@ -192,6 +193,25 @@ final class PullSearchIntentTests: XCTestCase {
         _ = pull.update(vertical: 0, horizontal: 0, timestamp: 0.2)
         XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.15), 0)
         XCTAssertFalse(pull.active)
+    }
+
+    func testFirmerPullAndStaleRelease() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...4 {
+            _ = pull.update(vertical: 70, horizontal: 0, timestamp: Double(i) * 0.1)
+        }
+        XCTAssertFalse(pull.release(timestamp: 0.41))
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...5 {
+            _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1)
+        }
+        XCTAssertFalse(pull.release(timestamp: 1.0))
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...5 {
+            _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1)
+        }
+        XCTAssertTrue(pull.release(timestamp: 0.55))
     }
 
     func testCancelledGestureCannotSearch() {

@@ -2,6 +2,33 @@ import XCTest
 @testable import ScoutCore
 
 final class EngineTests: XCTestCase {
+    func testSearchExportEscapesCSVAndNeutralizesFormulas() throws {
+        var job = Job(id: "1", title: "Support, \"Agent\"", company: "=1+1")
+        job.followUrl = "https://example.com/apply"
+        let csv = String(decoding: SearchResultExport.csv([job]), as: UTF8.self)
+        XCTAssertTrue(csv.contains("\"Support, \"\"Agent\"\"\""))
+        XCTAssertTrue(csv.contains("\"'=1+1\""))
+        XCTAssertTrue(csv.contains("https://example.com/apply"))
+        let data = try SearchResultExport.json([job])
+        XCTAssertEqual(try JSONDecoder().decode([Job].self, from: data).first?.id, job.id)
+    }
+
+    func testSavedSearchArchivePersistsSeparateSnapshots() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let job = Job(id: "1", title: "Agent", company: "Example")
+        let first = SavedSearchSnapshot(name: "First search", jobs: [job])
+        let second = SavedSearchSnapshot(name: "Second search", jobs: [job])
+        try SavedSearchArchive.save(first, in: directory)
+        try SavedSearchArchive.save(second, in: directory)
+        let saved = try SavedSearchArchive.load(in: directory)
+        XCTAssertEqual(Set(saved.map(\.id)), Set([first.id, second.id]))
+        XCTAssertEqual(saved.first?.jobs.first?.id, job.id)
+        try SavedSearchArchive.remove(first, in: directory)
+        XCTAssertEqual(try SavedSearchArchive.load(in: directory).map(\.id), [second.id])
+    }
+
+
     func testSearchLogoReflectsAtBothEdges() {
         XCTAssertEqual(SearchLogoBounce.axis(distance: 25, span: 100).position, 25)
         XCTAssertEqual(SearchLogoBounce.axis(distance: 100, span: 100).position, 100)

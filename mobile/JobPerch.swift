@@ -206,6 +206,8 @@ private struct JobsPage: View {
         List {
             if section == .jobs {
                 ScanHeader(showingOptions: $showingOptions)
+                SearchResultsActions(directory: model.store.dir, all: model.results,
+                                     visible: publishedRevision == request.revision && !filtering && lastFilteredQuery == query ? rows.map(\.job) : nil)
             }
             if model.matcher != nil {
                 Toggle("Best matches first", isOn: $bestFirst)
@@ -281,14 +283,30 @@ private struct JobsPage: View {
 private struct PullToSearch: ViewModifier {
     @Environment(MobileModel.self) private var model
     let enabled: Bool
+    @State private var confirmSearch = false
 
     func body(content: Content) -> some View {
         if enabled {
             content.refreshable {
                 await MainActor.run {
-                    guard !model.scanner.progress.running, model.store.settings.pullSearchSensitivity != .off else { return }
+                    let settings = model.store.settings
+                    guard !model.progress.running, !model.scanner.progress.running, settings.pullSearchSensitivity != .off else { return }
+                    if settings.pullSearchSensitivity == .standard {
+                        model.search(settings)
+                    } else {
+                        confirmSearch = true
+                    }
+                }
+            }
+            .confirmationDialog("Search for jobs again?", isPresented: $confirmSearch, titleVisibility: .visible) {
+                Button("Start search") {
+                    guard !model.progress.running, !model.scanner.progress.running,
+                          model.store.settings.pullSearchSensitivity != .off else { return }
                     model.search(model.store.settings)
                 }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("A deliberate pull requires confirmation to prevent accidental searches.")
             }
         } else {
             content
@@ -343,10 +361,12 @@ private struct SearchOptions: View {
                     Text("Changes only the indicated options; your other filters stay unchanged.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Preferences") {
-                    Toggle("Pull down to search again", isOn: Binding(
-                        get: { settings.pullSearchSensitivity != .off },
-                        set: { settings.pullSearchSensitivity = $0 ? .standard : .off }
-                    ))
+                    Picker("Pull to search", selection: $settings.pullSearchSensitivity) {
+                        Text("Off").tag(PullSearchSensitivity.off)
+                        Text("Standard · immediate").tag(PullSearchSensitivity.standard)
+                        Text("Deliberate · confirm").tag(PullSearchSensitivity.deliberate)
+                        Text("Extra firm · confirm").tag(PullSearchSensitivity.extraFirm)
+                    }
                     Stepper("Last \(settings.days) days", value: $settings.days, in: 1...30)
                     Toggle("Require listed pay", isOn: $settings.requirePay)
                     Toggle("Include senior roles", isOn: $settings.includeSenior)

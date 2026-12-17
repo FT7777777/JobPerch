@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.114 — Dec 17, 2026
+- Save named completed search-result snapshots locally outside the rolling search history; reopen, export or delete them from Saved searches.
+- Export all or filtered results as CSV or JSON on Mac, iPhone and iPad. CSV escapes quoted fields and protects spreadsheet cells from formula injection.
+- Make the default Mac pull-to-search firmer (320 distance, 230 ms sustained movement) and reject stale releases. On mobile, deliberate and extra-firm modes confirm before starting a search; Standard retains immediate native pull-to-refresh.
+- Add archive, export and gesture regression tests.
+
 ## 2.5.113 — Dec 17, 2026
 - Replace the waiting illustration with a DVD-style bouncing JobPerch wordmark that changes color at each edge and uses the available results area.
 - Use a lightweight time-based animation with resize-safe bounds and a static centered wordmark for Reduce Motion. The unified progress panel and hidden-until-complete results remain unchanged.

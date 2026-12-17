@@ -1,0 +1,247 @@
+import Foundation
+import SwiftUI
+import UniformTypeIdentifiers
+
+public enum SearchResultExport {
+    public static func csv(_ jobs: [Job]) -> Data {
+        func cell(_ text: String) -> String {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let dangerous = trimmed.first.map { "=+-@".contains($0) } ?? false
+            let safe = dangerous || text.hasPrefix("\t") || text.hasPrefix("\r") || text.hasPrefix("\n") ? "'" + text : text
+            return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        let date = ISO8601DateFormatter()
+        var lines = ["Title,Company,Job category,Employment type,Work arrangement,Location,Eligibility,Pay,Hourly pay,Posted,Closing date,Source,Application URL,Original URL,Summary"]
+        lines.reserveCapacity(jobs.count + 1)
+        for job in jobs {
+            let fields = [job.title, job.company, job.category, job.jobType, job.workMode.rawValue, job.location, job.scope, job.pay,
+                          job.payHourly > 0 ? String(job.payHourly) : "", job.posted.map { date.string(from: $0) } ?? "",
+                          job.closes.map { date.string(from: $0) } ?? "", job.source, job.applyURL, job.url, job.summary]
+            lines.append(fields.map(cell).joined(separator: ","))
+        }
+        return Data(("\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n").utf8)
+    }
+    public static func json(_ jobs: [Job]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(jobs)
+    }
+}
+
+public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
+    public let id: UUID
+    public let name: String
+    public let savedAt: Date
+    public let jobs: [Job]
+    public init(name: String, jobs: [Job]) {
+        id = UUID()
+        self.name = name
+        savedAt = Date()
+        self.jobs = jobs
+    }
+}
+
+/// Individual atomic files keep manually saved results independent of history pruning.
+public enum SavedSearchArchive {
+    private static func folder(_ directory: URL) -> URL {
+        directory.appendingPathComponent("saved-searches", isDirectory: true)
+    }
+    private static func file(_ snapshot: SavedSearchSnapshot, in directory: URL) -> URL {
+        folder(directory).appendingPathComponent(snapshot.id.uuidString + ".json")
+    }
+    public static func save(_ snapshot: SavedSearchSnapshot, in directory: URL) throws {
+        try FileManager.default.createDirectory(at: folder(directory), withIntermediateDirectories: true)
+        try JSONEncoder().encode(snapshot).write(to: file(snapshot, in: directory), options: .atomic)
+    }
+    public static func load(in directory: URL) throws -> [SavedSearchSnapshot] {
+        let location = folder(directory)
+        guard FileManager.default.fileExists(atPath: location.path) else { return [] }
+        let files = try FileManager.default.contentsOfDirectory(at: location, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        return try files.filter { $0.pathExtension == "json" }.map {
+            try JSONDecoder().decode(SavedSearchSnapshot.self, from: Data(contentsOf: $0))
+        }.sorted { $0.savedAt > $1.savedAt }
+    }
+    public static func remove(_ snapshot: SavedSearchSnapshot, in directory: URL) throws {
+        try FileManager.default.removeItem(at: file(snapshot, in: directory))
+    }
+}
+
+private struct ResultExportDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.commaSeparatedText, .json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
+public struct SearchResultsActions: View {
+    let directory: URL
+    let all: [Job]
+    let visible: [Job]?
+    @State private var naming = false
+    @State private var name = ""
+    @State private var pending: [Job] = []
+    @State private var archive = false
+    @State private var message = ""
+    @State private var showMessage = false
+    @State private var exportDocument: ResultExportDocument?
+    @State private var exportType: UTType = .commaSeparatedText
+    @State private var exporting = false
+    public init(directory: URL, all: [Job], visible: [Job]?) {
+        self.directory = directory
+        self.all = all
+        self.visible = visible
+    }
+    public var body: some View {
+        HStack {
+            Menu {
+                Button("All results (\(all.count))") { beginSave(all) }.disabled(all.isEmpty)
+                if let visible {
+                    Button("Filtered results (\(visible.count))") { beginSave(visible) }.disabled(visible.isEmpty)
+                }
+            } label: { Label("Save search", systemImage: "bookmark") }
+            Menu {
+                exportChoices(all, label: "All results")
+                if let visible { exportChoices(visible, label: "Filtered results") }
+            } label: { Label("Export", systemImage: "square.and.arrow.up") }
+            Button { archive = true } label: { Label("Saved searches", systemImage: "folder") }
+        }
+        .buttonStyle(.borderless)
+        .alert("Save search results", isPresented: $naming) {
+            TextField("Search name", text: $name)
+            Button("Save") {
+                let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                let snapshot = SavedSearchSnapshot(name: title.isEmpty ? "Search " + Date().formatted(date: .abbreviated, time: .shortened) : title, jobs: pending)
+                pending = []
+                Task {
+                    do {
+                        try await Task.detached(priority: .utility) { try SavedSearchArchive.save(snapshot, in: directory) }.value
+                        notify("Saved \(snapshot.jobs.count) jobs.")
+                    } catch { notify(error.localizedDescription) }
+                }
+            }
+            Button("Cancel", role: .cancel) { pending = [] }
+        }
+        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory) }
+        .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: "JobPerch-results") { result in
+            if case .failure(let error) = result { notify(error.localizedDescription) }
+            exportDocument = nil
+        }
+        .alert("Search results", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message) }
+    }
+    private func beginSave(_ jobs: [Job]) {
+        pending = jobs
+        name = ""
+        naming = true
+    }
+    private func notify(_ text: String) { message = text; showMessage = true }
+    @ViewBuilder private func exportChoices(_ jobs: [Job], label: String) -> some View {
+        Menu("\(label) (\(jobs.count))") {
+            Button("CSV (spreadsheet)") { prepare(jobs, type: .commaSeparatedText) }
+            Button("JSON") { prepare(jobs, type: .json) }
+        }.disabled(jobs.isEmpty)
+    }
+    private func prepare(_ jobs: [Job], type: UTType) {
+        let csv = type == .commaSeparatedText
+        Task {
+            do {
+                let data = try await Task.detached(priority: .utility) { try csv ? SearchResultExport.csv(jobs) : SearchResultExport.json(jobs) }.value
+                exportType = type
+                exportDocument = ResultExportDocument(data: data)
+                exporting = true
+            } catch { notify(error.localizedDescription) }
+        }
+    }
+}
+
+private struct SavedSearchArchiveView: View {
+    let directory: URL
+    @Environment(\.dismiss) private var dismiss
+    @State private var snapshots: [SavedSearchSnapshot] = []
+    @State private var error = ""
+    @State private var removing: SavedSearchSnapshot?
+    var body: some View {
+        NavigationStack {
+            List {
+                if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
+                if !error.isEmpty { Text(error).foregroundStyle(.red) }
+                ForEach(snapshots) { snapshot in
+                    NavigationLink {
+                        SavedSearchDetail(snapshot: snapshot)
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(snapshot.name).font(.headline)
+                            Text("\(snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Button("Delete \(snapshot.name)", role: .destructive) { removing = snapshot }
+                }
+            }
+            .navigationTitle("Saved searches")
+            .toolbar { Button("Done") { dismiss() } }
+            .confirmationDialog("Delete saved search?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    if let snapshot = removing {
+                        do { try SavedSearchArchive.remove(snapshot, in: directory); snapshots.removeAll { $0.id == snapshot.id } }
+                        catch { self.error = error.localizedDescription }
+                    }
+                    removing = nil
+                }
+                Button("Cancel", role: .cancel) { removing = nil }
+            }
+            .task {
+                do { snapshots = try await Task.detached(priority: .utility) { try SavedSearchArchive.load(in: directory) }.value }
+                catch { self.error = error.localizedDescription }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 520, minHeight: 420)
+        #endif
+    }
+}
+
+private struct SavedSearchDetail: View {
+    let snapshot: SavedSearchSnapshot
+    @State private var document: ResultExportDocument?
+    @State private var type: UTType = .commaSeparatedText
+    @State private var exporting = false
+    @State private var error = ""
+    var body: some View {
+        List {
+            if !error.isEmpty { Text(error).foregroundStyle(.red) }
+            ForEach(snapshot.jobs.indices, id: \.self) { index in
+                let job = snapshot.jobs[index]
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(job.title).font(.headline)
+                    Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)
+                    if let url = URL(string: job.applyURL), ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+                        Link("Open application", destination: url)
+                    }
+                }
+            }
+        }
+        .navigationTitle(snapshot.name)
+        .toolbar {
+            Menu("Export") {
+                Button("CSV") { prepare(.commaSeparatedText) }
+                Button("JSON") { prepare(.json) }
+            }
+        }
+        .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: "JobPerch-saved-search") { result in
+            if case .failure(let failure) = result { error = failure.localizedDescription }
+            document = nil
+        }
+    }
+    private func prepare(_ format: UTType) {
+        let jobs = snapshot.jobs
+        let csv = format == .commaSeparatedText
+        Task {
+            do {
+                let data = try await Task.detached(priority: .utility) { try csv ? SearchResultExport.csv(jobs) : SearchResultExport.json(jobs) }.value
+                type = format
+                document = ResultExportDocument(data: data)
+                exporting = true
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}

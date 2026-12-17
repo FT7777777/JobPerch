@@ -135,7 +135,7 @@ final class PageScrollProbe: NSView {
             if event.phase.contains(.cancelled) {
                 cancelPull()
             } else if event.phase.contains(.ended) {
-                let shouldRefresh = pull.release()
+                let shouldRefresh = pull.release(timestamp: event.timestamp)
                 pullScrollView = nil
                 publishPull(0)
                 if shouldRefresh { onRefresh?() }

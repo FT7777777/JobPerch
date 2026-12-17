@@ -13,21 +13,21 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 260
+        case .off, .deliberate: return 320
         case .standard: return 180
         case .extraFirm: return 1120
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 55
+        case .off, .deliberate: return 65
         case .standard: return 30
         case .extraFirm: return 290
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.18
+        case .off, .deliberate: return 0.23
         case .standard: return 0.12
         case .extraFirm: return 0.82
         }
@@ -43,7 +43,7 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
         switch self {
         case .off: return "Search only with the button or keyboard shortcut."
         case .standard: return "A shorter, intentional pull."
-        case .deliberate: return "A short, steady downward or diagonal pull. This is the default."
+        case .deliberate: return "A steady, firmer downward or diagonal pull. This is the default."
         case .extraFirm: return "A longer, slower pull to prevent accidental searches."
         }
     }
@@ -134,8 +134,12 @@ public struct PullSearchIntent {
         return armed ? 1 : min(0.95, progress)
     }
 
-    public mutating func release() -> Bool {
-        let refresh = active && armed
+    public mutating func release(timestamp: Double? = nil) -> Bool {
+        let fresh = timestamp.map { time in
+            time.isFinite && time >= (lastEvent ?? started) &&
+                time - (lastMovement ?? started) <= 0.35
+        } ?? true
+        let refresh = active && armed && fresh
         cancel()
         return refresh
     }
