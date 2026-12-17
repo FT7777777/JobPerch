@@ -84,7 +84,7 @@ public enum Discovery {
         guard store.settings.discoverOnDevice else { return ([], []) }
         var st = load(store)
         let settings = store.settings
-        let scope = settings.homeState + "|" + settings.workModes.map(\.rawValue).sorted().joined(separator: ",")
+        let scope = settings.searchStates.sorted().joined(separator: ",") + "|" + settings.workModes.map(\.rawValue).sorted().joined(separator: ",")
         if st.searchScope != scope {
             st.triedTokens.removeAll()
             st.lastRun = nil
@@ -270,8 +270,8 @@ public enum Discovery {
         raw.desc = stripHTML(item["description"].string)
         guard let mode = postingMode(raw), settings.workModes.contains(mode),
               !foreignOnly(location: raw.location, desc: raw.desc, pay: "") else { return false }
-        if mode != .remote { return localPostingStates(location: raw.location, title: raw.title, description: raw.desc).contains(settings.homeState) }
-        return locationCheck(raw.location, remoteFlag: true, state: settings.homeState) != nil
+        if mode != .remote { return !localPostingStates(location: raw.location, title: raw.title, description: raw.desc).isDisjoint(with: settings.searchStates) }
+        return !Set(eligibleRemoteStateCodes(location: raw.location, workplace: raw.workplace, title: raw.title, description: raw.desc)).isDisjoint(with: settings.searchStates)
     }
 
     static func findHiringSystem(_ name: String, settings: Settings) async -> Company? {
