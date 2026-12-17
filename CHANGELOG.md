@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.101 — Dec 17, 2026
+- Keep an intentional diagonal pull alive across brief sideways-only trackpad samples without counting them toward activation. Preserve cancellation for purely sideways starts, reversals, pauses and sideways motion after arming.
+- Skip redundant application URL normalization and safety-key generation for retained search results when possible; reserve combined result capacity. Matching and safety rules remain unchanged.
+- Add regression coverage for interrupted diagonal pulls in both directions.
+
 ## 2.5.100 — Dec 17, 2026
 - Mac pull-to-search: default distance threshold 320 instead of 420 and minimum duration 0.22 instead of 0.30 seconds. Standard mode is lighter still; Extra firm and Off remain available.
 - Keep a started pull attached to its original scroll view when diagonal movement crosses controls or the page edge; accept a slightly larger top-edge tolerance. Momentum, upward pulls and sideways-only gestures remain guarded.

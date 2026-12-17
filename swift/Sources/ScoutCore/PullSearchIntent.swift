@@ -81,10 +81,19 @@ public struct PullSearchIntent {
     public mutating func update(vertical: Double, horizontal: Double, timestamp: Double) -> Double {
         guard active, vertical.isFinite, horizontal.isFinite,
               timestamp.isFinite, timestamp >= started, timestamp >= (lastMovement ?? started) else { cancel(); return 0 }
-        if abs(vertical) > 1_000 || abs(horizontal) > 1_000 || (vertical <= 2 && abs(horizontal) > 4) {
+        if abs(vertical) > 1_000 || abs(horizontal) > 1_000 {
             cancel()
             return 0
         }
+        // A diagonal trackpad gesture may contain isolated horizontal samples.
+        // Do not count those toward distance or allow them to arm a search.
+        if vertical >= -2 && vertical <= 2 && abs(horizontal) > 4 {
+            guard !armed, downwardDistance > 2,
+                  let last = lastMovement, timestamp - last <= 0.30 else { cancel(); return 0 }
+            let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
+            return min(0.95, progress)
+        }
+        if vertical < -2 && abs(horizontal) > 4 { cancel(); return 0 }
         // Scrolling into the list first must not turn into a refresh on reversal.
         if distance == 0 && vertical < -2 {
             cancel()

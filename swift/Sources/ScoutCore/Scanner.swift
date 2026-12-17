@@ -781,13 +781,15 @@ func rankedSearchResults(_ jobs: [Job]) -> [Job] {
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
 func mergePartialResults(_ fresh: [Job], previous: [Job], rejected: Set<String> = []) -> [Job] {
     var final = fresh
-    func key(_ j: Job) -> String { j.searchIdentityKey }
+    final.reserveCapacity(fresh.count + previous.count)
     var ids = Set(fresh.map(\.id))
-    var keys = Set(fresh.map(key))
+    var keys = Set(fresh.map { $0.searchIdentityKey })
     for var j in previous {
-        let k = key(j)
-        guard !rejected.contains(resultSafetyKey(company: j.company, title: j.title)) else { continue }
-        guard !ids.contains(j.id), !keys.contains(k) else { continue }
+        // Skip known duplicates and blocked listings before parsing application URLs.
+        guard !ids.contains(j.id) else { continue }
+        guard rejected.isEmpty || !rejected.contains(resultSafetyKey(company: j.company, title: j.title)) else { continue }
+        let k = j.searchIdentityKey
+        guard !keys.contains(k) else { continue }
         ids.insert(j.id); keys.insert(k)
         j.isNew = false
         final.append(j)

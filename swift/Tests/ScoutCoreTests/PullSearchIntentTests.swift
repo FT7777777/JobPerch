@@ -141,6 +141,24 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertFalse(pull.release())
     }
 
+    func testDiagonalPullSurvivesIntermediateSidewaysSample() {
+        for direction in [-1.0, 1.0] {
+            var pull = PullSearchIntent()
+            pull.begin(atTop: true, timestamp: 0)
+            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.05)
+            let before = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.10)
+            XCTAssertEqual(pull.update(vertical: 0, horizontal: 70 * direction, timestamp: 0.15), before)
+            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.20)
+            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.30)
+            XCTAssertTrue(pull.release())
+        }
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        _ = pull.update(vertical: 10, horizontal: 80, timestamp: 0.05)
+        XCTAssertEqual(pull.update(vertical: 0, horizontal: 80, timestamp: 0.40), 0)
+        XCTAssertFalse(pull.release())
+    }
+
     func testCancelledGestureCannotSearch() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
