@@ -379,8 +379,8 @@ public final class Scanner: @unchecked Sendable {
         store.write { cs, state, results in
             var dedup = Set<String>()
             for var j in sorted {
-                let key = j.listingKey
-                if dedup.contains(key) || dedup.contains(j.id) { continue }
+                let key = j.searchIdentityKey
+                if dedup.contains(key) || dedup.contains("id:" + j.id) { continue }
                 if let t = state.seen[j.id] {
                     if j.posted == nil, let cut = sc.cutoff, t < cut { continue }   // an old repost
                     j.firstSeen = t
@@ -388,16 +388,16 @@ public final class Scanner: @unchecked Sendable {
                     j.isNew = true; j.firstSeen = started; state.seen[j.id] = started
                 }
                 // A stale discarded copy must not block another eligible posting.
-                dedup.insert(key); dedup.insert(j.id)
+                dedup.insert(key); dedup.insert("id:" + j.id)
                 // The same job at the same company, even when reposted under a new listing: when did it first show up?
-                let first = [state.firstListed[key], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
+                let first = [state.firstListed[key], state.firstListed[j.listingKey], j.firstSeen, j.posted, started].compactMap { $0 }.min() ?? started
                 state.firstListed[key] = first
                 j.listedSince = first
                 rate(&j, direct: readers[j.source] != nil, weights: st)   // again, now that it's known how long it's been listed
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.
-            let listedNow = Set(final.map { $0.listingKey })
+            let listedNow = Set(final.map { $0.searchIdentityKey })
             state.firstListed = state.firstListed.filter { listedNow.contains($0.key) || started.timeIntervalSince($0.value) < 180 * 86400 }
             final.sort { a, b in
                 if a.stars != b.stars { return a.stars > b.stars }
@@ -535,7 +535,7 @@ func cachedResultIssue(_ job: Job, now: Date) -> String? {
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
 func mergePartialResults(_ fresh: [Job], previous: [Job], rejected: Set<String> = []) -> [Job] {
     var final = fresh
-    func key(_ j: Job) -> String { j.listingKey }
+    func key(_ j: Job) -> String { j.searchIdentityKey }
     var ids = Set(fresh.map(\.id))
     var keys = Set(fresh.map(key))
     for var j in previous {
