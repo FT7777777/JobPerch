@@ -169,6 +169,31 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertFalse(pull.release())
     }
 
+    func testLightPullWithInitialSidewaysWobble() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        XCTAssertEqual(pull.update(vertical: 0, horizontal: 8, timestamp: 0.01), 0)
+        for i in 1...4 {
+            _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.065)
+        }
+        XCTAssertTrue(pull.release())
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...3 {
+            _ = pull.update(vertical: 0, horizontal: 6, timestamp: Double(i) * 0.02)
+        }
+        XCTAssertFalse(pull.active)
+        XCTAssertFalse(pull.release())
+    }
+
+    func testOutOfOrderIdleEventCancelsPull() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.1)
+        _ = pull.update(vertical: 0, horizontal: 0, timestamp: 0.2)
+        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.15), 0)
+        XCTAssertFalse(pull.active)
+    }
+
     func testCancelledGestureCannotSearch() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)

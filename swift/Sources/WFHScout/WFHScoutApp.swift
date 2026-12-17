@@ -266,8 +266,8 @@ struct ContentView: View {
                         pullEnabled: model.page == .jobs && !model.searching && model.viewingHistory == nil && model.settings.pullSearchSensitivity != .off,
                         pullSensitivity: model.settings.pullSearchSensitivity,
                         onPull: { progress in
-                            // Avoid redrawing the page for every tiny trackpad delta.
-                            let stepped = (progress * 20).rounded(.down) / 20
+                            // The monitor already quantizes updates before crossing into SwiftUI.
+                            let stepped = progress
                             guard stepped != pullProgress else { return }
                             if stepped == 0 || pullProgress == 0 {
                                 withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {

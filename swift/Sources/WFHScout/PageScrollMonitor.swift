@@ -39,6 +39,7 @@ final class PageScrollProbe: NSView {
     private var pull = PullSearchIntent()
     private weak var pullScrollView: NSScrollView?
     private var pullEnabled = false
+    private var emittedProgress = 0.0
     private var pullSensitivity: PullSearchSensitivity = .deliberate
     var onPull: ((Double) -> Void)?
     var onRefresh: (() -> Void)?
@@ -49,10 +50,20 @@ final class PageScrollProbe: NSView {
         pullSensitivity = sensitivity
         pull = PullSearchIntent(sensitivity: sensitivity)
         pullScrollView = nil
+        emittedProgress = 0
+    }
+
+    private func publishPull(_ progress: Double) {
+        // Quantize before invoking SwiftUI, rather than on every scroll event.
+        let stepped = (progress * 20).rounded(.down) / 20
+        guard stepped != emittedProgress else { return }
+        emittedProgress = stepped
+        onPull?(stepped)
     }
 
     private func cancelPull() {
-        if pull.active { pull.cancel(); onPull?(0) }
+        if pull.active { pull.cancel() }
+        publishPull(0)
         pullScrollView = nil
     }
 
@@ -75,6 +86,7 @@ final class PageScrollProbe: NSView {
         intent.reset()
         pull.cancel()
         pullScrollView = nil
+        emittedProgress = 0
     }
 
     private func observe(_ event: NSEvent) {
@@ -125,12 +137,13 @@ final class PageScrollProbe: NSView {
             } else if event.phase.contains(.ended) {
                 let shouldRefresh = pull.release()
                 pullScrollView = nil
-                onPull?(0)
+                publishPull(0)
                 if shouldRefresh { onRefresh?() }
             } else if pull.active && (event.phase.contains(.began) || event.phase.contains(.changed)) {
-                onPull?(pull.update(vertical: Double(event.scrollingDeltaY),
-                                    horizontal: Double(event.scrollingDeltaX),
-                                    timestamp: event.timestamp))
+                let progress = pull.update(vertical: Double(event.scrollingDeltaY),
+                                           horizontal: Double(event.scrollingDeltaX),
+                                           timestamp: event.timestamp)
+                publishPull(progress)
             }
         } else {
             cancelPull()

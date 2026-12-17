@@ -73,7 +73,10 @@ struct JobsView: View {
         .onAppear { listFocused = true }
         .onChange(of: model.selectedJob) { if model.selectedJob != nil { listFocused = true } }
         .onKeyPress(phases: .down) { press in
-            // Flatten only for keyboard navigation, not every view refresh.
+            // Ignore unrelated shortcuts before flattening potentially thousands of jobs.
+            guard press.modifiers.subtracting([.numericPad, .function]).isEmpty,
+                  press.key == .downArrow || press.key == .upArrow || press.key == .space ||
+                  press.key == .return || ["s", "h", "c"].contains(press.characters.lowercased()) else { return .ignored }
             let ordered = grouped ? secs.filter { !model.collapsedSections.contains($0.title) }.flatMap(\.jobs) : jobs
             return handleKey(press, ordered, proxy)
         }
@@ -130,7 +133,8 @@ struct JobsView: View {
         func by(_ key: (Job) -> String, order: [String]) -> [CachedJobSection] {
             var buckets: [String: [Job]] = [:]
             for j in jobs { buckets[key(j), default: []].append(j) }
-            let extra = buckets.keys.filter { !order.contains($0) }.sorted()
+            let known = Set(order)
+            let extra = buckets.keys.filter { !known.contains($0) }.sorted()
             return (order + extra).compactMap { k in buckets[k].map { CachedJobSection(title: k, jobs: $0) } }
         }
         switch s.groupBy {

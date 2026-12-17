@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.107 — Dec 17, 2026
+- Mac default pull-to-search threshold decreases from 280 to 260 and minimum motion duration from 0.19 to 0.18 seconds. Permit a small initial sideways wobble without accepting sideways swipes; reject out-of-order idle samples.
+- Suppress redundant pull-progress callbacks before reaching SwiftUI and skip unnecessary job-list flattening for unrelated keyboard input. Use set membership for group ordering.
+- Add regression tests for light diagonal starts and out-of-order samples.
+
 ## 2.5.106 — Dec 17, 2026
 - Oracle Recruiting Cloud and Eightfold now probe the first working keyword, then search up to three keywords concurrently in Normal mode or four in Fast mode. Gentle remains sequential. Preserve keyword budgets, 22-second discovery deadline, per-request timeout and per-host limit.
 - Merge successful pages in original keyword order; stop scheduling new batches on authorization or rate-limit errors. Keep all matching and screening rules unchanged.

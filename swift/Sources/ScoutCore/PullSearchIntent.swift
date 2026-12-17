@@ -13,7 +13,7 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 280
+        case .off, .deliberate: return 260
         case .standard: return 180
         case .extraFirm: return 1120
         }
@@ -27,7 +27,7 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.19
+        case .off, .deliberate: return 0.18
         case .standard: return 0.12
         case .extraFirm: return 0.82
         }
@@ -61,6 +61,8 @@ public struct PullSearchIntent {
     private var distance = 0.0
     private var downwardDistance = 0.0
     private var started = 0.0
+    private var initialSidewaysDistance = 0.0
+    private var lastEvent: Double?
     private var samples = 0
     private var firstMovement: Double?
     private var lastMovement: Double?
@@ -80,7 +82,8 @@ public struct PullSearchIntent {
     /// is sufficient. Reversing the pull disarms it before release.
     public mutating func update(vertical: Double, horizontal: Double, timestamp: Double) -> Double {
         guard active, vertical.isFinite, horizontal.isFinite,
-              timestamp.isFinite, timestamp >= started, timestamp >= (lastMovement ?? started) else { cancel(); return 0 }
+              timestamp.isFinite, timestamp >= started, timestamp >= (lastEvent ?? started) else { cancel(); return 0 }
+        lastEvent = timestamp
         if abs(vertical) > 1_000 || abs(horizontal) > 1_000 {
             cancel()
             return 0
@@ -88,6 +91,12 @@ public struct PullSearchIntent {
         // A diagonal trackpad gesture may contain isolated horizontal samples.
         // Do not count those toward distance or allow them to arm a search.
         if vertical >= -2 && vertical <= 2 && abs(horizontal) > 4 {
+            // Permit a tiny sideways wobble at the start, not a horizontal swipe.
+            if firstMovement == nil {
+                initialSidewaysDistance += abs(horizontal)
+                if initialSidewaysDistance > 12 { cancel() }
+                return 0
+            }
             guard !armed, downwardDistance > 2,
                   let last = lastMovement, timestamp - last <= 0.30 else { cancel(); return 0 }
             let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
@@ -140,5 +149,7 @@ public struct PullSearchIntent {
         lastMovement = nil
         armed = false
         started = 0
+        initialSidewaysDistance = 0
+        lastEvent = nil
     }
 }
