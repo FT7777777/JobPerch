@@ -51,6 +51,21 @@ final class WorkModeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Job.self, from: JSONEncoder().encode(office)).workMode, .office)
     }
 
+    func testStructuredStateLocations() {
+        XCTAssertEqual(statesIn("Atlanta, ga"), ["GA"])
+        XCTAssertEqual(statesIn("US-ga | US-TX"), ["GA", "TX"])
+        XCTAssertEqual(statesIn("Washington, D.C."), ["DC"])
+        XCTAssertEqual(statesIn("Washington DC"), ["DC"])
+        XCTAssertEqual(statesIn("West Virginia"), ["WV"])
+        XCTAssertTrue(statesIn("work in or near the office").isEmpty)
+        XCTAssertEqual(localPostingStates(location: "", title: "Support Specialist - Atlanta, GA"), ["GA"])
+        XCTAssertEqual(localPostingStates(location: "Austin, TX", title: "Support Specialist - Atlanta, GA"), ["TX"])
+        XCTAssertTrue(localPostingStates(location: "", title: "Support Specialist in Atlanta").isEmpty)
+        XCTAssertNotNil(match([.hybrid], "hybrid", "Atlanta, ga"))
+        XCTAssertNotNil(match([.office], "on-site", "US-ga"))
+        XCTAssertNil(match([.office], "on-site", "US-tx"))
+    }
+
     func testCachedJobsFollowSelectedState() {
         var settings = Settings()
         settings.homeState = "GA"
