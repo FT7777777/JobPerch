@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.22 — Dec 16, 2026
+- **More complete job-board results.** Retain different location variants when boards reuse a posting ID. For matching copies, retain the original ID, prefer a more detailed description and fill missing pay and posting dates.
+- Preserve distinct local locations when employer application links are identical, avoiding loss of hybrid and on-site openings across selected states.
+- Added regression coverage for duplicate enrichment and local listing identities. Native compilation and live search validation remain pending.
+
 ## 2.5.21 — Dec 16, 2026
 - **More resilient employer searches.** Workday tries alternative initial queries when an individual keyword request fails. SmartRecruiters preserves successful searches even when another keyword fails, rejects missing posting IDs and prioritizes newer postings.
 - Stop initial requests on authentication and rate-limit failures instead of repeatedly retrying the same endpoint. SmartRecruiters requires readable posting details before accepting a listing, retaining eligibility and scam checks.
