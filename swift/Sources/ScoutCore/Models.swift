@@ -73,6 +73,27 @@ public struct Job: Codable, Identifiable, Hashable, Sendable {
         workMode == .remote ? "" : "|" + workMode.rawValue + "|" + location.trimmed.lowercased()
     }
     var listingKey: String { company.trimmed.lowercased() + "|" + title.lowercased() + workLocationKey }
+
+    /// A requisition-specific identity for direct career links. Preserve distinct jobs with
+    /// identical titles; remove only well-known tracking parameters, not job identifiers.
+    public var searchIdentityKey: String {
+        let direct = !followUrl.isEmpty || readers[source] != nil
+        guard direct, var parts = URLComponents(string: applyURL),
+              parts.scheme?.lowercased() == "https", let host = parts.host, !host.isEmpty,
+              parts.user == nil, parts.password == nil else { return "title:" + listingKey }
+        parts.scheme = "https"
+        parts.host = host.lowercased()
+        parts.fragment = nil
+        let tracking = Set(["source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "gclid", "fbclid", "gh_src", "ref"])
+        let items = (parts.queryItems ?? []).filter { !tracking.contains($0.name.lowercased()) }
+        parts.queryItems = items.isEmpty ? nil : items.sorted {
+            if $0.name != $1.name { return $0.name < $1.name }
+            return ($0.value ?? "") < ($1.value ?? "")
+        }
+        guard !parts.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty || !items.isEmpty,
+              let link = parts.string else { return "title:" + listingKey }
+        return "direct:" + company.trimmed.lowercased() + "|" + link + "|" + workMode.rawValue
+    }
     public var scope = ""
     public var pay = ""
     public var degree = ""
