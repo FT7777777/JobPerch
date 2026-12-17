@@ -34,7 +34,12 @@ public struct SourceSpec: Codable, Hashable, Sendable {
 
     public var localOnly: Bool?
     public var remoteQueryOnly: Bool?
-    func supports(_ modes: Set<WorkMode>) -> Bool {
+    public func credentialsConfigured(_ settings: Settings) -> Bool {
+        let values = settingsValues(settings)
+        return (requires ?? []).allSatisfy { !(values[$0] ?? "").isEmpty }
+    }
+
+    public func supports(_ modes: Set<WorkMode>) -> Bool {
         if localOnly == true { return modes.contains(.office) || modes.contains(.hybrid) }
         if remoteQueryOnly == true { return modes.contains(.remote) }
         return !isRemote || modes.contains(.remote)

@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.65 — Dec 16, 2026
+- Remember the last explicitly selected settings category and support Return to choose a search result.
+- Show configured job-board counts for the selected work modes, filter for missing keys or configured sources, and enable or disable displayed boards in bulk with confirmation.
+- Prevent repeated clicks on update and discovery actions in the same settings pane.
+- Add source credential readiness regression coverage. Native validation pending.
+
 ## 2.5.64 — Dec 16, 2026
 - Replace eleven crowded settings tabs with searchable sidebar navigation, category descriptions and accessible selection indicators.
 - Add job-board name search, enabled/disabled filters and enabled counts.

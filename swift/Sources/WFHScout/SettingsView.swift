@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     /// Shown inside the main window (sidebar) instead of its own window.
     var embedded = false
+    @AppStorage("jobperch.lastSettingsCategory") private var lastCategory = SettingsCategory.jobs.rawValue
     @State private var selected: SettingsCategory = .jobs
     @State private var query = ""
     @FocusState private var searchFocused: Bool
@@ -22,6 +23,13 @@ struct SettingsView: View {
                         .textFieldStyle(.plain)
                         .focused($searchFocused)
                         .accessibilityLabel("Find a setting")
+                        .onSubmit {
+                            if let first = matches.first {
+                                selected = first
+                                lastCategory = first.rawValue
+                                searchFocused = false
+                            }
+                        }
                     if !query.isEmpty {
                         Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
                             .buttonStyle(.plain).foregroundStyle(.secondary)
@@ -34,6 +42,7 @@ struct SettingsView: View {
                         ForEach(matches) { category in
                             Button {
                                 selected = category
+                                lastCategory = category.rawValue
                             } label: {
                                 HStack(spacing: 9) {
                                     Image(systemName: category.icon).frame(width: 19)
@@ -84,9 +93,12 @@ struct SettingsView: View {
             }
         }
         .frame(width: embedded ? nil : 900, height: embedded ? nil : 650)
+        .onAppear { selected = SettingsCategory(rawValue: lastCategory) ?? .jobs }
         .onChange(of: query) { _, value in
             let categories = SettingsCategory.matching(value)
-            if !categories.contains(selected), let first = categories.first { selected = first }
+            if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                selected = SettingsCategory(rawValue: lastCategory) ?? .jobs
+            } else if !categories.contains(selected), let first = categories.first { selected = first }
         }
     }
 
@@ -159,6 +171,7 @@ struct GeneralSettings: View {
 
 struct SearchSettings: View {
     @Environment(AppModel.self) private var model
+    @State private var checkingUpdates = false
     var body: some View {
         Form {
             Section("Automatic searches") {
@@ -188,12 +201,15 @@ struct SearchSettings: View {
             Section("Updates") {
                 Toggle("Install updates automatically when JobPerch opens", isOn: model.binding(\.autoUpdate))
                 LabeledContent("Version", value: AppInfo.version)
-                Button("Check for updates now") {
+                Button(checkingUpdates ? "Checking for updates…" : "Check for updates now") {
+                    checkingUpdates = true
                     Task {
+                        defer { checkingUpdates = false }
                         model.update = await model.updater.check()
                         if model.update.available { await model.installUpdate() } else { model.show("You're up to date") }
                     }
-                }
+                }.disabled(checkingUpdates)
+                if checkingUpdates { ProgressView().controlSize(.small) }
             }
         }.formStyle(.grouped)
     }
@@ -203,28 +219,38 @@ struct SourcesSettings: View {
     @Environment(AppModel.self) private var model
     @State private var boardQuery = ""
     @State private var boardStatus = "all"
+    @State private var discovering = false
+    @State private var refreshingCatalog = false
+    @State private var confirmDisable = false
     var body: some View {
         let s = model.settings
         let boards = Catalog.activeSources(model.store)
         let disabled = Set(s.disabledBoards)
         let enabledCount = boards.filter { !disabled.contains($0.name) }.count
+        let readyCount = boards.filter { !disabled.contains($0.name) && $0.credentialsConfigured(s) && $0.supports(s.workModes) }.count
         let term = boardQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         let visible = boards.filter { board in
             (term.isEmpty || board.name.localizedCaseInsensitiveContains(term))
-                && (boardStatus == "all" || (boardStatus == "enabled") == !disabled.contains(board.name))
+                && (boardStatus == "all"
+                    || (boardStatus == "enabled" && !disabled.contains(board.name))
+                    || (boardStatus == "disabled" && disabled.contains(board.name))
+                    || (boardStatus == "keys" && !board.credentialsConfigured(s))
+                    || (boardStatus == "ready" && !disabled.contains(board.name) && board.credentialsConfigured(s) && board.supports(s.workModes)))
         }
         Form {
             Section("Finding new companies and job boards") {
                 Toggle("Look for new companies and job boards on this Mac after searches", isOn: model.binding(\.discoverOnDevice))
                 Text("Works without GitHub: JobPerch checks employers it sees on job boards and looks for job feeds on job sites, then adds the ones that pass its checks. Runs at most once a day.")
                     .font(.sCaption).foregroundStyle(.secondary)
-                Button("Look now") {
+                Button(discovering ? "Looking…" : "Look now") {
+                    discovering = true
                     Task {
+                        defer { discovering = false }
                         let r = await Discovery.run(model.store, force: true)
                         model.reload()
                         model.show("Found \(r.companies.count) companies and \(r.boards.count) job boards")
                     }
-                }
+                }.disabled(discovering || refreshingCatalog || model.searching)
             }
             Section("Adding companies automatically") {
                 Toggle("Use the shared company list (updates every day)", isOn: model.binding(\.useCatalog))
@@ -233,16 +259,37 @@ struct SourcesSettings: View {
                 }
                 Toggle("Add employers I find on job boards to my companies", isOn: model.binding(\.autoAddCompanies))
                 Stepper("…once they have at least \(s.autoAddMinJobs) matching listing\(s.autoAddMinJobs == 1 ? "" : "s")", value: model.binding(\.autoAddMinJobs), in: 1...10)
-                Button("Update shared list now") { Task { let n = await Catalog.refresh(model.store, force: true); model.reload(); model.show(n.isEmpty ? "Shared list is up to date" : "Added \(n.count) companies") } }
+                Button(refreshingCatalog ? "Updating shared list…" : "Update shared list now") {
+                    refreshingCatalog = true
+                    Task {
+                        defer { refreshingCatalog = false }
+                        let n = await Catalog.refresh(model.store, force: true)
+                        model.reload()
+                        model.show(n.isEmpty ? "Shared list is up to date" : "Added \(n.count) companies")
+                    }
+                }.disabled(discovering || refreshingCatalog || model.searching)
             }
             Section("Job boards") {
                 LabeledContent("Enabled job boards", value: "\(enabledCount) of \(boards.count)")
+                LabeledContent("Configured for current work modes", value: "\(readyCount)")
+                Text("Configured means enabled, compatible with your selected work arrangements and required API fields are filled. It does not guarantee a working connection.").font(.sCaption).foregroundStyle(.secondary)
                 TextField("Find a job board", text: $boardQuery)
                 Picker("Show boards", selection: $boardStatus) {
                     Text("All").tag("all")
                     Text("Enabled").tag("enabled")
                     Text("Disabled").tag("disabled")
-                }.pickerStyle(.segmented)
+                    Text("Needs keys").tag("keys")
+                    Text("Configured").tag("ready")
+                }
+                HStack {
+                    Button("Enable shown") { setBoards(visible.map(\.name), enabled: true) }
+                        .disabled(visible.isEmpty || model.searching)
+                    Button("Disable shown…") { confirmDisable = true }
+                        .disabled(visible.isEmpty || model.searching)
+                }
+                .confirmationDialog("Disable the \(visible.count) displayed job boards?", isPresented: $confirmDisable) {
+                    Button("Disable shown boards", role: .destructive) { setBoards(visible.map(\.name), enabled: false) }
+                } message: { Text("Other boards and saved employers are unchanged.") }
                 if visible.isEmpty {
                     Text("No matching job boards").foregroundStyle(.secondary)
                 }
@@ -252,7 +299,16 @@ struct SourcesSettings: View {
                         if on { x.disabledBoards.removeAll { $0 == src.name } } else { x.disabledBoards.append(src.name) }
                         model.settings = x
                     })) {
-                        Text(src.name) + Text((src.requires ?? []).isEmpty ? "" : "  · needs a free key below").foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(src.name)
+                            if !src.credentialsConfigured(s) {
+                                Text("API credentials needed").font(.sCaption).foregroundStyle(.secondary)
+                            } else if !src.supports(s.workModes) {
+                                Text("Not used for current work arrangements").font(.sCaption).foregroundStyle(.secondary)
+                            } else if !disabled.contains(src.name) {
+                                Text("Configured").font(.sCaption).foregroundStyle(.secondary)
+                            }
+                        }
                     }
                 }
             }
@@ -264,6 +320,14 @@ struct SourcesSettings: View {
                 SecureField("Jooble key (jooble.org/api/about)", text: model.binding(\.joobleKey))
             }
         }.formStyle(.grouped)
+    }
+
+    private func setBoards(_ names: [String], enabled: Bool) {
+        var next = model.settings
+        var disabled = Set(next.disabledBoards)
+        if enabled { disabled.subtract(names) } else { disabled.formUnion(names) }
+        next.disabledBoards = disabled.sorted()
+        model.settings = next
     }
 }
 
