@@ -29,7 +29,8 @@ public final class ScanContext: @unchecked Sendable {
     public init(settings st: Settings, now: Date = Date()) {
         Home.set(st.homeState)
         workModes = st.workModes
-        searchStateTerms = st.searchStateNames + st.searchStates.sorted()
+        let orderedStates = prioritizedSearchStates(st, now: now)
+        searchStateTerms = orderedStates.map { Home.nameOf($0) } + orderedStates
         self.now = now
         let selectedCats = Set(st.categories)
         cats = selectedCats
