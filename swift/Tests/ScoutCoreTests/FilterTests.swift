@@ -40,6 +40,25 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(ScanContext(settings: settings).category("Payroll Specialist"))
     }
 
+    func testNormalizedTitlesAndExpandedRoleAliases() {
+        XCTAssertEqual(categorize("Call‑Center Agent"), Cat.callCenter)
+        XCTAssertEqual(categorize("Data–Entry Specialist"), Cat.data)
+        XCTAssertEqual(categorize("Customer   Service Representative"), Cat.service)
+        XCTAssertEqual(categorize("Customer Happiness Specialist"), Cat.service)
+        XCTAssertEqual(categorize("Client Experience Associate"), Cat.service)
+        XCTAssertEqual(categorize("Records Management Associate"), Cat.data)
+        XCTAssertEqual(categorize("Account‑Manager"), Cat.sales)
+        XCTAssertNil(categorize("Customer Service Co-op"))
+        XCTAssertNil(categorize("Senior Customer-Service Representative"))
+        var settings = Settings()
+        settings.categories = [Cat.service, Cat.sales, Cat.data, Cat.callCenter]
+        settings.extraKeywords = ["customer service"]
+        let scan = ScanContext(settings: settings)
+        XCTAssertEqual(scan.category("Customer‑Service Representative"), Cat.service)
+        XCTAssertEqual(scan.category("Account‑Manager"), Cat.sales)
+        XCTAssertNil(scan.category("Customer Service Co‑op"))
+    }
+
     func testCategories() {
         XCTAssertEqual(categorize("Call Center Agent (Work From Home)"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Service Representative"), Cat.service)
