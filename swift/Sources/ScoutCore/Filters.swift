@@ -199,33 +199,39 @@ func eligibleRemoteStateCodes(location: String, workplace: String, title: String
     }.sorted()
 }
 
-/// Present the state scope relative to the currently selected state.
-public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
-    guard job.workMode == .remote, let codes = job.eligibleStateCodes,
-          codes.contains(settings.homeState) else { return job.scope }
-    if codes.count == 1 { return settings.searchStateName }
-    if codes.count == usStates.count { return "US-wide" }
-    return "\(codes.count) eligible states (incl. \(settings.homeState))"
+/// Format the actual overlap with the active state selection.
+func eligibilityScope(_ eligible: Set<String>, selected: Set<String>, mode: WorkMode) -> String {
+    let matches = eligible.intersection(selected).sorted()
+    if mode == .remote && eligible == Set(usStates.map(\.code)) { return "US-wide" }
+    if mode != .remote || eligible.count == 1 {
+        return matches.map { Home.nameOf($0) }.joined(separator: ", ")
+    }
+    return "\(eligible.count) eligible states (incl. \(matches.joined(separator: ", ")))"
 }
 
-/// Recheck stored search results against the current state without assuming that
-/// an eligibility decision made for another state still applies.
+public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
+    guard let codes = job.eligibleStateCodes,
+          !Set(codes).isDisjoint(with: settings.searchStates) else { return job.scope }
+    return eligibilityScope(Set(codes), selected: settings.searchStates, mode: job.workMode)
+}
+
+/// Recheck cached jobs against any selected state. Older records keep their
+/// conservative single-state fallbacks until a new search refreshes them.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
-    if job.workMode != .remote {
-        return job.scope == settings.searchStateName
+    if let codes = job.eligibleStateCodes {
+        return !Set(codes).isDisjoint(with: settings.searchStates)
     }
-    if excludesHomeState(job.snippet, state: settings.homeState) { return false }
-    if nationwideExcludedStates(job.location)?.contains(settings.homeState) == true || nationwideExcludedStates(job.snippet)?.contains(settings.homeState) == true { return false }
-    if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(settings.homeState) { return false }
-    if let eligible = job.eligibleStateCodes { return eligible.contains(settings.homeState) }
-    if job.scope == "US-wide" || job.scope == settings.searchStateName { return true }
-    if let excluded = nationwideExcludedStates(job.location), !excluded.contains(settings.homeState), job.scope.hasPrefix("US remote with state exceptions") { return true }
-    if job.scope.hasSuffix("(incl. \(settings.homeState))") { return true }
-    // Older saved results may lack a scope. Recheck their original location.
-    if job.scope.isEmpty {
-        return locationCheck(job.location, remoteFlag: true, state: settings.homeState) != nil
+    return settings.searchStates.contains { state in
+        let name = Home.nameOf(state)
+        if job.workMode != .remote { return job.scope == name }
+        if excludesHomeState(job.snippet, state: state) { return false }
+        if nationwideExcludedStates(job.location)?.contains(state) == true || nationwideExcludedStates(job.snippet)?.contains(state) == true { return false }
+        if let eligible = explicitEligibleStates(job.snippet), !eligible.contains(state) { return false }
+        if job.scope == "US-wide" || job.scope == name { return true }
+        if let excluded = nationwideExcludedStates(job.location), !excluded.contains(state), job.scope.hasPrefix("US remote with state exceptions") { return true }
+        if job.scope.hasSuffix("(incl. \(state))") { return true }
+        return job.scope.isEmpty && locationCheck(job.location, remoteFlag: true, state: state) != nil
     }
-    return false
 }
 
 // Only reject explicit hiring exclusions, not a general mention of a state.
