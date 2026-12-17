@@ -260,6 +260,29 @@ private struct AdvancedSearchParameters: View {
         })
     }
 
+    private func choices(_ title: String, values: [String], key: WritableKeyPath<ScoutSettings, [String]>, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(title).font(.sHeadline)
+                Spacer()
+                Button("Any") { binding(key).wrappedValue = [] }.buttonStyle(.link)
+            }
+            Text(detail).font(.sCaption).foregroundStyle(.secondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], alignment: .leading, spacing: 6) {
+                ForEach(values, id: \.self) { value in
+                    Toggle(value, isOn: Binding(get: { model.settings[keyPath: key].contains(value) }, set: { on in
+                        var settings = model.settings
+                        var items = settings[keyPath: key]
+                        if on && !items.contains(value) { items.append(value) }
+                        if !on { items.removeAll { $0 == value } }
+                        settings[keyPath: key] = items
+                        model.settings = settings
+                    })).toggleStyle(.checkbox)
+                }
+            }
+        }
+    }
+
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
@@ -298,12 +321,32 @@ private struct AdvancedSearchParameters: View {
                     .textFieldStyle(.roundedBorder)
                 Text("Separate phrases with commas or semicolons. Filters apply to the next search and check the title and available description. Matching is literal, not a guarantee of eligibility.")
                     .font(.sCaption).foregroundStyle(.secondary)
+                Divider()
+                choices("Employment type", values: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Not stated"], key: \.searchEmploymentTypes, detail: "Match any selected type; none selected means any.")
+                choices("Required benefits", values: ["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training", "Tuition help", "Sign-on bonus", "Bonuses", "Home office stipend", "Paid weekly", "Parental leave", "Employee perks"], key: \.searchRequiredBenefits, detail: "Require all selected benefits to be mentioned.")
+                choices("Schedule", values: ["Monday–Friday", "Day shift", "Evening shift", "Night shift", "Overnight shift", "Swing shift", "Flexible schedule", "Weekends", "Rotating shifts", "On call"], key: \.searchSchedules, detail: "Match any selected schedule mentioned in the listing.")
+                Toggle("Entry-level or no experience stated", isOn: binding(\.searchEntryLevelOnly))
+                Toggle("Employer-provided equipment stated", isOn: binding(\.searchEquipmentProvided))
+                Toggle("Hide remote jobs mentioning in-person attendance", isOn: binding(\.searchNoInPerson))
+                HStack {
+                    Text("Minimum hourly pay")
+                    Slider(value: binding(\.minPayHourly), in: 0...100, step: 1)
+                    Text(model.settings.minPayHourly == 0 ? "Any" : "$\(Int(model.settings.minPayHourly))/hr").monospacedDigit()
+                }
+                Text("Strict filters may omit legitimate jobs that don't mention a selected benefit or schedule. Check the original posting.")
+                    .font(.sCaption).foregroundStyle(.secondary)
                 Button("Clear additional posting filters") {
                     var s = model.settings
                     s.requirePostingDate = false
                     s.requiredPostingPhrases = ""
                     s.excludedPostingPhrases = ""
                     s.matchAllPostingPhrases = true
+                    s.searchEmploymentTypes = []
+                    s.searchRequiredBenefits = []
+                    s.searchSchedules = []
+                    s.searchEntryLevelOnly = false
+                    s.searchEquipmentProvided = false
+                    s.searchNoInPerson = false
                     model.settings = s
                 }.buttonStyle(.borderless)
             }.padding(.top, 8)
