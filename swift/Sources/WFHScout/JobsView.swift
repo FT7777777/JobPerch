@@ -32,7 +32,7 @@ struct JobsView: View {
                 if s.showTopPicks && model.viewingHistory == nil && !model.searching {
                     TopPicks(jobs: jobs, startPlan: { applyQueue = ApplyQueue(jobs: $0) })
                 }
-                FilterBar(count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
+                FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 if model.results.isEmpty && model.state.lastScan == nil {
                     WelcomeCard()
@@ -976,6 +976,7 @@ struct CompanyBadge: View {
 
 /// One bar above the job list: sort, grouping, a single Filters button, and chips for every active filter.
 struct FilterBar: View {
+    @Binding var query: String
     @Environment(AppModel.self) private var model
     let count: Int, companies: Int, new: Int
     var startApplying: () -> Void = {}
@@ -1021,6 +1022,9 @@ struct FilterBar: View {
             }
             // Fast, independent filters; the full filter popover remains available.
             FlowLayout(spacing: 8) {
+                SearchShortcutsMenu(query: $query)
+                    .fixedSize()
+                    .help("Pin search text or choose a filter for the current list")
                 BrowseFilterChip(title: "New", icon: "sparkles", tint: .blue,
                                  isOn: s.viewOnlyNew) { update { $0.viewOnlyNew.toggle() } }
                 BrowseFilterChip(title: "Verified", icon: "checkmark.shield.fill", tint: .teal,

@@ -1,0 +1,50 @@
+import XCTest
+@testable import ScoutCore
+
+final class ShortcutTests: XCTestCase {
+    func testPinsPersistWithoutDuplicates() {
+        var pins = PinnedQueries()
+        pins.pin("   ")
+        XCTAssertTrue(pins.queries.isEmpty)
+        let phrase = #"title:"customer service"|"member support" -sales"#
+        pins.pin(phrase)
+        pins.pin("  \(phrase.uppercased())\n")
+        pins.pin("minpay:20 mode:remote")
+        XCTAssertEqual(pins.queries, ["minpay:20 mode:remote", phrase])
+        var restored = PinnedQueries(data: pins.data)
+        XCTAssertEqual(restored, pins)
+        XCTAssertTrue(restored.contains(phrase.uppercased()))
+        restored.remove("  \(phrase.uppercased()) ")
+        XCTAssertEqual(restored.queries, ["minpay:20 mode:remote"])
+        XCTAssertEqual(pins.queries.count, 2)
+    }
+
+    func testInvalidAndDuplicateStoredQueries() throws {
+        XCTAssertTrue(PinnedQueries(data: Data([0xff])).queries.isEmpty)
+        let data = try JSONEncoder().encode(["", " Café ", "café", "客服", "a|b"])
+        XCTAssertEqual(PinnedQueries(data: data).queries, ["Café", "客服", "a|b"])
+    }
+
+    func testPresetsUseStructuredFiltersAndExcludeExpiredJobs() {
+        let now = Date()
+        var j = Job(id: "1", title: "Member Support and Claims", company: "Example")
+        j.posted = now.addingTimeInterval(-100)
+        j.closes = now.addingTimeInterval(3600)
+        j.workMode = .remote
+        j.isNew = true
+        j.payHourly = 20
+        j.degree = "No degree required"
+        j.applyMins = 10
+        let items = ResultShortcut.examples
+        XCTAssertEqual(Set(items.map(\.id)).count, 8)
+        for item in items {
+            let query = JobQuery(item.query, now: now)
+            XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)
+            var expired = j
+            expired.closes = now.addingTimeInterval(-10)
+            XCTAssertFalse(query.matches(expired) { "" }, item.query)
+            let unrelated = Job(id: "2", title: "Driver", company: "Other")
+            XCTAssertFalse(query.matches(unrelated) { "" }, item.query)
+        }
+    }
+}

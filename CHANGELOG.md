@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.93 — Dec 17, 2026
+- Open Search shortcuts above the job list to pin search text on your device, reuse it later, unpin it or restore your previous query. Other filters stay in place.
+- Choose from eight presets for the current results, including new jobs with pay, remote roles at $20/hour or more and jobs closing this week. Presets exclude known expired deadlines.
+- See the result count and active search text on iPhone and iPad. Clear search and minimum match together when the filtered list is empty.
+
 ## 2.5.92 — Dec 17, 2026
 - Score title overlap against the strongest individual role in a newly imported résumé. Older profiles retain their previous matching behavior until reimported.
 - Filter results with is:new, has:pay, has:deadline, has:benefits, has:date, has:schedule, has:skills and -is:expired. An unknown deadline cannot confirm availability.

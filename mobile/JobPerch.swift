@@ -193,8 +193,31 @@ private struct JobsPage: View {
                     ForEach([50, 60, 70, 75, 80, 90], id: \.self) { Text("\($0)%").tag($0) }
                 }
             }
-            if filtering { ProgressView("Filtering jobs") }
+            HStack {
+                SearchShortcutsMenu(query: $query)
+                Spacer()
+                if filtering {
+                    ProgressView().accessibilityLabel("Filtering jobs")
+                } else {
+                    Text(rows.count == 1 ? "1 job" : "\(rows.count) jobs")
+                        .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            if !query.isEmpty {
+                HStack {
+                    Text(verbatim: query).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.borderless).accessibilityLabel("Clear search text")
+                }
+            }
             if rows.isEmpty && !filtering {
+                if !query.isEmpty || minimum > 0 {
+                    Button("Clear search and minimum match") {
+                        query = ""
+                        minimum = 0
+                    }
+                }
                 ContentUnavailableView(query.isEmpty && minimum == 0 ? "No jobs here yet" : "No matching jobs",
                                        systemImage: section.icon,
                                        description: Text(query.isEmpty && minimum == 0 ? "Start a search in Jobs, then open a listing to save or track it." : "Try fewer filters."))
