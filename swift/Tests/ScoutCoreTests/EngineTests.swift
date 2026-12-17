@@ -89,6 +89,15 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(workdayNextQueries([], full: ["remote"]).isEmpty)
     }
 
+    func testChunkedPostingProcessingPreservesOrderAndOptionalValues() {
+        for count in [0, 1, 23, 24, 25, 101, 3000] {
+            let expected = (0..<count).map { $0 * 2 }
+            XCTAssertEqual(onAllCores(count) { $0 * 2 }, expected)
+            let optional: [Int?] = onAllCores(count) { $0.isMultiple(of: 3) ? nil : $0 }
+            XCTAssertEqual(optional, (0..<count).map { $0.isMultiple(of: 3) ? nil : $0 })
+        }
+    }
+
     func testRankedSearchResultsPreferCurrentResultsAndStableTies() {
         var a = Job(id: "a", title: "Support Specialist", company: "Acme")
         a.stars = 3

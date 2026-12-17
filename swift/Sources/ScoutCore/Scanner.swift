@@ -230,7 +230,11 @@ public final class Scanner: @unchecked Sendable {
         }
         if pausedCompanies > 0 { store.persist() }
         let sc = ScanContext(settings: st, now: now)
-        let enabled: [Company] = store.companies.filter { c in
+        // A position hint avoids repeated linear scans of thousands of employers.
+        // Every write checks the hint again, since the user may edit the list.
+        let companySnapshot = store.companies
+        let companyIndices = Dictionary(companySnapshot.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
+        let enabled: [Company] = companySnapshot.filter { c in
             guard c.enabled else { return false }
             if problemsOnly { return c.lastStatus == "error" || c.lastStatus == "unsupported" }
             return st.useSaved
@@ -263,7 +267,7 @@ public final class Scanner: @unchecked Sendable {
         await parallel(limit, work.count) { [self] i in
             if Task.isCancelled { return }
             switch work[i] {
-            case .company(let c): await checkCompany(c, sc: sc, st: st, problemsOnly: problemsOnly, add: add)
+            case .company(let c): await checkCompany(c, indexHint: companyIndices[c.id], sc: sc, st: st, problemsOnly: problemsOnly, add: add)
             case .board(let b): await checkBoard(b, sc: sc, st: st, add: add)
             }
             update { $0.done += 1 }
@@ -274,15 +278,21 @@ public final class Scanner: @unchecked Sendable {
 
     private enum Either { case company(Company), board(SourceSpec) }
 
-    private func setCompany(_ id: String, _ f: (inout Company) -> Void) {
-        store.write { cs, _, _ in if let i = cs.firstIndex(where: { $0.id == id }) { f(&cs[i]) } }
+    private func setCompany(_ id: String, hint: Int?, _ f: (inout Company) -> Void) {
+        store.write { cs, _, _ in
+            if let hint, cs.indices.contains(hint), cs[hint].id == id {
+                f(&cs[hint])
+            } else if let i = cs.firstIndex(where: { $0.id == id }) {
+                f(&cs[i])
+            }
+        }
     }
 
-    private func checkCompany(_ c0: Company, sc: ScanContext, st: Settings, problemsOnly: Bool, add: @escaping @Sendable (Job) -> Void) async {
+    private func checkCompany(_ c0: Company, indexHint: Int?, sc: ScanContext, st: Settings, problemsOnly: Bool, add: @escaping @Sendable (Job) -> Void) async {
         update { $0.current = c0.name }
         var ats = problemsOnly ? "" : c0.ats, atsURL = c0.atsUrl
         func status(_ s: String, _ note: String, _ n: Int) {
-            setCompany(c0.id) { $0.lastStatus = s; $0.lastNote = note; $0.lastFound = n; $0.lastCheck = Date() }
+            setCompany(c0.id, hint: indexHint) { $0.lastStatus = s; $0.lastNote = note; $0.lastFound = n; $0.lastCheck = Date() }
         }
         // Sites that can't be read are tried again once a week (or right away if the link changes).
         if ats.isEmpty, c0.lastStatus == "unsupported", let t = c0.lastCheck, Date().timeIntervalSince(t) < 7 * 86400, !problemsOnly { return }
@@ -291,11 +301,11 @@ public final class Scanner: @unchecked Sendable {
             if Task.isCancelled { return }
             if d.ats.isEmpty {
                 status("unsupported", d.problem, 0)
-                setCompany(c0.id) { $0.ats = ""; $0.atsUrl = "" }
+                setCompany(c0.id, hint: indexHint) { $0.ats = ""; $0.atsUrl = "" }
                 return
             }
             ats = d.ats; atsURL = d.url
-            setCompany(c0.id) { $0.ats = d.ats; $0.atsUrl = d.url }
+            setCompany(c0.id, hint: indexHint) { $0.ats = d.ats; $0.atsUrl = d.url }
         }
         guard let reader = readers[ats] else { status("unsupported", "uses a careers system this app can't read yet", 0); return }
         let name = c0.name
@@ -309,7 +319,7 @@ public final class Scanner: @unchecked Sendable {
         } catch let e as HTTPError where [400, 404, 422].contains(e.code) {
             if Task.isCancelled { return }
             status("error", "the saved hiring-system link doesn't work any more — paste a new one", 0)
-            setCompany(c0.id) { $0.ats = "" }   // detect again next time
+            setCompany(c0.id, hint: indexHint) { $0.ats = "" }   // detect again next time
             return
         } catch is TimeoutError {
             if Task.isCancelled { return }
@@ -350,7 +360,8 @@ public final class Scanner: @unchecked Sendable {
             return
         }
         guard !Task.isCancelled else { return }
-        lock.withLock { observedBoardIDs.formUnion(items.map { $0.raw.id }) }
+        let observedIDs = items.map { $0.raw.id }
+        lock.withLock { observedBoardIDs.formUnion(observedIDs) }
         let saved = Set(store.companies.map { $0.name.lowercased() })
         // Evaluate first (cheap), then trace the survivors to the employer's own page (one page load each).
         var keep: [(BoardJob, Job)] = []
@@ -727,17 +738,20 @@ func canRecoverBoardJob(_ job: Job, issues: [String: String], observed: Set<Stri
 /// Rank after combining live and retained results, with a stable tie-breaker.
 func rankedSearchResults(_ jobs: [Job]) -> [Job] {
     let order = Dictionary(uniqueKeysWithValues: Categories.all.enumerated().map { ($1, $0) })
-    return jobs.sorted { a, b in
-        let cachedA = a.note.contains(cachedBoardNote), cachedB = b.note.contains(cachedBoardNote)
-        if cachedA != cachedB { return !cachedA }
-        if a.stars != b.stars { return a.stars > b.stars }
-        let categoryA = order[a.category] ?? 99, categoryB = order[b.category] ?? 99
-        if categoryA != categoryB { return categoryA < categoryB }
-        let dateA = a.posted ?? a.firstSeen ?? .distantPast
-        let dateB = b.posted ?? b.firstSeen ?? .distantPast
-        if dateA != dateB { return dateA > dateB }
-        return a.id < b.id
+    guard jobs.count > 1 else { return jobs }
+    // Compute expensive keys once per job, not on every sort comparison.
+    let keys = jobs.map { job in
+        (cached: job.note.contains(cachedBoardNote), stars: job.stars,
+         category: order[job.category] ?? 99, date: job.posted ?? job.firstSeen ?? .distantPast)
     }
+    return jobs.indices.sorted { i, j in
+        let a = keys[i], b = keys[j]
+        if a.cached != b.cached { return !a.cached }
+        if a.stars != b.stars { return a.stars > b.stars }
+        if a.category != b.category { return a.category < b.category }
+        if a.date != b.date { return a.date > b.date }
+        return jobs[i].id < jobs[j].id
+    }.map { jobs[$0] }
 }
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
@@ -792,12 +806,19 @@ func searchKey(_ s: Settings) -> String {
 /// `f(0) … f(n-1)` spread over every processor core, results in order. For processor-heavy work like
 /// checking postings; small batches just run in place.
 public func onAllCores<T>(_ n: Int, _ f: (Int) -> T) -> [T] {
-    if n < 8 { return (0..<n).map(f) }
+    guard n > 0 else { return [] }
+    let cores = ProcessInfo.processInfo.activeProcessorCount
+    if n < 24 || cores < 2 { return (0..<n).map(f) }
+    // Bound dispatch overhead while retaining enough chunks to balance uneven
+    // posting complexity. Each output index is written exactly once.
+    let chunks = min(n, cores * 4)
     var out = [T?](repeating: nil, count: n)
     out.withUnsafeMutableBufferPointer { buf in
         let slots = buf
         withoutActuallyEscaping(f) { f in
-            DispatchQueue.concurrentPerform(iterations: n) { i in slots[i] = f(i) }   // each index is written by one thread only
+            DispatchQueue.concurrentPerform(iterations: chunks) { chunk in
+                for i in stride(from: chunk, to: n, by: chunks) { slots[i] = f(i) }
+            }
         }
     }
     return out.map { $0! }

@@ -56,8 +56,14 @@ extension AppModel {
             job.scope = scope
             return job
         }.filter { [self] j in
-            if !blocked.isEmpty && blocked.contains(where: { j.company.lowercased().contains($0) }) { return false }
-            if !must.isEmpty && !must.contains(where: { j.title.lowercased().contains($0) }) { return false }
+            if !blocked.isEmpty {
+                let company = j.company.lowercased()
+                if blocked.contains(where: { company.contains($0) }) { return false }
+            }
+            if !must.isEmpty {
+                let title = j.title.lowercased()
+                if !must.contains(where: { title.contains($0) }) { return false }
+            }
             if s.onlyUSWide && j.scope != "US-wide" { return false }
             if s.maxApplyMinutes > 0 && j.applyMins > s.maxApplyMinutes { return false }
             if !types.isEmpty && !j.jobType.isEmpty && !types.contains(j.jobType) { return false }
@@ -142,6 +148,8 @@ extension AppModel {
         if s.collapseRepeats {
             var seen: [String: String] = [:]   // key -> id of the kept job
             var kept: [Job] = []
+            seen.reserveCapacity(list.count)
+            kept.reserveCapacity(list.count)
             for j in list {
                 let key = j.company.lowercased() + "|" + j.title.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " } + j.workLocationKey
                 if let keepID = seen[key] { repeats[keepID, default: 0] += 1 } else { seen[key] = j.id; kept.append(j) }

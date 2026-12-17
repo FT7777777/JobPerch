@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.75 — Dec 16, 2026
+- Batch CPU-heavy posting evaluation into bounded chunks instead of dispatching one iteration per posting; preserve result order.
+- Use verified employer index hints to avoid repeated linear lookups while updating search status; fall back to an ID lookup if the company list changes.
+- Precompute ranking keys once per result, shorten board observation lock work, and avoid repeated lowercase conversions and allocations during list filtering.
+- Add regression coverage for ordered and optional-valued parallel processing. Native validation and measured speedup pending.
+
 ## 2.5.74 — Dec 16, 2026
 - Recover explicit overlapping job roles when the first legacy category is not selected, without broad generic-title fallback or new fallback for licensed/specialized occupations.
 - Add common contact-center, customer support and records/document-processing title aliases and query terms.
