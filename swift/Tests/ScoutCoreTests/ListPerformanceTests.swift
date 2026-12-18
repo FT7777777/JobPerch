@@ -45,6 +45,21 @@ final class ListPerformanceTests: XCTestCase {
         XCTAssertEqual(expandedExamined, jobs.count)
     }
 
+    func testSuggestionsPreferWordStartsOverMidwordMatches() {
+        let jobs = [
+            Job(id: "exact", title: "Support", company: "Café"),
+            Job(id: "prefix", title: "Support Agent", company: "Café Group"),
+            Job(id: "word", title: "Senior Support Rep", company: "Metro Café"),
+            Job(id: "mid", title: "A-TechSupport", company: "A-Tecafé"),
+            Job(id: "divider", title: "Vice-President/Support", company: "West-Café")
+        ]
+        let index = JobSuggestionIndex(jobs: jobs)
+        XCTAssertEqual(index.matches(" support ", limit: 3).titles,
+                       ["Support Agent", "Senior Support Rep", "Vice-President/Support"])
+        XCTAssertEqual(index.matches("CAFE", limit: 4).companies,
+                       ["Café Group", "Metro Café", "West-Café", "A-Tecafé"])
+    }
+
     func testSuggestionIndexMatchesOriginalOrdering() {
         let jobs = (0..<100).map { i in Job(id: "\(i)", title: "Support \(i % 17)", company: "Acme \(i % 9)") }
         let index = JobSuggestionIndex(jobs: jobs)

@@ -104,6 +104,7 @@ public enum SnapshotChange: String, CaseIterable, Sendable {
     case added = "Added"
     case removed = "Missing from this search"
     case updated = "Changed details"
+    case unchanged = "Unchanged"
     case retained = "In both searches"
 }
 
@@ -115,6 +116,7 @@ public struct SnapshotComparisonCounts: Equatable, Sendable {
         case .added: return added
         case .removed: return removed
         case .updated: return updated
+        case .unchanged: return retained - updated
         case .retained: return retained
         }
     }
@@ -223,11 +225,11 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         case .retained:
             let ids = Set(earlier.jobs.lazy.map(\.id))
             return uniqueJobs.filter { ids.contains($0.id) }
-        case .updated:
-            let prior = Dictionary(earlier.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        case .updated, .unchanged:
+            let prior = Dictionary(earlier.jobs.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return uniqueJobs.filter { job in
                 guard let old = prior[job.id] else { return false }
-                return Self.detailsChanged(from: old, to: job)
+                return Self.detailsChanged(from: old, to: job) == (change == .updated)
             }
         }
     }
@@ -300,7 +302,7 @@ public struct SearchResultsActions: View {
     let visible: [Job]?
     let query: String
     let onSave: () -> Void
-    let onExport: () -> Void
+    let onExport: (Bool) -> Void
     @State private var naming = false
     @State private var name = ""
     @State private var pending: [Job] = []
@@ -314,7 +316,7 @@ public struct SearchResultsActions: View {
     @State private var saving = false
     @State private var exportName = "JobPerch-results"
     public init(directory: URL, all: [Job], visible: [Job]?, query: String = "",
-                onSave: @escaping () -> Void = {}, onExport: @escaping () -> Void = {}) {
+                onSave: @escaping () -> Void = {}, onExport: @escaping (Bool) -> Void = { _ in }) {
         self.directory = directory
         self.all = all
         self.visible = visible
@@ -360,7 +362,7 @@ public struct SearchResultsActions: View {
         .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory, onExport: onExport) }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
             switch result {
-            case .success: onExport()
+            case .success: onExport(false)
             case .failure(let error): notify(error.localizedDescription)
             }
             exportDocument = nil
@@ -406,7 +408,7 @@ public struct SearchResultsActions: View {
 
 private struct SavedSearchArchiveView: View {
     let directory: URL
-    let onExport: () -> Void
+    let onExport: (Bool) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var snapshots: [SavedSearchSnapshot] = []
     @State private var error = ""
@@ -602,7 +604,7 @@ private struct SavedSearchArchiveView: View {
 private struct SavedSearchDetail: View {
     let snapshot: SavedSearchSnapshot
     let earlier: [SavedSearchSnapshot]
-    let onExport: () -> Void
+    let onExport: (Bool) -> Void
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
@@ -629,6 +631,7 @@ private struct SavedSearchDetail: View {
     @State private var document: ResultExportDocument?
     @State private var type: UTType = .commaSeparatedText
     @State private var exporting = false
+    @State private var exportingComparison = false
     @State private var preparing = false
     @State private var exportName = ""
     @State private var error = ""
@@ -744,7 +747,7 @@ private struct SavedSearchDetail: View {
                     Button("JSON") { prepare(.json, jobs: snapshot.jobs) }
                     Button("Plain text") { prepare(.plainText, jobs: snapshot.jobs) }
                 }
-                Menu("Filtered jobs") {
+                Menu(baseline == nil ? "Filtered jobs" : "Comparison results") {
                     Button("CSV") { prepare(.commaSeparatedText, jobs: jobs, filtered: true) }
                     Button("JSON") { prepare(.json, jobs: jobs, filtered: true) }
                     Button("Plain text") { prepare(.plainText, jobs: jobs, filtered: true) }
@@ -753,10 +756,11 @@ private struct SavedSearchDetail: View {
         }
         .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: exportName) { result in
             switch result {
-            case .success: onExport()
+            case .success: onExport(exportingComparison)
             case .failure(let failure): error = failure.localizedDescription
             }
             document = nil
+            exportingComparison = false
         }
     }
     private func prepare(_ format: UTType, jobs: [Job], filtered: Bool = false) {
@@ -764,7 +768,8 @@ private struct SavedSearchDetail: View {
         preparing = true
         let csv = format == .commaSeparatedText
         let plain = format == .plainText
-        let suffix = filtered ? (baseline == nil ? "filtered" : change.rawValue) : "all"
+        let isComparison = filtered && baseline != nil
+        let suffix = filtered ? (isComparison ? change.rawValue : "filtered") : "all"
         let name = SearchResultExport.filename(snapshot.name + " " + suffix, date: snapshot.savedAt)
         Task {
             defer { preparing = false }
@@ -777,6 +782,7 @@ private struct SavedSearchDetail: View {
                 type = format
                 exportName = name
                 document = ResultExportDocument(data: data)
+                exportingComparison = isComparison
                 exporting = true
             } catch { self.error = error.localizedDescription }
         }

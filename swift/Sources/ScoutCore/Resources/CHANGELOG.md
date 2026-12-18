@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.135 — Dec 17, 2026
+- Make job-title and employer suggestions faster for common prefixes, and prioritize matches at the start of a word over matches inside a word.
+- Search this tab’s back and forward pages by title or domain on Mac, iPhone and iPad without searching URL paths, query parameters or fragments.
+- Show unchanged jobs separately from all jobs in both saved searches, label filtered comparison exports more clearly, and award three new badges for completed comparison exports.
+
 ## 2.5.134 — Dec 17, 2026
 - Reuse the current shortlist when you refine straightforward job filters, and avoid reserving memory for every listing on selective searches. Queries that may broaden results scan the full list again.
 - Quick comparisons prefer an earlier saved search with the same name. The comparison picker shows counts before filters.
