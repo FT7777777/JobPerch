@@ -42,7 +42,7 @@ jobs:
         working-directory: swift
         run: |
           bash scripts/bundle.sh
-          lipo -verify_arch arm64 x86_64 "dist/JobPerch.app/Contents/MacOS/WFHScout"
+          lipo "dist/JobPerch.app/Contents/MacOS/WFHScout" -verify_arch arm64 x86_64
       - name: Check the app window
         working-directory: swift
         env:
