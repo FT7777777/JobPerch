@@ -5,9 +5,18 @@ import XCTest
 final class BrowserDiagnosticsTests: XCTestCase {
     func testHTTPProblems() {
         for status in [200, 204, 302, 304] { XCTAssertNil(browserHTTPProblem(status)) }
-        for status in [401, 403, 404, 410, 429, 500, 503] {
+        for status in [401, 403, 404, 408, 410, 429, 500, 503, 504] {
             XCTAssertTrue(browserHTTPProblem(status)?.contains(String(status)) == true)
         }
+    }
+
+    func testHTTPFailuresDistinguishMissingPagesFromTemporaryErrors() {
+        XCTAssertTrue(browserHTTPProblem(404)?.contains("couldn’t find") == true)
+        XCTAssertTrue(browserHTTPProblem(410)?.contains("page was removed") == true)
+        XCTAssertTrue(browserHTTPProblem(408)?.contains("opening the page again") == true)
+        XCTAssertTrue(browserHTTPProblem(503)?.contains("temporarily unavailable") == true)
+        XCTAssertTrue(browserHTTPProblem(504)?.contains("Try again later") == true)
+        XCTAssertFalse(browserHTTPProblem(404)?.contains("page was removed") == true)
     }
 
     func testNavigationFailuresNeverExposeUnderlyingDescriptionOrURL() {
