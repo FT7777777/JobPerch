@@ -101,7 +101,7 @@ Pay requirements are configurable. Location checks, employer verification, scam 
 
 ## Development
 
-Search detail cache maintenance removes expired pages and aims to keep the cache within 128 MiB. Local browser suggestions prioritize pinned bookmarks, then exact and prefix matches. Follow-up and interview preparation contribute to three new achievement tiers.
+Search detail cache maintenance removes expired pages and aims to keep the cache within 128 MiB. Local browser suggestions prioritize pinned bookmarks, then exact and prefix matches; history drops future-dated or unsafe stored addresses. Job-title and employer suggestions prioritize prefixes and ignore accents on all three platforms. CSV and text exports construct output incrementally, and saved-search comparisons count each listing ID once. Follow-up, interview preparation and organized application records contribute to new achievement tiers.
 
 The [shared Swift package](swift/Sources/ScoutCore) powers search, alerts, résumé matching, saved results and achievements. The [Mac interface](swift/Sources/WFHScout) and [universal mobile target](mobile) use SwiftUI.
 

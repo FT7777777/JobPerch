@@ -790,6 +790,7 @@ private struct JobsPage: View {
     @State private var minimum = 0
     @State private var rows: [JobResultIndex.Row] = []
     @State private var index: JobResultIndex?
+    @State private var suggestionIndex: JobSuggestionIndex?
     @State private var published: Request?
     @State private var lastFilteredQuery = ""
     @State private var indexedRevision = -1
@@ -823,7 +824,10 @@ private struct JobsPage: View {
                 case .applied: source = model.state.tracker.values.sorted { $0.applied > $1.applied }.map(\.job)
                 default: source = history?.jobs ?? model.results
                 }
+                let suggestions = await Task.detached(priority: .userInitiated) { JobSuggestionIndex(jobs: source) }.value
+                try Task.checkCancellation()
                 index = JobResultIndex(source, profile: model.state.resumeProfile)
+                suggestionIndex = suggestions
                 indexedRevision = request.revision
             }
             guard let index else { return }
@@ -956,6 +960,17 @@ private struct JobsPage: View {
         }
         .modifier(PullToSearch(enabled: history == nil && section == .jobs && model.state.settings.pullSearchSensitivity != .off))
         .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
+        .searchSuggestions {
+            if let suggestionIndex, indexedRevision == request.revision {
+                let suggestions = suggestionIndex.matches(query)
+                ForEach(suggestions.companies, id: \.self) { company in
+                    Label(company, systemImage: "building.2").searchCompletion(company)
+                }
+                ForEach(suggestions.titles, id: \.self) { title in
+                    Label(title, systemImage: "briefcase").searchCompletion(title)
+                }
+            }
+        }
         }
         }
         .task(id: request) { await update(request) }

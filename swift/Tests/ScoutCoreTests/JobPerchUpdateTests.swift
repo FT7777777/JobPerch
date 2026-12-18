@@ -449,3 +449,47 @@ extension JobPerchUpdateTests {
         XCTAssertTrue(searchBadges([badge], query: "applying interview").isEmpty)
     }
 }
+
+extension JobPerchUpdateTests {
+    func testSuggestionsPreferPrefixesAndFoldAccents() {
+        let jobs = [
+            Job(id: "1", title: "Associate Café Specialist", company: "A Café"),
+            Job(id: "2", title: "Café Assistant", company: "Café Group")
+        ]
+        let index = JobSuggestionIndex(jobs: jobs)
+        XCTAssertEqual(index.matches("cafe", limit: 1).titles, ["Café Assistant"])
+        XCTAssertEqual(index.matches("cafe", limit: 1).companies, ["Café Group"])
+    }
+
+    func testArchiveComparisonCountsUniqueIDs() {
+        let old = Job(id: "old", title: "Agent", company: "Example")
+        let shared = Job(id: "same", title: "Support", company: "Example")
+        var changed = shared
+        changed.title = "Senior Support"
+        let fresh = Job(id: "new", title: "Claims", company: "Example")
+        let before = SavedSearchSnapshot(name: "Before", jobs: [old, old, shared])
+        let after = SavedSearchSnapshot(name: "After", jobs: [changed, changed, fresh, fresh])
+        let counts = after.comparisonCounts(since: before)
+        XCTAssertEqual(counts.added, 1)
+        XCTAssertEqual(counts.removed, 1)
+        XCTAssertEqual(counts.updated, 1)
+        XCTAssertEqual(counts.retained, 1)
+        for type in SnapshotChange.allCases {
+            XCTAssertEqual(after.compare(type, since: before).count, 1)
+        }
+    }
+
+    func testHistoryMaintenanceRejectsFutureAndUnsafeEntries() throws {
+        let now = Date()
+        let address = "https://example.com/jobs"
+        let entries = [
+            BrowserHistoryEntry(url: address, visited: now.addingTimeInterval(-60)),
+            BrowserHistoryEntry(url: address, visited: now.addingTimeInterval(-120)),
+            BrowserHistoryEntry(url: "https://example.com/login", visited: now),
+            BrowserHistoryEntry(url: "https://example.com/future", visited: now.addingTimeInterval(60))
+        ]
+        let visit = try XCTUnwrap(URL(string: "https://other.example.com/careers"))
+        let updated = updatedBrowserHistory(entries, visit: visit, now: now)
+        XCTAssertEqual(updated.map(\.url), [visit.absoluteString, address])
+    }
+}

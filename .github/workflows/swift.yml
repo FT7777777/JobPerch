@@ -4,7 +4,7 @@ name: Swift app
 # Explicit version bumps on main publish automatically; ordinary commits do not trigger a release.
 on:
   push:
-    branches: [main]
+    branches: [main, 'validation/**']
     paths: [swift/Sources/ScoutCore/Version.swift]
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 env:
-  PUBLISH_MODE: ${{ github.event_name == 'push' && 'release' || inputs.publish || 'no' }}
+  PUBLISH_MODE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || inputs.publish || 'no' }}
 
 jobs:
   build_intel:

@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.127 — Dec 17, 2026
+- Rank employer and title autocomplete prefixes first and match accented names without requiring accent input; add shared autocomplete on iPhone and iPad.
+- Build CSV and text exports incrementally to avoid keeping a second full copy of the exported strings in memory.
+- Count unique listing IDs in archive comparisons; distinguish filtered comparison exports by filename and prevent overlapping exports.
+- Drop unsafe and future-dated browser history entries, preserve newest visits and deduplicate older rows.
+- Add three organized preparation achievement tiers and regression tests. Native validation pending.
+
 ## 2.5.126 — Dec 17, 2026
 - Remove expired and oldest search detail cache entries toward a 128 MiB budget; run maintenance off the UI thread after scans on all platforms. Skip sorting already-prioritized scan candidates.
 - Rename large saved-search archives asynchronously and keep management actions disabled while the rename completes.

@@ -28,8 +28,16 @@ public func updatedBrowserHistory(_ entries: [BrowserHistoryEntry], visit: URL,
                                   now: Date = Date(), limit: Int = 300) -> [BrowserHistoryEntry] {
     guard let address = browserHistoryAddress(visit) else { return entries }
     let cutoff = now.addingTimeInterval(-90 * 86_400)
-    let older = entries.filter { $0.url != address && $0.visited >= cutoff }
-    return Array(([BrowserHistoryEntry(url: address, visited: now)] + older).prefix(max(0, limit)))
+    guard limit > 0 else { return [] }
+    var seen: Set<String> = [address]
+    var result = [BrowserHistoryEntry(url: address, visited: now)]
+    for entry in entries.sorted(by: { $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited }) {
+        guard result.count < limit else { break }
+        guard entry.visited >= cutoff, entry.visited <= now, let url = URL(string: entry.url),
+              browserHistoryAddress(url) == entry.url, seen.insert(entry.url).inserted else { continue }
+        result.append(entry)
+    }
+    return result
 }
 
  
@@ -57,7 +65,7 @@ public enum BrowserHistoryPeriod: String, CaseIterable, Identifiable, Sendable {
     public func contains(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> Bool {
         let start: Date
         switch self {
-        case .all: return true
+        case .all: return date <= now
         case .today: start = calendar.startOfDay(for: now)
         case .week: start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
         case .month: start = calendar.date(byAdding: .day, value: -29, to: calendar.startOfDay(for: now)) ?? now
@@ -77,7 +85,8 @@ public func groupedBrowserHistory(_ entries: [BrowserHistoryEntry], query: Strin
                                   now: Date = Date(), calendar: Calendar = .current) -> [BrowserHistoryDay] {
     let filtered = matchingBrowserHistory(entries, query: query).filter {
         $0.visited >= now.addingTimeInterval(-90 * 86_400) &&
-        period.contains($0.visited, now: now, calendar: calendar)
+        period.contains($0.visited, now: now, calendar: calendar) &&
+        URL(string: $0.url).map { browserHistoryAddress($0) == $0.absoluteString } == true
     }
     let groups = Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.visited) }
     return groups.keys.sorted(by: >).map { day in

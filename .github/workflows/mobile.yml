@@ -1,7 +1,7 @@
 name: JobPerch mobile
 on:
   push:
-    branches: [main]
+    branches: [main, 'validation/**']
     paths: ['mobile/**', 'swift/Package.swift', 'swift/Sources/ScoutCore/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
 permissions:
