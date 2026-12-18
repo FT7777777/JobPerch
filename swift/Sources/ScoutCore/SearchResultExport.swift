@@ -228,7 +228,7 @@ public enum SavedSearchArchive {
     public static func rename(_ snapshot: SavedSearchSnapshot, to name: String, in directory: URL) throws -> SavedSearchSnapshot {
         var updated = snapshot
         let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty else { return snapshot }
+        guard !cleaned.isEmpty, cleaned != snapshot.name else { return snapshot }
         updated.name = cleaned
         try save(updated, in: directory)
         return updated
@@ -346,6 +346,7 @@ private struct SavedSearchArchiveView: View {
     @State private var query = ""
     @State private var largestFirst = false
     @State private var pinnedOnly = false
+    @State private var recentDays = 0
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
     @State private var loading = true
     @State private var managing = false
@@ -358,8 +359,10 @@ private struct SavedSearchArchiveView: View {
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
         let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
             (!pinnedOnly || ids.contains(item.id)) &&
+                (cutoff.map { item.savedAt >= $0 } ?? true) &&
                 terms.allSatisfy { item.name.localizedCaseInsensitiveContains($0) }
         }
         return matches.sorted { a, b in
@@ -384,12 +387,18 @@ private struct SavedSearchArchiveView: View {
                         Menu {
                             Toggle("Pinned only", isOn: $pinnedOnly)
                             Toggle("Largest searches first", isOn: $largestFirst)
+                            Picker("Saved within", selection: $recentDays) {
+                                Text("Any time").tag(0)
+                                Text("Last 7 days").tag(7)
+                                Text("Last 30 days").tag(30)
+                                Text("Last 90 days").tag(90)
+                            }
                         } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
                     if rows.isEmpty {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; pinnedOnly = false }
+                        Button("Clear search and filters") { query = ""; pinnedOnly = false; recentDays = 0; largestFirst = false }
                     }
                 }
                 ForEach(rows) { snapshot in

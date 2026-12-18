@@ -17,14 +17,14 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 | Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |
 | Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, ranked local address suggestions, cleaned history, editable per-job drafts and shared cover notes implemented. Optional WebKit controls include Find, zoom, loading progress, parameter-free link copying, host changes, private sessions, tracker blocking and website data removal. Multiple windows, file downloads and session restoration remain |
 | Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Job alert editing and scan completion notifications implemented. Scheduled reminders remain |
-| Full settings, data backup/restore, accessibility and customization | Start page, theme, accent and job cards implemented. Backup, restore and additional preferences remain |
+| Full settings, data backup/restore, accessibility and customization | Start page, theme, accent and job cards implemented. Mac-compatible main data store backup and restore implemented; saved archive and browser data backup and additional preferences remain |
 | Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
 
 Before paying for distribution, require successful current Mac and mobile CI, essential parity implementation, a stable bundle identifier and a documented device-test plan. Physical-device testing and signing remain separate.
 
 ## Where to find features
 
-Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bottom sidebar button. Saved contains job alerts and the application queue. Settings contains browser preferences and the résumé profile. Jobs keeps search, save, export and filter actions in two compact rows. Swipe to hide or restore. Use Filters for favorites, saved or hidden jobs. Today shows a shared achievement goal card. Search preferences include completion notifications and sound.
+Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bottom sidebar button. Saved contains job alerts and the application queue. Settings contains browser preferences and the résumé profile. Jobs keeps search, save, export and filter actions in two compact rows. Swipe to hide or restore. Use Filters for favorites, saved or hidden jobs. Today shows a shared achievement goal card. New achievements show a dismissible in-app banner. Settings includes local JSON export and confirmed restore for the main data store. Search preferences include completion notifications and sound.
 
 ## Device checks before distribution
 

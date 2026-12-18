@@ -78,7 +78,7 @@ Open listings inside JobPerch or in your external browser. Use the checklist to 
 
 On iPhone and iPad, go to **Settings → Application browser and history → Use JobPerch browser controls** for zoom, Find on Page, page-load progress, parameter-free link copying, site change notices, bookmarks and optional tracker blocking. Normal JobPerch web views use their own website data. Clear that data in the same settings screen. Long-press an application link for a private session with temporary website data and no entry in launch history. The default mobile browser is still the Safari view.
 
-Mac also supports scheduled searches, multiple open application windows, downloads and data backups. Mobile searches run in the foreground. Data stays separate across devices. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
+Mac also supports scheduled searches, multiple open application windows and downloads. Mobile searches run in the foreground. Data stays separate across devices. Mobile Settings now includes Mac-compatible JSON backup and restore for the main data store, with a local safety copy before restore. Saved search archive files and browser data are not included. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
 
 ## Privacy and listing quality
 
@@ -101,7 +101,7 @@ Pay requirements are configurable. Location checks, employer verification, scam 
 
 ## Development
 
-Search detail cache maintenance removes expired pages and aims to keep the cache within 128 MiB. Local browser suggestions prioritize pinned bookmarks, then exact and prefix matches; history drops future-dated or unsafe stored addresses. Job-title and employer suggestions prioritize prefixes and ignore accents on all three platforms. CSV and text exports construct output incrementally, and saved-search comparisons count each listing ID once. Follow-up, interview preparation and organized application records contribute to new achievement tiers.
+Search detail cache maintenance removes expired pages and aims to keep the cache within 128 MiB. Local browser suggestions prioritize pinned bookmarks, then exact and prefix matches; history drops future-dated or unsafe stored addresses. Job-title and employer suggestions prioritize prefixes and ignore accents on all three platforms. Blank result searches skip unnecessary matching. Filter the saved-search archive by age, or pin searches to the top. Mobile shows dismissible in-app achievement notifications. CSV and text exports construct output incrementally, and saved-search comparisons count each listing ID once. Follow-up, interview preparation and organized application records contribute to new achievement tiers.
 
 The [shared Swift package](swift/Sources/ScoutCore) powers search, alerts, résumé matching, saved results and achievements. The [Mac interface](swift/Sources/WFHScout) and [universal mobile target](mobile) use SwiftUI.
 

@@ -13,13 +13,22 @@ struct JobPerchMobile: App {
         WindowGroup {
             MobileHome().environment(model)
                 .overlay(alignment: .top) {
-                    if let message = model.completionMessage {
-                        Button { model.completionMessage = nil } label: {
-                            Label(message, systemImage: "checkmark.circle.fill")
-                                .font(.subheadline.bold()).padding(12)
-                                .background(.regularMaterial, in: Capsule())
-                        }.padding(.top, 8).accessibilityHint("Dismiss search summary")
-                    }
+                    VStack(spacing: 6) {
+                        if let message = model.completionMessage {
+                            Button { model.completionMessage = nil } label: {
+                                Label(message, systemImage: "checkmark.circle.fill")
+                                    .font(.subheadline.bold()).padding(12)
+                                    .background(.regularMaterial, in: Capsule())
+                            }.accessibilityHint("Dismiss search summary")
+                        }
+                        if let message = model.achievementMessage {
+                            Button { model.achievementMessage = nil } label: {
+                                Label(message, systemImage: "trophy.fill")
+                                    .font(.subheadline.bold()).padding(12)
+                                    .background(.regularMaterial, in: Capsule())
+                            }.accessibilityHint("Dismiss achievement notification")
+                        }
+                    }.padding(.top, 8)
                 }
                 .onChange(of: phase) { _, next in
                     if next == .background { model.store.persist() }
@@ -35,6 +44,9 @@ final class MobileModel {
     var alertMatches: AlertMatches?
     private var alertTask: Task<Void, Never>?
     var completionMessage: String?
+    var achievementMessage: String?
+    var dataBusy = false
+    @ObservationIgnored private var achievementTask: Task<Void, Never>?
     private var permission: Task<Bool, Never>?
     let scanner: ScoutCore.Scanner
     var progress = ScanProgress()
@@ -72,12 +84,12 @@ final class MobileModel {
                 if self.progress != next { self.progress = next }
             }
         }
-        refresh()
+        refresh(announceAchievements: false)
         let cache = data.dir.appendingPathComponent("cache")
         Task.detached(priority: .utility) { Net.pruneCache(in: cache) }
     }
 
-    func refresh(reloadResults: Bool = true) {
+    func refresh(reloadResults: Bool = true, announceAchievements: Bool = true) {
         var snapshot = store.state
         let computed = computeStats(snapshot)
         stats = computed
@@ -85,6 +97,14 @@ final class MobileModel {
         if !earned.fresh.isEmpty {
             store.write { _, s, _ in s.unlocked = snapshot.unlocked }
             store.persistSoon()
+            if announceAchievements, let first = earned.fresh.first {
+                achievementTask?.cancel()
+                let count = earned.fresh.count
+                achievementMessage = count == 1 ? "Achievement earned: " + first.name : "\(count) achievements earned"
+                achievementTask = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(5)); self?.achievementMessage = nil } catch {}
+                }
+            }
         }
         badges = earned.all
         let profileChanged = state.resumeProfile != snapshot.resumeProfile
@@ -123,9 +143,38 @@ final class MobileModel {
     }
 
     func change(_ edit: (inout AppState) -> Void) {
+        guard !dataBusy else { return }
         store.write { _, state, _ in edit(&state) }
         store.persistSoon()
         refresh(reloadResults: false)
+    }
+
+    func makeBackup() async throws -> Data {
+        guard !dataBusy, !scanner.progress.running else { throw CocoaError(.fileWriteUnknown) }
+        dataBusy = true
+        defer { dataBusy = false }
+        let store = self.store
+        guard let data = await Task.detached(priority: .utility, operation: { store.backup() }).value else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        return data
+    }
+
+    func restoreBackup(from url: URL) async throws {
+        guard !dataBusy, !scanner.progress.running else { throw CocoaError(.fileReadUnknown) }
+        dataBusy = true
+        defer { dataBusy = false }
+        let store = self.store
+        try await Task.detached(priority: .utility) {
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            try store.restore(Data(contentsOf: url, options: .mappedIfSafe))
+        }.value
+        comparison = []
+        achievementTask?.cancel()
+        achievementMessage = nil
+        completionMessage = nil
+        refresh(announceAchievements: false)
     }
 
     private func announce(_ summary: SearchSummary) async {
@@ -143,7 +192,7 @@ final class MobileModel {
     }
 
     func search(_ settings: ScoutCore.Settings) {
-        guard !progress.running, !scanner.progress.running else { return }
+        guard !dataBusy, !progress.running, !scanner.progress.running else { return }
         Home.set(settings.homeState)
         store.write { _, state, _ in
             state.settings = settings
@@ -165,7 +214,7 @@ final class MobileModel {
     }
 
     func setCompanyEnabled(_ id: String, enabled: Bool) {
-        guard !progress.running else { return }
+        guard !dataBusy, !progress.running else { return }
         store.write { companies, _, _ in
             if let index = companies.firstIndex(where: { $0.id == id }) { companies[index].enabled = enabled }
         }
@@ -174,7 +223,7 @@ final class MobileModel {
     }
 
     func addEmployer(name: String, url: String) -> Bool {
-        guard !progress.running else { return false }
+        guard !dataBusy, !progress.running else { return false }
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanURL = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty, let parts = URLComponents(string: cleanURL),
@@ -1466,6 +1515,7 @@ private struct ProfilePage: View {
                 }
             }
             NavigationLink("Application browser and history") { MobileBrowserPreferences() }
+            NavigationLink("Data backup and restore") { MobileBackupPage() }
             if let profile = model.state.resumeProfile {
                 Section("Current match profile") {
                     Text(profile.categories.joined(separator: " · "))
@@ -1500,6 +1550,80 @@ private struct ProfilePage: View {
             }
             Text("JobPerch \(AppInfo.version)")
         }.navigationTitle("Settings")
+    }
+}
+
+private struct MobileBackupPage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var document: BackupDocument?
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var pending: URL?
+    @State private var confirming = false
+    @State private var message = ""
+
+    private struct BackupDocument: FileDocument {
+        static var readableContentTypes: [UTType] { [.json] }
+        let data: Data
+        init(data: Data) { self.data = data }
+        init(configuration: ReadConfiguration) throws {
+            guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+            self.data = data
+        }
+        func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+            FileWrapper(regularFileWithContents: data)
+        }
+    }
+
+    var body: some View {
+        Form {
+            Section("JobPerch data") {
+                Text("Back up your settings, saved jobs, application tracker, résumé profile, achievements, employer list and search history in a Mac-compatible file. Manually saved search archives and browser data are separate.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button("Export backup", systemImage: "square.and.arrow.up") {
+                    Task {
+                        do {
+                            document = BackupDocument(data: try await model.makeBackup())
+                            exporting = true
+                        } catch { message = error.localizedDescription }
+                    }
+                }
+                Button("Restore from backup", systemImage: "square.and.arrow.down") { importing = true }
+                if model.dataBusy { ProgressView("Working…") }
+                if model.progress.running { Text("Finish or stop the search before managing backups.").font(.footnote) }
+                if !message.isEmpty { Text(message).font(.footnote) }
+            }.disabled(model.dataBusy || model.progress.running || exporting || confirming)
+            Section("Privacy") {
+                Text("The JSON file may contain personal details and application notes. It is not encrypted; store it somewhere private. Restore replaces the included data and retains a safety copy on your device.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Backup and restore")
+        .fileExporter(isPresented: $exporting, document: document, contentType: .json,
+                      defaultFilename: SearchResultExport.filename("JobPerch-backup")) { result in
+            switch result {
+            case .success: message = "Backup exported."
+            case .failure(let error): message = error.localizedDescription
+            }
+            document = nil
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            switch result {
+            case .success(let url): pending = url; confirming = true
+            case .failure(let error): message = error.localizedDescription
+            }
+        }
+        .confirmationDialog("Replace JobPerch data?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Restore backup", role: .destructive) {
+                guard let url = pending else { return }
+                pending = nil
+                Task {
+                    do { try await model.restoreBackup(from: url); message = "Backup restored." }
+                    catch { message = error.localizedDescription }
+                }
+            }
+            Button("Cancel", role: .cancel) { pending = nil }
+        } message: { Text("Your current included data will be backed up first. Only restore a trusted JobPerch file.") }
     }
 }
 
