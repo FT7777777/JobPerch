@@ -316,6 +316,7 @@ extension PerchParityTests {
         }
         XCTAssertEqual(badge("comparisonexport-3").goalActionPage, .jobs)
         XCTAssertEqual(badge("checks-5").goalActionPage, .check)
+        XCTAssertEqual(badge("carefulresearch-3").goalActionPage, .check)
         XCTAssertEqual(badge("interviewnotes-2").goalActionPage, .applied)
         XCTAssertNil(badge("checks-5", earned: true).goalActionPage)
         XCTAssertNil(badge("unknown-1").goalActionPage)

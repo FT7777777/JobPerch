@@ -66,4 +66,6 @@ This development build has device-local storage, multi-state job searches, share
 
 Shared result filters include `has:education` and `has:location`; the archive can show only snapshots containing jobs new when saved. Achievement lists include Not started. Job-title and employer suggestions collapse spelling variants that differ only by case, accents or surrounding whitespace.
 
-Shared search shortcuts can be edited in place. The hourly-pay estimate and supported application address flags, decoded path ranking in browser suggestions, and three archive insight badges are available on both mobile device families.
+Shared search shortcuts can be edited in place. The hourly-pay estimate and supported application address flags, decoded path ranking in browser suggestions, and four archive insight badges are available on both mobile device families.
+
+Shared result shortcuts now include recorded state coverage and captured requirements. Archives can sort by jobs new when saved, and browser bookmark edits retain the pinned entry when older data contains duplicates. Device testing remains separate from simulator build validation.

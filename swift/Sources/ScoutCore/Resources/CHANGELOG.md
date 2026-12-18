@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.155 — Dec 18, 2026
+- Add `has:stateeligibility` for recorded US state coverage and `has:requirements` for captured skills, education, experience, schedule or setup requirements, plus two result shortcuts. Recorded coverage is not independent verification of employer eligibility.
+- Build autocomplete suggestions without temporary arrays of job titles and employers; skip repeated labels before accent/case normalization.
+- Sort saved searches by most jobs marked NEW when saved, keeping pinned searches first. Count each job ID once and use the first archived row consistently in detail and filtering; stored exports remain intact.
+- Repair duplicate and unsafe legacy browser bookmarks when saving or editing; retain the pinned entry and its pin status.
+- Add Archive Expert for ten saved-search reviews and ten comparison exports, and link research achievement goals directly to Scam Check.
+
 ## 2.5.154 — Dec 18, 2026
 - Use `has:hourlypay` for a positive normalized hourly pay estimate and `has:application` (alias `has:applylink`) for a syntactically supported HTTPS application address. Add a combined shortcut. These signals do not verify wages, vacancies or employer identity.
 - Edit pinned result queries in place, keeping their position and rejecting empty or duplicate shortcuts. This does not change the current results until the edited shortcut is chosen.

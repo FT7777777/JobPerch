@@ -35,19 +35,20 @@ public struct JobSuggestionIndex: Sendable {
     private let titles: [Entry]
 
     public init(jobs: [Job]) {
-        func entries(_ values: [String]) -> [Entry] {
+        func entries(_ field: KeyPath<Job, String>) -> [Entry] {
+            var seenLabels = Set<String>()
             var seen = Set<String>()
             var unique: [Entry] = []
-            for value in values {
-                let label = value.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !label.isEmpty else { continue }
+            for job in jobs {
+                let label = job[keyPath: field].trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !label.isEmpty, seenLabels.insert(label).inserted else { continue }
                 let key = Self.normalized(label)
                 if seen.insert(key).inserted { unique.append(Entry(label: label, lower: key)) }
             }
             return unique.sorted { $0.lower.utf8.lexicographicallyPrecedes($1.lower.utf8) }
         }
-        companies = entries(jobs.map(\.company))
-        titles = entries(jobs.map(\.title))
+        companies = entries(\.company)
+        titles = entries(\.title)
     }
 
     private static func normalized(_ text: String) -> String {

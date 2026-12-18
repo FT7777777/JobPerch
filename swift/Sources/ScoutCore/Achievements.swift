@@ -534,8 +534,8 @@ private let allDefs: [Def] = {
                 names: ["First Look", "Quick Review", "Review Habit", "Review Regular"],
                 { "Use Save and review for \(plural($0, "search snapshot"))" },
                 { $0.counters[Counter.quickArchiveReviews] ?? 0 })
-    d += family("archiveinsight", "Your setup", "chart.bar.doc.horizontal", [1, 3, 5],
-                names: ["Search Reviewer", "Pattern Finder", "Archive Analyst"],
+    d += family("archiveinsight", "Your setup", "chart.bar.doc.horizontal", [1, 3, 5, 10],
+                names: ["Search Reviewer", "Pattern Finder", "Archive Analyst", "Archive Expert"],
                 { "Review at least \($0) newly saved searches and export at least \($0) comparisons" },
                 { min($0.counters[Counter.quickArchiveReviews] ?? 0, $0.counters[Counter.comparisonExports] ?? 0) })
     return d
@@ -631,7 +631,7 @@ public extension Achievement {
         let routes: [(PerchPage, [String])] = [
             (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
                      "searcharchive-", "comparisonexport-", "quickarchivereview-", "archiveinsight-"]),
-            (.check, ["checks-", "caught-", "routine-check-"]),
+            (.check, ["checks-", "caught-", "routine-check-", "carefulresearch-"]),
             (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
         ]
         return routes.first { route in route.1.contains { id.hasPrefix($0) } }?.0
