@@ -60,22 +60,38 @@ final class ShortcutTests: XCTestCase {
         j.applyMins = 10
         j.jobType = "Part-time"
         j.lastRetrieved = now.addingTimeInterval(-100)
+        j.firstSeen = now.addingTimeInterval(-100)
         j.followUrl = "https://example.com/jobs/1"
         j.eligibleStateCodes = ["GA"]
         j.reqs.experience = ["Entry level"]
         j.reqs.setup = ["Equipment provided"]
         j.reqs.benefits = ["Health insurance"]
         let items = ResultShortcut.examples
-        XCTAssertEqual(Set(items.map(\.id)).count, 22)
-        XCTAssertEqual(items.count, 22)
+        XCTAssertEqual(Set(items.map(\.id)).count, items.count)
+        var nationwide = j
+        nationwide.eligibleStateCodes = nil
+        nationwide.scope = "US-wide"
         for item in items {
             let query = JobQuery(item.query, now: now)
-            XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)
-            var expired = j
+            let matching = item.query.contains("is:nationwide") ? nationwide : j
+            XCTAssertTrue(query.matches(matching) { XCTFail("Unexpected text scan"); return "" }, item.query)
+            var expired = matching
             expired.closes = now.addingTimeInterval(-10)
             XCTAssertFalse(query.matches(expired) { "" }, item.query)
             let unrelated = Job(id: "2", title: "Driver", company: "Other")
             XCTAssertFalse(query.matches(unrelated) { "" }, item.query)
         }
+
+        let firstSeen = JobQuery("seen:24h -is:retained -is:expired", now: now)
+        var older = j
+        older.firstSeen = now.addingTimeInterval(-90_000)
+        XCTAssertFalse(firstSeen.matches(older) { "" })
+
+        let nationwideOnly = JobQuery("mode:remote is:nationwide -is:expired", now: now)
+        XCTAssertFalse(nationwideOnly.matches(j) { "" })
+        let closesSoon = JobQuery("closing:3d has:direct", now: now)
+        var closesLater = j
+        closesLater.closes = now.addingTimeInterval(4 * 86_400)
+        XCTAssertFalse(closesSoon.matches(closesLater) { "" })
     }
 }

@@ -202,7 +202,7 @@ final class SharedRefinementsTests: XCTestCase {
                       badge("done", have: 1, goal: 1, earned: true),
                       badge("near", have: 1, goal: 2)]
         XCTAssertEqual(AchievementListMode.quickWins.badges(in: badges).map(\.id), ["near", "easy", "far"])
-        XCTAssertEqual(AchievementListMode.starter.badges(in: badges).map(\.id), ["easy", "near"])
+        XCTAssertEqual(AchievementListMode.starter.badges(in: badges).map(\.id), ["near", "easy"])
     }
 
     func testArchiveSortKeepsPinnedFirst() {
