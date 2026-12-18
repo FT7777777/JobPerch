@@ -1,7 +1,7 @@
 {
- "version": "2.5.152",
- "notes": "Screen explicit requests to disclose existing private account passwords or login credentials, including listings from reviewed companies. Safety notices are not treated as requests. Screening is not a guarantee. Read supported public HTTPS job pages explicitly from Check a Job on all three platforms, using an isolated, nonpersistent session and rejecting visibly unsafe redirect addresses. Mobile checks now contribute to the same achievement counters as Mac. Search browser bookmarks by accent-insensitive names and decoded addresses, filter to pinned bookmarks, and exclude unsafe stored addresses from search. Mobile can copy saved bookmark addresses. Build whole saved-search comparison reports with a single comparison pass and preserve their ordering. Earn Research Regular by checking ten jobs and opening ten job sites.",
+ "version": "2.5.153",
+ "notes": "Filter listings with stated education or location using `has:education` (alias `has:degree`) and `has:location`. Add two shared result shortcuts for education plus location or pay. Collapse case, accents and surrounding whitespace in duplicate job-title and employer suggestions. Keep the first display spelling and prepare only unique normalized suggestions before sorting. Find saved searches containing jobs marked NEW when saved, not necessarily new today. Mac saved-search application buttons now respect the configured application browser, like live results; mobile continues using its browser preference. Filter unsafe legacy browser-history rows before matching query text, even with a blank query, without repeating URL parsing during grouping. Choose Not started in Achievements to discover untouched goals, shortest first, on all three platforms.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "24e5d51f396687f84d9c0182cd043741a5f0cad888d6a46eff10d25de627cbda",
+ "sha256": "cf9eb94369b8e9c863cf0df1bacaaa7cfa2f94e0e897d0d89918f9243cbe04e9",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
