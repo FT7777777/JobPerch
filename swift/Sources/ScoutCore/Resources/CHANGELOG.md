@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.154 — Dec 18, 2026
+- Use `has:hourlypay` for a positive normalized hourly pay estimate and `has:application` (alias `has:applylink`) for a syntactically supported HTTPS application address. Add a combined shortcut. These signals do not verify wages, vacancies or employer identity.
+- Edit pinned result queries in place, keeping their position and rejecting empty or duplicate shortcuts. This does not change the current results until the edited shortcut is chosen.
+- Normalize and validate each browser suggestion once; prefer exact or prefix name/domain matches, then decoded path matches. Skip history duplicates already shown as bookmarks.
+- Earn three archive insight badges for reviewing newly saved searches and exporting comparisons: Search Reviewer, Pattern Finder and Archive Analyst.
+
 ## 2.5.153 — Dec 18, 2026
 - Filter listings with stated education or location using `has:education` (alias `has:degree`) and `has:location`. Add two shared result shortcuts for education plus location or pay.
 - Collapse case, accents and surrounding whitespace in duplicate job-title and employer suggestions. Keep the first display spelling and prepare only unique normalized suggestions before sorting.

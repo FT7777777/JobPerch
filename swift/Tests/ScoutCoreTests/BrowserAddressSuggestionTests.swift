@@ -2,6 +2,14 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserAddressSuggestionTests: XCTestCase {
+    func testDecodedPathPrefixRanksBeforeIncidentalSubstringAndSkipsDuplicateHistory() {
+        let now = Date()
+        let exact = BrowserHistoryEntry(url: "https://example.com/r%C3%A9sum%C3%A9", visited: now.addingTimeInterval(-100))
+        let partial = BrowserHistoryEntry(url: "https://example.org/jobs/resume", visited: now)
+        let matches = browserAddressSuggestions(query: "resume", bookmarks: [], history: [partial, exact, exact], now: now)
+        XCTAssertEqual(matches.map(\.url), [exact.url, partial.url])
+    }
+
     func testKeyboardSelectionIsBounded() {
         XCTAssertNil(browserSuggestionSelection(current: nil, direction: 1, count: 0))
         XCTAssertEqual(browserSuggestionSelection(current: nil, direction: 1, count: 5), 0)

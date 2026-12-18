@@ -534,6 +534,10 @@ private let allDefs: [Def] = {
                 names: ["First Look", "Quick Review", "Review Habit", "Review Regular"],
                 { "Use Save and review for \(plural($0, "search snapshot"))" },
                 { $0.counters[Counter.quickArchiveReviews] ?? 0 })
+    d += family("archiveinsight", "Your setup", "chart.bar.doc.horizontal", [1, 3, 5],
+                names: ["Search Reviewer", "Pattern Finder", "Archive Analyst"],
+                { "Review at least \($0) newly saved searches and export at least \($0) comparisons" },
+                { min($0.counters[Counter.quickArchiveReviews] ?? 0, $0.counters[Counter.comparisonExports] ?? 0) })
     return d
 }()
 
@@ -626,7 +630,7 @@ public extension Achievement {
         guard unlocked == nil else { return nil }
         let routes: [(PerchPage, [String])] = [
             (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
-                     "searcharchive-", "comparisonexport-", "quickarchivereview-"]),
+                     "searcharchive-", "comparisonexport-", "quickarchivereview-", "archiveinsight-"]),
             (.check, ["checks-", "caught-", "routine-check-"]),
             (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
         ]
