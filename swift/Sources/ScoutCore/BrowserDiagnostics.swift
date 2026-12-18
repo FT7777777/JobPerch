@@ -61,10 +61,11 @@ public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: S
     if let host, let normalized = browserUploadOriginHost(scheme: "https", host: host, port: 443) {
         safeHost = normalized
     } else { safeHost = "Unavailable" }
+    let httpStatus = status.flatMap { (100...599).contains($0) ? String($0) : nil }
     return [
         "JobPerch browser \(AppInfo.version)",
         "Website host: \(safeHost)",
-        "HTTP status: " + (status.map { String($0) } ?? "Unavailable"),
+        "HTTP status: " + (httpStatus ?? "Unavailable"),
         "Failure: " + diagnosticFailureLabel(failureCode),
         "Session: " + (privateSession ? "Private" : "Remembered"),
         "Tracker protection: " + (trackerProtection ? "On" : "Off")

@@ -39,6 +39,20 @@ final class BrowserDiagnosticsTests: XCTestCase {
         XCTAssertTrue(report("Unexpected diagnostic detail").contains("Failure: Unavailable"))
     }
 
+    func testSummaryDistinguishesHTTPStatusFromOtherErrorNumbers() {
+        for status in [100, 200, 403, 599] {
+            let report = browserDiagnosticSummary(host: nil, status: status, failureCode: nil,
+                                                  privateSession: false, trackerProtection: true)
+            XCTAssertTrue(report.contains("HTTP status: \(status)"))
+        }
+        for status in [nil, -1001, 0, 99, 600] as [Int?] {
+            let report = browserDiagnosticSummary(host: nil, status: status, failureCode: "Network error -1001",
+                                                  privateSession: false, trackerProtection: true)
+            XCTAssertTrue(report.contains("HTTP status: Unavailable"))
+            XCTAssertTrue(report.contains("Failure: Network error -1001"))
+        }
+    }
+
     func testSummaryDoesNotIncludeUnsafeHost() {
         let report = browserDiagnosticSummary(host: "example.com/path?secret=value", status: 403,
                                               failureCode: nil, privateSession: true, trackerProtection: false)
