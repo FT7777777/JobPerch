@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.137 — Dec 17, 2026
+- Skip parsing full job descriptions when a search exclusion already matches the job title or employer.
+- Choose Save and review to open a new saved search immediately; reviewing fresh snapshots counts toward new achievement tiers.
+- Manage, search, rename, pin and remove bookmarks inside the iPhone and iPad application browser, without leaving the tab. Bookmark management is unavailable in private tabs.
+
 ## 2.5.136 — Dec 17, 2026
 - Stop sorting results when a newer search or sort choice supersedes the old one, and limit preallocated storage when filters may leave only a small set of results.
 - Carry the title and employer filter into a saved snapshot’s job list, comparisons and filtered exports, with a visible control to clear it.

@@ -184,6 +184,11 @@ struct MobileWebBrowser: View {
     @State private var editingAddress = false
     @State private var showNavigationHistory = false
     @State private var navigationQuery = ""
+    @State private var showBookmarks = false
+    @State private var bookmarkQuery = ""
+    @State private var editingBookmark: BrowserBookmark?
+    @State private var bookmarkName = ""
+    @State private var showBookmarkEditor = false
     @State private var address = ""
     @State private var addressError = ""
     @State private var pendingPageReset: PageReset?
@@ -215,6 +220,15 @@ struct MobileWebBrowser: View {
     init(url: URL, temporary: Bool) {
         self.temporary = temporary
         _session = StateObject(wrappedValue: WebSession(url: url, temporary: temporary))
+    }
+
+    private var storedBookmarks: [BrowserBookmark] {
+        (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
+    }
+
+    private func writeBookmarks(_ entries: [BrowserBookmark]?) {
+        guard !temporary, let entries, let data = try? JSONEncoder().encode(entries) else { return }
+        bookmarks = data
     }
 
     private var actions: some View {
@@ -257,13 +271,19 @@ struct MobileWebBrowser: View {
                     UIPasteboard.general.string = address
                 }
             }
-            if !temporary, let address = browserHistoryAddress(session.current) {
-                let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
-                let exists = saved.contains { $0.url == address }
-                Button(exists ? "Remove bookmark" : "Bookmark without parameters", systemImage: exists ? "bookmark.slash" : "bookmark") {
-                    let next = exists ? saved.filter { $0.url != address } :
-                        updatedBrowserBookmarks(saved, url: session.current, name: session.current.host ?? "Application")
-                    if let next, let data = try? JSONEncoder().encode(next) { bookmarks = data }
+            if !temporary {
+                Button("Manage bookmarks", systemImage: "book.closed") {
+                    showBookmarks = true
+                }.disabled(!session.ready)
+                if let address = browserHistoryAddress(session.current) {
+                    let exists = storedBookmarks.contains { $0.url == address }
+                    Button(exists ? "Remove bookmark" : "Bookmark without parameters",
+                           systemImage: exists ? "bookmark.slash" : "bookmark") {
+                        let saved = storedBookmarks
+                        writeBookmarks(exists ? saved.filter { $0.url != address } :
+                            updatedBrowserBookmarks(saved, url: session.current,
+                                                    name: session.current.host ?? "Application"))
+                    }
                 }
             }
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
@@ -301,7 +321,7 @@ struct MobileWebBrowser: View {
                     .submitLabel(.go).onSubmit { go(address) }
                 if !addressError.isEmpty { Text(addressError).foregroundStyle(.red).font(.caption) }
                 if !temporary {
-                    let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
+                    let saved = openableBrowserBookmarks(storedBookmarks)
                     let visits = rememberLinks ? ((try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []) : []
                     let options = browserAddressSuggestions(query: address, bookmarks: saved, history: visits)
                     if !options.isEmpty {
@@ -324,6 +344,80 @@ struct MobileWebBrowser: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingAddress = false } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Go") { go(address) }.disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private var bookmarksSheet: some View {
+        let saved = openableBrowserBookmarks(storedBookmarks)
+        let matches = matchingBrowserBookmarks(saved, query: bookmarkQuery)
+        return NavigationStack {
+            List {
+                if matches.isEmpty {
+                    Text(saved.isEmpty ? "No browser bookmarks yet" : "No matching bookmarks")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(matches) { item in
+                    Button {
+                        guard !temporary, let url = URL(string: item.url),
+                              browserHistoryAddress(url) == item.url else { return }
+                        showBookmarks = false
+                        session.navigate(url)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Label(item.name, systemImage: item.isPinned ? "pin.fill" : "bookmark")
+                                .lineLimit(2)
+                            Text(URL(string: item.url)?.host ?? "").font(.caption)
+                                .foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .contextMenu {
+                        Button("Rename", systemImage: "pencil") {
+                            editingBookmark = item
+                            bookmarkName = item.name
+                            showBookmarkEditor = true
+                        }
+                        Button(item.isPinned ? "Unpin" : "Pin", systemImage: item.isPinned ? "pin.slash" : "pin") {
+                            writeBookmarks(editedBrowserBookmark(storedBookmarks, id: item.id, pinned: !item.isPinned))
+                        }
+                        Button(role: .destructive) {
+                            writeBookmarks(storedBookmarks.filter { $0.id != item.id })
+                        } label: {
+                            Label("Remove", systemImage: "trash")
+                        }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            writeBookmarks(storedBookmarks.filter { $0.id != item.id })
+                        } label: {
+                            Label("Remove", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            .searchable(text: $bookmarkQuery, prompt: "Find bookmarks")
+            .navigationTitle("Browser bookmarks")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showBookmarks = false }
+                }
+            }
+            .alert("Rename bookmark", isPresented: $showBookmarkEditor) {
+                TextField("Bookmark name", text: $bookmarkName)
+                Button("Save") {
+                    if let editingBookmark {
+                        writeBookmarks(editedBrowserBookmark(storedBookmarks, id: editingBookmark.id,
+                                                            name: bookmarkName))
+                    }
+                    editingBookmark = nil
+                    bookmarkName = ""
+                }
+                Button("Cancel", role: .cancel) {
+                    editingBookmark = nil
+                    bookmarkName = ""
                 }
             }
         }
@@ -456,6 +550,9 @@ struct MobileWebBrowser: View {
             if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
+        .sheet(isPresented: $showBookmarks, onDismiss: { bookmarkQuery = "" }) {
+            bookmarksSheet
+        }
         .sheet(isPresented: $showNavigationHistory, onDismiss: { navigationQuery = "" }) {
             navigationHistorySheet
         }

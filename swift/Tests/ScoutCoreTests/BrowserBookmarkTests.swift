@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserBookmarkTests: XCTestCase {
+    func testOnlySafeCanonicalBookmarksOpenAndPinnedDuplicatesWin() {
+        let regular = BrowserBookmark(url: "https://example.com/jobs", name: "Ordinary")
+        let pinned = BrowserBookmark(url: regular.url, name: "Pinned", pinned: true)
+        let next = BrowserBookmark(url: "https://example.org/careers", name: "Next")
+        let unsafe = [
+            BrowserBookmark(url: "http://example.com", name: "Insecure"),
+            BrowserBookmark(url: "https://example.com/login", name: "Sign-in"),
+            BrowserBookmark(url: "https://example.com/jobs?token=secret", name: "Token"),
+            BrowserBookmark(url: "https://example.com/jobs#form", name: "Fragment")
+        ]
+        XCTAssertEqual(openableBrowserBookmarks([regular, next, pinned] + unsafe), [pinned, next])
+    }
+
     func testPinnedBookmarksAndLegacyDecoding() throws {
         let old = try JSONDecoder().decode(BrowserBookmark.self, from: Data(#"{"url":"https://example.com","name":"Original"}"#.utf8))
         XCTAssertFalse(old.isPinned)

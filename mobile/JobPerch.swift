@@ -952,7 +952,8 @@ private struct JobsPage: View {
                                          visible: published == request && !filtering ? rows.map(\.job) : nil,
                                          query: query,
                                          onSave: { model.change { $0.bump(Counter.searchSnapshots) } },
-                                         onExport: { comparing in model.change { $0.recordSearchExport(comparing: comparing) } })
+                                         onExport: { comparing in model.change { $0.recordSearchExport(comparing: comparing) } },
+                                         onReview: { model.change { $0.bump(Counter.quickArchiveReviews) } })
                         .labelStyle(.iconOnly).imageScale(.large)
                 }
             }

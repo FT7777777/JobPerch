@@ -29,6 +29,23 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertEqual(calls, 1)
     }
 
+    func testBroadExclusionsSkipDetailsWhenTitleOrEmployerAlreadyDisqualify() {
+        var listing = Job(id: "sales", title: "Sales Agent", company: "Acme")
+        listing.summary = "Manage the Zendesk customer queue."
+        func assertNoDetailLookup(_ query: String) {
+            XCTAssertFalse(JobQuery(query).matches(listing) {
+                XCTFail("A known exclusion should avoid full posting text")
+                return ""
+            })
+        }
+        assertNoDetailLookup("zendesk -sales")
+        assertNoDetailLookup("zendesk -marketing|acme")
+
+        listing.title = "Support Agent"
+        XCTAssertTrue(jobMatchesQuery(listing, "zendesk -sales"))
+        XCTAssertFalse(jobMatchesQuery(listing, #"support -"customer queue""#))
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

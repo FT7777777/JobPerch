@@ -314,6 +314,18 @@ private struct ResultExportDocument: FileDocument {
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
+/// A review can be recorded only after the just-saved snapshot actually opens.
+struct ImmediateArchiveReview {
+    let snapshotID: UUID?
+    private(set) var recorded = false
+
+    mutating func opened(_ id: UUID) -> Bool {
+        guard snapshotID == id, !recorded else { return false }
+        recorded = true
+        return true
+    }
+}
+
 public struct SearchResultsActions: View {
     let directory: URL
     let all: [Job]
@@ -321,10 +333,21 @@ public struct SearchResultsActions: View {
     let query: String
     let onSave: () -> Void
     let onExport: (Bool) -> Void
+    let onReview: () -> Void
     @State private var naming = false
     @State private var name = ""
     @State private var pending: [Job] = []
-    @State private var archive = false
+    private enum ArchiveRoute: Identifiable {
+        case browse
+        case review(UUID)
+
+        var id: String { snapshotID?.uuidString ?? "browse" }
+        var snapshotID: UUID? {
+            if case let .review(id) = self { return id }
+            return nil
+        }
+    }
+    @State private var archive: ArchiveRoute?
     @State private var message = ""
     @State private var showMessage = false
     @State private var exportDocument: ResultExportDocument?
@@ -334,13 +357,15 @@ public struct SearchResultsActions: View {
     @State private var saving = false
     @State private var exportName = "JobPerch-results"
     public init(directory: URL, all: [Job], visible: [Job]?, query: String = "",
-                onSave: @escaping () -> Void = {}, onExport: @escaping (Bool) -> Void = { _ in }) {
+                onSave: @escaping () -> Void = {}, onExport: @escaping (Bool) -> Void = { _ in },
+                onReview: @escaping () -> Void = {}) {
         self.directory = directory
         self.all = all
         self.visible = visible
         self.query = query
         self.onSave = onSave
         self.onExport = onExport
+        self.onReview = onReview
     }
     public var body: some View {
         HStack {
@@ -356,28 +381,18 @@ public struct SearchResultsActions: View {
                 if let visible { exportChoices(visible, label: "Filtered results") }
             } label: { Label(preparing ? "Preparing…" : "Export", systemImage: "square.and.arrow.up") }
             .disabled(preparing || exporting)
-            Button { archive = true } label: { Label("Saved searches", systemImage: "folder") }
+            Button { archive = .browse } label: { Label("Saved searches", systemImage: "folder") }
         }
         .buttonStyle(.borderless)
         .alert("Save search results", isPresented: $naming) {
             TextField("Search name", text: $name)
-            Button("Save") {
-                let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                let snapshot = SavedSearchSnapshot(name: title.isEmpty ? "Search " + Date().formatted(date: .abbreviated, time: .shortened) : title, jobs: pending)
-                pending = []
-                saving = true
-                Task {
-                    defer { saving = false }
-                    do {
-                        try await Task.detached(priority: .utility) { try SavedSearchArchive.save(snapshot, in: directory) }.value
-                        onSave()
-                        notify("Saved \(snapshot.jobs.count) jobs.")
-                    } catch { notify(error.localizedDescription) }
-                }
-            }
+            Button("Save") { saveSnapshot(review: false) }
+            Button("Save and review") { saveSnapshot(review: true) }
             Button("Cancel", role: .cancel) { pending = [] }
         }
-        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory, onExport: onExport) }
+        .sheet(item: $archive) { route in
+            SavedSearchArchiveView(directory: directory, onExport: onExport, reviewID: route.snapshotID, onReview: onReview)
+        }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
             switch result {
             case .success: onExport(false)
@@ -387,6 +402,23 @@ public struct SearchResultsActions: View {
         }
         .alert("Search results", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message) }
     }
+    private func saveSnapshot(review: Bool) {
+        guard !saving, !pending.isEmpty else { return }
+        let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let snapshot = SavedSearchSnapshot(name: title.isEmpty ? "Search " + Date().formatted(date: .abbreviated, time: .shortened) : title, jobs: pending)
+        pending = []
+        saving = true
+        Task {
+            defer { saving = false }
+            do {
+                try await Task.detached(priority: .utility) { try SavedSearchArchive.save(snapshot, in: directory) }.value
+                onSave()
+                if review { archive = .review(snapshot.id) }
+                else { notify("Saved \(snapshot.jobs.count) jobs.") }
+            } catch { notify(error.localizedDescription) }
+        }
+    }
+
     private func beginSave(_ jobs: [Job], filtered: Bool) {
         guard !saving else { return }
         pending = jobs
@@ -427,6 +459,9 @@ public struct SearchResultsActions: View {
 private struct SavedSearchArchiveView: View {
     let directory: URL
     let onExport: (Bool) -> Void
+    let onReview: () -> Void
+    @State private var review: ImmediateArchiveReview
+    @State private var reviewDestination: UUID?
     @Environment(\.dismiss) private var dismiss
     @State private var snapshots: [SavedSearchSnapshot] = []
     @State private var error = ""
@@ -436,6 +471,14 @@ private struct SavedSearchArchiveView: View {
     @State private var renamePresented = false
     @State private var query = ""
     @State private var searchJobs = false
+
+    init(directory: URL, onExport: @escaping (Bool) -> Void, reviewID: UUID?, onReview: @escaping () -> Void) {
+        self.directory = directory
+        self.onExport = onExport
+        self.onReview = onReview
+        _review = State(initialValue: ImmediateArchiveReview(snapshotID: reviewID))
+    }
+
     private struct JobSearch: Equatable, Sendable {
         let terms: [String]
         let ids: [UUID]
@@ -567,6 +610,15 @@ private struct SavedSearchArchiveView: View {
             .navigationTitle("Saved searches")
             .searchable(text: $query, prompt: searchJobs ? "Find saved job titles or employers" : "Find saved searches")
             .task(id: jobSearch) { await findJobs(jobSearch) }
+            .navigationDestination(item: $reviewDestination) { id in
+                if let snapshot = snapshots.first(where: { $0.id == id }) {
+                    SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
+                                      archiveTerms: [], onExport: onExport)
+                        .onAppear {
+                            if review.opened(id) { onReview() }
+                        }
+                }
+            }
             .alert("Rename saved search", isPresented: $renamePresented) {
                 TextField("Name", text: $renameText)
                 Button("Save") {
@@ -609,6 +661,10 @@ private struct SavedSearchArchiveView: View {
                 do {
                     let report = try await Task.detached(priority: .utility) { try SavedSearchArchive.read(directory, skipUnreadable: true) }.value
                     snapshots = report.snapshots
+                    if let id = review.snapshotID, !review.recorded,
+                       report.snapshots.contains(where: { $0.id == id }) {
+                        reviewDestination = id
+                    }
                     if report.skipped > 0 { error = "Unreadable saved searches: \(report.skipped). Original files were kept." }
                 }
                 catch { self.error = error.localizedDescription }

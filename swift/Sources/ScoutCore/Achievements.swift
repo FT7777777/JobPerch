@@ -27,6 +27,7 @@ public enum Counter {
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
     public static let reported = "reported"
     public static let searchSnapshots = "searchSnapshots", searchExports = "searchExports", comparisonExports = "comparisonExports"
+    public static let quickArchiveReviews = "quickArchiveReviews"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
     public static let coverNotes = "coverNotes", thankYous = "thankYous", prepOpened = "prepOpened", applyModeRuns = "applyModeRuns"
@@ -529,6 +530,10 @@ private let allDefs: [Def] = {
                 names: ["Change Log", "Search Historian", "Trend Tracker"],
                 { "Export \(plural($0, "saved-search comparison"))" },
                 { $0.counters[Counter.comparisonExports] ?? 0 })
+    d += family("quickarchivereview", "Your setup", "folder.badge.plus", [1, 3, 5],
+                names: ["First Look", "Quick Review", "Review Habit"],
+                { "Use Save and review for \(plural($0, "search snapshot"))" },
+                { $0.counters[Counter.quickArchiveReviews] ?? 0 })
     return d
 }()
 

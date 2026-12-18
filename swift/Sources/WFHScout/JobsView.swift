@@ -42,7 +42,8 @@ struct JobsView: View {
                 FlowLayout(spacing: 10) {
                     SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs, query: searchText,
                                          onSave: { model.tally(Counter.searchSnapshots) },
-                                         onExport: { model.tallySearchExport(comparing: $0) })
+                                         onExport: { model.tallySearchExport(comparing: $0) },
+                                         onReview: { model.tally(Counter.quickArchiveReviews) })
                     Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }.buttonStyle(.link)
                     ResumeButton()
                     if !jobs.isEmpty { ShortcutsButton() }

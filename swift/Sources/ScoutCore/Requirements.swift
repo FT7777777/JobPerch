@@ -248,6 +248,7 @@ public struct JobQuery: Sendable {
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
+    private var broadExclusions: [[String]] = []
 
     private var dates: [(posted: Bool, window: ClosedRange<Date>, exclude: Bool)] = []
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
@@ -315,6 +316,9 @@ public struct JobQuery: Sendable {
             }
             if !choices.isEmpty { terms.append((field, choices, g[1] == "-")) }
         }
+        if terms.lazy.filter({ $0.field.isEmpty }).prefix(2).count == 2 {
+            broadExclusions = terms.filter { $0.field.isEmpty && $0.exclude }.map { $0.choices }
+        }
         // All clauses are ANDed. Check structured fields before loading large descriptions.
         if terms.count > 1 {
             terms.sort { a, b in
@@ -360,6 +364,7 @@ public struct JobQuery: Sendable {
             if (actual.map { $0 <= rule.value } ?? false) == rule.exclude { return false }
         }
         var full: String?
+        var checkedBroadExclusions = false
         // Terms sharing a scope reuse one normalization per job.
         var lastField = "", normalized = ""
         var title: String?, company: String?
@@ -409,9 +414,20 @@ public struct JobQuery: Sendable {
             case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }
             case "type": hit = containsChoice(squashText(job.jobType)) || containsChoice(squashText(job.category))
             default:
+                if !checkedBroadExclusions {
+                    checkedBroadExclusions = true
+                    // A negative title/employer hit rejects this listing outright,
+                    // even when an earlier positive word needs the full posting.
+                    for choices in broadExclusions where choices.contains(where: {
+                        normalizedTitle().contains($0) || normalizedCompany().contains($0)
+                    }) {
+                        return false
+                    }
+                }
                 if let full {
                     hit = containsChoice(full)
-                } else if containsChoice(normalizedTitle()) || containsChoice(normalizedCompany()) {
+                } else if (!term.exclude || broadExclusions.isEmpty),
+                          containsChoice(normalizedTitle()) || containsChoice(normalizedCompany()) {
                     // Positive and excluded title/company hits both resolve without reading descriptions.
                     hit = true
                 } else {
