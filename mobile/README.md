@@ -32,6 +32,8 @@ Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bo
 
 On iPhone and iPad, **Recently opened** shortcuts and **Pin next goal** work the same way as Mac. **Website and privacy** lists up to eight recently visited domains, only for the current browser session.
 
+Use **Browser Actions → Enter focus mode** for more page space, then **Show browser controls** to restore the toolbar without leaving the page. **Pin this search** is available in a saved search’s detail view; supported pinned goals can open the corresponding JobPerch page.
+
 ## Device checks before distribution
 
 - Enable JobPerch browser controls. Verify back, forward, zoom, Find, site change notices, failed page handling and reopening a sign-in session. Open a private session and confirm that no bookmarks or launch history are added. Verify website data removal leaves Safari and bookmarks untouched.

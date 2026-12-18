@@ -194,6 +194,7 @@ struct MobileWebBrowser: View {
     @State private var showBookmarks = false
     @State private var showSavedHistory = false
     @State private var showSiteInformation = false
+    @State private var focusMode = false
     @State private var showPrivateCompanion = false
     @State private var savedHistoryQuery = ""
     @State private var savedHistoryPeriod = BrowserHistoryPeriod.all
@@ -266,6 +267,9 @@ struct MobileWebBrowser: View {
                 addressError = ""
                 editingAddress = true
             }.disabled(!session.ready)
+            Button("Enter focus mode", systemImage: "arrow.up.left.and.arrow.down.right") {
+                focusMode = true
+            }
             Button("Website and privacy", systemImage: "info.circle") {
                 showSiteInformation = true
             }
@@ -680,6 +684,23 @@ struct MobileWebBrowser: View {
         }
     }
 
+    private var navigationToolbar: some View {
+        HStack {
+            Button("Back", systemImage: "chevron.left") { session.web.goBack() }.disabled(!session.canBack)
+            Spacer()
+            Button("Forward", systemImage: "chevron.right") { session.web.goForward() }.disabled(!session.canForward)
+            Spacer()
+            Button(session.busy ? "Stop" : "Reload", systemImage: session.busy ? "xmark" : "arrow.clockwise") {
+                if session.busy { session.web.stopLoading() }
+                else { requestReset(.reload) }
+            }.disabled(!session.ready)
+            Spacer()
+            Button("Zoom out", systemImage: "minus") { session.setZoom(browserNextPageZoom(session.zoom, direction: -1)) }.disabled(session.zoom <= 0.5)
+            Button(browserPageZoomLabel(session.zoom)) { session.setZoom(1) }.font(.callout.monospacedDigit()).accessibilityHint("Reset zoom")
+            Button("Zoom in", systemImage: "plus") { session.setZoom(browserNextPageZoom(session.zoom, direction: 1)) }.disabled(session.zoom >= 2)
+        }.labelStyle(.iconOnly).buttonStyle(.borderless).padding(.horizontal).frame(minHeight: 48)
+    }
+
     var body: some View {
         let identity = siteIdentity
         VStack(spacing: 0) {
@@ -702,8 +723,21 @@ struct MobileWebBrowser: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Shows the original site and session privacy")
                 Spacer()
-                actions.labelStyle(.iconOnly)
-            }.padding(.horizontal).frame(minHeight: 50)
+                if focusMode {
+                    Button {
+                        focusMode = false
+                    } label: {
+                        Label("Show browser controls", systemImage: "arrow.down.right.and.arrow.up.left")
+                            .labelStyle(.iconOnly)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Exits focus mode without leaving this page")
+                } else {
+                    actions.labelStyle(.iconOnly)
+                }
+            }.padding(.horizontal).frame(minHeight: focusMode ? 44 : 50)
             ProgressView(value: session.loadProgress)
                 .opacity(session.ready && session.busy ? 1 : 0)
                 .accessibilityHidden(!session.busy || !session.ready)
@@ -723,22 +757,12 @@ struct MobileWebBrowser: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.orange.opacity(0.15))
             }
+            // Keep the same live WKWebView while the surrounding controls change.
             WebSurface(web: session.web)
-            Divider()
-            HStack {
-                Button("Back", systemImage: "chevron.left") { session.web.goBack() }.disabled(!session.canBack)
-                Spacer()
-                Button("Forward", systemImage: "chevron.right") { session.web.goForward() }.disabled(!session.canForward)
-                Spacer()
-                Button(session.busy ? "Stop" : "Reload", systemImage: session.busy ? "xmark" : "arrow.clockwise") {
-                    if session.busy { session.web.stopLoading() }
-                    else { requestReset(.reload) }
-                }.disabled(!session.ready)
-                Spacer()
-                Button("Zoom out", systemImage: "minus") { session.setZoom(browserNextPageZoom(session.zoom, direction: -1)) }.disabled(session.zoom <= 0.5)
-                Button(browserPageZoomLabel(session.zoom)) { session.setZoom(1) }.font(.callout.monospacedDigit()).accessibilityHint("Reset zoom")
-                Button("Zoom in", systemImage: "plus") { session.setZoom(browserNextPageZoom(session.zoom, direction: 1)) }.disabled(session.zoom >= 2)
-            }.labelStyle(.iconOnly).buttonStyle(.borderless).padding(.horizontal).frame(minHeight: 48)
+            if !focusMode {
+                Divider()
+                navigationToolbar
+            }
         }
         .onAppear { session.open(blockTrackers: blockTrackers) }
         .onChange(of: session.completedNavigation) { _, _ in

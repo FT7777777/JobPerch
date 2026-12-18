@@ -1465,6 +1465,17 @@ private struct BadgePage: View {
                     Label(goal.name, systemImage: "flag.fill").foregroundStyle(.teal)
                     Text(goal.desc)
                     if goal.unlocked == nil { ProgressView(value: Double(goal.have), total: Double(goal.goal)) }
+                    if let page = goal.goalActionPage {
+                        NavigationLink {
+                            switch page {
+                            case .jobs, .applied: JobsPage(section: page)
+                            case .check: MobileScamPage()
+                            default: EmptyView()
+                            }
+                        } label: {
+                            Label("Open \(page.rawValue)", systemImage: page.icon)
+                        }
+                    }
                     if let next = nextAchievementGoal(after: goal, in: model.badges) {
                         Button("Pin next goal: \(next.name)", systemImage: "flag") { focus = next.id }
                     }

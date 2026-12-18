@@ -134,6 +134,26 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertEqual(counts.texts, 0)
     }
 
+    func testSearchBenefitFlagsUseStructuredSignalsWithoutLoadingDescriptions() {
+        var job = Job(id: "a", title: "Support", company: "Acme")
+        job.summary = "Bring your own equipment. No health insurance."
+        func match(_ query: String) -> Bool {
+            JobQuery(query).matches(job) {
+                XCTFail("Structured flags should not load description text")
+                return ""
+            }
+        }
+        XCTAssertFalse(match("mode:remote has:equipment|healthinsurance"))
+        job.reqs.setup = ["Equipment provided"]
+        XCTAssertTrue(match("has:equipment|healthinsurance"))
+        XCTAssertTrue(match("has:equipment -has:healthinsurance"))
+        job.reqs.benefits = ["Health insurance"]
+        XCTAssertTrue(match("has:equipment has:healthinsurance"))
+        XCTAssertFalse(match("-has:equipment|healthinsurance"))
+        XCTAssertTrue(match("has:unknownflag|equipment"))
+        XCTAssertFalse(match("has:unknownflag"))
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

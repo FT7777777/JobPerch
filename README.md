@@ -46,6 +46,8 @@ JobPerch’s default evergreen accent adapts to light and dark appearance on Mac
 
 ## Search and filter
 
+Use `has:equipment has:healthinsurance` to look for listings mentioning both benefits, or `has:equipment|healthinsurance` for either.
+
 Use `mode:remote is:nationwide` to narrow results to remote listings that accept applicants across the United States. Use `-is:nationwide` to hide those listings.
 
 These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/FT7777777/JobPerch/releases/latest).
@@ -75,7 +77,7 @@ These instructions describe the source on the main branch. Changes can appear he
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
 
-**Recently opened** lists up to five saved searches for quick access. Choose **View → Clear recently opened** to remove those shortcuts without deleting saved searches.
+**Recently opened** lists up to five saved searches for quick access. Choose **View → Clear recently opened** to remove those shortcuts without deleting saved searches. You can also **Pin this search** right from a saved search’s detail view.
 
 ## Finding your way around
 
@@ -85,11 +87,13 @@ On iPhone, the bottom shortcuts take you to Today, Jobs, Saved and Applied. Open
 
 ## Applications and progress
 
-Open listings inside JobPerch or in your external browser. Use the checklist to keep track of each application. Record notes and follow-ups, prepare for interviews, export calendar invitations and compare offers. Today suggests the closest unfinished achievement. When no badge is pinned, you can also pin the suggested goal in one step from Achievements. Tap **Set goal** to keep it in view, or pick another in Achievements. Use **Browse this goal’s category** to see related badges without your other achievement filters. After earning it, use **Pin next goal** to continue, preferably with a badge in the same category, or return to suggestions. Choose **Recently earned** in Achievements to see your eight latest badges, or **In progress** to see started badges closest to completion. Progress labels show what’s left, including a **One away** badge marker.
+Open listings inside JobPerch or in your external browser. Use the checklist to keep track of each application. Record notes and follow-ups, prepare for interviews, export calendar invitations and compare offers. Today suggests the closest unfinished achievement. When no badge is pinned, you can also pin the suggested goal in one step from Achievements. Tap **Set goal** to keep it in view, or pick another in Achievements. Use **Browse this goal’s category** to see related badges without your other achievement filters. After earning it, use **Pin next goal** to continue, preferably with a badge in the same category, or return to suggestions. Choose **Recently earned** in Achievements to see your eight latest badges, or **In progress** to see started badges closest to completion. Progress labels show what’s left, including a **One away** badge marker. Some pinned goals also give you a shortcut to the JobPerch tool that can help you earn them.
 
 On iPhone and iPad, go to **Settings → Application browser and history → Use JobPerch browser controls** for zoom, Find on Page, page-load progress, parameter-free link copying, privacy-conscious browser diagnostics, an editable address with local suggestions, site change notices, bookmarks and optional tracker blocking. Visited-page history is independently opt-in and excludes private sessions. Normal JobPerch web views use their own website data. Clear that data in the same settings screen. Long-press an application link for a private session with temporary website data and no entry in launch history. The optional JobPerch browser confirms reloads and returns to the original listing before leaving the current page. If a page fails, retry it without resubmitting the form. On iPhone and iPad, **Pages in this tab** shows the current tab’s back and forward history without adding it to saved history. Filter this tab’s pages by title or domain. Use the optional iPhone and iPad browser’s **Page zoom** presets, tap the zoom percentage to reset, or choose **Reload without cache** for a fresh copy of the page. Use **Manage bookmarks** in the optional iPhone and iPad browser to search, pin, rename or remove bookmarks without leaving your tab. Bookmark management is unavailable in private tabs. **Saved browsing history** lets you search, reopen or remove saved pages in the optional iPhone and iPad browser, or clear the list without deleting cookies. You can copy the full page address as well as a clean link. Full copies that may contain private information ask for confirmation on Mac, iPhone and iPad; full mobile copies stay on the device and expire after two minutes. Tap the hostname or open **Website and privacy** to review domain changes, tracker protection and how the session stores data. The default mobile browser is still the Safari view.
 
 In the optional iPhone and iPad browser, choose **Browser Actions (…) → Open original job privately** to reopen the original listing in a separate private view. Close it to return to your current page. The private view does not use your regular JobPerch cookies or save browser history or bookmarks. Mac already offers this action.
+
+Choose **Browser Actions → Enter focus mode** on iPhone or iPad to get more page space. **Show browser controls** restores the toolbar without navigating or reloading.
 
 Open **Website and privacy** to see **Recent sites in this session**. It lists up to eight domains from the current browser session, not full links. The list disappears when the browser closes.
 

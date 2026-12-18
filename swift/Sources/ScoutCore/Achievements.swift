@@ -620,6 +620,18 @@ public extension Achievement {
     var oneAway: Bool { unlocked == nil && goal > 0 && have == goal - 1 }
 
     var remainingSteps: Int { max(0, goal - max(0, have)) }
+
+    /// Only offer a shortcut when the badge's action has a clear destination.
+    var goalActionPage: PerchPage? {
+        guard unlocked == nil else { return nil }
+        let routes: [(PerchPage, [String])] = [
+            (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
+                     "searcharchive-", "comparisonexport-", "quickarchivereview-"]),
+            (.check, ["checks-", "caught-", "routine-check-"]),
+            (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
+        ]
+        return routes.first { route in route.1.contains { id.hasPrefix($0) } }?.0
+    }
     var progressAccessibilityLabel: String {
         "\(min(max(0, have), max(0, goal))) of \(max(0, goal)) complete"
     }

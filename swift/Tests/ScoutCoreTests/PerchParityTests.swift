@@ -256,4 +256,23 @@ extension PerchParityTests {
         XCTAssertNil(nextAchievementGoal(after: related, in: [unrelated]))
         XCTAssertNil(nextAchievementGoal(after: completed, in: [completed]))
     }
+
+    func testArchivePinTogglingPreservesOtherPinsAndRecoversMalformedData() {
+        let first = UUID(), second = UUID()
+        let old = ArchiveSnapshotPins.toggling(first, in: Data("invalid".utf8))
+        let both = ArchiveSnapshotPins.toggling(second, in: old)
+        XCTAssertEqual(ArchiveSnapshotPins.ids(in: both), Set([first, second]))
+        XCTAssertEqual(ArchiveSnapshotPins.ids(in: ArchiveSnapshotPins.toggling(first, in: both)), Set([second]))
+    }
+
+    func testGoalShortcutsOnlyRouteMappedUnfinishedBadges() {
+        func badge(_ id: String, earned: Bool = false) -> Achievement {
+            Achievement(id: id, icon: "star", name: id, desc: "", goal: 3, have: 1, unlocked: earned ? Date() : nil)
+        }
+        XCTAssertEqual(badge("comparisonexport-3").goalActionPage, .jobs)
+        XCTAssertEqual(badge("checks-5").goalActionPage, .check)
+        XCTAssertEqual(badge("interviewnotes-2").goalActionPage, .applied)
+        XCTAssertNil(badge("checks-5", earned: true).goalActionPage)
+        XCTAssertNil(badge("unknown-1").goalActionPage)
+    }
 }

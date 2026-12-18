@@ -244,7 +244,10 @@ public struct JobQuery: Sendable {
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
-    private var flags: [(field: String, choices: [String], exclude: Bool)] = []
+    private enum FlagChoice: Sendable {
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance
+    }
+    private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
@@ -303,7 +306,26 @@ public struct JobQuery: Sendable {
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
             if field == "has" || field == "is" {
                 if field == "is" && choices.contains("expired") { referenceTime = now }
-                flags.append((field, choices, g[1] == "-"))
+                let parsed = choices.compactMap { choice -> FlagChoice? in
+                    switch (field, choice) {
+                    case ("is", "new"): return .new
+                    case ("is", "retained"): return .retained
+                    case ("is", "nationwide"): return .nationwide
+                    case ("is", "expired"): return .expired
+                    case ("has", "pay"): return .pay
+                    case ("has", "deadline"): return .deadline
+                    case ("has", "benefits"): return .benefits
+                    case ("has", "skills"): return .skills
+                    case ("has", "schedule"): return .schedule
+                    case ("has", "summary"): return .summary
+                    case ("has", "estimate"): return .estimate
+                    case ("has", "date"): return .date
+                    case ("has", "equipment"): return .equipment
+                    case ("has", "healthinsurance"): return .healthinsurance
+                    default: return nil
+                    }
+                }
+                flags.append((parsed, g[1] == "-"))
                 continue
             }
             // Unlike location: (a literal city/office text match), state:
@@ -351,24 +373,25 @@ public struct JobQuery: Sendable {
         }
         for rule in flags {
             let hit = rule.choices.contains { choice in
-                switch (rule.field, choice) {
-                case ("is", "new"): return job.isNew
+                switch choice {
+                case .new: return job.isNew
                 // A prior listing kept after a partial source failure, not
                 // proof that the opening is closed or unavailable.
-                case ("is", "retained"): return job.note.contains(cachedBoardNote)
-                case ("is", "nationwide"): return isNationwideRemote(job)
-                case ("is", "expired"):
+                case .retained: return job.note.contains(cachedBoardNote)
+                case .nationwide: return isNationwideRemote(job)
+                case .expired:
                     guard let deadline = job.closes, let now = referenceTime else { return false }
                     return deadline < now
-                case ("has", "pay"): return job.payHourly > 0 || !job.pay.trimmed.isEmpty
-                case ("has", "deadline"): return job.closes != nil
-                case ("has", "benefits"): return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
-                case ("has", "skills"): return !job.skills.isEmpty
-                case ("has", "schedule"): return !job.reqs.schedule.isEmpty
-                case ("has", "summary"): return !job.summary.trimmed.isEmpty
-                case ("has", "estimate"): return job.applyMins > 0
-                case ("has", "date"): return job.posted != nil
-                default: return false
+                case .pay: return job.payHourly > 0 || !job.pay.trimmed.isEmpty
+                case .deadline: return job.closes != nil
+                case .benefits: return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
+                case .skills: return !job.skills.isEmpty
+                case .schedule: return !job.reqs.schedule.isEmpty
+                case .summary: return !job.summary.trimmed.isEmpty
+                case .estimate: return job.applyMins > 0
+                case .date: return job.posted != nil
+                case .equipment: return job.reqs.setup.contains("Equipment provided")
+                case .healthinsurance: return job.reqs.healthInsurance
                 }
             }
             if hit == rule.exclude { return false }

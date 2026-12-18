@@ -281,6 +281,11 @@ struct AchievementsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(badge.unlocked == nil ? "Your goal" : "Goal achieved", systemImage: "flag.fill").foregroundStyle(.teal)
                         BadgeView(a: badge)
+                        if let page = badge.goalActionPage {
+                            Button("Open \(page.rawValue)", systemImage: page.icon) {
+                                model.page = page
+                            }.buttonStyle(.borderless)
+                        }
                         if let next = nextAchievementGoal(after: badge, in: model.achievements) {
                             Button("Pin next goal: \(next.name)", systemImage: "flag") {
                                 focus = next.id

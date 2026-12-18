@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.144 — Dec 17, 2026
+- Filter for listings that mention employer-provided equipment or health insurance with `has:equipment` and `has:healthinsurance`. Structured search flags are parsed once per query instead of for each listing.
+- Pin or unpin a saved search directly from its detail view. Supported pinned achievement goals can open the relevant JobPerch tool in one tap.
+- Enter Focus Mode in the optional iPhone and iPad browser to hide the lower toolbar without reloading the page. The website, privacy cues, and a way to restore controls stay visible. Mac already supports Focus Mode.
+
 ## 2.5.143 — Dec 17, 2026
 - Use `is:nationwide` for remote jobs that accept applicants across the United States, or `-is:nationwide` to exclude them. State checks avoid building temporary sets for listings outside the selected states.
 - Open any of the last five viewed saved searches directly from Recently opened, and clear that list from the archive’s View menu.

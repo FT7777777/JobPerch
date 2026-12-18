@@ -527,6 +527,20 @@ struct ArchiveOpenHistory {
     }
 }
 
+enum ArchiveSnapshotPins {
+    static let storageKey = "jobperch.favoriteSnapshots"
+
+    static func ids(in data: Data) -> Set<UUID> {
+        (try? JSONDecoder().decode(Set<UUID>.self, from: data)) ?? []
+    }
+
+    static func toggling(_ id: UUID, in data: Data) -> Data {
+        var pins = ids(in: data)
+        if !pins.insert(id).inserted { pins.remove(id) }
+        return (try? JSONEncoder().encode(pins)) ?? data
+    }
+}
+
 private struct SavedSearchArchiveView: View {
     let directory: URL
     let onExport: (Bool) -> Void
@@ -600,7 +614,7 @@ private struct SavedSearchArchiveView: View {
     @State private var order = ArchiveOrder.newest
     @State private var pinnedOnly = false
     @State private var recentDays = 0
-    @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
+    @AppStorage(ArchiveSnapshotPins.storageKey) private var favorites = Data()
     @AppStorage("jobperch.lastOpenedSavedSearch") private var lastOpenedID = ""
     @AppStorage("jobperch.recentOpenedSavedSearches") private var recentOpenedIDs = ""
     @State private var loading = true
@@ -616,12 +630,8 @@ private struct SavedSearchArchiveView: View {
         lastOpenedID = ""
     }
 
-    private var pinned: Set<UUID> { (try? JSONDecoder().decode(Set<UUID>.self, from: favorites)) ?? [] }
-    private func toggle(_ id: UUID) {
-        var ids = pinned
-        if !ids.insert(id).inserted { ids.remove(id) }
-        if let data = try? JSONEncoder().encode(ids) { favorites = data }
-    }
+    private var pinned: Set<UUID> { ArchiveSnapshotPins.ids(in: favorites) }
+    private func toggle(_ id: UUID) { favorites = ArchiveSnapshotPins.toggling(id, in: favorites) }
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
         let terms = self.terms
@@ -810,6 +820,7 @@ private struct SavedSearchDetail: View {
     let directory: URL
     let onExport: (Bool) -> Void
     let onSave: (SavedSearchSnapshot) -> Void
+    @AppStorage(ArchiveSnapshotPins.storageKey) private var favorites = Data()
     @State private var creatingShortlist = false
     @State private var shortlistName = ""
     @State private var shortlistJobs: [Job] = []
@@ -990,6 +1001,10 @@ private struct SavedSearchDetail: View {
         .navigationTitle(snapshot.name)
         .searchable(text: $query, prompt: "Search saved jobs")
         .toolbar {
+            let pinned = ArchiveSnapshotPins.ids(in: favorites).contains(snapshot.id)
+            Button(pinned ? "Unpin this search" : "Pin this search", systemImage: pinned ? "pin.slash" : "pin") {
+                favorites = ArchiveSnapshotPins.toggling(snapshot.id, in: favorites)
+            }
             Button(savingShortlist ? "Saving…" : "Save as new search", systemImage: "bookmark") {
                 shortlistJobs = jobs
                 shortlistName = String(snapshot.name.prefix(80)) + " shortlist"
