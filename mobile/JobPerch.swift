@@ -682,7 +682,7 @@ private struct MobileWeekPage: View {
                     LabeledContent("Interviews", value: "\(report.interviews)")
                     LabeledContent("Offers", value: "\(report.offers)")
                     LabeledContent("New jobs", value: "\(report.newJobs)")
-                    LabeledContent("Scams blocked", value: "\(report.scamsBlocked)")
+                    LabeledContent("Possible scams filtered", value: "\(report.scamsBlocked)")
                     LabeledContent("Follow-ups waiting", value: "\(report.followUpsWaiting)")
                     LabeledContent("Minutes spent", value: "\(report.minutesSpent)")
                 }
@@ -721,7 +721,7 @@ private struct MobileScamPage: View {
                     }
                     ForEach(result.redFlags, id: \.self) { flag in Label(flag, systemImage: "exclamationmark.triangle") }
                     ForEach(result.goodSigns, id: \.self) { sign in Label(sign, systemImage: "checkmark.circle") }
-                    Text("This is a screening aid, not proof that a job is legitimate.").font(.caption).foregroundStyle(.secondary)
+                    Text("Screening can miss scams. Find the opening on the employer’s official careers site before sharing sensitive information. Never pay to get a job.").font(.caption).foregroundStyle(.secondary)
                 }
             }
         }.navigationTitle("Check a Job")
@@ -1157,6 +1157,9 @@ private struct MobileAdvancedSearch: View {
                     Text("Normal").tag("normal")
                     Text("Strict").tag("strict")
                 }
+                Text("Screening can miss scams. Critical checks still apply to every source.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("Pay and requirements") {
                 Text(settings.minPayHourly == 0 ? "Any hourly pay" : "Minimum $\(Int(settings.minPayHourly))/hr")
@@ -1437,7 +1440,7 @@ private struct TrackerEditor: View {
 private struct BadgePage: View {
     @AppStorage("jobperch.focusBadge") private var focus = ""
     @Environment(MobileModel.self) private var model
-    @State private var mode = "All"
+    @State private var mode = AchievementListMode.all
     @State private var group = ""
     @State private var query = ""
     var body: some View {
@@ -1458,15 +1461,15 @@ private struct BadgePage: View {
                     ForEach(achievementGroups, id: \.self) { Text($0).tag($0) }
                 }
                 Picker("Show badges", selection: $mode) {
-                    ForEach(["All", "Next up", "One away", "Not yet", "Earned"], id: \.self) { Text($0) }
+                    ForEach(AchievementListMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }.pickerStyle(.menu)
                 ProgressView("\(earned.count) of \(scoped.count) earned", value: Double(earned.count), total: Double(max(1, scoped.count)))
             }
             let candidates = searchBadges(scoped, query: query)
-            let visible = visibleBadges(candidates)
+            let visible = mode.badges(in: candidates)
             if visible.isEmpty {
                 Text("No badges match these filters.").foregroundStyle(.secondary)
-                Button("Clear achievement filters") { query = ""; group = ""; mode = "All" }
+                Button("Clear achievement filters") { query = ""; group = ""; mode = .all }
             }
             ForEach(visible) { badge in
                 VStack(alignment: .leading, spacing: 6) {
@@ -1486,15 +1489,6 @@ private struct BadgePage: View {
             .searchable(text: $query, prompt: "Search badges")
     }
 
-    private func visibleBadges(_ badges: [Achievement]) -> [Achievement] {
-        switch mode {
-        case "Not yet": return badges.filter { $0.unlocked == nil }
-        case "Next up": return nextMilestones(badges, limit: 8)
-        case "Earned": return badges.filter { $0.unlocked != nil }.sorted { ($0.unlocked ?? .distantPast) > ($1.unlocked ?? .distantPast) }
-        case "One away": return badges.filter(\.oneAway)
-        default: return badges
-        }
-    }
 }
 
 private struct ProfilePage: View {

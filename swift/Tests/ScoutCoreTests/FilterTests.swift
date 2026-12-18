@@ -920,7 +920,7 @@ final class FilterTests: XCTestCase {
         func part(_ n: String) -> StarPart? { parts.first { $0.name == n } }
         XCTAssertEqual(part("Requirements")?.points, 0)
         XCTAssertTrue(part("Requirements")?.bad.contains("Needs a Windows PC") == true)
-        XCTAssertTrue(part("Real job")?.bad.contains("Listed for 60 days") == true)
+        XCTAssertTrue(part("Listing signals")?.bad.contains("Listed for 60 days") == true)
         XCTAssertTrue(part("Fits your life")?.bad.contains("Independent contractor (1099)") == true)
         XCTAssertTrue(part("Fits your life")?.bad.contains("Hours: 2–10 PM your time") == true)
         rate(&weak, direct: false, tz: et, now: now)

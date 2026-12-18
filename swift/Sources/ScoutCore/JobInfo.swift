@@ -107,8 +107,8 @@ public func starParts(_ j: Job, direct: Bool, tz: TimeZone = .current, now: Date
         if r.other.contains(where: { $0.hasPrefix("Talent pool") }) { pts -= 0.5; bad.append("Talent pool: maybe no opening right now") }
         else if daysListed(j, now: now) >= 45 { pts -= 0.5; bad.append("Listed for \(daysListed(j, now: now)) days") }
         if !direct && j.followUrl.isEmpty { pts -= 0.25; bad.append("Couldn't confirm it on the employer's site") }
-        if bad.isEmpty { good.append("No scam or ghost-job signs") }
-        parts.append(StarPart(name: "Real job", points: max(0, pts), max: 1, good: good, bad: bad))
+        if bad.isEmpty { good.append("No scam or stale-listing signals detected") }
+        parts.append(StarPart(name: "Listing signals", points: max(0, pts), max: 1, good: good, bad: bad))
     }
 
     // Requirements you can likely meet.

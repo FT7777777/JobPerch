@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>JobPerch: a bird under a magnifying glass</title>
+  <defs>
+    <linearGradient id="tile" x2=".95" y2="1">
+      <stop stop-color="#102d54"/>
+      <stop offset=".53" stop-color="#075773"/>
+      <stop offset="1" stop-color="#009779"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".84" cy=".09" r=".7">
+      <stop stop-color="#43c9ff" stop-opacity=".92"/>
+      <stop offset=".65" stop-color="#17a2e1" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#1191c5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".75" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#bdfded"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#5c9aab"/>
+      <stop offset=".85" stop-color="#075162"/>
+    </linearGradient>
+    <linearGradient id="bird" x2=".75" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ddfff4"/>
+    </linearGradient>
+    <linearGradient id="warm" x2="1" y2="1">
+      <stop stop-color="#fff6a0"/>
+      <stop offset="1" stop-color="#ffc447"/>
+    </linearGradient>
+    <filter id="drop" x="-.25" y="-.25" width="1.5" height="1.55" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20" result="blur"/>
+      <feOffset in="blur" dx="9" dy="22" result="offset"/>
+      <feFlood flood-color="#061e37" flood-opacity=".58" result="shadowColor"/>
+      <feComposite in="shadowColor" in2="offset" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="sparkle" d="M0-48 10-10 48 0 10 10 0 48-10 10-48 0-10-10Z"/>
+  </defs>
+  <rect x="92" y="96" width="840" height="832" rx="186" fill="url(#tile)"/>
+  <rect x="92" y="96" width="840" height="832" rx="186" fill="url(#light)"/>
+  <g fill="#d9fff7">
+    <use xlink:href="#sparkle" transform="translate(762 249)"/>
+    <use xlink:href="#sparkle" transform="translate(823 341) scale(.42)"/>
+    <use xlink:href="#sparkle" transform="translate(250 762) scale(.36)"/>
+  </g>
+  <g filter="url(#drop)">
+    <path d="M603 600 755 748" stroke="#b7e6eb" stroke-width="76" stroke-linecap="round"/>
+    <path d="M603 600 653 648" stroke="#effffc" stroke-width="77"/>
+    <circle cx="455" cy="443" r="237" fill="url(#rim)"/>
+    <circle cx="455" cy="443" r="193" fill="url(#glass)" stroke="#397d8b" stroke-width="9"/>
+    <path d="M282 402a183 183 0 0 1 150-140" fill="none" stroke="#edfffe" stroke-opacity=".62" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <!-- The bird sits on a short perch, legible at small icon sizes. -->
+  <path d="M476 526v35m45-35v35" stroke="#f4fbda" stroke-width="15" stroke-linecap="round"/>
+  <path d="M433 570h130" stroke="#ffdb65" stroke-width="19" stroke-linecap="round"/>
+  <path d="M534 365q39 4 64 29l-60 17Z" fill="url(#warm)"/>
+  <path d="M551 380c-4-31-28-52-60-51-37 0-62 26-65 56-19 12-27 36-47 52l-52-10c-12-2-17 8-9 17l60 58c24 27 54 40 92 40 66 0 113-48 104-104-3-20-12-35-23-48Z" fill="url(#bird)"/>
+  <path d="M392 457c21-27 54-39 85-40 15-1 23 10 18 23-17 38-43 56-79 55-18 0-31-4-39-11Z" fill="#63c8bf"/>
+  <circle cx="521" cy="375" r="10" fill="#104d60"/>
+  <circle cx="524" cy="372" r="3" fill="#f6fffd"/>
+</svg>

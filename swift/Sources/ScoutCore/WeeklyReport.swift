@@ -39,7 +39,7 @@ public struct WeekReport: Sendable, Equatable {
         var p = ["\(applied) application\(applied == 1 ? "" : "s")"]
         if interviews > 0 { p.append("\(interviews) interview\(interviews == 1 ? "" : "s")") }
         if newJobs > 0 { p.append("\(newJobs) new jobs found") }
-        if scamsBlocked > 0 { p.append("\(scamsBlocked) scam\(scamsBlocked == 1 ? "" : "s") blocked") }
+        if scamsBlocked > 0 { p.append("\(scamsBlocked) possible scam\(scamsBlocked == 1 ? "" : "s") filtered") }
         if minutesSpent > 0 { p.append(durationText(minutesSpent) + " applying") }
         return p.joined(separator: " · ")
     }

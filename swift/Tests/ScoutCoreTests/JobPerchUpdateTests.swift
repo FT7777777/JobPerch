@@ -16,13 +16,31 @@ final class JobPerchUpdateTests: XCTestCase {
     }
 
     func testAvoidsRepeatedFullTextWork() {
-        let j = Job(id: "a", title: "Support", company: "Acme")
+        var j = Job(id: "a", title: "Support", company: "Acme")
+        j.summary = "Review billing invoices."
         var calls = 0
         func text() -> String { calls += 1; return jobSearchText(j) }
         XCTAssertTrue(JobQuery("company:acme").matches(j, text: text))
         XCTAssertEqual(calls, 0)
         XCTAssertTrue(JobQuery("acme support").matches(j, text: text))
+        XCTAssertFalse(JobQuery("-support").matches(j, text: text))
+        XCTAssertEqual(calls, 0)
+        XCTAssertTrue(JobQuery("billing invoices").matches(j, text: text))
         XCTAssertEqual(calls, 1)
+    }
+
+    func testQuotedPhrasesStayInsideOneField() {
+        var job = Job(id: "a", title: "Customer", company: "Service Group")
+        job.summary = "Coordinate claims."
+        job.snippet = "Training provided."
+        XCTAssertFalse(jobMatchesQuery(job, #""customer service""#))
+        XCTAssertFalse(jobMatchesQuery(job, #""claims training""#))
+        XCTAssertTrue(jobMatchesQuery(job, "customer service"))
+        XCTAssertTrue(jobMatchesQuery(job, #"customer -"claims training""#))
+        job.title = "Customer\n    Sèrvice Representative"
+        XCTAssertTrue(jobMatchesQuery(job, #""customer service""#))
+        XCTAssertTrue(jobMatchesQuery(job, #"title:"customer   service""#))
+        XCTAssertFalse(jobMatchesQuery(job, #"customer -"customer service""#))
     }
 
     func testRelatedTitleVariants() {
@@ -94,8 +112,10 @@ extension JobPerchUpdateTests {
         var strong = Job(id: "1", title: "Support", company: "Acme")
         strong.skills = ["Excel"]
         strong.category = Cat.service
+        strong.summary = "Prepare monthly reports."
         var weak = Job(id: "2", title: "Clerk", company: "Other")
         weak.skills = ["Tableau"]
+        weak.summary = "Organize and file monthly reports."
         let index = JobResultIndex([weak, strong], profile: p)
         let first = try await index.results(query: "company:acme", bestFirst: true)
         XCTAssertEqual(first.map(\.id), ["1"])
@@ -107,8 +127,12 @@ extension JobPerchUpdateTests {
         let filtered = try await index.results(query: "support|clerk", bestFirst: false, minimum: matchJob(strong, p).percent)
         XCTAssertEqual(filtered.map(\.id), ["1"])
         let after = await index.cachedCounts
-        XCTAssertEqual(after.texts, 2)
+        XCTAssertEqual(after.texts, 0)
         XCTAssertEqual(after.scores, 2)
+        let description = try await index.results(query: "reports", bestFirst: false)
+        XCTAssertEqual(description.map(\.id), ["2", "1"])
+        let withDescriptions = await index.cachedCounts
+        XCTAssertEqual(withDescriptions.texts, 2)
         let unranked = try await JobResultIndex([weak, strong], profile: nil).results(query: "", bestFirst: true, minimum: 90)
         XCTAssertEqual(unranked.map(\.id), ["2", "1"])
     }

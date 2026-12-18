@@ -15,7 +15,8 @@ final class ScamRemovalTests: XCTestCase {
         raw.url = "https://example.com/jobs/1"
         for text in ["Send us your verification code", "Pay a fee to withdraw your earnings",
                      "Use your personal bank account to receive company payments",
-                     "Send us the gift card redemption codes"] {
+                     "Send us the gift card redemption codes",
+                     "Grant the recruiter remote access to your personal computer."] {
             raw.desc = text
             for board in [true, false] {
                 let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)
@@ -31,13 +32,25 @@ final class ScamRemovalTests: XCTestCase {
         let title = "Customer Service Representative"
         for text in ["We will send you a laptop and headset.",
                      "Never use your personal bank account to receive company payments.",
-                     "We will never ask you to send us the gift card redemption codes."] {
+                     "We will never ask you to send us the gift card redemption codes.",
+                     "Never give us remote control of your personal computer.",
+                     "You will provide remote access support to company devices."] {
             let result = scamScore(title: title, desc: text, company: "Acme", pay: "", category: Cat.service)
             XCTAssertNil(criticalScamWarning(result.why), text)
             XCTAssertFalse(result.why.contains("equipment payment setup"), text)
         }
         let bad = scamScore(title: title, desc: "We will send you a check.", company: "Acme", pay: "", category: Cat.service)
         XCTAssertTrue(bad.why.contains("equipment payment setup"))
+    }
+
+    func testManualCheckFlagsRecruiterRemoteAccessRequest() {
+        let result = checkJob(
+            text: "For the interview, give the recruiter remote control of your laptop.",
+            link: "", company: "Acme"
+        )
+        // The UI capitalizes display messages; keep this independent of presentation.
+        XCTAssertTrue(result.redFlags.contains { $0.caseInsensitiveCompare(remoteAccessWarning) == .orderedSame })
+        XCTAssertEqual(result.verdict, .danger)
     }
 
     func testRejectedOldResultCannotReturnAfterPartialSearch() {

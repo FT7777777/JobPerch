@@ -383,22 +383,22 @@ struct SafetySettings: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Form {
-            Section("Real employers") {
+            Section("Employer source checks") {
                 Toggle("Only show jobs from verified employers", isOn: model.binding(\.onlyVerified))
-                Text("Verified means the job is on the company's own hiring site, or the listing links straight to it. Job-board listings that use a big brand's name (Amazon, Walmart, CVS…) without going to that brand's own site are always left out.")
+                Text("The badge indicates a matching employer source, not that the job is legitimate. Job-board listings that use a big brand's name (Amazon, Walmart, CVS…) without going to that brand's own site are always left out.")
                     .font(.sCaption).foregroundStyle(.secondary)
             }
             Section("Scam filter") {
                 Picker("How strict", selection: model.binding(\.scamLevel)) {
-                    Text("Relaxed — only clear scams").tag("relaxed")
+                    Text("Relaxed — fewer detections").tag("relaxed")
                     Text("Normal").tag("normal")
-                    Text("Strict — any warning sign").tag("strict")
+                    Text("Strict — more detections").tag("strict")
                 }.pickerStyle(.radioGroup)
-                Text("Checks job-board listings for interviews over Telegram or WhatsApp, check deposits, buying equipment, fees, reshipping, personal email recruiters, made-up pay ranges, entry-level pay bait and nameless companies.")
+                Text("Screening can reduce exposure to suspicious listings, but it won’t catch every scam. Critical checks apply to every source, including requests for money, private login codes or remote control of your device.")
                     .font(.sCaption).foregroundStyle(.secondary)
                 Toggle("Job-board listings must lead to the company's own application page", isOn: model.binding(\.requireDirectLink))
             }
-            Section("Companies you marked as not a scam") {
+            Section("Companies you marked as reviewed") {
                 if model.settings.trustCompanies.isEmpty { Text("None").foregroundStyle(.secondary) }
                 ForEach(model.settings.trustCompanies, id: \.self) { c in
                     HStack {
@@ -416,13 +416,13 @@ struct StarSettings: View {
     var body: some View {
         Form {
             Section("How stars work") {
-                Text("Every job gets up to 6 stars from five parts: pay & benefits (up to 2), and employer, real job, requirements and fits your life (up to 1 each). Pay that isn't listed counts as average, since most postings leave it out. Open a job's details to see what helped and what didn't.")
+                Text("Every job gets up to 6 stars from five parts: pay & benefits (up to 2), and employer, listing signals, requirements and fits your life (up to 1 each). Pay that isn't listed counts as average, since most postings leave it out. Open a job's details to see what helped and what didn't.")
                     .font(.sCallout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("How much each part counts") {
                 weight("Pay & benefits (pay, health insurance, other benefits)", \.weightPay)
                 weight("Employer (your companies, the employer's own site)", \.weightCompany)
-                weight("Real job (no scam or ghost-job signs)", \.weightReal)
+                weight("Listing signals (scam and stale-posting checks)", \.weightReal)
                 weight("Requirements (degree, experience, works on a Mac)", \.weightDegree)
                 weight("Fits your life (your state, daytime hours, employee not 1099)", \.weightFit)
                 Button("Reset to normal") {

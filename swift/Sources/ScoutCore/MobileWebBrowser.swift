@@ -18,6 +18,8 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var canForward = false
     @Published var ready = false
     @Published var completedNavigation = 0
+    private var requestedAddress: URL?
+    private var failedAddress: URL?
     private var started = false
     private var observations: [NSKeyValueObservation] = []
 
@@ -52,7 +54,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     func open(blockTrackers: Bool) {
         guard !started, applicationBrowserURLAllowed(start) else { return }
         started = true
-        if !blockTrackers { ready = true; web.load(URLRequest(url: start)); return }
+        if !blockTrackers { ready = true; navigate(start); return }
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "JobPerch.trackers.v1",
             encodedContentRuleList: applicationBrowserTrackerRulesJSON()) { [weak self] rules, _ in
             guard let self else { return }
@@ -63,14 +65,23 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             }
             self.web.configuration.userContentController.add(rules)
             self.ready = true
-            self.web.load(URLRequest(url: self.start))
+            self.navigate(self.start)
         }
     }
 
     func navigate(_ url: URL) {
         guard ready, applicationBrowserURLAllowed(url) else { return }
         failure = ""
+        failureCode = nil
+        httpStatus = nil
+        failedAddress = nil
+        requestedAddress = url
+        // A deliberate reload or retry starts a clean GET, not a form resubmission.
         web.load(URLRequest(url: url))
+    }
+
+    var recoveryAddress: URL {
+        browserRecoveryAddress(reported: failedAddress, requested: requestedAddress, current: current) ?? start
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -81,6 +92,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         sync()
+        requestedAddress = nil
         completedNavigation &+= 1
     }
 
@@ -102,10 +114,14 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             if action.navigationType == .linkActivated,
                browserSeparateGETAllowed(url: url, method: action.request.httpMethod,
                                          hasBody: action.request.httpBody != nil || action.request.httpBodyStream != nil) {
+                requestedAddress = url
+                failedAddress = nil
                 webView.load(action.request)
             } else { failure = "Popup blocked. Try opening the application in Safari." }
             return
         }
+        requestedAddress = url
+        failedAddress = nil
         failure = ""
         decisionHandler(.allow)
     }
@@ -121,22 +137,27 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         if let http = response.response as? HTTPURLResponse {
             httpStatus = http.statusCode
             failure = browserHTTPProblem(http.statusCode) ?? ""
+            failedAddress = failure.isEmpty ? nil : url
         }
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled {
-            failure = error.localizedDescription
-            failureCode = String((error as NSError).code)
-        }
+        reportFailure(error)
     }
+
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled {
-            failure = error.localizedDescription
-            failureCode = String((error as NSError).code)
-        }
+        reportFailure(error)
     }
+
+    private func reportFailure(_ error: Error) {
+        let underlying = error as NSError
+        guard underlying.code != NSURLErrorCancelled else { return }
+        failedAddress = underlying.userInfo[NSURLErrorFailingURLErrorKey] as? URL
+        failure = error.localizedDescription
+        failureCode = String(underlying.code)
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         failure = "The page stopped responding. Reload to try again."
         failureCode = "Web content process terminated"
@@ -162,6 +183,21 @@ struct MobileWebBrowser: View {
     @State private var editingAddress = false
     @State private var address = ""
     @State private var addressError = ""
+    @State private var pendingPageReset: PageReset?
+    @State private var confirmPageReset = false
+
+    private enum PageReset: Equatable {
+        case reload, original
+
+        var title: String {
+            self == .original ? "Return to the original application?" : "Reload the application page?"
+        }
+
+        var button: String {
+            self == .original ? "Return to original page" : "Reload page"
+        }
+    }
+
     @StateObject private var session: WebSession
     let temporary: Bool
 
@@ -180,8 +216,12 @@ struct MobileWebBrowser: View {
             Button("Find on page", systemImage: "magnifyingglass") {
                 session.web.findInteraction?.presentFindNavigator(showingReplace: false)
             }
-            Button("Original application", systemImage: "house") { session.web.load(URLRequest(url: session.start)) }.disabled(!session.ready)
-            Button("Open externally", systemImage: "arrow.up.right.square") { openURL(session.current) }
+            Button("Original application", systemImage: "house") {
+                requestReset(.original)
+            }.disabled(!session.ready)
+            Button("Open externally", systemImage: "arrow.up.right.square") {
+                openURL(session.failure.isEmpty ? session.current : session.recoveryAddress)
+            }
             Button("Copy browser diagnostics", systemImage: "stethoscope") {
                 UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
                     status: session.httpStatus, failureCode: session.failureCode,
@@ -202,6 +242,20 @@ struct MobileWebBrowser: View {
                 }
             }
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
+    }
+
+    private func performReset(_ reset: PageReset) {
+        session.navigate(reset == .original ? session.start : session.recoveryAddress)
+    }
+
+    private func requestReset(_ reset: PageReset) {
+        guard session.ready else { return }
+        if session.web.url != nil {
+            pendingPageReset = reset
+            confirmPageReset = true
+        } else {
+            performReset(reset)
+        }
     }
 
     private func go(_ value: String) {
@@ -269,7 +323,18 @@ struct MobileWebBrowser: View {
                 .accessibilityLabel("Page loading progress")
             if !session.ready && session.failure.isEmpty { ProgressView("Preparing browser…") }
             if !session.failure.isEmpty {
-                Text(session.failure).font(.caption).padding(8).frame(maxWidth: .infinity).background(.orange.opacity(0.15))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(session.failure).font(.caption)
+                    if session.ready {
+                        Button("Retry page", systemImage: "arrow.clockwise") {
+                            requestReset(.reload)
+                        }
+                        .font(.caption.bold())
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.orange.opacity(0.15))
             }
             WebSurface(web: session.web)
             Divider()
@@ -280,8 +345,7 @@ struct MobileWebBrowser: View {
                 Spacer()
                 Button(session.busy ? "Stop" : "Reload", systemImage: session.busy ? "xmark" : "arrow.clockwise") {
                     if session.busy { session.web.stopLoading() }
-                    else if session.web.url != nil { session.web.reload() }
-                    else { session.web.load(URLRequest(url: session.start)) }
+                    else { requestReset(.reload) }
                 }.disabled(!session.ready)
                 Spacer()
                 Button("Zoom out", systemImage: "minus") { session.setZoom(browserNextPageZoom(session.zoom, direction: -1)) }.disabled(session.zoom <= 0.5)
@@ -300,6 +364,15 @@ struct MobileWebBrowser: View {
             if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
+        .confirmationDialog(pendingPageReset?.title ?? "Reload the application page?",
+                            isPresented: $confirmPageReset, titleVisibility: .visible) {
+            if let pendingPageReset {
+                Button(pendingPageReset.button) { performReset(pendingPageReset) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Unsaved information on the current webpage may be lost.")
+        }
         .interactiveDismissDisabled()
     }
 }

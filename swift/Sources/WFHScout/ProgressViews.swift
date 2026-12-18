@@ -37,7 +37,7 @@ struct AppliedView: View {
                     .help("Which kinds of jobs, places to apply and habits are getting you interviews")
                 Button { model.showWeek = true } label: { Label("Your week", systemImage: "calendar.badge.checkmark") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
-                    .help("Your last 7 days: applications, interviews, new jobs and scams blocked")
+                    .help("Your last 7 days: applications, interviews, new jobs and possible scams filtered")
                 Menu {
                     Button("Applications spreadsheet") { exportKind = .applications; exporting = true }
                     Button("Work-search log (for unemployment)") { exportKind = .workSearch; exporting = true }
@@ -267,7 +267,7 @@ struct StatTile: View {
 struct AchievementsView: View {
     @AppStorage("jobperch.focusBadge") private var focus = ""
     @Environment(AppModel.self) private var model
-    @State private var show = "all"
+    @State private var show = AchievementListMode.all
     @State private var badgeQuery = ""
     @State private var group = "All"
 
@@ -285,15 +285,8 @@ struct AchievementsView: View {
                 }
                 let matches = searchBadges(model.achievements, query: badgeQuery)
                 let scoped = group == "All" ? matches : matches.filter { $0.group == group }
-                let visible = scoped.filter { badge in
-                    switch show {
-                    case "earned": return badge.unlocked != nil
-                    case "locked": return badge.unlocked == nil
-                    case "one": return badge.oneAway
-                    default: return true
-                    }
-                }
-                let nextUp = show == "all" ? nextMilestones(visible) : []
+                let visible = show.badges(in: scoped)
+                let nextUp = show == .all ? nextMilestones(visible) : []
                 if !nextUp.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Next milestones", systemImage: "flag.checkered").font(.sTitle3.bold())
@@ -303,13 +296,10 @@ struct AchievementsView: View {
                     BadgeGrid(list: nextUp)
                 }
                 HStack {
-                    Picker("", selection: $show) {
-                        Text("All").tag("all")
-                        Text("Earned").tag("earned")
-                        Text("Not yet").tag("locked")
-                        Text("One away").tag("one")
+                    Picker("Show badges", selection: $show) {
+                        ForEach(AchievementListMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                    .pickerStyle(.segmented).frame(width: 320)
+                    .pickerStyle(.menu).frame(width: 220)
                     Picker("Group", selection: $group) {
                         Text("All groups").tag("All")
                         ForEach(achievementGroups, id: \.self) { g in Text(g).tag(g) }
@@ -318,11 +308,17 @@ struct AchievementsView: View {
                     Spacer()
                 }
                 TextField("Search badges", text: $badgeQuery).textFieldStyle(.roundedBorder)
-                if visible.isEmpty { Text("No badges match these filters.").foregroundStyle(.secondary) }
-                let grouped = Dictionary(grouping: model.achievements, by: \.group)
-                let filtered = Dictionary(grouping: visible, by: \.group)
-                ForEach(groups, id: \.self) { g in
-                    AchievementGroupSection(group: g, inGroup: grouped[g] ?? [], picked: filtered[g] ?? [])
+                if visible.isEmpty {
+                    Text("No badges match these filters.").foregroundStyle(.secondary)
+                    Button("Clear achievement filters") { badgeQuery = ""; group = "All"; show = .all }
+                } else if show == .next || show == .earned || show == .recent {
+                    BadgeGrid(list: visible)
+                } else {
+                    let grouped = Dictionary(grouping: model.achievements, by: \.group)
+                    let filtered = Dictionary(grouping: visible, by: \.group)
+                    ForEach(groups, id: \.self) { g in
+                        AchievementGroupSection(group: g, inGroup: grouped[g] ?? [], picked: filtered[g] ?? [])
+                    }
                 }
             }
             .padding(20)
@@ -513,7 +509,7 @@ struct HistoryView: View {
                             }
                         }
                         if expanded == h.id {
-                            Text("Left out as likely scams or closed listings. If a company is real, click Not a scam and its jobs will show next time.")
+                            Text("These listings were filtered for possible scam signs or for being closed. If you independently check a company, you can mark it as reviewed. Critical scam checks still apply.")
                                 .font(.sCaption).foregroundStyle(.secondary)
                             ForEach(h.leftOut, id: \.self) { x in
                                 HStack {
@@ -521,7 +517,7 @@ struct HistoryView: View {
                                     Spacer()
                                     if !x.url.isEmpty { Button("Open") { model.open(x.url) } }
                                     if x.reason.hasPrefix("possible scam") && !x.company.isEmpty {
-                                        Button(model.settings.trustCompanies.contains(x.company) ? "Trusted ✓" : "Not a scam") { model.trust(x.company) }
+                                        Button(model.settings.trustCompanies.contains(x.company) ? "Reviewed ✓" : "Mark company reviewed") { model.trust(x.company) }
                                             .disabled(model.settings.trustCompanies.contains(x.company))
                                     }
                                 }
@@ -722,7 +718,7 @@ struct WeekReportView: View {
                     StatTile(value: w.applied, label: "applied", color: .green)
                     StatTile(value: w.interviews + w.offers, label: "interviews & offers", color: .indigo)
                     StatTile(value: w.newJobs, label: "new jobs found", color: .blue)
-                    StatTile(value: w.scamsBlocked, label: "scams blocked", color: .red)
+                    StatTile(value: w.scamsBlocked, label: "possible scams filtered", color: .red)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -829,7 +825,7 @@ struct WeekReportView: View {
                      "Applications: \(w.applied) (week before: \(w.appliedBefore))",
                      "Interviews & offers: \(w.interviews + w.offers)",
                      "New jobs found: \(w.newJobs)",
-                     "Scams blocked: \(w.scamsBlocked)"]
+                     "Possible scams filtered: \(w.scamsBlocked)"]
         if !w.topTypes.isEmpty { lines.append("Most applied: " + w.topTypes.map { "\($0.name) (\($0.count))" }.joined(separator: ", ")) }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
