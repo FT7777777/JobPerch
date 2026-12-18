@@ -1,0 +1,94 @@
+name: JobPerch 2.5.151 exact catalog validation
+on:
+  push:
+    branches: [validation/2.5.151-catalog-sync-exact]
+    paths: ['.github/workflows/validate-2.5.151-catalog-sync.yml']
+permissions:
+  contents: read
+env:
+  CANDIDATE_SHA: 16b213ce12a37814e5f96f810951f046b9f3e053
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 16b213ce12a37814e5f96f810951f046b9f3e053
+          persist-credentials: false
+      - name: Verify architecture and exact candidate checkout
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          swift --version
+          xcodebuild -version
+      - name: Swift tests
+        working-directory: swift
+        run: |
+          cp ../CHANGELOG.md Sources/ScoutCore/Resources/CHANGELOG.md
+          swift test
+      - name: Build universal app
+        working-directory: swift
+        run: swift build -c release --arch arm64 --arch x86_64
+      - name: Make app bundle, DMG and ZIP
+        working-directory: swift
+        run: |
+          bash scripts/bundle.sh
+          lipo -verify_arch arm64 x86_64 "dist/JobPerch.app/Contents/MacOS/WFHScout"
+      - name: Check the app window
+        working-directory: swift
+        env:
+          WFH_SHOTS: ${{ runner.temp }}/jobperch-validation-screens
+          WFH_BENCH: "1"
+        run: perl -e 'alarm 180; exec @ARGV' "dist/JobPerch.app/Contents/MacOS/WFHScout" --ui-test
+      - name: Verify packaged update
+        working-directory: swift
+        run: |
+          mkdir -p "$RUNNER_TEMP/wfh-update-check"
+          ditto -x -k dist/WFHScout.zip "$RUNNER_TEMP/wfh-update-check"
+          "$RUNNER_TEMP/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout" --self-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jobperch-2.5.151-${{ matrix.arch }}-screens
+          path: ${{ runner.temp }}/jobperch-validation-screens
+          if-no-files-found: ignore
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 16b213ce12a37814e5f96f810951f046b9f3e053
+          persist-credentials: false
+      - name: Verify architecture and exact candidate checkout
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          xcodebuild -version
+      - name: Build universal iPhone and iPad simulator app
+        run: |
+          xcodebuild -project mobile/JobPerch.xcodeproj -scheme JobPerch -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/JobPerch" \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=${{ matrix.arch }} build
+      - name: Check device families and bundled data
+        run: |
+          app="$RUNNER_TEMP/JobPerch/Build/Products/Debug-iphonesimulator/JobPerch.app"
+          plutil -extract UIDeviceFamily json -o - "$app/Info.plist" | python3 -c 'import json,sys; assert sorted(json.load(sys.stdin)) == [1,2]'
+          find "$app" -name seed_companies.json | grep -q seed_companies
