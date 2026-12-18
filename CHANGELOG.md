@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.134 — Dec 17, 2026
+- Schedule the first and each later corner hit exactly 120 seconds apart in accumulated active animation time. The timer still pauses between searches, and both celebration messages remain.
+- Avoid synchronized halfway hits and test the two-minute schedule. Native validation pending.
+
 ## 2.5.133 — Dec 17, 2026
 - Make corner hits rarer: first coordinated hit after 12–18 seconds and subsequent hits every 20–30 seconds, keeping both celebration messages and the two-second display.
 - Preserve accumulated active animation time and its randomized seed across searches, pausing while idle, in the background or using Reduce Motion.

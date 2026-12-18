@@ -41,34 +41,39 @@ final class FilterTests: XCTestCase {
     }
 
     func testLogoActiveTimeContinuesAcrossSearchesWithoutIdleTime() {
-        let first = SearchLogoBounce.activeElapsed(saved: 0, startedAt: 100, now: 109)
-        XCTAssertEqual(first, 9)
-        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: first, startedAt: nil, now: 500), 9)
-        let next = SearchLogoBounce.activeElapsed(saved: first, startedAt: 500, now: 506)
-        XCTAssertEqual(next, 15)
-        XCTAssertTrue(SearchLogoBounce.recentlyHitCorner(elapsed: next, firstHit: 15,
-            interval: 25, spanX: 250, spanY: 300))
-        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: 15, startedAt: 600, now: 599), 15)
+        let first = SearchLogoBounce.activeElapsed(saved: 0, startedAt: 100, now: 170)
+        XCTAssertEqual(first, 70)
+        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: first, startedAt: nil, now: 500), 70)
+        let next = SearchLogoBounce.activeElapsed(saved: first, startedAt: 500, now: 550)
+        XCTAssertEqual(next, 120)
+        XCTAssertTrue(SearchLogoBounce.recentlyHitCorner(elapsed: next, firstHit: 120,
+            interval: 120, spanX: 250, spanY: 300))
+        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: 120, startedAt: 600, now: 599), 120)
     }
 
-    func testLogoCornerTimingKeepsCelebrationsOccasional() {
-        let earliest = SearchLogoBounce.cornerTiming(firstRandom: 0, intervalRandom: 0)
-        let latest = SearchLogoBounce.cornerTiming(firstRandom: 1, intervalRandom: 1)
-        XCTAssertEqual(earliest.first, 12)
-        XCTAssertEqual(earliest.interval, 20)
-        XCTAssertEqual(latest.first, 18)
-        XCTAssertEqual(latest.interval, 30)
-        XCTAssertFalse(SearchLogoBounce.recentlyHitCorner(elapsed: 10, firstHit: earliest.first,
-            interval: earliest.interval, spanX: 250, spanY: 300))
+    func testLogoCornerTimingIsTwoMinutes() {
+        let interval = SearchLogoBounce.cornerInterval
+        XCTAssertEqual(interval, 120)
+        for time in [0.0, 60, 119.9, 122.1, 180, 239.9] {
+            XCTAssertFalse(SearchLogoBounce.recentlyHitCorner(elapsed: time, firstHit: interval,
+                interval: interval, spanX: 250, spanY: 300))
+        }
+        for time in [120.0, 240, 360] {
+            XCTAssertTrue(SearchLogoBounce.recentlyHitCorner(elapsed: time, firstHit: interval,
+                interval: interval, spanX: 250, spanY: 300))
+        }
+        let halfway = SearchLogoBounce.cornerAxis(elapsed: 180, span: 300, initialPhase: 0.5,
+            firstHit: interval, interval: interval, preferredSpeed: 120, wobble: 0.08, oddWallCount: true)
+        XCTAssertEqual(halfway.position, 150, accuracy: 0.0001)
     }
 
     func testLogoScheduledCornersAcrossScreenSizes() {
-        let first = 15.0, interval = 25.0
+        let first = SearchLogoBounce.cornerInterval, interval = SearchLogoBounce.cornerInterval
         for (width, height) in [(45.0, 220.0), (310.0, 170.0), (900.0, 650.0)] {
             for cycle in 0...8 {
                 let time = first + Double(cycle) * interval
                 let x = SearchLogoBounce.cornerAxis(elapsed: time, span: width, initialPhase: 0.23,
-                    firstHit: first, interval: interval, preferredSpeed: 120, wobble: 0.08)
+                    firstHit: first, interval: interval, preferredSpeed: 120, wobble: 0.08, oddWallCount: true)
                 let y = SearchLogoBounce.cornerAxis(elapsed: time, span: height, initialPhase: 0.76,
                     firstHit: first, interval: interval, preferredSpeed: 90, wobble: -0.08)
                 XCTAssertTrue(SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: width, spanY: height))
