@@ -183,6 +183,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     private var requestedAddress: URL?
     private var currentNavigation: WKNavigation?
     @Published private(set) var pageFailure = false
+    @Published private(set) var failureHandoff: BrowserFailureHandoff?
     @Published private(set) var httpStatus: Int?
     @Published private(set) var failureCode: String?
 
@@ -433,6 +434,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         guard !closed, applicationBrowserURLAllowed(url) else { return }
         message = nil
         pageFailure = false
+        failureHandoff = nil
         failedAddress = nil
         requestedAddress = url
         httpStatus = nil
@@ -733,6 +735,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         message = nil
         failedAddress = nil
         pageFailure = false
+        failureHandoff = nil
         httpStatus = nil
         failureCode = nil
         refreshState()
@@ -754,11 +757,13 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         requestedAddress = nil
         failedAddress = nil
         pageFailure = false
+        failureHandoff = nil
         refreshState()
         loading = false
         if let status = httpStatus, let explanation = browserHTTPProblem(status) {
             pageFailure = true
             failedAddress = webView.url.flatMap { applicationBrowserURLAllowed($0) ? $0 : nil }
+            failureHandoff = browserFailureHandoff(knownAddress: webView.url, privateSession: !persistent)
             message = explanation
         } else if persistent, let url = webView.url {
             onVisit(url)
@@ -768,6 +773,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         guard !closed else { return }
         failedAddress = externalAddress
+        failureHandoff = browserFailureHandoff(knownAddress: requestedAddress ?? webView.url, privateSession: !persistent)
         currentNavigation = nil
         requestedAddress = nil
         loading = false
@@ -788,8 +794,9 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
             return
         }
         loading = false
-        failedAddress = browserRecoveryAddress(reported: ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
-                                               requested: requestedAddress, current: address)
+        let reported = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL
+        failureHandoff = browserFailureHandoff(knownAddress: reported ?? requestedAddress, privateSession: !persistent)
+        failedAddress = browserRecoveryAddress(reported: reported, requested: requestedAddress, current: address)
         requestedAddress = nil
         pageFailure = true
         // Only known error domains and numeric codes are exposed; never include
@@ -910,6 +917,8 @@ struct ApplicationBrowserView: View {
     @State private var confirmReturnToJob = false
     @State private var confirmPageReset = false
     @State private var pendingPageReset: PageReset = .reload
+    @State private var pendingFailureHandoff: BrowserFailureHandoff?
+    @State private var confirmFailureHandoff = false
     @State private var pendingAddressCopy: String?
     @State private var confirmAddressCopy = false
 
@@ -926,6 +935,14 @@ struct ApplicationBrowserView: View {
         case .freshPage:
             session.retryPage()
         }
+    }
+
+    private func openExternalBrowser() {
+        if session.pageFailure {
+            guard let handoff = session.failureHandoff else { return }
+            pendingFailureHandoff = handoff
+            confirmFailureHandoff = true
+        } else { session.openExternally() }
     }
 
     private func requestPageReset(_ action: PageReset) {
@@ -1057,11 +1074,12 @@ struct ApplicationBrowserView: View {
             .keyboardShortcut("f", modifiers: [.command, .shift])
             .help("Toggle distraction-free application view (⌘⇧F)")
             Button {
-                model.openApplicationInExternalBrowser(session.externalAddress, job: job)
+                openExternalBrowser()
             } label: {
                 Label("Open in External Browser", systemImage: "arrow.up.right.square")
                     .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
             }
+                .disabled(session.pageFailure && session.failureHandoff == nil)
                 .accessibilityLabel("Open in external browser")
                 .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
             Button { showChecklist.toggle() } label: {
@@ -1455,8 +1473,8 @@ struct ApplicationBrowserView: View {
                 Spacer()
                 if session.pageFailure {
                     Button("Retry") { requestPageReset(.freshPage) }
-                    Button("External browser") {
-                        model.openApplicationInExternalBrowser(session.externalAddress, job: job)
+                    if session.failureHandoff != nil {
+                        Button("Open failed page externally") { openExternalBrowser() }
                     }
                 }
                 if session.pageFailure {
@@ -1629,8 +1647,8 @@ struct ApplicationBrowserView: View {
                 }.disabled(session.trackerProtectionUpdating)
                 Button("Open in external browser") {
                     showCompatibility = false
-                    session.openExternally()
-                }.disabled(!session.canOpenExternally)
+                    openExternalBrowser()
+                }.disabled(!session.canOpenExternally || (session.pageFailure && session.failureHandoff == nil))
                 Text("Reloading may discard unsaved form fields. External browsers use their own cookies and extensions.")
                     .font(.sCaption).foregroundStyle(.secondary)
             }.padding(20).frame(width: 420)
@@ -1649,6 +1667,15 @@ struct ApplicationBrowserView: View {
             Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
         } message: {
             Text("The address may contain private information. Paste it only where you intend to share it.")
+        }
+        .confirmationDialog("Open in external browser?", isPresented: $confirmFailureHandoff, presenting: pendingFailureHandoff) { handoff in
+            Button("Open external browser") {
+                model.openApplicationInExternalBrowser(handoff.address, job: job)
+                pendingFailureHandoff = nil
+            }
+            Button("Cancel", role: .cancel) { pendingFailureHandoff = nil }
+        } message: { handoff in
+            Text(handoff.explanation)
         }
         .onChange(of: addressText) { _, _ in selectedSuggestionID = nil }
         .onChange(of: editingAddress) { _, focused in

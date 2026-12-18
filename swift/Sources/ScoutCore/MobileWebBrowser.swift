@@ -7,10 +7,12 @@ import UIKit
 private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate {
     let web: WKWebView
     let start: URL
+    private let privateSession: Bool
     @Published var current: URL
     @Published var busy = true
     @Published var loadProgress = 0.0
     @Published var failure = ""
+    @Published private(set) var failureHandoff: BrowserFailureHandoff?
     @Published var httpStatus: Int?
     @Published var failureCode: String?
     @Published var zoom = 1.0
@@ -26,6 +28,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
 
     init(url: URL, temporary: Bool) {
         start = url
+        privateSession = temporary
         current = url
         let config = WKWebViewConfiguration()
         if temporary { config.websiteDataStore = .nonPersistent() }
@@ -76,6 +79,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         failureCode = nil
         httpStatus = nil
         failedAddress = nil
+        failureHandoff = nil
         requestedAddress = url
         // A deliberate reload or retry starts a clean GET, not a form resubmission.
         let cachePolicy: URLRequest.CachePolicy = ignoringCache ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy
@@ -113,6 +117,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard action.targetFrame?.isMainFrame != false else { decisionHandler(.allow); return }
         guard let url = action.request.url, applicationBrowserURLAllowed(url) else {
+            failureHandoff = nil
             failure = "This destination is unsupported. Only public HTTPS addresses can open here."
             decisionHandler(.cancel)
             return
@@ -125,11 +130,15 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
                 requestedAddress = url
                 failedAddress = nil
                 webView.load(action.request)
-            } else { failure = "Popup blocked. Try opening the application in Safari." }
+            } else {
+                failureHandoff = nil
+                failure = "Popup blocked. Try opening the application in Safari."
+            }
             return
         }
         requestedAddress = url
         failedAddress = nil
+        failureHandoff = nil
         failure = ""
         decisionHandler(.allow)
     }
@@ -137,8 +146,16 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         guard response.isForMainFrame else { decisionHandler(.allow); return }
-        guard let url = response.response.url, applicationBrowserURLAllowed(url), response.canShowMIMEType else {
-            failure = "This page or file cannot be displayed here. Try Safari."
+        guard let url = response.response.url, applicationBrowserURLAllowed(url) else {
+            failureHandoff = nil
+            failure = "This destination is unsupported. Only public HTTPS addresses can open here."
+            decisionHandler(.cancel)
+            return
+        }
+        guard response.canShowMIMEType else {
+            failedAddress = url
+            failureHandoff = browserFailureHandoff(knownAddress: url, privateSession: privateSession)
+            failure = "This page or file cannot be displayed here."
             decisionHandler(.cancel)
             return
         }
@@ -146,6 +163,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             httpStatus = http.statusCode
             failure = browserHTTPProblem(http.statusCode) ?? ""
             failedAddress = failure.isEmpty ? nil : url
+            failureHandoff = browserFailureHandoff(knownAddress: failedAddress, privateSession: privateSession)
         }
         decisionHandler(.allow)
     }
@@ -161,12 +179,21 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     private func reportFailure(_ error: Error) {
         let underlying = error as NSError
         guard underlying.code != NSURLErrorCancelled else { return }
-        failedAddress = underlying.userInfo[NSURLErrorFailingURLErrorKey] as? URL
-        failure = error.localizedDescription
+        failedAddress = underlying.userInfo[NSURLErrorFailingURLErrorKey] as? URL ?? requestedAddress
+        failureHandoff = browserFailureHandoff(knownAddress: failedAddress, privateSession: privateSession)
+        switch underlying.code {
+        case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
+            failure = "The connection was interrupted. Retry when connected."
+        case NSURLErrorTimedOut:
+            failure = "This page took too long to respond."
+        default:
+            failure = "This page couldn’t load."
+        }
         failureCode = String(underlying.code)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        failureHandoff = browserFailureHandoff(knownAddress: requestedAddress ?? webView.url, privateSession: privateSession)
         failure = "The page stopped responding. Reload to try again."
         failureCode = "Web content process terminated"
     }
@@ -207,6 +234,8 @@ struct MobileWebBrowser: View {
     @State private var addressError = ""
     @State private var pendingPageReset: PageReset?
     @State private var confirmPageReset = false
+    @State private var pendingFailureHandoff: BrowserFailureHandoff?
+    @State private var confirmFailureHandoff = false
     @State private var pendingAddressCopy: String?
     @State private var confirmAddressCopy = false
 
@@ -299,8 +328,14 @@ struct MobileWebBrowser: View {
                 }
                 .accessibilityHint("Opens a separate browser without moving this page")
             }
-            Button("Open externally", systemImage: "arrow.up.right.square") {
-                openURL(session.failure.isEmpty ? session.current : session.recoveryAddress)
+            if session.failure.isEmpty {
+                Button("Open externally", systemImage: "arrow.up.right.square") {
+                    openURL(session.current)
+                }
+            } else if let handoff = session.failureHandoff {
+                Button("Open failed page externally", systemImage: "arrow.up.right.square") {
+                    requestFailureHandoff(handoff)
+                }
             }
             Button("Copy browser diagnostics", systemImage: "stethoscope") {
                 UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
@@ -340,6 +375,11 @@ struct MobileWebBrowser: View {
                 }
             }
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
+    }
+
+    private func requestFailureHandoff(_ handoff: BrowserFailureHandoff) {
+        pendingFailureHandoff = handoff
+        confirmFailureHandoff = true
     }
 
     private func copyLocalAddress(_ address: String) {
@@ -755,6 +795,12 @@ struct MobileWebBrowser: View {
                         }
                         .font(.caption.bold())
                     }
+                    if let handoff = session.failureHandoff {
+                        Button("Open failed page externally", systemImage: "arrow.up.right.square") {
+                            requestFailureHandoff(handoff)
+                        }
+                        .font(.caption.bold())
+                    }
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -809,6 +855,12 @@ struct MobileWebBrowser: View {
             Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
         } message: {
             Text("The address may contain private information. It stays on this device’s clipboard for up to two minutes.")
+        }
+        .confirmationDialog("Open in external browser?", isPresented: $confirmFailureHandoff, presenting: pendingFailureHandoff) { handoff in
+            Button("Open external browser") { openURL(handoff.address); pendingFailureHandoff = nil }
+            Button("Cancel", role: .cancel) { pendingFailureHandoff = nil }
+        } message: { handoff in
+            Text(handoff.explanation)
         }
         .interactiveDismissDisabled()
     }
