@@ -85,6 +85,8 @@ These instructions describe the source on the main branch. Changes can appear he
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
 
+**Search shortcuts** groups the built-in filters by timing, pay and applications, work setup and eligibility, or roles and qualifications. Personal pins stay above the groups.
+
 Relevance ranking stops scoring an obsolete query when you type a new one, for both live results and saved searches. Ranking sorts compact scores and positions rather than storing whole jobs in its temporary score buffer. Saved searches can sort by unique employer count. Search to Shortlist badges recognize completed scans and saved snapshots. Saved-search comparisons also identify changes in education, state eligibility, experience, schedule, equipment, benefits, requirements and skills without counting reordered labels as changes.
 
 **Recently opened** lists up to five saved searches for quick access. Choose **Recently opened only**, **Name A–Z**, **Smallest first**, or **Recently opened first** from View; pinned searches still come first. Choose **View → Clear recently opened** to remove those shortcuts without deleting saved searches. You can also **Pin this search** right from a saved search’s detail view.
