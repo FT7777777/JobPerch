@@ -24,7 +24,7 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
-**Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
+**Search presets:** 67 occupational job types and 62 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
 
 **Latest refinements:** Mac updates save and back up core data before replacement, wait until searches and applications are closed, protect against downgrades, and reopen the installed app after the old process exits. The data directory, browser storage, archives and preferences are unchanged. Browser back/forward and history recovery are updated across all three platforms.
 
@@ -47,6 +47,8 @@ JobPerch’s default evergreen accent adapts to light and dark appearance on Mac
 **iPhone and iPad** — Open [JobPerch.xcodeproj](mobile/JobPerch.xcodeproj) in Xcode 16 or later and select an iOS simulator. Physical devices require signing. TestFlight and App Store distribution are pending.
 
 ## Search and filter
+
+On Mac, all page headings use a compact inline title. In Jobs, filter current results directly beside the network search controls; choose the suggestion menu or press Command-F to focus the field. Keyword relevance sorting prioritizes matching titles and employers.
 
 Use `retrieved:24h`, `retrieved:7d` or `has:retrieved` to filter by last successful retrieval. Retrieval is not proof a listing is still open. Choose **Recently retrieved** to order listings by the last successful retrieval; unknown and future times sort last. Use `has:hourlypay` to require a positive normalized hourly pay estimate, and `has:application` (or `has:applylink`) for a supported HTTPS application address. Neither proves a job is available or legitimate. Use `has:education` (or `has:degree`) to find stated education details and `has:location` for nonblank location text. Two shortcuts combine education with location or pay. Use `has:experience` for listings with stated experience details, `has:direct` for direct-source/application-link signals, and `is:entrylevel` for listings that explicitly indicate entry level or no experience needed. Unknown flag groups do not silently match all listings. Search selection is reused when only surrounding whitespace changes. Company and skill refinements are prepared once per result pass and match with or without accents.
 
@@ -103,7 +105,7 @@ Choose **Browser Actions → Enter focus mode** on iPhone or iPad to get more pa
 
 Open **Website and privacy** to see **Recent sites in this session**. It lists up to eight unique domains from the current browser session, not full links; revisiting a domain moves it to the newest position. Saved history searches also recognize percent-encoded accented text. The list disappears when the browser closes. Choose **Copy current domain** to copy the hostname alone; address suggestions recognize accented bookmark names and decoded page paths.
 
-Mac also supports scheduled searches, multiple open application windows and downloads. Mobile searches run in the foreground. Data stays separate across devices. Mobile Settings now includes Mac-compatible JSON backup and restore for the main data store, with a local safety copy before restore. Saved search archive files and browser data are not included. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
+Mac also supports scheduled searches, multiple open application windows and downloads. If optional tracker protection fails to initialize on mobile, retry it, continue without protection for that session only, or open externally. Mobile searches run in the foreground. Data stays separate across devices. Mobile Settings now includes Mac-compatible JSON backup and restore for the main data store, with a local safety copy before restore. Saved search archive files and browser data are not included. See the [mobile feature and testing checklist](mobile/README.md) for remaining differences.
 
 ## Privacy and listing quality
 

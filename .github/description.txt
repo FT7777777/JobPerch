@@ -1,1 +1,1 @@
-Free native SwiftUI job search for Mac, with iPhone and iPad in development. Find remote, hybrid and office jobs, keep saved searches and data between updates, browse applications, match résumés and earn achievements.
+Free native SwiftUI job search for Mac, with iPhone and iPad in development. Find remote, hybrid and office jobs with 67 job types and 62 search presets, compact controls, saved searches, résumé matching and application browsing.

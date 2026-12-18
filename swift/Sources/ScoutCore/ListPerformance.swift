@@ -112,6 +112,7 @@ public enum ListingOrder: String, CaseIterable, Sendable {
     case stars = "Highest rated"
     case company = "Company A–Z"
     case match = "Best résumé match"
+    case relevance = "Best keyword relevance"
 }
 
 /// Sort successful retrieval times only. Unknown or future timestamps sort last.
@@ -282,6 +283,13 @@ public actor JobResultIndex {
         // Stable ties retain the scan ranking. Unknown dates and times sort last.
         switch bestFirst ? ListingOrder.match : order {
         case .original: break
+        case .relevance:
+            let ranking = JobQuery(query, now: now)
+            if ranking.hasRelevanceTerms {
+                var scored = rows.map { (row: $0, score: ranking.relevance($0.job)) }
+                try sortSearchRows(&scored) { $0.score > $1.score }
+                rows = scored.map(\.row)
+            }
         case .match:
             if matcher != nil { try sortSearchRows(&rows) { ($0.percent ?? 0) > ($1.percent ?? 0) } }
         case .newest:

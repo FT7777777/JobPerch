@@ -97,6 +97,11 @@ extension AppModel {
         }
         var list: [Job] = candidates.map { $0.1 }
         switch s.sortBy {
+        case "relevance":
+            if query.hasRelevanceTerms {
+                list = list.map { (job: $0, rank: query.relevance($0)) }
+                    .sorted { $0.rank > $1.rank }.map(\.job)
+            } else { list.sort(by: moreStars) }
         case "new": list.sort(by: AppModel.newer)
         case "retrieved": list.sort { moreRecentlyRetrieved($0, $1, now: filterNow) }
         case "pay": list.sort { $0.payHourly > $1.payHourly }

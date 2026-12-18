@@ -28,8 +28,8 @@ struct JobsView: View {
         let grouped = secs.count > 1
         return ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 9) {
-                ProgressCard()
+            LazyVStack(alignment: .leading, spacing: 5) {
+                ProgressCard(query: $searchText)
                 if let h = model.viewingHistory {
                     HStack {
                         Label("Viewing the search from \(h.started.formatted(date: .abbreviated, time: .shortened)) — \(h.found) jobs", systemImage: "clock.arrow.circlepath")
@@ -39,7 +39,7 @@ struct JobsView: View {
                 }
                 FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
-                FlowLayout(spacing: 10) {
+                FlowLayout(spacing: 8) {
                     SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs, query: searchText,
                                          onSave: { model.tally(Counter.searchSnapshots) },
                                          onExport: { model.tallySearchExport(comparing: $0) },
@@ -48,6 +48,17 @@ struct JobsView: View {
                     Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }.buttonStyle(.link)
                     ResumeButton()
                     if !jobs.isEmpty { ShortcutsButton() }
+                    if grouped && !jobs.isEmpty {
+                        let allClosed = secs.allSatisfy { model.collapsedSections.contains($0.title) }
+                        Button {
+                            withAnimation(.snappy) {
+                                if allClosed { model.collapsedSections.subtract(secs.map(\.title)) }
+                                else { model.collapsedSections.formUnion(secs.map(\.title)) }
+                            }
+                        } label: {
+                            Label(allClosed ? "Expand all" : "Collapse all", systemImage: allClosed ? "chevron.down.2" : "chevron.up.2")
+                        }.buttonStyle(.link)
+                    }
                 }.controlSize(.small)
                 if s.showTopPicks && model.viewingHistory == nil && !model.searching {
                     TopPicks(jobs: jobs, startPlan: { applyQueue = ApplyQueue(jobs: $0) })
@@ -60,27 +71,12 @@ struct JobsView: View {
                                            description: Text(model.results.isEmpty ? "Click \(model.settings.searchButtonTitle) above to search \(model.companies.filter(\.enabled).count) companies and the job boards." : "No results match. Run a new search after changing work arrangements, or adjust your filters."))
                         .padding(.top, 40)
                 } else {
-                    if grouped {
-                        HStack {
-                            Spacer()
-                            let allClosed = secs.allSatisfy { model.collapsedSections.contains($0.title) }
-                            Button {
-                                withAnimation(.snappy) {
-                                    if allClosed { model.collapsedSections.subtract(secs.map(\.title)) }
-                                    else { model.collapsedSections.formUnion(secs.map(\.title)) }
-                                }
-                            } label: {
-                                Label(allClosed ? "Expand all" : "Collapse all", systemImage: allClosed ? "chevron.down.2" : "chevron.up.2")
-                            }
-                            .buttonStyle(.borderless).font(.sCallout)
-                        }
-                    }
                     ForEach(secs, id: \.title) { sec in
                         JobSection(title: sec.title, jobs: sec.jobs, showCategory: s.groupBy != "type", collapsible: grouped)
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 10)
+            .padding(.horizontal, 16).padding(.vertical, 4)
         }
         .focusable()
         .focusEffectDisabled()
@@ -99,8 +95,6 @@ struct JobsView: View {
             return handleKey(press, ordered, proxy)
         }
         }
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Search jobs")
-        .searchSuggestions { SearchSuggestions(typed: searchText) }
         .onAppear { searchText = model.settings.viewQuery }
         .onChange(of: searchText) { _, t in
             searchTask?.cancel()
@@ -161,7 +155,7 @@ struct JobsView: View {
         case "company": return by({ $0.company }, order: [])
         case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
         default:
-            let label = ["stars": "All jobs by stars", "new": "Newest first", "retrieved": "Recently retrieved", "pay": "Highest pay first", "company": "Companies A–Z",
+            let label = ["stars": "All jobs by stars", "relevance": "Best keyword relevance", "new": "Newest first", "retrieved": "Recently retrieved", "pay": "Highest pay first", "company": "Companies A–Z",
                          "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first", "closing": "Closing soonest first"][s.sortBy] ?? "All jobs"
             return [CachedJobSection(title: label, jobs: jobs)]
         }
@@ -171,26 +165,26 @@ struct JobsView: View {
 
 /// Search controls shown when the search is not running.
 struct ProgressCard: View {
+    @Binding var query: String
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
     @State private var expanded = false
     var body: some View {
         let p = model.progress
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Button { model.search() } label: {
-                    Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.sHeadline)
-                }.buttonStyle(.borderedProminent).controlSize(.large)
-                    .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
-                    .help("Search with your saved options (⌘R)")
-                Button { expanded.toggle() } label: {
-                    Label("Options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
-                }.help("Work arrangements, presets, job types and advanced search")
-                Spacer(minLength: 4)
-                if let last = model.state.lastScan {
-                    Button { model.page = .history } label: {
-                        Label(last.formatted(.relative(presentation: .named)), systemImage: "clock.arrow.circlepath")
-                    }.buttonStyle(.link).help("Past searches")
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 7) {
+                    searchControls
+                    CompactResultSearch(query: $query)
+                    lastSearch
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 7) {
+                        searchControls
+                        Spacer(minLength: 4)
+                        lastSearch
+                    }
+                    CompactResultSearch(query: $query)
                 }
             }
             if !p.message.isEmpty {
@@ -203,8 +197,30 @@ struct ProgressCard: View {
                 AdvancedSearchParameters()
             }
         }
-        .padding(10).modernPanel(tint: .blue)
+        .padding(.horizontal, 8).padding(.vertical, 5).modernPanel(tint: .blue)
     }
+
+    private var searchControls: some View {
+        HStack(spacing: 7) {
+            Button { model.search() } label: {
+                Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.sHeadline)
+            }.buttonStyle(.borderedProminent).controlSize(.regular)
+                .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
+                .help("Search with your saved options (⌘R)")
+            Button { expanded.toggle() } label: {
+                Label("Options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
+            }.help("Work arrangements, presets, job types and advanced search")
+        }.fixedSize()
+    }
+
+    @ViewBuilder private var lastSearch: some View {
+        if let last = model.state.lastScan {
+            Button { model.page = .history } label: {
+                Label(last.formatted(.relative(presentation: .named)), systemImage: "clock.arrow.circlepath")
+            }.buttonStyle(.link).font(.sCaption).fixedSize().help("Past searches")
+        }
+    }
+
 }
 
 /// Apply explicit search settings without starting a network search.
@@ -965,7 +981,7 @@ struct FilterBar: View {
                     Toggle("No likely ghosts", isOn: model.binding(\.hideGhost))
                     Divider()
                 Picker(selection: model.binding(\.sortBy)) {
-                    Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Recently retrieved").tag("retrieved"); Text("Highest pay").tag("pay")
+                    Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Keyword relevance").tag("relevance"); Text("Newest first").tag("new"); Text("Recently retrieved").tag("retrieved"); Text("Highest pay").tag("pay")
                     Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick"); Text("Closing soon").tag("closing")
                     Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
                 } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
@@ -1000,7 +1016,7 @@ struct FilterBar: View {
                     Button("Reset view") { model.resetView() }.buttonStyle(.link)
                 }
             }
-        }.padding(9).modernPanel(tint: .teal)
+        }.padding(.horizontal, 8).padding(.vertical, 4).modernPanel(tint: .teal)
     }
 
     private struct FilterChip { let label: String; let clear: (inout ScoutSettings) -> Void }
@@ -1797,11 +1813,41 @@ private struct TightLabel: LabelStyle {
     }
 }
 
+/// Filter already-loaded results without consuming a separate window toolbar row.
+struct CompactResultSearch: View {
+    @Binding var query: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Button { focused = true } label: { Image(systemName: "magnifyingglass") }
+                .buttonStyle(.plain).keyboardShortcut("f", modifiers: .command)
+                .accessibilityLabel("Focus result search").help("Filter current results (⌘F)")
+            TextField("Filter results", text: $query)
+                .textFieldStyle(.plain).focused($focused)
+                .accessibilityLabel("Filter search results")
+            if !query.isEmpty {
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                    .buttonStyle(.plain).accessibilityLabel("Clear result search")
+            }
+            Menu {
+                SearchSuggestions(typed: query) { query = $0 }
+            } label: { Image(systemName: "chevron.down") }
+                .menuStyle(.borderlessButton).fixedSize()
+                .accessibilityLabel("Suggested search queries")
+        }
+        .padding(.horizontal, 7).padding(.vertical, 4)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
+        .frame(minWidth: 180, maxWidth: .infinity)
+    }
+}
+
 /// Suggestions under the search box: matching companies and job titles from your list, then handy searches
 /// (the box also finds skills, benefits and requirements).
 struct SearchSuggestions: View {
     @Environment(AppModel.self) private var model
     let typed: String
+    let select: (String) -> Void
     private static let handy: [(String, String)] = [
         ("title:\"customer service\"|\"member support\"", "headphones"), ("experience:\"entry level\"", "briefcase"),
         ("is:new has:pay -is:expired", "sparkles"), ("maxexp:1y maxapply:10", "clock"), ("posted:24h mode:remote", "clock"), ("closing:7d", "calendar"),
@@ -1818,9 +1864,10 @@ struct SearchSuggestions: View {
         let companies = suggestions.companies
         let titles = suggestions.titles
         let handy = Self.handy.filter { t.isEmpty || ($0.0.hasPrefix(t) && $0.0 != t) }.prefix(t.isEmpty ? 6 : 3)
-        ForEach(companies, id: \.self) { c in Label(c, systemImage: "building.2").searchCompletion(c) }
-        ForEach(titles, id: \.self) { c in Label(c, systemImage: "briefcase").searchCompletion(c) }
-        ForEach(Array(handy), id: \.0) { h in Label(h.0, systemImage: h.1).searchCompletion(h.0) }
+        if companies.isEmpty && titles.isEmpty && handy.isEmpty { Text("No suggestions") }
+        ForEach(companies, id: \.self) { c in Button { select(c) } label: { Label(c, systemImage: "building.2") } }
+        ForEach(titles, id: \.self) { c in Button { select(c) } label: { Label(c, systemImage: "briefcase") } }
+        ForEach(Array(handy), id: \.0) { h in Button { select(h.0) } label: { Label(h.0, systemImage: h.1) } }
     }
 }
 

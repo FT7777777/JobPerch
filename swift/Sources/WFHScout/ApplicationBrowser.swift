@@ -695,6 +695,11 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                 }
                 // Let WebKit call createWebViewWith; never replay the request
                 // or replace the original form.
+            } else if action.targetFrame?.isMainFrame == true,
+                      browserSeparateGETAllowed(url: url, method: action.request.httpMethod,
+                                                hasBody: action.request.httpBody != nil || action.request.httpBodyStream != nil) {
+                // Retry/external fallback should target a failed link, not the prior successful page.
+                requestedAddress = url
             }
         }
         decisionHandler(.allow)

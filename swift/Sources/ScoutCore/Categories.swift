@@ -63,6 +63,12 @@ public enum Cat {
     public static let researchMarket = "Market research & consumer insights"
     public static let government = "Government & public administration"
     public static let sports = "Sports, recreation & athletics"
+    public static let medicalRecords = "Medical records & health information"
+    public static let underwriting = "Insurance underwriting & policy operations"
+    public static let travelPlanning = "Travel planning & reservations operations"
+    public static let documentControl = "Document control & records operations"
+    public static let grantsResearch = "Grants & research administration"
+    public static let accessibility = "Accessibility & disability services"
     public static let extra = "My extra keywords"
 }
 
@@ -78,6 +84,12 @@ struct CatDef {
 
 /// Checked in order; the first match wins, so specific types come before general ones.
 let specializedCatDefs: [CatDef] = [
+    CatDef(name: Cat.medicalRecords, kw(#"\b(medical records (specialist|technician|clerk)|health information (technician|specialist)|medical coder|clinical coder|release of information specialist)\b"#), ["medical records specialist","health information technician","medical coder"], false),
+    CatDef(name: Cat.underwriting, kw(#"\b(insurance underwriter|underwriting (assistant|associate|specialist|analyst)|policy (processing|issuance) (specialist|associate|clerk))\b"#), ["insurance underwriter","underwriting assistant","policy processing specialist"], false),
+    CatDef(name: Cat.travelPlanning, kw(#"\b(corporate travel (consultant|coordinator)|travel (coordinator|planner|consultant|advisor|agent)|ticketing (agent|specialist)|travel operations specialist)\b"#), ["corporate travel consultant","travel coordinator","ticketing agent"], false),
+    CatDef(name: Cat.documentControl, kw(#"\b(document control (specialist|coordinator|clerk)|document controller|records management (specialist|associate|assistant)|document imaging (clerk|specialist|associate))\b"#), ["document control specialist","records management specialist","document imaging clerk"], false),
+    CatDef(name: Cat.grantsResearch, kw(#"\b(grants? (administrator|specialist|coordinator|writer)|research administration (specialist|coordinator)|research administrator|sponsored programs (specialist|coordinator))\b"#), ["grant administrator","grants coordinator","research administrator"], false),
+    CatDef(name: Cat.accessibility, kw(#"\b(accessibility (specialist|coordinator|analyst|tester)|disability services (coordinator|specialist)|assistive technology (specialist|consultant)|digital accessibility specialist)\b"#), ["accessibility specialist","disability services coordinator","assistive technology specialist"], false),
     CatDef(name: Cat.cybersecurity, kw(#"\b(cyber ?security|information security|soc analyst|penetration tester|security engineer|incident response analyst|security operations analyst)\b"#), ["security analyst","cybersecurity","penetration tester","SOC analyst"], false),
     CatDef(name: Cat.dataAnalytics, kw(#"\b(data (analyst|scientist|visualization specialist)|business intelligence (analyst|developer)|bi (analyst|developer)|reporting analyst|analytics (analyst|specialist)|statistician)\b"#), ["data analyst","business intelligence","reporting analyst","data scientist"], false),
     CatDef(name: Cat.qualityTesting, kw(#"\b(qa (tester|analyst|engineer|specialist)|software (tester|test engineer)|test automation (engineer|specialist)|quality assurance (analyst|tester|engineer)|manual tester|automation tester)\b"#), ["QA tester","software tester","test automation","QA analyst"], false),
@@ -219,16 +231,16 @@ let explicitSecondaryRoles: [(name: String, re: Rx)] = [
 
 public enum Categories {
     /// Display order: the original four first, then the rest.
-    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical, Cat.retail, Cat.food, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.security, Cat.driving, Cat.hospitality, Cat.personalCare, Cat.caregiving, Cat.labScience, Cat.childcare, Cat.automotive, Cat.publicSafety, Cat.agriculture, Cat.library, Cat.nonprofit, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.ecommerce, Cat.customerSuccess, Cat.technicalWriting, Cat.mediaProduction, Cat.gaming, Cat.telecom, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation, Cat.dental, Cat.veterinary, Cat.pharma, Cat.researchMarket, Cat.government, Cat.sports]
+    public static let all: [String] = [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.health, Cat.insClaim, Cat.it, Cat.sales, Cat.accounting, Cat.finance, Cat.hr, Cat.marketing, Cat.writing, Cat.design, Cat.project, Cat.education, Cat.translation, Cat.legal, Cat.logistics, Cat.ai, Cat.realEstate, Cat.tech, Cat.clinical, Cat.retail, Cat.food, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.security, Cat.driving, Cat.hospitality, Cat.personalCare, Cat.caregiving, Cat.labScience, Cat.childcare, Cat.automotive, Cat.publicSafety, Cat.agriculture, Cat.library, Cat.nonprofit, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.ecommerce, Cat.customerSuccess, Cat.technicalWriting, Cat.mediaProduction, Cat.gaming, Cat.telecom, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation, Cat.dental, Cat.veterinary, Cat.pharma, Cat.researchMarket, Cat.government, Cat.sports, Cat.medicalRecords, Cat.underwriting, Cat.travelPlanning, Cat.documentControl, Cat.grantsResearch, Cat.accessibility]
 
     /// Stable groupings for the occupational search picker, independent of display priority.
     public static let searchGroups: [(name: String, categories: [String])] = [
-        ("Customer support & office", [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.sales, Cat.customerSuccess]),
-        ("Business & finance", [Cat.accounting, Cat.finance, Cat.insClaim, Cat.hr, Cat.project, Cat.legal, Cat.realEstate, Cat.ecommerce, Cat.researchMarket]),
+        ("Customer support & office", [Cat.data, Cat.service, Cat.callCenter, Cat.chat, Cat.sales, Cat.customerSuccess, Cat.documentControl]),
+        ("Business & finance", [Cat.accounting, Cat.finance, Cat.insClaim, Cat.hr, Cat.project, Cat.legal, Cat.realEstate, Cat.ecommerce, Cat.researchMarket, Cat.underwriting]),
         ("Technology & data", [Cat.it, Cat.tech, Cat.ai, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.technicalWriting, Cat.telecom]),
-        ("Health & science", [Cat.health, Cat.clinical, Cat.caregiving, Cat.labScience, Cat.dental, Cat.veterinary, Cat.pharma, Cat.personalCare]),
-        ("Creative & education", [Cat.marketing, Cat.writing, Cat.design, Cat.education, Cat.translation, Cat.mediaProduction, Cat.gaming, Cat.childcare, Cat.library, Cat.sports]),
-        ("Retail & hospitality", [Cat.retail, Cat.food, Cat.hospitality]),
+        ("Health & science", [Cat.health, Cat.clinical, Cat.caregiving, Cat.labScience, Cat.dental, Cat.veterinary, Cat.pharma, Cat.personalCare, Cat.medicalRecords]),
+        ("Creative & education", [Cat.marketing, Cat.writing, Cat.design, Cat.education, Cat.translation, Cat.mediaProduction, Cat.gaming, Cat.childcare, Cat.library, Cat.sports, Cat.grantsResearch, Cat.accessibility]),
+        ("Retail & hospitality", [Cat.retail, Cat.food, Cat.hospitality, Cat.travelPlanning]),
         ("Trades & transport", [Cat.logistics, Cat.warehouse, Cat.manufacturing, Cat.trades, Cat.facilities, Cat.driving, Cat.automotive, Cat.agriculture, Cat.energy, Cat.environment, Cat.architecture, Cat.aviation]),
         ("Public & community services", [Cat.security, Cat.publicSafety, Cat.government, Cat.nonprofit]),
     ]
@@ -286,11 +298,11 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
         case .defaults: return Categories.defaults
         case .all: return Categories.all
         case .callCenter: types = [Cat.service, Cat.callCenter, Cat.chat]
-        case .office: types = [Cat.data, Cat.hr, Cat.project, Cat.legal]
-        case .healthcare: types = [Cat.health, Cat.insClaim, Cat.clinical, Cat.caregiving, Cat.dental, Cat.veterinary, Cat.pharma]
+        case .office: types = [Cat.data, Cat.hr, Cat.project, Cat.legal, Cat.documentControl]
+        case .healthcare: types = [Cat.health, Cat.insClaim, Cat.clinical, Cat.caregiving, Cat.dental, Cat.veterinary, Cat.pharma, Cat.medicalRecords, Cat.underwriting]
         case .technology: types = [Cat.it, Cat.tech, Cat.ai, Cat.cybersecurity, Cat.dataAnalytics, Cat.qualityTesting, Cat.productUX, Cat.technicalWriting, Cat.telecom]
-        case .finance: types = [Cat.accounting, Cat.finance, Cat.insClaim]
-        case .local: types = [Cat.retail, Cat.food, Cat.hospitality, Cat.warehouse, Cat.logistics, Cat.driving]
+        case .finance: types = [Cat.accounting, Cat.finance, Cat.insClaim, Cat.underwriting]
+        case .local: types = [Cat.retail, Cat.food, Cat.hospitality, Cat.warehouse, Cat.logistics, Cat.driving, Cat.travelPlanning]
         }
         let selected = Set(types)
         return Categories.all.filter { selected.contains($0) }
@@ -308,6 +320,7 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
 /// Search presets make explicit, scoped changes without resetting other filters.
 public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
     case callCenter, phoneSupport, chatEmail, customerService, dataEntry, healthcareAdmin, technology, finance, localJobs, allOccupations
+    case medicalRecords, underwriting, travelPlanning, documentControl, grantsResearch, accessibility, hrRecruiting, logisticsDispatch, education, customerSuccess, ecommerce, cybersecurity
     case fresh, threeDays, balanced, twoWeeks, broad, ninetyDays, anyDate, datedOnly, gentle
     case remote, fullyRemote, hybrid, office, remoteHybrid, allModes
     case fullTime, partTime, contract, temporary, anyEmployment, entryLevel, allExperience
@@ -318,7 +331,7 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
     public static let groups = ["Occupations","Recency & speed","Work arrangement","Employment","Pay & benefits","Schedule","Sources"]
     public var group: String {
         switch self {
-        case .callCenter, .phoneSupport, .chatEmail, .customerService, .dataEntry, .healthcareAdmin, .technology, .finance, .localJobs, .allOccupations: return "Occupations"
+        case .callCenter, .phoneSupport, .chatEmail, .customerService, .dataEntry, .healthcareAdmin, .technology, .finance, .localJobs, .allOccupations, .medicalRecords, .underwriting, .travelPlanning, .documentControl, .grantsResearch, .accessibility, .hrRecruiting, .logisticsDispatch, .education, .customerSuccess, .ecommerce, .cybersecurity: return "Occupations"
         case .fresh, .threeDays, .balanced, .twoWeeks, .broad, .ninetyDays, .anyDate, .datedOnly, .gentle: return "Recency & speed"
         case .remote, .fullyRemote, .hybrid, .office, .remoteHybrid, .allModes: return "Work arrangement"
         case .fullTime, .partTime, .contract, .temporary, .anyEmployment, .entryLevel, .allExperience: return "Employment"
@@ -339,6 +352,18 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .finance: return "Finance & accounting"
         case .localJobs: return "Retail, hospitality & logistics"
         case .allOccupations: return "All job types"
+        case .medicalRecords: return "Medical records & coding"
+        case .underwriting: return "Insurance underwriting & policies"
+        case .travelPlanning: return "Travel planning & booking"
+        case .documentControl: return "Document control & records"
+        case .grantsResearch: return "Grants & research administration"
+        case .accessibility: return "Accessibility & disability services"
+        case .hrRecruiting: return "HR & recruiting"
+        case .logisticsDispatch: return "Logistics & dispatch"
+        case .education: return "Education & tutoring"
+        case .customerSuccess: return "Customer success & onboarding"
+        case .ecommerce: return "E-commerce & merchandising"
+        case .cybersecurity: return "Cybersecurity & privacy"
         case .fresh: return "Fresh & fast · 1 day"
         case .threeDays: return "Recent · 3 days"
         case .balanced: return "Balanced · 7 days"
@@ -394,6 +419,18 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .finance: JobTypePreset.finance.apply(to: &settings)
         case .localJobs: JobTypePreset.local.apply(to: &settings)
         case .allOccupations: JobTypePreset.all.apply(to: &settings)
+        case .medicalRecords: settings.categories = [Cat.medicalRecords]
+        case .underwriting: settings.categories = [Cat.underwriting]
+        case .travelPlanning: settings.categories = [Cat.travelPlanning, Cat.hospitality]
+        case .documentControl: settings.categories = [Cat.documentControl, Cat.data]
+        case .grantsResearch: settings.categories = [Cat.grantsResearch]
+        case .accessibility: settings.categories = [Cat.accessibility]
+        case .hrRecruiting: settings.categories = [Cat.hr]
+        case .logisticsDispatch: settings.categories = [Cat.logistics, Cat.warehouse]
+        case .education: settings.categories = [Cat.education, Cat.childcare]
+        case .customerSuccess: settings.categories = [Cat.customerSuccess]
+        case .ecommerce: settings.categories = [Cat.ecommerce]
+        case .cybersecurity: settings.categories = [Cat.cybersecurity]
         case .fresh: settings.days = 1; settings.searchSpeed = "fast"
         case .threeDays: settings.days = 3
         case .balanced: settings.days = 7; settings.searchSpeed = "normal"
@@ -552,6 +589,12 @@ public func categoryIcon(_ cat: String) -> String {
     case Cat.researchMarket: return "chart.pie.fill"
     case Cat.government: return "building.columns.fill"
     case Cat.sports: return "sportscourt.fill"
+    case Cat.medicalRecords: return "cross.case"
+    case Cat.underwriting: return "doc.text.magnifyingglass"
+    case Cat.travelPlanning: return "airplane"
+    case Cat.documentControl: return "folder"
+    case Cat.grantsResearch: return "building.columns"
+    case Cat.accessibility: return "accessibility"
     case Cat.extra: return "text.magnifyingglass"
     default: return "briefcase.fill"
     }

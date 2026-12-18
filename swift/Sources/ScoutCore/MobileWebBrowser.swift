@@ -17,6 +17,8 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var canBack = false
     @Published var canForward = false
     @Published var ready = false
+    @Published private(set) var trackerActive = false
+    @Published private(set) var trackerSetupFailed = false
     @Published var completedNavigation = 0
     private(set) var lastCompletedAddress: URL?
     @Published private(set) var recentSiteHosts: [String] = []
@@ -58,18 +60,35 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         guard !started, applicationBrowserURLAllowed(start) else { return }
         started = true
         if !blockTrackers { ready = true; navigate(start); return }
+        prepareTrackerProtection()
+    }
+
+    func prepareTrackerProtection() {
+        guard !ready else { return }
+        trackerSetupFailed = false
+        failure = ""
+        busy = true
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "JobPerch.trackers.v1",
             encodedContentRuleList: applicationBrowserTrackerRulesJSON()) { [weak self] rules, _ in
             guard let self else { return }
             guard let rules else {
                 self.busy = false
-                self.failure = "Tracker rules could not load. Close and retry or change Browser settings."
+                self.trackerSetupFailed = true
+                self.failure = "Tracker protection could not start. Retry or continue without it for this session."
                 return
             }
             self.web.configuration.userContentController.add(rules)
+            self.trackerActive = true
             self.ready = true
             self.navigate(self.start)
         }
+    }
+
+    func continueWithoutTrackerProtection() {
+        guard trackerSetupFailed, !ready else { return }
+        trackerSetupFailed = false
+        ready = true
+        navigate(start)
     }
 
     func navigate(_ url: URL, ignoringCache: Bool = false) {
@@ -353,7 +372,7 @@ struct MobileWebBrowser: View {
             Button("Copy browser diagnostics", systemImage: "stethoscope") {
                 UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
                     status: session.httpStatus, failureCode: session.failureCode,
-                    privateSession: temporary, trackerProtection: blockTrackers)
+                    privateSession: temporary, trackerProtection: session.trackerActive)
             }
             if let plan = browserExactAddressCopyPlan(session.current) {
                 Button("Copy full page address", systemImage: "link") {
@@ -461,7 +480,8 @@ struct MobileWebBrowser: View {
 
     private var trackerStatus: String {
         if !blockTrackers { return "Off" }
-        if session.ready { return "On" }
+        if session.trackerActive { return "On" }
+        if session.ready { return "Off for this session" }
         return session.failure.isEmpty ? "Preparing" : "Not active"
     }
 
@@ -799,7 +819,11 @@ struct MobileWebBrowser: View {
             if !session.failure.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(session.failure).font(.caption)
-                    if session.ready {
+                    if session.trackerSetupFailed {
+                        Button("Retry tracker protection") { session.prepareTrackerProtection() }
+                        Button("Continue without tracker protection") { session.continueWithoutTrackerProtection() }
+                        Button("Open externally") { openURL(session.start) }
+                    } else if session.ready {
                         Button("Retry page", systemImage: "arrow.clockwise") {
                             requestReset(.reload)
                         }

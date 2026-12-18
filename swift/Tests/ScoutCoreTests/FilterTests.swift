@@ -17,7 +17,7 @@ final class FilterTests: XCTestCase {
     }
 
     func testGroupedPresetsPreserveUnrelatedSettings() {
-        XCTAssertEqual(JobSearchPreset.allCases.count, 50)
+        XCTAssertEqual(JobSearchPreset.allCases.count, 62)
         XCTAssertEqual(Set(JobSearchPreset.allCases.map(\.group)), Set(JobSearchPreset.groups))
         var settings = Settings()
         settings.setSearchStates(["GA", "TX"])
@@ -372,7 +372,7 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(categorize("Customer   Service Representative"), Cat.service)
         XCTAssertEqual(categorize("Customer Happiness Specialist"), Cat.service)
         XCTAssertEqual(categorize("Client Experience Associate"), Cat.service)
-        XCTAssertEqual(categorize("Records Management Associate"), Cat.data)
+        XCTAssertEqual(categorize("Records Management Associate"), Cat.documentControl)
         XCTAssertEqual(categorize("Account‑Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Co-op"))
         XCTAssertNil(categorize("Senior Customer-Service Representative"))
@@ -431,7 +431,7 @@ final class FilterTests: XCTestCase {
     func testAdditionalCommonTitleAliases() {
         XCTAssertEqual(categorize("Switchboard Operator"), Cat.callCenter)
         XCTAssertEqual(categorize("Customer Resolutions Specialist"), Cat.service)
-        XCTAssertEqual(categorize("Document Imaging Clerk"), Cat.data)
+        XCTAssertEqual(categorize("Document Imaging Clerk"), Cat.documentControl)
         XCTAssertEqual(categorize("Records Technician"), Cat.data)
     }
 
@@ -460,7 +460,10 @@ final class FilterTests: XCTestCase {
             ("CAD Drafter", Cat.architecture), ("Flight Attendant", Cat.aviation),
             ("Dental Assistant", Cat.dental), ("Veterinary Technician", Cat.veterinary),
             ("Pharmacy Technician", Cat.pharma), ("Market Research Analyst", Cat.researchMarket),
-            ("Permit Technician", Cat.government), ("Recreation Specialist", Cat.sports)
+            ("Permit Technician", Cat.government), ("Recreation Specialist", Cat.sports),
+            ("Medical Records Specialist", Cat.medicalRecords), ("Underwriting Assistant", Cat.underwriting),
+            ("Corporate Travel Consultant", Cat.travelPlanning), ("Document Control Specialist", Cat.documentControl),
+            ("Grant Administrator", Cat.grantsResearch), ("Digital Accessibility Specialist", Cat.accessibility)
         ]
         for (title, category) in examples {
             XCTAssertEqual(categorize(title), category, title)
@@ -519,7 +522,7 @@ final class FilterTests: XCTestCase {
         XCTAssertNil(categorize("Senior Customer Service Manager"))
         XCTAssertEqual(categorize("Account Manager"), Cat.sales)
         XCTAssertNil(categorize("Customer Service Intern"))
-        XCTAssertEqual(Categories.all.count, 61)
+        XCTAssertEqual(Categories.all.count, 67)
         XCTAssertFalse(Categories.defaults.contains(Cat.clinical))
     }
 

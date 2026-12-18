@@ -106,26 +106,25 @@ struct WFHScoutApp: App {
 
 typealias SidebarItem = PerchPage
 
-/// A large heading at the top of each page: its icon, name and what it's for.
+/// Consistent single-line page heading with a compact icon and contextual subtitle.
 struct PageHeader: View {
     let item: SidebarItem
     var body: some View {
         let f: CGFloat = TextScale.factor
-        HStack(spacing: 14) {
+        HStack(spacing: 8) {
             Image(systemName: item.icon)
-                .font(.system(size: 22 * f, weight: .semibold))
+                .font(.system(size: 14 * f, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 48 * f, height: 48 * f)
-                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 14 * f))
-                .overlay(RoundedRectangle(cornerRadius: 14 * f).strokeBorder(Color.white.opacity(0.18)))
-                .shadow(color: item.color.opacity(0.20), radius: 5, y: 2)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.rawValue).font(.sLargeTitle.bold())
-                Text(item.subtitle).font(.sCallout).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer()
+                .frame(width: 29 * f, height: 29 * f)
+                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
+                .accessibilityHidden(true)
+            Text(item.rawValue).font(.sTitle3.bold()).accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: true, vertical: false)
+            Text(item.subtitle).font(.sCaption).foregroundStyle(.secondary)
+                .lineLimit(1).truncationMode(.tail).help(item.subtitle)
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 10)
+        .padding(.horizontal, 16).padding(.vertical, 4)
     }
 }
 
@@ -257,7 +256,7 @@ struct ContentView: View {
         .clipped()
         .background { AppBackdrop() }
         .navigationTitle(model.page.rawValue)
-        .navigationSubtitle(model.page.subtitle)
+        .navigationSubtitle("")
     }
 
     private var pageContent: some View {

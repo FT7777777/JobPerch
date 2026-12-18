@@ -260,6 +260,31 @@ public struct JobQuery: Sendable {
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
     private var states: [(codes: Set<String>, exclude: Bool)] = []
 
+    /// Rank positive text clauses without reading long posting descriptions.
+    public var hasRelevanceTerms: Bool {
+        terms.contains { !$0.exclude && ["", "title", "company"].contains($0.field) && !$0.choices.isEmpty }
+    }
+
+    public func relevance(_ job: Job) -> Int {
+        let title = searchWords(job.title).joined(separator: " ")
+        let company = searchWords(job.company).joined(separator: " ")
+        func score(_ field: String, _ choice: String) -> Int {
+            if field == choice { return 12 }
+            if field.hasPrefix(choice + " ") { return 9 }
+            if (" " + field + " ").contains(" " + choice + " ") { return 6 }
+            return field.contains(choice) ? 3 : 0
+        }
+        return terms.reduce(0) { total, term in
+            guard !term.exclude, ["", "title", "company"].contains(term.field) else { return total }
+            let best = term.choices.map { choice in
+                let t = term.field == "company" ? 0 : score(title, choice)
+                let c = term.field == "title" ? 0 : score(company, choice)
+                return max(t, term.field == "" ? c / 2 : c)
+            }.max() ?? 0
+            return total + best
+        }
+    }
+
     public init(_ query: String, now: Date = Date()) {
         let normalized = query.replacingOccurrences(of: "“", with: "\"").replacingOccurrences(of: "”", with: "\"")
         for g in Self.token.allGroups(normalized) {

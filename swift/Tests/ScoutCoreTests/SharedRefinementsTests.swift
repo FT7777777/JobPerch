@@ -2,6 +2,24 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testKeywordRelevanceRanksTitlesAndEmployers() async throws {
+        let exact = Job(id: "exact", title: "Support", company: "Acme")
+        let prefix = Job(id: "prefix", title: "Support Specialist", company: "Acme")
+        let employer = Job(id: "employer", title: "Agent", company: "Support Partners")
+        var description = Job(id: "description", title: "Agent", company: "Acme")
+        description.summary = "Provide support to clients."
+        let query = JobQuery("support -sales")
+        XCTAssertTrue(query.hasRelevanceTerms)
+        XCTAssertGreaterThan(query.relevance(exact), query.relevance(prefix))
+        XCTAssertGreaterThan(query.relevance(prefix), query.relevance(employer))
+        XCTAssertGreaterThan(query.relevance(employer), query.relevance(description))
+        XCTAssertFalse(JobQuery("has:pay -sales").hasRelevanceTerms)
+        XCTAssertEqual(JobQuery("company:support").relevance(exact), 0)
+        let index = JobResultIndex([description, employer, prefix, exact], profile: nil)
+        let rows = try await index.results(query: "support", bestFirst: false, order: .relevance)
+        XCTAssertEqual(rows.map(\.id), ["exact", "prefix", "employer", "description"])
+    }
+
     func testScopedPostingRequirementsAndRestrictedRemoteCoverage() {
         var job = Job(id: "one", title: "Support", company: "Acme")
         job.workMode = .remote
