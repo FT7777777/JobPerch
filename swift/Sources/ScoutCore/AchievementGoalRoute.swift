@@ -16,3 +16,11 @@ func achievementGoalDestination(id: String, have: Int, goal: Int, earned: Bool) 
     if starterSearchGoals.contains(id) { return .jobs }
     return goalRoutes.first { $0.prefixes.contains { id.hasPrefix($0) } }?.page
 }
+
+/// First show goals with the fewest remaining actions. With equal effort, favor
+/// goals you started, then goals with an in-app action, then stable catalog IDs.
+func starterAchievementPriority(id: String, have: Int, goal: Int) -> (Int, Int, Int, Int, String) {
+    let progress = max(0, have)
+    let shortcut = achievementGoalDestination(id: id, have: progress, goal: goal, earned: false)
+    return (max(0, goal - progress), progress > 0 ? 0 : 1, shortcut != nil ? 0 : 1, goal, id)
+}

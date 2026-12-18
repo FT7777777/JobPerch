@@ -14,6 +14,23 @@ final class AchievementGoalRouteTests: XCTestCase {
         XCTAssertEqual(achievementGoalDestination(id: "interviewnotes-5", have: 1, goal: 5, earned: false), .applied)
     }
 
+    func testStarterGoalsFavorFewerStepsThenProgressAndAvailableActions() {
+        let goals = [
+            (id: "another-one-step", have: 0, goal: 1),
+            (id: "starter-search2", have: 0, goal: 2),
+            (id: "starter-searchday1", have: 0, goal: 1),
+            (id: "starter-search3", have: 2, goal: 3),
+            (id: "custom-in-progress", have: 1, goal: 2)
+        ]
+        let sorted = goals.sorted {
+            starterAchievementPriority(id: $0.id, have: $0.have, goal: $0.goal)
+                < starterAchievementPriority(id: $1.id, have: $1.have, goal: $1.goal)
+        }
+        XCTAssertEqual(sorted.map(\.id), [
+            "starter-search3", "custom-in-progress", "starter-searchday1", "another-one-step", "starter-search2"
+        ])
+    }
+
     func testFinishedAndUnrelatedGoalsHaveNoShortcut() {
         XCTAssertNil(achievementGoalDestination(id: "starter-search2", have: 0, goal: 2, earned: true))
         XCTAssertNil(achievementGoalDestination(id: "searchshortlist-1", have: 1, goal: 1, earned: false))

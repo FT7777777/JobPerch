@@ -671,10 +671,9 @@ public enum AchievementListMode: String, CaseIterable, Sendable {
                 }
         case .starter:
             return matches.filter { $0.unlocked == nil && (1...3).contains($0.goal) && $0.have < $0.goal }
-                .sorted { a, b in
-                    if a.goal != b.goal { return a.goal < b.goal }
-                    return milestonePrecedes(a, b)
-                }
+                .map { (badge: $0, priority: starterAchievementPriority(id: $0.id, have: $0.have, goal: $0.goal)) }
+                .sorted { $0.priority < $1.priority }
+                .map(\.badge)
         case .oneAway: return matches.filter(\.oneAway)
         case .started: return matches.filter { $0.unlocked == nil && $0.have > 0 && $0.have < $0.goal }.sorted(by: milestonePrecedes)
         case .notStarted: return matches.filter { $0.unlocked == nil && $0.goal > 0 && $0.have == 0 }.sorted { a, b in
