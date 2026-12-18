@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.153",
+ "notes": "Filter listings with stated education or location using `has:education` (alias `has:degree`) and `has:location`. Add two shared result shortcuts for education plus location or pay. Collapse case, accents and surrounding whitespace in duplicate job-title and employer suggestions. Keep the first display spelling and prepare only unique normalized suggestions before sorting. Find saved searches containing jobs marked NEW when saved, not necessarily new today. Mac saved-search application buttons now respect the configured application browser, like live results; mobile continues using its browser preference. Filter unsafe legacy browser-history rows before matching query text, even with a blank query, without repeating URL parsing during grouping. Choose Not started in Achievements to discover untouched goals, shortest first, on all three platforms.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "cf9eb94369b8e9c863cf0df1bacaaa7cfa2f94e0e897d0d89918f9243cbe04e9",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
