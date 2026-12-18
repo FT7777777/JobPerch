@@ -1,7 +1,7 @@
 {
- "version": "2.5.147",
- "notes": "Reuse result-filter selections when only outer whitespace changes. Add `has:experience`, `has:direct`, and `is:entrylevel` search flags; entirely unknown negated flag or work-mode groups no longer silently match every listing. Recognized alternatives remain supported. Filter matching, safe browser suggestions before ranking; match accented bookmark names without needing to type the accents. Copy only the current domain from Website and privacy on Mac, iPhone and iPad. Filter the shared saved-search archive to recently opened searches and sort by name or smallest result count. Pinned searches still come first. Choose Quick wins in Achievements to sort unfinished badges by remaining steps on all three platforms.",
+ "version": "2.5.148",
+ "notes": "Make Mac pull-to-search more deliberate: the default distance is 62.5% higher and requires sustained movement. Standard and Extra firm also require a longer pull. Search starts only on release; the manual search button is unchanged. Saved-search comparisons now report meaningful changes to eligible states, education, experience, schedule, equipment, benefits, requirements and skills across all three platforms. Reordered or duplicate labels alone do not count as changes. iPhone and iPad retain native pull-to-refresh with confirmation for the deliberate modes.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "20eea14cab6b8681d1ccb42f34ed3803daab625a90f5f2de35c584685255bc9f",
+ "sha256": "61fc54603697338e8ea625f0c3cf39a267f930705642a6684e2d4aa33fc62601",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
