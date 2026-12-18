@@ -93,13 +93,18 @@ struct ResultShortcut: Identifiable, Sendable {
     let query: String
     var id: String { query }
 
+    static func canCombine(with current: String) -> Bool {
+        let typed = current.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let end = typed.last, end != ":", end != "|", end != "-" else { return false }
+        return typed.filter { $0 == "\"" }.count.isMultiple(of: 2)
+    }
+
     /// Join independent clauses without altering the existing query's quoted phrases or OR terms.
     func appending(to current: String) -> String? {
+        guard Self.canCombine(with: current) else { return nil }
         let typed = current.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let end = typed.last, end != ":", end != "|", end != "-",
-              typed.filter({ $0 == "\"" }).count.isMultiple(of: 2) else { return nil }
-        let existing = typed.lowercased()
-        let shortcut = query.lowercased()
+        let existing = normalizedSearchQuerySpacing(typed).lowercased()
+        let shortcut = normalizedSearchQuerySpacing(query).lowercased()
         guard existing != shortcut, !existing.hasSuffix(" " + shortcut) else { return nil }
         return typed + " " + query
     }
@@ -224,8 +229,10 @@ public struct SearchShortcutsMenu: View {
             }
             Section("Filter current results") {
                 shortcutGroups(adding: false)
-                if !current.isEmpty {
+                if ResultShortcut.canCombine(with: current) {
                     Menu("Add to current search") { shortcutGroups(adding: true) }
+                } else if !current.isEmpty {
+                    Text("Finish the current filter to add a shortcut.")
                 }
             }
         } label: {

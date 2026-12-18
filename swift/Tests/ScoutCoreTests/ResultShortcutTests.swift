@@ -42,8 +42,16 @@ final class ResultShortcutTests: XCTestCase {
     func testShortcutDoesNotJoinUnfinishedQuery() throws {
         let shortcut = try XCTUnwrap(ResultShortcut.examples.first { $0.query == "closing:7d" })
         for unfinished in ["", "  ", "title:", "claims|", "claims -", #"title:"member support"#] {
+            XCTAssertFalse(ResultShortcut.canCombine(with: unfinished), unfinished)
             XCTAssertNil(shortcut.appending(to: unfinished), unfinished)
         }
+    }
+
+    func testCombineIgnoresDuplicateSeparatorsWithoutChangingTypedText() throws {
+        let shortcut = try XCTUnwrap(ResultShortcut.examples.first { $0.query == "closing:3d has:direct" })
+        XCTAssertTrue(ResultShortcut.canCombine(with: #"title:"member support""#))
+        XCTAssertNil(shortcut.appending(to: "title:claims CLOSING:3D \t   HAS:DIRECT"))
+        XCTAssertEqual(shortcut.appending(to: "title:claims   has:pay"), "title:claims   has:pay closing:3d has:direct")
     }
 
     func testEveryPresetAppearsOnceInAPopulatedCategory() {
