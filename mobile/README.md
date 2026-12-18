@@ -90,4 +90,4 @@ The shared Search shortcuts menu groups built-in filters into four categories an
 
 Starter-search and Search to Shortlist achievement shortcuts open Jobs on iPhone and iPad without changing badge progress. Starter goals put badges with fewer actions left first.
 
-An empty saved-search result shows a direct way to clear filters without resetting the sort, or to leave an empty comparison.
+An empty saved-search result shows a direct way to clear filters without resetting the sort, or to see jobs in both searches from an empty comparison category.

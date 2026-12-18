@@ -1046,12 +1046,18 @@ private struct SavedSearchDetail: View {
     @ViewBuilder private var emptyResults: some View {
         let comparing = baseline != nil
         let sourceHasJobs = comparing ? (comparisonCounts?[change] ?? 1) > 0 : !snapshot.jobs.isEmpty
-        switch archiveEmptyState(comparing: comparing, sourceHasJobs: sourceHasJobs, hasFilters: hasActiveFilters) {
+        let commonJobsAvailable = comparing && change != .retained && (comparisonCounts?[.retained] ?? 0) > 0
+        switch archiveEmptyState(comparing: comparing, sourceHasJobs: sourceHasJobs,
+                                 hasFilters: hasActiveFilters, canShowCommonJobs: commonJobsAvailable) {
         case .emptySnapshot:
             Text("This snapshot has no saved jobs.").foregroundStyle(.secondary)
         case .emptyComparison:
             Text("No jobs in this comparison category.").foregroundStyle(.secondary)
-            Button("Show all saved jobs") { baseline = nil }
+            Button(hasActiveFilters ? "Leave comparison" : "Show all saved jobs") { baseline = nil }
+        case .commonJobsAvailable:
+            Text("No jobs in this comparison category.").foregroundStyle(.secondary)
+            Button("Show jobs in both searches") { change = .retained }
+            Button(hasActiveFilters ? "Leave comparison" : "Show all saved jobs") { baseline = nil }
         case .filteredOut:
             Text("No jobs match these filters.").foregroundStyle(.secondary)
             Button("Clear filters", action: clearFilters)
