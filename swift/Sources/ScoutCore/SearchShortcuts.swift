@@ -88,6 +88,17 @@ struct ResultShortcut: Identifiable, Sendable {
     let query: String
     var id: String { query }
 
+    /// Join independent clauses without altering the existing query's quoted phrases or OR terms.
+    func appending(to current: String) -> String? {
+        let typed = current.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let end = typed.last, end != ":", end != "|", end != "-",
+              typed.filter({ $0 == "\"" }).count.isMultiple(of: 2) else { return nil }
+        let existing = typed.lowercased()
+        let shortcut = query.lowercased()
+        guard existing != shortcut, !existing.hasSuffix(" " + shortcut) else { return nil }
+        return typed + " " + query
+    }
+
     static let examples: [ResultShortcut] = [
         .init(category: .recency, label: "New with listed pay", icon: "sparkles", query: "is:new has:pay -is:expired"),
         .init(category: .pay, label: "Remote · $20/hr and up", icon: "house", query: "mode:remote minpay:20 -is:expired"),
@@ -143,6 +154,22 @@ public struct SearchShortcutsMenu: View {
         return pins.replace(old, with: editedQuery)
     }
 
+    @ViewBuilder private func shortcutGroups(adding: Bool) -> some View {
+        ForEach(ResultShortcut.Category.allCases, id: \.self) { category in
+            Menu(category.rawValue) {
+                ForEach(ResultShortcut.examples.filter { $0.category == category }) { item in
+                    let updated: String? = adding ? item.appending(to: query) : item.query
+                    Button {
+                        if let updated { select(updated) }
+                    } label: {
+                        Label(item.label, systemImage: item.icon)
+                    }
+                    .disabled(updated == nil)
+                }
+            }
+        }
+    }
+
     public var body: some View {
         Menu {
             let pins = PinnedQueries(data: data)
@@ -188,12 +215,9 @@ public struct SearchShortcutsMenu: View {
                 }
             }
             Section("Filter current results") {
-                ForEach(ResultShortcut.Category.allCases, id: \.self) { category in
-                    Menu(category.rawValue) {
-                        ForEach(ResultShortcut.examples.filter { $0.category == category }) { item in
-                            Button { select(item.query) } label: { Label(item.label, systemImage: item.icon) }
-                        }
-                    }
+                shortcutGroups(adding: false)
+                if !current.isEmpty {
+                    Menu("Add to current search") { shortcutGroups(adding: true) }
                 }
             }
         } label: {

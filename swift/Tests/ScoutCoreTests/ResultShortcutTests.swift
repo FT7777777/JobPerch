@@ -24,6 +24,20 @@ final class ResultShortcutTests: XCTestCase {
         XCTAssertEqual(PinnedQueries(data: pins.data), pins)
     }
 
+    func testShortcutCanRefineExistingQuotesAndOrTerms() throws {
+        let shortcut = try XCTUnwrap(ResultShortcut.examples.first { $0.query == "closing:7d" })
+        let current = #"title:"member support"|"claims analyst""#
+        XCTAssertEqual(shortcut.appending(to: " " + current + " "), current + " closing:7d")
+        XCTAssertNil(shortcut.appending(to: current + " CLOSING:7D"))
+    }
+
+    func testShortcutDoesNotJoinUnfinishedQuery() throws {
+        let shortcut = try XCTUnwrap(ResultShortcut.examples.first { $0.query == "closing:7d" })
+        for unfinished in ["", "  ", "title:", "claims|", "claims -", #"title:"member support"#] {
+            XCTAssertNil(shortcut.appending(to: unfinished), unfinished)
+        }
+    }
+
     func testEveryPresetAppearsOnceInAPopulatedCategory() {
         let shortcuts = ResultShortcut.examples
         XCTAssertEqual(shortcuts.count, 22)
