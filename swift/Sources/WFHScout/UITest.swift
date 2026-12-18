@@ -1,10 +1,12 @@
 import SwiftUI
 import ScoutCore
+import WebKit
 
 /// A smoke test of the real window, run by the release build (`WFHScout --ui-test`): sample data in a throwaway
 /// folder, every page, a job's details and the main windows, then a clean exit. A crash or hang stops the release.
 enum UITest {
     nonisolated(unsafe) static var on = false
+    @MainActor static var applicationWindowWidth: CGFloat?
     // Intel hosted runners may lack a usable Metal device; exercise the solid-card interface.
     static var lowGraphics: Bool {
         #if arch(x86_64)
@@ -21,10 +23,10 @@ enum UITest {
         // With WFH_SHOTS set, saves a picture of the window (and any open sheet) after each step, for checking the layout.
         let shots = ProcessInfo.processInfo.environment["WFH_SHOTS"].map { URL(fileURLWithPath: $0) }
         var shotNumber = 0
-        func shot(_ name: String) {
+        func shot(_ name: String, window: NSWindow? = nil) {
             guard let dir = shots else { return }
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            guard let w = NSApp.windows.first(where: { $0.isVisible && $0.attachedSheet != nil }) ?? NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil && $0.frame.width > 500 }) else { return }
+            guard let w = window ?? NSApp.windows.first(where: { $0.isVisible && $0.attachedSheet != nil }) ?? NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil && $0.frame.width > 500 }) else { return }
             shotNumber += 1
             let safe = name.replacingOccurrences(of: "[^A-Za-z0-9]+", with: "-", options: .regularExpression)
             for (suffix, win) in [("", w), ("-sheet", w.attachedSheet)] {
@@ -73,6 +75,50 @@ enum UITest {
             ("What's new", { model.openWhatsNew() }, { model.whatsNew = [] }),
         ]
         for (name, open, close) in sheets { step("window \(name)"); open(); await pause(); shot("window \(name)"); close(); await pause(0.5) }
+        // Keep the fixture entirely offline; WebKit treats these bytes as a response
+        // to the fictional HTTPS request. Nothing is sent or submitted.
+        func webSurface(in view: NSView) -> WKWebView? {
+            if let web = view as? WKWebView { return web }
+            for child in view.subviews {
+                if let web = webSurface(in: child) { return web }
+            }
+            return nil
+        }
+        func fail(_ message: String) -> Never {
+            step("failure: \(message)")
+            exit(1)
+        }
+        func verifyRenderedPage(in window: NSWindow, recordText: Bool) async -> WKWebView {
+            guard let root = window.contentView, let web = webSurface(in: root),
+                  let address = URL(string: "https://careers.example.com/fixture") else {
+                fail("browser window has no web content")
+            }
+            guard !web.configuration.websiteDataStore.isPersistent else {
+                fail("browser smoke test must not use persistent cookies")
+            }
+            web.loadSimulatedRequest(URLRequest(url: address), responseHTML: """
+            <!doctype html>
+            <html lang="en"><head><meta charset="utf-8"><title>JobPerch fixture</title>
+            <style>body{font:16px system-ui;margin:2rem;color:#18372d;background:#e4f0e9}</style></head>
+            <body><h1>Example application</h1><label>Sample note <input id="draft" type="text"></label>
+            <p>This is fictional test data. Nothing is submitted.</p></body></html>
+            """)
+            let start = ProcessInfo.processInfo.systemUptime
+            while web.isLoading || web.title != "JobPerch fixture" {
+                if ProcessInfo.processInfo.systemUptime - start >= 15 {
+                    fail("fictional page did not finish rendering")
+                }
+                await pause(0.10)
+            }
+            let script = recordText
+                ? "document.getElementById('draft').value = 'Sample draft'"
+                : "document.getElementById('draft').value"
+            guard let value = try? await web.evaluateJavaScript(script) as? String,
+                  value == (recordText ? "Sample draft" : "") else {
+                fail("fictional page input was unavailable or shared across windows")
+            }
+            return web
+        }
         step("application browser lifecycle")
         if let job = model.results.first(where: { !model.isApplied($0) }) {
             var browserSettings = model.settings
@@ -81,6 +127,9 @@ enum UITest {
             browserSettings.markAppliedOnApply = false
             browserSettings.browserConfirmClose = false
             model.settings = browserSettings
+            // Exercise the same initial geometry a narrow restored window would
+            // get, without writing to the user's real frame defaults.
+            applicationWindowWidth = 780
             model.apply(job)
             await pause()
             guard let normal = model.openApplicationEntries.first(where: { $0.job.id == job.id && $0.persistent }),
@@ -91,6 +140,9 @@ enum UITest {
             guard let browser = NSApp.windows.first(where: { $0.isVisible && $0.windowController is ApplicationBrowserWindow }) else {
                 print("ui-test: application browser window not found"); exit(1)
             }
+            guard abs(browser.frame.width - 780) <= 2 else { fail("narrow initial browser width not applied") }
+            step("render offline application and fill fictional draft")
+            let web = await verifyRenderedPage(in: browser, recordText: true)
             for width: CGFloat in [780, 1180, 930, 780] {
                 var frame = browser.frame
                 frame.size.width = width
@@ -103,7 +155,9 @@ enum UITest {
                     print("ui-test: application browser content did not match its window"); exit(1)
                 }
             }
-            shot("application browser")
+            guard let draft = try? await web.evaluateJavaScript("document.getElementById('draft').value") as? String,
+                  draft == "Sample draft" else { fail("resize discarded the fictional draft") }
+            shot("application browser", window: browser)
             model.apply(job)
             await pause(0.3)
             guard model.openApplicationEntries.filter({ $0.job.id == job.id }).count == 1 else {
@@ -115,7 +169,12 @@ enum UITest {
                   model.openApplicationEntries.filter({ $0.job.id == job.id }).count == 2 else {
                 print("ui-test: private browser did not open independently"); exit(1)
             }
-            shot("private application browser")
+            guard let privateBrowser = NSApp.windows.first(where: {
+                $0 !== browser && $0.isVisible && $0.windowController is ApplicationBrowserWindow
+            }) else { fail("private browser window not found") }
+            _ = await verifyRenderedPage(in: privateBrowser, recordText: false)
+            shot("private application browser", window: privateBrowser)
+            applicationWindowWidth = nil
             model.closeApplication(privateEntry.id)
             await pause()
             guard model.openApplicationEntries.contains(where: { $0.id == normal.id }),

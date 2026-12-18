@@ -46,6 +46,11 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         installFrameSizedBrowserContent(content, in: window)
         if UITest.on {
+            if let width = UITest.applicationWindowWidth {
+                var frame = window.frame
+                frame.size.width = width
+                window.setFrame(frame, display: false)
+            }
             window.center()
         } else {
             if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
