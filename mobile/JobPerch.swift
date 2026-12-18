@@ -1652,6 +1652,11 @@ private struct ProfilePage: View {
             }
             Section("Updates") {
                 LabeledContent("Installed version", value: AppInfo.version)
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                   let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+                   !version.isEmpty, !build.isEmpty {
+                    LabeledContent("Mobile build", value: "\(version) (\(build))")
+                }
                 NavigationLink { ReleaseHistoryView() } label: {
                     Label("What's New · All versions", systemImage: "doc.text")
                 }

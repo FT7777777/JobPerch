@@ -1,6 +1,6 @@
 # JobPerch for iPhone and iPad
 
-Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ simulator. Run with Command-R. For a physical device, select your signing team and a unique bundle identifier in Signing & Capabilities. The bundle ID is provisional.
+Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ simulator. Run with Command-R. For a physical device, start with the [first iPhone or iPad test](FIRST-DEVICE-TEST.md). Use one disposable test bundle identifier throughout the test so reinstalls can verify persistence. The production bundle ID is provisional.
 
 The universal target uses the Mac sidebar groups at all widths and compact inline navigation titles, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
