@@ -23,5 +23,5 @@ jobs:
           EXPECTED_SOURCE: 4e646726dfa79a0d28d01c580085bd4e16de4d2c
         run: |
           test "$(git -c safe.directory="$PWD/pinned-source" -C pinned-source rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          python3 .github/scripts/archive-csv-portable.py pinned-source archive-csv-check
+          swift .github/scripts/archive-csv-portable.swift pinned-source archive-csv-check
           swift test --jobs 2 --package-path archive-csv-check
