@@ -212,22 +212,7 @@ private let broadSkillEvidence: [String: Set<String>] = [
     "google workspace": ["google sheets", "google docs", "google slides"],
     "call center": ["five9", "genesys", "avaya", "ringcentral", "inbound calls", "outbound calls"]
 ]
-private func skillKey(_ skill: String) -> String {
-    let key = skill.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    switch key {
-    case "ms office", "microsoft 365", "office 365": return "microsoft office"
-    case "microsoft excel", "ms excel": return "excel"
-    case "microsoft word", "ms word": return "word"
-    case "microsoft powerpoint", "ms powerpoint": return "powerpoint"
-    case "g suite": return "google workspace"
-    case "customer care", "customer support", "client support", "client service", "client services", "member service", "member services": return "customer service"
-    case "call-center", "contact-center", "call-centre", "contact-centre": return "call center"
-    case "crm": return "crm software"
-    case "contact center", "contact centre", "call centre": return "call center"
-    case "ehr", "emr": return "ehr/emr"
-    default: return key
-    }
-}
+private func skillKey(_ skill: String) -> String { JobSkillVocabulary.key(skill) }
 
 // Only elevate a skill when a saved requirement line explicitly marks it
 // as required. Ambiguous alternatives and mixed required/preferred language

@@ -328,7 +328,9 @@ public struct JobQuery: Sendable {
                 continue
             }
             let parts = g[3].contains("|") ? Self.alternative.allGroups(g[3]).map { $0[1].isEmpty ? $0[2] : $0[1] } : [rawValue]
-            let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
+            let choices = parts.map {
+                field == "skill" ? JobSkillVocabulary.key($0) : searchWords($0).joined(separator: " ")
+            }.filter { !$0.isEmpty }
             if field == "has" || field == "is" {
                 if field == "is" && choices.contains("expired") { referenceTime = now }
                 let parsed = choices.compactMap { choice -> FlagChoice? in
@@ -477,6 +479,7 @@ public struct JobQuery: Sendable {
         // Terms sharing a scope reuse one normalization per job.
         var lastField = "", normalized = ""
         var title: String?, company: String?
+        var cachedSkillKeys: [String]?
         func normalizedTitle() -> String {
             if let title { return title }
             let value = squashText(job.title)
@@ -518,7 +521,9 @@ public struct JobQuery: Sendable {
             case "setup": hit = job.reqs.setup.contains { containsChoice(squashText($0)) }
             case "title": hit = containsChoice(normalizedTitle())
             case "company": hit = containsChoice(normalizedCompany())
-            case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }
+            case "skill":
+                if cachedSkillKeys == nil { cachedSkillKeys = job.skills.map(JobSkillVocabulary.key) }
+                hit = cachedSkillKeys?.contains(where: containsChoice) == true
             case "location": hit = containsChoice(scoped(job.location))
             case "benefit": hit = job.reqs.benefits.contains { containsChoice(squashText($0)) }
             case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }

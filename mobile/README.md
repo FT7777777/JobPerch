@@ -79,3 +79,5 @@ After a scan, **Search details** in Jobs reveals the full breakdown of excluded 
 On iPhone, **More** opens the full navigation list, including **Search History**, job sites, companies, and achievements. **Today**, **Jobs**, **Saved**, and **Applied** stay on the bottom bar. iPad shows the same destinations in the sidebar.
 
 JobPerch flags requests to deposit a check and forward the surplus, including on reviewed employer listings. Warning signals can reduce risk; an unflagged listing is not guaranteed safe. Résumé matching distinguishes skills you use from those you explicitly say you’re still learning or lack, and avoids a near-perfect score when the listing clearly requires a skill the profile does not establish. Refresh an existing résumé profile to pick up improved text extraction.
+
+Scoped skill searches recognize equivalent wording, such as `skill:kyc`, `skill:aml`, or `skill:"contact centre"`. Résumé matching uses the same labels for customer support, financial operations, and common tools, without treating distinct skills like payment disputes and chargebacks as interchangeable. Refresh your résumé profile to pick up newly recognized skills.

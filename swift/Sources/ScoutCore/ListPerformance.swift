@@ -163,7 +163,7 @@ func canRefineJobQuery(_ query: String, from previous: String) -> Bool {
         // These scoped clauses use literal substring matching only. Remaining
         // operators and quotes are conservatively handled by a full pass.
         switch word[..<colon].lowercased() {
-        case "title", "company", "location", "source", "skill", "benefit", "schedule", "setup", "experience", "requirement", "type":
+        case "title", "company", "location", "source", "benefit", "schedule", "setup", "experience", "requirement", "type":
             let value = word[word.index(after: colon)...]
             guard !value.isEmpty, value.utf8.allSatisfy(isPlain) else { return false }
         default: return false
