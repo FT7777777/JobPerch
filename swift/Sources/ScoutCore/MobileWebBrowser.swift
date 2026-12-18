@@ -181,6 +181,7 @@ struct MobileWebBrowser: View {
     @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var editingAddress = false
+    @State private var showNavigationHistory = false
     @State private var address = ""
     @State private var addressError = ""
     @State private var pendingPageReset: PageReset?
@@ -213,6 +214,9 @@ struct MobileWebBrowser: View {
                 addressError = ""
                 editingAddress = true
             }.disabled(!session.ready)
+            Button("Pages in this tab", systemImage: "list.bullet") {
+                showNavigationHistory = true
+            }.disabled(!session.canBack && !session.canForward)
             Button("Find on page", systemImage: "magnifyingglass") {
                 session.web.findInteraction?.presentFindNavigator(showingReplace: false)
             }
@@ -303,6 +307,60 @@ struct MobileWebBrowser: View {
         }
     }
 
+    private func historyRow(_ item: WKBackForwardListItem, fallback: String) -> some View {
+        Button {
+            guard applicationBrowserURLAllowed(item.url) else { return }
+            showNavigationHistory = false
+            // Use WebKit's existing item instead of opening a new page or reissuing its URL.
+            session.web.go(to: item)
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(browserSessionPageTitle(item.title, address: item.url, fallback: fallback))
+                    .lineLimit(2)
+                if let host = item.url.host {
+                    Text(host).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var navigationHistorySheet: some View {
+        let navigation = session.web.backForwardList
+        let previous = Array(navigation.backList.reversed().filter { applicationBrowserURLAllowed($0.url) }.prefix(20))
+        let next = Array(navigation.forwardList.filter { applicationBrowserURLAllowed($0.url) }.prefix(20))
+        return NavigationStack {
+            List {
+                if !previous.isEmpty {
+                    Section("Back") {
+                        ForEach(previous.indices, id: \.self) { index in
+                            historyRow(previous[index], fallback: "Previous page")
+                        }
+                    }
+                }
+                Section("Current") {
+                    Label(browserSessionPageTitle(navigation.currentItem?.title, address: session.current,
+                                                  fallback: "Current page"), systemImage: "location.fill")
+                        .foregroundStyle(Color.accentColor)
+                }
+                if !next.isEmpty {
+                    Section("Forward") {
+                        ForEach(next.indices, id: \.self) { index in
+                            historyRow(next[index], fallback: "Next page")
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Pages in this tab")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showNavigationHistory = false }
+                }
+            }
+        }
+    }
+
     var body: some View {
         let changed = applicationBrowserHostChanged(from: session.start, to: session.current)
         VStack(spacing: 0) {
@@ -364,6 +422,7 @@ struct MobileWebBrowser: View {
             if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
+        .sheet(isPresented: $showNavigationHistory) { navigationHistorySheet }
         .confirmationDialog(pendingPageReset?.title ?? "Reload the application page?",
                             isPresented: $confirmPageReset, titleVisibility: .visible) {
             if let pendingPageReset {

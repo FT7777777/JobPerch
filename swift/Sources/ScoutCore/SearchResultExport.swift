@@ -109,6 +109,15 @@ public enum SnapshotChange: String, CaseIterable, Sendable {
 
 public struct SnapshotComparisonCounts: Equatable, Sendable {
     public var added = 0, removed = 0, updated = 0, retained = 0
+
+    public subscript(_ change: SnapshotChange) -> Int {
+        switch change {
+        case .added: return added
+        case .removed: return removed
+        case .updated: return updated
+        case .retained: return retained
+        }
+    }
 }
 
 public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
@@ -132,6 +141,34 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
                 text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
             }
         }
+    }
+
+    struct ComparisonBaseline {
+        let snapshot: SavedSearchSnapshot
+        let sameName: Bool
+    }
+
+    func suggestedBaseline(from candidates: [SavedSearchSnapshot]) -> ComparisonBaseline? {
+        func normalized(_ name: String) -> String {
+            name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
+        let nameKey = normalized(name)
+        var newest: SavedSearchSnapshot?, named: SavedSearchSnapshot?
+        func isNewer(_ candidate: SavedSearchSnapshot, than existing: SavedSearchSnapshot?) -> Bool {
+            guard let existing else { return true }
+            if candidate.savedAt != existing.savedAt { return candidate.savedAt > existing.savedAt }
+            return candidate.id.uuidString < existing.id.uuidString
+        }
+        for candidate in candidates where candidate.id != id && candidate.savedAt <= savedAt {
+            if isNewer(candidate, than: newest) { newest = candidate }
+            if !nameKey.isEmpty,
+               normalized(candidate.name).compare(nameKey, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame,
+               isNewer(candidate, than: named) {
+                named = candidate
+            }
+        }
+        if let named { return ComparisonBaseline(snapshot: named, sameName: true) }
+        return newest.map { ComparisonBaseline(snapshot: $0, sameName: false) }
     }
 
     public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
@@ -640,20 +677,23 @@ private struct SavedSearchDetail: View {
                     }
                 }
             }
-            if baseline == nil, let latest = earlier.max(by: { $0.savedAt < $1.savedAt }) {
-                Button("Compare with previous search", systemImage: "arrow.left.arrow.right") {
+            if baseline == nil, let comparison = snapshot.suggestedBaseline(from: earlier) {
+                Button(comparison.sameName ? "Compare with previous search of the same name" : "Compare with previous search",
+                       systemImage: "arrow.left.arrow.right") {
                     change = .added
-                    baseline = latest.id
+                    baseline = comparison.snapshot.id
                 }
             }
             if baseline != nil {
-                if indexedBaseline == baseline, let counts = comparisonCounts {
-                    Text("\(counts.added) added · \(counts.removed) missing · \(counts.updated) changed · \(counts.retained) in both")
-                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        .accessibilityHint("Counts before filters")
-                }
+                let counts = indexedBaseline == baseline ? comparisonCounts : nil
                 Picker("Show", selection: $change) {
-                    ForEach(SnapshotChange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(SnapshotChange.allCases, id: \.self) { option in
+                        Text(counts.map { "\(option.rawValue) (\($0[option]))" } ?? option.rawValue).tag(option)
+                    }
+                }
+                if counts != nil {
+                    Text("Counts are before filters. Jobs in both searches include changed listings.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
             HStack {

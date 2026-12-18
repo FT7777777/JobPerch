@@ -1164,18 +1164,18 @@ struct ApplicationBrowserView: View {
                                         session.goToHistoryItem(entry.element)
                                         showNavigationHistory = false
                                     } label: {
-                                        Label(entry.element.title ?? entry.element.url.host ?? "Previous page", systemImage: "arrow.uturn.backward")
+                                        Label(browserSessionPageTitle(entry.element.title, address: entry.element.url, fallback: "Previous page"), systemImage: "arrow.uturn.backward")
                                             .lineLimit(1)
                                     }.buttonStyle(.plain)
                                 }
-                                Label(session.pageTitle.isEmpty ? "Current page" : session.pageTitle, systemImage: "circle.fill")
+                                Label(browserSessionPageTitle(session.pageTitle, address: session.address, fallback: "Current page"), systemImage: "circle.fill")
                                     .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
                                 ForEach(Array(session.webView.backForwardList.forwardList.enumerated()), id: \.offset) { entry in
                                     Button {
                                         session.goToHistoryItem(entry.element)
                                         showNavigationHistory = false
                                     } label: {
-                                        Label(entry.element.title ?? entry.element.url.host ?? "Next page", systemImage: "arrow.uturn.forward")
+                                        Label(browserSessionPageTitle(entry.element.title, address: entry.element.url, fallback: "Next page"), systemImage: "arrow.uturn.forward")
                                             .lineLimit(1)
                                     }.buttonStyle(.plain)
                                 }

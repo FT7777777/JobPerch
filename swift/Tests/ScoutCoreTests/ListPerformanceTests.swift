@@ -18,6 +18,33 @@ final class ListPerformanceTests: XCTestCase {
         XCTAssertTrue(bestJobs([], limit: 3, score: { $0.stars }).isEmpty)
     }
 
+    func testRefinementOnlyReusesLiteralPositiveClauses() {
+        XCTAssertTrue(canRefineJobQuery("title:billing", from: "title:bill"))
+        XCTAssertTrue(canRefineJobQuery("company:acme analyst support", from: "company:acme analyst"))
+        XCTAssertFalse(canRefineJobQuery("title:billing|claims", from: "title:billing"))
+        XCTAssertFalse(canRefineJobQuery("-title:billing", from: "-title:bill"))
+        XCTAssertFalse(canRefineJobQuery("mode:in office", from: "mode:in"))
+        XCTAssertFalse(canRefineJobQuery("title:billing", from: "title:"))
+        XCTAssertFalse(canRefineJobQuery("title:billing", from: "title:billing lead"))
+    }
+
+    func testScopedTypingNarrowsCandidatesWithoutLosingResultsOnOrEdit() async throws {
+        let jobs = ["Billing", "Billboard", "Claims", "Sales"].map {
+            Job(id: $0, title: $0, company: "Acme")
+        }
+        let index = JobResultIndex(jobs, profile: nil)
+        let initial = try await index.results(query: "title:bill", bestFirst: false)
+        XCTAssertEqual(initial.map(\.id), ["Billing", "Billboard"])
+        let narrowed = try await index.results(query: "title:billing", bestFirst: false)
+        XCTAssertEqual(narrowed.map(\.id), ["Billing"])
+        let narrowExamined = await index.lastExamined
+        XCTAssertEqual(narrowExamined, 2)
+        let expanded = try await index.results(query: "title:billing|claims", bestFirst: false)
+        XCTAssertEqual(expanded.map(\.id), ["Billing", "Claims"])
+        let expandedExamined = await index.lastExamined
+        XCTAssertEqual(expandedExamined, jobs.count)
+    }
+
     func testSuggestionIndexMatchesOriginalOrdering() {
         let jobs = (0..<100).map { i in Job(id: "\(i)", title: "Support \(i % 17)", company: "Acme \(i % 9)") }
         let index = JobSuggestionIndex(jobs: jobs)

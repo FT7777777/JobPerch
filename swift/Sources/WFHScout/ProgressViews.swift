@@ -311,7 +311,7 @@ struct AchievementsView: View {
                 if visible.isEmpty {
                     Text("No badges match these filters.").foregroundStyle(.secondary)
                     Button("Clear achievement filters") { badgeQuery = ""; group = "All"; show = .all }
-                } else if show == .next || show == .earned || show == .recent {
+                } else if show == .next || show == .started || show == .earned || show == .recent {
                     BadgeGrid(list: visible)
                 } else {
                     let grouped = Dictionary(grouping: model.achievements, by: \.group)

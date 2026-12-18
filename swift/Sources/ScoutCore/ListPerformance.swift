@@ -103,6 +103,33 @@ struct SearchTextCache {
     }
 }
 
+/// Appending plain text can only narrow positive literal clauses. This also
+/// covers structured searches such as "title:bill" → "title:billing" and
+/// "company:acme analyst" → "company:acme analyst support".
+func canRefineJobQuery(_ query: String, from previous: String) -> Bool {
+    guard !previous.isEmpty, query.hasPrefix(previous) else { return false }
+    func isPlain(_ byte: UInt8) -> Bool {
+        byte == 32 || (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)
+    }
+    // Do not assume that typing extends a choice when it can finish an
+    // operator, alter an exclusion, or change a semantic alias.
+    guard query.utf8.dropFirst(previous.utf8.count).allSatisfy(isPlain) else { return false }
+    let words = previous.split(separator: " ", omittingEmptySubsequences: true)
+    for word in words {
+        if word.utf8.allSatisfy(isPlain) { continue }
+        guard let colon = word.firstIndex(of: ":") else { return false }
+        // These scoped clauses use literal substring matching only. Remaining
+        // operators and quotes are conservatively handled by a full pass.
+        switch word[..<colon].lowercased() {
+        case "title", "company", "location", "source", "skill", "benefit", "schedule", "setup", "experience", "type":
+            let value = word[word.index(after: colon)...]
+            guard !value.isEmpty, value.utf8.allSatisfy(isPlain) else { return false }
+        default: return false
+        }
+    }
+    return true
+}
+
 /// An immutable result snapshot with lazy caches. Positions distinguish saved
 /// and refreshed versions of the same posting, even when their IDs coincide.
 public actor JobResultIndex {
@@ -143,13 +170,7 @@ public actor JobResultIndex {
         }
         if lastQuery != query {
             let filter = JobQuery(query, now: now)
-            // Extending plain ASCII words can only narrow results. An OR,
-            // exclusion, edit, backspace or scoped query must start afresh.
-            let narrow = lastQuery.map { old in
-                !old.isEmpty && query.hasPrefix(old) && query.utf8.allSatisfy {
-                    $0 == 32 || (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0)
-                }
-            } ?? false
+            let narrow = lastQuery.map { canRefineJobQuery(query, from: $0) } ?? false
             let count = narrow ? positions.count : jobs.count
             if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 if let old = lastQuery { previous = (old, positions) }
@@ -158,24 +179,26 @@ public actor JobResultIndex {
                 lastExamined = 0
                 filterPasses += 1
             } else {
-            var found: [Int] = []
-            found.reserveCapacity(count)
-            for offset in 0..<count {
-                try Task.checkCancellation()
-                let i = narrow ? positions[offset] : offset
-                let job = jobs[i]
-                if filter.matches(job, text: {
-                    if let cached = texts.value(at: i) { return cached }
-                    let value = jobSearchText(job)
-                    texts.insert(value, at: i)
-                    return value
-                }) { found.append(i) }
-            }
-            lastExamined = count
-            if let old = lastQuery { previous = (old, positions) }
-            positions = found
-            lastQuery = filter.timeSensitive ? nil : query
-            filterPasses += 1
+                var found: [Int] = []
+                // Sparse queries should not reserve space for every listing or
+                // retain that unused capacity in the previous-selection cache.
+                found.reserveCapacity(min(count, 256))
+                for offset in 0..<count {
+                    try Task.checkCancellation()
+                    let i = narrow ? positions[offset] : offset
+                    let job = jobs[i]
+                    if filter.matches(job, text: {
+                        if let cached = texts.value(at: i) { return cached }
+                        let value = jobSearchText(job)
+                        texts.insert(value, at: i)
+                        return value
+                    }) { found.append(i) }
+                }
+                lastExamined = count
+                if let old = lastQuery { previous = (old, positions) }
+                positions = found
+                lastQuery = filter.timeSensitive ? nil : query
+                filterPasses += 1
             }
         }
         let refining = filters != ResultFilters()

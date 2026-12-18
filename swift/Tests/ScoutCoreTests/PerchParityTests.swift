@@ -147,4 +147,34 @@ extension PerchParityTests {
         XCTAssertEqual(Array(AchievementListMode.earned.badges(in: source).suffix(2)).map(\.id), ["a", "b"])
         XCTAssertEqual(AchievementListMode.oneAway.badges(in: source).map(\.id), ["locked"])
     }
+
+    func testSuggestedArchiveBaselinePrefersLatestSameNameOverUnrelatedSearch() throws {
+        func make(_ name: String, id: String, at time: Int) throws -> SavedSearchSnapshot {
+            let input = "{\"id\":\"00000000-0000-0000-0000-00000000000\(id)\",\"name\":\"\(name)\",\"savedAt\":\(time),\"jobs\":[]}"
+            return try JSONDecoder().decode(SavedSearchSnapshot.self, from: Data(input.utf8))
+        }
+        let current = try make("Café Support", id: "1", at: 100)
+        let earlier = try make("CAFE  SUPPORT", id: "2", at: 75)
+        let older = try make("café support", id: "3", at: 50)
+        let unrelated = try make("Other search", id: "4", at: 90)
+        let future = try make("Café Support", id: "5", at: 150)
+        let match = current.suggestedBaseline(from: [future, older, unrelated, current, earlier])
+
+        XCTAssertEqual(match?.snapshot.id, earlier.id)
+        XCTAssertEqual(match?.sameName, true)
+        XCTAssertEqual(current.suggestedBaseline(from: [unrelated])?.snapshot.id, unrelated.id)
+        XCTAssertEqual(current.suggestedBaseline(from: [unrelated])?.sameName, false)
+        XCTAssertNil(current.suggestedBaseline(from: [current, future]))
+    }
+
+    func testInProgressBadgesExcludeUnstartedAndEarnedAndRankByCompletion() {
+        func badge(_ id: String, have: Int, goal: Int, earned: Bool = false) -> Achievement {
+            Achievement(id: id, icon: "star", name: id, desc: "", goal: goal, have: have, unlocked: earned ? Date() : nil)
+        }
+        let candidates = [
+            badge("some", have: 4, goal: 12), badge("near", have: 3, goal: 4),
+            badge("blank", have: 0, goal: 5), badge("done", have: 4, goal: 4, earned: true)
+        ]
+        XCTAssertEqual(AchievementListMode.started.badges(in: candidates).map(\.id), ["near", "some"])
+    }
 }
