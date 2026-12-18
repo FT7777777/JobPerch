@@ -63,3 +63,5 @@ The same new structured search flags (`has:experience`, `has:direct`, `is:entryl
 - Confirm removal of an application and removal of the profile. Check Dynamic Type and VoiceOver.
 
 This development build has device-local storage, multi-state job searches, shared occupation and search presets, foreground scans, a unified progress panel with an animated JobPerch wordmark, saved-search archives, and CSV/JSON/plain-text exports. It does not sync, schedule background searches, or include the Mac updater. Applications use the system Safari view by default. Device testing, a distribution icon check, signing and TestFlight distribution are pending.
+
+Shared result filters include `has:education` and `has:location`; the archive can show only snapshots containing jobs new when saved. Achievement lists include Not started. Job-title and employer suggestions collapse spelling variants that differ only by case, accents or surrounding whitespace.

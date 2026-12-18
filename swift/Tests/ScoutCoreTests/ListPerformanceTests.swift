@@ -83,6 +83,17 @@ final class ListPerformanceTests: XCTestCase {
                        ["Café Group", "Metro Café", "West-Café", "A-Tecafé"])
     }
 
+    func testSuggestionsCollapseCaseAccentAndWhitespaceVariants() {
+        let jobs = [
+            Job(id: "1", title: "Support Agent", company: "Café Group"),
+            Job(id: "2", title: " SUPPORT AGENT ", company: "CAFE GROUP"),
+            Job(id: "3", title: "Support Lead", company: "Cafe Labs")
+        ]
+        let index = JobSuggestionIndex(jobs: jobs)
+        XCTAssertEqual(index.matches("support").titles, ["Support Agent", "Support Lead"])
+        XCTAssertEqual(index.matches("cafe").companies, ["Café Group", "Cafe Labs"])
+    }
+
     func testSuggestionIndexMatchesOriginalOrdering() {
         let jobs = (0..<100).map { i in Job(id: "\(i)", title: "Support \(i % 17)", company: "Acme \(i % 9)") }
         let index = JobSuggestionIndex(jobs: jobs)

@@ -36,12 +36,15 @@ public struct JobSuggestionIndex: Sendable {
 
     public init(jobs: [Job]) {
         func entries(_ values: [String]) -> [Entry] {
-            Set(values.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
-                .map { Entry(label: $0, lower: Self.normalized($0)) }
-                .sorted {
-                    if $0.lower == $1.lower { return $0.label < $1.label }
-                    return $0.lower.utf8.lexicographicallyPrecedes($1.lower.utf8)
-                }
+            var seen = Set<String>()
+            var unique: [Entry] = []
+            for value in values {
+                let label = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !label.isEmpty else { continue }
+                let key = Self.normalized(label)
+                if seen.insert(key).inserted { unique.append(Entry(label: label, lower: key)) }
+            }
+            return unique.sorted { $0.lower.utf8.lexicographicallyPrecedes($1.lower.utf8) }
         }
         companies = entries(jobs.map(\.company))
         titles = entries(jobs.map(\.title))

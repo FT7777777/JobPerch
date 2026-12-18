@@ -245,7 +245,7 @@ public struct JobQuery: Sendable {
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -326,6 +326,8 @@ public struct JobQuery: Sendable {
                     case ("is", "entrylevel"), ("is", "entry level"): return .entrylevel
                     case ("has", "direct"): return .direct
                     case ("has", "retrieved"): return .retrieved
+                    case ("has", "education"), ("has", "degree"): return .education
+                    case ("has", "location"): return .location
                     default: return nil
                     }
                 }
@@ -405,6 +407,8 @@ public struct JobQuery: Sendable {
                 case .entrylevel: return job.reqs.experience.contains { $0 == "Entry level" || $0 == "No experience needed" }
                 case .direct: return !job.followUrl.isEmpty || readers[job.source] != nil
                 case .retrieved: return job.lastRetrieved != nil
+                case .education: return !job.degree.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && job.degree != "Degree not stated"
+                case .location: return !job.location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 }
             }
             if hit == rule.exclude { return false }

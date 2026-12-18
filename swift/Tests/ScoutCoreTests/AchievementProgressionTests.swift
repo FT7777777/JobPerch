@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class AchievementProgressionTests: XCTestCase {
+    func testNotStartedModeOnlyShowsUntouchedGoals() {
+        var state = AppState()
+        state.bump(Counter.jobChecks)
+        let badges = achievements(&state).all
+        let untouched = AchievementListMode.notStarted.badges(in: badges)
+        XCTAssertFalse(untouched.isEmpty)
+        XCTAssertTrue(untouched.allSatisfy { $0.unlocked == nil && $0.have == 0 && $0.goal > 0 })
+        XCTAssertEqual(untouched.map(\.goal), untouched.map(\.goal).sorted())
+    }
+
     func testPrecomputedStatsProduceIdenticalAchievements() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         var original = AppState()

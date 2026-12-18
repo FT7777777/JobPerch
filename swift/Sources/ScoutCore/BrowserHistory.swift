@@ -81,8 +81,8 @@ public func updatedBrowserHistory(_ entries: [BrowserHistoryEntry], visit: URL,
  
 public func matchingBrowserHistory(_ entries: [BrowserHistoryEntry], query: String) -> [BrowserHistoryEntry] {
     let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
-    guard !terms.isEmpty else { return entries }
     return entries.filter { entry in
+        guard let url = URL(string: entry.url), browserHistoryAddress(url) == entry.url else { return false }
         let display = entry.url.removingPercentEncoding ?? entry.url
         return terms.allSatisfy { display.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
@@ -124,9 +124,7 @@ public func groupedBrowserHistory(_ entries: [BrowserHistoryEntry], query: Strin
                                   now: Date = Date(), calendar: Calendar = .current) -> [BrowserHistoryDay] {
     let cutoff = now.addingTimeInterval(-90 * 86_400)
     let recent = matchingBrowserHistory(entries, query: query).filter { entry in
-        guard entry.visited >= cutoff, period.contains(entry.visited, now: now, calendar: calendar),
-              let url = URL(string: entry.url) else { return false }
-        return browserHistoryAddress(url) == entry.url
+        entry.visited >= cutoff && period.contains(entry.visited, now: now, calendar: calendar)
     }.sorted {
         $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited
     }

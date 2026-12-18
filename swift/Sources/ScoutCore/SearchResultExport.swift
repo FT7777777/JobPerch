@@ -167,6 +167,8 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public var name: String
     public let savedAt: Date
     public let jobs: [Job]
+    /// NEW badges are a historical snapshot, not current listing freshness.
+    var containsNewJobs: Bool { jobs.contains(where: { $0.isNew }) }
     /// Count a listing ID once, including when an older archive contains
     /// repeated rows. The first stored version retains its scan priority.
     private var uniqueJobs: [Job] {
@@ -452,6 +454,7 @@ public struct SearchResultsActions: View {
     let onSave: () -> Void
     let onExport: (Bool) -> Void
     let onReview: () -> Void
+    let onOpenApplication: ((Job) -> Void)?
     @State private var naming = false
     @State private var name = ""
     @State private var pending: [Job] = []
@@ -476,7 +479,7 @@ public struct SearchResultsActions: View {
     @State private var exportName = "JobPerch-results"
     public init(directory: URL, all: [Job], visible: [Job]?, query: String = "",
                 onSave: @escaping () -> Void = {}, onExport: @escaping (Bool) -> Void = { _ in },
-                onReview: @escaping () -> Void = {}) {
+                onReview: @escaping () -> Void = {}, onOpenApplication: ((Job) -> Void)? = nil) {
         self.directory = directory
         self.all = all
         self.visible = visible
@@ -484,6 +487,7 @@ public struct SearchResultsActions: View {
         self.onSave = onSave
         self.onExport = onExport
         self.onReview = onReview
+        self.onOpenApplication = onOpenApplication
     }
     public var body: some View {
         HStack {
@@ -510,7 +514,7 @@ public struct SearchResultsActions: View {
         }
         .sheet(item: $archive) { route in
             SavedSearchArchiveView(directory: directory, onExport: onExport, reviewID: route.snapshotID,
-                                   onReview: onReview, onSave: onSave)
+                                   onReview: onReview, onSave: onSave, onOpenApplication: onOpenApplication)
         }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
             switch result {
@@ -644,6 +648,7 @@ private struct SavedSearchArchiveView: View {
     let onExport: (Bool) -> Void
     let onReview: () -> Void
     let onSave: () -> Void
+    let onOpenApplication: ((Job) -> Void)?
     @State private var review: ImmediateArchiveReview
     @State private var reviewDestination: UUID?
     @Environment(\.dismiss) private var dismiss
@@ -657,11 +662,12 @@ private struct SavedSearchArchiveView: View {
     @State private var searchJobs = false
 
     init(directory: URL, onExport: @escaping (Bool) -> Void, reviewID: UUID?,
-         onReview: @escaping () -> Void, onSave: @escaping () -> Void) {
+         onReview: @escaping () -> Void, onSave: @escaping () -> Void, onOpenApplication: ((Job) -> Void)?) {
         self.directory = directory
         self.onExport = onExport
         self.onReview = onReview
         self.onSave = onSave
+        self.onOpenApplication = onOpenApplication
         _review = State(initialValue: ImmediateArchiveReview(snapshotID: reviewID))
     }
 
@@ -710,6 +716,7 @@ private struct SavedSearchArchiveView: View {
 
     @State private var order = ArchiveSnapshotOrder.newest
     @State private var pinnedOnly = false
+    @State private var newJobsOnly = false
     @State private var recentlyOpenedOnly = false
     @State private var recentDays = 0
     @AppStorage(ArchiveSnapshotPins.storageKey) private var favorites = Data()
@@ -737,11 +744,12 @@ private struct SavedSearchArchiveView: View {
         let recentIDs = Set(openHistory.ids)
         let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
-            (!pinnedOnly || ids.contains(item.id)) &&
-                (!recentlyOpenedOnly || recentIDs.contains(item.id)) &&
-                (cutoff.map { item.savedAt >= $0 } ?? true) &&
-                (request.map { completedSearch == $0 && matchingSnapshots.contains(item.id) }
-                    ?? terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
+            if pinnedOnly && !ids.contains(item.id) { return false }
+            if newJobsOnly && !item.containsNewJobs { return false }
+            if recentlyOpenedOnly && !recentIDs.contains(item.id) { return false }
+            if let cutoff, item.savedAt < cutoff { return false }
+            if let request { return completedSearch == request && matchingSnapshots.contains(item.id) }
+            return terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
         return order.ordered(matches, pinned: ids, recent: openHistory.ids)
     }
@@ -756,7 +764,7 @@ private struct SavedSearchArchiveView: View {
                 if loading { ProgressView("Loading saved searches…") }
                 else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
-                if terms.isEmpty, !pinnedOnly, !recentlyOpenedOnly, recentDays == 0 {
+                if terms.isEmpty, !pinnedOnly, !newJobsOnly, !recentlyOpenedOnly, recentDays == 0 {
                     let recent = openHistory.ids.compactMap { id in snapshots.first { $0.id == id } }
                     if !recent.isEmpty {
                         Section("Recently opened") {
@@ -786,6 +794,7 @@ private struct SavedSearchArchiveView: View {
                         Menu {
                             Toggle("Search job titles and employers", isOn: $searchJobs)
                             Toggle("Pinned only", isOn: $pinnedOnly)
+                            Toggle("Contains jobs new when saved", isOn: $newJobsOnly)
                             Toggle("Recently opened only", isOn: $recentlyOpenedOnly)
                             if !openHistory.ids.isEmpty {
                                 Button("Clear recently opened") { recentOpenedIDs = ""; lastOpenedID = "" }
@@ -799,19 +808,19 @@ private struct SavedSearchArchiveView: View {
                                 Text("Last 30 days").tag(30)
                                 Text("Last 90 days").tag(90)
                             }
-                        } label: { Label(pinnedOnly ? "Pinned" : (recentlyOpenedOnly ? "Recent" : "View"), systemImage: "line.3.horizontal.decrease.circle") }
+                        } label: { Label(pinnedOnly ? "Pinned" : (recentlyOpenedOnly ? "Recent" : (newJobsOnly ? "With new jobs" : "View")), systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
                     if rows.isEmpty && !isSearching {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; searchJobs = false; pinnedOnly = false; recentlyOpenedOnly = false; recentDays = 0; order = .newest }
+                        Button("Clear search and filters") { query = ""; searchJobs = false; pinnedOnly = false; newJobsOnly = false; recentlyOpenedOnly = false; recentDays = 0; order = .newest }
                     }
                 }
                 ForEach(rows) { snapshot in
                     NavigationLink {
                         SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
                                           archiveTerms: request?.terms ?? [], directory: directory,
-                                          onExport: onExport, onSave: archiveSaved)
+                                          onExport: onExport, onSave: archiveSaved, onOpenApplication: onOpenApplication)
                             .onAppear { updateOpenHistory { $0.opened(snapshot.id) } }
                     } label: {
                         VStack(alignment: .leading) {
@@ -840,7 +849,7 @@ private struct SavedSearchArchiveView: View {
             .navigationDestination(item: $reviewDestination) { id in
                 if let snapshot = snapshots.first(where: { $0.id == id }) {
                     SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
-                                      archiveTerms: [], directory: directory, onExport: onExport, onSave: archiveSaved)
+                                      archiveTerms: [], directory: directory, onExport: onExport, onSave: archiveSaved, onOpenApplication: onOpenApplication)
                         .onAppear {
                             updateOpenHistory { $0.opened(id) }
                             if review.opened(id) { onReview() }
@@ -916,6 +925,7 @@ private struct SavedSearchDetail: View {
     let directory: URL
     let onExport: (Bool) -> Void
     let onSave: (SavedSearchSnapshot) -> Void
+    let onOpenApplication: ((Job) -> Void)?
     @AppStorage(ArchiveSnapshotPins.storageKey) private var favorites = Data()
     @State private var creatingShortlist = false
     @State private var shortlistName = ""
@@ -958,12 +968,13 @@ private struct SavedSearchDetail: View {
     @State private var query = ""
 
     init(snapshot: SavedSearchSnapshot, earlier: [SavedSearchSnapshot], archiveTerms: [String], directory: URL,
-         onExport: @escaping (Bool) -> Void, onSave: @escaping (SavedSearchSnapshot) -> Void) {
+         onExport: @escaping (Bool) -> Void, onSave: @escaping (SavedSearchSnapshot) -> Void, onOpenApplication: ((Job) -> Void)?) {
         self.snapshot = snapshot
         self.earlier = earlier
         self.directory = directory
         self.onExport = onExport
         self.onSave = onSave
+        self.onOpenApplication = onOpenApplication
         _archiveTerms = State(initialValue: archiveTerms)
     }
 
@@ -1087,7 +1098,12 @@ private struct SavedSearchDetail: View {
                         #if os(iOS)
                         MobileApplicationLink("Open application", url: url)
                         #else
-                        Link("Open application", destination: url)
+                        if let onOpenApplication {
+                            Button("Open application", systemImage: "safari") { onOpenApplication(job) }
+                                .buttonStyle(.borderless)
+                        } else {
+                            Link("Open application", destination: url)
+                        }
                         #endif
                     }
                 }

@@ -2,6 +2,27 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testArchiveNewFilterUsesSavedBadgeNotCurrentDate() {
+        var job = Job(id: "old", title: "Support", company: "Acme")
+        job.isNew = false
+        XCTAssertFalse(SavedSearchSnapshot(name: "Empty", jobs: []).containsNewJobs)
+        XCTAssertFalse(SavedSearchSnapshot(name: "Existing", jobs: [job]).containsNewJobs)
+        job.isNew = true
+        XCTAssertTrue(SavedSearchSnapshot(name: "New", jobs: [job]).containsNewJobs)
+    }
+
+    func testEducationAndLocationFlagsDoNotScanDescription() {
+        var job = Job(id: "1", title: "Support", company: "Acme")
+        job.degree = "Degree not stated"
+        job.location = ""
+        XCTAssertFalse(JobQuery("has:education").matches(job) { XCTFail("unexpected full text"); return "" })
+        XCTAssertFalse(JobQuery("has:location").matches(job) { XCTFail("unexpected full text"); return "" })
+        job.degree = "No degree required"
+        job.location = "Atlanta, GA"
+        XCTAssertTrue(JobQuery("has:education has:location").matches(job) { XCTFail("unexpected full text"); return "" })
+        XCTAssertFalse(JobQuery("-has:degree").matches(job) { "" })
+    }
+
     func testStructuredExperienceDirectAndEntryFlags() {
         var job = Job(id: "one", title: "Support", company: "Example")
         job.reqs.experience = ["Entry level"]

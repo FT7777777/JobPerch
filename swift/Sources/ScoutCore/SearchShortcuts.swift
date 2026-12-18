@@ -62,7 +62,9 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(label: "Part-time jobs with pay", icon: "clock.badge.checkmark", query: #"type:"part time"|parttime has:pay -is:expired"#),
         .init(label: "Retrieved today with pay", icon: "arrow.clockwise", query: "retrieved:24h has:pay -is:expired"),
         .init(label: "Entry level · direct application", icon: "briefcase", query: "is:entrylevel has:direct -is:expired"),
-        .init(label: "Equipment and health insurance", icon: "heart.text.square", query: "has:equipment has:healthinsurance -is:expired")
+        .init(label: "Equipment and health insurance", icon: "heart.text.square", query: "has:equipment has:healthinsurance -is:expired"),
+        .init(label: "Education and location stated", icon: "graduationcap", query: "has:education has:location -is:expired"),
+        .init(label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired")
     ]
 }
 

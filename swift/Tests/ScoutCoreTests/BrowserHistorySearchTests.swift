@@ -16,6 +16,16 @@ final class BrowserHistorySearchTests: XCTestCase {
         XCTAssertEqual(groupedBrowserHistory(entries, query: "older", period: .month, now: now, calendar: calendar).flatMap(\.entries), [older])
     }
 
+    func testSearchRejectsUnsafeLegacyRowsEvenWithoutTerms() {
+        let now = Date()
+        let good = BrowserHistoryEntry(url: "https://example.com/jobs", visited: now)
+        let bad = ["http://example.com/jobs", "https://example.com/login", "https://example.com/jobs?token=secret"].map {
+            BrowserHistoryEntry(url: $0, visited: now)
+        }
+        XCTAssertEqual(matchingBrowserHistory(bad + [good], query: ""), [good])
+        XCTAssertEqual(matchingBrowserHistory(bad + [good], query: "secret"), [])
+    }
+
     func testSearchByDomainAndPath() {
         let now = Date()
         let a = BrowserHistoryEntry(url: "https://careers.example.org/jobs/support", visited: now)
