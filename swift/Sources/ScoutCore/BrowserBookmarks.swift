@@ -16,9 +16,10 @@ public func updatedBrowserBookmarks(_ entries: [BrowserBookmark], url: URL, name
                                     limit: Int = 200) -> [BrowserBookmark]? {
     guard let address = browserHistoryAddress(url) else { return nil }
     let clean = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
+    let valid = openableBrowserBookmarks(entries)
     let item = BrowserBookmark(url: address, name: clean.isEmpty ? (url.host ?? address) : clean,
-                               pinned: entries.first(where: { $0.url == address })?.isPinned ?? false)
-    let remaining = entries.filter { $0.url != address }
+                               pinned: valid.first(where: { $0.url == address })?.isPinned ?? false)
+    let remaining = valid.filter { $0.url != address }
     return Array(orderedBrowserBookmarks([item] + remaining).prefix(max(0, limit)))
 }
 
@@ -52,11 +53,12 @@ public func orderedBrowserBookmarks(_ entries: [BrowserBookmark]) -> [BrowserBoo
 
 public func editedBrowserBookmark(_ entries: [BrowserBookmark], id: String,
                                   name: String? = nil, pinned: Bool? = nil) -> [BrowserBookmark]? {
-    guard let index = entries.firstIndex(where: { $0.id == id }) else { return nil }
-    let old = entries[index]
+    let valid = openableBrowserBookmarks(entries)
+    guard let index = valid.firstIndex(where: { $0.id == id }) else { return nil }
+    let old = valid[index]
     let clean = name.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100)) }
     let title = clean.flatMap { $0.isEmpty ? nil : $0 } ?? old.name
-    var next = entries
+    var next = valid
     next[index] = BrowserBookmark(url: old.url, name: title, pinned: pinned ?? old.isPinned)
     return orderedBrowserBookmarks(next)
 }

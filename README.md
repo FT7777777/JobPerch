@@ -26,6 +26,8 @@
 
 **Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
 
+**Latest refinements:** Find jobs with recorded state coverage or captured requirements using the new result shortcuts; sort archives by jobs marked new when saved; pinned browser bookmarks survive duplicate cleanup; earn the Archive Expert achievement. Shared features apply to Mac, iPhone and iPad builds. Recorded eligibility is not a guarantee of hiring eligibility.
+
 ## Get JobPerch
 
 | Platform | Requirements | Availability |

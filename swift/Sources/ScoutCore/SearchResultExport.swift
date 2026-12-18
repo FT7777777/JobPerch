@@ -168,7 +168,16 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public let savedAt: Date
     public let jobs: [Job]
     /// NEW badges are a historical snapshot, not current listing freshness.
-    var containsNewJobs: Bool { jobs.contains(where: { $0.isNew }) }
+    var containsNewJobs: Bool {
+        var seen = Set<String>()
+        return jobs.contains { seen.insert($0.id).inserted && $0.isNew }
+    }
+    var newJobCount: Int {
+        var seen = Set<String>()
+        return jobs.reduce(into: 0) { count, job in
+            if seen.insert(job.id).inserted && job.isNew { count += 1 }
+        }
+    }
     /// Count a listing ID once, including when an older archive contains
     /// repeated rows. The first stored version retains its scan priority.
     private var uniqueJobs: [Job] {
@@ -195,7 +204,7 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     }
 
     func matchingSavedJobs(_ terms: [String]) -> [Job] {
-        guard !terms.isEmpty else { return jobs }
+        guard !terms.isEmpty else { return uniqueJobs }
         var ids = Set<String>()
         var matches: [Job] = []
         for job in jobs {
@@ -622,11 +631,17 @@ enum ArchiveSnapshotPins {
 enum ArchiveSnapshotOrder: String, CaseIterable {
     case newest = "Newest first", oldest = "Oldest first", largest = "Largest first"
     case smallest = "Smallest first", name = "Name A–Z", recent = "Recently opened first"
+    case newJobs = "Most new when saved"
 
     func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>, recent: [UUID] = []) -> [SavedSearchSnapshot] {
         let positions = Dictionary(recent.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let newCounts = self == .newJobs
+            ? Dictionary(snapshots.map { ($0.id, $0.newJobCount) }, uniquingKeysWith: { first, _ in first }) : [:]
         return snapshots.sorted { a, b in
             if pinned.contains(a.id) != pinned.contains(b.id) { return pinned.contains(a.id) }
+            if self == .newJobs, let first = newCounts[a.id], let second = newCounts[b.id], first != second {
+                return first > second
+            }
             if self == .recent {
                 let first = positions[a.id] ?? Int.max, second = positions[b.id] ?? Int.max
                 if first != second { return first < second }

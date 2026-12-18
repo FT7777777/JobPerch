@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class AchievementProgressionTests: XCTestCase {
+    func testArchiveExpertRequiresTenOfBothActions() {
+        var state = AppState()
+        for _ in 0..<10 { state.bump(Counter.quickArchiveReviews) }
+        for _ in 0..<9 { state.recordSearchExport(comparing: true) }
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "archiveinsight-10" })
+        state.recordSearchExport(comparing: true)
+        XCTAssertTrue(achievements(&state).fresh.contains { $0.id == "archiveinsight-10" })
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "archiveinsight-10" })
+    }
+
     func testArchiveInsightRequiresBothReviewAndComparisonExport() {
         var state = AppState()
         state.bump(Counter.quickArchiveReviews)

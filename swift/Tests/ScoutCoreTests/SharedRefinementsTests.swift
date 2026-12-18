@@ -2,6 +2,36 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testRecordedStateCoverageAndRequirementsFlags() {
+        var job = Job(id: "test", title: "Support", company: "Acme")
+        job.degree = "Degree not stated"
+        func matches(_ query: String) -> Bool {
+            JobQuery(query).matches(job) { XCTFail("Unexpected description scan"); return "" }
+        }
+        XCTAssertFalse(matches("has:stateeligibility|requirements"))
+        job.eligibleStateCodes = ["GA"]
+        XCTAssertTrue(matches("has:stateeligibility state:GA -has:requirements"))
+        job.reqs.other = ["1099"]
+        XCTAssertTrue(matches("has:stateeligibility has:requirements"))
+        XCTAssertFalse(matches("-has:requirements"))
+    }
+
+    func testArchiveNewCountAndOrderingUseFirstStoredJob() {
+        var old = Job(id: "old", title: "Support", company: "Acme")
+        old.isNew = false
+        var repeated = old
+        repeated.isNew = true
+        var fresh = old
+        fresh.id = "new"; fresh.isNew = true
+        let duplicates = SavedSearchSnapshot(name: "Duplicates", jobs: [old, repeated])
+        let new = SavedSearchSnapshot(name: "New", jobs: [fresh, fresh])
+        XCTAssertFalse(duplicates.containsNewJobs)
+        XCTAssertEqual(duplicates.matchingSavedJobs([]).map(\.id), [old.id])
+        XCTAssertEqual(new.newJobCount, 1)
+        XCTAssertEqual(ArchiveSnapshotOrder.newJobs.ordered([duplicates, new], pinned: []).map(\.id), [new.id, duplicates.id])
+        XCTAssertEqual(ArchiveSnapshotOrder.newJobs.ordered([duplicates, new], pinned: [duplicates.id]).map(\.id), [duplicates.id, new.id])
+    }
+
     func testHourlyPayAndSupportedApplicationFlagsAreIndependent() {
         var job = Job(id: "test", title: "Support", company: "Acme")
         job.pay = "Competitive"
