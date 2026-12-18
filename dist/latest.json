@@ -1,7 +1,7 @@
 {
- "version": "2.5.146",
- "notes": "Address a remaining Mac Apply crash by isolating the browser and sign-in windows from SwiftUI window sizing, keeping toolbar controls compact during resizing, and reducing redundant browser state changes. Extend the browser smoke test to resize a visible application window and render a local HTML fixture without using real account data.",
+ "version": "2.5.147",
+ "notes": "Reuse result-filter selections when only outer whitespace changes. Add `has:experience`, `has:direct`, and `is:entrylevel` search flags; entirely unknown negated flag or work-mode groups no longer silently match every listing. Recognized alternatives remain supported. Filter matching, safe browser suggestions before ranking; match accented bookmark names without needing to type the accents. Copy only the current domain from Website and privacy on Mac, iPhone and iPad. Filter the shared saved-search archive to recently opened searches and sort by name or smallest result count. Pinned searches still come first. Choose Quick wins in Achievements to sort unfinished badges by remaining steps on all three platforms.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "278412c0c33ed97844ecbbeb692a322bbf0b886bb92cd54072d9fe0ce35f31c8",
+ "sha256": "20eea14cab6b8681d1ccb42f34ed3803daab625a90f5f2de35c584685255bc9f",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
