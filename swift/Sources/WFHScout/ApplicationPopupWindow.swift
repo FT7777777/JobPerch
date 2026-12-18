@@ -92,10 +92,10 @@ private struct ApplicationPopupView: View {
                     .font(.headline).lineLimit(1).textSelection(.enabled)
             }.padding(12)
             HStack(spacing: 8) {
-                Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
+                Button { session.goBack() } label: { Image(systemName: "chevron.left") }
                     .disabled(!session.canGoBack).help("Back")
                     .keyboardShortcut("[", modifiers: .command)
-                Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
+                Button { session.goForward() } label: { Image(systemName: "chevron.right") }
                     .disabled(!session.canGoForward).help("Forward")
                     .keyboardShortcut("]", modifiers: .command)
                 Button {

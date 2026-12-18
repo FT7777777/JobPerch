@@ -178,7 +178,6 @@ struct GeneralSettings: View {
 
 struct SearchSettings: View {
     @Environment(AppModel.self) private var model
-    @State private var checkingUpdates = false
     var body: some View {
         Form {
             Section("Automatic searches") {
@@ -249,15 +248,14 @@ struct SearchSettings: View {
             Section("Updates") {
                 Toggle("Install updates automatically when JobPerch opens", isOn: model.binding(\.autoUpdate))
                 LabeledContent("Version", value: AppInfo.version)
-                Button(checkingUpdates ? "Checking for updates…" : "Check for updates now") {
-                    checkingUpdates = true
-                    Task {
-                        defer { checkingUpdates = false }
-                        model.update = await model.updater.check()
-                        if model.update.available { await model.installUpdate() } else { model.show("You're up to date") }
-                    }
-                }.disabled(checkingUpdates)
-                if checkingUpdates { ProgressView().controlSize(.small) }
+                Button(model.installing ? "Installing update…" : (model.checkingUpdates ? "Checking for updates…" : "Check for updates now")) {
+                    Task { await model.checkForUpdatesManually() }
+                }.disabled(model.updateBusy)
+                if model.updateBusy { ProgressView().controlSize(.small) }
+                if model.update.available && !model.updateBusy {
+                    Text("Version \(model.update.latest) is available. Finish searches and close application windows before installing.")
+                        .font(.sCaption).foregroundStyle(.secondary)
+                }
             }
         }.formStyle(.grouped)
     }

@@ -339,7 +339,9 @@ final class AppModel {
             if v == AppInfo.version { show("Updated to JobPerch \(v) ✓") }
         }
         lastUpdateCheck = Date()
+        checkingUpdates = true
         update = await updater.check()
+        checkingUpdates = false
         if settings.autoUpdate && update.available {
             await installUpdate()   // on success the app reopens as the new version; on failure startup carries on
         }
@@ -359,6 +361,7 @@ final class AppModel {
     private var awake: NSObjectProtocol?
 
     func search(problemsOnly: Bool = false) {
+        guard !installing else { show("Wait for the update to finish before searching."); return }
         viewingHistory = nil
         if !searching && scanner.start(problemsOnly: problemsOnly) {
             searching = true
@@ -1069,6 +1072,7 @@ final class AppModel {
     }
 
     func applyPrivately(_ job: Job) {
+        guard !installing else { show("Wait for the update to finish before opening applications."); return }
         guard !clearingBrowserData else { show("Browser data is being cleared."); return }
         guard let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) else {
             show("This application address is not a supported HTTPS link")
@@ -1107,6 +1111,7 @@ final class AppModel {
 
     /// Apply: opens the employer's page, and marks the job applied if you turned that on.
     func apply(_ j: Job) {
+        guard !installing else { show("Wait for the update to finish before opening applications."); return }
         warnAboutRepeatApplication(j)
         if settings.useApplicationBrowser {
             guard !clearingBrowserData else { show("Browser data is being cleared. Try again shortly."); return }
@@ -1186,27 +1191,54 @@ final class AppModel {
         u()
     }
 
-    private var installing = false
+    private(set) var installing = false
+    private(set) var checkingUpdates = false
+    var updateBusy: Bool { installing || checkingUpdates }
+
+    func checkForUpdatesManually() async {
+        guard !updateBusy else { return }
+        checkingUpdates = true
+        lastUpdateCheck = Date()
+        update = await updater.check()
+        checkingUpdates = false
+        if update.available { await installUpdate() }
+        else if update.latest.isEmpty { show("Couldn't verify the update feed. Check your connection and try again.") }
+        else { show("JobPerch is up to date (\(AppInfo.version))") }
+    }
     private var lastUpdateCheck = Date()
 
     func installUpdate() async {
-        guard !installing else { return }
+        guard !installing, update.available else { return }
+        guard !searching, openApplicationEntries.isEmpty else {
+            show("Update ready. Finish your search and close application windows before installing.")
+            return
+        }
         installing = true; defer { installing = false }
-        if searching { scanner.stop() }
-        store.persist()   // nothing is lost when the app reopens
-        store.autoBackup("Before update to \(update.latest)")   // and a full backup, just in case
+        guard store.persist() else {
+            show("Update postponed: JobPerch could not save your data.")
+            return
+        }
         show("Updating JobPerch to \(update.latest)…")
         let st = store
-        if let why = await updater.install(update, log: { st.log($0) }) {
+        if let why = await updater.install(update, log: { st.log($0) }, canReplace: { [weak self] in
+            guard let self else { return "app is closing" }
+            guard !self.searching, self.openApplicationEntries.isEmpty else { return "finish your search and close application windows before updating" }
+            guard self.store.persist(), self.store.autoBackup("Before update to \(self.update.latest)") != nil else {
+                return "your data could not be saved and backed up"
+            }
+            return nil
+        }) {
             show("Couldn't update right now: \(why). It'll try again later.")
         }
     }
 
     /// While the app stays open, look for updates every 6 hours (and install between searches).
     private func periodicUpdateCheck() async {
-        guard settings.autoUpdate, !installing, Date().timeIntervalSince(lastUpdateCheck) > 6 * 3600 else { return }
+        guard settings.autoUpdate, !updateBusy, Date().timeIntervalSince(lastUpdateCheck) > 6 * 3600 else { return }
         lastUpdateCheck = Date()
+        checkingUpdates = true
         let u = await updater.check()
+        checkingUpdates = false
         update = u
         if u.available && !searching { await installUpdate() }
     }

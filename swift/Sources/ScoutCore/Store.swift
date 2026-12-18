@@ -263,9 +263,10 @@ public final class Store: @unchecked Sendable {
 
     /// Everything you've saved, as one file: {"wfhScoutBackup": 1, "version": "...", "files": {name: base64}}.
     public func backup() -> Data? {
-        persist()
+        guard persist() else { return nil }
         var files: [String: String] = [:]
         for f in Store.backupFiles { if let d = try? Data(contentsOf: file(f)) { files[f] = d.base64EncodedString() } }
+        guard ["companies.json", "state.json", "results.json"].allSatisfy({ files[$0] != nil }) else { return nil }
         let obj: [String: Any] = ["wfhScoutBackup": 1, "version": AppInfo.version, "made": ISO8601DateFormatter().string(from: Date()), "files": files]
         return try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])
     }
@@ -374,7 +375,7 @@ public final class Store: @unchecked Sendable {
     }
 
     /// Saves now. The caller holds `lock`. (Used while loading; everything else goes through `persist`.)
-    public func save() { writeSnapshot(takeSnapshot()) }
+    public func save() { _ = writeSnapshot(takeSnapshot()) }
 
     private struct Snapshot { let companies: [Company]?; let state: AppState; let results: [Job]? }
     /// The arrays as last saved. Holding them keeps their memory, so "same memory as last time" reliably
@@ -395,7 +396,7 @@ public final class Store: @unchecked Sendable {
         return Snapshot(companies: c, state: _state, results: r)
     }
 
-    private func writeSnapshot(_ snap: Snapshot) {
+    private func writeSnapshot(_ snap: Snapshot) -> Bool {
         let enc = JSONEncoder()
         @discardableResult
         func put<T: Encodable>(_ v: T, _ name: String) -> Bool {
@@ -407,22 +408,30 @@ public final class Store: @unchecked Sendable {
         }
         // The cache records only successfully written arrays, so transient
         // disk failures cannot suppress subsequent attempts.
-        if let c = snap.companies, put(c, "companies.json") { savedCompanies = c }
-        put(snap.state, "state.json")
-        if let r = snap.results, put(r, "results.json") { savedResults = r }
+        var succeeded = true
+        if let c = snap.companies {
+            if put(c, "companies.json") { savedCompanies = c } else { succeeded = false }
+        }
+        if !put(snap.state, "state.json") { succeeded = false }
+        if let r = snap.results {
+            if put(r, "results.json") { savedResults = r } else { succeeded = false }
+        }
+        return succeeded
     }
 
     /// Saves now. The data is only locked for the instant it takes to grab a snapshot; turning it into files
     /// happens after, so clicks never wait for a save. Saves happen one at a time, oldest first.
-    public func persist() {
+    @discardableResult
+    public func persist() -> Bool {
         saveQueue.sync { pending = false }
-        saveUnlocked()
+        return saveUnlocked()
     }
 
-    private func saveUnlocked() {
+    @discardableResult
+    private func saveUnlocked() -> Bool {
         writeLock.lock(); defer { writeLock.unlock() }
         lock.lock(); let snap = takeSnapshot(); lock.unlock()
-        writeSnapshot(snap)
+        return writeSnapshot(snap)
     }
 
     private let saveQueue = DispatchQueue(label: "wfhscout.save", qos: .utility)

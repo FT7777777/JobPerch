@@ -26,7 +26,7 @@
 
 **Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
 
-**Latest refinements:** Filter captured requirements with `requirement:zendesk` and review remote jobs with limited recorded state coverage. Saved searches display distinct job counts and historical new-job counts, with faster sorting. Browser suggestions use the saved pinned name, and Achievements offers With shortcuts. Mac Deliberate and Extra firm pull-to-search require a deeper downward drag; mobile confirmation remains native.
+**Latest refinements:** Mac updates save and back up core data before replacement, wait until searches and applications are closed, protect against downgrades, and reopen the installed app after the old process exits. The data directory, browser storage, archives and preferences are unchanged. Browser back/forward and history recovery are updated across all three platforms.
 
 ## Get JobPerch
 
@@ -42,7 +42,7 @@ JobPerch’s default evergreen accent adapts to light and dark appearance on Mac
 
 ## Install
 
-**Mac** — Open the DMG and double-click JobPerch. Existing WFH Scout or WFHbook users can choose **Check for Updates**. The installer and update files retain the WFHScout name for compatibility. See the [current Mac update feed](dist/latest.json) for the version available to installed copies.
+**Mac** — Open the DMG and double-click JobPerch. Existing WFH Scout or WFHbook users can choose **Check for Updates**. The installer and update files retain the WFHScout name for compatibility. Updates replace only the app bundle, not the Application Support folder or preferences. Core JSON data is backed up before installation; browser cookies and individual archives stay in their existing locations but are not included in that JSON backup. See the [current Mac update feed](dist/latest.json) for the version available to installed copies.
 
 **iPhone and iPad** — Open [JobPerch.xcodeproj](mobile/JobPerch.xcodeproj) in Xcode 16 or later and select an iOS simulator. Physical devices require signing. TestFlight and App Store distribution are pending.
 

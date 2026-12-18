@@ -71,3 +71,5 @@ Shared search shortcuts can be edited in place. The hourly-pay estimate and supp
 Shared result shortcuts now include recorded state coverage and captured requirements. Archives can sort by jobs new when saved, and browser bookmark edits retain the pinned entry when older data contains duplicates. Device testing remains separate from simulator build validation.
 
 The shared requirement query, state-limited remote filter, cached archive counts and With shortcuts achievement view are available on both mobile device families. Mac's firmer downward trackpad gesture is platform-specific; mobile retains its native confirmation gesture.
+
+Browser history navigation and failed-page recovery use explicit navigation tracking on iPhone and iPad. Core data writes and backup creation report failures; the Mac self-updater is not used on mobile, where installation is handled by Xcode or Apple distribution.

@@ -597,9 +597,26 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         downloadDestination = nil
     }
 
+    func goBack() {
+        guard let item = webView.backForwardList.backItem else { return }
+        goToHistoryItem(item)
+    }
+
+    func goForward() {
+        guard let item = webView.backForwardList.forwardItem else { return }
+        goToHistoryItem(item)
+    }
+
     func goToHistoryItem(_ item: WKBackForwardListItem) {
         guard !closed, applicationBrowserURLAllowed(item.url) else { return }
-        webView.go(to: item)
+        initialNavigationPending = false
+        requestedAddress = item.url
+        failedAddress = nil
+        pageFailure = false
+        message = nil
+        httpStatus = nil
+        failureCode = nil
+        currentNavigation = webView.go(to: item)
     }
 
     func refreshState() {
@@ -728,7 +745,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        guard !closed else { return }
+        guard !closed, let navigation else { return }
         currentNavigation = navigation
         message = nil
         failedAddress = nil
@@ -739,6 +756,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         loading = true
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard !closed, let navigation, currentNavigation === navigation else { return }
         if let address = webView.url {
             let next = updatedBrowserSiteTrail(recentSiteHosts, committedAddress: address)
             if next != recentSiteHosts { recentSiteHosts = next }
@@ -749,7 +767,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         refreshState()
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard !closed, currentNavigation === navigation else { return }
+        guard !closed, let navigation, currentNavigation === navigation else { return }
         currentNavigation = nil
         requestedAddress = nil
         failedAddress = nil
@@ -779,7 +797,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(navigation, error) }
 
     private func failed(_ navigation: WKNavigation?, _ error: Error) {
-        guard !closed, currentNavigation === navigation else { return }
+        guard !closed, let navigation, currentNavigation === navigation else { return }
         currentNavigation = nil
         refreshState()
         let ns = error as NSError
@@ -1090,10 +1108,10 @@ struct ApplicationBrowserView: View {
 
     @ViewBuilder private var navigationToolbar: some View {
         HStack(spacing: compactToolbar ? 6 : 10) {
-            Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
+            Button { session.goBack() } label: { Image(systemName: "chevron.left") }
                 .disabled(!session.canGoBack).help("Back (⌘[)")
                 .keyboardShortcut("[", modifiers: .command)
-            Button { session.webView.goForward() } label: { Image(systemName: "chevron.right") }
+            Button { session.goForward() } label: { Image(systemName: "chevron.right") }
                 .disabled(!session.canGoForward).help("Forward (⌘])")
                 .keyboardShortcut("]", modifiers: .command)
             Button {

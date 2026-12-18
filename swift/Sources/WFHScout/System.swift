@@ -25,23 +25,13 @@ struct Updater: Sendable {
     func releaseAPI(_ repo: String) -> String { "https://api.github.com/repos/\(repo)/releases/latest" }
 
     // Only accept stable version numbers and official archive addresses.
-    private func archiveURL(_ value: String) -> Bool {
-        guard let url = URL(string: value), url.scheme == "https",
-              url.user == nil, url.password == nil, url.port == nil,
-              url.lastPathComponent == "WFHScout.zip" else { return false }
-        let path = url.path.lowercased()
-        return AppInfo.repos.contains { repo in
-            let prefix = "/" + repo.lowercased()
-            if url.host == "raw.githubusercontent.com" {
-                return path == prefix + "/main/dist/wfhscout.zip"
-            }
-            return url.host == "github.com" && path.hasPrefix(prefix + "/releases/download/")
-        }
+    private func archiveURL(_ value: String, version: String) -> Bool {
+        UpdateReleasePolicy.archiveAllowed(value, version: version, repositories: AppInfo.repos)
     }
 
     private func consider(_ candidate: UpdateInfo, best: inout UpdateInfo) {
-        guard candidate.latest.range(of: #"^[0-9]+\.[0-9]+\.[0-9]+$"#, options: .regularExpression) != nil,
-              archiveURL(candidate.zip) else { return }
+        guard UpdateReleasePolicy.components(candidate.latest) != nil,
+              archiveURL(candidate.zip, version: candidate.latest) else { return }
         let hash = candidate.sha256.lowercased()
         // An unverified or malformed source must not displace a verified update.
         guard hash.range(of: #"^[0-9a-f]{64}$"#, options: .regularExpression) != nil else { return }
@@ -50,7 +40,11 @@ struct Updater: Sendable {
             best.sha256 = hash
         } else if candidate.latest == best.latest && hash == best.sha256 &&
                     candidate.zip != best.zip && !best.alternateZips.contains(candidate.zip) {
-            best.alternateZips.append(candidate.zip)
+            // Prefer immutable release assets over the rolling manifest archive.
+            if URL(string: candidate.zip)?.host == "github.com", URL(string: best.zip)?.host != "github.com" {
+                best.alternateZips.insert(best.zip, at: 0)
+                best.zip = candidate.zip
+            } else { best.alternateZips.append(candidate.zip) }
         }
     }
 
@@ -80,24 +74,20 @@ struct Updater: Sendable {
     }
 
     func isNewer(_ a: String, than b: String) -> Bool {
-        let x = a.split(separator: ".").map { Int($0) ?? 0 }, y = b.split(separator: ".").map { Int($0) ?? 0 }
-        for i in 0..<max(x.count, y.count) {
-            let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0
-            if p != q { return p > q }
-        }
-        return false
+        UpdateReleasePolicy.newer(a, than: b)
     }
 
     /// Installs the update. Returns nil on success (the app then reopens), or why it didn't install.
     @discardableResult
-    func install(_ u: UpdateInfo, log: (@Sendable (String) -> Void)? = nil) async -> String? {
+    func install(_ u: UpdateInfo, log: (@Sendable (String) -> Void)? = nil,
+                 canReplace: @escaping @MainActor @Sendable () -> String?) async -> String? {
         func fail(_ why: String) -> String { log?("update to \(u.latest) failed: \(why)"); return why }
         // 1. Download (own session: no size cap, long timeout, 3 tries).
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 60; cfg.timeoutIntervalForResource = 600
         let session = URLSession(configuration: cfg)
         defer { session.invalidateAndCancel() }
-        let sources = ([u.zip] + u.alternateZips).filter { archiveURL($0) }
+        let sources = ([u.zip] + u.alternateZips).filter { archiveURL($0, version: u.latest) }
         guard !sources.isEmpty,
               u.sha256.range(of: #"^[0-9a-fA-F]{64}$"#, options: .regularExpression) != nil
         else { return fail("no verified download source") }
@@ -138,6 +128,10 @@ struct Updater: Sendable {
         let exe = newApp.appendingPathComponent("Contents/MacOS/WFHScout")
         run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", newApp.path])
         guard run(exe.path, ["--self-test"], timeout: 60) == 0 else { return fail("the new version didn't pass its start-up test") }
+        // Recheck after the potentially long download and self-test. A new
+        // search or an application form may have opened in the meantime.
+        guard !Task.isCancelled else { return fail("update canceled") }
+        if let reason = await canReplace() { return fail(reason) }
         // 5. Swap, keeping the old copy as a backup.
         let current = URL(fileURLWithPath: Bundle.main.bundlePath)
         let userApps = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
@@ -153,7 +147,11 @@ struct Updater: Sendable {
             target = mine.appendingPathComponent(AppInfo.appFile)
         }
         if fm.fileExists(atPath: target.path) {
-            guard Bundle(url: target)?.bundleIdentifier == AppInfo.bundleID else { return fail("another application already uses that name") }
+            guard let installed = Bundle(url: target), installed.bundleIdentifier == AppInfo.bundleID else { return fail("another application already uses that name") }
+            let existingVersion = installed.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+            guard !UpdateReleasePolicy.shouldKeepInstalled(existingVersion, incoming: v) else {
+                return fail("an equal or newer version is already installed")
+            }
             do { try fm.moveItem(at: target, to: backup) } catch { return fail("couldn't move the current version aside") }
         }
         do { try fm.moveItem(at: newApp, to: target) } catch {
@@ -165,11 +163,11 @@ struct Updater: Sendable {
         log?("updated from \(AppInfo.version) to \(v)")
         UserDefaults.standard.set(v, forKey: "justUpdatedTo")
         let installedApp = target
-        await MainActor.run {
+        let restarted = await MainActor.run {
             MorningSearch.repoint(to: installedApp)
-            relaunch(installedApp)
+            return relaunch(installedApp)
         }
-        return nil
+        return restarted ? nil : "the update was installed; quit and reopen JobPerch manually"
     }
 }
 
@@ -198,21 +196,24 @@ private enum RelaunchState {
 }
 
 @MainActor
-func relaunch(_ url: URL) {
-    guard !RelaunchState.scheduled else { return }
+@discardableResult
+func relaunch(_ url: URL) -> Bool {
+    guard !RelaunchState.scheduled else { return true }
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/bin/sh")
     // Do not force a new instance. If termination is delayed, abort rather
     // than opening another copy while the current app still owns its data.
-    p.arguments = ["-c", "i=0; while kill -0 \"$1\" 2>/dev/null && [ \"$i\" -lt 150 ]; do sleep 0.2; i=$((i+1)); done; if kill -0 \"$1\" 2>/dev/null; then exit 1; fi; /usr/bin/open \"$0\"",
+    p.arguments = ["-c", "i=0; while kill -0 \"$1\" 2>/dev/null && [ \"$i\" -lt 150 ]; do sleep 0.2; i=$((i+1)); done; if kill -0 \"$1\" 2>/dev/null; then exit 1; fi; /usr/bin/open -F \"$0\"",
                    url.path, String(ProcessInfo.processInfo.processIdentifier)]
     do {
         try p.run()
         RelaunchState.scheduled = true
         NSApp.terminate(nil)
+        return true
     } catch {
         // Leave the current app open; the new bundle is already installed.
         RelaunchState.scheduled = false
+        return false
     }
 }
 
@@ -230,8 +231,13 @@ enum SelfInstall {
         let trash = fm.temporaryDirectory.appendingPathComponent("old-\(UUID().uuidString).app").path
         let existing = fm.fileExists(atPath: target)
         if existing {
-            guard Bundle(path: target)?.bundleIdentifier == AppInfo.bundleID,
-                  (try? fm.moveItem(atPath: target, toPath: trash)) != nil else { return false }
+            guard let installed = Bundle(path: target), installed.bundleIdentifier == AppInfo.bundleID else { return false }
+            let version = installed.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+            if UpdateReleasePolicy.shouldKeepInstalled(version, incoming: AppInfo.version) {
+                relaunch(URL(fileURLWithPath: target))
+                return true
+            }
+            guard (try? fm.moveItem(atPath: target, toPath: trash)) != nil else { return false }
         }
         guard run("/usr/bin/ditto", [path, target]) == 0 else {
             if existing {

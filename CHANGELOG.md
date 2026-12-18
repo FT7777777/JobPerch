@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.157 — Dec 18, 2026
+- Mac updates now require a successful save and verified backup of core JobPerch data before replacing the application bundle. The existing Application Support folder, bundle identity, saved-search archives, browser data and preferences remain in place; the backup covers core JSON files, not WebKit cookies or archives.
+- Defer updates while a search or application window is open, including a final check after download and startup validation. Prevent duplicate checks and distinguish an unreachable/unverified update feed from being up to date.
+- Prefer checksum-matched version-specific GitHub release assets over the rolling archive, reject malformed versions and wrong-tag links, and prevent opening an older installer from downgrading an installed version.
+- Restart from the installed bundle only after the prior process exits, suppress restored duplicate windows, and use a process-held GUI instance lock before loading shared data. Report if the relaunch helper cannot start.
+- Track back/forward/history navigation explicitly on Mac, iPhone and iPad, preserve the intended recovery destination, ignore nil or stale completion/commit callbacks, and retain external-browser fallback.
+
 ## 2.5.156 — Dec 18, 2026
 - Search the posting's captured requirements directly with `requirement:zendesk` or a quoted phrase. Include captured requirement sentences in `has:requirements`; use `is:restrictedremote` for recorded limited remote state coverage, not unknown legacy coverage. Add a result shortcut. Eligibility estimates still need employer confirmation.
 - Prepare unique-job and historical-new counts off the UI thread when loading saved searches. Use cached counts to sort and filter, show new-when-saved counts on archive rows, and count duplicate legacy listing IDs once while preserving the stored archive.

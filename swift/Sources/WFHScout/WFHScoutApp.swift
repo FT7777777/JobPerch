@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Darwin
 import ScoutCore
 
 typealias ScoutSettings = ScoutCore.Settings
@@ -20,7 +21,29 @@ enum Entry {
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
             exit(0)
         }
+        // A direct executable launch or an old installer can bypass Launch
+        // Services' normal single-instance behavior. Lock before loading Store.
+        if !UITest.on {
+            let dir = Store.defaultDir()
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let lock = Darwin.open(dir.appendingPathComponent("gui-instance.lock").path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
+            if lock >= 0 && flock(lock, LOCK_EX | LOCK_NB) != 0 {
+                Darwin.close(lock)
+                activateExisting()
+                exit(0)
+            }
+            // Keep the descriptor alive until process exit; the kernel releases
+            // it even after a crash. Never delete the lock file during launch.
+        }
         WFHScoutApp.main()
+    }
+
+    private static func activateExisting() {
+        let pid = ProcessInfo.processInfo.processIdentifier
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: AppInfo.bundleID)
+            .first(where: { $0.processIdentifier != pid && !$0.isTerminated }) {
+            app.activate(options: [])
+        }
     }
 }
 
@@ -72,7 +95,7 @@ struct WFHScoutApp: App {
                 Button("What's New in JobPerch…") { model.openWhatsNew() }
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { Task { model.update = await model.updater.check(); if model.update.available { await model.installUpdate() } else { model.show("JobPerch is up to date (\(AppInfo.version))") } } }
+                Button("Check for Updates…") { Task { await model.checkForUpdatesManually() } }.disabled(model.updateBusy)
             }
         }
         SwiftUI.Settings {

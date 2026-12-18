@@ -84,9 +84,17 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         currentNavigation = web.load(URLRequest(url: url, cachePolicy: cachePolicy))
     }
 
-    func back() { currentNavigation = web.goBack() }
-    func forward() { currentNavigation = web.goForward() }
-    func go(to item: WKBackForwardListItem) { currentNavigation = web.go(to: item) }
+    func back() { if let item = web.backForwardList.backItem { go(to: item) } }
+    func forward() { if let item = web.backForwardList.forwardItem { go(to: item) } }
+    func go(to item: WKBackForwardListItem) {
+        guard applicationBrowserURLAllowed(item.url) else { return }
+        requestedAddress = item.url
+        failedAddress = nil
+        failure = ""
+        failureCode = nil
+        httpStatus = nil
+        currentNavigation = web.go(to: item)
+    }
     func stop() {
         currentNavigation = nil
         requestedAddress = nil
@@ -100,6 +108,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard let navigation else { return }
         currentNavigation = navigation
         failedAddress = nil
         httpStatus = nil
