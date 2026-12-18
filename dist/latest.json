@@ -1,7 +1,7 @@
 {
- "version": "2.5.134",
- "notes": "Reuse the current shortlist when you refine straightforward job filters, and avoid reserving memory for every listing on selective searches. Queries that may broaden results scan the full list again. Quick comparisons prefer an earlier saved search with the same name. The comparison picker shows counts before filters. Add a session-only list of pages to the iPhone and iPad application browser so you can jump back or forward, including in private tabs, without saving that list. Mac and mobile share readable page-title fallbacks. Use In progress to see achievements you’ve started but not earned, starting with those closest to completion.",
+ "version": "2.5.135",
+ "notes": "Make job-title and employer suggestions faster for common prefixes, and prioritize matches at the start of a word over matches inside a word. Search this tab’s back and forward pages by title or domain on Mac, iPhone and iPad without searching URL paths, query parameters or fragments. Show unchanged jobs separately from all jobs in both saved searches, label filtered comparison exports more clearly, and award three new badges for completed comparison exports.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "cc4ff0c230f233422b9b3cdfdbfe5305900d2ae4fa4a51134f66f20a148c09f9",
+ "sha256": "227cd889d12f35829bf51c90db8a978906aa2fbdaf0647e8fddaaa37e0ac6b8b",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
