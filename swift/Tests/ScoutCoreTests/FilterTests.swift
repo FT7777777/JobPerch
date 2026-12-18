@@ -51,6 +51,18 @@ final class FilterTests: XCTestCase {
         }
     }
 
+    func testCornerClockRunsBetweenSearchesAndBoundsIntervals() {
+        let start = Date(timeIntervalSince1970: 1000)
+        var clock = CornerHitClock(now: start, interval: 120)
+        XCTAssertEqual(clock.visibleDeadline(now: start.addingTimeInterval(40)), start.addingTimeInterval(120))
+        let resumed = start.addingTimeInterval(200)
+        XCTAssertEqual(clock.visibleDeadline(now: resumed), resumed.addingTimeInterval(0.8))
+        clock.didHit(now: resumed, interval: 999)
+        XCTAssertEqual(clock.deadline, resumed.addingTimeInterval(300))
+        clock.didHit(now: resumed, interval: 0)
+        XCTAssertEqual(clock.deadline, resumed.addingTimeInterval(60))
+    }
+
     func testLogoCornerDetection() {
         XCTAssertTrue(SearchLogoBounce.isCorner(x: 2, y: 199, spanX: 300, spanY: 200))
         XCTAssertTrue(SearchLogoBounce.isCorner(x: 298, y: 3, spanX: 300, spanY: 200))

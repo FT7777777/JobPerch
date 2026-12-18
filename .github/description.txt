@@ -1,1 +1,1 @@
-Free native SwiftUI job search for Mac, with iPhone and iPad in development. Explore 112 search presets, 67 job types, employer career pages and job boards, save searches, match résumés and track applications.
+Free native SwiftUI job search for Mac, with iPhone and iPad in development. Find jobs with 112 presets, employer career pages and job boards, save searches, match résumés, track applications and earn achievements.

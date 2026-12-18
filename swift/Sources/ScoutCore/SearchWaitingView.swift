@@ -54,11 +54,37 @@ struct SearchLogoBounce {
     }
 }
 
+/// One per running app, not per search view. The wall-clock deadline keeps
+/// advancing while no search is shown; overdue hits wait for a visible bird.
+struct CornerHitClock {
+    private(set) var deadline: Date
+    init(now: Date, interval: TimeInterval) {
+        deadline = now.addingTimeInterval(Self.bounded(interval))
+    }
+    private static func bounded(_ interval: TimeInterval) -> TimeInterval {
+        min(300, max(60, interval))
+    }
+    func visibleDeadline(now: Date) -> Date {
+        max(deadline, now.addingTimeInterval(0.8))
+    }
+    mutating func didHit(now: Date, interval: TimeInterval) {
+        deadline = now.addingTimeInterval(Self.bounded(interval))
+    }
+}
+
+@MainActor private enum SearchCornerSession {
+    static var clock = CornerHitClock(now: Date(), interval: .random(in: 60...300))
+}
+
 /// A DVD-style bouncing JobPerch wordmark, independent of real search progress.
 public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var started = Date()
     @State private var cornerCelebrated = false
+    @State private var scheduledHit = Date.distantFuture
+    @State private var hitsCelebrated = 0
+    @State private var startX: Double?
+    @State private var startY: Double?
     @State private var seed = UInt64.random(in: 1...UInt64.max)
     private let colors: [Color] = (0..<24).map { Color(hue: Double($0) / 24, saturation: 0.78, brightness: 0.88) }
 
@@ -91,22 +117,44 @@ public struct SearchWaitingView: View {
                         let vy = 75 + random(2) * 65
                         let dx = elapsed * vx + 32 * sin(elapsed * 1.4 + random(5) * 6.28) - 32 * sin(random(5) * 6.28)
                         let dy = elapsed * vy + 25 * sin(elapsed * 1.8 + random(6) * 6.28) - 25 * sin(random(6) * 6.28)
-                        let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
-                        let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
-                        let corner = SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: width - logoWidth, spanY: height - logoHeight)
-                        let hits = x.hits + y.hits
+                        let spanX = width - logoWidth
+                        let spanY = height - logoHeight
+                        let x = SearchLogoBounce.axis(distance: spanX * (startX ?? random(3)) + dx, span: spanX)
+                        let y = SearchLogoBounce.axis(distance: spanY * (startY ?? random(4)) + dy, span: spanY)
+                        let targetX = random(UInt64(hitsCelebrated) + 100) < 0.5 ? 0.0 : 1.0
+                        let targetY = random(UInt64(hitsCelebrated) + 200) < 0.5 ? 0.0 : 1.0
+                        let room = spanX > 10 && spanY > 10
+                        let approach = room ? min(1, max(0, 1 - scheduledHit.timeIntervalSince(context.date) / 0.8)) : 0
+                        let eased = approach * approach * (3 - 2 * approach)
+                        // Outside the scheduled approach, avoid an accidental
+                        // two-edge collision so only the timer awards hits.
+                        let nearCorner = SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: spanX, spanY: spanY)
+                        let naturalY = nearCorner && elapsed > 0.1 ? (y.position < spanY / 2 ? 6.0 : spanY - 6.0) : y.position
+                        let px = x.position * (1 - eased) + spanX * targetX * eased
+                        let py = naturalY * (1 - eased) + spanY * targetY * eased
+                        let due = room && approach >= 1
+                        let hits = x.hits + y.hits + hitsCelebrated
                         // Alternate palette halves to guarantee a color change on single-edge hits.
                         let colorIndex = Int(random(UInt64(hits) + 10) * 12) + (hits % 2) * 12
-                        let edge = min(min(x.position, max(0, width - logoWidth - x.position)),
-                                       min(y.position, max(0, height - logoHeight - y.position)))
+                        let edge = min(min(px, max(0, spanX - px)),
+                                       min(py, max(0, spanY - py)))
                         let compression = max(0, 1 - edge / 28)
                         let squash = 1 - 0.20 * compression * compression
                         logo(color: colors[colorIndex])
                             .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
                             .shadow(color: colors[colorIndex].opacity(0.25 * compression), radius: 6 * compression)
-                            .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
-                            .onChange(of: corner) { _, hit in
-                                if hit { cornerCelebrated = true }
+                            .position(x: logoWidth / 2 + px, y: logoHeight / 2 + py)
+                            .onChange(of: due, initial: true) { _, hit in
+                                guard hit else { return }
+                                // Rebound from the exact corner rather than jumping back.
+                                let now = context.date
+                                cornerCelebrated = true
+                                startX = targetX
+                                startY = targetY
+                                started = now
+                                hitsCelebrated += 1
+                                SearchCornerSession.clock.didHit(now: now, interval: .random(in: 60...300))
+                                scheduledHit = SearchCornerSession.clock.deadline
                             }
                     }
                 }
@@ -126,6 +174,11 @@ public struct SearchWaitingView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            let now = Date()
+            started = now
+            scheduledHit = SearchCornerSession.clock.visibleDeadline(now: now)
+        }
     }
 
     private func logo(color: Color) -> some View {

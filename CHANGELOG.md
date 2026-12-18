@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.160 — Dec 18, 2026
+- The waiting bird now has a randomized corner-hit deadline between one and five minutes. The app-level wall-clock deadline keeps advancing between searches without a background animation or timer task. If due while idle, the next visible search animates to a corner and celebrates before scheduling the next hit. Reduce Motion remains respected.
+
 ## 2.5.159 — Dec 18, 2026
 - Add 50 occupation-specific presets for a total of 112, grouped into professional, creative/technology, health/science and field/service menus. Preserve states, arrangements, custom keywords and safety filters. Remote only clears the special no-in-person requirement; Any benefits clears the equipment requirement.
 - Broaden automatic Remotive and We Work Remotely coverage to their documented all-listings endpoints instead of narrow queries. Upgrade older catalog specifications at runtime. Cache validated Remotive responses for six hours on-device with actual retrieval timestamps. Coverage depends on available listings, credentials, supported feeds and employer systems.
