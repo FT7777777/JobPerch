@@ -4,7 +4,8 @@ import XCTest
 final class PerchParityTests: XCTestCase {
     func testSidebarDestinations() {
         let pages = PerchPage.groups.flatMap(\.items)
-        XCTAssertEqual(pages, [.today, .jobs, .saved, .sites, .check, .companies, .applied, .achievements])
+        XCTAssertEqual(pages, [.jobs, .history, .sites, .check, .today, .saved, .applied, .achievements, .companies])
+        XCTAssertEqual(PerchPage.history.sidebarParent, .history)
         XCTAssertEqual(Set(pages.map(\.key)).count, pages.count)
         XCTAssertTrue(PerchPage.allCases.allSatisfy { pages.contains($0.sidebarParent) })
     }
