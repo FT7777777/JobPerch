@@ -2,6 +2,26 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testBrowserFailureHandoffKeepsKnownDestinationAndHidesPrivateParts() throws {
+        let address = try XCTUnwrap(URL(string: "https://ATS.example.org/apply?token=private-value"))
+        let handoff = try XCTUnwrap(browserFailureHandoff(knownAddress: address, privateSession: false))
+        XCTAssertEqual(handoff.address, address)
+        XCTAssertEqual(handoff.host, "ats.example.org")
+        XCTAssertTrue(handoff.explanation.contains("its own existing session"))
+        XCTAssertTrue(handoff.explanation.contains("link itself may contain private information"))
+        XCTAssertFalse(handoff.explanation.contains("private-value"))
+        XCTAssertNil(browserFailureHandoff(knownAddress: address, privateSession: true))
+        for value in ["https://ats.example.org/apply#private", "https://ats.example.org/signin"] {
+            XCTAssertNil(browserFailureHandoff(knownAddress: try XCTUnwrap(URL(string: value)), privateSession: true))
+        }
+        let clean = try XCTUnwrap(URL(string: "https://ats.example.org/jobs"))
+        XCTAssertEqual(browserFailureHandoff(knownAddress: clean, privateSession: true)?.address, clean)
+        XCTAssertNil(browserFailureHandoff(knownAddress: nil, privateSession: false))
+        for value in ["http://jobs.example.org", "https://jobs.internal", "https://name:secret@jobs.example.org"] {
+            XCTAssertNil(browserFailureHandoff(knownAddress: try XCTUnwrap(URL(string: value)), privateSession: false))
+        }
+    }
+
     func testSiteTrailIsBoundedAndDiscardsPrivateURLPartsAndDuplicateHops() throws {
         let employer = try XCTUnwrap(URL(string: "https://JOBS.example.org./apply?token=secret"))
         let employerNext = try XCTUnwrap(URL(string: "https://jobs.example.org/another"))

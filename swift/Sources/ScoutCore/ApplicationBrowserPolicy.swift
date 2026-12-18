@@ -128,6 +128,29 @@ public func browserRecoveryAddress(reported: URL?, requested: URL?, current: URL
 }
 
 
+/// An explicitly confirmed handoff is a URL only: there is no form request or
+/// web-view state to transfer. Never substitute another site for a blocked address.
+public struct BrowserFailureHandoff: Equatable, Sendable {
+    public let address: URL
+    public let host: String
+
+    public var explanation: String {
+        let base = "Open " + host + " in your external browser? JobPerch does not copy form fields or cookies. The external browser may use its own existing session."
+        if browserExactAddressCopyPlan(address)?.requiresConfirmation == true {
+            return base + " The link itself may contain private information."
+        }
+        return base
+    }
+}
+
+public func browserFailureHandoff(knownAddress: URL?, privateSession: Bool) -> BrowserFailureHandoff? {
+    guard let knownAddress,
+          let host = browserSiteIdentity(original: knownAddress, current: knownAddress).currentHost else { return nil }
+    // Do not send a potentially sensitive address out of a private web view.
+    if privateSession, browserHistoryAddress(knownAddress) != knownAddress.absoluteString { return nil }
+    return BrowserFailureHandoff(address: knownAddress, host: host)
+}
+
 /// Identify the actual requesting frame for a file picker, not just the
 /// top-level page. Reject insecure and unsupported origins.
 public func browserUploadOriginHost(scheme: String, host: String, port: Int) -> String? {
