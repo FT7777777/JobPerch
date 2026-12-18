@@ -75,3 +75,5 @@ The shared requirement query, state-limited remote filter, cached archive counts
 Browser history navigation and failed-page recovery use explicit navigation tracking on iPhone and iPad. Core data writes and backup creation report failures; the Mac self-updater is not used on mobile, where installation is handled by Xcode or Apple distribution.
 
 After a scan, **Search details** in Jobs reveals the full breakdown of excluded listings without opening Filters or Search options. The result total stays visible as the breakdown opens and closes.
+
+On iPhone, **More** opens the full navigation list, including **Search History**, job sites, companies, and achievements. **Today**, **Jobs**, **Saved**, and **Applied** stay on the bottom bar. iPad shows the same destinations in the sidebar.

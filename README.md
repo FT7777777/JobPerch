@@ -141,3 +141,5 @@ The [catalog](catalog) contains employer and board data. [Swift tools](tools) ma
 Company and job-site names identify the sources. JobPerch is independent of those companies.
 
 After a scan, Jobs keeps the result total in view. Choose **Search details** for the full breakdown of excluded listings; **Search options** still controls what the next scan looks for. On Mac, page subtitles wrap when the window is narrow.
+
+The sidebar separates **Search** from **Your job search**. Open **Search History** directly from the sidebar or the Mac **Go** menu. **Today**, **Saved**, and **Applied** are grouped with your progress.

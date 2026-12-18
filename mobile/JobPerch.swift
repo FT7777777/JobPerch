@@ -281,7 +281,7 @@ private struct MobileHome: View {
                         ForEach(group.items) { item in
                             NavigationLink(value: item) {
                                 Label {
-                                    Text(item.rawValue).fontWeight(section == item ? .semibold : .regular)
+                                    Text(item.navigationTitle).fontWeight(section == item ? .semibold : .regular)
                                 } icon: {
                                     Image(systemName: item.icon).foregroundStyle(.white)
                                         .frame(width: 30, height: 30)
@@ -316,7 +316,7 @@ private struct MobileHome: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: item.icon).foregroundStyle(.white)
                                         .frame(width: 30, height: 30).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
-                                    Text(item.rawValue).font(.headline)
+                                    Text(item.navigationTitle).font(.headline)
                                         .fixedSize(horizontal: true, vertical: false)
                                         .accessibilityAddTraits(.isHeader)
                                     if width == .regular {
@@ -332,8 +332,8 @@ private struct MobileHome: View {
                     }
                     if width == .compact {
                         ToolbarItemGroup(placement: .bottomBar) {
-                            ForEach([PerchPage.today, .jobs, .saved, .applied]) { item in
-                                Button { section = item } label: {
+                            ForEach(PerchPage.quickPages) { item in
+                                Button { section = item; column = .detail } label: {
                                     VStack(spacing: 2) {
                                         Image(systemName: item.icon)
                                         Text(item.rawValue).font(section == item ? .caption2.bold() : .caption2)
@@ -344,7 +344,15 @@ private struct MobileHome: View {
                                 .accessibilityAddTraits(section == item ? .isSelected : [])
                                 Spacer()
                             }
-                            Button { column = .sidebar } label: { Label("All pages", systemImage: "sidebar.left") }
+                            Button { column = .sidebar } label: {
+                                VStack(spacing: 2) {
+                                    Image(systemName: "ellipsis.circle")
+                                    Text("More").font(.caption2)
+                                }
+                                .frame(minWidth: 44, minHeight: 44)
+                            }
+                            .accessibilityLabel("More pages")
+                            .accessibilityHint("Shows the full navigation list")
                         }
                     }
                 }

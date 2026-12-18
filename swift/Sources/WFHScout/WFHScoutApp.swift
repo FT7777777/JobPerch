@@ -91,6 +91,14 @@ struct WFHScoutApp: App {
                 Button("Check a Job for Scams…") { model.page = .check }.keyboardShortcut("k", modifiers: [.command, .shift])
                 Button("Update Shared Company List") { Task { _ = await Catalog.refresh(model.store, force: true); model.reload() } }
             }
+            CommandMenu("Go") {
+                ForEach(Array(PerchPage.groups.enumerated()), id: \.offset) { group in
+                    if group.offset > 0 { Divider() }
+                    ForEach(group.element.items) { item in
+                        Button(item.navigationTitle) { model.page = item }
+                    }
+                }
+            }
             CommandGroup(replacing: .help) {
                 Button("What's New in JobPerch…") { model.openWhatsNew() }
             }
@@ -137,7 +145,7 @@ struct PageHeader: View {
     }
 
     private var title: some View {
-        Text(item.rawValue).font(.sHeadline.bold()).accessibilityAddTraits(.isHeader)
+        Text(item.navigationTitle).font(.sHeadline.bold()).accessibilityAddTraits(.isHeader)
     }
 
     private var subtitle: some View {
@@ -158,7 +166,7 @@ struct SidebarRow: View {
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
-            Text(item.rawValue).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
+            Text(item.navigationTitle).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
         }
         .padding(.vertical, 5)
     }
@@ -272,7 +280,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background { AppBackdrop() }
-        .navigationTitle(model.page.rawValue)
+        .navigationTitle(model.page.navigationTitle)
         .navigationSubtitle("")
     }
 
