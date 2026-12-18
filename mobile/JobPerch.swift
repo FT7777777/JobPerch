@@ -682,7 +682,7 @@ private struct MobileWeekPage: View {
                     LabeledContent("Interviews", value: "\(report.interviews)")
                     LabeledContent("Offers", value: "\(report.offers)")
                     LabeledContent("New jobs", value: "\(report.newJobs)")
-                    LabeledContent("Scams blocked", value: "\(report.scamsBlocked)")
+                    LabeledContent("Possible scams filtered", value: "\(report.scamsBlocked)")
                     LabeledContent("Follow-ups waiting", value: "\(report.followUpsWaiting)")
                     LabeledContent("Minutes spent", value: "\(report.minutesSpent)")
                 }
@@ -721,7 +721,7 @@ private struct MobileScamPage: View {
                     }
                     ForEach(result.redFlags, id: \.self) { flag in Label(flag, systemImage: "exclamationmark.triangle") }
                     ForEach(result.goodSigns, id: \.self) { sign in Label(sign, systemImage: "checkmark.circle") }
-                    Text("This is a screening aid, not proof that a job is legitimate.").font(.caption).foregroundStyle(.secondary)
+                    Text("Screening can miss scams. Find the opening on the employer’s official careers site before sharing sensitive information. Never pay to get a job.").font(.caption).foregroundStyle(.secondary)
                 }
             }
         }.navigationTitle("Check a Job")
@@ -1157,6 +1157,9 @@ private struct MobileAdvancedSearch: View {
                     Text("Normal").tag("normal")
                     Text("Strict").tag("strict")
                 }
+                Text("Screening can miss scams. Critical checks still apply to every source.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("Pay and requirements") {
                 Text(settings.minPayHourly == 0 ? "Any hourly pay" : "Minimum $\(Int(settings.minPayHourly))/hr")

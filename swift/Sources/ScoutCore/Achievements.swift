@@ -250,12 +250,12 @@ private let allDefs: [Def] = {
     d += family("fast", "Searching", "hare", [1, 10, 50],
                 names: ["Quick Draw", "Speed Run", "Lightning Scout"], { "Finish a full search in under 2 minutes \(plural($0, "time"))" }, { $0.counters[Counter.fastSearch] ?? 0 })
     d += family("scams", "Staying safe", "shield.lefthalf.filled", [1, 10, 50, 100, 250, 500, 1000, 2500],
-                names: ["Scam Spotter", "Scam Dodger", "Shield Up", "Fraud Fighter", "Watchdog", "Guardian", "Fortress", "Untouchable"],
+                names: ["Scam Spotter", "Scam Dodger", "Shield Up", "Fraud Fighter", "Watchdog", "Guardian", "Fortress", "Safety Veteran"],
                 { "Have \($0) likely scams filtered out for you" }, { $0.counters[Counter.scamsAvoided] ?? 0 })
     d += family("reported", "Staying safe", "exclamationmark.shield", [1, 5, 10], names: ["Whistleblower", "Scam Buster", "Neighborhood Watch"],
                 { "Report \(plural($0, "scam"))" }, { $0.counters[Counter.reported] ?? 0 })
     d += family("trust", "Staying safe", "checkmark.shield", [1, 5, 10], names: ["Second Opinion", "Fact Checker", "Fair Judge"],
-                { "Mark \(plural($0, "company", "companies")) as Not a scam after checking" }, { $0.counters[Counter.trusted] ?? 0 })
+                { "Mark \(plural($0, "company", "companies")) as Reviewed after checking" }, { $0.counters[Counter.trusted] ?? 0 })
 
     // Applying
     d += family("apps", "Applying", "paperplane.circle", [3, 15, 20, 30, 40, 60, 75, 125, 150, 200, 250, 300, 400, 500, 750, 1000],
@@ -399,7 +399,7 @@ private let allDefs: [Def] = {
     d += family("checks", "Staying safe", "checkmark.shield", [1, 5, 10, 25, 50], names: ["Double-Checker", "Detective", "Investigator", "Sherlock", "Scam Whisperer"],
                 { "Check \(plural($0, "job")) on Check a Job" }, { $0.counters[Counter.jobChecks] ?? 0 })
     d += family("caught", "Staying safe", "xmark.shield", [1, 3, 10, 25], names: ["Gotcha", "Not Today", "Scam Slayer", "Scammer's Nightmare"],
-                { "Catch \(plural($0, "scam")) with Check a Job" }, { $0.counters[Counter.scamsCaught] ?? 0 })
+                { "Flag \(plural($0, "likely scam")) with Check a Job" }, { $0.counters[Counter.scamsCaught] ?? 0 })
     d += family("followups", "Applying", "arrow.turn.up.right", [1, 5, 10, 25, 50], names: ["Checking In", "Persistent", "On Their Radar", "Follow-Through", "Can't Be Ignored"],
                 { "Follow up on \(plural($0, "application"))" }, { $0.followUps })
     d += family("covernotes", "Applying", "envelope.open", [1, 5, 10, 25, 50], names: ["Personal Touch", "Wordsmith", "Pitch Perfect", "Cover Star", "Letter Legend"],

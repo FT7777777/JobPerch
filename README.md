@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="JobPerch icon">
+  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="JobPerch icon: a bird perched inside a magnifying glass">
 </p>
 
 <h1 align="center">JobPerch</h1>
@@ -86,7 +86,7 @@ Mac also supports scheduled searches, multiple open application windows and down
 
 JobPerch contacts job sources during a search. The sites you visit receive browser requests, and information you submit goes to the application site. Résumé matching runs locally. Review exported files before sharing them.
 
-Pay requirements are configurable. Location checks, employer verification, scam warnings and match scores are estimates. Confirm availability and eligibility on the employer’s official site. **Check a Job** can also review pasted offers for warning signs.
+Pay requirements are configurable. Location checks, employer-source labels, scam warnings and match scores are estimates. Screening can reduce exposure to scams, but it cannot verify that a listing is legitimate or catch every scam. Explicit requests for remote control of an applicant’s device are filtered even from reviewed companies. Confirm the opening on the employer’s official careers site before applying, and never pay to get a job. **Check a Job** can also review pasted offers for warning signs.
 
 ## Mac keyboard shortcuts
 

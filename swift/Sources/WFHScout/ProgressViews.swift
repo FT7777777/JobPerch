@@ -37,7 +37,7 @@ struct AppliedView: View {
                     .help("Which kinds of jobs, places to apply and habits are getting you interviews")
                 Button { model.showWeek = true } label: { Label("Your week", systemImage: "calendar.badge.checkmark") }
                     .buttonStyle(.borderedProminent).controlSize(.large)
-                    .help("Your last 7 days: applications, interviews, new jobs and scams blocked")
+                    .help("Your last 7 days: applications, interviews, new jobs and possible scams filtered")
                 Menu {
                     Button("Applications spreadsheet") { exportKind = .applications; exporting = true }
                     Button("Work-search log (for unemployment)") { exportKind = .workSearch; exporting = true }
@@ -513,7 +513,7 @@ struct HistoryView: View {
                             }
                         }
                         if expanded == h.id {
-                            Text("Left out as likely scams or closed listings. If a company is real, click Not a scam and its jobs will show next time.")
+                            Text("These listings were filtered for possible scam signs or for being closed. If you independently check a company, you can mark it as reviewed. Critical scam checks still apply.")
                                 .font(.sCaption).foregroundStyle(.secondary)
                             ForEach(h.leftOut, id: \.self) { x in
                                 HStack {
@@ -521,7 +521,7 @@ struct HistoryView: View {
                                     Spacer()
                                     if !x.url.isEmpty { Button("Open") { model.open(x.url) } }
                                     if x.reason.hasPrefix("possible scam") && !x.company.isEmpty {
-                                        Button(model.settings.trustCompanies.contains(x.company) ? "Trusted ✓" : "Not a scam") { model.trust(x.company) }
+                                        Button(model.settings.trustCompanies.contains(x.company) ? "Reviewed ✓" : "Mark company reviewed") { model.trust(x.company) }
                                             .disabled(model.settings.trustCompanies.contains(x.company))
                                     }
                                 }
@@ -722,7 +722,7 @@ struct WeekReportView: View {
                     StatTile(value: w.applied, label: "applied", color: .green)
                     StatTile(value: w.interviews + w.offers, label: "interviews & offers", color: .indigo)
                     StatTile(value: w.newJobs, label: "new jobs found", color: .blue)
-                    StatTile(value: w.scamsBlocked, label: "scams blocked", color: .red)
+                    StatTile(value: w.scamsBlocked, label: "possible scams filtered", color: .red)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -829,7 +829,7 @@ struct WeekReportView: View {
                      "Applications: \(w.applied) (week before: \(w.appliedBefore))",
                      "Interviews & offers: \(w.interviews + w.offers)",
                      "New jobs found: \(w.newJobs)",
-                     "Scams blocked: \(w.scamsBlocked)"]
+                     "Possible scams filtered: \(w.scamsBlocked)"]
         if !w.topTypes.isEmpty { lines.append("Most applied: " + w.topTypes.map { "\($0.name) (\($0.count))" }.joined(separator: ", ")) }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)

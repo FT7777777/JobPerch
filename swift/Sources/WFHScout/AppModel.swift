@@ -664,7 +664,7 @@ final class AppModel {
         if !s.trustCompanies.contains(company) { s.trustCompanies.append(company) }
         settings = s
         store.write { _, st, _ in st.bump(Counter.trusted) }; store.persistSoon(); reload()
-        show("\(company) won't be flagged as a scam again")
+        show("\(company) marked as reviewed. Critical checks still apply.")
     }
 
     func updateDockBadge() {
