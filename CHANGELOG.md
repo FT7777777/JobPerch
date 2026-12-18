@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.146 — Dec 18, 2026
+- Address a remaining Mac Apply crash by isolating the browser and sign-in windows from SwiftUI window sizing, keeping toolbar controls compact during resizing, and reducing redundant browser state changes.
+- Extend the browser smoke test to resize a visible application window and render a local HTML fixture without using real account data.
+
 ## 2.5.145 — Dec 18, 2026
 - Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.
 

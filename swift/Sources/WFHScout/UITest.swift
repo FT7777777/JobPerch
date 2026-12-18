@@ -1,5 +1,6 @@
 import SwiftUI
 import ScoutCore
+import WebKit
 
 /// A smoke test of the real window, run by the release build (`WFHScout --ui-test`): sample data in a throwaway
 /// folder, every page, a job's details and the main windows, then a clean exit. A crash or hang stops the release.
@@ -87,18 +88,46 @@ enum UITest {
                   model.hasDefaultApplicationWindow(job) else {
                 print("ui-test: remembered browser did not open"); exit(1)
             }
-            step("resize application browser across the toolbar breakpoint")
+            step("resize application browser repeatedly")
             guard let browser = NSApp.windows.first(where: { $0.isVisible && $0.windowController is ApplicationBrowserWindow }) else {
                 print("ui-test: application browser window not found"); exit(1)
             }
-            for width: CGFloat in [930, 1180, 930] {
+            guard browser.contentViewController == nil,
+                  browser.contentView?.subviews.count == 1 else {
+                print("ui-test: browser content is not isolated from window sizing"); exit(1)
+            }
+            for width: CGFloat in [800, 1180, 930, 800, 1050] {
                 var frame = browser.frame
                 frame.size.width = width
                 browser.setFrame(frame, display: true)
                 await pause(0.4)
-                guard browser.isVisible, abs(browser.frame.width - width) <= 2 else {
+                guard browser.isVisible, abs(browser.frame.width - width) <= 2,
+                      let contentView = browser.contentView, let host = contentView.subviews.first,
+                      abs(host.frame.width - contentView.bounds.width) <= 2 else {
                     print("ui-test: application browser did not retain requested width"); exit(1)
                 }
+            }
+            step("load an offline application page in the live web view")
+            func findWebView(_ view: NSView?) -> WKWebView? {
+                guard let view else { return nil }
+                if let web = view as? WKWebView { return web }
+                for child in view.subviews {
+                    if let web = findWebView(child) { return web }
+                }
+                return nil
+            }
+            guard let web = findWebView(browser.contentView), web.window === browser else {
+                print("ui-test: application web view missing from browser window"); exit(1)
+            }
+            web.loadHTMLString("<html><head><title>Application browser smoke test</title></head><body><form><input name='name'></form></body></html>",
+                               baseURL: URL(string: "https://example.com/jobs/smoke")!)
+            for _ in 0..<25 {
+                if web.title == "Application browser smoke test", !web.isLoading { break }
+                await pause(0.2)
+            }
+            guard web.window === browser, browser.isVisible,
+                  web.title == "Application browser smoke test" else {
+                print("ui-test: offline application page did not render"); exit(1)
             }
             shot("application browser")
             model.apply(job)

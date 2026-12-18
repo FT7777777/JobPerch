@@ -3,6 +3,22 @@ import AppKit
 import WebKit
 import ScoutCore
 
+/// Window resizing is owned by the plain AppKit content view, not the SwiftUI
+/// host. In particular, do not install an NSHostingController as the window's
+/// contentViewController: its window layout notifications can trigger recursive
+/// constraint updates even when its sizingOptions are empty.
+@MainActor
+func installBrowserContent<Content: View>(_ content: Content, in window: NSWindow) {
+    let bounds = window.contentView?.bounds ?? CGRect(origin: .zero, size: window.contentLayoutRect.size)
+    let container = NSView(frame: bounds)
+    let host = NSHostingView(rootView: content.frame(maxWidth: .infinity, maxHeight: .infinity))
+    host.sizingOptions = []
+    host.frame = container.bounds
+    host.autoresizingMask = [.width, .height]
+    container.addSubview(host)
+    window.contentView = container
+}
+
 /// Each application gets its own native window, sharing website sessions only when enabled.
 /// No page scripting bridge, credential injection, or automatic form submission.
 @MainActor
@@ -44,11 +60,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         window.title = (persistent ? "Apply · " : "Private application · ") + job.company
         window.minSize = NSSize(width: 760, height: 520)
         window.isReleasedWhenClosed = false
-        // AppKit owns the frame. SwiftUI changes its toolbar at the window-width
-        // breakpoint; feeding its intrinsic size back into AppKit can reenter layout.
-        let host = NSHostingController(rootView: content)
-        host.sizingOptions = []
-        window.contentViewController = host
+        installBrowserContent(content, in: window)
         if UITest.on {
             window.center()
         } else {
@@ -592,17 +604,19 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
 
     func refreshState() {
         guard !closed else { return }
-        loadProgress = min(1, max(0, webView.estimatedProgress))
-        pageTitle = webView.title ?? ""
+        let progress = min(1, max(0, webView.estimatedProgress))
+        if loadProgress != progress { loadProgress = progress }
+        let title = webView.title ?? ""
+        if pageTitle != title { pageTitle = title }
         if let url = webView.url, permitsPopupNavigation(url) {
             if let host = scriptPopupHost, applicationBrowserPopupPermissionHost(url) != host {
                 scriptPopupHost = nil
             }
-            address = url
+            if address != url { address = url }
         }
-        canGoBack = webView.canGoBack
-        canGoForward = webView.canGoForward
-        loading = webView.isLoading
+        if canGoBack != webView.canGoBack { canGoBack = webView.canGoBack }
+        if canGoForward != webView.canGoForward { canGoForward = webView.canGoForward }
+        if loading != webView.isLoading { loading = webView.isLoading }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -871,8 +885,9 @@ struct ApplicationBrowserView: View {
     let initialShowDetails: Bool
     @State private var showDetails = true
     @State private var focusMode = false
-    @State private var toolbarWidth: CGFloat = 1050
-    private var compactToolbar: Bool { toolbarWidth < 1080 }
+    // Keep the controls compact at every width. Measuring SwiftUI layout and
+    // publishing new toolbar state during window constraint updates can abort AppKit.
+    private let compactToolbar = true
     @State private var detailWidth: CGFloat = 245
     @State private var dragStartWidth: CGFloat?
     @State private var showHistory = false
@@ -1306,8 +1321,7 @@ struct ApplicationBrowserView: View {
                     model.openApplicationInExternalBrowser(session.originalURL, job: job)
                 }
             } label: {
-                Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                Text("\(Int((session.zoom * 100).rounded()))%")
             }
                 .fixedSize()
                 .help("Page zoom and browser tools")
@@ -1562,13 +1576,6 @@ struct ApplicationBrowserView: View {
             pageNotices
             Divider()
             browserContent
-        }
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear { toolbarWidth = geometry.size.width }
-                    .onChange(of: geometry.size.width) { _, width in toolbarWidth = width }
-            }
         }
         .onAppear {
             addressText = session.address.absoluteString
