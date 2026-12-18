@@ -24,6 +24,8 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
+**Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
+
 ## Get JobPerch
 
 | Platform | Requirements | Availability |

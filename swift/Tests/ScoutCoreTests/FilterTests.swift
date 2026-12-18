@@ -4,6 +4,49 @@ import XCTest
 final class FilterTests: XCTestCase {
     override func setUp() { Home.set("GA") }
 
+    func testFocusedSourceQueriesAndContactCenterPrecision() {
+        var settings = Settings()
+        settings.categories = [Cat.callCenter]
+        settings.workModes = [.remote, .hybrid, .office]
+        let scan = ScanContext(settings: settings)
+        XCTAssertEqual(scan.boardTerms(2, source: "Example", local: false), ["call center", "contact center"])
+        XCTAssertEqual(scan.employerTerms(2), ["call center", "contact center"])
+        XCTAssertEqual(scan.category("Inbound Call Representative"), Cat.callCenter)
+        XCTAssertNil(scan.category("Inbound Warehouse Associate"))
+        XCTAssertNil(scan.category("Outbound Logistics Coordinator"))
+    }
+
+    func testGroupedPresetsPreserveUnrelatedSettings() {
+        XCTAssertEqual(JobSearchPreset.allCases.count, 50)
+        XCTAssertEqual(Set(JobSearchPreset.allCases.map(\.group)), Set(JobSearchPreset.groups))
+        var settings = Settings()
+        settings.setSearchStates(["GA", "TX"])
+        settings.extraKeywords = ["custom role"]
+        settings.onlyUSWide = true
+        JobSearchPreset.hybrid.apply(to: &settings)
+        XCTAssertEqual(settings.workModes, [.hybrid])
+        XCTAssertFalse(settings.onlyUSWide)
+        JobSearchPreset.chatEmail.apply(to: &settings)
+        XCTAssertEqual(settings.categories, [Cat.chat])
+        JobSearchPreset.partTime.apply(to: &settings)
+        JobSearchPreset.paidTraining.apply(to: &settings)
+        JobSearchPreset.weekday.apply(to: &settings)
+        JobSearchPreset.ninetyDays.apply(to: &settings)
+        XCTAssertEqual(settings.searchEmploymentTypes, ["Part-time"])
+        XCTAssertEqual(settings.searchRequiredBenefits, ["Paid training"])
+        XCTAssertEqual(settings.searchSchedules, ["Monday–Friday"])
+        XCTAssertEqual(settings.days, 90)
+        XCTAssertEqual(settings.searchStates, ["GA", "TX"])
+        XCTAssertEqual(settings.extraKeywords, ["custom role"])
+    }
+
+    func testLogoCornerDetection() {
+        XCTAssertTrue(SearchLogoBounce.isCorner(x: 2, y: 199, spanX: 300, spanY: 200))
+        XCTAssertTrue(SearchLogoBounce.isCorner(x: 298, y: 3, spanX: 300, spanY: 200))
+        XCTAssertFalse(SearchLogoBounce.isCorner(x: 2, y: 100, spanX: 300, spanY: 200))
+        XCTAssertFalse(SearchLogoBounce.isCorner(x: 0, y: 0, spanX: 0, spanY: 200))
+    }
+
     func testPreparedSearchTermsAndTrustNames() {
         var settings = Settings()
         settings.extraKeywords = ["Remote", "customer service", "REMOTE", "work from home"]

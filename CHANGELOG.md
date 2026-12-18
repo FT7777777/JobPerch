@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.131 — Dec 17, 2026
+- Expand to 50 grouped search presets across all platforms; add role-first source queries for focused searches and avoid classifying inbound/outbound logistics jobs as call-center jobs.
+- Fix the nested Mac search-filter popover sizing; expose advanced search options and move display-only degree and rating filters to the list tab.
+- Celebrate a bouncing logo corner hit with “Congrats, you finally did it!” without altering search progress.
+- Add regression tests and refresh documentation. Native validation pending.
+
 ## 2.5.130 — Dec 17, 2026
 - Recognize explicit split-day hybrid schedules and avoid unnecessary work-arrangement regular expression checks.
 - Sort saved search archives by age or result count, match names without accents and keep pinned entries first.

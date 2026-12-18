@@ -4,6 +4,8 @@ Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ sim
 
 The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
+The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo displays a corner-hit celebration without changing search progress.
+
 ## Mac feature parity roadmap
 
 The goal is equivalent user-facing capabilities on iPhone and iPad, with native mobile alternatives where macOS-only APIs cannot be ported directly. Implementation and validation are tracked separately.

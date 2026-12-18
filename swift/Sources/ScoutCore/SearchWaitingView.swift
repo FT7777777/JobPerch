@@ -37,6 +37,13 @@ public struct SearchProgressPanel: View {
 /// Reflect travel at the two edges rather than accumulating frame-by-frame
 /// movement. The logo stays inside the available space even after a resize.
 struct SearchLogoBounce {
+    // A corner hit within one rendered frame; collapsed axes cannot hit a corner.
+    static func isCorner(x: Double, y: Double, spanX: Double, spanY: Double, tolerance: Double = 5) -> Bool {
+        guard spanX > tolerance * 2, spanY > tolerance * 2, tolerance >= 0,
+              x >= 0, x <= spanX, y >= 0, y <= spanY else { return false }
+        return min(x, spanX - x) <= tolerance && min(y, spanY - y) <= tolerance
+    }
+
     static func axis(distance: Double, span: Double) -> (position: Double, hits: Int) {
         guard span > 0, span.isFinite, distance.isFinite, distance >= 0 else { return (0, 0) }
         let segments = floor(distance / span)
@@ -51,6 +58,7 @@ struct SearchLogoBounce {
 public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var started = Date()
+    @State private var cornerCelebrated = false
     @State private var seed = UInt64.random(in: 1...UInt64.max)
     private let colors: [Color] = (0..<24).map { Color(hue: Double($0) / 24, saturation: 0.78, brightness: 0.88) }
 
@@ -85,6 +93,7 @@ public struct SearchWaitingView: View {
                         let dy = elapsed * vy + 25 * sin(elapsed * 1.8 + random(6) * 6.28) - 25 * sin(random(6) * 6.28)
                         let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
                         let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
+                        let corner = SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: width - logoWidth, spanY: height - logoHeight)
                         let hits = x.hits + y.hits
                         // Alternate palette halves to guarantee a color change on single-edge hits.
                         let colorIndex = Int(random(UInt64(hits) + 10) * 12) + (hits % 2) * 12
@@ -96,12 +105,19 @@ public struct SearchWaitingView: View {
                             .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
                             .shadow(color: colors[colorIndex].opacity(0.25 * compression), radius: 6 * compression)
                             .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
+                            .onChange(of: corner) { _, hit in
+                                if hit { cornerCelebrated = true }
+                            }
                     }
                 }
             }
             .clipped()
             .accessibilityHidden(true)
             VStack(spacing: 5) {
+                if cornerCelebrated && !reduceMotion {
+                    Label("Congrats, you finally did it!", systemImage: "sparkles")
+                        .font(.headline).foregroundStyle(.teal)
+                }
                 Text("Finding your next opportunity").font(.headline)
                 Text("Your results will appear when the search is complete.")
                     .font(.subheadline).foregroundStyle(.secondary)

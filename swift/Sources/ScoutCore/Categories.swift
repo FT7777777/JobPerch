@@ -175,7 +175,7 @@ let legacyCatDefs: [CatDef] = [
 		#"(written|digital|asynchronous) (support|customer support|care)"#, #"ticket(ing)? (support|specialist|agent)"#, #"help ?center (agent|specialist)"#),
 		["chat support", "live chat", "email support", "chat agent", "non-phone customer service", "email support agent", "messaging support", "digital customer support", "non-voice support"], true),
 	CatDef(name: Cat.callCenter, kw(#"\bcall\s*cent(er|re)\b"#, #"\bcontact\s*cent(er|re)\b"#, #"\b(customer care center|customer service center|telephone banking|phone banking|call handling|call taker|phone customer service|contact center csr)\b"#, #"call (agent|representative|rep|specialist|associate)"#, #"contact (agent|representative|specialist)"#,
-		#"inbound"#, #"outbound"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
+		#"\b(inbound|outbound) (calls?|call (agent|representative|rep|specialist)|customer (service|support|care)|phone (agent|support)|contact cent(er|re)|sales (agent|representative)|telephone (agent|support))\b"#, #"phone (support|agent|rep|representative|sales|specialist|associate)"#, #"telephone"#, #"telesales"#, #"teleservices?"#, #"telemarket"#,
 		#"answering service"#, #"bpo"#, #"customer (contact|engagement) (center|representative|agent|specialist|advisor)"#, #"service center (representative|agent|advisor)"#, #"\b(contact centre advisor|telephone operator|switchboard operator|call support specialist)\b"#,
 		#"(work[- ]at[- ]home|work[- ]from[- ]home|wah|home[- ]based|virtual|remote) (call )?(agent|advisor|representative|rep|associate)"#,
 		#"reservations? (agent|sales|specialist|representative|associate)"#, #"(voice|omnichannel|multichannel) (agent|support|specialist|representative|associate)"#,
@@ -307,30 +307,133 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
 
 /// Search presets make explicit, scoped changes without resetting other filters.
 public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
-    case callCenter, fresh, balanced, broad, remote, allModes, listedPay, entryLevel
+    case callCenter, phoneSupport, chatEmail, customerService, dataEntry, healthcareAdmin, technology, finance, localJobs, allOccupations
+    case fresh, threeDays, balanced, twoWeeks, broad, ninetyDays, anyDate, datedOnly, gentle
+    case remote, fullyRemote, hybrid, office, remoteHybrid, allModes
+    case fullTime, partTime, contract, temporary, anyEmployment, entryLevel, allExperience
+    case listedPay, anyPay, pay20, pay25, healthInsurance, paidTraining, retirement, equipment, anyBenefits
+    case weekday, dayShift, flexible, evening, weekends, anySchedule
+    case companySites, jobBoards, allSources
     public var id: String { rawValue }
+    public static let groups = ["Occupations","Recency & speed","Work arrangement","Employment","Pay & benefits","Schedule","Sources"]
+    public var group: String {
+        switch self {
+        case .callCenter, .phoneSupport, .chatEmail, .customerService, .dataEntry, .healthcareAdmin, .technology, .finance, .localJobs, .allOccupations: return "Occupations"
+        case .fresh, .threeDays, .balanced, .twoWeeks, .broad, .ninetyDays, .anyDate, .datedOnly, .gentle: return "Recency & speed"
+        case .remote, .fullyRemote, .hybrid, .office, .remoteHybrid, .allModes: return "Work arrangement"
+        case .fullTime, .partTime, .contract, .temporary, .anyEmployment, .entryLevel, .allExperience: return "Employment"
+        case .listedPay, .anyPay, .pay20, .pay25, .healthInsurance, .paidTraining, .retirement, .equipment, .anyBenefits: return "Pay & benefits"
+        case .weekday, .dayShift, .flexible, .evening, .weekends, .anySchedule: return "Schedule"
+        case .companySites, .jobBoards, .allSources: return "Sources"
+        }
+    }
     public var title: String {
         switch self {
-        case .callCenter: return JobTypePreset.callCenter.title
+        case .callCenter: return "Call / contact center · all industries"
+        case .phoneSupport: return "Phone & contact center only"
+        case .chatEmail: return "Chat & email only"
+        case .customerService: return "Customer support"
+        case .dataEntry: return "Data entry & administration"
+        case .healthcareAdmin: return "Healthcare administration & insurance"
+        case .technology: return "Technology & data"
+        case .finance: return "Finance & accounting"
+        case .localJobs: return "Retail, hospitality & logistics"
+        case .allOccupations: return "All job types"
         case .fresh: return "Fresh & fast · 1 day"
+        case .threeDays: return "Recent · 3 days"
         case .balanced: return "Balanced · 7 days"
+        case .twoWeeks: return "Last 14 days"
         case .broad: return "Broad · 30 days"
+        case .ninetyDays: return "Last 90 days"
+        case .anyDate: return "Any posting date"
+        case .datedOnly: return "Known posting date only"
+        case .gentle: return "Gentle search"
         case .remote: return "Remote only"
+        case .fullyRemote: return "Remote · no stated in-person attendance"
+        case .hybrid: return "Hybrid only"
+        case .office: return "In-office only"
+        case .remoteHybrid: return "Remote or hybrid"
         case .allModes: return "All work arrangements"
-        case .listedPay: return "Listed pay only"
+        case .fullTime: return "Full-time only"
+        case .partTime: return "Part-time only"
+        case .contract: return "Contract only"
+        case .temporary: return "Temporary or seasonal"
+        case .anyEmployment: return "Any employment type"
         case .entryLevel: return "Entry-level jobs"
+        case .allExperience: return "All experience levels"
+        case .listedPay: return "Listed pay only"
+        case .anyPay: return "Any pay (including unlisted)"
+        case .pay20: return "Listed pay · minimum $20/hour"
+        case .pay25: return "Listed pay · minimum $25/hour"
+        case .healthInsurance: return "Health insurance stated"
+        case .paidTraining: return "Paid training stated"
+        case .retirement: return "401(k) stated"
+        case .equipment: return "Equipment provided stated"
+        case .anyBenefits: return "Any benefits"
+        case .weekday: return "Monday–Friday stated"
+        case .dayShift: return "Day shift stated"
+        case .flexible: return "Flexible schedule stated"
+        case .evening: return "Evening/night shift stated"
+        case .weekends: return "Weekend schedule stated"
+        case .anySchedule: return "Any schedule"
+        case .companySites: return "Company career sites only"
+        case .jobBoards: return "Job boards only"
+        case .allSources: return "Company sites and job boards"
         }
     }
     public func apply(to settings: inout Settings) {
+        if group == "Occupations" { settings.filterCategories = [] }
         switch self {
         case .callCenter: JobTypePreset.callCenter.apply(to: &settings)
+        case .phoneSupport: settings.categories = [Cat.callCenter]
+        case .chatEmail: settings.categories = [Cat.chat]
+        case .customerService: settings.categories = [Cat.service, Cat.callCenter, Cat.chat, Cat.customerSuccess]
+        case .dataEntry: settings.categories = [Cat.data]
+        case .healthcareAdmin: settings.categories = [Cat.health, Cat.insClaim]
+        case .technology: JobTypePreset.technology.apply(to: &settings)
+        case .finance: JobTypePreset.finance.apply(to: &settings)
+        case .localJobs: JobTypePreset.local.apply(to: &settings)
+        case .allOccupations: JobTypePreset.all.apply(to: &settings)
         case .fresh: settings.days = 1; settings.searchSpeed = "fast"
+        case .threeDays: settings.days = 3
         case .balanced: settings.days = 7; settings.searchSpeed = "normal"
+        case .twoWeeks: settings.days = 14
         case .broad: settings.days = 30; settings.searchSpeed = "normal"
+        case .ninetyDays: settings.days = 90
+        case .anyDate: settings.days = 365; settings.requirePostingDate = false
+        case .datedOnly: settings.requirePostingDate = true
+        case .gentle: settings.searchSpeed = "gentle"
         case .remote: settings.workModes = [.remote]
-        case .allModes: settings.workModes = Set(WorkMode.allCases)
-        case .listedPay: settings.requirePay = true
+        case .fullyRemote: settings.workModes = [.remote]; settings.searchNoInPerson = true
+        case .hybrid: settings.workModes = [.hybrid]; settings.onlyUSWide = false
+        case .office: settings.workModes = [.office]; settings.onlyUSWide = false
+        case .remoteHybrid: settings.workModes = [.remote, .hybrid]; settings.onlyUSWide = false
+        case .allModes: settings.workModes = Set(WorkMode.allCases); settings.onlyUSWide = false
+        case .fullTime: settings.searchEmploymentTypes = ["Full-time"]
+        case .partTime: settings.searchEmploymentTypes = ["Part-time"]
+        case .contract: settings.searchEmploymentTypes = ["Contract"]
+        case .temporary: settings.searchEmploymentTypes = ["Temporary", "Seasonal"]
+        case .anyEmployment: settings.searchEmploymentTypes = []
         case .entryLevel: settings.searchEntryLevelOnly = true; settings.includeSenior = false
+        case .allExperience: settings.searchEntryLevelOnly = false; settings.includeSenior = true
+        case .listedPay: settings.requirePay = true
+        case .anyPay: settings.requirePay = false; settings.minPayHourly = 0
+        case .pay20: settings.requirePay = true; settings.minPayHourly = 20
+        case .pay25: settings.requirePay = true; settings.minPayHourly = 25
+        case .healthInsurance: settings.searchRequiredBenefits = ["Health insurance"]
+        case .paidTraining: settings.searchRequiredBenefits = ["Paid training"]
+        case .retirement: settings.searchRequiredBenefits = ["401(k)"]
+        case .equipment: settings.searchEquipmentProvided = true
+        case .anyBenefits: settings.searchRequiredBenefits = []
+        case .weekday: settings.searchSchedules = ["Monday–Friday"]
+        case .dayShift: settings.searchSchedules = ["Day shift"]
+        case .flexible: settings.searchSchedules = ["Flexible schedule"]
+        case .evening: settings.searchSchedules = ["Evening shift", "Night shift", "Overnight shift"]
+        case .weekends: settings.searchSchedules = ["Weekends"]
+        case .anySchedule: settings.searchSchedules = []
+        case .companySites: settings.useSaved = true; settings.useFeeds = false
+        case .jobBoards: settings.useSaved = false; settings.useFeeds = true
+        case .allSources: settings.useSaved = true; settings.useFeeds = true
         }
     }
 }

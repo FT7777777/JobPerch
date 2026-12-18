@@ -1092,8 +1092,12 @@ private struct SearchOptions: View {
                 }
                 Section("Search presets") {
                     Menu("Apply search preset") {
-                        ForEach(JobSearchPreset.allCases) { preset in
-                            Button(preset.title) { preset.apply(to: &settings) }
+                        ForEach(JobSearchPreset.groups, id: \.self) { group in
+                            Menu(group) {
+                                ForEach(JobSearchPreset.allCases.filter { $0.group == group }) { preset in
+                                    Button(preset.title) { preset.apply(to: &settings) }
+                                }
+                            }
                         }
                     }
                     Text("Changes only the indicated options; your other filters stay unchanged.").font(.caption).foregroundStyle(.secondary)

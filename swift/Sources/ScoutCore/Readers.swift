@@ -130,12 +130,19 @@ public final class ScanContext: @unchecked Sendable {
         return Array(localTerms.prefix(max))
     }
 
+    private var targetedSourceTerms: [String] {
+        guard cats.count <= 8, !localTerms.isEmpty else { return generalTerms }
+        let first = Array(localTerms.prefix(2))
+        let arrangements = generalTerms.filter { arrangementTerms.contains($0.lowercased()) }
+        return first + arrangements + Array(localTerms.dropFirst(first.count))
+    }
+
     /// For broad selections, distribute secondary role keywords across boards
     /// instead of using the same truncated prefix on every endpoint. Explicit
     /// keywords and the first two ordinary role terms remain prioritized.
     func boardTerms(_ max: Int, source: String, local: Bool) -> [String] {
         guard max > 0 else { return [] }
-        let all = local ? localTerms : generalTerms
+        let all = local ? localTerms : targetedSourceTerms
         guard cats.count > 8, all.count > max else { return Array(all.prefix(max)) }
         var anchorEnd = 0
         var roles = 0
@@ -177,7 +184,7 @@ public final class ScanContext: @unchecked Sendable {
 
     private func makeEmployerTerms(_ max: Int) -> [String] {
         guard max > 0 else { return [] }
-        let general = terms(max)
+        let general = Array(targetedSourceTerms.prefix(max))
         guard workModes.contains(.hybrid) || workModes.contains(.office), max >= 4 else { return general }
         // Interleave geography with role queries rather than spending a large
         // consecutive block of the request budget on location-only searches.

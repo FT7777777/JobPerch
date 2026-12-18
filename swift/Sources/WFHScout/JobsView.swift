@@ -208,11 +208,15 @@ private struct SearchPresetPicker: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Menu {
-            ForEach(JobSearchPreset.allCases) { preset in
-                Button(preset.title) {
-                    var settings = model.settings
-                    preset.apply(to: &settings)
-                    model.settings = settings
+            ForEach(JobSearchPreset.groups, id: \.self) { group in
+                Menu(group) {
+                    ForEach(JobSearchPreset.allCases.filter { $0.group == group }) { preset in
+                        Button(preset.title) {
+                            var settings = model.settings
+                            preset.apply(to: &settings)
+                            model.settings = settings
+                        }
+                    }
                 }
             }
         } label: {
@@ -353,15 +357,12 @@ private struct AdvancedSearchParameters: View {
                             Text("Current (\(model.settings.days) days)").tag(model.settings.days)
                         }
                     }.labelsHidden().frame(maxWidth: 180)
-                    Spacer()
-                    Toggle("Known posting date only", isOn: binding(\.requirePostingDate))
                 }
-                HStack {
+                Toggle("Known posting date only", isOn: binding(\.requirePostingDate))
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], alignment: .leading) {
                     Toggle("Company career sites", isOn: binding(\.useSaved))
                     Toggle("Job boards", isOn: binding(\.useFeeds))
                     Toggle("Include senior roles", isOn: binding(\.includeSenior))
-                }
-                HStack {
                     Toggle("Salary listed", isOn: binding(\.requirePay))
                     Toggle("Direct application link", isOn: binding(\.requireDirectLink))
                     Toggle("Recheck all employers", isOn: binding(\.recheckAll))
@@ -826,7 +827,7 @@ struct WorkModePicker: View {
     var body: some View {
         let modes = model.settings.workModes
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 14) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 95), alignment: .leading)], alignment: .leading, spacing: 8) {
             ForEach(WorkMode.allCases, id: \.self) { mode in
                 Toggle(mode.rawValue, isOn: Binding(get: { modes.contains(mode) }, set: { on in
                     var next = model.settings
@@ -874,8 +875,10 @@ struct WorkModePicker: View {
                 }
                 .fixedSize()
                 .help("Select multiple states for hybrid, on-site and remote eligibility. Keep at least one state selected.")
-                Text(model.settings.searchStates.count <= 3 ? model.settings.searchStateNames.joined(separator: ", ") : "Shared search states")
-                    .font(.sCaption).foregroundStyle(.secondary)
+                if model.settings.searchStates.count > 1 {
+                    Text(model.settings.searchStates.count <= 3 ? model.settings.searchStateNames.joined(separator: ", ") : "Shared search states")
+                        .font(.sCaption).foregroundStyle(.secondary).lineLimit(2)
+                }
             }
         }
     }
@@ -887,39 +890,35 @@ struct FiltersPanel: View {
     var body: some View {
         let s = model.settings
         Form {
-            LabeledContent("Work arrangement") { WorkModePicker().disabled(model.searching) }
+            Section("Work arrangement and states") {
+                WorkModePicker().disabled(model.searching)
+            }
             Text("The same selected states apply to hybrid and in-office jobs, and remote eligibility. Check the city before applying.")
                 .font(.sCaption).foregroundStyle(.secondary)
             Picker("Posted within", selection: model.binding(\.days)) {
-                Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("Any time").tag(365)
+                Text("1 day").tag(1); Text("3 days").tag(3); Text("1 week").tag(7); Text("2 weeks").tag(14); Text("30 days").tag(30); Text("90 days").tag(90); Text("Any time").tag(365)
             }
             SearchPresetPicker().disabled(model.searching)
             JobTypeSearchPicker().disabled(model.searching)
             Toggle("Include senior and manager roles", isOn: model.binding(\.includeSenior))
             Toggle("Only jobs that list pay", isOn: model.binding(\.requirePay))
-            Toggle("Hide jobs that need a degree", isOn: model.binding(\.hideDegreeRequired))
             LabeledContent("Minimum pay") {
                 HStack {
                     Slider(value: model.binding(\.minPayHourly), in: 0...50, step: 1)
                     Text(s.minPayHourly == 0 ? "Any" : "$\(Int(s.minPayHourly))/hr").frame(width: 60)
                 }
             }
-            LabeledContent("Minimum stars") {
-                HStack {
-                    Slider(value: model.binding(\.minStars), in: 0...6, step: 0.5)
-                    Text(s.minStars == 0 ? "Any" : s.minStars.formatted()).frame(width: 60)
-                }
-            }
+            AdvancedSearchParameters().disabled(model.searching)
             Toggle("Search my companies", isOn: model.binding(\.useSaved))
             Toggle("Search job boards", isOn: model.binding(\.useFeeds))
             HStack {
-                Text("Job types, state and dates apply to the next search.").font(.sCaption).foregroundStyle(.secondary)
-                Spacer()
+                Text("Applies to the next search.").font(.sCaption).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
                 Button(model.settings.searchButtonTitle) { model.search() }.disabled(model.searching)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 560, height: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -1072,6 +1071,13 @@ struct FiltersPopover: View {
                     Section("Requirements (read from each posting)") {
                         Toggle("Hide jobs that won't work on a Mac", isOn: model.binding(\.hideNoMac))
                         Toggle("Only jobs with health insurance", isOn: model.binding(\.onlyHealthInsurance))
+                        Toggle("Hide jobs that need a degree", isOn: model.binding(\.hideDegreeRequired))
+                        Picker("Minimum stars", selection: model.binding(\.minStars)) {
+                            Text("Any").tag(0.0)
+                            ForEach(1...12, id: \.self) { half in
+                                Text("\(Double(half) / 2, specifier: "%.1f")+").tag(Double(half) / 2)
+                            }
+                        }
                         Toggle("Hide night and overnight shifts", isOn: model.binding(\.hideNights))
                         Toggle("Hide jobs that start before 7 AM or end after 7 PM my time", isOn: model.binding(\.hideOddHours))
                         if model.settings.myWPM > 0 || model.settings.myKPH > 0 {
