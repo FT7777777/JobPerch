@@ -71,21 +71,14 @@ jobs:
           name: screens-macos-15-intel
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
-      - name: Put screenshots on the ui-screens branch
-        # Only for test builds (publish = no), so they can be looked at without downloading build files.
-        if: steps.guard.outputs.skip != 'true' && always() && env.PUBLISH_MODE == 'no'
-        working-directory: ${{ runner.temp }}/screens
-        run: |
-          [ -n "$(ls 2>/dev/null)" ] || exit 0
-          git init -q -b ui-screens . && git add -A
-          git -c user.name="wfh-scout-bot" -c user.email="wfh-scout-bot@users.noreply.github.com" commit -qm "Screens from run ${{ github.run_id }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-screens
       - name: Verify packaged update before publishing
         if: steps.guard.outputs.skip != 'true'
         run: |
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
-          "${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout" --self-test
+          binary="${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout"
+          xcrun lipo "$binary" -verify_arch arm64 x86_64
+          "$binary" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:
@@ -145,21 +138,14 @@ jobs:
           name: screens-macos-15
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
-      - name: Put screenshots on the ui-screens branch
-        # Only for test builds (publish = no), so they can be looked at without downloading build files.
-        if: steps.guard.outputs.skip != 'true' && always() && env.PUBLISH_MODE == 'no' && false
-        working-directory: ${{ runner.temp }}/screens
-        run: |
-          [ -n "$(ls 2>/dev/null)" ] || exit 0
-          git init -q -b ui-screens . && git add -A
-          git -c user.name="wfh-scout-bot" -c user.email="wfh-scout-bot@users.noreply.github.com" commit -qm "Screens from run ${{ github.run_id }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-screens
       - name: Verify packaged update before publishing
         if: steps.guard.outputs.skip != 'true'
         run: |
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
-          "${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout" --self-test
+          binary="${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout"
+          xcrun lipo "$binary" -verify_arch arm64 x86_64
+          "$binary" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
         with:

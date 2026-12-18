@@ -1,6 +1,7 @@
 import Foundation
 
 public enum AppInfo {
+    // Keep this value aligned with the first bundled changelog entry.
     public static let version = "2.5.161"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"
