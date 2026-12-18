@@ -172,21 +172,6 @@ func canRefineJobQuery(_ query: String, from previous: String) -> Bool {
     return true
 }
 
-/// Swift's stable sort does not observe cancellation by itself. Periodic
-/// checks let an obsolete sort leave the result actor before a newer query runs.
-func sortSearchRows<T>(_ rows: inout [T],
-                       checkCancellation: () throws -> Void = { try Task.checkCancellation() },
-                       by precedes: (T, T) -> Bool) throws {
-    try checkCancellation()
-    var comparisons = 0
-    try rows.sort {
-        comparisons += 1
-        if comparisons % 256 == 0 { try checkCancellation() }
-        return precedes($0, $1)
-    }
-    try checkCancellation()
-}
-
 /// An immutable result snapshot with lazy caches. Positions distinguish saved
 /// and refreshed versions of the same posting, even when their IDs coincide.
 public actor JobResultIndex {
@@ -286,9 +271,7 @@ public actor JobResultIndex {
         case .relevance:
             let ranking = JobQuery(query, now: now)
             if ranking.hasRelevanceTerms {
-                var scored = rows.map { (row: $0, score: ranking.relevance($0.job)) }
-                try sortSearchRows(&scored) { $0.score > $1.score }
-                rows = scored.map(\.row)
+                rows = try rankSearchRows(rows) { ranking.relevance($0.job) }
             }
         case .match:
             if matcher != nil { try sortSearchRows(&rows) { ($0.percent ?? 0) > ($1.percent ?? 0) } }
