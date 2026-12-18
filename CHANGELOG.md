@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.133 — Dec 17, 2026
+- Make corner hits rarer: first coordinated hit after 12–18 seconds and subsequent hits every 20–30 seconds, keeping both celebration messages and the two-second display.
+- Preserve accumulated active animation time and its randomized seed across searches, pausing while idle, in the background or using Reduce Motion.
+- Update deterministic timing and travel tests and documentation. Native validation pending.
+
 ## 2.5.132 — Dec 17, 2026
 - Coordinate the shared bouncing logo to hit a real corner after about 3–5 seconds and every 5–8 seconds thereafter, with varied starting positions and speed.
 - Show “You hit a corner!” and “Congrats, you finally did it!” for two seconds without resizing the travel area or changing search progress.
