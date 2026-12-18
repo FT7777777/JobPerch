@@ -68,6 +68,23 @@ final class ArchiveCSVContractTests: XCTestCase {
         XCTAssertEqual(rows.last, "")
     }
 
+    func testCSVNeutralizesLeadingSpreadsheetOperatorsButKeepsOrdinaryText() {
+        let cases = [
+            ("+1+2", "'+1+2"),
+            (" -1+2", "' -1+2"),
+            ("@total", "'@total"),
+            ("\tSupport", "'\tSupport"),
+            ("Support + billing", "Support + billing"),
+            ("2026 hiring", "2026 hiring")
+        ]
+
+        for (title, expected) in cases {
+            let job = Job(id: "spreadsheet-fixture", title: title, company: "Example")
+            let csv = String(decoding: SearchResultExport.csv([job]), as: UTF8.self)
+            XCTAssertTrue(csv.hasPrefix(header + "\"\(expected)\","), "Unexpected result for \(title.debugDescription)")
+        }
+    }
+
     func testMultipleRowsPreserveExportOrderAndOnlyOneHeader() {
         let jobs = [
             Job(id: "saved-order-first", title: "Zebra Support", company: "Example"),
