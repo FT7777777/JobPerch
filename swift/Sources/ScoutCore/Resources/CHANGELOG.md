@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.151 — Dec 18, 2026
+- Share safe browser error messages with Mac, iPhone and iPad. Mobile ignores stale navigation completions, preserves the failed destination for explicit GET retry, and records only successful eligible pages in visited history. Error text and diagnostics no longer expose localized messages that can contain sensitive URLs.
+- Add Recently retrieved ordering on all platforms and within saved searches, keeping unknown or future retrieval times at the end. This is independent of posted date and does not prove that a job remains open.
+- Prepare detail refinements once for the Mac job list, rather than trimming company and skill criteria per row.
+- Append first seen, last retrieved, eligible states, education, experience, benefits and skills to CSV exports. Existing columns and spreadsheet formula protection are preserved.
+- Add the Archive Curator badge for saving and exporting ten searches.
+
 ## 2.5.150 — Dec 18, 2026
 - Filter current results by last successful retrieval using `retrieved:24h`, `retrieved:7d` or `has:retrieved`. Retrieval is not proof of posting date or current availability. Rolling retrieval windows are recalculated rather than reused.
 - Add three shared search shortcuts for recently retrieved paid roles, direct entry-level roles and roles mentioning equipment and health insurance. Move a pinned query to the top without duplicating it.

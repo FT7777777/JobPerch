@@ -783,7 +783,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         currentNavigation = nil
         refreshState()
         let ns = error as NSError
-        if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled {
+        guard let issue = browserNavigationFailure(error) else {
             requestedAddress = nil
             return
         }
@@ -792,24 +792,8 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
                                                requested: requestedAddress, current: address)
         requestedAddress = nil
         pageFailure = true
-        // Only known error domains and numeric codes are exposed; never include
-        // localized error descriptions, which may contain sensitive URLs.
-        failureCode = ns.domain == NSURLErrorDomain ? "Network error \(ns.code)" : "Web page error \(ns.code)"
-        if ns.domain == NSURLErrorDomain {
-            switch ns.code {
-            case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
-                message = "The internet connection was interrupted. Retry when connected."
-            case NSURLErrorTimedOut:
-                message = "The website took too long to respond. Retry or use your external browser."
-            case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
-                 NSURLErrorSecureConnectionFailed:
-                message = "A secure connection could not be established. Do not enter personal information until the site is safe."
-            default:
-                message = "The page could not be loaded. Retry or use your external browser."
-            }
-        } else {
-            message = "The website could not be displayed. Retry or use your external browser."
-        }
+        failureCode = issue.code
+        message = issue.message
     }
 
     // Interviews and camera/microphone assessments belong in the user's

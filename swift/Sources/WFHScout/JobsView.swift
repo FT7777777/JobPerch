@@ -160,7 +160,7 @@ struct JobsView: View {
         case "company": return by({ $0.company }, order: [])
         case "employment": return by({ $0.jobType.isEmpty ? "Not stated" : $0.jobType }, order: ["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"])
         default:
-            let label = ["stars": "All jobs by stars", "new": "Newest first", "pay": "Highest pay first", "company": "Companies A–Z",
+            let label = ["stars": "All jobs by stars", "new": "Newest first", "retrieved": "Recently retrieved", "pay": "Highest pay first", "company": "Companies A–Z",
                          "type": "By job type", "industry": "By industry", "quick": "Quickest to apply first", "competition": "Least competition first", "match": "Best match for your resume first", "closing": "Closing soonest first"][s.sortBy] ?? "All jobs"
             return [CachedJobSection(title: label, jobs: jobs)]
         }
@@ -964,7 +964,7 @@ struct FilterBar: View {
                     Toggle("No likely ghosts", isOn: model.binding(\.hideGhost))
                     Divider()
                 Picker(selection: model.binding(\.sortBy)) {
-                    Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Highest pay").tag("pay")
+                    Text("Most stars").tag("stars"); Text("Best match").tag("match"); Text("Newest first").tag("new"); Text("Recently retrieved").tag("retrieved"); Text("Highest pay").tag("pay")
                     Text("Least competition").tag("competition"); Text("Quickest to apply").tag("quick"); Text("Closing soon").tag("closing")
                     Text("Company A–Z").tag("company"); Text("Job type").tag("type"); Text("Industry").tag("industry")
                 } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }

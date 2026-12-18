@@ -13,6 +13,35 @@ public func browserHTTPProblem(_ status: Int) -> String? {
     }
 }
 
+/// Convert WebKit errors to display-safe diagnostics without exposing an address or form contents.
+public struct BrowserNavigationFailure: Equatable, Sendable {
+    public let message: String
+    public let code: String
+}
+
+public func browserNavigationFailure(_ error: Error) -> BrowserNavigationFailure? {
+    let ns = error as NSError
+    if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled { return nil }
+    let network = ns.domain == NSURLErrorDomain
+    let message: String
+    if network {
+        switch ns.code {
+        case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
+            message = "The internet connection was interrupted. Retry when connected."
+        case NSURLErrorTimedOut:
+            message = "The website took too long to respond. Retry or use your external browser."
+        case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
+             NSURLErrorSecureConnectionFailed, NSURLErrorServerCertificateHasUnknownRoot,
+             NSURLErrorServerCertificateNotYetValid:
+            message = "A secure connection could not be established. Do not enter personal information until the site is safe."
+        default: message = "The page could not be loaded. Retry or use your external browser."
+        }
+    } else {
+        message = "The website could not be displayed. Retry or use your external browser."
+    }
+    return BrowserNavigationFailure(message: message, code: "\(network ? "Network error" : "Web page error") \(ns.code)")
+}
+
 /// This report deliberately excludes complete addresses, query parameters,
 /// page titles, form contents, website storage and browsing history.
 public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: String?,

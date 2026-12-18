@@ -101,12 +101,19 @@ public struct JobSuggestionIndex: Sendable {
 public enum ListingOrder: String, CaseIterable, Sendable {
     case original = "Original order"
     case newest = "Newest first"
+    case retrieved = "Recently retrieved"
     case pay = "Highest hourly pay"
     case quick = "Quickest to apply"
     case closing = "Closing soonest"
     case stars = "Highest rated"
     case company = "Company A–Z"
     case match = "Best résumé match"
+}
+
+/// Sort successful retrieval times only. Unknown or future timestamps sort last.
+public func moreRecentlyRetrieved(_ a: Job, _ b: Job, now: Date) -> Bool {
+    func valid(_ date: Date?) -> Date { date.flatMap { $0 <= now ? $0 : nil } ?? .distantPast }
+    return valid(a.lastRetrieved) > valid(b.lastRetrieved)
 }
 
 /// Bound retained normalized posting text per result snapshot. Cache misses still
@@ -275,6 +282,7 @@ public actor JobResultIndex {
             if matcher != nil { try sortSearchRows(&rows) { ($0.percent ?? 0) > ($1.percent ?? 0) } }
         case .newest:
             try sortSearchRows(&rows) { ($0.job.posted ?? $0.job.firstSeen ?? .distantPast) > ($1.job.posted ?? $1.job.firstSeen ?? .distantPast) }
+        case .retrieved: try sortSearchRows(&rows) { moreRecentlyRetrieved($0.job, $1.job, now: now) }
         case .pay: try sortSearchRows(&rows) { $0.job.payHourly > $1.job.payHourly }
         case .stars: try sortSearchRows(&rows) { $0.job.stars > $1.job.stars }
         case .quick:

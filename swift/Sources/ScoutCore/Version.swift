@@ -1,7 +1,8 @@
 import Foundation
 
 public enum AppInfo {
-    public static let version = "2.5.150"
+    // Version changes also trigger the architecture validation workflow.
+    public static let version = "2.5.151"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"
     // Existing installs, launch agents and browser storage share this identity.
