@@ -26,6 +26,19 @@ final class SearchRankingTests: XCTestCase {
         XCTAssertEqual(scored, 0)
     }
 
+    func testCancellationBeforeSortAlsoDiscardsScoredRows() {
+        var checks = 0
+        var scored = 0
+        XCTAssertThrowsError(try rankSearchRows([1, 2, 3], checkCancellation: {
+            checks += 1
+            if checks == 2 { throw Stopped.superseded }
+        }, score: { item in
+            scored += 1
+            return item
+        })) { XCTAssertTrue($0 is Stopped) }
+        XCTAssertEqual(scored, 3)
+    }
+
     func testScoresEachRowOnceAndKeepsStableTies() throws {
         let jobs = ["A-ledger", "B-support", "C-ledger", "D-support"]
         var scored: [String] = []
