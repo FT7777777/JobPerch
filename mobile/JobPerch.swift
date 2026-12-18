@@ -1460,7 +1460,10 @@ private struct BadgePage: View {
             }
             let candidates = searchBadges(scoped, query: query)
             let visible = visibleBadges(candidates)
-            if visible.isEmpty { Text("No badges match these filters.").foregroundStyle(.secondary) }
+            if visible.isEmpty {
+                Text("No badges match these filters.").foregroundStyle(.secondary)
+                Button("Clear achievement filters") { query = ""; group = ""; mode = "All" }
+            }
             ForEach(visible) { badge in
                 VStack(alignment: .leading, spacing: 6) {
                     Label(badge.name, systemImage: badge.unlocked == nil ? badge.icon : "checkmark.seal.fill")

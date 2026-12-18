@@ -609,10 +609,18 @@ public extension Achievement {
 public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement] {
     let words = searchWords(query)
     guard !words.isEmpty else { return badges }
-    return badges.filter { badge in
-        let content = searchWords(badge.name + " " + badge.group + " " + badge.desc).joined(separator: " ")
-        return words.allSatisfy { content.contains($0) }
+    let phrase = words.joined(separator: " ")
+    // Rank matching names ahead of description-only matches; preserve catalog
+    // order within each tier so repeated searches remain stable.
+    var exact: [Achievement] = [], named: [Achievement] = [], other: [Achievement] = []
+    for badge in badges {
+        let name = searchWords(badge.name).joined(separator: " ")
+        if name == phrase { exact.append(badge); continue }
+        if words.allSatisfy({ name.contains($0) }) { named.append(badge); continue }
+        let content = name + " " + searchWords(badge.group + " " + badge.desc).joined(separator: " ")
+        if words.allSatisfy({ content.contains($0) }) { other.append(badge) }
     }
+    return exact + named + other
 }
 
 public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievement] {

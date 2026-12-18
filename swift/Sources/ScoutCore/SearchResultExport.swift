@@ -367,7 +367,8 @@ private struct SavedSearchArchiveView: View {
     @State private var renameText = ""
     @State private var renamePresented = false
     @State private var query = ""
-    @State private var largestFirst = false
+    private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first" }
+    @State private var order = ArchiveOrder.newest
     @State private var pinnedOnly = false
     @State private var recentDays = 0
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
@@ -386,12 +387,13 @@ private struct SavedSearchArchiveView: View {
         let matches = snapshots.filter { item in
             (!pinnedOnly || ids.contains(item.id)) &&
                 (cutoff.map { item.savedAt >= $0 } ?? true) &&
-                terms.allSatisfy { item.name.localizedCaseInsensitiveContains($0) }
+                terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
-            if largestFirst && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
-            return a.savedAt > b.savedAt
+            if order == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
+            if a.savedAt != b.savedAt { return order == .oldest ? a.savedAt < b.savedAt : a.savedAt > b.savedAt }
+            return a.id.uuidString < b.id.uuidString
         }
     }
     var body: some View {
@@ -409,7 +411,9 @@ private struct SavedSearchArchiveView: View {
                         Spacer()
                         Menu {
                             Toggle("Pinned only", isOn: $pinnedOnly)
-                            Toggle("Largest searches first", isOn: $largestFirst)
+                            Picker("Sort by", selection: $order) {
+                                ForEach(ArchiveOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
                             Picker("Saved within", selection: $recentDays) {
                                 Text("Any time").tag(0)
                                 Text("Last 7 days").tag(7)
@@ -421,7 +425,7 @@ private struct SavedSearchArchiveView: View {
                     .buttonStyle(.borderless)
                     if rows.isEmpty {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; pinnedOnly = false; recentDays = 0; largestFirst = false }
+                        Button("Clear search and filters") { query = ""; pinnedOnly = false; recentDays = 0; order = .newest }
                     }
                 }
                 ForEach(rows) { snapshot in

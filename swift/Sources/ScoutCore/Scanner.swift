@@ -1,6 +1,6 @@
 import Foundation
 
-private let reHybridDesc = Rx(#"(?i)(this (role|position|job) is (a )?hybrid|hybrid (work )?(schedule|model|role|position)|in[- ]office \d+ days|\d+ days (a|per) week (in|on)[- ](the )?(office|site)|must (be able to )?commute|(must|required to|need to) (live|reside|be located|be based) within \d+ ?(miles|mi\b|km)|within (a )?(reasonable )?commut(ing|able) distance|temporarily remote|remote (until|through) (\w+ ){0,3}(return|transition)|(after|following|once) (the )?(initial )?(training|onboarding)( period)?,? (you will|this role will|the role will|employees will) (work|report|return) (on[- ]?site|in[- ](the )?office|in[- ]person))"#)
+private let reHybridDesc = Rx(#"(?i)(this (role|position|job) is (a )?hybrid|hybrid (work )?(schedule|model|role|position)|in[- ]office \d+ days|\d+ days (a|per) week (in|on)[- ](the )?(office|site)|must (be able to )?commute|(must|required to|need to) (live|reside|be located|be based) within \d+ ?(miles|mi\b|km)|within (a )?(reasonable )?commut(ing|able) distance|temporarily remote|remote (until|through) (\w+ ){0,3}(return|transition)|(after|following|once) (the )?(initial )?(training|onboarding)( period)?,? (you will|this role will|the role will|employees will) (work|report|return) (on[- ]?site|in[- ](the )?office|in[- ]person))"#, anyOf: ["hybrid","office","commute","commut","within","remote","training","onboarding"])
 /// Partly in person (training, orientation, occasional office days): still remote, but you need to live nearby.
 private let reInPersonDesc = Rx(#"(?i)((on[- ]?site|in[- ](the )?office|in[- ]person) (paid )?(training|orientation|onboarding)|(training|orientation|onboarding) (will be|is|takes place) (held )?(on[- ]?site|in[- ](the )?office|in[- ]person)|(occasional|periodic|quarterly|monthly) (visits|trips|travel) to (the|our|a) (office|site|location)|(occasionally|periodically) (required|expected|asked) to (come|report|travel) (in)?to (the|our|an?) (office|site))"#, anyOf: ["training", "orientation", "onboarding", "visits", "trips", "travel", "occasionally", "periodically"])
 
@@ -15,9 +15,10 @@ private let officeRequirement = Rx(#"(?i)\b((this )?(role|position|job) is (an? 
 private let hybridSchedule = Rx(#"(?i)\bhybrid (work|arrangement|schedule|model|role|position|job)\b|\b(one|two|three|four|[1-4]) days (a |per |each )?week(ly)? (in|on)[- ](the )?(office|site)\b|\bin[- ]office [1-4] days\b"#)
 
 // Explicit attendance requirements, including common federal job announcements.
-private let reNoRemote = Rx(#"(?i)\b(?:remote (?:work|work arrangement|work option) (?:is )?(?:not available|not permitted|not allowed|not offered)|(?:this (?:position|role|job) is )?not (?:a )?remote (?:position|role|job)|remote (?:work )?(?:eligible|eligibility)\s*:\s*no\b|remote job\s*:\s*no\b|(?:no|not eligible for) telework\b|telework (?:eligible|eligibility)\s*:\s*no\b)"#)
-private let reRegularOffice = Rx(#"(?i)\b(?:must (?:be able to )?(?:work|report) (?:daily |regularly )?(?:at|from|in|to) (?:our|the|a) (?:office|facility|worksite|work site|hospital|clinic|branch)|(?:this|the) (?:position|job|role) (?:requires|involves) (?:daily|full[- ]time) (?:on[- ]?site|in[- ]person|office) (?:attendance|presence|work)|(?:all|five|5) (?:working |business )?days (?:a|per|each) week (?:at|in) (?:the |our )?office)\b"#)
-private let reMixedSchedule = Rx(#"(?i)\b(?:[1-4]|one|two|three|four) days (?:a |per |each )?week (?:working )?(?:remotely|from home)\b|\b(?:split|divide) (?:your |their |the )?(?:time|workweek) between (?:the |our )?office and (?:home|remote work)\b"#)
+private let reNoRemote = Rx(#"(?i)\b(?:remote (?:work|work arrangement|work option) (?:is )?(?:not available|not permitted|not allowed|not offered)|(?:this (?:position|role|job) is )?not (?:a )?remote (?:position|role|job)|remote (?:work )?(?:eligible|eligibility)\s*:\s*no\b|remote job\s*:\s*no\b|(?:no|not eligible for) telework\b|telework (?:eligible|eligibility)\s*:\s*no\b)"#, anyOf: ["remote","telework"])
+private let reRegularOffice = Rx(#"(?i)\b(?:must (?:be able to )?(?:work|report) (?:daily |regularly )?(?:at|from|in|to) (?:our|the|a) (?:office|facility|worksite|work site|hospital|clinic|branch)|(?:this|the) (?:position|job|role) (?:requires|involves) (?:daily|full[- ]time) (?:on[- ]?site|in[- ]person|office) (?:attendance|presence|work)|(?:all|five|5) (?:working |business )?days (?:a|per|each) week (?:at|in) (?:the |our )?office)\b"#, anyOf: ["must","requires","involves","week"])
+private let reMixedSchedule = Rx(#"(?i)\b(?:[1-4]|one|two|three|four) days (?:a |per |each )?week (?:working )?(?:remotely|from home)\b|\b(?:split|divide) (?:your |their |the )?(?:time|workweek) between (?:the |our )?office and (?:home|remote work)\b"#, anyOf: ["days","split","divide"])
+private let reSplitDays = Rx(#"(?i)\b(?:[1-4]|one|two|three|four) days (?:on[- ]?site|in[- ](?:the )?office)\s*(?:[,;/+–—-]|and)\s*(?:[1-4]|one|two|three|four) days (?:remote(?:ly)?|from home)\b|\b(?:[1-4]|one|two|three|four) days (?:remote(?:ly)?|from home)\s*(?:[,;/+–—-]|and)\s*(?:[1-4]|one|two|three|four) days (?:on[- ]?site|in[- ](?:the )?office)\b"#, anyOf: ["days"])
 
 private let titleHybridTag = Rx(#"(?i)(?:\(\s*hybrid\s*\)|\[\s*hybrid\s*\]|(?:^|[-–—|:])\s*hybrid\s*(?:$|[-–—|:]))"#)
 private let titleOfficeTag = Rx(#"(?i)(?:\(\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*\)|\[\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*\]|(?:^|[-–—|:])\s*(?:on[- ]?site|in[- ]office|in[- ]person)\s*(?:$|[-–—|:]))"#)
@@ -27,7 +28,7 @@ func postingMode(_ r: Raw) -> WorkMode? {
     let label = r.workplace.replacingOccurrences(of: "_", with: " ") + " " + r.location + " " + r.title
     let lower = LowerText(r.desc)
     // A clearly stated mixed schedule takes precedence over a generic remote tag.
-    if reMixedSchedule.matches(r.desc) { return .hybrid }
+    if reMixedSchedule.matches(r.desc, lower: lower) || reSplitDays.matches(r.desc, lower: lower) { return .hybrid }
 
     if hybridLabel.matches(r.workplace) { return .hybrid }
     if officeLabel.matches(r.workplace.replacingOccurrences(of: "_", with: " ")) { return .office }
@@ -39,15 +40,15 @@ func postingMode(_ r: Raw) -> WorkMode? {
     if titleHybridTag.matches(r.title) { return .hybrid }
     if titleOfficeTag.matches(r.title) { return .office }
     if (lower.contains("hybrid") || lower.contains("days")) && hybridSchedule.matches(r.desc) { return .hybrid }
-    if reRegularOffice.matches(r.desc) { return .office }
-    if reNoRemote.matches(r.desc) {
+    if reRegularOffice.matches(r.desc, lower: lower) { return .office }
+    if reNoRemote.matches(r.desc, lower: lower) {
         // Federal postings may say "Remote job: No" while offering telework.
         // That is not enough to infer a specific attendance arrangement.
         if r.desc.range(of: #"(?i)\btelework (?:eligible|eligibility)\s*:\s*yes\b"#, options: .regularExpression) != nil { return nil }
         return .office
     }
     if (lower.contains("office") || lower.contains("site") || lower.contains("person")) && officeRequirement.matches(r.desc) { return .office }
-    if reHybridDesc.matches(r.desc) {
+    if reHybridDesc.matches(r.desc, lower: lower) {
         // Commuting distance and temporary remote work alone do not establish a hybrid schedule.
         return hybridLabel.matches(r.desc) ? .hybrid : nil
     }

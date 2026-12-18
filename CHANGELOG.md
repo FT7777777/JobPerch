@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.130 — Dec 17, 2026
+- Recognize explicit split-day hybrid schedules and avoid unnecessary work-arrangement regular expression checks.
+- Sort saved search archives by age or result count, match names without accents and keep pinned entries first.
+- Add privacy-conscious mobile browser diagnostics and prioritize achievement name matches on all platforms; clear empty mobile badge filters.
+- Add work-mode regression tests and update documentation. Native validation pending.
+
 ## 2.5.129 — Dec 17, 2026
 - Add address entry and local bookmark/history suggestions within the mobile WebKit browser, with optional visited-page history that excludes private sessions.
 - Prevent overlapping search archive saves and exports, prefill filtered snapshot names and count completed saves and exports toward three new achievement tiers on all platforms.

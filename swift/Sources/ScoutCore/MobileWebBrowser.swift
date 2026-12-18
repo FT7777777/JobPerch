@@ -11,6 +11,8 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var busy = true
     @Published var loadProgress = 0.0
     @Published var failure = ""
+    @Published var httpStatus: Int?
+    @Published var failureCode: String?
     @Published var zoom = 1.0
     @Published var canBack = false
     @Published var canForward = false
@@ -71,6 +73,12 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         web.load(URLRequest(url: url))
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        httpStatus = nil
+        failureCode = nil
+        failure = ""
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         sync()
         completedNavigation &+= 1
@@ -110,18 +118,28 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             decisionHandler(.cancel)
             return
         }
-        if let http = response.response as? HTTPURLResponse { failure = browserHTTPProblem(http.statusCode) ?? "" }
+        if let http = response.response as? HTTPURLResponse {
+            httpStatus = http.statusCode
+            failure = browserHTTPProblem(http.statusCode) ?? ""
+        }
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { failure = error.localizedDescription }
+        if (error as NSError).code != NSURLErrorCancelled {
+            failure = error.localizedDescription
+            failureCode = String((error as NSError).code)
+        }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { failure = error.localizedDescription }
+        if (error as NSError).code != NSURLErrorCancelled {
+            failure = error.localizedDescription
+            failureCode = String((error as NSError).code)
+        }
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         failure = "The page stopped responding. Reload to try again."
+        failureCode = "Web content process terminated"
     }
 }
 
@@ -164,6 +182,11 @@ struct MobileWebBrowser: View {
             }
             Button("Original application", systemImage: "house") { session.web.load(URLRequest(url: session.start)) }.disabled(!session.ready)
             Button("Open externally", systemImage: "arrow.up.right.square") { openURL(session.current) }
+            Button("Copy browser diagnostics", systemImage: "stethoscope") {
+                UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
+                    status: session.httpStatus, failureCode: session.failureCode,
+                    privateSession: temporary, trackerProtection: blockTrackers)
+            }
             if let address = browserHistoryAddress(session.current) {
                 Button("Copy link without parameters", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = address
