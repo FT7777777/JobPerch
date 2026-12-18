@@ -1,0 +1,40 @@
+name: Portable page navigation tests
+on:
+  push:
+    branches: [checks/clearer-page-navigation]
+    paths: ['.github/workflows/check-page-navigation-portable.yml']
+permissions:
+  contents: read
+jobs:
+  navigation-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f44e6a8642e016633600955f514ef70248007b10
+          persist-credentials: false
+      - name: Parse navigation views and test exact page routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "f44e6a8642e016633600955f514ef70248007b10"
+          swiftc -frontend -parse swift/Sources/WFHScout/WFHScoutApp.swift swift/Sources/ScoutCore/PerchNavigation.swift mobile/JobPerch.swift
+          dir="$(mktemp -d)"
+          mkdir -p "$dir/Sources/ScoutCore" "$dir/Tests/ScoutCoreTests"
+          cp swift/Sources/ScoutCore/{SearchCompletionText,PerchPage}.swift "$dir/Sources/ScoutCore/"
+          cp swift/Tests/ScoutCoreTests/{SearchCompletionTextTests,PerchNavigationTests}.swift "$dir/Tests/ScoutCoreTests/"
+          cat > "$dir/Package.swift" <<'SWIFT'
+          // swift-tools-version: 6.0
+          import PackageDescription
+          let package = Package(
+              name: "PortableNavigation",
+              targets: [
+                  .target(name: "ScoutCore"),
+                  .testTarget(name: "ScoutCoreTests", dependencies: ["ScoutCore"])
+              ],
+              swiftLanguageModes: [.v5]
+          )
+          SWIFT
+          swift test --package-path "$dir" --jobs 2
