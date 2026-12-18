@@ -69,3 +69,5 @@ Shared result filters include `has:education` and `has:location`; the archive ca
 Shared search shortcuts can be edited in place. The hourly-pay estimate and supported application address flags, decoded path ranking in browser suggestions, and four archive insight badges are available on both mobile device families.
 
 Shared result shortcuts now include recorded state coverage and captured requirements. Archives can sort by jobs new when saved, and browser bookmark edits retain the pinned entry when older data contains duplicates. Device testing remains separate from simulator build validation.
+
+The shared requirement query, state-limited remote filter, cached archive counts and With shortcuts achievement view are available on both mobile device families. Mac's firmer downward trackpad gesture is platform-specific; mobile retains its native confirmation gesture.

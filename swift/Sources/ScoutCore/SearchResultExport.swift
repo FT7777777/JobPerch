@@ -162,6 +162,19 @@ public struct SnapshotComparisonCounts: Equatable, Sendable {
     }
 }
 
+struct ArchiveSnapshotStats: Equatable, Sendable {
+    let total: Int
+    let new: Int
+    init(_ snapshot: SavedSearchSnapshot) {
+        var seen = Set<String>(), fresh = 0
+        for job in snapshot.jobs where seen.insert(job.id).inserted {
+            if job.isNew { fresh += 1 }
+        }
+        total = seen.count
+        new = fresh
+    }
+}
+
 public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public let id: UUID
     public var name: String
@@ -633,21 +646,25 @@ enum ArchiveSnapshotOrder: String, CaseIterable {
     case smallest = "Smallest first", name = "Name A–Z", recent = "Recently opened first"
     case newJobs = "Most new when saved"
 
-    func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>, recent: [UUID] = []) -> [SavedSearchSnapshot] {
+    func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>, recent: [UUID] = [],
+                 stats: [UUID: ArchiveSnapshotStats] = [:]) -> [SavedSearchSnapshot] {
         let positions = Dictionary(recent.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
-        let newCounts = self == .newJobs
-            ? Dictionary(snapshots.map { ($0.id, $0.newJobCount) }, uniquingKeysWith: { first, _ in first }) : [:]
+        var counts = stats
+        if self == .newJobs || self == .largest || self == .smallest {
+            for snapshot in snapshots where counts[snapshot.id] == nil { counts[snapshot.id] = ArchiveSnapshotStats(snapshot) }
+        }
         return snapshots.sorted { a, b in
             if pinned.contains(a.id) != pinned.contains(b.id) { return pinned.contains(a.id) }
-            if self == .newJobs, let first = newCounts[a.id], let second = newCounts[b.id], first != second {
+            if self == .newJobs, let first = counts[a.id]?.new, let second = counts[b.id]?.new, first != second {
                 return first > second
             }
             if self == .recent {
                 let first = positions[a.id] ?? Int.max, second = positions[b.id] ?? Int.max
                 if first != second { return first < second }
             }
-            if self == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
-            if self == .smallest && a.jobs.count != b.jobs.count { return a.jobs.count < b.jobs.count }
+            if (self == .largest || self == .smallest), let first = counts[a.id]?.total, let second = counts[b.id]?.total, first != second {
+                return self == .largest ? first > second : first < second
+            }
             if self == .name {
                 let byName = a.name.localizedStandardCompare(b.name)
                 if byName != .orderedSame { return byName == .orderedAscending }
@@ -668,6 +685,7 @@ private struct SavedSearchArchiveView: View {
     @State private var reviewDestination: UUID?
     @Environment(\.dismiss) private var dismiss
     @State private var snapshots: [SavedSearchSnapshot] = []
+    @State private var snapshotStats: [UUID: ArchiveSnapshotStats] = [:]
     @State private var error = ""
     @State private var removing: SavedSearchSnapshot?
     @State private var renaming: SavedSearchSnapshot?
@@ -689,6 +707,7 @@ private struct SavedSearchArchiveView: View {
     private func archiveSaved(_ newSnapshot: SavedSearchSnapshot) {
         if !snapshots.contains(where: { $0.id == newSnapshot.id }) {
             snapshots.append(newSnapshot)
+            snapshotStats[newSnapshot.id] = ArchiveSnapshotStats(newSnapshot)
         }
         onSave()
     }
@@ -760,13 +779,13 @@ private struct SavedSearchArchiveView: View {
         let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
             if pinnedOnly && !ids.contains(item.id) { return false }
-            if newJobsOnly && !item.containsNewJobs { return false }
+            if newJobsOnly && !(snapshotStats[item.id].map { $0.new > 0 } ?? item.containsNewJobs) { return false }
             if recentlyOpenedOnly && !recentIDs.contains(item.id) { return false }
             if let cutoff, item.savedAt < cutoff { return false }
             if let request { return completedSearch == request && matchingSnapshots.contains(item.id) }
             return terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
-        return order.ordered(matches, pinned: ids, recent: openHistory.ids)
+        return order.ordered(matches, pinned: ids, recent: openHistory.ids, stats: snapshotStats)
     }
     var body: some View {
         NavigationStack {
@@ -843,7 +862,12 @@ private struct SavedSearchArchiveView: View {
                                 if ids.contains(snapshot.id) { Image(systemName: "pin.fill").foregroundStyle(.teal).accessibilityLabel("Pinned") }
                                 Text(snapshot.name).font(.headline)
                             }
-                            Text("\(snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                            let stats = snapshotStats[snapshot.id]
+                            Text("\(stats?.total ?? snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                            if let stats, stats.new > 0 {
+                                Label("\(stats.new) new when saved", systemImage: "sparkles")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
                         }
                     }
                     Menu {
@@ -900,6 +924,7 @@ private struct SavedSearchArchiveView: View {
                         do {
                             try SavedSearchArchive.remove(snapshot, in: directory)
                             snapshots.removeAll { $0.id == snapshot.id }
+                            snapshotStats.removeValue(forKey: snapshot.id)
                             updateOpenHistory { $0.remove(snapshot.id) }
                             if pinned.contains(snapshot.id) { toggle(snapshot.id) }
                         }
@@ -912,9 +937,14 @@ private struct SavedSearchArchiveView: View {
             .task {
                 defer { loading = false }
                 do {
-                    let report = try await Task.detached(priority: .utility) { try SavedSearchArchive.read(directory, skipUnreadable: true) }.value
+                    let (report, stats) = try await Task.detached(priority: .utility) {
+                        let report = try SavedSearchArchive.read(directory, skipUnreadable: true)
+                        let counts = Dictionary(report.snapshots.map { ($0.id, ArchiveSnapshotStats($0)) }, uniquingKeysWith: { first, _ in first })
+                        return (report, counts)
+                    }.value
                     guard !Task.isCancelled else { return }
                     snapshots = report.snapshots
+                    snapshotStats = stats
                     if report.skipped == 0 {
                         let available = Set(report.snapshots.map(\.id))
                         updateOpenHistory { $0.retain(available) }

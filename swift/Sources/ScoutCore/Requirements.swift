@@ -240,12 +240,12 @@ private func squashText(_ s: String, preserveFields: Bool = false) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|retrieved|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|retrieved|closing|source|setup|experience|requirement|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location, hourlypay, application, stateeligibility, requirements
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location, hourlypay, application, stateeligibility, requirements, restrictedremote
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -311,6 +311,7 @@ public struct JobQuery: Sendable {
                     case ("is", "new"): return .new
                     case ("is", "retained"): return .retained
                     case ("is", "nationwide"): return .nationwide
+                    case ("is", "restrictedremote"), ("is", "restricted remote"): return .restrictedremote
                     case ("is", "expired"): return .expired
                     case ("has", "pay"): return .pay
                     case ("has", "deadline"): return .deadline
@@ -394,6 +395,7 @@ public struct JobQuery: Sendable {
                 // proof that the opening is closed or unavailable.
                 case .retained: return job.note.contains(cachedBoardNote)
                 case .nationwide: return isNationwideRemote(job)
+                case .restrictedremote: return hasRestrictedRemoteCoverage(job)
                 case .expired:
                     guard let deadline = job.closes, let now = referenceTime else { return false }
                     return deadline < now
@@ -416,7 +418,7 @@ public struct JobQuery: Sendable {
                 case .hourlypay: return job.payHourly.isFinite && job.payHourly > 0
                 case .stateeligibility: return job.eligibleStateCodes?.contains(where: stateCodes.contains) == true
                 case .requirements:
-                    return [job.reqs.experience, job.reqs.setup, job.reqs.schedule, job.reqs.other, job.skills].contains { labels in
+                    return [job.reqs.experience, job.reqs.setup, job.reqs.schedule, job.reqs.other, job.skills, job.asks].contains { labels in
                         labels.contains { !$0.trimmed.isEmpty }
                     } || (!job.degree.trimmed.isEmpty && job.degree != "Degree not stated")
                 case .application:
@@ -475,6 +477,7 @@ public struct JobQuery: Sendable {
             }
             let hit: Bool
             switch term.field {
+            case "requirement": hit = job.asks.contains { containsChoice(squashText($0)) }
             case "experience": hit = job.reqs.experience.contains { containsChoice(squashText($0)) }
             case "degree":
                 hit = term.choices.contains { choice in

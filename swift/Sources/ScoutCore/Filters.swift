@@ -248,6 +248,13 @@ func isNationwideRemote(_ job: Job) -> Bool {
     return codes.count >= allEligibilityStateCodes.count && Set(codes) == allEligibilityStateCodes
 }
 
+/// Restriction filter excludes unknown legacy coverage and nationwide jobs.
+func hasRestrictedRemoteCoverage(_ job: Job) -> Bool {
+    guard job.workMode == .remote, let codes = job.eligibleStateCodes else { return false }
+    let covered = Set(codes).intersection(allEligibilityStateCodes)
+    return !covered.isEmpty && covered != allEligibilityStateCodes
+}
+
 public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
     guard job.eligibleStateCodes != nil else { return job.scope }
     return matchingSearchScope(job, selected: settings.searchStates) ?? job.scope

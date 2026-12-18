@@ -18,6 +18,13 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
         case .extraFirm: return 1320
         }
     }
+    public var minimumDownwardDistance: Double {
+        switch self {
+        case .off, .deliberate: return 100
+        case .standard: return 32
+        case .extraFirm: return 240
+        }
+    }
     public var feedbackStart: Double {
         switch self {
         case .off, .deliberate: return 90
@@ -106,7 +113,7 @@ public struct PullSearchIntent {
                 return 0
             }
             let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
-            return min(0.95, progress)
+            return min(0.95, progress, downwardDistance / sensitivity.minimumDownwardDistance)
         }
         if vertical < -2 && abs(horizontal) > 4 { cancel(); return 0 }
         // Scrolling into the list first must not turn into a refresh on reversal.
@@ -131,13 +138,13 @@ public struct PullSearchIntent {
         distance = min(sensitivity.threshold, max(0, distance + movement))
         // An idle event after a fast flick cannot arm the gesture. Only further
         // purposeful downward movement can arm it after the duration requirement.
-        if distance < sensitivity.threshold || downwardDistance < 32 { armed = false }
+        if distance < sensitivity.threshold || downwardDistance < sensitivity.minimumDownwardDistance { armed = false }
         else if vertical > 2 {
-            armed = downwardDistance >= 32 && samples >= sensitivity.minimumSamples
+            armed = downwardDistance >= sensitivity.minimumDownwardDistance && samples >= sensitivity.minimumSamples
                 && timestamp - (firstMovement ?? timestamp) >= sensitivity.minimumDuration
         }
         let progress = max(0, (distance - sensitivity.feedbackStart) / (sensitivity.threshold - sensitivity.feedbackStart))
-        return armed ? 1 : min(0.95, progress)
+        return armed ? 1 : min(0.95, progress, downwardDistance / sensitivity.minimumDownwardDistance)
     }
 
     public mutating func release(timestamp: Double? = nil) -> Bool {

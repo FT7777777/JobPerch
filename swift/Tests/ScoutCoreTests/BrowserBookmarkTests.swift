@@ -2,6 +2,13 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserBookmarkTests: XCTestCase {
+    func testSuggestionUsesCanonicalPinnedNameRatherThanLegacyDuplicate() {
+        let ordinary = BrowserBookmark(url: "https://example.com/jobs", name: "Old name")
+        let pinned = BrowserBookmark(url: ordinary.url, name: "New name", pinned: true)
+        XCTAssertTrue(browserAddressSuggestions(query: "old name", bookmarks: [ordinary, pinned], history: []).isEmpty)
+        XCTAssertEqual(browserAddressSuggestions(query: "new name", bookmarks: [ordinary, pinned], history: []).first?.title, pinned.name)
+    }
+
     func testUpdatesAndEditsPreservePinnedWinnerAndDiscardUnsafeDuplicates() throws {
         let ordinary = BrowserBookmark(url: "https://example.com/jobs", name: "Ordinary")
         let pinned = BrowserBookmark(url: ordinary.url, name: "Pinned", pinned: true)

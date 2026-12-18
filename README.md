@@ -26,7 +26,7 @@
 
 **Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
 
-**Latest refinements:** Find jobs with recorded state coverage or captured requirements using the new result shortcuts; sort archives by jobs marked new when saved; pinned browser bookmarks survive duplicate cleanup; earn the Archive Expert achievement. Shared features apply to Mac, iPhone and iPad builds. Recorded eligibility is not a guarantee of hiring eligibility.
+**Latest refinements:** Filter captured requirements with `requirement:zendesk` and review remote jobs with limited recorded state coverage. Saved searches display distinct job counts and historical new-job counts, with faster sorting. Browser suggestions use the saved pinned name, and Achievements offers With shortcuts. Mac Deliberate and Extra firm pull-to-search require a deeper downward drag; mobile confirmation remains native.
 
 ## Get JobPerch
 

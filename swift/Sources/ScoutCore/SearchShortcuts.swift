@@ -77,7 +77,8 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired"),
         .init(label: "Hourly pay estimate and application link", icon: "dollarsign.circle", query: "has:hourlypay has:application -is:expired"),
         .init(label: "Remote with recorded state coverage", icon: "map", query: "mode:remote has:stateeligibility -is:expired"),
-        .init(label: "Requirements and pay available", icon: "checklist", query: "has:requirements has:pay -is:expired")
+        .init(label: "Requirements and pay available", icon: "checklist", query: "has:requirements has:pay -is:expired"),
+        .init(label: "Remote with limited state coverage", icon: "map.fill", query: "is:restrictedremote -is:expired")
     ]
 }
 

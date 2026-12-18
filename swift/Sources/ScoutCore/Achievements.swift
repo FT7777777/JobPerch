@@ -631,6 +631,7 @@ public extension Achievement {
         let routes: [(PerchPage, [String])] = [
             (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
                      "searcharchive-", "comparisonexport-", "quickarchivereview-", "archiveinsight-"]),
+            (.saved, ["saved-", "routine-shortlist-", "path-plan-"]),
             (.check, ["checks-", "caught-", "routine-check-", "carefulresearch-"]),
             (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
         ]
@@ -660,7 +661,7 @@ public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement
 
 /// The same display filters and ordering are used by the desktop and mobile badge lists.
 public enum AchievementListMode: String, CaseIterable, Sendable {
-    case all = "All", next = "Next up", quickWins = "Quick wins", starter = "Starter goals", oneAway = "One away", started = "In progress", notStarted = "Not started", locked = "Not yet", earned = "Earned", recent = "Recently earned"
+    case all = "All", next = "Next up", quickWins = "Quick wins", starter = "Starter goals", oneAway = "One away", started = "In progress", notStarted = "Not started", actionable = "With shortcuts", locked = "Not yet", earned = "Earned", recent = "Recently earned"
 
     public func badges(in matches: [Achievement]) -> [Achievement] {
         switch self {
@@ -684,6 +685,7 @@ public enum AchievementListMode: String, CaseIterable, Sendable {
             if a.goal != b.goal { return a.goal < b.goal }
             return a.id < b.id
         }
+        case .actionable: return matches.filter { $0.goalActionPage != nil }.sorted(by: milestonePrecedes)
         case .locked: return matches.filter { $0.unlocked == nil }
         case .earned, .recent:
             let earned = matches.compactMap { badge in badge.unlocked.map { ($0, badge) } }.sorted {

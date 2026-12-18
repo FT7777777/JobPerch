@@ -2,6 +2,35 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testScopedPostingRequirementsAndRestrictedRemoteCoverage() {
+        var job = Job(id: "one", title: "Support", company: "Acme")
+        job.workMode = .remote
+        job.degree = "Degree not stated"
+        job.asks = ["Three years customer support", "Zendesk familiarity"]
+        func matches(_ query: String) -> Bool {
+            JobQuery(query).matches(job) { XCTFail("Unexpected description scan"); return "" }
+        }
+        XCTAssertTrue(matches("requirement:zendesk has:requirements"))
+        XCTAssertFalse(matches("requirement:excel"))
+        XCTAssertFalse(matches("is:restrictedremote"))
+        job.eligibleStateCodes = ["GA", "FL"]
+        XCTAssertTrue(matches("is:restrictedremote requirement:zendesk"))
+        job.workMode = .hybrid
+        XCTAssertFalse(matches("is:restrictedremote"))
+        XCTAssertTrue(canRefineJobQuery("requirement:zendesk", from: "requirement:zen"))
+    }
+
+    func testArchiveStatsCountUniqueJobsAndPinnedSorting() {
+        var job = Job(id: "one", title: "Support", company: "Acme")
+        job.isNew = true
+        let repeated = SavedSearchSnapshot(name: "Duplicates", jobs: [job, job, job])
+        let larger = SavedSearchSnapshot(name: "Larger", jobs: [job, Job(id: "two", title: "Agent", company: "Acme")])
+        let stats = ArchiveSnapshotStats(repeated)
+        XCTAssertEqual(stats.total, 1)
+        XCTAssertEqual(stats.new, 1)
+        XCTAssertEqual(ArchiveSnapshotOrder.largest.ordered([repeated, larger], pinned: [], stats: [repeated.id: stats]).map(\.id), [larger.id, repeated.id])
+    }
+
     func testRecordedStateCoverageAndRequirementsFlags() {
         var job = Job(id: "test", title: "Support", company: "Acme")
         job.degree = "Degree not stated"
@@ -143,7 +172,7 @@ final class SharedRefinementsTests: XCTestCase {
         let job = Job(id: "one", title: "Support", company: "Example")
         let a = SavedSearchSnapshot(name: "A support", jobs: [job])
         let b = SavedSearchSnapshot(name: "B claims", jobs: [])
-        let c = SavedSearchSnapshot(name: "C billing", jobs: [job, job])
+        let c = SavedSearchSnapshot(name: "C billing", jobs: [job, Job(id: "two", title: "Billing", company: "Example")])
         XCTAssertEqual(ArchiveSnapshotOrder.name.ordered([c, b, a], pinned: [c.id]).map(\.id), [c.id, a.id, b.id])
         XCTAssertEqual(ArchiveSnapshotOrder.smallest.ordered([c, a, b], pinned: []).map(\.id), [b.id, a.id, c.id])
         XCTAssertEqual(ArchiveSnapshotOrder.recent.ordered([c, a, b], pinned: [c.id], recent: [b.id, a.id, b.id]).map(\.id), [c.id, b.id, a.id])

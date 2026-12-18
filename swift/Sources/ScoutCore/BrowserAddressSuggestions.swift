@@ -21,8 +21,8 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     let phrase = terms.joined(separator: " ")
     // Parse and fold each eligible address once. Include decoded path
     // components in relevance, so a matching career-page path can rank first.
-    func relevance(_ address: String, title: String?) -> Int? {
-        guard let url = URL(string: address), browserHistoryAddress(url) == address else { return nil }
+    func relevance(_ address: String, title: String?, validated: Bool = false) -> Int? {
+        guard let url = URL(string: address), validated || browserHistoryAddress(url) == address else { return nil }
         let full = normalized(address.removingPercentEncoding ?? address)
         let name = normalized(title ?? (url.host ?? address))
         guard terms.allSatisfy({ full.contains($0) || name.contains($0) }) else { return nil }
@@ -41,8 +41,9 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         guard result.count < limit, seen.insert(address).inserted else { return }
         result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
     }
-    let rankedBookmarks = bookmarks.enumerated().compactMap { entry -> (index: Int, item: BrowserBookmark, rank: Int)? in
-        guard let rank = relevance(entry.element.url, title: entry.element.name) else { return nil }
+    // Use the canonical pinned winner even if a discarded legacy title matches.
+    let rankedBookmarks = openableBrowserBookmarks(bookmarks).enumerated().compactMap { entry -> (index: Int, item: BrowserBookmark, rank: Int)? in
+        guard let rank = relevance(entry.element.url, title: entry.element.name, validated: true) else { return nil }
         return (entry.offset, entry.element, rank)
     }.sorted {
         if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }

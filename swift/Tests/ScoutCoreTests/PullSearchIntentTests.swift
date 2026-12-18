@@ -146,6 +146,9 @@ final class PullSearchIntentTests: XCTestCase {
             var pull = PullSearchIntent()
             pull.begin(atTop: true, timestamp: 0)
             for i in 1...6 { _ = pull.update(vertical: 12, horizontal: horizontal, timestamp: Double(i) * 0.1) }
+            XCTAssertFalse(pull.release())
+            pull.begin(atTop: true, timestamp: 0)
+            for i in 1...9 { _ = pull.update(vertical: 12, horizontal: horizontal, timestamp: Double(i) * 0.1) }
             XCTAssertTrue(pull.release())
         }
         var pull = PullSearchIntent()
@@ -175,7 +178,7 @@ final class PullSearchIntentTests: XCTestCase {
             _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.20)
             _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.30)
             _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.40)
-            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.50)
+            _ = pull.update(vertical: 40, horizontal: 90 * direction, timestamp: 0.50)
             XCTAssertTrue(pull.release())
         }
         var pull = PullSearchIntent()

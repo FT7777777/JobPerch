@@ -66,8 +66,8 @@ final class ShortcutTests: XCTestCase {
         j.reqs.setup = ["Equipment provided"]
         j.reqs.benefits = ["Health insurance"]
         let items = ResultShortcut.examples
-        XCTAssertEqual(Set(items.map(\.id)).count, 21)
-        XCTAssertEqual(items.count, 21)
+        XCTAssertEqual(Set(items.map(\.id)).count, 22)
+        XCTAssertEqual(items.count, 22)
         for item in items {
             let query = JobQuery(item.query, now: now)
             XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)

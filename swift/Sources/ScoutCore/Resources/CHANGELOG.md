@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.156 — Dec 18, 2026
+- Search the posting's captured requirements directly with `requirement:zendesk` or a quoted phrase. Include captured requirement sentences in `has:requirements`; use `is:restrictedremote` for recorded limited remote state coverage, not unknown legacy coverage. Add a result shortcut. Eligibility estimates still need employer confirmation.
+- Prepare unique-job and historical-new counts off the UI thread when loading saved searches. Use cached counts to sort and filter, show new-when-saved counts on archive rows, and count duplicate legacy listing IDs once while preserving the stored archive.
+- Use the canonical pinned bookmark name in local address suggestions, ignoring stale duplicate labels.
+- Add With shortcuts in Achievements and routes to Saved for shortlist badges.
+- Require more actual downward movement on Mac pull-to-search (100 accumulated points for Deliberate, 240 for Extra firm) even on diagonal pulls; the Standard setting and mobile confirmation flows are unchanged.
+
 ## 2.5.155 — Dec 18, 2026
 - Add `has:stateeligibility` for recorded US state coverage and `has:requirements` for captured skills, education, experience, schedule or setup requirements, plus two result shortcuts. Recorded coverage is not independent verification of employer eligibility.
 - Build autocomplete suggestions without temporary arrays of job titles and employers; skip repeated labels before accent/case normalization.
