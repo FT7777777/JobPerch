@@ -1,0 +1,40 @@
+name: Portable shared skill search tests
+on:
+  push:
+    branches: [checks/shared-skill-language]
+    paths: ['.github/workflows/check-shared-skill-language.yml']
+permissions:
+  contents: read
+jobs:
+  skills-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5a2a1c53e163b7386a546342af2f9490240e17c3
+          persist-credentials: false
+      - name: Parse search and matching call sites and test exact skill extraction
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "5a2a1c53e163b7386a546342af2f9490240e17c3"
+          swiftc -frontend -parse swift/Sources/ScoutCore/{Requirements,ListPerformance,ResumeMatch}.swift swift/Tests/ScoutCoreTests/SharedSkillSearchTests.swift
+          dir="$(mktemp -d)"
+          mkdir -p "$dir/Sources/ScoutCore" "$dir/Tests/ScoutCoreTests"
+          cp swift/Sources/ScoutCore/{Rx,Skills,JobSkillVocabulary}.swift "$dir/Sources/ScoutCore/"
+          cp swift/Tests/ScoutCoreTests/JobSkillVocabularyTests.swift "$dir/Tests/ScoutCoreTests/"
+          cat > "$dir/Package.swift" <<'SWIFT'
+          // swift-tools-version: 6.0
+          import PackageDescription
+          let package = Package(
+              name: "PortableSharedSkills",
+              targets: [
+                  .target(name: "ScoutCore"),
+                  .testTarget(name: "ScoutCoreTests", dependencies: ["ScoutCore"])
+              ],
+              swiftLanguageModes: [.v5]
+          )
+          SWIFT
+          swift test --package-path "$dir" --jobs 2
