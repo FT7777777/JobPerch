@@ -44,6 +44,40 @@ struct SearchLogoBounce {
         return min(x, spanX - x) <= tolerance && min(y, spanY - y) <= tolerance
     }
 
+    /// Choose an integer number of reflected spans so both independent axes
+    /// arrive at an actual corner at the same time. The modest sinusoidal
+    /// easing changes speed without changing the exact endpoints.
+    static func cornerAxis(elapsed: Double, span: Double, initialPhase: Double,
+                           firstHit: Double, interval: Double, preferredSpeed: Double,
+                           wobble: Double) -> (position: Double, hits: Int) {
+        guard elapsed.isFinite, elapsed >= 0, span.isFinite, span > 0,
+              firstHit.isFinite, firstHit > 0, interval.isFinite, interval > 0,
+              preferredSpeed.isFinite, preferredSpeed > 0, initialPhase.isFinite, wobble.isFinite else { return (0, 0) }
+        let phase = min(0.95, max(0.05, initialPhase))
+        let firstSegments = max(1, (phase + preferredSpeed * firstHit / span).rounded())
+        let laterSegments = max(1, (preferredSpeed * interval / span).rounded())
+        let easing = min(0.12, max(-0.12, wobble))
+        func eased(_ fraction: Double) -> Double {
+            fraction + easing * sin(2 * .pi * fraction)
+        }
+        if elapsed < firstHit {
+            let distance = span * (phase + (firstSegments - phase) * eased(elapsed / firstHit))
+            return axis(distance: distance, span: span)
+        }
+        let cycles = (elapsed - firstHit) / interval
+        let whole = floor(cycles)
+        let fraction = cycles - whole
+        let distance = span * (firstSegments + laterSegments * (whole + eased(fraction)))
+        return axis(distance: distance, span: span)
+    }
+
+    static func recentlyHitCorner(elapsed: Double, firstHit: Double, interval: Double,
+                                  spanX: Double, spanY: Double) -> Bool {
+        guard elapsed.isFinite, firstHit.isFinite, interval.isFinite,
+              firstHit > 0, interval > 2, elapsed >= firstHit, spanX > 10, spanY > 10 else { return false }
+        return (elapsed - firstHit).truncatingRemainder(dividingBy: interval) < 2
+    }
+
     static func axis(distance: Double, span: Double) -> (position: Double, hits: Int) {
         guard span > 0, span.isFinite, distance.isFinite, distance >= 0 else { return (0, 0) }
         let segments = floor(distance / span)
@@ -89,11 +123,21 @@ public struct SearchWaitingView: View {
                         let elapsed = max(0, context.date.timeIntervalSince(started))
                         let vx = 95 + random(1) * 60
                         let vy = 75 + random(2) * 65
-                        let dx = elapsed * vx + 32 * sin(elapsed * 1.4 + random(5) * 6.28) - 32 * sin(random(5) * 6.28)
-                        let dy = elapsed * vy + 25 * sin(elapsed * 1.8 + random(6) * 6.28) - 25 * sin(random(6) * 6.28)
-                        let x = SearchLogoBounce.axis(distance: (width - logoWidth) * random(3) + dx, span: width - logoWidth)
-                        let y = SearchLogoBounce.axis(distance: (height - logoHeight) * random(4) + dy, span: height - logoHeight)
-                        let corner = SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: width - logoWidth, spanY: height - logoHeight)
+                        // A real corner after 3–5 seconds, then every 5–8 seconds
+                        // while the search is still running. Independent speeds,
+                        // phases, wall counts and easing keep the travel varied.
+                        let firstHit = 3 + random(7) * 2
+                        let interval = 5 + random(8) * 3
+                        let spanX = max(0, width - logoWidth)
+                        let spanY = max(0, height - logoHeight)
+                        let x = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanX,
+                            initialPhase: random(3), firstHit: firstHit, interval: interval,
+                            preferredSpeed: vx, wobble: 0.04 + random(5) * 0.06)
+                        let y = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanY,
+                            initialPhase: random(4), firstHit: firstHit, interval: interval,
+                            preferredSpeed: vy, wobble: -0.04 - random(6) * 0.06)
+                        let celebrate = SearchLogoBounce.recentlyHitCorner(elapsed: elapsed,
+                            firstHit: firstHit, interval: interval, spanX: spanX, spanY: spanY)
                         let hits = x.hits + y.hits
                         // Alternate palette halves to guarantee a color change on single-edge hits.
                         let colorIndex = Int(random(UInt64(hits) + 10) * 12) + (hits % 2) * 12
@@ -105,23 +149,33 @@ public struct SearchWaitingView: View {
                             .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
                             .shadow(color: colors[colorIndex].opacity(0.25 * compression), radius: 6 * compression)
                             .position(x: logoWidth / 2 + x.position, y: logoHeight / 2 + y.position)
-                            .onChange(of: corner) { _, hit in
-                                if hit { cornerCelebrated = true }
+                            .onChange(of: celebrate, initial: true) { _, hit in
+                                cornerCelebrated = hit
                             }
                     }
                 }
             }
             .clipped()
             .accessibilityHidden(true)
-            VStack(spacing: 5) {
-                if cornerCelebrated && !reduceMotion {
-                    Label("Congrats, you finally did it!", systemImage: "sparkles")
-                        .font(.headline).foregroundStyle(.teal)
+            // Replace, rather than insert, the status lines during a celebration
+            // so the logo's available travel area does not suddenly shrink.
+            ZStack {
+                VStack(spacing: 5) {
+                    Text("Finding your next opportunity").font(.headline)
+                    Text("Your results will appear when the search is complete.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
-                Text("Finding your next opportunity").font(.headline)
-                Text("Your results will appear when the search is complete.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                .opacity(cornerCelebrated && !reduceMotion ? 0 : 1)
+                .accessibilityHidden(cornerCelebrated && !reduceMotion)
+                VStack(spacing: 5) {
+                    Label("You hit a corner!", systemImage: "sparkles")
+                        .font(.headline).foregroundStyle(.teal)
+                    Text("Congrats, you finally did it!").font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .opacity(cornerCelebrated && !reduceMotion ? 1 : 0)
+                .accessibilityHidden(!cornerCelebrated || reduceMotion)
             }
         }
         .padding(16)

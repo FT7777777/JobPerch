@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.132 — Dec 17, 2026
+- Coordinate the shared bouncing logo to hit a real corner after about 3–5 seconds and every 5–8 seconds thereafter, with varied starting positions and speed.
+- Show “You hit a corner!” and “Congrats, you finally did it!” for two seconds without resizing the travel area or changing search progress.
+- Add deterministic corner and boundary regression tests for compact and wide layouts. Native validation pending.
+
 ## 2.5.131 — Dec 17, 2026
 - Expand to 50 grouped search presets across all platforms; add role-first source queries for focused searches and avoid classifying inbound/outbound logistics jobs as call-center jobs.
 - Fix the nested Mac search-filter popover sizing; expose advanced search options and move display-only degree and rating filters to the list tab.
