@@ -208,6 +208,30 @@ extension PerchParityTests {
         XCTAssertFalse(text.contains("Unchanged role"))
     }
 
+    func testComparisonTracksRequirementsAndIgnoresReorderedLabels() {
+        var before = Job(id: "1", title: "Support", company: "Example")
+        before.skills = ["Phone", "Email"]
+        before.eligibleStateCodes = ["GA", "FL"]
+        before.reqs.benefits = ["401(k)"]
+        var after = before
+        after.skills = ["email", "Phone", "Phone"]
+        after.eligibleStateCodes = ["FL", "GA"]
+        let baseline = SavedSearchSnapshot(name: "Before", jobs: [before])
+        XCTAssertEqual(SavedSearchSnapshot(name: "After", jobs: [after]).comparisonCounts(since: baseline).updated, 0)
+        XCTAssertTrue(SavedSearchSnapshot.differences(from: before, to: after).isEmpty)
+        after.reqs.benefits.append("Health insurance")
+        after.reqs.experience = ["Entry level"]
+        after.eligibleStateCodes = ["GA"]
+        let snapshot = SavedSearchSnapshot(name: "After", jobs: [after])
+        XCTAssertEqual(snapshot.comparisonCounts(since: baseline).updated, 1)
+        XCTAssertEqual(snapshot.compare(.updated, since: baseline).map(\.id), ["1"])
+        let changes = SavedSearchSnapshot.differences(from: before, to: after)
+        XCTAssertEqual(changes.count, 3)
+        XCTAssertTrue(changes.contains { $0.hasPrefix("Benefits ·") })
+        XCTAssertTrue(changes.contains { $0.hasPrefix("Experience ·") })
+        XCTAssertTrue(changes.contains { $0.hasPrefix("Eligible states ·") })
+    }
+
     func testLastOpenedSnapshotResolvesByIdentityAndIgnoresStaleIDs() {
         var original = SavedSearchSnapshot(name: "Original", jobs: [])
         let other = SavedSearchSnapshot(name: "Renamed", jobs: [])

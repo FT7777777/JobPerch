@@ -34,7 +34,7 @@ On iPhone and iPad, **Recently opened** shortcuts and **Pin next goal** work the
 
 Use **Browser Actions → Enter focus mode** for more page space, then **Show browser controls** to restore the toolbar without leaving the page. **Pin this search** is available in a saved search’s detail view; supported pinned goals can open the corresponding JobPerch page.
 
-The same new structured search flags (`has:experience`, `has:direct`, `is:entrylevel`), **Quick wins** achievement mode, archive name/size sorting and recently opened filter, and domain-only browser copy are shared across Mac, iPhone and iPad. Device testing remains necessary.
+The same new structured search flags (`has:experience`, `has:direct`, `is:entrylevel`), **Quick wins** achievement mode, archive name/size sorting and recently opened filter, and domain-only browser copy are shared across Mac, iPhone and iPad. Saved-search comparisons now include changed requirements, skills, benefits and state eligibility, ignoring reordered labels. Native mobile pull-to-refresh retains confirmation in deliberate modes; the firmer custom distance threshold applies to Mac. Device testing remains necessary.
 
 ## Device checks before distribution
 

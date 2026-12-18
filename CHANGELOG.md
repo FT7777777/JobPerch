@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.148 — Dec 18, 2026
+- Make Mac pull-to-search more deliberate: the default distance is 62.5% higher and requires sustained movement. Standard and Extra firm also require a longer pull. Search starts only on release; the manual search button is unchanged.
+- Saved-search comparisons now report meaningful changes to eligible states, education, experience, schedule, equipment, benefits, requirements and skills across all three platforms. Reordered or duplicate labels alone do not count as changes.
+- iPhone and iPad retain native pull-to-refresh with confirmation for the deliberate modes.
+
 ## 2.5.147 — Dec 18, 2026
 - Reuse result-filter selections when only outer whitespace changes. Add `has:experience`, `has:direct`, and `is:entrylevel` search flags; entirely unknown negated flag or work-mode groups no longer silently match every listing. Recognized alternatives remain supported.
 - Filter matching, safe browser suggestions before ranking; match accented bookmark names without needing to type the accents. Copy only the current domain from Website and privacy on Mac, iPhone and iPad.
