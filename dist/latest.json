@@ -1,7 +1,7 @@
 {
- "version": "2.5.130",
- "notes": "Recognize explicit split-day hybrid schedules and avoid unnecessary work-arrangement regular expression checks. Sort saved search archives by age or result count, match names without accents and keep pinned entries first. Add privacy-conscious mobile browser diagnostics and prioritize achievement name matches on all platforms; clear empty mobile badge filters. Add work-mode regression tests and update documentation. Native validation pending.",
+ "version": "2.5.131",
+ "notes": "Expand to 50 grouped search presets across all platforms; add role-first source queries for focused searches and avoid classifying inbound/outbound logistics jobs as call-center jobs. Fix the nested Mac search-filter popover sizing; expose advanced search options and move display-only degree and rating filters to the list tab. Celebrate a bouncing logo corner hit with “Congrats, you finally did it!” without altering search progress. Add regression tests and refresh documentation. Native validation pending.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "47bc8d8c52ebac02e0579818a8a86ce216f6c349f395faea271a40cf94387499",
+ "sha256": "87bea2f7280736cd37b4872bd2d4a123c70449c17c0d259b2c520c64d49519d3",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
