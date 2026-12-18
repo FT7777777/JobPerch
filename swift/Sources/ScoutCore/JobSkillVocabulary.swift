@@ -27,6 +27,8 @@ enum JobSkillVocabulary {
         case "fraud investigation": return "fraud investigations"
         case "payment dispute", "card dispute", "card disputes": return "payment disputes"
         case "fnol": return "first notice of loss"
+        case "10key", "10 key", "ten key", "ten-key": return "10-key"
+        case "icd10", "icd 10": return "icd-10"
         default: return key
         }
     }

@@ -98,7 +98,7 @@ let skillDefs: [(name: String, re: Rx)] = [
     ("Order processing", Rx(#"(?i)\b(order processing|order entry|order management)\b"#)),
     ("Data validation", Rx(#"(?i)\b(data validation|data verification|data quality)\b"#)),
     ("Know your customer", Rx(#"(?i)\b(?:kyc|know[- ]your[- ]customer)\b"#)),
-    ("Anti-money laundering", Rx(#"(?i)\b(?:aml|anti[- ]?money laundering)\b"#)),
+    ("Anti-money laundering", Rx(#"(?i)\banti[- ]?money laundering\b|\baml\b[^.;\n]{0,45}\b(?:kyc|sanctions|compliance|monitoring|banking)\b|\b(?:kyc|sanctions|compliance|monitoring|banking)\b[^.;\n]{0,45}\baml\b"#, anyOf: ["aml", "laundering"])),
     ("Fraud investigations", Rx(#"(?i)\bfraud investigations?\b"#)),
     ("Payment disputes", Rx(#"(?i)\b(?:card|payment) disputes?\b"#)),
     ("Chargebacks", Rx(#"(?i)\bchargebacks?\b"#)),
