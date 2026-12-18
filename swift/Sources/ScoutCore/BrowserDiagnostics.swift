@@ -42,6 +42,23 @@ public func browserNavigationFailure(_ error: Error) -> BrowserNavigationFailure
     return BrowserNavigationFailure(message: message, code: "\(network ? "Network error" : "Web page error") \(ns.code)")
 }
 
+private func browserDiagnosticFailureLabel(_ value: String?) -> String {
+    guard let value else { return "None recorded" }
+    if value == "Web content process stopped" || value == "Unsupported response" { return value }
+    for prefix in ["Network error ", "Web page error "] where value.hasPrefix(prefix) {
+        let number = String(value.dropFirst(prefix.count))
+        if let code = Int(number), String(code) == number { return prefix + String(code) }
+    }
+    return "Unavailable"
+}
+
+/// Attribute a failed navigation to its eligible destination, not the page still on screen.
+public func browserDiagnosticHost(current: URL?, failed: URL?) -> String? {
+    if let failed, applicationBrowserURLAllowed(failed) { return failed.host }
+    if let current, applicationBrowserURLAllowed(current) { return current.host }
+    return nil
+}
+
 /// This report deliberately excludes complete addresses, query parameters,
 /// page titles, form contents, website storage and browsing history.
 public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: String?,
@@ -50,11 +67,12 @@ public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: S
     if let host, let normalized = browserUploadOriginHost(scheme: "https", host: host, port: 443) {
         safeHost = normalized
     } else { safeHost = "Unavailable" }
+    let httpStatus = status.flatMap { (100...599).contains($0) ? String($0) : nil }
     return [
         "JobPerch browser \(AppInfo.version)",
         "Website host: \(safeHost)",
-        "HTTP status: " + (status.map { String($0) } ?? "Unavailable"),
-        "Failure: " + (failureCode ?? "None recorded"),
+        "HTTP status: " + (httpStatus ?? "Unavailable"),
+        "Failure: " + browserDiagnosticFailureLabel(failureCode),
         "Session: " + (privateSession ? "Private" : "Remembered"),
         "Tracker protection: " + (trackerProtection ? "On" : "Off")
     ].joined(separator: "\n")

@@ -83,3 +83,5 @@ JobPerch flags requests to deposit a check and forward the surplus, including on
 Scoped skill searches recognize equivalent wording, such as `skill:kyc`, `skill:aml`, or `skill:"contact centre"`. Résumé matching uses the same labels for customer support, financial operations, and common tools, without treating distinct skills like payment disputes and chargebacks as interchangeable. Refresh your résumé profile to pick up newly recognized skills.
 
 Open **Settings → Updates → What's New** to browse or search the full bundled release history through your installed version. Release notes work offline.
+
+Copied browser diagnostics report a permitted hostname, valid HTTP status, known error label or code, and browser protection settings. Raw errors and full URLs are not included. Private iPhone/iPad diagnostic copies stay on-device and expire after two minutes.

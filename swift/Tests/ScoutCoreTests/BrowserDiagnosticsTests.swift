@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import ScoutCore
 
@@ -21,6 +22,33 @@ final class BrowserDiagnosticsTests: XCTestCase {
         XCTAssertNotNil(browserNavigationFailure(NSError(domain: "PrivateDomain", code: NSURLErrorCancelled, userInfo: info)))
         let cert = NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateHasUnknownRoot, userInfo: info)
         XCTAssertTrue(browserNavigationFailure(cert)?.message.contains("Do not enter personal information") == true)
+    }
+
+    func testReportAllowsOnlyKnownFailureLabelsAndValidHTTPStatuses() {
+        let report = browserDiagnosticSummary(host: "work.example.com", status: -1001,
+                                              failureCode: "Network error -1001", privateSession: true, trackerProtection: true)
+        XCTAssertTrue(report.contains("HTTP status: Unavailable"))
+        XCTAssertTrue(report.contains("Failure: Network error -1001"))
+        for value in ["Unsupported response", "Web content process stopped", "Web page error 101"] {
+            let valid = browserDiagnosticSummary(host: nil, status: 503, failureCode: value,
+                                                  privateSession: false, trackerProtection: false)
+            XCTAssertTrue(valid.contains("HTTP status: 503"))
+            XCTAssertTrue(valid.contains("Failure: " + value))
+        }
+        let unsafe = browserDiagnosticSummary(host: nil, status: 700,
+                                              failureCode: "Network error -1001 https://example.org/?token=hidden",
+                                              privateSession: true, trackerProtection: false)
+        XCTAssertTrue(unsafe.contains("Failure: Unavailable"))
+        XCTAssertTrue(unsafe.contains("HTTP status: Unavailable"))
+        XCTAssertFalse(unsafe.contains("token"))
+    }
+
+    func testReportsFailedSiteWithoutFallingBackToUnsafeDestination() {
+        let current = URL(string: "https://jobs.example.com/listing")
+        let failed = URL(string: "https://careers.example.org/apply?private=token")
+        XCTAssertEqual(browserDiagnosticHost(current: current, failed: failed), "careers.example.org")
+        XCTAssertEqual(browserDiagnosticHost(current: current, failed: URL(string: "http://blocked.example.org")), "jobs.example.com")
+        XCTAssertNil(browserDiagnosticHost(current: nil, failed: URL(string: "https://127.0.0.1")))
     }
 
     func testSummaryDoesNotIncludeUnsafeHost() {
