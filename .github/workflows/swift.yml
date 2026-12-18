@@ -77,7 +77,13 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
           binary="${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout"
-          xcrun lipo "$binary" -verify_arch arm64 x86_64
+          slices="$(xcrun lipo -archs "$binary")"
+          for required in arm64 x86_64; do
+            case " $slices " in
+              *" $required "*) ;;
+              *) echo "::error::Missing required architecture $required (found: $slices)"; exit 1 ;;
+            esac
+          done
           "$binary" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
@@ -144,7 +150,13 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/wfh-update-check"
           ditto -x -k dist/WFHScout.zip "${RUNNER_TEMP}/wfh-update-check"
           binary="${RUNNER_TEMP}/wfh-update-check/JobPerch.app/Contents/MacOS/WFHScout"
-          xcrun lipo "$binary" -verify_arch arm64 x86_64
+          slices="$(xcrun lipo -archs "$binary")"
+          for required in arm64 x86_64; do
+            case " $slices " in
+              *" $required "*) ;;
+              *) echo "::error::Missing required architecture $required (found: $slices)"; exit 1 ;;
+            esac
+          done
           "$binary" --self-test
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'
