@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.146",
+ "notes": "Address a remaining Mac Apply crash by isolating the browser and sign-in windows from SwiftUI window sizing, keeping toolbar controls compact during resizing, and reducing redundant browser state changes. Extend the browser smoke test to resize a visible application window and render a local HTML fixture without using real account data.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "278412c0c33ed97844ecbbeb692a322bbf0b886bb92cd54072d9fe0ce35f31c8",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
