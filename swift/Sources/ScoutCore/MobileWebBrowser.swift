@@ -197,6 +197,8 @@ struct MobileWebBrowser: View {
     @State private var addressError = ""
     @State private var pendingPageReset: PageReset?
     @State private var confirmPageReset = false
+    @State private var pendingAddressCopy: String?
+    @State private var confirmAddressCopy = false
 
     private enum PageReset: Equatable {
         case reload, withoutCache, original
@@ -279,9 +281,18 @@ struct MobileWebBrowser: View {
                     status: session.httpStatus, failureCode: session.failureCode,
                     privateSession: temporary, trackerProtection: blockTrackers)
             }
+            if let plan = browserExactAddressCopyPlan(session.current) {
+                Button("Copy full page address", systemImage: "link") {
+                    if plan.requiresConfirmation {
+                        pendingAddressCopy = plan.address
+                        confirmAddressCopy = true
+                    } else { copyLocalAddress(plan.address) }
+                }
+            }
             if let address = browserHistoryAddress(session.current) {
                 Button("Copy link without parameters", systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = address
+                    if temporary { copyLocalAddress(address) }
+                    else { UIPasteboard.general.string = address }
                 }
             }
             if !temporary {
@@ -303,6 +314,11 @@ struct MobileWebBrowser: View {
                 }
             }
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
+    }
+
+    private func copyLocalAddress(_ address: String) {
+        UIPasteboard.general.setItems([["public.utf8-plain-text": address]],
+                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
     }
 
     private func performReset(_ reset: PageReset) {
@@ -659,6 +675,15 @@ struct MobileWebBrowser: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Unsaved information on the current webpage may be lost.")
+        }
+        .confirmationDialog("Copy the full page address?", isPresented: $confirmAddressCopy) {
+            Button("Copy full address") {
+                if let pendingAddressCopy { copyLocalAddress(pendingAddressCopy) }
+                pendingAddressCopy = nil
+            }
+            Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
+        } message: {
+            Text("The address may contain private information. It stays on this device’s clipboard for up to two minutes.")
         }
         .interactiveDismissDisabled()
     }

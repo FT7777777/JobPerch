@@ -207,4 +207,15 @@ extension PerchParityTests {
         XCTAssertFalse(text.contains("private-test-link"))
         XCTAssertFalse(text.contains("Unchanged role"))
     }
+
+    func testLastOpenedSnapshotResolvesByIdentityAndIgnoresStaleIDs() {
+        var original = SavedSearchSnapshot(name: "Original", jobs: [])
+        let other = SavedSearchSnapshot(name: "Renamed", jobs: [])
+        let storedID = original.id.uuidString
+        original.name = "Renamed"
+
+        XCTAssertEqual(SavedSearchArchive.lastOpened(storedID.lowercased(), in: [other, original])?.id, original.id)
+        XCTAssertNil(SavedSearchArchive.lastOpened(storedID, in: [other]))
+        XCTAssertNil(SavedSearchArchive.lastOpened("not a uuid", in: [other, original]))
+    }
 }

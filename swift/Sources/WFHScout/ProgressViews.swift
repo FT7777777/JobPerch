@@ -287,6 +287,13 @@ struct AchievementsView: View {
                             }.buttonStyle(.borderless)
                         }
                     }
+                } else if let suggestion = todayAchievement(model.achievements, focus: "") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Suggested goal", systemImage: "flag").foregroundStyle(.teal)
+                        Button("Set \(suggestion.name) as goal") { focus = suggestion.id }
+                            .buttonStyle(.borderless)
+                        Text(suggestion.progressAccessibilityLabel).font(.sCaption).foregroundStyle(.secondary)
+                    }
                 }
                 let matches = searchBadges(model.achievements, query: badgeQuery)
                 let scoped = group == "All" ? matches : matches.filter { $0.group == group }

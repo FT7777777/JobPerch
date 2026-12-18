@@ -1460,6 +1460,11 @@ private struct BadgePage: View {
                     }
                     Button("Clear goal") { focus = "" }
                 }
+            } else if let suggestion = todayAchievement(model.badges, focus: "") {
+                Section("Suggested goal") {
+                    Button("Set \(suggestion.name) as goal", systemImage: "flag") { focus = suggestion.id }
+                    Text(suggestion.progressAccessibilityLabel).font(.caption).foregroundStyle(.secondary)
+                }
             }
             Section {
                 Picker("Category", selection: $group) {

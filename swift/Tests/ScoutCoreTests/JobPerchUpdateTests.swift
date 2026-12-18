@@ -73,6 +73,29 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertFalse(match("state:ga"))
     }
 
+    func testSeenWindowUsesDiscoveryTimeNotSourcePostingTime() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var olderPosting = Job(id: "older-posting", title: "Claims", company: "Acme")
+        olderPosting.posted = now.addingTimeInterval(-10 * 86_400)
+        olderPosting.firstSeen = now.addingTimeInterval(-23 * 3_600)
+        var undatedPosting = Job(id: "undated", title: "Claims", company: "Acme")
+        undatedPosting.firstSeen = now
+        let noDiscoveryDate = Job(id: "no-discovery-date", title: "Claims", company: "Acme")
+        var futureDiscoveryDate = Job(id: "future", title: "Claims", company: "Acme")
+        futureDiscoveryDate.firstSeen = now.addingTimeInterval(1)
+        let index = JobResultIndex([olderPosting, undatedPosting, noDiscoveryDate, futureDiscoveryDate], profile: nil)
+
+        let recent = try await index.results(query: "seen:24h", bestFirst: false, now: now)
+        XCTAssertEqual(recent.map(\.id), ["older-posting", "undated"])
+        let notRecent = try await index.results(query: "-seen:24h", bestFirst: false, now: now)
+        XCTAssertEqual(notRecent.map(\.id), ["no-discovery-date", "future"])
+        let postedRecently = try await index.results(query: "seen:24h posted:7d", bestFirst: false, now: now)
+        XCTAssertTrue(postedRecently.isEmpty)
+        _ = try await index.results(query: "seen:24h", bestFirst: false, now: now)
+        let rolledForward = try await index.results(query: "seen:24h", bestFirst: false, now: now.addingTimeInterval(2 * 3_600))
+        XCTAssertEqual(rolledForward.map(\.id), ["undated", "future"])
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

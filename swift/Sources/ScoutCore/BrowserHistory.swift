@@ -43,6 +43,19 @@ public func browserHistoryAddress(_ url: URL) -> String? {
     return parts.url?.absoluteString
 }
 
+/// Exact copies are deliberate: parameters, fragments, and sign-in paths can
+/// carry sensitive information. The clean-copy action remains separate.
+public struct BrowserAddressCopyPlan: Equatable, Sendable {
+    public let address: String
+    public let requiresConfirmation: Bool
+}
+
+public func browserExactAddressCopyPlan(_ url: URL) -> BrowserAddressCopyPlan? {
+    guard applicationBrowserURLAllowed(url) else { return nil }
+    let address = url.absoluteString
+    return BrowserAddressCopyPlan(address: address, requiresConfirmation: browserHistoryAddress(url) != address)
+}
+
 /// Record visited pages only with both explicit preferences and never in private sessions.
 public func browserVisitedPageAddress(_ url: URL, rememberLinks: Bool, rememberPages: Bool, privateSession: Bool) -> String? {
     guard rememberLinks, rememberPages, !privateSession else { return nil }

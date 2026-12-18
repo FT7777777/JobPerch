@@ -240,7 +240,7 @@ private func squashText(_ s: String, preserveFields: Bool = false) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
@@ -250,7 +250,10 @@ public struct JobQuery: Sendable {
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
     private var broadExclusions: [[String]] = []
 
-    private var dates: [(posted: Bool, window: ClosedRange<Date>, exclude: Bool)] = []
+    private enum DateField: Equatable, Sendable {
+        case posted, firstSeen, closing
+    }
+    private var dates: [(field: DateField, window: ClosedRange<Date>, exclude: Bool)] = []
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
     private var states: [(codes: Set<String>, exclude: Bool)] = []
 
@@ -272,7 +275,7 @@ public struct JobQuery: Sendable {
                 limits.append((experience, number * scale, g[1] == "-"))
                 continue
             }
-            if field == "posted" || field == "closing" {
+            if field == "posted" || field == "seen" || field == "closing" {
                 let raw = rawValue.lowercased()
                 let unit = raw.last
                 let amount = unit == "h" || unit == "d" ? String(raw.dropLast()) : raw
@@ -281,9 +284,9 @@ public struct JobQuery: Sendable {
                     continue
                 }
                 let seconds = Double(n) * (unit == "h" ? 3600 : 86400)
-                let posted = field == "posted"
-                let window = posted ? now.addingTimeInterval(-seconds)...now : now...now.addingTimeInterval(seconds)
-                dates.append((posted, window, g[1] == "-"))
+                let dateField: DateField = field == "closing" ? .closing : (field == "seen" ? .firstSeen : .posted)
+                let window = dateField == .closing ? now...now.addingTimeInterval(seconds) : now.addingTimeInterval(-seconds)...now
+                dates.append((dateField, window, g[1] == "-"))
                 continue
             }
             if field == "minpay" || field == "maxpay" {
@@ -367,7 +370,12 @@ public struct JobQuery: Sendable {
             if hit == rule.exclude { return false }
         }
         for rule in dates {
-            let date = rule.posted ? job.posted : job.closes
+            let date: Date?
+            switch rule.field {
+            case .posted: date = job.posted
+            case .firstSeen: date = job.firstSeen
+            case .closing: date = job.closes
+            }
             let hit = date.map { rule.window.contains($0) } ?? false
             if hit == rule.exclude { return false }
         }

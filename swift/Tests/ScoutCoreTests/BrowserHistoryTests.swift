@@ -2,6 +2,20 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserHistoryTests: XCTestCase {
+    func testExactClipboardAddressFlagsPrivateLinkComponents() throws {
+        let ordinary = try XCTUnwrap(URL(string: "https://example.org/jobs"))
+        XCTAssertEqual(browserExactAddressCopyPlan(ordinary),
+                       BrowserAddressCopyPlan(address: ordinary.absoluteString, requiresConfirmation: false))
+        for value in ["https://example.org/jobs?token=secret", "https://example.org/jobs#application",
+                      "https://example.org/signin", "https://example.org/account"] {
+            let address = try XCTUnwrap(URL(string: value))
+            XCTAssertEqual(browserExactAddressCopyPlan(address),
+                           BrowserAddressCopyPlan(address: address.absoluteString, requiresConfirmation: true))
+        }
+        let insecure = try XCTUnwrap(URL(string: "http://example.org/jobs"))
+        XCTAssertNil(browserExactAddressCopyPlan(insecure))
+    }
+
     func testGroupedHistoryKeepsNewestSafeCanonicalEntryPerAddress() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let newest = BrowserHistoryEntry(url: "https://example.com/jobs", visited: now)

@@ -882,6 +882,8 @@ struct ApplicationBrowserView: View {
     @State private var confirmReturnToJob = false
     @State private var confirmPageReset = false
     @State private var pendingPageReset: PageReset = .reload
+    @State private var pendingAddressCopy: String?
+    @State private var confirmAddressCopy = false
 
     private enum PageReset {
         case reload, withoutCache, freshPage
@@ -1236,7 +1238,14 @@ struct ApplicationBrowserView: View {
                     Button("Copy without query or fragment") { copyText(clean) }
                         .help("Removes parameters and fragments. Check that the shortened link still works.")
                 }
-                Button("Copy current address") { copyText(session.address.absoluteString) }
+                if let plan = browserExactAddressCopyPlan(session.address) {
+                    Button("Copy current address") {
+                        if plan.requiresConfirmation {
+                            pendingAddressCopy = plan.address
+                            confirmAddressCopy = true
+                        } else { copyText(plan.address) }
+                    }
+                }
                 Button("Open current page separately") { session.openSeparatePage(session.address) }
                     .disabled(session.hasPopup || session.trackerProtectionUpdating)
                 Text("Command-click a link to open it separately without leaving the application.")
@@ -1588,6 +1597,15 @@ struct ApplicationBrowserView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Unsaved form information may be lost. A regular reload may ask you to resend a previous request.")
+        }
+        .confirmationDialog("Copy the full page address?", isPresented: $confirmAddressCopy) {
+            Button("Copy full address") {
+                if let pendingAddressCopy { copyText(pendingAddressCopy) }
+                pendingAddressCopy = nil
+            }
+            Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
+        } message: {
+            Text("The address may contain private information. Paste it only where you intend to share it.")
         }
         .onChange(of: addressText) { _, _ in selectedSuggestionID = nil }
         .onChange(of: editingAddress) { _, focused in

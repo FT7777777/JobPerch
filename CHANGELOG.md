@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.139 — Dec 17, 2026
+- Use `seen:` to filter by when JobPerch found a listing, separately from when the employer posted it.
+- Reopen your last saved search from the archive, or forget it from the View menu. Pin a suggested unfinished achievement goal in one step.
+- Copy the full page address on iPhone and iPad while keeping the clean-link option. Mac and mobile confirm copies that may include private information; full mobile copies stay on the device clipboard and expire after two minutes.
+
 ## 2.5.138 — Dec 17, 2026
 - Filter listings by hiring eligibility with state names or abbreviations using `state:`, without confusing an employer’s office location with where an applicant may work.
 - Export a whole saved-search comparison as text with added, missing, changed and unchanged counts and before/after details, without application links.

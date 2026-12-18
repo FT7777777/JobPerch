@@ -293,6 +293,11 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
 
 /// Individual atomic files keep manually saved results independent of history pruning.
 public enum SavedSearchArchive {
+    static func lastOpened(_ storedID: String, in snapshots: [SavedSearchSnapshot]) -> SavedSearchSnapshot? {
+        guard let id = UUID(uuidString: storedID) else { return nil }
+        return snapshots.first { $0.id == id }
+    }
+
     private static func folder(_ directory: URL) -> URL {
         directory.appendingPathComponent("saved-searches", isDirectory: true)
     }
@@ -551,6 +556,7 @@ private struct SavedSearchArchiveView: View {
     @State private var pinnedOnly = false
     @State private var recentDays = 0
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
+    @AppStorage("jobperch.lastOpenedSavedSearch") private var lastOpenedID = ""
     @State private var loading = true
     @State private var managing = false
     private var pinned: Set<UUID> { (try? JSONDecoder().decode(Set<UUID>.self, from: favorites)) ?? [] }
@@ -588,6 +594,21 @@ private struct SavedSearchArchiveView: View {
                 if loading { ProgressView("Loading saved searches…") }
                 else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
+                if terms.isEmpty, !pinnedOnly, recentDays == 0,
+                   let last = SavedSearchArchive.lastOpened(lastOpenedID, in: snapshots) {
+                    Button {
+                        reviewDestination = last.id
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text("Reopen last saved search").font(.subheadline.bold())
+                                Text(last.name).font(.caption).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "clock.arrow.circlepath")
+                        }
+                    }.buttonStyle(.borderless)
+                }
                 if !snapshots.isEmpty {
                     HStack {
                         if isSearching { ProgressView("Finding saved jobs…") }
@@ -596,6 +617,9 @@ private struct SavedSearchArchiveView: View {
                         Menu {
                             Toggle("Search job titles and employers", isOn: $searchJobs)
                             Toggle("Pinned only", isOn: $pinnedOnly)
+                            if !lastOpenedID.isEmpty {
+                                Button("Forget last opened search") { lastOpenedID = "" }
+                            }
                             Picker("Sort by", selection: $order) {
                                 ForEach(ArchiveOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                             }
@@ -617,6 +641,7 @@ private struct SavedSearchArchiveView: View {
                     NavigationLink {
                         SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
                                           archiveTerms: request?.terms ?? [], onExport: onExport)
+                            .onAppear { lastOpenedID = snapshot.id.uuidString }
                     } label: {
                         VStack(alignment: .leading) {
                             HStack {
@@ -646,6 +671,7 @@ private struct SavedSearchArchiveView: View {
                     SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
                                       archiveTerms: [], onExport: onExport)
                         .onAppear {
+                            lastOpenedID = id.uuidString
                             if review.opened(id) { onReview() }
                         }
                 }
@@ -679,6 +705,7 @@ private struct SavedSearchArchiveView: View {
                         do {
                             try SavedSearchArchive.remove(snapshot, in: directory)
                             snapshots.removeAll { $0.id == snapshot.id }
+                            if UUID(uuidString: lastOpenedID) == snapshot.id { lastOpenedID = "" }
                             if pinned.contains(snapshot.id) { toggle(snapshot.id) }
                         }
                         catch { self.error = error.localizedDescription }
@@ -691,7 +718,12 @@ private struct SavedSearchArchiveView: View {
                 defer { loading = false }
                 do {
                     let report = try await Task.detached(priority: .utility) { try SavedSearchArchive.read(directory, skipUnreadable: true) }.value
+                    guard !Task.isCancelled else { return }
                     snapshots = report.snapshots
+                    if report.skipped == 0, !lastOpenedID.isEmpty,
+                       SavedSearchArchive.lastOpened(lastOpenedID, in: snapshots) == nil {
+                        lastOpenedID = ""
+                    }
                     if let id = review.snapshotID, !review.recorded,
                        report.snapshots.contains(where: { $0.id == id }) {
                         reviewDestination = id
