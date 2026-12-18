@@ -1,0 +1,39 @@
+name: Portable browser diagnostics tests
+on:
+  push:
+    branches: [checks/browser-diagnostics-portable]
+    paths: ['.github/workflows/check-browser-diagnostics-portable.yml']
+permissions:
+  contents: read
+jobs:
+  browser-diagnostics-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 09169d5329c7f07640e4b8a10a6f47a50761b84e
+          persist-credentials: false
+      - name: Test exact Foundation-only diagnostic sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "09169d5329c7f07640e4b8a10a6f47a50761b84e"
+          dir="$(mktemp -d)"
+          mkdir -p "$dir/Sources/ScoutCore" "$dir/Tests/ScoutCoreTests"
+          cp swift/Sources/ScoutCore/{ApplicationBrowserPolicy,BrowserDiagnostics,Version}.swift "$dir/Sources/ScoutCore/"
+          cp swift/Tests/ScoutCoreTests/BrowserDiagnosticsTests.swift "$dir/Tests/ScoutCoreTests/"
+          cat > "$dir/Package.swift" <<'SWIFT'
+          // swift-tools-version: 6.0
+          import PackageDescription
+          let package = Package(
+              name: "PortableBrowserDiagnostics",
+              targets: [
+                  .target(name: "ScoutCore"),
+                  .testTarget(name: "ScoutCoreTests", dependencies: ["ScoutCore"])
+              ],
+              swiftLanguageModes: [.v5]
+          )
+          SWIFT
+          swift test --package-path "$dir" --jobs 2
