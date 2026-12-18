@@ -15,6 +15,17 @@ public func browserSessionPageTitle(_ title: String?, address: URL?, fallback: S
     return fallback
 }
 
+/// Live navigation search uses displayed titles and domains, never URL paths,
+/// query parameters, or fragments. Unsupported destinations do not appear.
+public func browserSessionPageMatches(_ query: String, title: String?, address: URL) -> Bool {
+    guard applicationBrowserURLAllowed(address) else { return false }
+    let words = query.split(whereSeparator: \.isWhitespace)
+    let fields = [browserSessionPageTitle(title, address: address, fallback: ""), address.host ?? ""]
+    return words.allSatisfy { word in
+        fields.contains { $0.range(of: String(word), options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+}
+
 /// Do not retain query strings, fragments, common credential-flow pages or
 /// unusually long opaque path components. This reduces, but cannot eliminate,
 /// potentially sensitive URL content.

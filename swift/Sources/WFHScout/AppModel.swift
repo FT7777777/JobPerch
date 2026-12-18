@@ -868,6 +868,11 @@ final class AppModel {
         store.persistSoon(); reload()
     }
 
+    func tallySearchExport(comparing: Bool) {
+        store.write { _, s, _ in s.recordSearchExport(comparing: comparing) }
+        store.persistSoon(); reload()
+    }
+
     /// Counts a finished check on Check a Job, once per different message.
     @ObservationIgnored private var checkedKeys = Set<Int>()
     func noteCheck(key: Int, scam: Bool) {

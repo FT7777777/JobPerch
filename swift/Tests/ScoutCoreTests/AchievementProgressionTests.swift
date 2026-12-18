@@ -103,4 +103,15 @@ final class AchievementProgressionTests: XCTestCase {
         XCTAssertEqual(result.all.filter { $0.id.hasPrefix("path-") }.count, 24)
         XCTAssertTrue(result.all.allSatisfy { $0.goal > 0 })
     }
+
+    func testComparisonExportsEarnTheirOwnAchievement() {
+        var state = AppState()
+        state.recordSearchExport(comparing: false)
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "comparisonexport-1" })
+        state.recordSearchExport(comparing: true)
+        XCTAssertEqual(state.counters[Counter.searchExports], 2)
+        XCTAssertEqual(state.counters[Counter.comparisonExports], 1)
+        XCTAssertTrue(achievements(&state).fresh.contains { $0.id == "comparisonexport-1" })
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "comparisonexport-1" })
+    }
 }

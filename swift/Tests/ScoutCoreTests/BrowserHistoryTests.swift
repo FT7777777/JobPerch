@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserHistoryTests: XCTestCase {
+    func testSessionSearchUsesOnlyTitleAndHost() throws {
+        let address = try XCTUnwrap(URL(string: "https://jobs.example.org/private-path?token=secret#private-fragment"))
+        let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/"))
+        XCTAssertTrue(browserSessionPageMatches("resume EXAMPLE", title: "Résumé and experience", address: address))
+        XCTAssertTrue(browserSessionPageMatches("    ", title: nil, address: address))
+        XCTAssertTrue(browserSessionPageMatches("jobs.example", title: nil, address: address))
+        XCTAssertFalse(browserSessionPageMatches("resume unrelated", title: "Résumé", address: address))
+        for hidden in ["private-path", "token", "secret", "private-fragment"] {
+            XCTAssertFalse(browserSessionPageMatches(hidden, title: "Application", address: address))
+        }
+        XCTAssertFalse(browserSessionPageMatches("", title: "Application", address: insecure))
+    }
+
     func testLiveSessionTitlesUseSafeReadableFallbacks() throws {
         let page = try XCTUnwrap(URL(string: "https://example.org/jobs?token=secret"))
         let unsupported = try XCTUnwrap(URL(string: "http://example.org/secret"))
