@@ -69,7 +69,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         }
     }
 
-    func navigate(_ url: URL) {
+    func navigate(_ url: URL, ignoringCache: Bool = false) {
         guard ready, applicationBrowserURLAllowed(url) else { return }
         failure = ""
         failureCode = nil
@@ -77,7 +77,8 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         failedAddress = nil
         requestedAddress = url
         // A deliberate reload or retry starts a clean GET, not a form resubmission.
-        web.load(URLRequest(url: url))
+        let cachePolicy: URLRequest.CachePolicy = ignoringCache ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy
+        web.load(URLRequest(url: url, cachePolicy: cachePolicy))
     }
 
     var recoveryAddress: URL {
@@ -189,14 +190,22 @@ struct MobileWebBrowser: View {
     @State private var confirmPageReset = false
 
     private enum PageReset: Equatable {
-        case reload, original
+        case reload, withoutCache, original
 
         var title: String {
-            self == .original ? "Return to the original application?" : "Reload the application page?"
+            switch self {
+            case .reload: return "Reload the application page?"
+            case .withoutCache: return "Reload the application page without cache?"
+            case .original: return "Return to the original application?"
+            }
         }
 
         var button: String {
-            self == .original ? "Return to original page" : "Reload page"
+            switch self {
+            case .reload: return "Reload page"
+            case .withoutCache: return "Reload without cache"
+            case .original: return "Return to original page"
+            }
         }
     }
 
@@ -221,6 +230,17 @@ struct MobileWebBrowser: View {
             Button("Find on page", systemImage: "magnifyingglass") {
                 session.web.findInteraction?.presentFindNavigator(showingReplace: false)
             }
+            Menu("Page zoom", systemImage: "textformat.size") {
+                ForEach(browserPageZoomPresets, id: \.self) { preset in
+                    Button { session.setZoom(preset) } label: {
+                        Label(browserPageZoomLabel(preset),
+                              systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
+                    }
+                }
+            }.disabled(!session.ready)
+            Button("Reload without cache", systemImage: "arrow.clockwise") {
+                requestReset(.withoutCache)
+            }.disabled(!session.ready || session.busy)
             Button("Original application", systemImage: "house") {
                 requestReset(.original)
             }.disabled(!session.ready)
@@ -250,7 +270,8 @@ struct MobileWebBrowser: View {
     }
 
     private func performReset(_ reset: PageReset) {
-        session.navigate(reset == .original ? session.start : session.recoveryAddress)
+        session.navigate(reset == .original ? session.start : session.recoveryAddress,
+                         ignoringCache: reset == .withoutCache)
     }
 
     private func requestReset(_ reset: PageReset) {
@@ -420,7 +441,7 @@ struct MobileWebBrowser: View {
                 }.disabled(!session.ready)
                 Spacer()
                 Button("Zoom out", systemImage: "minus") { session.setZoom(browserNextPageZoom(session.zoom, direction: -1)) }.disabled(session.zoom <= 0.5)
-                Button("\(Int((session.zoom * 100).rounded()))%") { session.setZoom(1) }.font(.callout.monospacedDigit()).accessibilityHint("Reset zoom")
+                Button(browserPageZoomLabel(session.zoom)) { session.setZoom(1) }.font(.callout.monospacedDigit()).accessibilityHint("Reset zoom")
                 Button("Zoom in", systemImage: "plus") { session.setZoom(browserNextPageZoom(session.zoom, direction: 1)) }.disabled(session.zoom >= 2)
             }.labelStyle(.iconOnly).buttonStyle(.borderless).padding(.horizontal).frame(minHeight: 48)
         }

@@ -159,6 +159,21 @@ func canRefineJobQuery(_ query: String, from previous: String) -> Bool {
     return true
 }
 
+/// Swift's stable sort does not observe cancellation by itself. Periodic
+/// checks let an obsolete sort leave the result actor before a newer query runs.
+func sortSearchRows<T>(_ rows: inout [T],
+                       checkCancellation: () throws -> Void = { try Task.checkCancellation() },
+                       by precedes: (T, T) -> Bool) throws {
+    try checkCancellation()
+    var comparisons = 0
+    try rows.sort {
+        comparisons += 1
+        if comparisons % 256 == 0 { try checkCancellation() }
+        return precedes($0, $1)
+    }
+    try checkCancellation()
+}
+
 /// An immutable result snapshot with lazy caches. Positions distinguish saved
 /// and refreshed versions of the same posting, even when their IDs coincide.
 public actor JobResultIndex {
@@ -232,7 +247,10 @@ public actor JobResultIndex {
         }
         let refining = filters != ResultFilters()
         var rows: [Row] = []
-        if minimum == 0 { rows.reserveCapacity(positions.count) }
+        if minimum == 0 {
+            let mayExcludeRows = refining || !hiddenIDs.isEmpty || hiddenOnly || favorites != nil || newOnly || hideClosed
+            rows.reserveCapacity(mayExcludeRows ? min(256, positions.count) : positions.count)
+        }
         for i in positions {
             try Task.checkCancellation()
             let job = jobs[i]
@@ -249,15 +267,15 @@ public actor JobResultIndex {
         switch bestFirst ? ListingOrder.match : order {
         case .original: break
         case .match:
-            if matcher != nil { rows.sort { ($0.percent ?? 0) > ($1.percent ?? 0) } }
+            if matcher != nil { try sortSearchRows(&rows) { ($0.percent ?? 0) > ($1.percent ?? 0) } }
         case .newest:
-            rows.sort { ($0.job.posted ?? $0.job.firstSeen ?? .distantPast) > ($1.job.posted ?? $1.job.firstSeen ?? .distantPast) }
-        case .pay: rows.sort { $0.job.payHourly > $1.job.payHourly }
-        case .stars: rows.sort { $0.job.stars > $1.job.stars }
+            try sortSearchRows(&rows) { ($0.job.posted ?? $0.job.firstSeen ?? .distantPast) > ($1.job.posted ?? $1.job.firstSeen ?? .distantPast) }
+        case .pay: try sortSearchRows(&rows) { $0.job.payHourly > $1.job.payHourly }
+        case .stars: try sortSearchRows(&rows) { $0.job.stars > $1.job.stars }
         case .quick:
-            rows.sort { ($0.job.applyMins > 0 ? $0.job.applyMins : Int.max) < ($1.job.applyMins > 0 ? $1.job.applyMins : Int.max) }
-        case .closing: rows.sort { ($0.job.closes ?? .distantFuture) < ($1.job.closes ?? .distantFuture) }
-        case .company: rows.sort { $0.job.company.localizedCaseInsensitiveCompare($1.job.company) == .orderedAscending }
+            try sortSearchRows(&rows) { ($0.job.applyMins > 0 ? $0.job.applyMins : Int.max) < ($1.job.applyMins > 0 ? $1.job.applyMins : Int.max) }
+        case .closing: try sortSearchRows(&rows) { ($0.job.closes ?? .distantFuture) < ($1.job.closes ?? .distantFuture) }
+        case .company: try sortSearchRows(&rows) { $0.job.company.localizedCaseInsensitiveCompare($1.job.company) == .orderedAscending }
         }
         try Task.checkCancellation()
         return rows

@@ -1224,7 +1224,7 @@ struct ApplicationBrowserView: View {
                         Button {
                             session.setZoom(preset)
                         } label: {
-                            Label("\(Int((preset * 100).rounded()))%", systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
+                            Label(browserPageZoomLabel(preset), systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
                         }
                     }
                 }

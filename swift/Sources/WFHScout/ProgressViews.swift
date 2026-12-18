@@ -281,6 +281,11 @@ struct AchievementsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(badge.unlocked == nil ? "Your goal" : "Goal achieved", systemImage: "flag.fill").foregroundStyle(.teal)
                         BadgeView(a: badge)
+                        if achievementGroups.contains(badge.group) {
+                            Button("Browse this goal’s category", systemImage: "square.grid.2x2") {
+                                group = badge.group; badgeQuery = ""; show = .all
+                            }.buttonStyle(.borderless)
+                        }
                     }
                 }
                 let matches = searchBadges(model.achievements, query: badgeQuery)

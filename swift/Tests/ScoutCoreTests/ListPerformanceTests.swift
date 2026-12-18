@@ -45,6 +45,29 @@ final class ListPerformanceTests: XCTestCase {
         XCTAssertEqual(expandedExamined, jobs.count)
     }
 
+    func testSearchSortingRetainsStableTies() throws {
+        var rows = [(id: "first", score: 2), (id: "high", score: 3), (id: "second", score: 2)]
+        try sortSearchRows(&rows, by: { $0.score > $1.score })
+        XCTAssertEqual(rows.map(\.id), ["high", "first", "second"])
+    }
+
+    func testSearchSortingChecksCancellationBeforeFinishingComparisons() {
+        var rows = Array((0..<2_048).reversed())
+        var checks = 0
+        var comparisons = 0
+        XCTAssertThrowsError(try sortSearchRows(&rows, checkCancellation: {
+            checks += 1
+            if checks == 2 { throw CancellationError() }
+        }, by: { a, b in
+            comparisons += 1
+            return a < b
+        })) { error in
+            XCTAssertTrue(error is CancellationError)
+        }
+        XCTAssertEqual(checks, 2)
+        XCTAssertEqual(comparisons, 255)
+    }
+
     func testSuggestionsPreferWordStartsOverMidwordMatches() {
         let jobs = [
             Job(id: "exact", title: "Support", company: "Café"),

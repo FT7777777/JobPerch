@@ -135,14 +135,32 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     }
 
     /// All terms must occur in one saved job, not across unrelated rows.
-    func containsJob(matching terms: [String]) -> Bool {
-        !terms.isEmpty && jobs.contains { job in
-            guard !Task.isCancelled else { return false; }
-            let text = job.title + " " + job.company
-            return terms.allSatisfy {
-                text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-            }
+    static func job(_ job: Job, matches terms: [String]) -> Bool {
+        let text = job.title + " " + job.company
+        return terms.allSatisfy {
+            text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
+    }
+
+    func containsJob(matching terms: [String]) -> Bool {
+        guard !terms.isEmpty else { return false }
+        var ids = Set<String>()
+        for job in jobs {
+            if Task.isCancelled { return false }
+            if ids.insert(job.id).inserted, Self.job(job, matches: terms) { return true }
+        }
+        return false
+    }
+
+    func matchingSavedJobs(_ terms: [String]) -> [Job] {
+        guard !terms.isEmpty else { return jobs }
+        var ids = Set<String>()
+        var matches: [Job] = []
+        for job in jobs {
+            if Task.isCancelled { break }
+            if ids.insert(job.id).inserted, Self.job(job, matches: terms) { matches.append(job) }
+        }
+        return matches
     }
 
     struct ComparisonBaseline {
@@ -523,7 +541,8 @@ private struct SavedSearchArchiveView: View {
                 }
                 ForEach(rows) { snapshot in
                     NavigationLink {
-                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt }, onExport: onExport)
+                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
+                                          archiveTerms: request?.terms ?? [], onExport: onExport)
                     } label: {
                         VStack(alignment: .leading) {
                             HStack {
@@ -608,6 +627,8 @@ private struct SavedSearchDetail: View {
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
+    @State private var indexedArchiveTerms: [String] = []
+    @State private var archiveTerms: [String]
     @State private var indexedChange = SnapshotChange.added
     @State private var change = SnapshotChange.added
     @State private var order = ListingOrder.original
@@ -626,6 +647,7 @@ private struct SavedSearchDetail: View {
         let filters: ResultFilters
         let newOnly: Bool
         let query: String
+        let archiveTerms: [String]
     }
     @State private var published: Request?
     @State private var document: ResultExportDocument?
@@ -636,23 +658,43 @@ private struct SavedSearchDetail: View {
     @State private var exportName = ""
     @State private var error = ""
     @State private var query = ""
+
+    init(snapshot: SavedSearchSnapshot, earlier: [SavedSearchSnapshot], archiveTerms: [String], onExport: @escaping (Bool) -> Void) {
+        self.snapshot = snapshot
+        self.earlier = earlier
+        self.onExport = onExport
+        _archiveTerms = State(initialValue: archiveTerms)
+    }
+
     private func update(_ request: Request) async {
         do {
             if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(90)) }
             try Task.checkCancellation()
-            if index == nil || indexedBaseline != request.baseline || indexedChange != request.change {
+            if index == nil || indexedBaseline != request.baseline || indexedChange != request.change || indexedArchiveTerms != request.archiveTerms {
                 let prior = earlier.first { $0.id == request.baseline }
                 let current = snapshot
                 let existingCounts = indexedBaseline == request.baseline ? comparisonCounts : nil
-                let (source, originals, counts) = await Task.detached(priority: .userInitiated) {
-                    let jobs = prior.map { current.compare(request.change, since: $0) } ?? current.jobs
+                let worker = Task.detached(priority: .userInitiated) {
+                    let jobs: [Job]
+                    if let prior {
+                        jobs = current.compare(request.change, since: prior).filter {
+                            request.archiveTerms.isEmpty || SavedSearchSnapshot.job($0, matches: request.archiveTerms)
+                        }
+                    } else {
+                        jobs = current.matchingSavedJobs(request.archiveTerms)
+                    }
                     var originals: [String: Job] = [:]
                     if let prior, request.change == .updated || request.change == .retained {
                         for job in prior.jobs where originals[job.id] == nil { originals[job.id] = job }
                     }
                     let counts = existingCounts ?? prior.map { current.comparisonCounts(since: $0) }
                     return (jobs, originals, counts)
-                }.value
+                }
+                let (source, originals, counts) = await withTaskCancellationHandler {
+                    await worker.value
+                } onCancel: {
+                    worker.cancel()
+                }
                 try Task.checkCancellation()
                 index = JobResultIndex(source, profile: nil)
                 previous = originals
@@ -660,6 +702,7 @@ private struct SavedSearchDetail: View {
                 total = source.count
                 indexedChange = request.change
                 indexedBaseline = request.baseline
+                indexedArchiveTerms = request.archiveTerms
             }
             guard let index else { return }
             let rows = try await index.results(query: request.query, bestFirst: false, order: request.order, filters: request.filters, newOnly: request.newOnly, hideClosed: request.hideClosed)
@@ -669,7 +712,8 @@ private struct SavedSearchDetail: View {
         } catch is CancellationError {} catch { self.error = error.localizedDescription }
     }
     var body: some View {
-        let request = Request(baseline: baseline, change: change, order: order, hideClosed: hideClosed, filters: filters, newOnly: newOnly, query: query)
+        let request = Request(baseline: baseline, change: change, order: order, hideClosed: hideClosed, filters: filters, newOnly: newOnly, query: query,
+                              archiveTerms: archiveTerms)
         let jobs = published == request ? matches : []
         List {
             if !earlier.isEmpty {
@@ -699,6 +743,16 @@ private struct SavedSearchDetail: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if !archiveTerms.isEmpty {
+                HStack {
+                    Label("Job title and employer: \(archiveTerms.joined(separator: " "))", systemImage: "line.3.horizontal.decrease.circle")
+                        .font(.subheadline)
+                    Spacer(minLength: 8)
+                    Button("Clear") { archiveTerms = [] }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Clear archive job filter")
+                }
+            }
             HStack {
                 SearchShortcutsMenu(query: $query)
                 Spacer()
@@ -708,7 +762,7 @@ private struct SavedSearchDetail: View {
                     }
                     PerchResultControls(filters: $filters, newOnly: $newOnly, hideClosed: $hideClosed)
                     Button("Clear filters") {
-                        query = ""; newOnly = false; hideClosed = false; order = .original; filters = ResultFilters()
+                        query = ""; archiveTerms = []; newOnly = false; hideClosed = false; order = .original; filters = ResultFilters()
                     }
                 }
             }
