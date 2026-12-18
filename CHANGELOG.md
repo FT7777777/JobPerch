@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.153 — Dec 18, 2026
+- Filter listings with stated education or location using `has:education` (alias `has:degree`) and `has:location`. Add two shared result shortcuts for education plus location or pay.
+- Collapse case, accents and surrounding whitespace in duplicate job-title and employer suggestions. Keep the first display spelling and prepare only unique normalized suggestions before sorting.
+- Find saved searches containing jobs marked NEW when saved, not necessarily new today. Mac saved-search application buttons now respect the configured application browser, like live results; mobile continues using its browser preference.
+- Filter unsafe legacy browser-history rows before matching query text, even with a blank query, without repeating URL parsing during grouping.
+- Choose Not started in Achievements to discover untouched goals, shortest first, on all three platforms.
+
 ## 2.5.152 — Dec 18, 2026
 - Screen explicit requests to disclose existing private account passwords or login credentials, including listings from reviewed companies. Safety notices are not treated as requests. Screening is not a guarantee.
 - Read supported public HTTPS job pages explicitly from Check a Job on all three platforms, using an isolated, nonpersistent session and rejecting visibly unsafe redirect addresses. Mobile checks now contribute to the same achievement counters as Mac.

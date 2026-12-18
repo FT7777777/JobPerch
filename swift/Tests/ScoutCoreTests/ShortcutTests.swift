@@ -44,6 +44,7 @@ final class ShortcutTests: XCTestCase {
         j.isNew = true
         j.payHourly = 20
         j.degree = "No degree required"
+        j.location = "Atlanta, GA"
         j.applyMins = 10
         j.jobType = "Part-time"
         j.lastRetrieved = now.addingTimeInterval(-100)
@@ -52,8 +53,8 @@ final class ShortcutTests: XCTestCase {
         j.reqs.setup = ["Equipment provided"]
         j.reqs.benefits = ["Health insurance"]
         let items = ResultShortcut.examples
-        XCTAssertEqual(Set(items.map(\.id)).count, 16)
-        XCTAssertEqual(items.count, 16)
+        XCTAssertEqual(Set(items.map(\.id)).count, 18)
+        XCTAssertEqual(items.count, 18)
         for item in items {
             let query = JobQuery(item.query, now: now)
             XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)
