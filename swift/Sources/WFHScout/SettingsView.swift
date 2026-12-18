@@ -106,6 +106,7 @@ struct SettingsView: View {
         switch category {
         case .jobs: GeneralSettings()
         case .searching: SearchSettings()
+        case .updates: UpdatesSettings()
         case .sources: SourcesSettings()
         case .safety: SafetySettings()
         case .stars: StarSettings()
@@ -245,6 +246,16 @@ struct SearchSettings: View {
                 Text("Gentle uses fewer simultaneous connections; Normal balances speed and network load; Fast checks more sources at once. With re-check off, recent no-match results can be reused for up to one hour on keyword-based sites and six hours on other sites. Changing search criteria invalidates that cache.")
                     .font(.sCaption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+        }.formStyle(.grouped)
+    }
+}
+
+struct UpdatesSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var showingHistory = false
+
+    var body: some View {
+        Form {
             Section("Updates") {
                 Toggle("Install updates automatically when JobPerch opens", isOn: model.binding(\.autoUpdate))
                 LabeledContent("Version", value: AppInfo.version)
@@ -257,7 +268,22 @@ struct SearchSettings: View {
                         .font(.sCaption).foregroundStyle(.secondary)
                 }
             }
-        }.formStyle(.grouped)
+            Section("What's New") {
+                Button { showingHistory = true } label: {
+                    Label("View all release notes", systemImage: "doc.text")
+                }
+                Text("Read or search the full history through your installed version. Available offline.")
+                    .font(.sCaption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .sheet(isPresented: $showingHistory) {
+            NavigationStack {
+                ReleaseHistoryView()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingHistory = false } } }
+            }
+            .frame(minWidth: 620, idealWidth: 720, minHeight: 460, idealHeight: 620)
+        }
     }
 }
 

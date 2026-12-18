@@ -702,7 +702,7 @@ struct WhatsNewView: View {
                 .padding(.horizontal, 24).padding(.bottom, 16)
             }
             HStack {
-                Text("See this again any time: Help › What's New in JobPerch.").font(.sCaption).foregroundStyle(.secondary)
+                Text("For all versions, open Settings › Updates › What's New.").font(.sCaption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Got it") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
             }

@@ -147,3 +147,5 @@ The sidebar separates **Search** from **Your job search**. Open **Search History
 JobPerch flags requests to deposit a check and forward the surplus, including on reviewed employer listings. Warning signals can reduce risk; an unflagged listing is not guaranteed safe. Résumé matching distinguishes skills you use from those you explicitly say you’re still learning or lack, and avoids a near-perfect score when the listing clearly requires a skill the profile does not establish. Refresh an existing résumé profile to pick up improved text extraction.
 
 Scoped skill searches recognize equivalent wording, such as `skill:kyc`, `skill:aml`, or `skill:"contact centre"`. Résumé matching uses the same labels for customer support, financial operations, and common tools, without treating distinct skills like payment disputes and chargebacks as interchangeable. Refresh your résumé profile to pick up newly recognized skills.
+
+Open **Settings → Updates → What's New** to browse or search the full bundled release history through your installed version. Release notes work offline.

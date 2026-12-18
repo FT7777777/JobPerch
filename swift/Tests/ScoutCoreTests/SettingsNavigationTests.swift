@@ -130,7 +130,7 @@ final class SettingsNavigationTests: XCTestCase {
     func testAllCategoriesRemainReachable() {
         XCTAssertEqual(SettingsCategory.matching(""), SettingsCategory.allCases)
         XCTAssertEqual(SettingsCategory.matching("   "), SettingsCategory.allCases)
-        XCTAssertEqual(Set(SettingsCategory.allCases.map(\.id)).count, 11)
+        XCTAssertEqual(Set(SettingsCategory.allCases.map(\.id)).count, 12)
         XCTAssertTrue(SettingsCategory.allCases.allSatisfy { !$0.title.isEmpty && !$0.icon.isEmpty && !$0.subtitle.isEmpty })
     }
 
@@ -139,7 +139,9 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertTrue(SettingsCategory.matching("LOW POWER").contains(.comfort))
         XCTAssertTrue(SettingsCategory.matching("hybrid state").contains(.jobs))
         XCTAssertTrue(SettingsCategory.matching("API key").contains(.sources))
-        XCTAssertTrue(SettingsCategory.matching("auto update").contains(.searching))
+        XCTAssertTrue(SettingsCategory.matching("auto update").contains(.updates))
+        XCTAssertEqual(SettingsCategory.matching("what's new"), [.updates])
+        XCTAssertEqual(SettingsCategory.matching("changelog"), [.updates])
         XCTAssertTrue(SettingsCategory.matching("scam").contains(.safety))
         XCTAssertTrue(SettingsCategory.matching("zzzzzz").isEmpty)
     }

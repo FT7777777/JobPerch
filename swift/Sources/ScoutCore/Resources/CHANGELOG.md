@@ -161,6 +161,57 @@ Every version installs itself automatically. To install fresh, download the late
 - Filter listings that explicitly request remote control of an applicant’s device, including listings under previously reviewed employer names.
 - Clarify that scam screening can miss scams; describe filtered listings and job checks as warning signals, not proof.
 
+## 2.5.131 — Dec 17, 2026
+- Expand to 50 grouped search presets across all platforms; add role-first source queries for focused searches and avoid classifying inbound/outbound logistics jobs as call-center jobs.
+- Fix the nested Mac search-filter popover sizing; expose advanced search options and move display-only degree and rating filters to the list tab.
+- Celebrate a bouncing logo corner hit with “Congrats, you finally did it!” without altering search progress.
+- Add regression tests and refresh documentation. Native validation pending.
+
+## 2.5.130 — Dec 17, 2026
+- Recognize explicit split-day hybrid schedules and avoid unnecessary work-arrangement regular expression checks.
+- Sort saved search archives by age or result count, match names without accents and keep pinned entries first.
+- Add privacy-conscious mobile browser diagnostics and prioritize achievement name matches on all platforms; clear empty mobile badge filters.
+- Add work-mode regression tests and update documentation. Native validation pending.
+
+## 2.5.129 — Dec 17, 2026
+- Add address entry and local bookmark/history suggestions within the mobile WebKit browser, with optional visited-page history that excludes private sessions.
+- Prevent overlapping search archive saves and exports, prefill filtered snapshot names and count completed saves and exports toward three new achievement tiers on all platforms.
+- Continue Mac validation on both architectures even when the other runner has already published the same version.
+- Add regression tests and refresh documentation. Native validation pending.
+
+## 2.5.128 — Dec 17, 2026
+- Add Mac-compatible main-store backup and confirmed restore to iPhone and iPad, with the work performed off the UI thread.
+- Validate backup file contents before replacement, require a safety backup and attempt rollback on write errors.
+- Skip query matching for blank result searches, filter saved search archives by age and avoid rewriting unchanged names.
+- Display dismissible achievement notifications on mobile. Native validation pending.
+
+## 2.5.127 — Dec 17, 2026
+- Rank employer and title autocomplete prefixes first and match accented names without requiring accent input; add shared autocomplete on iPhone and iPad.
+- Build CSV and text exports incrementally to avoid keeping a second full copy of the exported strings in memory.
+- Count unique listing IDs in archive comparisons; distinguish filtered comparison exports by filename and prevent overlapping exports.
+- Drop unsafe and future-dated browser history entries, preserve newest visits and deduplicate older rows.
+- Add three organized preparation achievement tiers and regression tests. Native validation pending.
+
+## 2.5.126 — Dec 17, 2026
+- Remove expired and oldest search detail cache entries toward a 128 MiB budget; run maintenance off the UI thread after scans on all platforms. Skip sorting already-prioritized scan candidates.
+- Rename large saved-search archives asynchronously and keep management actions disabled while the rename completes.
+- Rank exact and prefix browser suggestions ahead of partial matches within pinned, ordinary bookmark and history groups.
+- Add three follow-up preparation achievement tiers. Respect Reduce Transparency and Reduce Motion on Mac, stop confetti scheduling after the celebration, and exercise solid cards in Intel UI smoke tests.
+- Add cache and browser regression tests. Native build and release validation pending.
+
+## 2.5.125 — Dec 17, 2026
+- Bound the normalized posting-text cache in both result indexes, retaining complete matching even after the cache fills.
+- Show a quick previous-search comparison and pre-filter added, missing, changed and common job counts in shared saved-search archives.
+- Add mobile WebKit loading progress and a parameter-free copy action. Reduce unnecessary browser observation updates.
+- Keep progress on already-earned achievements complete when later statistics decrease; clamp negative progress.
+- Add regression tests and refresh platform documentation.
+
+## 2.5.124 — Dec 17, 2026
+- Fix a Mac jobs-screen compile regression. Avoid copying already-ranked scan results.
+- Add chat/email and paid part-time result shortcuts. Compare saved listings by employer, employment type, category and eligibility as well as existing fields.
+- Search saved archive names by multiple words and offer a clear-filters action. Keep browser history suggestions deterministic and exclude future-dated entries.
+- Earn three research and job-check achievements across Mac, iPhone and iPad. Add regression tests.
+
 ## 2.5.123 — Dec 17, 2026
 - Rate each new listing once after duplicate removal. Keep distinct job routes in application links and reuse normalized fields across repeated search terms.
 - Filter saved results by arrangement, time, pay, rating and deadline. Show before-and-after changes and a pinned-only archive view.

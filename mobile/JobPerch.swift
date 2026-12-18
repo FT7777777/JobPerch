@@ -1650,7 +1650,12 @@ private struct ProfilePage: View {
                 }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Text("Matching runs on this device. Only the extracted profile is saved. Jobs and progress stay on this device.").font(.footnote)
             }
-            Text("JobPerch \(AppInfo.version)")
+            Section("Updates") {
+                LabeledContent("Installed version", value: AppInfo.version)
+                NavigationLink { ReleaseHistoryView() } label: {
+                    Label("What's New · All versions", systemImage: "doc.text")
+                }
+            }
         }.navigationTitle("Settings")
     }
 }

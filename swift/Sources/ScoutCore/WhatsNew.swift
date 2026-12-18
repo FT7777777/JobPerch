@@ -55,6 +55,27 @@ public func releasesSince(_ seen: String, current: String, in all: [ReleaseNotes
     Array(all.filter { versionIsNewer($0.version, than: seen) && !versionIsNewer($0.version, than: current) }.prefix(limit))
 }
 
+/// Every bundled release through this installed version, without the upgrade popup's limit.
+public func releaseHistory(current: String, in all: [ReleaseNotes]) -> [ReleaseNotes] {
+    func isVersion(_ value: String) -> Bool {
+        let parts = value.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } && Int($0) != nil }
+    }
+    guard isVersion(current) else { return [] }
+    var seen = Set<String>()
+    return all.filter { isVersion($0.version) && !versionIsNewer($0.version, than: current) && seen.insert($0.version).inserted }
+        .sorted { versionIsNewer($0.version, than: $1.version) }
+}
+
+public func searchReleaseHistory(_ all: [ReleaseNotes], query: String) -> [ReleaseNotes] {
+    let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !query.isEmpty else { return all }
+    return all.filter { release in
+        release.version.localizedStandardContains(query) || release.date.localizedStandardContains(query) ||
+        release.lines.contains { $0.localizedStandardContains(query) }
+    }
+}
+
 /// The release notes shipped with the app.
 public func bundledReleaseNotes() -> [ReleaseNotes] {
     guard let u = ResourceFiles.url("CHANGELOG", "md"), let t = try? String(contentsOf: u, encoding: .utf8) else { return [] }

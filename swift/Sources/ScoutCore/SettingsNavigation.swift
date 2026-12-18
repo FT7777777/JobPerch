@@ -2,13 +2,14 @@ import Foundation
 
 /// Searchable navigation metadata, shared by the settings window and embedded page.
 public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
-    case jobs, searching, sources, safety, stars, appearance, browser, resume, details, answers, comfort
+    case jobs, searching, updates, sources, safety, stars, appearance, browser, resume, details, answers, comfort
 
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .jobs: return "Jobs"
         case .searching: return "Searching"
+        case .updates: return "Updates"
         case .sources: return "Companies & sources"
         case .safety: return "Safety"
         case .stars: return "Stars"
@@ -24,6 +25,7 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .jobs: return "briefcase"
         case .searching: return "magnifyingglass"
+        case .updates: return "arrow.triangle.2.circlepath"
         case .sources: return "building.2"
         case .safety: return "shield.lefthalf.filled"
         case .stars: return "star"
@@ -38,7 +40,8 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
     public var subtitle: String {
         switch self {
         case .jobs: return "Job types, locations, keywords and filters"
-        case .searching: return "Automatic searches, speed and updates"
+        case .searching: return "Automatic searches, notifications and speed"
+        case .updates: return "Check for updates and read all release notes"
         case .sources: return "Employers, job boards and API keys"
         case .safety: return "Scams, verified employers and direct links"
         case .stars: return "Customize how jobs are rated"
@@ -53,7 +56,8 @@ public enum SettingsCategory: String, CaseIterable, Identifiable, Sendable {
     private var keywords: String {
         switch self {
         case .jobs: return "remote hybrid onsite on-site office state pay salary benefits schedule degree full-time part-time contract exclude blocked senior sort group results keywords"
-        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications version upgrade auto update battery presets throughput pull gesture trackpad swipe sensitivity refresh scroll"
+        case .searching: return "performance fast gentle normal concurrency refresh cache recheck frequency morning notifications battery presets throughput pull gesture trackpad swipe sensitivity refresh scroll"
+        case .updates: return "auto update version upgrade download install whats new what's new what’s new changelog release notes history changes"
         case .sources: return "catalog discovery board enable disable USAJOBS Adzuna Jooble credentials reputation API key"
         case .safety: return "fraud fake job ghost trust suspicious scam strict relaxed verified direct employer"
         case .stars: return "rating weights ranking pay requirements fit score"
