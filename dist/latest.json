@@ -1,7 +1,7 @@
 {
- "version": "2.5.126",
- "notes": "Remove expired and oldest search detail cache entries toward a 128 MiB budget; run maintenance off the UI thread after scans on all platforms. Skip sorting already-prioritized scan candidates. Rename large saved-search archives asynchronously and keep management actions disabled while the rename completes. Rank exact and prefix browser suggestions ahead of partial matches within pinned, ordinary bookmark and history groups. Add three follow-up preparation achievement tiers. Respect Reduce Transparency and Reduce Motion on Mac, stop confetti scheduling after the celebration, and exercise solid cards in Intel UI smoke tests. Add cache and browser regression tests. Native build and release validation pending.",
+ "version": "2.5.127",
+ "notes": "Rank employer and title autocomplete prefixes first and match accented names without requiring accent input; add shared autocomplete on iPhone and iPad. Build CSV and text exports incrementally to avoid keeping a second full copy of the exported strings in memory. Count unique listing IDs in archive comparisons; distinguish filtered comparison exports by filename and prevent overlapping exports. Drop unsafe and future-dated browser history entries, preserve newest visits and deduplicate older rows. Add three organized preparation achievement tiers and regression tests. Native validation pending.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "b2899e8fcae21af82b14278dd5e7c7ede89c189b108a5839dff4eadb5edf4af8",
+ "sha256": "4f1d0f3d939bac7226eada2e42f12028f8a75b418946f2a5f5f8d3389cb3e220",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
