@@ -24,7 +24,7 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
-**Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo reaches a real corner after about 12–18 seconds of active animation and every 20–30 seconds thereafter (elapsed time carries across searches and pauses while idle), showing “You hit a corner!” and a congratulatory message.
+**Search presets:** 50 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo reaches a real corner once every two minutes of active animation (elapsed time carries across searches and pauses while idle), showing “You hit a corner!” and a congratulatory message.
 
 ## Get JobPerch
 

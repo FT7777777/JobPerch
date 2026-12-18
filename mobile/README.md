@@ -4,7 +4,7 @@ Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ sim
 
 The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
-The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo reaches a real corner after about 12–18 seconds of active animation and every 20–30 seconds thereafter (elapsed time carries across searches and pauses while idle), displaying “You hit a corner!” without changing search progress.
+The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo reaches a real corner once every two minutes of active animation (elapsed time carries across searches and pauses while idle), displaying “You hit a corner!” without changing search progress.
 
 ## Mac feature parity roadmap
 

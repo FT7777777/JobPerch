@@ -45,11 +45,8 @@ struct SearchLogoBounce {
         return base + max(0, now - startedAt)
     }
 
-    /// Keep corner celebrations an occasional surprise, rather than making
-    /// the logo line up every few seconds. Inputs come from the animation seed.
-    static func cornerTiming(firstRandom: Double, intervalRandom: Double) -> (first: Double, interval: Double) {
-        (12 + min(1, max(0, firstRandom)) * 6, 20 + min(1, max(0, intervalRandom)) * 10)
-    }
+    /// One scheduled corner per two minutes of active animation.
+    static let cornerInterval: Double = 120
 
     // A corner hit within one rendered frame; collapsed axes cannot hit a corner.
     static func isCorner(x: Double, y: Double, spanX: Double, spanY: Double, tolerance: Double = 5) -> Bool {
@@ -63,13 +60,17 @@ struct SearchLogoBounce {
     /// easing changes speed without changing the exact endpoints.
     static func cornerAxis(elapsed: Double, span: Double, initialPhase: Double,
                            firstHit: Double, interval: Double, preferredSpeed: Double,
-                           wobble: Double) -> (position: Double, hits: Int) {
+                           wobble: Double, oddWallCount: Bool = false) -> (position: Double, hits: Int) {
         guard elapsed.isFinite, elapsed >= 0, span.isFinite, span > 0,
               firstHit.isFinite, firstHit > 0, interval.isFinite, interval > 0,
               preferredSpeed.isFinite, preferredSpeed > 0, initialPhase.isFinite, wobble.isFinite else { return (0, 0) }
         let phase = min(0.95, max(0.05, initialPhase))
         let firstSegments = max(1, (phase + preferredSpeed * firstHit / span).rounded())
-        let laterSegments = max(1, (preferredSpeed * interval / span).rounded())
+        let roundedSegments = max(1, (preferredSpeed * interval / span).rounded())
+        // An odd horizontal count prevents a synchronized halfway corner
+        // when both axes' sinusoidal easing crosses zero at 60 seconds.
+        let laterSegments = oddWallCount && roundedSegments.truncatingRemainder(dividingBy: 2) == 0
+            ? roundedSegments + 1 : roundedSegments
         let easing = min(0.12, max(-0.12, wobble))
         func eased(_ fraction: Double) -> Double {
             fraction + easing * sin(2 * .pi * fraction)
@@ -157,17 +158,15 @@ public struct SearchWaitingView: View {
                             now: ProcessInfo.processInfo.systemUptime)
                         let vx = 95 + random(1) * 60
                         let vy = 75 + random(2) * 65
-                        // A real corner after 12–18 seconds, then every 20–30 seconds
-                        // while the search is still running. Independent speeds,
-                        // phases, wall counts and easing keep the travel varied.
-                        let timing = SearchLogoBounce.cornerTiming(firstRandom: random(7), intervalRandom: random(8))
-                        let firstHit = timing.first
-                        let interval = timing.interval
+                        // One scheduled corner every two active minutes. The
+                        // randomized phases, speeds and easing remain independent.
+                        let firstHit = SearchLogoBounce.cornerInterval
+                        let interval = SearchLogoBounce.cornerInterval
                         let spanX = max(0, width - logoWidth)
                         let spanY = max(0, height - logoHeight)
                         let x = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanX,
                             initialPhase: random(3), firstHit: firstHit, interval: interval,
-                            preferredSpeed: vx, wobble: 0.04 + random(5) * 0.06)
+                            preferredSpeed: vx, wobble: 0.04 + random(5) * 0.06, oddWallCount: true)
                         let y = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanY,
                             initialPhase: random(4), firstHit: firstHit, interval: interval,
                             preferredSpeed: vy, wobble: -0.04 - random(6) * 0.06)
