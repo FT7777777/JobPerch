@@ -294,7 +294,7 @@ public final class Store: @unchecked Sendable {
 
     /// Replaces your data with a backup (the current data is kept as a backup file in the data folder first).
     public func restore(_ data: Data) throws {
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], obj["wfhScoutBackup"] != nil,
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any], (obj["wfhScoutBackup"] as? Int) == 1,
               let files = obj["files"] as? [String: String] else { throw RestoreError.notABackup }
         // Check every file decodes before touching anything.
         var decoded: [String: Data] = [:]
@@ -302,13 +302,51 @@ public final class Store: @unchecked Sendable {
             guard let d = Data(base64Encoded: b64) else { throw RestoreError.unreadable }
             decoded[name] = d
         }
-        guard let st = decoded["state.json"], (try? JSONDecoder().decode(AppState.self, from: st)) != nil else { throw RestoreError.unreadable }
-        if let safety = backup() { try? safety.write(to: file("before-restore-backup.json"), options: .atomic) }
+        let decoder = JSONDecoder()
+        guard let st = decoded["state.json"],
+              let stateObject = try? JSONSerialization.jsonObject(with: st) as? [String: Any],
+              !stateObject.isEmpty,
+              (try? decoder.decode(AppState.self, from: st)) != nil else { throw RestoreError.unreadable }
+        // AppState tolerates older missing fields. Validate important fields
+        // when present so damaged backups cannot silently erase those records.
+        if let value = stateObject["tracker"] {
+            guard value is [String: Any], let data = try? JSONSerialization.data(withJSONObject: value),
+                  (try? decoder.decode([String: Tracked].self, from: data)) != nil else { throw RestoreError.unreadable }
+        }
+        if let value = stateObject["savedJobs"] {
+            guard value is [String: Any], let data = try? JSONSerialization.data(withJSONObject: value),
+                  (try? decoder.decode([String: SavedJob].self, from: data)) != nil else { throw RestoreError.unreadable }
+        }
+        if let value = stateObject["settings"], !(value is [String: Any]) { throw RestoreError.unreadable }
+        if let data = decoded["companies.json"], (try? decoder.decode([Company].self, from: data)) == nil { throw RestoreError.unreadable }
+        if let data = decoded["results.json"], (try? decoder.decode([Job].self, from: data)) == nil { throw RestoreError.unreadable }
+        if let data = decoded["history.json"], (try? decoder.decode([HistoryEntry].self, from: data)) == nil { throw RestoreError.unreadable }
+        if let data = decoded["discovery.json"], (try? JSONSerialization.jsonObject(with: data)) == nil { throw RestoreError.unreadable }
+        guard let safety = backup() else { throw RestoreError.unreadable }
+        try safety.write(to: file("before-restore-backup.json"), options: .atomic)
         // Serialize restore against in-flight snapshot writes, using the same
         // lock order as persist. An older snapshot must not overwrite restored data.
         writeLock.lock(); defer { writeLock.unlock() }
         lock.lock(); defer { lock.unlock() }
-        for (name, d) in decoded { try? d.write(to: file(name), options: .atomic) }
+        // The safety backup is already secured; also roll back any partial
+        // writes on a filesystem error before reloading the in-memory state.
+        var originals: [String: Data] = [:]
+        for name in decoded.keys where FileManager.default.fileExists(atPath: file(name).path) {
+            originals[name] = try Data(contentsOf: file(name))
+        }
+        var written: [String] = []
+        do {
+            for (name, d) in decoded {
+                try d.write(to: file(name), options: .atomic)
+                written.append(name)
+            }
+        } catch {
+            for name in written {
+                if let original = originals[name] { try? original.write(to: file(name), options: .atomic) }
+                else { try? FileManager.default.removeItem(at: file(name)) }
+            }
+            throw error
+        }
         historyLock.lock(); historyCache = nil; historyLock.unlock()
         savedCompanies = nil
         savedResults = nil

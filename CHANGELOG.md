@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.128 — Dec 17, 2026
+- Add Mac-compatible main-store backup and confirmed restore to iPhone and iPad, with the work performed off the UI thread.
+- Validate backup file contents before replacement, require a safety backup and attempt rollback on write errors.
+- Skip query matching for blank result searches, filter saved search archives by age and avoid rewriting unchanged names.
+- Display dismissible achievement notifications on mobile. Native validation pending.
+
 ## 2.5.127 — Dec 17, 2026
 - Rank employer and title autocomplete prefixes first and match accented names without requiring accent input; add shared autocomplete on iPhone and iPad.
 - Build CSV and text exports incrementally to avoid keeping a second full copy of the exported strings in memory.

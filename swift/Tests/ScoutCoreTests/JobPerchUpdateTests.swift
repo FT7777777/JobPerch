@@ -493,3 +493,27 @@ extension JobPerchUpdateTests {
         XCTAssertEqual(updated.map(\.url), [visit.absoluteString, address])
     }
 }
+
+extension JobPerchUpdateTests {
+    func testRestoreRejectsCorruptResultsBeforeReplacingState() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = Store(dir: dir)
+        store.write { _, state, _ in state.searches = 7 }
+        let backup = try XCTUnwrap(store.backup())
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: backup) as? [String: Any])
+        var files = try XCTUnwrap(json["files"] as? [String: String])
+        files["results.json"] = Data("{}".utf8).base64EncodedString()
+        json["files"] = files
+        XCTAssertThrowsError(try store.restore(JSONSerialization.data(withJSONObject: json)))
+        XCTAssertEqual(store.state.searches, 7)
+    }
+
+    func testBlankResultQuerySkipsTextMatching() async throws {
+        let index = JobResultIndex([Job(id: "a", title: "Support", company: "Example")], profile: nil)
+        let rows = try await index.results(query: "  ", bestFirst: false)
+        let examined = await index.lastExamined
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(examined, 0)
+    }
+}
