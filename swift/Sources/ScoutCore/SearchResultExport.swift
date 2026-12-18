@@ -306,8 +306,18 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         func singleLine(_ value: String) -> String {
             value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         }
-        let counts = comparisonCounts(since: earlier)
         let previous = Dictionary(earlier.jobs.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var counts = SnapshotComparisonCounts()
+        var seen = Set<String>()
+        var added: [Job] = [], changed: [Job] = []
+        for job in jobs where seen.insert(job.id).inserted {
+            if let old = previous[job.id] {
+                counts.retained += 1
+                if Self.detailsChanged(from: old, to: job) { changed.append(job) }
+            } else { added.append(job) }
+        }
+        let removed = earlier.uniqueJobs.filter { !seen.contains($0.id) }
+        counts.added = added.count; counts.updated = changed.count; counts.removed = removed.count
         var report = """
         JobPerch saved-search comparison
         Earlier: \(singleLine(earlier.name)) (\(earlier.savedAt.formatted(.iso8601)))
@@ -316,8 +326,7 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         Added: \(counts.added) · Missing: \(counts.removed) · Changed: \(counts.updated) · Unchanged: \(counts[.unchanged])
         Missing means absent from this snapshot, not necessarily closed.
         """
-        for change: SnapshotChange in [.added, .removed, .updated] {
-            let jobs = compare(change, since: earlier)
+        for (change, jobs) in [(SnapshotChange.added, added), (.removed, removed), (.updated, changed)] {
             guard !jobs.isEmpty else { continue }
             report += "\n\n\(change.rawValue) (\(jobs.count))"
             for job in jobs {

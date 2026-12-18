@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.152 — Dec 18, 2026
+- Screen explicit requests to disclose existing private account passwords or login credentials, including listings from reviewed companies. Safety notices are not treated as requests. Screening is not a guarantee.
+- Read supported public HTTPS job pages explicitly from Check a Job on all three platforms, using an isolated, nonpersistent session and rejecting visibly unsafe redirect addresses. Mobile checks now contribute to the same achievement counters as Mac.
+- Search browser bookmarks by accent-insensitive names and decoded addresses, filter to pinned bookmarks, and exclude unsafe stored addresses from search. Mobile can copy saved bookmark addresses.
+- Build whole saved-search comparison reports with a single comparison pass and preserve their ordering.
+- Earn Research Regular by checking ten jobs and opening ten job sites.
+
 ## 2.5.151 — Dec 18, 2026
 - Share safe browser error messages with Mac, iPhone and iPad. Mobile ignores stale navigation completions, preserves the failed destination for explicit GET retry, and records only successful eligible pages in visited history. Error text and diagnostics no longer expose localized messages that can contain sensitive URLs.
 - Add Recently retrieved ordering on all platforms and within saved searches, keeping unknown or future retrieval times at the end. This is independent of posted date and does not prove that a job remains open.

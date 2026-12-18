@@ -31,11 +31,14 @@ public func openableBrowserBookmarks(_ entries: [BrowserBookmark]) -> [BrowserBo
     }
 }
 
-public func matchingBrowserBookmarks(_ entries: [BrowserBookmark], query: String) -> [BrowserBookmark] {
+public func matchingBrowserBookmarks(_ entries: [BrowserBookmark], query: String, pinnedOnly: Bool = false) -> [BrowserBookmark] {
     let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
-    return entries.filter { entry in
-        terms.allSatisfy { term in
-            entry.name.localizedCaseInsensitiveContains(term) || entry.url.localizedCaseInsensitiveContains(term)
+    return openableBrowserBookmarks(entries).filter { entry in
+        guard !pinnedOnly || entry.isPinned else { return false }
+        let address = entry.url.removingPercentEncoding ?? entry.url
+        return terms.allSatisfy { term in
+            entry.name.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) != nil ||
+                address.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
     }
 }

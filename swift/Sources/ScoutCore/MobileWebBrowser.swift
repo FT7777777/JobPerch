@@ -238,6 +238,7 @@ struct MobileWebBrowser: View {
     @State private var savedHistoryPeriod = BrowserHistoryPeriod.all
     @State private var confirmClearHistory = false
     @State private var bookmarkQuery = ""
+    @State private var pinnedBookmarksOnly = false
     @State private var editingBookmark: BrowserBookmark?
     @State private var bookmarkName = ""
     @State private var showBookmarkEditor = false
@@ -587,9 +588,10 @@ struct MobileWebBrowser: View {
 
     private var bookmarksSheet: some View {
         let saved = openableBrowserBookmarks(storedBookmarks)
-        let matches = matchingBrowserBookmarks(saved, query: bookmarkQuery)
+        let matches = matchingBrowserBookmarks(saved, query: bookmarkQuery, pinnedOnly: pinnedBookmarksOnly)
         return NavigationStack {
             List {
+                Toggle("Pinned only", isOn: $pinnedBookmarksOnly)
                 if matches.isEmpty {
                     Text(saved.isEmpty ? "No browser bookmarks yet" : "No matching bookmarks")
                         .foregroundStyle(.secondary)
@@ -610,6 +612,7 @@ struct MobileWebBrowser: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .contextMenu {
+                        Button("Copy address", systemImage: "doc.on.doc") { copyLocalAddress(item.url) }
                         Button("Rename", systemImage: "pencil") {
                             editingBookmark = item
                             bookmarkName = item.name
@@ -824,7 +827,7 @@ struct MobileWebBrowser: View {
             savedHistoryQuery = ""
             savedHistoryPeriod = .all
         }) { savedHistorySheet }
-        .sheet(isPresented: $showBookmarks, onDismiss: { bookmarkQuery = "" }) {
+        .sheet(isPresented: $showBookmarks, onDismiss: { bookmarkQuery = ""; pinnedBookmarksOnly = false }) {
             bookmarksSheet
         }
         .sheet(isPresented: $showNavigationHistory, onDismiss: { navigationQuery = "" }) {

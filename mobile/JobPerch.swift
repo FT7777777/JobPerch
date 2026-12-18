@@ -47,6 +47,7 @@ final class MobileModel {
     var achievementMessage: String?
     var dataBusy = false
     @ObservationIgnored private var achievementTask: Task<Void, Never>?
+    @ObservationIgnored private var checkedKeys = Set<Int>()
     private var permission: Task<Bool, Never>?
     let scanner: ScoutCore.Scanner
     var progress = ScanProgress()
@@ -147,6 +148,14 @@ final class MobileModel {
         store.write { _, state, _ in edit(&state) }
         store.persistSoon()
         refresh(reloadResults: false)
+    }
+
+    func noteCheck(key: Int, scam: Bool) {
+        guard !dataBusy, checkedKeys.insert(key).inserted else { return }
+        change { state in
+            state.bump(Counter.jobChecks)
+            if scam { state.bump(Counter.scamsCaught) }
+        }
     }
 
     func makeBackup() async throws -> Data {
@@ -707,6 +716,10 @@ private struct MobileWeekPage: View {
 }
 
 private struct MobileScamPage: View {
+    @Environment(MobileModel.self) private var model
+    @State private var pageText = ""
+    @State private var reading = false
+    @State private var readFailed = false
     @State private var text = ""
     @State private var company = ""
     @State private var link = ""
@@ -717,7 +730,17 @@ private struct MobileScamPage: View {
                 TextField("Company (optional)", text: $company)
                 TextField("Application URL (optional)", text: $link).textInputAutocapitalization(.never)
                 TextEditor(text: $text).frame(minHeight: 140)
-                Button("Check for scam signs") { result = checkJob(text: text, link: link, company: company) }
+                if !link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    if reading { ProgressView("Reading page…") }
+                    else if !pageText.isEmpty {
+                        Label("Including linked page text", systemImage: "doc.text.magnifyingglass")
+                        Button("Don't include page") { pageText = ""; result = nil }
+                    } else {
+                        Button("Read the linked page too") { Task { await readPage() } }
+                        if readFailed { Text("Couldn't read a supported public HTTPS page. Paste the posting instead.").font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
+                Button("Check for scam signs") { performCheck() }
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && link.isEmpty)
             }
             if let result {
@@ -734,6 +757,26 @@ private struct MobileScamPage: View {
                 }
             }
         }.navigationTitle("Check a Job")
+            .onChange(of: link) { _, _ in pageText = ""; readFailed = false; result = nil }
+            .onChange(of: text) { _, _ in result = nil }
+            .onChange(of: company) { _, _ in result = nil }
+    }
+
+    private func performCheck() {
+        let assessment = checkJob(text: text + "\n" + pageText, link: link, company: company)
+        result = assessment
+        guard assessment.verdict != .empty, text.count + link.count >= 20 else { return }
+        model.noteCheck(key: (text + "|" + link + "|" + company).hashValue, scam: assessment.verdict == .danger)
+    }
+
+    private func readPage() async {
+        let address = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !reading, !address.isEmpty else { return }
+        reading = true; readFailed = false
+        let page = await readJobPage(address)
+        reading = false
+        guard address == link.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        if let page { pageText = page; result = nil } else { readFailed = true }
     }
 }
 

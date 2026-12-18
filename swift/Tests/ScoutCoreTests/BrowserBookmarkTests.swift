@@ -15,6 +15,14 @@ final class BrowserBookmarkTests: XCTestCase {
         XCTAssertEqual(openableBrowserBookmarks([regular, next, pinned] + unsafe), [pinned, next])
     }
 
+    func testSearchOnlySafePinnedBookmarksWithAccentInsensitiveTerms() {
+        let pinned = BrowserBookmark(url: "https://example.com/caf%C3%A9", name: "Résumé", pinned: true)
+        let other = BrowserBookmark(url: "https://example.org/cafe", name: "Resume")
+        let unsafe = BrowserBookmark(url: "https://example.com/login", name: "Resume", pinned: true)
+        XCTAssertEqual(matchingBrowserBookmarks([other, unsafe, pinned], query: "resume cafe", pinnedOnly: true), [pinned])
+        XCTAssertEqual(matchingBrowserBookmarks([other, unsafe, pinned], query: "resume cafe").count, 2)
+    }
+
     func testPinnedBookmarksAndLegacyDecoding() throws {
         let old = try JSONDecoder().decode(BrowserBookmark.self, from: Data(#"{"url":"https://example.com","name":"Original"}"#.utf8))
         XCTAssertFalse(old.isPinned)

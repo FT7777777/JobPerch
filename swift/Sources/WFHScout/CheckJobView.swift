@@ -78,7 +78,7 @@ struct CheckJobView: View {
             } else {
                 Button { Task { await readPage() } } label: { Label("Read the link's page too", systemImage: "doc.text.magnifyingglass") }
                     .help("JobPerch downloads the page's text (nothing is clicked or submitted) and checks the whole posting")
-                if readFailed { Text("Couldn't read that page. Some sites only show jobs in a browser.").font(.sCaption).foregroundStyle(.secondary) }
+                if readFailed { Text("Couldn't read a supported public HTTPS page. Paste the posting instead.").font(.sCaption).foregroundStyle(.secondary) }
             }
             Spacer()
         }
