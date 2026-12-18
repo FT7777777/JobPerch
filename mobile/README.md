@@ -2,7 +2,7 @@
 
 Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ simulator. Run with Command-R. For a physical device, select your signing team and a unique bundle identifier in Signing & Capabilities. The bundle ID is provisional.
 
-The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
+The universal target uses the Mac sidebar groups at all widths and compact inline navigation titles, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
 The same 67 occupational job types and 62 grouped search presets and role-first source queries are available on iPhone and iPad. Keyword relevance sorting and tracker-setup recovery are shared with the corresponding search and browser tools. The shared waiting logo displays a corner-hit celebration without changing search progress.
 

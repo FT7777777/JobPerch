@@ -300,7 +300,7 @@ private struct MobileHome: View {
                     }
                     Button { settingsOpen = true } label: { Label("Settings", systemImage: "gearshape") }
                 }
-            }.navigationTitle("JobPerch")
+            }.navigationTitle("JobPerch").navigationBarTitleDisplayMode(.inline)
         } detail: {
             NavigationStack {
                 VStack(spacing: 0) {
@@ -316,9 +316,11 @@ private struct MobileHome: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: item.icon).foregroundStyle(.white)
                                         .frame(width: 30, height: 30).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(item.rawValue).font(.headline)
-                                        if width == .regular { Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                                    Text(item.rawValue).font(.headline)
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        .accessibilityAddTraits(.isHeader)
+                                    if width == .regular {
+                                        Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                     }
                                 }
                             }
@@ -355,7 +357,7 @@ private struct MobileHome: View {
         }
         .sheet(isPresented: $settingsOpen) {
             NavigationStack {
-                ProfilePage().toolbar {
+                ProfilePage().navigationBarTitleDisplayMode(.inline).toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { settingsOpen = false } }
                 }
             }

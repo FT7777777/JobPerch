@@ -3,7 +3,7 @@
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
 ## 2.5.158 — Dec 18, 2026
-- Use a single compact title row for every Mac sidebar destination, with a smaller icon and inline subtitle. Move result search into the Jobs control panel; retain query suggestions, clearing and Command-F. Wrap controls at narrow widths; move Expand/Collapse all into the existing actions row and reduce panel spacing.
+- Use a single compact title row for every Mac sidebar destination, with a smaller icon and inline subtitle. Move result search into the Jobs control panel; retain query suggestions, clearing and Command-F. Keep iPhone and iPad section titles compact and align the iPad subtitle beside the title rather than below it. Wrap controls at narrow widths; move Expand/Collapse all into the existing actions row and reduce panel spacing.
 - Expand to 67 job types and 62 grouped search presets. Add medical records/coding, underwriting, travel planning, document control, grants/research and digital accessibility; add focused presets for the new types plus recruiting, dispatch, education, customer success, e-commerce and cybersecurity.
 - Sort by keyword relevance across live and saved results, preferring title and employer matches without reading descriptions again. Existing filters and occupation choices remain intact.
 - Keep the intended safe GET destination when Mac navigation fails. Mobile browser tracker-rule setup failures offer retry, a deliberate session-only unprotected fallback, and external browsing; diagnostics report actual protection.
