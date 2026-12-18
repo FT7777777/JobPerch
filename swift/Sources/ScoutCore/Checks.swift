@@ -17,6 +17,7 @@ let earningsWarning = "asks for payment to release earnings"
 let personalFundsWarning = "asks you to route business funds through your personal account"
 let remoteAccessWarning = "asks for remote control of your personal device"
 let giftCardCodeWarning = "asks you to send gift card redemption codes"
+let checkOverpaymentWarning = "asks you to deposit a check and send the extra money back"
 
 private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
     (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:send|text|email|share|give|provide|forward)\s+(?:us|me|your recruiter|the recruiter|the hiring manager)\s+(?:your |the )?(?:(?:email|bank|banking|personal|existing|current|account) (?:account )?(?:password|login credentials)|password for your (?:email|bank|personal) account)\b"#, anyOf: ["password", "credentials"]), 5, accountCredentialWarning),
@@ -62,6 +63,10 @@ public func scamScore(title: String, desc: String, company: String, pay: String,
     for s in scamSignals where s.re.matches(text, lower: low) {
         score += s.weight
         why.append(s.why)
+    }
+    if ApplicantEvidence.checkOverpaymentRequest(desc) {
+        score += 5
+        why.append(checkOverpaymentWarning)
     }
     if unrealisticPay(pay) { score += 3; why.append("made-up pay range") }
     let h = payHourly(pay)

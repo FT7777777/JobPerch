@@ -17,7 +17,8 @@ final class ScamRemovalTests: XCTestCase {
                      "Use your personal bank account to receive company payments",
                      "Send us the gift card redemption codes",
                      "Grant the recruiter remote access to your personal computer.",
-                     "Send us your banking password", "Give the recruiter your current account login credentials"] {
+                     "Send us your banking password", "Give the recruiter your current account login credentials",
+                     "Please deposit our check and wire the difference back to us."] {
             raw.desc = text
             for board in [true, false] {
                 let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)

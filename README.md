@@ -143,3 +143,5 @@ Company and job-site names identify the sources. JobPerch is independent of thos
 After a scan, Jobs keeps the result total in view. Choose **Search details** for the full breakdown of excluded listings; **Search options** still controls what the next scan looks for. On Mac, page subtitles wrap when the window is narrow.
 
 The sidebar separates **Search** from **Your job search**. Open **Search History** directly from the sidebar or the Mac **Go** menu. **Today**, **Saved**, and **Applied** are grouped with your progress.
+
+JobPerch flags requests to deposit a check and forward the surplus, including on reviewed employer listings. Warning signals can reduce risk; an unflagged listing is not guaranteed safe. Résumé matching distinguishes skills you use from those you explicitly say you’re still learning or lack, and avoids a near-perfect score when the listing clearly requires a skill the profile does not establish. Refresh an existing résumé profile to pick up improved text extraction.

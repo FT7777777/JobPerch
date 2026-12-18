@@ -124,7 +124,7 @@ private func combinedRoleYears(_ ranges: [RoleYearRange]) -> Int {
 /// Builds a profile from a resume's text.
 public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     var p = ResumeProfile()
-    p.skills = findSkills(text)
+    p.skills = findSkills(ApplicantEvidence.resumeSkillText(text))
     // Job titles live on short lines ("Medical Billing Specialist | Acme Health | 2021 – Present").
     var counts: [String: Int] = [:], firstSeen: [String: Int] = [:]
     var tw: [String: Int] = [:]
@@ -140,7 +140,8 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
         if workHeadings.contains(heading) { outsideWorkSection = false; pendingCategory = nil; continue }
         if nonWorkHeadings.contains(heading) { outsideWorkSection = true; pendingCategory = nil; continue }
         guard !outsideWorkSection, line.count >= 4, line.count <= 90,
-              !dutyLead.matches(line) else { pendingCategory = nil; continue }
+              !dutyLead.matches(line), !ApplicantEvidence.startsWithUnsupportedSkillClaim(line)
+        else { pendingCategory = nil; continue }
         let ranges = resumeYearRanges(line, thisYear: thisYear)
         workRanges.append(contentsOf: ranges)
         let head = line.components(separatedBy: CharacterSet(charactersIn: "|•·,–—(")).first ?? line
@@ -318,6 +319,7 @@ public struct ResumeMatcher: Sendable {
 private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms: [Set<String>]) -> MatchResult {
     var score = 0.0
     var good: [String] = [], gaps: [String] = []
+    var requiredSkillMissing = false, requiredSkillRelatedOnly = false
     // Job type (40): the kind of work you've done.
     if let i = p.categories.firstIndex(of: j.category) {
         score += i == 0 ? 40 : i <= 2 ? 34 : 28
@@ -352,6 +354,10 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
             } else if keys.contains(where: { broadSkillEvidence[$0]?.isDisjoint(with: mine) == false }) {
                 matchedWeight += weight * 0.65
                 related.append(choice)
+                if weight >= 2 {
+                    requiredSkillRelatedOnly = true
+                    gaps.append("Related experience only. Verify the required skill choice: " + choice)
+                }
             } else if weight == 2 {
                 requiredMissing.append(choice)
             } else {
@@ -369,7 +375,10 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
                 matchedWeight += weight
             } else if let evidence = broadSkillEvidence[key], !evidence.isDisjoint(with: mine) {
                 related.append(skill)
-                if weight >= 2 { gaps.append("Related experience only. Verify the required skill: " + skill) }
+                if weight >= 2 {
+                    requiredSkillRelatedOnly = true
+                    gaps.append("Related experience only. Verify the required skill: " + skill)
+                }
                 matchedWeight += weight * 0.65
             } else if weight >= 2 {
                 requiredMissing.append(skill)
@@ -380,7 +389,10 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
         score += totalWeight > 0 ? 30 * matchedWeight / totalWeight : 20
         if !exact.isEmpty { good.append("Resume mentions \(exact.count) of \(individualCount) individually listed skills") }
         if !related.isEmpty { good.append("Related tools or skills: " + related.prefix(3).joined(separator: ", ")) }
-        if !requiredMissing.isEmpty { gaps.append("Stated required skills not found on resume: " + requiredMissing.prefix(3).joined(separator: ", ")) }
+        if !requiredMissing.isEmpty {
+            requiredSkillMissing = true
+            gaps.append("Stated required skills not found on resume: " + requiredMissing.prefix(3).joined(separator: ", "))
+        }
         if !missing.isEmpty { gaps.append("Not on your resume: " + missing.prefix(3).joined(separator: ", ")) }
         if seen.isEmpty { gaps.append("No recognized skills listed; check the posting") }
     } else {
@@ -458,7 +470,8 @@ private func scoreJob(_ j: Job, _ p: ResumeProfile, mine: Set<String>, pastTerms
     } else {
         score += 5
     }
-    return MatchResult(percent: max(0, min(100, Int(score.rounded()))), good: good, gaps: gaps)
+    let fit = ApplicantEvidence.limitFit(score, missingRequired: requiredSkillMissing, relatedOnly: requiredSkillRelatedOnly)
+    return MatchResult(percent: max(0, Int(fit.rounded())), good: good, gaps: gaps)
 }
 
 private let reNotSeniorTitle = Rx(#"(?i)\b(account|case|care|claims|community|office|project|program|property) manager\b|\bteam lead\b"#)
