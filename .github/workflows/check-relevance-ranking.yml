@@ -32,3 +32,4 @@ jobs:
           ])
           SWIFT
           swift test --package-path "$dir" --jobs 2
+          swift swift/scripts/check-apple-validation.swift --self-test

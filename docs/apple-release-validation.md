@@ -1,0 +1,13 @@
+# Apple release evidence
+
+Before promoting a candidate, use the exact source SHA from its validation branch. Export the latest **jobs** response for each of the standard Swift app and JobPerch mobile workflow runs from the project's GitHub Actions API, and give the two JSON files to the read-only check:
+
+```sh
+swift swift/scripts/check-apple-validation.swift SOURCE_SHA mac-jobs.json mobile-jobs.json
+```
+
+The script checks that both required architecture jobs in each file are unique, belong to one workflow run for the same source, actually had a runner, and passed the required steps. A cancelled or missing Apple Silicon job cannot be treated as a pass. Any missing iPhone/iPad device-family check or Mac packaged app check also blocks an evidence pass.
+
+Fetch jobs only from the intended repository and matching standard workflows. The script cannot authenticate local JSON, inspect binaries, or verify a native device test. Review the runner logs for the expected architecture, target and unpacked package checks. A successful output neither promotes source nor creates a release. Releases still require a separate check that main, the release tag, the downloadable package and the update feed agree.
+
+Run the offline fixture checks with `swift swift/scripts/check-apple-validation.swift --self-test`.
