@@ -529,6 +529,22 @@ extension JobPerchUpdateTests {
         XCTAssertNil(browserVisitedPageAddress(login, rememberLinks: true, rememberPages: true, privateSession: false))
     }
 
+    func testIndependentArchiveAchievements() {
+        var state = AppState()
+        state.counters[Counter.searchSnapshots] = 1
+        let saved = achievements(&state).fresh
+        XCTAssertTrue(saved.contains { $0.id == "snapshotkeeper-1" })
+        XCTAssertFalse(saved.contains { $0.id == "resultexporter-1" })
+        state.counters[Counter.searchExports] = 1
+        XCTAssertTrue(achievements(&state).fresh.contains { $0.id == "resultexporter-1" })
+    }
+
+    func testBrowserSuggestionsMatchAccentedBookmarkNames() {
+        let bookmark = BrowserBookmark(url: "https://example.com/careers", name: "Café Careers")
+        XCTAssertEqual(browserAddressSuggestions(query: "cafe", bookmarks: [bookmark], history: []).first?.url, bookmark.url)
+        XCTAssertEqual(matchingBrowserBookmarks([bookmark], query: "CAFE"), [bookmark])
+    }
+
     func testSearchArchiveMilestoneRequiresCompletedSaveAndExport() {
         var state = AppState()
         state.counters[Counter.searchSnapshots] = 1
