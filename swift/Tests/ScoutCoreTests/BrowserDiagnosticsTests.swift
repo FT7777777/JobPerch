@@ -24,6 +24,29 @@ final class BrowserDiagnosticsTests: XCTestCase {
         XCTAssertTrue(browserNavigationFailure(cert)?.message.contains("Do not enter personal information") == true)
     }
 
+    func testCommonNetworkFailuresExplainWhatToTryWithoutExposingDetails() {
+        let cases: [(Int, String)] = [
+            (NSURLErrorNotConnectedToInternet, "offline"),
+            (NSURLErrorNetworkConnectionLost, "interrupted"),
+            (NSURLErrorCannotFindHost, "address could not be found"),
+            (NSURLErrorDNSLookupFailed, "address could not be found"),
+            (NSURLErrorCannotConnectToHost, "could not be reached"),
+            (NSURLErrorHTTPTooManyRedirects, "redirecting"),
+            (NSURLErrorRedirectToNonExistentLocation, "missing page")
+        ]
+        let privateDetail = "private-token-fixture"
+        for (code, guidance) in cases {
+            let error = NSError(domain: NSURLErrorDomain, code: code, userInfo: [NSLocalizedDescriptionKey: privateDetail])
+            let failure = browserNavigationFailure(error)
+            XCTAssertTrue(failure?.message.contains(guidance) == true)
+            XCTAssertFalse(failure?.message.contains(privateDetail) == true)
+            XCTAssertEqual(failure?.code, "Network error \(code)")
+        }
+
+        let sameCodeInAnotherDomain = NSError(domain: "UnrecognizedWebDomain", code: NSURLErrorCannotFindHost)
+        XCTAssertFalse(browserNavigationFailure(sameCodeInAnotherDomain)?.message.contains("address could not be found") == true)
+    }
+
     func testReportAllowsOnlyKnownFailureLabelsAndValidHTTPStatuses() {
         let report = browserDiagnosticSummary(host: "work.example.com", status: -1001,
                                               failureCode: "Network error -1001", privateSession: true, trackerProtection: true)

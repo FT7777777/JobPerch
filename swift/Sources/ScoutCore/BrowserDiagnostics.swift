@@ -26,8 +26,16 @@ public func browserNavigationFailure(_ error: Error) -> BrowserNavigationFailure
     let message: String
     if network {
         switch ns.code {
-        case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
+        case NSURLErrorNotConnectedToInternet:
+            message = "You’re offline. Reconnect to the internet, then retry."
+        case NSURLErrorNetworkConnectionLost:
             message = "The internet connection was interrupted. Retry when connected."
+        case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
+            message = "The website address could not be found. Check the listing or look for it on the employer’s careers page."
+        case NSURLErrorCannotConnectToHost:
+            message = "The website could not be reached. Try again later or use your external browser."
+        case NSURLErrorHTTPTooManyRedirects, NSURLErrorRedirectToNonExistentLocation:
+            message = "The website kept redirecting or redirected to a missing page. Look for the listing on the employer’s careers page."
         case NSURLErrorTimedOut:
             message = "The website took too long to respond. Retry or use your external browser."
         case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasBadDate,
