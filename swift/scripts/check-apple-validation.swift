@@ -41,8 +41,12 @@ func evidenceIssues(source: String, jobs: [Job], expected: [String], mustPass: [
             issues.append("\(name): job belongs to a different source commit.")
             continue
         }
-        guard job.status == "completed", job.conclusion == "success", (job.runnerID ?? 0) > 0 else {
-            issues.append("\(name): no successful runner result (\(job.conclusion ?? job.status)).")
+        guard (job.runnerID ?? 0) > 0 else {
+            issues.append("\(name): GitHub did not assign a runner (\(job.conclusion ?? job.status)).")
+            continue
+        }
+        guard job.status == "completed", job.conclusion == "success" else {
+            issues.append("\(name): runner did not pass (\(job.conclusion ?? job.status)).")
             continue
         }
         for step in mustPass {

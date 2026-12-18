@@ -1,0 +1,75 @@
+{
+  "jobs": [
+    {
+      "name": "build_intel",
+      "run_id": 50384190075,
+      "head_sha": "4e646726dfa79a0d28d01c580085bd4e16de4d2c",
+      "runner_id": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Already released?",
+          "conclusion": "success"
+        },
+        {
+          "name": "Toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build universal app",
+          "conclusion": "success"
+        },
+        {
+          "name": "Make app bundle, DMG and zip",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check the app window (UI smoke test)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Save screenshots of each page",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify packaged update before publishing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "build_silicon",
+      "run_id": 50384190075,
+      "head_sha": "4e646726dfa79a0d28d01c580085bd4e16de4d2c",
+      "runner_id": 0,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "steps": []
+    }
+  ]
+}

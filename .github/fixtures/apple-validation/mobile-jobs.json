@@ -1,0 +1,47 @@
+{
+  "jobs": [
+    {
+      "name": "simulator (macos-15)",
+      "run_id": 50384190067,
+      "head_sha": "4e646726dfa79a0d28d01c580085bd4e16de4d2c",
+      "runner_id": 0,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "steps": []
+    },
+    {
+      "name": "simulator (macos-15-intel)",
+      "run_id": 50384190067,
+      "head_sha": "4e646726dfa79a0d28d01c580085bd4e16de4d2c",
+      "runner_id": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build universal iPhone and iPad app",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check device families and bundled data",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

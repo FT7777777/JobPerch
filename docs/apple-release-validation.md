@@ -10,4 +10,4 @@ The script checks that both required architecture jobs in each file are unique, 
 
 Fetch jobs only from the intended repository and matching standard workflows. The script cannot authenticate local JSON, inspect binaries, or verify a native device test. Review the runner logs for the expected architecture, target and unpacked package checks. A successful output neither promotes source nor creates a release. Releases still require a separate check that main, the release tag, the downloadable package and the update feed agree.
 
-Run the offline fixture checks with `swift swift/scripts/check-apple-validation.swift --self-test`.
+Run the offline fixture checks with `swift swift/scripts/check-apple-validation.swift --self-test`. Linux CI also runs the command-line check against a reduced, immutable example from the 2.5.161 validation attempt: both Intel jobs passed, while both Apple Silicon jobs were canceled before any runner was assigned. The example is test data, not a live release decision.

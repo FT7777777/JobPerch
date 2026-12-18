@@ -33,3 +33,16 @@ jobs:
           SWIFT
           swift test --package-path "$dir" --jobs 2
           swift swift/scripts/check-apple-validation.swift --self-test
+      - name: Reject incomplete Apple validation evidence from the recorded fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          details="$(swift swift/scripts/check-apple-validation.swift \
+            4e646726dfa79a0d28d01c580085bd4e16de4d2c \
+            .github/fixtures/apple-validation/mac-jobs.json .github/fixtures/apple-validation/mobile-jobs.json)" || status=$?
+          printf '%s\n' "$details"
+          test "$status" -eq 1
+          printf '%s\n' "$details" | grep -Fx 'BLOCKED: build_silicon: GitHub did not assign a runner (cancelled).'
+          printf '%s\n' "$details" | grep -Fx 'BLOCKED: simulator (macos-15): GitHub did not assign a runner (cancelled).'
+          test "$(printf '%s\n' "$details" | grep -c '^BLOCKED:')" -eq 2
