@@ -8,18 +8,24 @@ typealias ScoutSettings = ScoutCore.Settings
 @main
 enum Entry {
     static func main() {
-        if CommandLine.arguments.contains("--self-test") {
+        switch AppLaunchMode(arguments: Array(CommandLine.arguments.dropFirst())) {
+        case .selfTest:
             // Used by the build: loads the built-in companies and job boards from inside the .app, then exits.
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wfh-selftest-\(getpid())")
             let store = Store(dir: dir)
             let boards = builtInSources().count
             print("self-test: \(store.companies.count) companies, \(boards) job boards, version \(AppInfo.version)")
             exit(store.companies.count > 1000 && boards >= 17 ? 0 : 1)
-        }
-        if CommandLine.arguments.contains("--ui-test") { UITest.on = true }   // the build's window check: see UITest.swift
-        if CommandLine.arguments.contains("--auto-search") {
+        case .windowTest:
+            UITest.on = true
+        case .automaticSearch:
             MorningSearch.runHeadless()   // started by the morning LaunchAgent: no window
             exit(0)
+        case .conflictingModes:
+            print("Choose only one of --self-test, --ui-test or --auto-search.")
+            exit(2)
+        case .interactive:
+            break
         }
         // A direct executable launch or an old installer can bypass Launch
         // Services' normal single-instance behavior. Lock before loading Store.
