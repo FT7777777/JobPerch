@@ -618,6 +618,11 @@ extension AppState {
 
 public extension Achievement {
     var oneAway: Bool { unlocked == nil && goal > 0 && have == goal - 1 }
+
+    var remainingSteps: Int { max(0, goal - max(0, have)) }
+    var progressAccessibilityLabel: String {
+        "\(min(max(0, have), max(0, goal))) of \(max(0, goal)) complete"
+    }
 }
 
 public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement] {

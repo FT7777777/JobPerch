@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.138 — Dec 17, 2026
+- Filter listings by hiring eligibility with state names or abbreviations using `state:`, without confusing an employer’s office location with where an applicant may work.
+- Export a whole saved-search comparison as text with added, missing, changed and unchanged counts and before/after details, without application links.
+- Show what’s left to earn a badge, including one-step-away labels and clearer accessibility descriptions across Mac, iPhone and iPad.
+- Search, reopen or remove saved browsing history from the optional iPhone and iPad browser, with date filters and a confirmed clear-all option. Private tabs do not show saved history.
+
 ## 2.5.137 — Dec 17, 2026
 - Skip parsing full job descriptions when a search exclusion already matches the job title or employer.
 - Choose Save and review to open a new saved search immediately; reviewing fresh snapshots counts toward new achievement tiers.

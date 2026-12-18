@@ -186,4 +186,25 @@ extension PerchParityTests {
         ]
         XCTAssertEqual(AchievementListMode.started.badges(in: candidates).map(\.id), ["near", "some"])
     }
+
+    func testComparisonReportShowsChangesWithoutApplicationLinks() {
+        let stable = Job(id: "stable", title: "Unchanged role", company: "Example")
+        let dropped = Job(id: "drop", title: "Missing role", company: "Example")
+        let added = Job(id: "add", title: "New role", company: "Example")
+        var old = Job(id: "update", title: "Agent", company: "Example")
+        old.url = "https://example.com/private-test-link"
+        old.pay = "$18/hour"
+        var revised = old
+        revised.pay = "$22/hour"
+        let before = SavedSearchSnapshot(name: "Earlier", jobs: [stable, dropped, old])
+        let after = SavedSearchSnapshot(name: "Current", jobs: [stable, added, revised, revised])
+        let text = String(decoding: after.comparisonReport(since: before), as: UTF8.self)
+
+        XCTAssertTrue(text.contains("Added: 1 · Missing: 1 · Changed: 1 · Unchanged: 1"))
+        XCTAssertTrue(text.contains("Pay · $18/hour → $22/hour"))
+        XCTAssertTrue(text.contains("Missing role"))
+        XCTAssertTrue(text.contains("New role"))
+        XCTAssertFalse(text.contains("private-test-link"))
+        XCTAssertFalse(text.contains("Unchanged role"))
+    }
 }

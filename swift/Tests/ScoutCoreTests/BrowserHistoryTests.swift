@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserHistoryTests: XCTestCase {
+    func testGroupedHistoryKeepsNewestSafeCanonicalEntryPerAddress() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let newest = BrowserHistoryEntry(url: "https://example.com/jobs", visited: now)
+        let older = BrowserHistoryEntry(url: newest.url, visited: now.addingTimeInterval(-172_800))
+        let token = BrowserHistoryEntry(url: "https://example.com/jobs?token=secret", visited: now)
+        let credentials = BrowserHistoryEntry(url: "https://example.com/signin", visited: now)
+        let next = BrowserHistoryEntry(url: "https://other.example.com/careers", visited: now.addingTimeInterval(-60))
+        let groups = groupedBrowserHistory([older, token, next, newest, credentials], query: "", now: now)
+        XCTAssertEqual(groups.flatMap(\.entries), [newest, next])
+    }
+
     func testSessionSearchUsesOnlyTitleAndHost() throws {
         let address = try XCTUnwrap(URL(string: "https://jobs.example.org/private-path?token=secret#private-fragment"))
         let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/"))

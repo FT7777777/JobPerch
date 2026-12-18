@@ -1485,9 +1485,14 @@ private struct BadgePage: View {
                     if let date = badge.unlocked {
                         Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.teal)
                     } else {
-                        ProgressView(value: Double(min(badge.have, badge.goal)), total: Double(badge.goal))
+                        ProgressView(value: Double(max(0, min(badge.have, badge.goal))), total: Double(max(1, badge.goal)))
+                            .accessibilityLabel(badge.progressAccessibilityLabel)
                         Button(focus == badge.id ? "Clear goal" : "Set as goal") { focus = focus == badge.id ? "" : badge.id }.buttonStyle(.borderless)
-                        Text("\(badge.have) of \(badge.goal) · \(max(0, badge.goal - badge.have)) left").font(.caption.monospacedDigit())
+                        if badge.oneAway {
+                            Label("One away", systemImage: "flag.checkered").font(.caption.bold()).foregroundStyle(.teal)
+                        } else {
+                            Text("\(badge.have) of \(badge.goal) · \(badge.remainingSteps) left").font(.caption.monospacedDigit())
+                        }
                     }
                 }.padding(.vertical, 4)
             }

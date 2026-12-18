@@ -236,6 +236,37 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         return counts
     }
 
+    /// A shareable whole-snapshot report with before/after values, not application links.
+    func comparisonReport(since earlier: SavedSearchSnapshot) -> Data {
+        func singleLine(_ value: String) -> String {
+            value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
+        let counts = comparisonCounts(since: earlier)
+        let previous = Dictionary(earlier.jobs.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var report = """
+        JobPerch saved-search comparison
+        Earlier: \(singleLine(earlier.name)) (\(earlier.savedAt.formatted(.iso8601)))
+        Current: \(singleLine(name)) (\(savedAt.formatted(.iso8601)))
+
+        Added: \(counts.added) · Missing: \(counts.removed) · Changed: \(counts.updated) · Unchanged: \(counts[.unchanged])
+        Missing means absent from this snapshot, not necessarily closed.
+        """
+        for change: SnapshotChange in [.added, .removed, .updated] {
+            let jobs = compare(change, since: earlier)
+            guard !jobs.isEmpty else { continue }
+            report += "\n\n\(change.rawValue) (\(jobs.count))"
+            for job in jobs {
+                report += "\n- " + [job.title, job.company].map(singleLine).filter { !$0.isEmpty }.joined(separator: " · ")
+                if change == .updated, let old = previous[job.id] {
+                    for difference in Self.differences(from: old, to: job) {
+                        report += "\n  " + singleLine(difference)
+                    }
+                }
+            }
+        }
+        return Data((report + "\n").utf8)
+    }
+
     public func compare(_ change: SnapshotChange, since earlier: SavedSearchSnapshot) -> [Job] {
         switch change {
         case .added: return additions(since: earlier)
@@ -857,6 +888,9 @@ private struct SavedSearchDetail: View {
                     Button("JSON") { prepare(.json, jobs: snapshot.jobs) }
                     Button("Plain text") { prepare(.plainText, jobs: snapshot.jobs) }
                 }
+                if let prior = earlier.first(where: { $0.id == baseline }) {
+                    Button("Whole comparison report (text)") { prepareComparisonReport(since: prior) }
+                }
                 Menu(baseline == nil ? "Filtered jobs" : "Comparison results") {
                     Button("CSV") { prepare(.commaSeparatedText, jobs: jobs, filtered: true) }
                     Button("JSON") { prepare(.json, jobs: jobs, filtered: true) }
@@ -873,6 +907,23 @@ private struct SavedSearchDetail: View {
             exportingComparison = false
         }
     }
+    private func prepareComparisonReport(since earlier: SavedSearchSnapshot) {
+        guard !preparing, !exporting else { return }
+        preparing = true
+        let current = snapshot
+        Task {
+            defer { preparing = false }
+            let data = await Task.detached(priority: .utility) {
+                current.comparisonReport(since: earlier)
+            }.value
+            type = .plainText
+            exportName = SearchResultExport.filename(current.name + " comparison report", date: current.savedAt)
+            document = ResultExportDocument(data: data)
+            exportingComparison = true
+            exporting = true
+        }
+    }
+
     private func prepare(_ format: UTType, jobs: [Job], filtered: Bool = false) {
         guard !preparing, !exporting else { return }
         preparing = true

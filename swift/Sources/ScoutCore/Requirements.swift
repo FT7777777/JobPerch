@@ -240,7 +240,7 @@ private func squashText(_ s: String, preserveFields: Bool = false) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
@@ -252,6 +252,7 @@ public struct JobQuery: Sendable {
 
     private var dates: [(posted: Bool, window: ClosedRange<Date>, exclude: Bool)] = []
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
+    private var states: [(codes: Set<String>, exclude: Bool)] = []
 
     public init(_ query: String, now: Date = Date()) {
         let normalized = query.replacingOccurrences(of: "“", with: "\"").replacingOccurrences(of: "”", with: "\"")
@@ -302,6 +303,17 @@ public struct JobQuery: Sendable {
                 flags.append((field, choices, g[1] == "-"))
                 continue
             }
+            // Unlike location: (a literal city/office text match), state:
+            // looks for hiring eligibility, including remote state exceptions.
+            if field == "state" {
+                let codes = choices.compactMap { choice -> String? in
+                    if let code = stateNames[choice] { return code }
+                    let code = choice.uppercased()
+                    return stateCodes.contains(code) ? code : nil
+                }
+                states.append((Set(codes), g[1] == "-"))
+                continue
+            }
             if field == "mode" {
                 let allowed = choices.compactMap { choice -> WorkMode? in
                     switch choice.replacingOccurrences(of: " ", with: "") {
@@ -330,6 +342,10 @@ public struct JobQuery: Sendable {
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
         for rule in modes where rule.allowed.contains(job.workMode) == rule.exclude { return false }
+        for rule in states {
+            guard !rule.codes.isEmpty,
+                  jobMatchesEligibleStates(job, selected: rule.codes) != rule.exclude else { return false }
+        }
         for rule in flags {
             let hit = rule.choices.contains { choice in
                 switch (rule.field, choice) {

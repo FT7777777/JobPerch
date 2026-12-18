@@ -185,6 +185,10 @@ struct MobileWebBrowser: View {
     @State private var showNavigationHistory = false
     @State private var navigationQuery = ""
     @State private var showBookmarks = false
+    @State private var showSavedHistory = false
+    @State private var savedHistoryQuery = ""
+    @State private var savedHistoryPeriod = BrowserHistoryPeriod.all
+    @State private var confirmClearHistory = false
     @State private var bookmarkQuery = ""
     @State private var editingBookmark: BrowserBookmark?
     @State private var bookmarkName = ""
@@ -220,6 +224,15 @@ struct MobileWebBrowser: View {
     init(url: URL, temporary: Bool) {
         self.temporary = temporary
         _session = StateObject(wrappedValue: WebSession(url: url, temporary: temporary))
+    }
+
+    private var storedHistory: [BrowserHistoryEntry] {
+        (try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []
+    }
+
+    private func writeHistory(_ entries: [BrowserHistoryEntry]) {
+        guard !temporary, let data = try? JSONEncoder().encode(entries) else { return }
+        history = data
     }
 
     private var storedBookmarks: [BrowserBookmark] {
@@ -272,6 +285,9 @@ struct MobileWebBrowser: View {
                 }
             }
             if !temporary {
+                Button("Saved browsing history", systemImage: "clock.arrow.circlepath") {
+                    showSavedHistory = true
+                }
                 Button("Manage bookmarks", systemImage: "book.closed") {
                     showBookmarks = true
                 }.disabled(!session.ready)
@@ -322,7 +338,7 @@ struct MobileWebBrowser: View {
                 if !addressError.isEmpty { Text(addressError).foregroundStyle(.red).font(.caption) }
                 if !temporary {
                     let saved = openableBrowserBookmarks(storedBookmarks)
-                    let visits = rememberLinks ? ((try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []) : []
+                    let visits = rememberLinks ? storedHistory : []
                     let options = browserAddressSuggestions(query: address, bookmarks: saved, history: visits)
                     if !options.isEmpty {
                         Section("Suggestions") {
@@ -345,6 +361,83 @@ struct MobileWebBrowser: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Go") { go(address) }.disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+            }
+        }
+    }
+
+    private var savedHistorySheet: some View {
+        let saved = storedHistory
+        let days = groupedBrowserHistory(saved, query: savedHistoryQuery, period: savedHistoryPeriod)
+        return NavigationStack {
+            List {
+                Picker("Time range", selection: $savedHistoryPeriod) {
+                    ForEach(BrowserHistoryPeriod.allCases) { period in
+                        Text(period.title).tag(period)
+                    }
+                }
+                if days.isEmpty {
+                    Text(saved.isEmpty ? "No saved browsing history" : "No matching pages")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(days) { group in
+                    Section {
+                        ForEach(group.entries) { entry in
+                            savedHistoryRow(entry)
+                        }
+                    } header: {
+                        Text(group.day, format: .dateTime.weekday().month().day())
+                    }
+                }
+                if !rememberLinks {
+                    Text("History recording is off. This list shows only previously saved entries.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if !rememberPages {
+                    Text("JobPerch remembers opened application links, not later pages in the browser.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .searchable(text: $savedHistoryQuery, prompt: "Find saved pages")
+            .navigationTitle("Saved browsing history")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Clear all", role: .destructive) { confirmClearHistory = true }
+                        .disabled(history.isEmpty || saved.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showSavedHistory = false }
+                }
+            }
+            .confirmationDialog("Clear saved browsing history?", isPresented: $confirmClearHistory) {
+                Button("Clear all history", role: .destructive) { writeHistory([]) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This removes saved links from JobPerch on this device. It does not clear site cookies or change your history settings.")
+            }
+        }
+    }
+
+    private func savedHistoryRow(_ entry: BrowserHistoryEntry) -> some View {
+        Button {
+            guard !temporary, session.ready, let url = URL(string: entry.url),
+                  browserHistoryAddress(url) == entry.url else { return }
+            showSavedHistory = false
+            session.navigate(url)
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(URL(string: entry.url)?.host ?? "").lineLimit(1)
+                Text(entry.url).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .disabled(!session.ready)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) {
+                writeHistory(storedHistory.filter { $0.id != entry.id })
+            } label: {
+                Label("Remove", systemImage: "trash")
             }
         }
     }
@@ -545,11 +638,13 @@ struct MobileWebBrowser: View {
                   let address = browserVisitedPageAddress(finished, rememberLinks: rememberLinks,
                                                            rememberPages: rememberPages, privateSession: temporary),
                   let url = URL(string: address) else { return }
-            let visits = (try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []
-            let updated = updatedBrowserHistory(visits, visit: url, limit: 75)
-            if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
+            writeHistory(updatedBrowserHistory(storedHistory, visit: url, limit: 75))
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
+        .sheet(isPresented: $showSavedHistory, onDismiss: {
+            savedHistoryQuery = ""
+            savedHistoryPeriod = .all
+        }) { savedHistorySheet }
         .sheet(isPresented: $showBookmarks, onDismiss: { bookmarkQuery = "" }) {
             bookmarksSheet
         }

@@ -32,7 +32,7 @@ Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bo
 
 - Enable JobPerch browser controls. Verify back, forward, zoom, Find, site change notices, failed page handling and reopening a sign-in session. Open a private session and confirm that no bookmarks or launch history are added. Verify website data removal leaves Safari and bookmarks untouched.
 - Hide one listing, show hidden jobs and restore it. Check favorite companies and saved-only filters. Confirm that filtering a snapshot by arrangement, rating and application time updates the filtered export.
-- Compare two snapshots with a changed deadline or pay range. Use Compare with previous search, check the pre-filter comparison counts and old/new values, including the Unchanged view, then switch baselines and verify the comparison updates.
+- Compare two snapshots with a changed deadline or pay range. Use Compare with previous search, check the pre-filter comparison counts and old/new values, including the Unchanged view and whole comparison text export, then switch baselines and verify the comparison updates.
 
 - Switch between sidebar and compact widths. Check page icons, counts, appearance and start page after relaunch. Compare two jobs from different lists and remove one.
 - Combine a keyword with Only new jobs, hourly pay and Hide closed jobs. Clear the filters and confirm the original list returns. Open a prior scan and confirm the current results stay unchanged.

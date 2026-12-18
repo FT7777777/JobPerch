@@ -249,12 +249,12 @@ public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
 /// Recheck cached jobs against any selected state. Older records keep their
 /// conservative single-state fallbacks until a new search refreshes them.
 public func jobMatchesSearchState(_ job: Job, settings: Settings) -> Bool {
-    jobMatchesSearchState(job, selected: settings.searchStates)
+    jobMatchesEligibleStates(job, selected: settings.searchStates)
 }
 
-private func jobMatchesSearchState(_ job: Job, selected: Set<String>) -> Bool {
+func jobMatchesEligibleStates(_ job: Job, selected: Set<String>) -> Bool {
     if let codes = job.eligibleStateCodes {
-        return !Set(codes).isDisjoint(with: selected)
+        return codes.contains(where: selected.contains)
     }
     return selected.contains { state in
         let name = Home.nameOf(state)
@@ -276,7 +276,7 @@ public func matchingSearchScope(_ job: Job, selected: Set<String>) -> String? {
         guard !eligible.isDisjoint(with: selected) else { return nil }
         return eligibilityScope(eligible, selected: selected, mode: job.workMode)
     }
-    return jobMatchesSearchState(job, selected: selected) ? job.scope : nil
+    return jobMatchesEligibleStates(job, selected: selected) ? job.scope : nil
 }
 
 // Only reject explicit hiring exclusions, not a general mention of a state.

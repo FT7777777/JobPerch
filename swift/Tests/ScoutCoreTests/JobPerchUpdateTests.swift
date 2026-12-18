@@ -46,6 +46,33 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertFalse(jobMatchesQuery(listing, #"support -"customer queue""#))
     }
 
+    func testStateQueriesMatchEligibilityNotOfficeText() {
+        var job = Job(id: "a", title: "Claims Processor", company: "Acme")
+        job.workMode = .remote
+        job.location = "HQ: Atlanta, GA"
+        job.eligibleStateCodes = ["NY", "NC"]
+        func match(_ query: String) -> Bool {
+            JobQuery(query).matches(job) {
+                XCTFail("An eligibility query should not read the full normalized text")
+                return ""
+            }
+        }
+        XCTAssertTrue(match(#"mode:remote state:ny|"north carolina""#))
+        XCTAssertTrue(match(#"state:"new york" -state:ga"#))
+        XCTAssertTrue(match("state:ny state:nc"))
+        XCTAssertFalse(match("state:ga"))
+        XCTAssertFalse(match("-state:nc"))
+        XCTAssertFalse(match("state:invalid"))
+        XCTAssertFalse(match("-state:invalid"))
+        XCTAssertTrue(match("location:atlanta"))
+
+        job.eligibleStateCodes = nil
+        job.scope = "New York"
+        job.location = "Remote (NY)"
+        XCTAssertTrue(match("state:ny"))
+        XCTAssertFalse(match("state:ga"))
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

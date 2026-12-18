@@ -447,11 +447,16 @@ struct BadgeView: View {
             if let d = a.unlocked {
                 Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.sCaption2).foregroundStyle(Color.accentColor)
             } else {
-                ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
+                ProgressView(value: Double(max(0, min(a.have, a.goal))), total: Double(max(a.goal, 1)))
+                    .accessibilityLabel(a.progressAccessibilityLabel)
                 HStack {
                     Text("\(a.have) / \(a.goal)").font(.sCaption2.monospacedDigit()).foregroundStyle(.secondary)
                     Spacer(minLength: 2)
-                    Text("\(max(0, a.goal - a.have)) left").font(.sCaption2.bold()).foregroundStyle(.secondary)
+                    if a.oneAway {
+                        Label("One away", systemImage: "flag.checkered").font(.sCaption2.bold()).foregroundStyle(.teal)
+                    } else {
+                        Text("\(a.remainingSteps) left").font(.sCaption2.bold()).foregroundStyle(.secondary)
+                    }
                 }
             }
         }
