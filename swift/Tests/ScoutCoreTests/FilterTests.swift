@@ -40,6 +40,31 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(settings.extraKeywords, ["custom role"])
     }
 
+    func testLogoScheduledCornersAcrossScreenSizes() {
+        let first = 4.0, interval = 6.5
+        for (width, height) in [(45.0, 220.0), (310.0, 170.0), (900.0, 650.0)] {
+            for cycle in 0...8 {
+                let time = first + Double(cycle) * interval
+                let x = SearchLogoBounce.cornerAxis(elapsed: time, span: width, initialPhase: 0.23,
+                    firstHit: first, interval: interval, preferredSpeed: 120, wobble: 0.08)
+                let y = SearchLogoBounce.cornerAxis(elapsed: time, span: height, initialPhase: 0.76,
+                    firstHit: first, interval: interval, preferredSpeed: 90, wobble: -0.08)
+                XCTAssertTrue(SearchLogoBounce.isCorner(x: x.position, y: y.position, spanX: width, spanY: height))
+                XCTAssertTrue(SearchLogoBounce.recentlyHitCorner(elapsed: time + 0.2, firstHit: first,
+                    interval: interval, spanX: width, spanY: height))
+                XCTAssertFalse(SearchLogoBounce.recentlyHitCorner(elapsed: time + 2.5, firstHit: first,
+                    interval: interval, spanX: width, spanY: height))
+            }
+            for step in 0...600 {
+                let x = SearchLogoBounce.cornerAxis(elapsed: Double(step) / 30, span: width, initialPhase: 0.57,
+                    firstHit: first, interval: interval, preferredSpeed: 140, wobble: 0.1)
+                XCTAssertTrue(x.position >= 0 && x.position <= width)
+            }
+        }
+        XCTAssertFalse(SearchLogoBounce.recentlyHitCorner(elapsed: first, firstHit: first,
+            interval: interval, spanX: 0, spanY: 150))
+    }
+
     func testLogoCornerDetection() {
         XCTAssertTrue(SearchLogoBounce.isCorner(x: 2, y: 199, spanX: 300, spanY: 200))
         XCTAssertTrue(SearchLogoBounce.isCorner(x: 298, y: 3, spanX: 300, spanY: 200))
