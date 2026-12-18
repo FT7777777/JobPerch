@@ -2,6 +2,18 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testPrivateCompanionUsesOnlyOriginalSupportedAddressAndDoesNotNest() throws {
+        let original = try XCTUnwrap(URL(string: "https://jobs.example.org/application?id=42"))
+        let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/application"))
+        let local = try XCTUnwrap(URL(string: "https://jobs.internal/application"))
+        let userInfo = try XCTUnwrap(URL(string: "https://applicant:secret@jobs.example.org/application"))
+        XCTAssertEqual(privateApplicationCompanionAddress(original: original, alreadyPrivate: false), original)
+        XCTAssertNil(privateApplicationCompanionAddress(original: original, alreadyPrivate: true))
+        for url in [insecure, local, userInfo] {
+            XCTAssertNil(privateApplicationCompanionAddress(original: url, alreadyPrivate: false))
+        }
+    }
+
     func testBrowserSiteIdentityShowsHostsWithoutPrivateURLComponents() throws {
         let original = try XCTUnwrap(URL(string: "https://JOBS.example.org./private-path?token=hidden"))
         let normal = try XCTUnwrap(URL(string: "https://jobs.example.org/other"))

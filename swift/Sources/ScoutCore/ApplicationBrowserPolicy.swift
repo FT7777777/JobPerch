@@ -89,6 +89,13 @@ public func browserSiteIdentity(original: URL, current: URL) -> BrowserSiteIdent
                                usesInternationalDomain: now != nil && applicationBrowserHasInternationalHost(current))
 }
 
+/// Open the original application in a separate nonpersistent session, not
+/// the current page or its form request. Do not stack private companions.
+public func privateApplicationCompanionAddress(original: URL, alreadyPrivate: Bool) -> URL? {
+    guard !alreadyPrivate, applicationBrowserURLAllowed(original) else { return nil }
+    return original
+}
+
 /// Separate windows require an eligible HTTPS destination and either an
 /// explicit navigation action or the user's per-window opt-in.
 public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowScripts: Bool) -> Bool {

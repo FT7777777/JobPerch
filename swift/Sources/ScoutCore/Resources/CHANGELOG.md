@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.142 — Dec 17, 2026
+- On iPhone and iPad, choose **Open original job privately** from Browser Actions to check the original application in a separate private view, without navigating away from the current page. Close the private view to return. Mac already supports opening the original job privately.
+
 ## 2.5.141 — Dec 17, 2026
 - Refresh the perched-bird icon with a deeper evergreen and brighter mint palette across Mac, iPhone and iPad.
 - Give the default in-app tint different shades in light and dark mode for clearer controls and selections. Custom accent choices remain available.

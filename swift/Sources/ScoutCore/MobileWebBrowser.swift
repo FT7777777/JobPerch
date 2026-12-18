@@ -187,6 +187,7 @@ struct MobileWebBrowser: View {
     @State private var showBookmarks = false
     @State private var showSavedHistory = false
     @State private var showSiteInformation = false
+    @State private var showPrivateCompanion = false
     @State private var savedHistoryQuery = ""
     @State private var savedHistoryPeriod = BrowserHistoryPeriod.all
     @State private var confirmClearHistory = false
@@ -247,6 +248,10 @@ struct MobileWebBrowser: View {
         bookmarks = data
     }
 
+    private var privateCompanionAddress: URL? {
+        privateApplicationCompanionAddress(original: session.start, alreadyPrivate: temporary)
+    }
+
     private var actions: some View {
         Menu {
             Button("Go to address", systemImage: "globe") {
@@ -277,6 +282,12 @@ struct MobileWebBrowser: View {
             Button("Original application", systemImage: "house") {
                 requestReset(.original)
             }.disabled(!session.ready)
+            if privateCompanionAddress != nil {
+                Button("Open original job privately", systemImage: "eye.slash") {
+                    showPrivateCompanion = true
+                }
+                .accessibilityHint("Opens a separate browser without moving this page")
+            }
             Button("Open externally", systemImage: "arrow.up.right.square") {
                 openURL(session.failure.isEmpty ? session.current : session.recoveryAddress)
             }
@@ -420,6 +431,10 @@ struct MobileWebBrowser: View {
                          ? "Website cookies do not persist after this session. JobPerch does not add browsing history or bookmarks from this session."
                          : "Website cookies can persist between JobPerch windows. Safari and other external browsers use separate website storage.")
                         .foregroundStyle(.secondary)
+                    if privateCompanionAddress != nil {
+                        Text("Use Open original job privately in Browser Actions to check the original link without navigating away from this page.")
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .navigationTitle("Website and privacy")
@@ -719,6 +734,11 @@ struct MobileWebBrowser: View {
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
         .sheet(isPresented: $showSiteInformation) { siteInformationSheet }
+        .sheet(isPresented: $showPrivateCompanion) {
+            if let address = privateCompanionAddress {
+                MobileWebBrowser(url: address, temporary: true)
+            }
+        }
         .sheet(isPresented: $showSavedHistory, onDismiss: {
             savedHistoryQuery = ""
             savedHistoryPeriod = .all

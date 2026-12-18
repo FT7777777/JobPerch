@@ -33,6 +33,8 @@ Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bo
 ## Device checks before distribution
 
 - Enable JobPerch browser controls. Verify back, forward, zoom, Find, site change notices, failed page handling and reopening a sign-in session. Open a private session and confirm that no bookmarks or launch history are added. Verify website data removal leaves Safari and bookmarks untouched.
+- In a normal JobPerch browser view, enter harmless text on a test form. Open **Browser Actions → Open original job privately**. Confirm the private view opens the original address without regular browser cookies, the option is unavailable there, and closing it leaves the original form in place and adds no saved history or bookmarks.
+
 - Hide one listing, show hidden jobs and restore it. Check favorite companies and saved-only filters. Confirm that filtering a snapshot by arrangement, rating and application time updates the filtered export.
 - Compare two snapshots with a changed deadline or pay range. Use Compare with previous search, check the pre-filter comparison counts and old/new values, including the Unchanged view and whole comparison text export, then switch baselines and verify the comparison updates.
 
