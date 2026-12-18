@@ -68,6 +68,30 @@ public enum ListingOrder: String, CaseIterable, Sendable {
     case match = "Best résumé match"
 }
 
+/// Bound retained normalized posting text per result snapshot. Cache misses still
+/// compute the complete text, so memory pressure never changes search matches.
+struct SearchTextCache {
+    private var values: [Int: String] = [:]
+    private(set) var estimatedBytes = 0
+    let byteLimit: Int
+    var count: Int { values.count }
+
+    init(byteLimit: Int = 8 * 1024 * 1024) {
+        self.byteLimit = max(0, byteLimit)
+    }
+
+    func value(at index: Int) -> String? { values[index] }
+
+    mutating func insert(_ value: String, at index: Int) {
+        guard values[index] == nil else { return }
+        // Include an allowance for dictionary and String storage per entry.
+        let cost = 64 + value.utf8.count
+        guard cost <= byteLimit - estimatedBytes else { return }
+        values[index] = value
+        estimatedBytes += cost
+    }
+}
+
 /// An immutable result snapshot with lazy caches. Positions distinguish saved
 /// and refreshed versions of the same posting, even when their IDs coincide.
 public actor JobResultIndex {
@@ -78,7 +102,7 @@ public actor JobResultIndex {
     }
     private let jobs: [Job]
     private let matcher: ResumeMatcher?
-    private var texts: [Int: String] = [:]
+    private var texts = SearchTextCache()
     private var scores: [Int: Int] = [:]
     private var lastQuery: String?
     private var previous: (query: String, indices: [Int])?
@@ -123,9 +147,9 @@ public actor JobResultIndex {
                 let i = narrow ? positions[offset] : offset
                 let job = jobs[i]
                 if filter.matches(job, text: {
-                    if let cached = texts[i] { return cached }
+                    if let cached = texts.value(at: i) { return cached }
                     let value = jobSearchText(job)
-                    texts[i] = value
+                    texts.insert(value, at: i)
                     return value
                 }) { found.append(i) }
             }
@@ -178,7 +202,7 @@ public final class JobScopeIndex {
         case unchecked, excluded, original, adjusted(String)
     }
     private var scopes: [Scope]
-    private var texts: [Int: String] = [:]
+    private var texts = SearchTextCache()
     private(set) var evaluatedCount = 0
 
     public init(jobs: [Job], selected: Set<String>) {
@@ -215,10 +239,10 @@ public final class JobScopeIndex {
     }
 
     public func searchText(at index: Int) -> String {
-        if let text = texts[index] { return text }
+        if let text = texts.value(at: index) { return text }
         guard let job = scopedJob(at: index) else { return "" }
         let text = jobSearchText(job)
-        texts[index] = text
+        texts.insert(text, at: index)
         return text
     }
 }

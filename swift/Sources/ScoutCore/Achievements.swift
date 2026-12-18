@@ -526,11 +526,11 @@ public func achievements(_ state: inout AppState, stats st: Stats, now: Date = D
     all.reserveCapacity(allDefs.count)
     var totals: [String: Int] = [:], earnedByGroup: [String: Int] = [:]
     for d in allDefs {
-        let have = min(d.have(st), d.goal)
+        let have = max(0, min(d.have(st), d.goal))
         var when = state.unlocked[d.id]
         var isNew = false
         if when == nil && have >= d.goal { when = now; state.unlocked[d.id] = now; isNew = true }
-        let a = Achievement(id: d.id, icon: d.icon, name: d.name, desc: d.desc, goal: d.goal, have: have, unlocked: when, group: d.group, tier: d.tier)
+        let a = Achievement(id: d.id, icon: d.icon, name: d.name, desc: d.desc, goal: d.goal, have: when == nil ? have : d.goal, unlocked: when, group: d.group, tier: d.tier)
         if isNew { fresh.append(a) }
         all.append(a)
         totals[d.group, default: 0] += 1
@@ -547,7 +547,7 @@ public func achievements(_ state: inout AppState, stats st: Stats, now: Date = D
         var isNew = false
         if when == nil && earned >= target { when = now; state.unlocked[id] = now; isNew = true }
         let a = Achievement(id: id, icon: c.icon, name: c.name, desc: "Earn \(target) badges in \(g)", goal: target,
-                            have: min(earned, target), unlocked: when, group: completionGroup, tier: 10)
+                            have: when == nil ? min(earned, target) : target, unlocked: when, group: completionGroup, tier: 10)
         if isNew { fresh.append(a) }
         completions.append(a)
     }
@@ -556,7 +556,7 @@ public func achievements(_ state: inout AppState, stats st: Stats, now: Date = D
     var overallNew = false
     if when == nil && done >= completions.count { when = now; state.unlocked[overallBadgeID] = now; overallNew = true }
     let overall = Achievement(id: overallBadgeID, icon: "crown.fill", name: "Hall of Fame", desc: "Earn 3 badges in every category",
-                              goal: completions.count, have: min(done, completions.count), unlocked: when, group: completionGroup, tier: 11)
+                              goal: completions.count, have: when == nil ? min(done, completions.count) : completions.count, unlocked: when, group: completionGroup, tier: 11)
     if overallNew { fresh.append(overall) }
     return ([overall] + completions + all, fresh)
 }

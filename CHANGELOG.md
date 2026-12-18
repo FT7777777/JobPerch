@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.125 — Dec 17, 2026
+- Bound the normalized posting-text cache in both result indexes, retaining complete matching even after the cache fills.
+- Show a quick previous-search comparison and pre-filter added, missing, changed and common job counts in shared saved-search archives.
+- Add mobile WebKit loading progress and a parameter-free copy action. Reduce unnecessary browser observation updates.
+- Keep progress on already-earned achievements complete when later statistics decrease; clamp negative progress.
+- Add regression tests and refresh platform documentation.
+
 ## 2.5.124 — Dec 17, 2026
 - Fix a Mac jobs-screen compile regression. Avoid copying already-ranked scan results.
 - Add chat/email and paid part-time result shortcuts. Compare saved listings by employer, employment type, category and eligibility as well as existing fields.

@@ -105,6 +105,10 @@ public enum SnapshotChange: String, CaseIterable, Sendable {
     case retained = "In both searches"
 }
 
+public struct SnapshotComparisonCounts: Equatable, Sendable {
+    public var added = 0, removed = 0, updated = 0, retained = 0
+}
+
 public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public let id: UUID
     public var name: String
@@ -133,6 +137,28 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         return changes
     }
 
+    private static func detailsChanged(from old: Job, to job: Job) -> Bool {
+        old.pay != job.pay || old.payHourly != job.payHourly || old.closes != job.closes ||
+        old.location != job.location || old.workMode != job.workMode || old.title != job.title ||
+        old.company != job.company || old.jobType != job.jobType || old.category != job.category || old.scope != job.scope
+    }
+
+    public func comparisonCounts(since earlier: SavedSearchSnapshot) -> SnapshotComparisonCounts {
+        let prior = Dictionary(earlier.jobs.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var currentIDs = Set<String>()
+        currentIDs.reserveCapacity(jobs.count)
+        var counts = SnapshotComparisonCounts()
+        for job in jobs {
+            currentIDs.insert(job.id)
+            if let old = prior[job.id] {
+                counts.retained += 1
+                if Self.detailsChanged(from: old, to: job) { counts.updated += 1 }
+            } else { counts.added += 1 }
+        }
+        for old in earlier.jobs where !currentIDs.contains(old.id) { counts.removed += 1 }
+        return counts
+    }
+
     public func compare(_ change: SnapshotChange, since earlier: SavedSearchSnapshot) -> [Job] {
         switch change {
         case .added: return additions(since: earlier)
@@ -144,9 +170,7 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
             let prior = Dictionary(earlier.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return jobs.filter { job in
                 guard let old = prior[job.id] else { return false }
-                return old.pay != job.pay || old.payHourly != job.payHourly || old.closes != job.closes ||
-                    old.location != job.location || old.workMode != job.workMode || old.title != job.title ||
-                    old.company != job.company || old.jobType != job.jobType || old.category != job.category || old.scope != job.scope
+                return Self.detailsChanged(from: old, to: job)
             }
         }
     }
@@ -439,6 +463,7 @@ private struct SavedSearchDetail: View {
     @State private var filters = ResultFilters()
     @State private var newOnly = false
     @State private var previous: [String: Job] = [:]
+    @State private var comparisonCounts: SnapshotComparisonCounts?
     @State private var total = 0
     @State private var matches: [Job] = []
     private struct Request: Equatable {
@@ -463,17 +488,20 @@ private struct SavedSearchDetail: View {
             if index == nil || indexedBaseline != request.baseline || indexedChange != request.change {
                 let prior = earlier.first { $0.id == request.baseline }
                 let current = snapshot
-                let (source, originals) = await Task.detached(priority: .userInitiated) {
+                let existingCounts = indexedBaseline == request.baseline ? comparisonCounts : nil
+                let (source, originals, counts) = await Task.detached(priority: .userInitiated) {
                     let jobs = prior.map { current.compare(request.change, since: $0) } ?? current.jobs
                     var originals: [String: Job] = [:]
                     if let prior, request.change == .updated || request.change == .retained {
                         for job in prior.jobs where originals[job.id] == nil { originals[job.id] = job }
                     }
-                    return (jobs, originals)
+                    let counts = existingCounts ?? prior.map { current.comparisonCounts(since: $0) }
+                    return (jobs, originals, counts)
                 }.value
                 try Task.checkCancellation()
                 index = JobResultIndex(source, profile: nil)
                 previous = originals
+                comparisonCounts = counts
                 total = source.count
                 indexedChange = request.change
                 indexedBaseline = request.baseline
@@ -497,7 +525,18 @@ private struct SavedSearchDetail: View {
                     }
                 }
             }
+            if baseline == nil, let latest = earlier.max(by: { $0.savedAt < $1.savedAt }) {
+                Button("Compare with previous search", systemImage: "arrow.left.arrow.right") {
+                    change = .added
+                    baseline = latest.id
+                }
+            }
             if baseline != nil {
+                if indexedBaseline == baseline, let counts = comparisonCounts {
+                    Text("\(counts.added) added · \(counts.removed) missing · \(counts.updated) changed · \(counts.retained) in both")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        .accessibilityHint("Counts before filters")
+                }
                 Picker("Show", selection: $change) {
                     ForEach(SnapshotChange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }

@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import WebKit
+import UIKit
 
 @MainActor
 private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate {
@@ -8,6 +9,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     let start: URL
     @Published var current: URL
     @Published var busy = true
+    @Published var loadProgress = 0.0
     @Published var failure = ""
     @Published var zoom = 1.0
     @Published var canBack = false
@@ -30,15 +32,18 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             web.observe(\.url, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } },
             web.observe(\.canGoBack, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } },
             web.observe(\.canGoForward, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } },
-            web.observe(\.isLoading, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } }
+            web.observe(\.isLoading, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } },
+            web.observe(\.estimatedProgress, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.sync() } }
         ]
     }
 
     private func sync() {
         if let url = web.url, applicationBrowserURLAllowed(url), current.absoluteString != url.absoluteString { current = url }
-        canBack = web.canGoBack
-        canForward = web.canGoForward
-        busy = web.isLoading
+        if canBack != web.canGoBack { canBack = web.canGoBack }
+        if canForward != web.canGoForward { canForward = web.canGoForward }
+        if busy != web.isLoading { busy = web.isLoading }
+        let estimate = web.estimatedProgress
+        if loadProgress != estimate { loadProgress = estimate }
     }
 
     func open(blockTrackers: Bool) {
@@ -136,6 +141,11 @@ struct MobileWebBrowser: View {
             }
             Button("Original application", systemImage: "house") { session.web.load(URLRequest(url: session.start)) }.disabled(!session.ready)
             Button("Open externally", systemImage: "arrow.up.right.square") { openURL(session.current) }
+            if let address = browserHistoryAddress(session.current) {
+                Button("Copy link without parameters", systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = address
+                }
+            }
             if !temporary, let address = browserHistoryAddress(session.current) {
                 let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
                 let exists = saved.contains { $0.url == address }
@@ -162,6 +172,10 @@ struct MobileWebBrowser: View {
                 Spacer()
                 actions.labelStyle(.iconOnly)
             }.padding(.horizontal).frame(minHeight: 50)
+            ProgressView(value: session.loadProgress)
+                .opacity(session.ready && session.busy ? 1 : 0)
+                .accessibilityHidden(!session.busy || !session.ready)
+                .accessibilityLabel("Page loading progress")
             if !session.ready && session.failure.isEmpty { ProgressView("Preparing browser…") }
             if !session.failure.isEmpty {
                 Text(session.failure).font(.caption).padding(8).frame(maxWidth: .infinity).background(.orange.opacity(0.15))
