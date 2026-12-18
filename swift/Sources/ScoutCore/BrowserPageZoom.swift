@@ -7,6 +7,11 @@ public func browserPageZoom(_ value: Double) -> Double {
     return min(2, max(0.5, value))
 }
 
+/// Keeps visible and accessible zoom percentages consistent across browser surfaces.
+public func browserPageZoomLabel(_ value: Double) -> String {
+    "\(Int((browserPageZoom(value) * 100).rounded()))%"
+}
+
 public func browserNextPageZoom(_ value: Double, direction: Int) -> Double {
     let current = browserPageZoom(value)
     if direction > 0 {

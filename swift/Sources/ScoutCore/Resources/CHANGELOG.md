@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.136 — Dec 17, 2026
+- Stop sorting results when a newer search or sort choice supersedes the old one, and limit preallocated storage when filters may leave only a small set of results.
+- Carry the title and employer filter into a saved snapshot’s job list, comparisons and filtered exports, with a visible control to clear it.
+- Add a shortcut from a pinned achievement goal to the rest of its category.
+- Add page zoom presets and a reset button on iPhone and iPad, plus a confirmed reload without cached content in the optional browser.
+
 ## 2.5.135 — Dec 17, 2026
 - Make job-title and employer suggestions faster for common prefixes, and prioritize matches at the start of a word over matches inside a word.
 - Search this tab’s back and forward pages by title or domain on Mac, iPhone and iPad without searching URL paths, query parameters or fragments.

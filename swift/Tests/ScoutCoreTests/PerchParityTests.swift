@@ -133,6 +133,15 @@ extension PerchParityTests {
         XCTAssertFalse(snapshot.containsJob(matching: ["support", "analyst"]))
         XCTAssertFalse(snapshot.containsJob(matching: ["Monday"]))
         XCTAssertFalse(SavedSearchSnapshot(name: "Empty", jobs: []).containsJob(matching: ["support"]))
+        XCTAssertEqual(snapshot.matchingSavedJobs(["SUPPORT", "cafe"]).map(\.id), ["one"])
+        XCTAssertEqual(snapshot.matchingSavedJobs([]), snapshot.jobs)
+
+        var oldDuplicate = snapshot.jobs[0]
+        oldDuplicate.title = "Payroll Clerk"
+        let duplicateSnapshot = SavedSearchSnapshot(name: "Duplicates", jobs: [snapshot.jobs[0], oldDuplicate])
+        XCTAssertFalse(duplicateSnapshot.containsJob(matching: ["payroll"]))
+        XCTAssertTrue(duplicateSnapshot.matchingSavedJobs(["payroll"]).isEmpty)
+        XCTAssertEqual(duplicateSnapshot.matchingSavedJobs(["support"]).map(\.id), ["one"])
     }
 
     func testSharedAchievementHistoryIsLimitedStableAndNewestFirst() {
