@@ -19,6 +19,16 @@ final class ShortcutTests: XCTestCase {
         XCTAssertEqual(pins.queries.count, 2)
     }
 
+    func testMovePinnedSearchPreservesSpellingAndDoesNotDuplicate() {
+        var pins = PinnedQueries()
+        pins.pin("Café")
+        pins.pin("Support")
+        pins.moveToTop(" café ")
+        pins.moveToTop("missing")
+        XCTAssertEqual(pins.queries, ["Café", "Support"])
+        XCTAssertEqual(PinnedQueries(data: pins.data), pins)
+    }
+
     func testInvalidAndDuplicateStoredQueries() throws {
         XCTAssertTrue(PinnedQueries(data: Data([0xff])).queries.isEmpty)
         let data = try JSONEncoder().encode(["", " Café ", "café", "客服", "a|b"])
@@ -36,9 +46,14 @@ final class ShortcutTests: XCTestCase {
         j.degree = "No degree required"
         j.applyMins = 10
         j.jobType = "Part-time"
+        j.lastRetrieved = now.addingTimeInterval(-100)
+        j.followUrl = "https://example.com/jobs/1"
+        j.reqs.experience = ["Entry level"]
+        j.reqs.setup = ["Equipment provided"]
+        j.reqs.benefits = ["Health insurance"]
         let items = ResultShortcut.examples
-        XCTAssertEqual(Set(items.map(\.id)).count, 13)
-        XCTAssertEqual(items.count, 13)
+        XCTAssertEqual(Set(items.map(\.id)).count, 16)
+        XCTAssertEqual(items.count, 16)
         for item in items {
             let query = JobQuery(item.query, now: now)
             XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)

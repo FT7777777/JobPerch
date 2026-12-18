@@ -849,6 +849,8 @@ func rankedSearchResults(_ jobs: [Job]) -> [Job] {
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.
 func mergePartialResults(_ fresh: [Job], previous: [Job], rejected: Set<String> = []) -> [Job] {
+    // A complete scan has no old listings to recover; avoid parsing every fresh application URL.
+    guard !previous.isEmpty else { return fresh }
     var final = fresh
     final.reserveCapacity(fresh.count + previous.count)
     var ids = Set(fresh.map(\.id))

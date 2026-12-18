@@ -599,11 +599,16 @@ enum ArchiveSnapshotPins {
 
 enum ArchiveSnapshotOrder: String, CaseIterable {
     case newest = "Newest first", oldest = "Oldest first", largest = "Largest first"
-    case smallest = "Smallest first", name = "Name A–Z"
+    case smallest = "Smallest first", name = "Name A–Z", recent = "Recently opened first"
 
-    func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>) -> [SavedSearchSnapshot] {
-        snapshots.sorted { a, b in
+    func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>, recent: [UUID] = []) -> [SavedSearchSnapshot] {
+        let positions = Dictionary(recent.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        return snapshots.sorted { a, b in
             if pinned.contains(a.id) != pinned.contains(b.id) { return pinned.contains(a.id) }
+            if self == .recent {
+                let first = positions[a.id] ?? Int.max, second = positions[b.id] ?? Int.max
+                if first != second { return first < second }
+            }
             if self == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
             if self == .smallest && a.jobs.count != b.jobs.count { return a.jobs.count < b.jobs.count }
             if self == .name {
@@ -720,7 +725,7 @@ private struct SavedSearchArchiveView: View {
                 (request.map { completedSearch == $0 && matchingSnapshots.contains(item.id) }
                     ?? terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
         }
-        return order.ordered(matches, pinned: ids)
+        return order.ordered(matches, pinned: ids, recent: openHistory.ids)
     }
     var body: some View {
         NavigationStack {

@@ -240,12 +240,12 @@ private func squashText(_ s: String, preserveFields: Bool = false) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|retrieved|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -254,7 +254,7 @@ public struct JobQuery: Sendable {
     private var broadExclusions: [[String]] = []
 
     private enum DateField: Equatable, Sendable {
-        case posted, firstSeen, closing
+        case posted, firstSeen, retrieved, closing
     }
     private var dates: [(field: DateField, window: ClosedRange<Date>, exclude: Bool)] = []
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
@@ -278,7 +278,7 @@ public struct JobQuery: Sendable {
                 limits.append((experience, number * scale, g[1] == "-"))
                 continue
             }
-            if field == "posted" || field == "seen" || field == "closing" {
+            if field == "posted" || field == "seen" || field == "retrieved" || field == "closing" {
                 let raw = rawValue.lowercased()
                 let unit = raw.last
                 let amount = unit == "h" || unit == "d" ? String(raw.dropLast()) : raw
@@ -287,7 +287,7 @@ public struct JobQuery: Sendable {
                     continue
                 }
                 let seconds = Double(n) * (unit == "h" ? 3600 : 86400)
-                let dateField: DateField = field == "closing" ? .closing : (field == "seen" ? .firstSeen : .posted)
+                let dateField: DateField = field == "closing" ? .closing : (field == "seen" ? .firstSeen : (field == "retrieved" ? .retrieved : .posted))
                 let window = dateField == .closing ? now...now.addingTimeInterval(seconds) : now.addingTimeInterval(-seconds)...now
                 dates.append((dateField, window, g[1] == "-"))
                 continue
@@ -325,6 +325,7 @@ public struct JobQuery: Sendable {
                     case ("has", "experience"): return .experience
                     case ("is", "entrylevel"), ("is", "entry level"): return .entrylevel
                     case ("has", "direct"): return .direct
+                    case ("has", "retrieved"): return .retrieved
                     default: return nil
                     }
                 }
@@ -403,6 +404,7 @@ public struct JobQuery: Sendable {
                 case .experience: return !job.reqs.experience.isEmpty
                 case .entrylevel: return job.reqs.experience.contains { $0 == "Entry level" || $0 == "No experience needed" }
                 case .direct: return !job.followUrl.isEmpty || readers[job.source] != nil
+                case .retrieved: return job.lastRetrieved != nil
                 }
             }
             if hit == rule.exclude { return false }
@@ -412,6 +414,7 @@ public struct JobQuery: Sendable {
             switch rule.field {
             case .posted: date = job.posted
             case .firstSeen: date = job.firstSeen
+            case .retrieved: date = job.lastRetrieved
             case .closing: date = job.closes
             }
             let hit = date.map { rule.window.contains($0) } ?? false
