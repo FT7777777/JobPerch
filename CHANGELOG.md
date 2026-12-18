@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.145 — Dec 18, 2026
+- Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.
+
 ## 2.5.144 — Dec 17, 2026
 - Filter for listings that mention employer-provided equipment or health insurance with `has:equipment` and `has:healthinsurance`. Structured search flags are parsed once per query instead of for each listing.
 - Pin or unpin a saved search directly from its detail view. Supported pinned achievement goals can open the relevant JobPerch tool in one tap.

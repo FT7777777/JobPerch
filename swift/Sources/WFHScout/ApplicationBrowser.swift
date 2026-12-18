@@ -44,9 +44,17 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         window.title = (persistent ? "Apply · " : "Private application · ") + job.company
         window.minSize = NSSize(width: 760, height: 520)
         window.isReleasedWhenClosed = false
-        window.contentViewController = NSHostingController(rootView: content)
-        if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
-        window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
+        // AppKit owns the frame. SwiftUI changes its toolbar at the window-width
+        // breakpoint; feeding its intrinsic size back into AppKit can reenter layout.
+        let host = NSHostingController(rootView: content)
+        host.sizingOptions = []
+        window.contentViewController = host
+        if UITest.on {
+            window.center()
+        } else {
+            if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
+            window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
+        }
         super.init(window: window)
         window.delegate = self
     }
