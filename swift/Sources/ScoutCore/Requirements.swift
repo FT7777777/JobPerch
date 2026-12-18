@@ -245,7 +245,7 @@ public struct JobQuery: Sendable {
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -321,10 +321,15 @@ public struct JobQuery: Sendable {
                     case ("has", "estimate"): return .estimate
                     case ("has", "date"): return .date
                     case ("has", "equipment"): return .equipment
-                    case ("has", "healthinsurance"): return .healthinsurance
+                    case ("has", "healthinsurance"), ("has", "health insurance"): return .healthinsurance
+                    case ("has", "experience"): return .experience
+                    case ("is", "entrylevel"), ("is", "entry level"): return .entrylevel
+                    case ("has", "direct"): return .direct
                     default: return nil
                     }
                 }
+                // Keep recognized alternatives; an entirely unknown flag group
+                // is rejected by matches(), even for negative clauses.
                 flags.append((parsed, g[1] == "-"))
                 continue
             }
@@ -366,12 +371,15 @@ public struct JobQuery: Sendable {
     }
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
-        for rule in modes where rule.allowed.contains(job.workMode) == rule.exclude { return false }
+        for rule in modes {
+            guard !rule.allowed.isEmpty, rule.allowed.contains(job.workMode) != rule.exclude else { return false }
+        }
         for rule in states {
             guard !rule.codes.isEmpty,
                   jobMatchesEligibleStates(job, selected: rule.codes) != rule.exclude else { return false }
         }
         for rule in flags {
+            guard !rule.choices.isEmpty else { return false }
             let hit = rule.choices.contains { choice in
                 switch choice {
                 case .new: return job.isNew
@@ -392,6 +400,9 @@ public struct JobQuery: Sendable {
                 case .date: return job.posted != nil
                 case .equipment: return job.reqs.setup.contains("Equipment provided")
                 case .healthinsurance: return job.reqs.healthInsurance
+                case .experience: return !job.reqs.experience.isEmpty
+                case .entrylevel: return job.reqs.experience.contains { $0 == "Entry level" || $0 == "No experience needed" }
+                case .direct: return !job.followUrl.isEmpty || readers[job.source] != nil
                 }
             }
             if hit == rule.exclude { return false }

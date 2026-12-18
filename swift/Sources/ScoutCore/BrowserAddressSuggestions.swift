@@ -13,26 +13,30 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
                                       history: [BrowserHistoryEntry], limit: Int = 5,
                                       now: Date = Date()) -> [BrowserAddressSuggestion] {
     guard limit > 0 else { return [] }
-    let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
+    func normalized(_ input: String) -> String {
+        input.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    }
+    let terms = query.split(whereSeparator: \.isWhitespace).map { normalized(String($0)) }
     let cutoff = now.addingTimeInterval(-90 * 86_400)
-    let phrase = terms.joined(separator: " ").lowercased()
+    let phrase = terms.joined(separator: " ")
     func relevance(_ address: String, _ title: String) -> Int {
         guard !phrase.isEmpty else { return 0 }
-        let candidates = [title.lowercased(), (URL(string: address)?.host ?? "").lowercased(), address.lowercased()]
+        let candidates = [normalized(title), normalized(URL(string: address)?.host ?? ""), normalized(address)]
         if candidates.contains(phrase) { return 0 }
         return candidates.contains(where: { $0.hasPrefix(phrase) }) ? 1 : 2
+    }
+    func eligible(_ address: String, title: String) -> Bool {
+        guard let url = URL(string: address), browserHistoryAddress(url) == address else { return false }
+        let fields = [normalized(address), normalized(title)]
+        return terms.allSatisfy { term in fields.contains { $0.contains(term) } }
     }
     var seen = Set<String>()
     var result: [BrowserAddressSuggestion] = []
     func append(_ address: String, title: String, bookmark: Bool) {
-        guard result.count < limit, let url = URL(string: address),
-              browserHistoryAddress(url) == address,
-              terms.allSatisfy({ address.localizedCaseInsensitiveContains($0) ||
-                                 title.localizedCaseInsensitiveContains($0) }),
-              seen.insert(address).inserted else { return }
+        guard result.count < limit, seen.insert(address).inserted else { return }
         result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
     }
-    let rankedBookmarks = bookmarks.enumerated().map {
+    let rankedBookmarks = bookmarks.enumerated().filter { eligible($0.element.url, title: $0.element.name) }.map {
         (index: $0.offset, item: $0.element, rank: relevance($0.element.url, $0.element.name))
     }.sorted {
         if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }
@@ -44,7 +48,10 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         append(item.url, title: item.name, bookmark: true)
         if result.count == limit { return result }
     }
-    let rankedHistory = history.filter { $0.visited >= cutoff && $0.visited <= now }.map {
+    let rankedHistory = history.filter {
+        $0.visited >= cutoff && $0.visited <= now &&
+            eligible($0.url, title: URL(string: $0.url)?.host ?? $0.url)
+    }.map {
         (item: $0, rank: relevance($0.url, URL(string: $0.url)?.host ?? $0.url))
     }.sorted {
         if $0.rank != $1.rank { return $0.rank < $1.rank }

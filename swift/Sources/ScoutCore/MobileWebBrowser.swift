@@ -428,6 +428,9 @@ struct MobileWebBrowser: View {
                     LabeledContent("Original application") {
                         Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
                     }
+                    if let host = identity.currentHost {
+                        Button("Copy current domain", systemImage: "doc.on.doc") { copyLocalAddress(host) }
+                    }
                     if identity.hostChanged {
                         Text("Hiring sites sometimes redirect to another domain. Check the current address before entering passwords or personal details.")
                     }

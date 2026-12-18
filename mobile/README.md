@@ -34,6 +34,8 @@ On iPhone and iPad, **Recently opened** shortcuts and **Pin next goal** work the
 
 Use **Browser Actions → Enter focus mode** for more page space, then **Show browser controls** to restore the toolbar without leaving the page. **Pin this search** is available in a saved search’s detail view; supported pinned goals can open the corresponding JobPerch page.
 
+The same new structured search flags (`has:experience`, `has:direct`, `is:entrylevel`), **Quick wins** achievement mode, archive name/size sorting and recently opened filter, and domain-only browser copy are shared across Mac, iPhone and iPad. Device testing remains necessary.
+
 ## Device checks before distribution
 
 - Enable JobPerch browser controls. Verify back, forward, zoom, Find, site change notices, failed page handling and reopening a sign-in session. Open a private session and confirm that no bookmarks or launch history are added. Verify website data removal leaves Safari and bookmarks untouched.
