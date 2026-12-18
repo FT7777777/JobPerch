@@ -91,3 +91,5 @@ The shared Search shortcuts menu groups built-in filters into four categories an
 Starter-search and Search to Shortlist achievement shortcuts open Jobs on iPhone and iPad without changing badge progress. Starter goals put badges with fewer actions left first.
 
 An empty saved-search result shows a direct way to clear filters without resetting the sort, or to see jobs in both searches from an empty comparison category.
+
+The optional in-app browser gives distinct guidance for offline, address, connection and redirect failures. A missing or removed page gets different guidance from a temporary server failure. Copied browser diagnostics report a permitted hostname, valid HTTP status, known error label or code, and browser protection settings. Raw errors and full URLs are not included. Private iPhone/iPad diagnostic copies stay on-device and expire after two minutes.

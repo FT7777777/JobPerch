@@ -126,6 +126,10 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         browserRecoveryAddress(reported: failedAddress, requested: requestedAddress, current: current) ?? start
     }
 
+    var diagnosticHost: String? {
+        browserDiagnosticHost(current: current, failed: failure.isEmpty ? nil : failedAddress)
+    }
+
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard let navigation else { return }
         currentNavigation = navigation
@@ -375,21 +379,23 @@ struct MobileWebBrowser: View {
                 openURL(session.failure.isEmpty ? session.current : session.recoveryAddress)
             }
             Button("Copy browser diagnostics", systemImage: "stethoscope") {
-                UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
+                let report = browserDiagnosticSummary(host: session.diagnosticHost,
                     status: session.httpStatus, failureCode: session.failureCode,
                     privateSession: temporary, trackerProtection: session.trackerActive)
+                if temporary { copyLocalText(report) }
+                else { UIPasteboard.general.string = report }
             }
             if let plan = browserExactAddressCopyPlan(session.current) {
                 Button("Copy full page address", systemImage: "link") {
                     if plan.requiresConfirmation {
                         pendingAddressCopy = plan.address
                         confirmAddressCopy = true
-                    } else { copyLocalAddress(plan.address) }
+                    } else { copyLocalText(plan.address) }
                 }
             }
             if let address = browserHistoryAddress(session.current) {
                 Button("Copy link without parameters", systemImage: "doc.on.doc") {
-                    if temporary { copyLocalAddress(address) }
+                    if temporary { copyLocalText(address) }
                     else { UIPasteboard.general.string = address }
                 }
             }
@@ -414,8 +420,8 @@ struct MobileWebBrowser: View {
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
     }
 
-    private func copyLocalAddress(_ address: String) {
-        UIPasteboard.general.setItems([["public.utf8-plain-text": address]],
+    private func copyLocalText(_ text: String) {
+        UIPasteboard.general.setItems([["public.utf8-plain-text": text]],
                                       options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
     }
 
@@ -502,7 +508,7 @@ struct MobileWebBrowser: View {
                         Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
                     }
                     if let host = identity.currentHost {
-                        Button("Copy current domain", systemImage: "doc.on.doc") { copyLocalAddress(host) }
+                        Button("Copy current domain", systemImage: "doc.on.doc") { copyLocalText(host) }
                     }
                     if identity.hostChanged {
                         Text("Hiring sites sometimes redirect to another domain. Check the current address before entering passwords or personal details.")
@@ -646,7 +652,7 @@ struct MobileWebBrowser: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .contextMenu {
-                        Button("Copy address", systemImage: "doc.on.doc") { copyLocalAddress(item.url) }
+                        Button("Copy address", systemImage: "doc.on.doc") { copyLocalText(item.url) }
                         Button("Rename", systemImage: "pencil") {
                             editingBookmark = item
                             bookmarkName = item.name
@@ -882,7 +888,7 @@ struct MobileWebBrowser: View {
         }
         .confirmationDialog("Copy the full page address?", isPresented: $confirmAddressCopy) {
             Button("Copy full address") {
-                if let pendingAddressCopy { copyLocalAddress(pendingAddressCopy) }
+                if let pendingAddressCopy { copyLocalText(pendingAddressCopy) }
                 pendingAddressCopy = nil
             }
             Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
