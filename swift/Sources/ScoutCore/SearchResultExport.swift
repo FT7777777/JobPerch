@@ -367,10 +367,10 @@ private struct SavedSearchArchiveView: View {
     @State private var renameText = ""
     @State private var renamePresented = false
     @State private var query = ""
-    private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first" }
-    @State private var order = ArchiveOrder.newest
-    @State private var pinnedOnly = false
-    @State private var recentDays = 0
+    private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first", smallest = "Smallest first", name = "Name A–Z" }
+    @AppStorage("jobperch.archiveOrder") private var order = ArchiveOrder.newest
+    @AppStorage("jobperch.archivePinnedOnly") private var pinnedOnly = false
+    @AppStorage("jobperch.archiveRecentDays") private var recentDays = 0
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
     @State private var loading = true
     @State private var managing = false
@@ -391,7 +391,13 @@ private struct SavedSearchArchiveView: View {
         }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
-            if order == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
+            if (order == .largest || order == .smallest) && a.jobs.count != b.jobs.count {
+                return order == .smallest ? a.jobs.count < b.jobs.count : a.jobs.count > b.jobs.count
+            }
+            if order == .name {
+                let comparison = a.name.localizedStandardCompare(b.name)
+                if comparison != .orderedSame { return comparison == .orderedAscending }
+            }
             if a.savedAt != b.savedAt { return order == .oldest ? a.savedAt < b.savedAt : a.savedAt > b.savedAt }
             return a.id.uuidString < b.id.uuidString
         }

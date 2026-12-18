@@ -521,6 +521,14 @@ private let allDefs: [Def] = {
                 names: ["Plan and Prepare", "Prepared Applicant", "Preparation Habit"],
                 { "Save at least \($0) jobs and write application notes on at least \($0) applications while preparing for interviews at least \($0) times" },
                 { min($0.counters[Counter.saved] ?? 0, min($0.notes, $0.counters[Counter.prepOpened] ?? 0)) })
+    d += family("snapshotkeeper", "Your setup", "folder", [1, 3, 10],
+                names: ["First Snapshot", "Snapshot Library", "Search Archivist"],
+                { "Save at least \($0) search snapshots" },
+                { $0.counters[Counter.searchSnapshots] ?? 0 })
+    d += family("resultexporter", "Your setup", "square.and.arrow.up", [1, 3, 10],
+                names: ["First Export", "Export Routine", "Results Organizer"],
+                { "Export at least \($0) sets of search results" },
+                { $0.counters[Counter.searchExports] ?? 0 })
     d += family("searcharchive", "Your setup", "folder.badge.plus", [1, 3, 5],
                 names: ["Search Collector", "Organized Search", "Archive Regular"],
                 { "Save at least \($0) search snapshots and export at least \($0) sets of search results" },

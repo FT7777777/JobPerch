@@ -45,52 +45,100 @@ struct SearchLogoBounce {
         return base + max(0, now - startedAt)
     }
 
-    /// One scheduled corner per two minutes of active animation.
-    static let cornerInterval: Double = 120
+    static func seededRandom(seed: UInt64, salt: UInt64) -> Double {
+        var value = seed &+ salt &* 0x9E3779B97F4A7C15
+        value = (value ^ (value >> 30)) &* 0xBF58476D1CE4E5B9
+        value = (value ^ (value >> 27)) &* 0x94D049BB133111EB
+        return Double((value ^ (value >> 31)) % 10_000) / 10_000
+    }
+
+    /// A deterministic set of independently randomized intervals; the seed and
+    /// elapsed active time persist, so new searches don't reset the countdown.
+    struct CornerSchedule {
+        let durations: [Double]
+        let ends: [Double]
+        let total: Double
+
+        init(seed: UInt64) {
+            var durations: [Double] = []
+            var ends: [Double] = []
+            var total = 0.0
+            for index in 0..<128 {
+                var duration = 60 + floor(SearchLogoBounce.seededRandom(seed: seed, salt: UInt64(index) + 1000) * 241)
+                if durations.last == duration || (index == 127 && durations.first == duration) {
+                    duration = duration == 300 ? 299 : duration + 1
+                }
+                durations.append(duration)
+                total += duration
+                ends.append(total)
+            }
+            self.durations = durations
+            self.ends = ends
+            self.total = total
+        }
+
+        struct Frame {
+            let cycle: Double
+            let index: Int
+            let fraction: Double
+            let sinceCorner: Double
+            var hasHit: Bool { cycle > 0 || index > 0 }
+        }
+
+        func frame(at elapsed: Double) -> Frame {
+            let time = elapsed.isFinite ? max(0, elapsed) : 0
+            let cycle = floor(time / total)
+            let within = time.truncatingRemainder(dividingBy: total)
+            let index = ends.firstIndex(where: { $0 > within }) ?? durations.count - 1
+            let start = index == 0 ? 0 : ends[index - 1]
+            let since = max(0, within - start)
+            return Frame(cycle: cycle, index: index, fraction: min(1, since / durations[index]), sinceCorner: since)
+        }
+    }
+
+    /// Precompute reflected travel for the current layout outside the animation
+    /// timeline. Integer wall counts keep each scheduled arrival continuous.
+    struct CornerAxisPlan {
+        let span: Double
+        let phase: Double
+        let wobble: Double
+        let counts: [Double]
+        let starts: [Double]
+        let total: Double
+
+        init(schedule: CornerSchedule, span: Double, phase: Double, preferredSpeed: Double,
+             wobble: Double, oddWallCount: Bool = false) {
+            self.span = span
+            self.phase = min(0.95, max(0.05, phase))
+            self.wobble = min(0.12, max(-0.12, wobble))
+            var counts: [Double] = [], starts: [Double] = []
+            var total = 0.0
+            for duration in schedule.durations {
+                var count = span > 0 ? max(1, (preferredSpeed * duration / span).rounded()) : 1
+                if oddWallCount && count.truncatingRemainder(dividingBy: 2) == 0 { count += 1 }
+                starts.append(total)
+                counts.append(count)
+                total += count
+            }
+            self.counts = counts
+            self.starts = starts
+            self.total = total
+        }
+
+        func position(at frame: CornerSchedule.Frame) -> (position: Double, hits: Int) {
+            let f = frame.fraction
+            let eased = f + wobble * sin(2 * .pi * f)
+            let offset = !frame.hasHit ? phase * (1 - eased) : 0
+            let units = frame.cycle * total + starts[frame.index] + counts[frame.index] * eased + offset
+            return SearchLogoBounce.axis(distance: span * units, span: span)
+        }
+    }
 
     // A corner hit within one rendered frame; collapsed axes cannot hit a corner.
     static func isCorner(x: Double, y: Double, spanX: Double, spanY: Double, tolerance: Double = 5) -> Bool {
         guard spanX > tolerance * 2, spanY > tolerance * 2, tolerance >= 0,
               x >= 0, x <= spanX, y >= 0, y <= spanY else { return false }
         return min(x, spanX - x) <= tolerance && min(y, spanY - y) <= tolerance
-    }
-
-    /// Choose an integer number of reflected spans so both independent axes
-    /// arrive at an actual corner at the same time. The modest sinusoidal
-    /// easing changes speed without changing the exact endpoints.
-    static func cornerAxis(elapsed: Double, span: Double, initialPhase: Double,
-                           firstHit: Double, interval: Double, preferredSpeed: Double,
-                           wobble: Double, oddWallCount: Bool = false) -> (position: Double, hits: Int) {
-        guard elapsed.isFinite, elapsed >= 0, span.isFinite, span > 0,
-              firstHit.isFinite, firstHit > 0, interval.isFinite, interval > 0,
-              preferredSpeed.isFinite, preferredSpeed > 0, initialPhase.isFinite, wobble.isFinite else { return (0, 0) }
-        let phase = min(0.95, max(0.05, initialPhase))
-        let firstSegments = max(1, (phase + preferredSpeed * firstHit / span).rounded())
-        let roundedSegments = max(1, (preferredSpeed * interval / span).rounded())
-        // An odd horizontal count prevents a synchronized halfway corner
-        // when both axes' sinusoidal easing crosses zero at 60 seconds.
-        let laterSegments = oddWallCount && roundedSegments.truncatingRemainder(dividingBy: 2) == 0
-            ? roundedSegments + 1 : roundedSegments
-        let easing = min(0.12, max(-0.12, wobble))
-        func eased(_ fraction: Double) -> Double {
-            fraction + easing * sin(2 * .pi * fraction)
-        }
-        if elapsed < firstHit {
-            let distance = span * (phase + (firstSegments - phase) * eased(elapsed / firstHit))
-            return axis(distance: distance, span: span)
-        }
-        let cycles = (elapsed - firstHit) / interval
-        let whole = floor(cycles)
-        let fraction = cycles - whole
-        let distance = span * (firstSegments + laterSegments * (whole + eased(fraction)))
-        return axis(distance: distance, span: span)
-    }
-
-    static func recentlyHitCorner(elapsed: Double, firstHit: Double, interval: Double,
-                                  spanX: Double, spanY: Double) -> Bool {
-        guard elapsed.isFinite, firstHit.isFinite, interval.isFinite,
-              firstHit > 0, interval > 2, elapsed >= firstHit, spanX > 10, spanY > 10 else { return false }
-        return (elapsed - firstHit).truncatingRemainder(dividingBy: interval) < 2
     }
 
     static func axis(distance: Double, span: Double) -> (position: Double, hits: Int) {
@@ -117,10 +165,7 @@ public struct SearchWaitingView: View {
     private let colors: [Color] = (0..<24).map { Color(hue: Double($0) / 24, saturation: 0.78, brightness: 0.88) }
 
     private func random(_ salt: UInt64) -> Double {
-        var value = seed &+ salt &* 0x9E3779B97F4A7C15
-        value = (value ^ (value >> 30)) &* 0xBF58476D1CE4E5B9
-        value = (value ^ (value >> 27)) &* 0x94D049BB133111EB
-        return Double((value ^ (value >> 31)) % 10_000) / 10_000
+        SearchLogoBounce.seededRandom(seed: seed, salt: salt)
     }
     public init() {}
 
@@ -153,25 +198,22 @@ public struct SearchWaitingView: View {
                         .scaleEffect(scale)
                         .position(x: width / 2, y: height / 2)
                 } else {
+                    let schedule = SearchLogoBounce.CornerSchedule(seed: seed)
+                    let spanX = max(0, width - logoWidth)
+                    let spanY = max(0, height - logoHeight)
+                    let xPlan = SearchLogoBounce.CornerAxisPlan(schedule: schedule, span: spanX,
+                        phase: random(3), preferredSpeed: 95 + random(1) * 60,
+                        wobble: 0.04 + random(5) * 0.06, oddWallCount: true)
+                    let yPlan = SearchLogoBounce.CornerAxisPlan(schedule: schedule, span: spanY,
+                        phase: random(4), preferredSpeed: 75 + random(2) * 65,
+                        wobble: -0.04 - random(6) * 0.06)
                     TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: activeSince == nil)) { _ in
                         let elapsed = SearchLogoBounce.activeElapsed(saved: animationBase, startedAt: activeSince,
                             now: ProcessInfo.processInfo.systemUptime)
-                        let vx = 95 + random(1) * 60
-                        let vy = 75 + random(2) * 65
-                        // One scheduled corner every two active minutes. The
-                        // randomized phases, speeds and easing remain independent.
-                        let firstHit = SearchLogoBounce.cornerInterval
-                        let interval = SearchLogoBounce.cornerInterval
-                        let spanX = max(0, width - logoWidth)
-                        let spanY = max(0, height - logoHeight)
-                        let x = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanX,
-                            initialPhase: random(3), firstHit: firstHit, interval: interval,
-                            preferredSpeed: vx, wobble: 0.04 + random(5) * 0.06, oddWallCount: true)
-                        let y = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanY,
-                            initialPhase: random(4), firstHit: firstHit, interval: interval,
-                            preferredSpeed: vy, wobble: -0.04 - random(6) * 0.06)
-                        let celebrate = SearchLogoBounce.recentlyHitCorner(elapsed: elapsed,
-                            firstHit: firstHit, interval: interval, spanX: spanX, spanY: spanY)
+                        let frame = schedule.frame(at: elapsed)
+                        let x = xPlan.position(at: frame)
+                        let y = yPlan.position(at: frame)
+                        let celebrate = frame.hasHit && frame.sinceCorner < 2 && spanX > 10 && spanY > 10
                         let hits = x.hits + y.hits
                         // Alternate palette halves to guarantee a color change on single-edge hits.
                         let colorIndex = Int(random(UInt64(hits) + 10) * 12) + (hits % 2) * 12

@@ -4,7 +4,7 @@ Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ sim
 
 The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
-The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo reaches a real corner once every two minutes of active animation (elapsed time carries across searches and pauses while idle), displaying “You hit a corner!” without changing search progress.
+The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo reaches a real corner at independently randomized intervals of one to five minutes of active animation (elapsed time carries across searches and pauses while idle), displaying “You hit a corner!” without changing search progress.
 
 ## Mac feature parity roadmap
 
@@ -26,7 +26,7 @@ Before paying for distribution, require successful current Mac and mobile CI, es
 
 ## Where to find features
 
-Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bottom sidebar button. Saved contains job alerts and the application queue. Settings contains browser preferences and the résumé profile. Jobs keeps search, save, export and filter actions in two compact rows. Swipe to hide or restore. Use Filters for favorites, saved or hidden jobs. Today shows a shared achievement goal card. New achievements show a dismissible in-app banner. Saving snapshots and successful search-result exports count toward archive badges. Archive names match without accents and sort by newest, oldest or largest; achievement searches rank matching names first and empty filters can be cleared. Settings includes local JSON export and confirmed restore for the main data store. Search preferences include completion notifications and sound.
+Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bottom sidebar button. Saved contains job alerts and the application queue. Settings contains browser preferences and the résumé profile. Jobs keeps search, save, export and filter actions in two compact rows. Swipe to hide or restore. Use Filters for favorites, saved or hidden jobs. Today shows a shared achievement goal card. New achievements show a dismissible in-app banner. Saving snapshots and successful search-result exports count toward joint archive badges and six independent milestone badges. Secondary job-board query terms vary by source, and browser bookmark suggestions match accents flexibly. Archive names match without accents and sort by newest, oldest, largest, smallest or name with persistent view preferences; achievement searches rank matching names first and empty filters can be cleared. Settings includes local JSON export and confirmed restore for the main data store. Search preferences include completion notifications and sound.
 
 ## Device checks before distribution
 

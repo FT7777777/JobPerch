@@ -26,7 +26,8 @@ public func matchingBrowserBookmarks(_ entries: [BrowserBookmark], query: String
     let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
     return entries.filter { entry in
         terms.allSatisfy { term in
-            entry.name.localizedCaseInsensitiveContains(term) || entry.url.localizedCaseInsensitiveContains(term)
+            entry.name.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) != nil ||
+                entry.url.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
     }
 }

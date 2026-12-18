@@ -13,46 +13,48 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
                                       history: [BrowserHistoryEntry], limit: Int = 5,
                                       now: Date = Date()) -> [BrowserAddressSuggestion] {
     guard limit > 0 else { return [] }
-    let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
+    func normalized(_ value: String) -> String {
+        value.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    }
+    let terms = normalized(query).split(whereSeparator: \.isWhitespace).map(String.init)
     let cutoff = now.addingTimeInterval(-90 * 86_400)
-    let phrase = terms.joined(separator: " ").lowercased()
-    func relevance(_ address: String, _ title: String) -> Int {
-        guard !phrase.isEmpty else { return 0 }
-        let candidates = [title.lowercased(), (URL(string: address)?.host ?? "").lowercased(), address.lowercased()]
-        if candidates.contains(phrase) { return 0 }
-        return candidates.contains(where: { $0.hasPrefix(phrase) }) ? 1 : 2
+    let phrase = terms.joined(separator: " ")
+    // Filter and validate before sorting. Parse each candidate URL only once,
+    // while leaving the sanitized destination itself completely unchanged.
+    func candidate(_ address: String, title: String?, bookmark: Bool) -> (item: BrowserAddressSuggestion, rank: Int)? {
+        guard let url = URL(string: address), browserHistoryAddress(url) == address else { return nil }
+        let title = title ?? url.host ?? address
+        let name = normalized(title), link = normalized(address)
+        guard terms.allSatisfy({ name.contains($0) || link.contains($0) }) else { return nil }
+        let candidates = [name, normalized(url.host ?? ""), link]
+        let rank = phrase.isEmpty || candidates.contains(phrase) ? 0 : candidates.contains(where: { $0.hasPrefix(phrase) }) ? 1 : 2
+        return (BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark), rank)
     }
     var seen = Set<String>()
     var result: [BrowserAddressSuggestion] = []
-    func append(_ address: String, title: String, bookmark: Bool) {
-        guard result.count < limit, let url = URL(string: address),
-              browserHistoryAddress(url) == address,
-              terms.allSatisfy({ address.localizedCaseInsensitiveContains($0) ||
-                                 title.localizedCaseInsensitiveContains($0) }),
-              seen.insert(address).inserted else { return }
-        result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
-    }
-    let rankedBookmarks = bookmarks.enumerated().map {
-        (index: $0.offset, item: $0.element, rank: relevance($0.element.url, $0.element.name))
+    let rankedBookmarks: [(index: Int, pinned: Bool, item: BrowserAddressSuggestion, rank: Int)] = bookmarks.enumerated().compactMap { index, bookmark in
+        candidate(bookmark.url, title: bookmark.name, bookmark: true).map {
+            (index: index, pinned: bookmark.isPinned, item: $0.item, rank: $0.rank)
+        }
     }.sorted {
-        if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }
+        if $0.pinned != $1.pinned { return $0.pinned }
         if $0.rank != $1.rank { return $0.rank < $1.rank }
         return $0.index < $1.index
     }
-    for entry in rankedBookmarks {
-        let item = entry.item
-        append(item.url, title: item.name, bookmark: true)
+    for entry in rankedBookmarks where seen.insert(entry.item.url).inserted {
+        result.append(entry.item)
         if result.count == limit { return result }
     }
-    let rankedHistory = history.filter { $0.visited >= cutoff && $0.visited <= now }.map {
-        (item: $0, rank: relevance($0.url, URL(string: $0.url)?.host ?? $0.url))
+    let rankedHistory: [(item: BrowserAddressSuggestion, rank: Int, visited: Date)] = history.filter { $0.visited >= cutoff && $0.visited <= now }.compactMap { entry in
+        candidate(entry.url, title: nil, bookmark: false).map {
+            (item: $0.item, rank: $0.rank, visited: entry.visited)
+        }
     }.sorted {
         if $0.rank != $1.rank { return $0.rank < $1.rank }
-        return $0.item.visited == $1.item.visited ? $0.item.url < $1.item.url : $0.item.visited > $1.item.visited
+        return $0.visited == $1.visited ? $0.item.url < $1.item.url : $0.visited > $1.visited
     }
-    for entry in rankedHistory {
-        let item = entry.item
-        append(item.url, title: URL(string: item.url)?.host ?? item.url, bookmark: false)
+    for entry in rankedHistory where seen.insert(entry.item.url).inserted {
+        result.append(entry.item)
         if result.count == limit { break }
     }
     return result

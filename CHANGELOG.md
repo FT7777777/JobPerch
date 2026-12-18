@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.135 — Dec 17, 2026
+- Choose a fresh deterministic randomized corner interval of 60–300 active seconds for each cycle. Precompute motion plans outside animation frames and preserve idle-time pausing.
+- Rotate secondary source query terms across focused nonlocal searches and prepare role-first query lists once per scan.
+- Persist archive sorting, age and pinned filters; offer alphabetical and smallest-first sorting.
+- Match accent-insensitive browser bookmark and address queries and filter valid suggestions before sorting.
+- Add six separate successful snapshot-save and result-export achievement tiers, in addition to the joint archive badges.
+- Update shared UI, regression tests, and docs. Native validation pending.
+
 ## 2.5.134 — Dec 17, 2026
 - Schedule the first and each later corner hit exactly 120 seconds apart in accumulated active animation time. The timer still pauses between searches, and both celebration messages remain.
 - Avoid synchronized halfway hits and test the two-minute schedule. Native validation pending.

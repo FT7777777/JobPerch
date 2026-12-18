@@ -43,6 +43,7 @@ public final class ScanContext: @unchecked Sendable {
     let words: [String]
     private let generalTerms: [String]
     private let localTerms: [String]
+    private let targetedSourceTerms: [String]
     private let customTerms: Set<String>
     private let arrangementTerms: Set<String>
     let trustedEmployerNames: Set<String>
@@ -111,11 +112,19 @@ public final class ScanContext: @unchecked Sendable {
         if st.workModes.contains(.hybrid) { arrangements.append("hybrid") }
         if st.workModes.contains(.office) { arrangements.append("on-site") }
         var generalSeen = Set<String>()
-        generalTerms = (arrangements + roleWords + (st.workModes.contains(.remote) ? ["work from home"] : []))
+        let general = (arrangements + roleWords + (st.workModes.contains(.remote) ? ["work from home"] : []))
             .filter { generalSeen.insert($0.lowercased()).inserted }
         let generic = Set(["remote", "hybrid", "on-site", "onsite", "work from home"])
         arrangementTerms = generic
-        localTerms = roleWords.filter { !generic.contains($0.lowercased()) }
+        let local = roleWords.filter { !generic.contains($0.lowercased()) }
+        generalTerms = general
+        localTerms = local
+        if selectedCats.count <= 8, !local.isEmpty {
+            let first = Array(local.prefix(2))
+            targetedSourceTerms = first + general.filter { generic.contains($0.lowercased()) } + Array(local.dropFirst(first.count))
+        } else {
+            targetedSourceTerms = general
+        }
     }
 
     func terms(_ max: Int) -> [String] {
@@ -130,20 +139,13 @@ public final class ScanContext: @unchecked Sendable {
         return Array(localTerms.prefix(max))
     }
 
-    private var targetedSourceTerms: [String] {
-        guard cats.count <= 8, !localTerms.isEmpty else { return generalTerms }
-        let first = Array(localTerms.prefix(2))
-        let arrangements = generalTerms.filter { arrangementTerms.contains($0.lowercased()) }
-        return first + arrangements + Array(localTerms.dropFirst(first.count))
-    }
-
-    /// For broad selections, distribute secondary role keywords across boards
+     /// Distribute secondary role keywords across nonlocal boards (and broad local selections)
     /// instead of using the same truncated prefix on every endpoint. Explicit
     /// keywords and the first two ordinary role terms remain prioritized.
     func boardTerms(_ max: Int, source: String, local: Bool) -> [String] {
         guard max > 0 else { return [] }
         let all = local ? localTerms : targetedSourceTerms
-        guard cats.count > 8, all.count > max else { return Array(all.prefix(max)) }
+        guard all.count > max, cats.count > 8 || (!local && !localTerms.isEmpty) else { return Array(all.prefix(max)) }
         var anchorEnd = 0
         var roles = 0
         for term in all {
