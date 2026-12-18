@@ -8,7 +8,8 @@ permissions:
 env:
   CANDIDATE_SHA: 16b213ce12a37814e5f96f810951f046b9f3e053
 jobs:
-  mac:    runs-on: macos-15-intel
+  mac:
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
