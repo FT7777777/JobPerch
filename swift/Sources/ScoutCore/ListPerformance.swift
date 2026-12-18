@@ -205,6 +205,9 @@ public actor JobResultIndex {
                         savedIDs: Set<String> = [], hiddenIDs: Set<String> = [],
                         hiddenOnly: Bool = false, favorites: Set<String>? = nil, now: Date = Date()) throws -> [Row] {
         try Task.checkCancellation()
+        // Leading/trailing whitespace cannot change a parsed clause. Avoid
+        // rebuilding the result selection when a user adds or removes it.
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         // Reuse the prior selection on backspace or when toggling a shortcut.
         // Date-dependent queries never enter either cache.
         if lastQuery != query, let hit = previous, hit.query == query {
@@ -217,7 +220,7 @@ public actor JobResultIndex {
             let filter = JobQuery(query, now: now)
             let narrow = lastQuery.map { canRefineJobQuery(query, from: $0) } ?? false
             let count = narrow ? positions.count : jobs.count
-            if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if query.isEmpty {
                 if let old = lastQuery { previous = (old, positions) }
                 positions = Array(jobs.indices)
                 lastQuery = query

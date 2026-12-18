@@ -1135,6 +1135,10 @@ struct ApplicationBrowserView: View {
                             LabeledContent("Original application") {
                                 Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
                             }
+                            if let host = identity.currentHost {
+                                Button("Copy current domain", systemImage: "doc.on.doc") { copyText(host) }
+                                    .help("Copy only the host, without paths, parameters or form information")
+                            }
                             if !session.recentSiteHosts.isEmpty {
                                 DisclosureGroup("Recent sites in this session") {
                                     VStack(alignment: .leading, spacing: 4) {

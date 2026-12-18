@@ -541,6 +541,25 @@ enum ArchiveSnapshotPins {
     }
 }
 
+enum ArchiveSnapshotOrder: String, CaseIterable {
+    case newest = "Newest first", oldest = "Oldest first", largest = "Largest first"
+    case smallest = "Smallest first", name = "Name A–Z"
+
+    func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>) -> [SavedSearchSnapshot] {
+        snapshots.sorted { a, b in
+            if pinned.contains(a.id) != pinned.contains(b.id) { return pinned.contains(a.id) }
+            if self == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
+            if self == .smallest && a.jobs.count != b.jobs.count { return a.jobs.count < b.jobs.count }
+            if self == .name {
+                let byName = a.name.localizedStandardCompare(b.name)
+                if byName != .orderedSame { return byName == .orderedAscending }
+            }
+            if a.savedAt != b.savedAt { return self == .oldest ? a.savedAt < b.savedAt : a.savedAt > b.savedAt }
+            return a.id.uuidString < b.id.uuidString
+        }
+    }
+}
+
 private struct SavedSearchArchiveView: View {
     let directory: URL
     let onExport: (Bool) -> Void
@@ -610,9 +629,9 @@ private struct SavedSearchArchiveView: View {
         } catch {}
     }
 
-    private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first" }
-    @State private var order = ArchiveOrder.newest
+    @State private var order = ArchiveSnapshotOrder.newest
     @State private var pinnedOnly = false
+    @State private var recentlyOpenedOnly = false
     @State private var recentDays = 0
     @AppStorage(ArchiveSnapshotPins.storageKey) private var favorites = Data()
     @AppStorage("jobperch.lastOpenedSavedSearch") private var lastOpenedID = ""
@@ -636,19 +655,16 @@ private struct SavedSearchArchiveView: View {
         let ids = pinned
         let terms = self.terms
         let request = jobSearch
+        let recentIDs = Set(openHistory.ids)
         let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
             (!pinnedOnly || ids.contains(item.id)) &&
+                (!recentlyOpenedOnly || recentIDs.contains(item.id)) &&
                 (cutoff.map { item.savedAt >= $0 } ?? true) &&
                 (request.map { completedSearch == $0 && matchingSnapshots.contains(item.id) }
                     ?? terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
         }
-        return matches.sorted { a, b in
-            if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
-            if order == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
-            if a.savedAt != b.savedAt { return order == .oldest ? a.savedAt < b.savedAt : a.savedAt > b.savedAt }
-            return a.id.uuidString < b.id.uuidString
-        }
+        return order.ordered(matches, pinned: ids)
     }
     var body: some View {
         NavigationStack {
@@ -661,7 +677,7 @@ private struct SavedSearchArchiveView: View {
                 if loading { ProgressView("Loading saved searches…") }
                 else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
-                if terms.isEmpty, !pinnedOnly, recentDays == 0 {
+                if terms.isEmpty, !pinnedOnly, !recentlyOpenedOnly, recentDays == 0 {
                     let recent = openHistory.ids.compactMap { id in snapshots.first { $0.id == id } }
                     if !recent.isEmpty {
                         Section("Recently opened") {
@@ -691,11 +707,12 @@ private struct SavedSearchArchiveView: View {
                         Menu {
                             Toggle("Search job titles and employers", isOn: $searchJobs)
                             Toggle("Pinned only", isOn: $pinnedOnly)
+                            Toggle("Recently opened only", isOn: $recentlyOpenedOnly)
                             if !openHistory.ids.isEmpty {
                                 Button("Clear recently opened") { recentOpenedIDs = ""; lastOpenedID = "" }
                             }
                             Picker("Sort by", selection: $order) {
-                                ForEach(ArchiveOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                                ForEach(ArchiveSnapshotOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                             }
                             Picker("Saved within", selection: $recentDays) {
                                 Text("Any time").tag(0)
@@ -703,12 +720,12 @@ private struct SavedSearchArchiveView: View {
                                 Text("Last 30 days").tag(30)
                                 Text("Last 90 days").tag(90)
                             }
-                        } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
+                        } label: { Label(pinnedOnly ? "Pinned" : (recentlyOpenedOnly ? "Recent" : "View"), systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
                     if rows.isEmpty && !isSearching {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; searchJobs = false; pinnedOnly = false; recentDays = 0; order = .newest }
+                        Button("Clear search and filters") { query = ""; searchJobs = false; pinnedOnly = false; recentlyOpenedOnly = false; recentDays = 0; order = .newest }
                     }
                 }
                 ForEach(rows) { snapshot in
