@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.162 — Dec 18, 2026
+- Group built-in search shortcuts and add them to the current query without replacing it. New shortcuts cover direct applications closing within three days, jobs first found in the last 24 hours, and recorded U.S.-wide remote eligibility.
+- Stop ranking results for a superseded query and keep temporary sort data compact. Extra spaces between filters reuse cached results and don’t create duplicate pinned queries; quoted phrases retain their spacing.
+- Show when a saved search was captured, keep each row tied to the same listing after sorting or filtering, and make it easier to clear filters or move to the jobs in both searches from an empty comparison.
+- Distinguish offline, unreachable, missing-page and temporary server failures in the application browser. Copied diagnostics omit full URLs and avoid attributing unsupported responses to the wrong site.
+- Put starter achievements closest to completion first and link unfinished starter-search and Search to Shortlist goals directly to Jobs.
+- Show the mobile build number in Settings for iPhone and iPad testing. Mobile distribution remains separate.
+
 ## 2.5.161 — Dec 18, 2026
 - Shrink the Mac page heading and wrap subtitles in narrow windows. Keep search totals visible on all platforms and put the full excluded-listing breakdown behind a separate Search details control, independent of Search options.
 - Group search and application pages more clearly, put Search History directly in the navigation, add a Mac Go menu, and label the iPhone More control.

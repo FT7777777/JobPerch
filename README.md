@@ -24,6 +24,8 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
+**Search shortcuts:** Combine shortcuts with your current query from results or a saved search. See the [changelog](CHANGELOG.md) for the latest changes. Saved results reflect the time of the search, not current availability.
+
 **Search presets:** 67 occupational job types and 112 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates randomized one-to-five-minute corner hits, keeping the deadline between searches.
 
 **Latest refinements:** Mac updates save and back up core data before replacement, wait until searches and applications are closed, protect against downgrades, and reopen the installed app after the old process exits. The data directory, browser storage, archives and preferences are unchanged. Browser back/forward and history recovery are updated across all three platforms.
