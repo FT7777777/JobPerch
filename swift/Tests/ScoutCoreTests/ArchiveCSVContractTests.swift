@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import ScoutCore
 
@@ -44,5 +45,26 @@ final class ArchiveCSVContractTests: XCTestCase {
         XCTAssertEqual(legacy.count + appended.count, 22)
         let row = (legacy + appended).joined(separator: ",") + "\r\n"
         XCTAssertEqual(String(decoding: SearchResultExport.csv([job]), as: UTF8.self), header + row)
+    }
+
+    func testSparseJobKeepsBlankFieldsAndUsesOriginalApplicationURL() {
+        var job = Job(id: "sparse-archive", title: "Support specialist", company: "Example")
+        job.url = "https://example.com/jobs/1"
+
+        let csv = String(decoding: SearchResultExport.csv([job]), as: UTF8.self)
+        XCTAssertTrue(csv.hasPrefix(header))
+        let rows = String(csv.dropFirst(header.count)).components(separatedBy: "\r\n")
+        XCTAssertEqual(rows.count, 2)
+        guard let row = rows.first else { return XCTFail("Expected one row") }
+        let columns = row.components(separatedBy: ",")
+        XCTAssertEqual(columns.count, 22)
+        guard columns.count == 22 else { return }
+        XCTAssertEqual(columns[0], "\"Support specialist\"")
+        XCTAssertEqual(columns[12], "\"https://example.com/jobs/1\"")
+        XCTAssertEqual(columns[13], columns[12])
+        for index in [8, 9, 10, 15, 16, 17, 18, 19, 20, 21] {
+            XCTAssertEqual(columns[index], "\"\"", "Unexpected metadata in column \(index)")
+        }
+        XCTAssertEqual(rows.last, "")
     }
 }
