@@ -82,6 +82,7 @@ public struct MobileBrowserPreferences: View {
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
     @AppStorage("jobperch.webControls") private var webControls = false
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
+    @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var query = ""
@@ -121,9 +122,10 @@ public struct MobileBrowserPreferences: View {
                     }
                 if clearedWeb { Text("Website data cleared.").font(.caption) }
                 Toggle("Remember opened links", isOn: $remember)
-                    .onChange(of: remember) { _, enabled in if !enabled { history = Data() } }
+                    .onChange(of: remember) { _, enabled in if !enabled { history = Data(); rememberPages = false } }
+                Toggle("Remember visited pages", isOn: $rememberPages).disabled(!remember || !webControls)
             } footer: {
-                Text("Saves up to 75 in-app launch links locally without query parameters or fragments. Shortened links may not reopen. Turning history off clears this list.")
+                Text("Saves up to 75 launch links locally, and visited pages when enabled for JobPerch browser controls. Private sessions are excluded. Query parameters and fragments are removed; shortened links may not reopen. Turning link history off clears the list.")
             }
             Section("Open a site") {
                 TextField("Address or bookmark", text: $address)

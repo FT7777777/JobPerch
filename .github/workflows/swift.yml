@@ -35,7 +35,7 @@ jobs:
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v$VERSION is already out (another runner published first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already out; independently validating this runner architecture."
           fi
       - name: Toolchain
         if: steps.guard.outputs.skip != 'true'
@@ -109,7 +109,7 @@ jobs:
         run: |
           VERSION=$(sed -n 's/.*version = "\(.*\)".*/\1/p' swift/Sources/ScoutCore/Version.swift)
           if [ "$PUBLISH_MODE" = "release" ] && gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v$VERSION is already out (another runner published first)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already out; independently validating this runner architecture."
           fi
       - name: Toolchain
         if: steps.guard.outputs.skip != 'true'

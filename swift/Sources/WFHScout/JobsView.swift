@@ -40,7 +40,9 @@ struct JobsView: View {
                 FilterBar(query: $searchText, count: jobs.count, companies: model.listCache.companyCount, new: model.listCache.newCount,
                           startApplying: { applyQueue = ApplyQueue(jobs: jobs.filter { !model.isApplied($0) }) })
                 FlowLayout(spacing: 10) {
-                    SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs)
+                    SearchResultsActions(directory: model.store.dir, all: shown, visible: jobs, query: searchText,
+                                         onSave: { model.tally(Counter.searchSnapshots) },
+                                         onExport: { model.tally(Counter.searchExports) })
                     Button { model.showInsights = true } label: { Label("Insights", systemImage: "chart.bar.xaxis") }.buttonStyle(.link)
                     ResumeButton()
                     if !jobs.isEmpty { ShortcutsButton() }
