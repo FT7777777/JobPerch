@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.152",
+ "notes": "Screen explicit requests to disclose existing private account passwords or login credentials, including listings from reviewed companies. Safety notices are not treated as requests. Screening is not a guarantee. Read supported public HTTPS job pages explicitly from Check a Job on all three platforms, using an isolated, nonpersistent session and rejecting visibly unsafe redirect addresses. Mobile checks now contribute to the same achievement counters as Mac. Search browser bookmarks by accent-insensitive names and decoded addresses, filter to pinned bookmarks, and exclude unsafe stored addresses from search. Mobile can copy saved bookmark addresses. Build whole saved-search comparison reports with a single comparison pass and preserve their ordering. Earn Research Regular by checking ten jobs and opening ten job sites.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "24e5d51f396687f84d9c0182cd043741a5f0cad888d6a46eff10d25de627cbda",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
