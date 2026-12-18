@@ -23,6 +23,8 @@ final class BrowserHistorySearchTests: XCTestCase {
         XCTAssertEqual(matchingBrowserHistory([a, b], query: "CAREERS support"), [a])
         XCTAssertEqual(matchingBrowserHistory([a, b], query: "jobs"), [a, b])
         XCTAssertEqual(matchingBrowserHistory([a, b], query: "missing"), [])
+        let accented = BrowserHistoryEntry(url: "https://careers.example.org/jobs/r%C3%A9sum%C3%A9", visited: now)
+        XCTAssertEqual(matchingBrowserHistory([a, b, accented], query: "resume careers"), [accented])
         XCTAssertEqual(matchingBrowserHistory([a, b], query: "  "), [a, b])
     }
 }

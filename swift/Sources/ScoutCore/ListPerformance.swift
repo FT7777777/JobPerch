@@ -249,7 +249,8 @@ public actor JobResultIndex {
                 filterPasses += 1
             }
         }
-        let refining = filters != ResultFilters()
+        let preparedFilters = filters.preparedForMatching()
+        let refining = preparedFilters != ResultFilters()
         var rows: [Row] = []
         if minimum == 0 {
             let mayExcludeRows = refining || !hiddenIDs.isEmpty || hiddenOnly || favorites != nil || newOnly || hideClosed
@@ -262,7 +263,7 @@ public actor JobResultIndex {
             if let favorites, !favorites.contains(job.company.trimmingCharacters(in: .whitespaces).lowercased()) { continue }
             if newOnly && !job.isNew { continue }
             if hideClosed && (job.closes ?? .distantFuture) < now { continue }
-            if refining && !filters.matches(job, isSaved: filters.savedOnly && savedIDs.contains(job.id), now: now) { continue }
+            if refining && !preparedFilters.matchesPrepared(job, isSaved: preparedFilters.savedOnly && savedIDs.contains(job.id), now: now) { continue }
             if let matcher, scores[i] == nil { scores[i] = matcher.match(job).percent }
             if let value = scores[i], value < minimum { continue }
             rows.append(Row(job: job, percent: scores[i]))
