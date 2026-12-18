@@ -21,9 +21,7 @@ final class ApplicationPopupWindow: NSWindowController, NSWindowDelegate {
         window.title = session.persistent ? "Application website — separate window" : "Private application — separate window"
         window.minSize = NSSize(width: 480, height: 380)
         window.isReleasedWhenClosed = false
-        let host = NSHostingController(rootView: ApplicationPopupView(session: session))
-        host.sizingOptions = []  // Keep the separate browser's AppKit frame independent of SwiftUI content.
-        window.contentViewController = host
+        installBrowserContent(ApplicationPopupView(session: session), in: window)
         window.center()
         super.init(window: window)
         window.delegate = self
