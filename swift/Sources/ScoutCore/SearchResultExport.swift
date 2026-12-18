@@ -196,10 +196,23 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         return uniqueJobs.filter { !known.contains($0.id) }
     }
 
+    private static func normalizedLabels(_ values: [String]) -> Set<String> {
+        Set(values.map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased() }.filter { !$0.isEmpty })
+    }
+
+    private static func labelsChanged(_ old: [String], _ new: [String]) -> Bool {
+        old != new && normalizedLabels(old) != normalizedLabels(new)
+    }
+
     public static func differences(from old: Job, to job: Job) -> [String] {
         var changes: [String] = []
         func record(_ label: String, _ before: String, _ after: String) {
             changes.append("\(label) · \(before.isEmpty ? "Unlisted" : before) → \(after.isEmpty ? "Unlisted" : after)")
+        }
+        func recordLabels(_ label: String, _ before: [String], _ after: [String]) {
+            if labelsChanged(before, after) {
+                record(label, before.joined(separator: ", "), after.joined(separator: ", "))
+            }
         }
         if old.title != job.title { record("Title", old.title, job.title) }
         if old.company != job.company { record("Employer", old.company, job.company) }
@@ -211,13 +224,25 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         if old.pay != job.pay { record("Pay", old.pay, job.pay) }
         else if old.payHourly != job.payHourly { record("Rate", hourlyText(old.payHourly), hourlyText(job.payHourly)) }
         if old.closes != job.closes { record("Deadline", old.closes?.formatted() ?? "", job.closes?.formatted() ?? "") }
+        if old.degree != job.degree { record("Education", old.degree, job.degree) }
+        recordLabels("Eligible states", old.eligibleStateCodes ?? [], job.eligibleStateCodes ?? [])
+        recordLabels("Experience", old.reqs.experience, job.reqs.experience)
+        recordLabels("Schedule", old.reqs.schedule, job.reqs.schedule)
+        recordLabels("Equipment", old.reqs.setup, job.reqs.setup)
+        recordLabels("Benefits", old.reqs.benefits, job.reqs.benefits)
+        recordLabels("Other requirements", old.reqs.other, job.reqs.other)
+        recordLabels("Skills", old.skills, job.skills)
         return changes
     }
 
     private static func detailsChanged(from old: Job, to job: Job) -> Bool {
         old.pay != job.pay || old.payHourly != job.payHourly || old.closes != job.closes ||
         old.location != job.location || old.workMode != job.workMode || old.title != job.title ||
-        old.company != job.company || old.jobType != job.jobType || old.category != job.category || old.scope != job.scope
+        old.company != job.company || old.jobType != job.jobType || old.category != job.category || old.scope != job.scope ||
+        old.degree != job.degree || labelsChanged(old.eligibleStateCodes ?? [], job.eligibleStateCodes ?? []) ||
+        labelsChanged(old.reqs.experience, job.reqs.experience) || labelsChanged(old.reqs.schedule, job.reqs.schedule) ||
+        labelsChanged(old.reqs.setup, job.reqs.setup) || labelsChanged(old.reqs.benefits, job.reqs.benefits) ||
+        labelsChanged(old.reqs.other, job.reqs.other) || labelsChanged(old.skills, job.skills)
     }
 
     public func comparisonCounts(since earlier: SavedSearchSnapshot) -> SnapshotComparisonCounts {

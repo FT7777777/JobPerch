@@ -55,7 +55,7 @@ Use `mode:remote is:nationwide` to narrow results to remote listings that accept
 These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/FT7777777/JobPerch/releases/latest).
 
 1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries. Use search shortcuts to isolate chat and email roles or part-time jobs with listed pay.
-2. Start a search. The progress bar and bouncing logo stay visible until results are ready. Pull down to repeat a search using your saved options.
+2. Start a search. The progress bar and bouncing logo stay visible until results are ready. On Mac, make a longer, sustained pull from the top and release when the indicator is full to repeat the search. Settings offers Standard, Deliberate, Extra firm and Off. iPhone and iPad use native pull-to-refresh with confirmation in deliberate modes.
 3. Look for the **NEW** badge. With notifications enabled, a completed scan reports the total and new listings before you filter the list, even when there are zero new jobs. Stopping a scan skips the completion alert.
 4. Use **Filters** to narrow the current results. Search text and filters work locally without another network scan. Quoted phrases match within a single listing field. When the title or employer is enough to decide a match, the app skips processing the full posting, including when a title or employer already matches an exclusion. As you type a more specific title or employer filter, JobPerch rechecks the current matches instead of the whole list when safe. On mobile, swipe a job to hide it. Choose **Filters → Hidden jobs only** and swipe again to restore it.
 
@@ -78,6 +78,8 @@ These instructions describe the source on the main branch. Changes can appear he
 - In **Saved searches**, choose **View → Pinned only** to find a shortlist, or **Search job titles and employers** to find past searches that contain a specific job. When you open a matching snapshot, its job-title and employer filter stays on until you clear it. Within a snapshot, filter by work arrangement, application time, pay, rating or deadline. The NEW filter reflects when the snapshot was saved.
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
+
+Saved-search comparisons also identify changes in education, state eligibility, experience, schedule, equipment, benefits, requirements and skills without counting reordered labels as changes.
 
 **Recently opened** lists up to five saved searches for quick access. Choose **Recently opened only**, **Name A–Z**, or **Smallest first** from View; pinned searches still come first. Choose **View → Clear recently opened** to remove those shortcuts without deleting saved searches. You can also **Pin this search** right from a saved search’s detail view.
 

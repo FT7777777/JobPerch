@@ -13,37 +13,37 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
     public var threshold: Double {
         switch self {
-        case .off, .deliberate: return 320
-        case .standard: return 180
-        case .extraFirm: return 1120
+        case .off, .deliberate: return 520
+        case .standard: return 260
+        case .extraFirm: return 1320
         }
     }
     public var feedbackStart: Double {
         switch self {
-        case .off, .deliberate: return 65
-        case .standard: return 30
-        case .extraFirm: return 290
+        case .off, .deliberate: return 90
+        case .standard: return 45
+        case .extraFirm: return 330
         }
     }
     public var minimumDuration: Double {
         switch self {
-        case .off, .deliberate: return 0.23
-        case .standard: return 0.12
-        case .extraFirm: return 0.82
+        case .off, .deliberate: return 0.34
+        case .standard: return 0.18
+        case .extraFirm: return 0.90
         }
     }
     public var minimumSamples: Int {
         switch self {
-        case .standard: return 3
-        case .off, .deliberate: return 4
-        case .extraFirm: return 9
+        case .standard: return 4
+        case .off, .deliberate: return 5
+        case .extraFirm: return 10
         }
     }
     public var description: String {
         switch self {
         case .off: return "Search only with the button or keyboard shortcut."
         case .standard: return "A shorter, intentional pull."
-        case .deliberate: return "A steady, firmer downward or diagonal pull. This is the default."
+        case .deliberate: return "A longer, sustained downward or diagonal pull. This is the default."
         case .extraFirm: return "A longer, slower pull to prevent accidental searches."
         }
     }

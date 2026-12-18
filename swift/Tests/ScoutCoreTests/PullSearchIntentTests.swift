@@ -18,6 +18,18 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertTrue(refreshes(.extraFirm, delta: 120))
     }
 
+    func testFormerDefaultPullIsNotEnough() {
+        var pull = PullSearchIntent()
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...6 {
+            XCTAssertLessThan(pull.update(vertical: 60, horizontal: 0, timestamp: Double(i) * 0.10), 1)
+        }
+        XCTAssertFalse(pull.release())
+        pull.begin(atTop: true, timestamp: 0)
+        for i in 1...5 { _ = pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.10) }
+        XCTAssertTrue(pull.release())
+    }
+
     func testGesturePreferencesPersistAndDefaultToDeliberate() throws {
         let legacy = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
         XCTAssertEqual(legacy.pullSearchSensitivity, .deliberate)
@@ -35,7 +47,7 @@ final class PullSearchIntentTests: XCTestCase {
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertEqual(pull.update(vertical: 40, horizontal: 0, timestamp: 0.1), 0)
         XCTAssertEqual(pull.update(vertical: 10, horizontal: 0, timestamp: 0.2), 0)
-        XCTAssertGreaterThan(pull.update(vertical: 30, horizontal: 0, timestamp: 0.3), 0)
+        XCTAssertGreaterThan(pull.update(vertical: 50, horizontal: 0, timestamp: 0.3), 0)
         XCTAssertLessThan(pull.update(vertical: 100, horizontal: 0, timestamp: 0.4), 1)
         XCTAssertFalse(pull.release())
     }
@@ -43,10 +55,10 @@ final class PullSearchIntentTests: XCTestCase {
     func testDeliberatePullSearchesOnlyOnceOnRelease() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...3 {
-            XCTAssertLessThan(pull.update(vertical: 90, horizontal: 0, timestamp: Double(i) * 0.08), 1)
+        for i in 1...5 {
+            XCTAssertLessThan(pull.update(vertical: 95, horizontal: 0, timestamp: Double(i) * 0.08), 1)
         }
-        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.32), 1)
+        XCTAssertEqual(pull.update(vertical: 60, horizontal: 0, timestamp: 0.48), 1)
         XCTAssertTrue(pull.release())
         XCTAssertFalse(pull.release())
     }
@@ -54,11 +66,12 @@ final class PullSearchIntentTests: XCTestCase {
     func testFirmerDefaultPullWithFeedback() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        XCTAssertGreaterThan(pull.update(vertical: 70, horizontal: 0, timestamp: 0.05), 0)
-        _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.12)
-        _ = pull.update(vertical: 70, horizontal: 0, timestamp: 0.19)
-        XCTAssertLessThan(pull.update(vertical: 70, horizontal: 0, timestamp: 0.26), 1)
-        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.33), 1)
+        XCTAssertGreaterThan(pull.update(vertical: 100, horizontal: 0, timestamp: 0.05), 0)
+        _ = pull.update(vertical: 110, horizontal: 0, timestamp: 0.12)
+        _ = pull.update(vertical: 110, horizontal: 0, timestamp: 0.19)
+        XCTAssertLessThan(pull.update(vertical: 110, horizontal: 0, timestamp: 0.26), 1)
+        XCTAssertLessThan(pull.update(vertical: 110, horizontal: 0, timestamp: 0.33), 1)
+        XCTAssertEqual(pull.update(vertical: 70, horizontal: 0, timestamp: 0.40), 1)
         XCTAssertTrue(pull.release())
     }
 
@@ -132,7 +145,7 @@ final class PullSearchIntentTests: XCTestCase {
         for horizontal in [-120.0, 120.0] {
             var pull = PullSearchIntent()
             pull.begin(atTop: true, timestamp: 0)
-            for i in 1...5 { _ = pull.update(vertical: 12, horizontal: horizontal, timestamp: Double(i) * 0.1) }
+            for i in 1...6 { _ = pull.update(vertical: 12, horizontal: horizontal, timestamp: Double(i) * 0.1) }
             XCTAssertTrue(pull.release())
         }
         var pull = PullSearchIntent()
@@ -144,7 +157,7 @@ final class PullSearchIntentTests: XCTestCase {
     func testQuickLightPullAndOutOfOrderSamples() {
         var pull = PullSearchIntent(sensitivity: .standard)
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...3 { _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.07) }
+        for i in 1...4 { _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.07) }
         XCTAssertTrue(pull.release())
         pull.begin(atTop: true, timestamp: 0)
         _ = pull.update(vertical: 120, horizontal: 0, timestamp: 0.1)
@@ -161,6 +174,8 @@ final class PullSearchIntentTests: XCTestCase {
             XCTAssertEqual(pull.update(vertical: 0, horizontal: 70 * direction, timestamp: 0.15), before)
             _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.20)
             _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.30)
+            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.40)
+            _ = pull.update(vertical: 15, horizontal: 90 * direction, timestamp: 0.50)
             XCTAssertTrue(pull.release())
         }
         var pull = PullSearchIntent()
@@ -174,8 +189,8 @@ final class PullSearchIntentTests: XCTestCase {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
         XCTAssertEqual(pull.update(vertical: 0, horizontal: 8, timestamp: 0.01), 0)
-        for i in 1...5 {
-            _ = pull.update(vertical: 65, horizontal: 0, timestamp: Double(i) * 0.065)
+        for i in 1...8 {
+            _ = pull.update(vertical: 70, horizontal: 0, timestamp: Double(i) * 0.065)
         }
         XCTAssertTrue(pull.release())
         pull.begin(atTop: true, timestamp: 0)
@@ -204,12 +219,12 @@ final class PullSearchIntentTests: XCTestCase {
         XCTAssertFalse(pull.release(timestamp: 0.41))
         pull.begin(atTop: true, timestamp: 0)
         for i in 1...5 {
-            _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1)
+            _ = pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.1)
         }
         XCTAssertFalse(pull.release(timestamp: 1.0))
         pull.begin(atTop: true, timestamp: 0)
         for i in 1...5 {
-            _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1)
+            _ = pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.1)
         }
         XCTAssertTrue(pull.release(timestamp: 0.55))
     }
@@ -217,7 +232,7 @@ final class PullSearchIntentTests: XCTestCase {
     func testArmedPullToleratesSmallSidewaysWobble() {
         var pull = PullSearchIntent()
         pull.begin(atTop: true, timestamp: 0)
-        for i in 1...5 { _ = pull.update(vertical: 75, horizontal: 0, timestamp: Double(i) * 0.1) }
+        for i in 1...5 { _ = pull.update(vertical: 110, horizontal: 0, timestamp: Double(i) * 0.1) }
         XCTAssertEqual(pull.update(vertical: 0, horizontal: 7, timestamp: 0.52), 1)
         XCTAssertTrue(pull.release(timestamp: 0.55))
     }
