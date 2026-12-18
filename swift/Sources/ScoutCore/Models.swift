@@ -74,11 +74,20 @@ public struct ResultRefinements: Codable, Hashable, Sendable {
     public var knownPostedOnly = false
     public init() {}
 
+    func preparedForMatching() -> Self {
+        var result = self
+        result.company = company.trimmingCharacters(in: .whitespacesAndNewlines)
+        result.skill = skill.trimmingCharacters(in: .whitespacesAndNewlines)
+        return result
+    }
+
     public func matches(_ job: Job, now: Date) -> Bool {
-        let employer = company.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !employer.isEmpty && !job.company.localizedCaseInsensitiveContains(employer) { return false }
-        let keyword = skill.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !keyword.isEmpty && !job.skills.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) { return false }
+        preparedForMatching().matchesPrepared(job, now: now)
+    }
+
+    func matchesPrepared(_ job: Job, now: Date) -> Bool {
+        if !company.isEmpty && job.company.range(of: company, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
+        if !skill.isEmpty && !job.skills.contains(where: { $0.range(of: skill, options: [.caseInsensitive, .diacriticInsensitive]) != nil }) { return false }
         if !workModes.isEmpty && !workModes.contains(job.workMode.rawValue) { return false }
         if !degrees.isEmpty && !degrees.contains(job.degree.isEmpty ? "Not stated" : job.degree) { return false }
         if !experience.isEmpty && !experience.contains(where: { job.reqs.experience.contains($0) }) { return false }
@@ -116,8 +125,18 @@ public struct ResultFilters: Codable, Hashable, Sendable {
     }
     public init() {}
 
+    func preparedForMatching() -> Self {
+        var result = self
+        if let refinements { result.detail = refinements.preparedForMatching() }
+        return result
+    }
+
     public func matches(_ job: Job, isSaved: Bool, now: Date) -> Bool {
-        if let refinements, !refinements.matches(job, now: now) { return false }
+        preparedForMatching().matchesPrepared(job, isSaved: isSaved, now: now)
+    }
+
+    func matchesPrepared(_ job: Job, isSaved: Bool, now: Date) -> Bool {
+        if let refinements, !refinements.matchesPrepared(job, now: now) { return false }
         if !employmentTypes.isEmpty && !employmentTypes.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) { return false }
         if !benefits.allSatisfy({ job.reqs.benefits.contains($0) }) { return false }
         if !schedules.isEmpty && !schedules.contains(where: { job.reqs.schedule.contains($0) }) { return false }

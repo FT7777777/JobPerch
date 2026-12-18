@@ -83,7 +83,8 @@ public func matchingBrowserHistory(_ entries: [BrowserHistoryEntry], query: Stri
     let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
     guard !terms.isEmpty else { return entries }
     return entries.filter { entry in
-        terms.allSatisfy { entry.url.localizedCaseInsensitiveContains($0) }
+        let display = entry.url.removingPercentEncoding ?? entry.url
+        return terms.allSatisfy { display.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
 }
 

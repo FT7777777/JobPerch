@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.149 — Dec 18, 2026
+- Prepare company and skill refinements once per filtering pass, and match without requiring accents. Existing direct filter calls keep the same matching behavior.
+- Add employment type, benefits, schedule, known posting date, retrieval age and maximum hourly pay to the shared results and saved-search filter menus. These narrow current results without another network scan.
+- Revisit a browser domain to move it to the newest position rather than filling the recent-sites list with duplicates. Find saved history by decoded, accent-insensitive address text; private session behavior is unchanged.
+- Add ten-comparison-export and ten-immediate-archive-review achievements, with existing progress retained.
+
 ## 2.5.148 — Dec 18, 2026
 - Make Mac pull-to-search more deliberate: the default distance is 62.5% higher and requires sustained movement. Standard and Extra firm also require a longer pull. Search starts only on release; the manual search button is unchanged.
 - Saved-search comparisons now report meaningful changes to eligible states, education, experience, schedule, equipment, benefits, requirements and skills across all three platforms. Reordered or duplicate labels alone do not count as changes.

@@ -526,12 +526,12 @@ private let allDefs: [Def] = {
                 names: ["Search Collector", "Organized Search", "Archive Regular"],
                 { "Save at least \($0) search snapshots and export at least \($0) sets of search results" },
                 { min($0.counters[Counter.searchSnapshots] ?? 0, $0.counters[Counter.searchExports] ?? 0) })
-    d += family("comparisonexport", "Your setup", "arrow.left.arrow.right", [1, 3, 5],
-                names: ["Change Log", "Search Historian", "Trend Tracker"],
+    d += family("comparisonexport", "Your setup", "arrow.left.arrow.right", [1, 3, 5, 10],
+                names: ["Change Log", "Search Historian", "Trend Tracker", "Comparison Expert"],
                 { "Export \(plural($0, "saved-search comparison"))" },
                 { $0.counters[Counter.comparisonExports] ?? 0 })
-    d += family("quickarchivereview", "Your setup", "folder.badge.plus", [1, 3, 5],
-                names: ["First Look", "Quick Review", "Review Habit"],
+    d += family("quickarchivereview", "Your setup", "folder.badge.plus", [1, 3, 5, 10],
+                names: ["First Look", "Quick Review", "Review Habit", "Review Regular"],
                 { "Use Save and review for \(plural($0, "search snapshot"))" },
                 { $0.counters[Counter.quickArchiveReviews] ?? 0 })
     return d

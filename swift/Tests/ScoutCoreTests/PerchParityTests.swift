@@ -44,6 +44,27 @@ final class PerchParityTests: XCTestCase {
         XCTAssertFalse(dailyPickEligible(expired, quickOnly: false, now: now))
     }
 
+    func testPreparedRefinementsMatchAccentsAndTrimOnce() async throws {
+        var first = Job(id: "1", title: "Support", company: "Café")
+        first.skills = ["Réception"]
+        first.reqs.benefits = ["Health insurance"]
+        first.payHourly = 25
+        var second = first
+        second.id = "2"
+        second.payHourly = 40
+        var filters = ResultFilters()
+        filters.detail.company = "  cafe  "
+        filters.detail.skill = "reception"
+        filters.maxHourlyPay = 30
+        filters.benefits = ["Health insurance"]
+        let now = Date()
+        XCTAssertTrue(filters.matches(first, isSaved: false, now: now))
+        let index = JobResultIndex([first, second], profile: nil)
+        let rows = try await index.results(query: "", bestFirst: false, filters: filters, now: now)
+        XCTAssertEqual(rows.map(\.id), ["1"])
+        XCTAssertEqual(filters.detail.company, "  cafe  ")
+    }
+
     func testSavedChangesIgnoreSeenStatus() {
         let a = Job(id: "a", title: "Agent", company: "A")
         let b = Job(id: "b", title: "Agent", company: "B")

@@ -85,6 +85,24 @@ public struct PerchResultControls: View {
             }
             Button("All arrangements") { filters.detail.workModes = [] }
         }
+        Menu("Employment type") {
+            choices(["Full-time", "Part-time", "Contract", "Temporary", "Seasonal", "Internship", "Not stated"], selection: $filters.employmentTypes)
+        }
+        Menu("Benefits (require all)") {
+            choices(["Health insurance", "Dental", "Vision", "401(k)", "Paid time off", "Paid training", "Tuition help", "Sign-on bonus", "Bonuses", "Home office stipend", "Paid weekly", "Parental leave", "Employee perks"], selection: $filters.benefits)
+        }
+        Menu("Schedule (match any)") {
+            choices(["Monday–Friday", "Day shift", "Evening shift", "Night shift", "Overnight shift", "Flexible schedule", "Weekends", "Rotating shifts", "Swing shift", "On call"], selection: $filters.schedules)
+        }
+        Toggle("Known posting date only", isOn: $filters.detail.knownPostedOnly)
+        Picker("Last retrieved within", selection: $filters.detail.retrievedWithinDays) {
+            Text("Any time").tag(0)
+            ForEach([1,3,7,14,30], id: \.self) { Text("\($0) days").tag($0) }
+        }
+        Picker("Maximum hourly pay", selection: $filters.maxHourlyPay) {
+            Text("Any").tag(0.0)
+            ForEach([15,20,25,30,40,50,75,100], id: \.self) { Text("$\($0)").tag(Double($0)) }
+        }
         Picker("Application time", selection: $filters.detail.maxApplyMinutes) {
             Text("Any duration").tag(0)
             ForEach([5,10,15,30], id: \.self) { Text("Up to \($0) min").tag($0) }
@@ -96,6 +114,19 @@ public struct PerchResultControls: View {
         Picker("Closing within", selection: $filters.closingWithinDays) {
             Text("Any deadline").tag(0)
             ForEach([1,3,7,14], id: \.self) { Text("\($0) days").tag($0) }
+        }
+    }
+
+    private func choices(_ values: [String], selection: Binding<[String]>) -> some View {
+        Group {
+            ForEach(values, id: \.self) { value in
+                Toggle(value, isOn: Binding(get: { selection.wrappedValue.contains(value) }, set: { enabled in
+                    var selected = selection.wrappedValue.filter { $0 != value }
+                    if enabled { selected.append(value) }
+                    selection.wrappedValue = selected
+                }))
+            }
+            Button("Clear selection") { selection.wrappedValue = [] }
         }
     }
 }

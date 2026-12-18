@@ -16,6 +16,8 @@ final class ApplicationBrowserTests: XCTestCase {
         XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: local, limit: 2), trail)
         XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 2),
                        ["hire.example.com", "jobs.example.org"])
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 8),
+                       ["hire.example.com", "jobs.example.org"])
         XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 0), [])
     }
 
