@@ -39,6 +39,7 @@ The same new structured search flags (`has:experience`, `has:direct`, `is:entryl
 ## Device checks before distribution
 
 - Enable JobPerch browser controls. Verify back, forward, zoom, Find, site change notices, failed page handling and reopening a sign-in session. Open a private session and confirm that no bookmarks or launch history are added. Verify website data removal leaves Safari and bookmarks untouched.
+- With a sample page, use **Copy browser diagnostics** in both a normal and a private session. Check that the report describes the host, status and protection settings without including the full address, form text, browsing history or raw failure details.
 - In a normal JobPerch browser view, enter harmless text on a test form. Open **Browser Actions → Open original job privately**. Confirm the private view opens the original address without regular browser cookies, the option is unavailable there, and closing it leaves the original form in place and adds no saved history or bookmarks.
 
 - Hide one listing, show hidden jobs and restore it. Check favorite companies and saved-only filters. Confirm that filtering a snapshot by arrangement, rating and application time updates the filtered export.
