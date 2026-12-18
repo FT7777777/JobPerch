@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.134 — Dec 17, 2026
+- Reuse the current shortlist when you refine straightforward job filters, and avoid reserving memory for every listing on selective searches. Queries that may broaden results scan the full list again.
+- Quick comparisons prefer an earlier saved search with the same name. The comparison picker shows counts before filters.
+- Add a session-only list of pages to the iPhone and iPad application browser so you can jump back or forward, including in private tabs, without saving that list. Mac and mobile share readable page-title fallbacks.
+- Use In progress to see achievements you’ve started but not earned, starting with those closest to completion.
+
 ## 2.5.133 — Dec 17, 2026
 - Keep quoted search phrases within individual listing fields and skip full-text processing when the title or employer already resolves a search term.
 - Find past searches by the job titles and employers they contain. Browse recently earned badges using the same achievement filters on Mac, iPhone and iPad.

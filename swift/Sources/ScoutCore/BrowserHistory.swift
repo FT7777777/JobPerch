@@ -7,6 +7,14 @@ public struct BrowserHistoryEntry: Codable, Identifiable, Equatable, Sendable {
     public init(url: String, visited: Date) { self.url = url; self.visited = visited }
 }
 
+/// A display label for a live WebKit tab's navigation list, not persisted history.
+public func browserSessionPageTitle(_ title: String?, address: URL?, fallback: String) -> String {
+    let cleanTitle = title?.split(whereSeparator: \.isWhitespace).joined(separator: " ") ?? ""
+    if !cleanTitle.isEmpty { return String(cleanTitle.prefix(160)) }
+    if let address, applicationBrowserURLAllowed(address), let host = address.host, !host.isEmpty { return host }
+    return fallback
+}
+
 /// Do not retain query strings, fragments, common credential-flow pages or
 /// unusually long opaque path components. This reduces, but cannot eliminate,
 /// potentially sensitive URL content.

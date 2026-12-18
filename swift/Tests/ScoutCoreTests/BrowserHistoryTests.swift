@@ -2,6 +2,17 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserHistoryTests: XCTestCase {
+    func testLiveSessionTitlesUseSafeReadableFallbacks() throws {
+        let page = try XCTUnwrap(URL(string: "https://example.org/jobs?token=secret"))
+        let unsupported = try XCTUnwrap(URL(string: "http://example.org/secret"))
+        XCTAssertEqual(browserSessionPageTitle("  Job   application\nform ", address: page, fallback: "Page"),
+                       "Job application form")
+        XCTAssertEqual(browserSessionPageTitle("  ", address: page, fallback: "Page"), "example.org")
+        XCTAssertEqual(browserSessionPageTitle(nil, address: unsupported, fallback: "Page"), "Page")
+        XCTAssertEqual(browserSessionPageTitle(nil, address: nil, fallback: "Page"), "Page")
+        XCTAssertEqual(browserSessionPageTitle(String(repeating: "a", count: 200), address: page, fallback: "Page").count, 160)
+    }
+
     func testSanitizedAddresses() {
         XCTAssertEqual(browserHistoryAddress(URL(string: "https://careers.example.com/jobs/42?token=abc#form")!),
                        "https://careers.example.com/jobs/42")
