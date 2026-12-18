@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.154",
+ "notes": "Use `has:hourlypay` for a positive normalized hourly pay estimate and `has:application` (alias `has:applylink`) for a syntactically supported HTTPS application address. Add a combined shortcut. These signals do not verify wages, vacancies or employer identity. Edit pinned result queries in place, keeping their position and rejecting empty or duplicate shortcuts. This does not change the current results until the edited shortcut is chosen. Normalize and validate each browser suggestion once; prefer exact or prefix name/domain matches, then decoded path matches. Skip history duplicates already shown as bookmarks. Earn three archive insight badges for reviewing newly saved searches and exporting comparisons: Search Reviewer, Pattern Finder and Archive Analyst.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "098f2c1800528b41df97f17e4a85f1d9458e181544265e7213a4018ce1f2bca4",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
