@@ -34,6 +34,61 @@ public struct SearchProgressPanel: View {
     }
 }
 
+/// Keep the result total visible and the full breakdown readable on every device.
+public struct SearchCompletionDetails: View {
+    public let message: String
+    @State private var showingBreakdown = false
+
+    public init(message: String) { self.message = message }
+
+    public var body: some View {
+        let summary = SearchCompletionText(message)
+        if !summary.headline.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        headline(summary.headline)
+                        if summary.breakdown != nil { detailsButton }
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 4) {
+                        headline(summary.headline)
+                        if summary.breakdown != nil { detailsButton }
+                    }
+                }
+                if showingBreakdown, let breakdown = summary.breakdown {
+                    Text("Left out: " + breakdown)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .onChange(of: message) { _, _ in showingBreakdown = false }
+        }
+    }
+
+    private func headline(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var detailsButton: some View {
+        Button { showingBreakdown.toggle() } label: {
+            Label(showingBreakdown ? "Hide details" : "Search details",
+                  systemImage: showingBreakdown ? "chevron.up" : "chevron.down")
+                .font(.caption)
+                #if os(iOS)
+                .frame(minHeight: 44)
+                #endif
+        }
+        .buttonStyle(.borderless)
+        .accessibilityValue(showingBreakdown ? "Expanded" : "Collapsed")
+    }
+}
+
 /// Reflect travel at the two edges rather than accumulating frame-by-frame
 /// movement. The logo stays inside the available space even after a resize.
 struct SearchLogoBounce {

@@ -187,9 +187,7 @@ struct ProgressCard: View {
                     CompactResultSearch(query: $query)
                 }
             }
-            if !p.message.isEmpty {
-                Text(p.message).font(.sCaption).foregroundStyle(.secondary).lineLimit(expanded ? nil : 1).help(p.message)
-            }
+            SearchCompletionDetails(message: p.message)
             if expanded {
                 WorkModePicker()
                 SearchPresetPicker()
@@ -208,7 +206,7 @@ struct ProgressCard: View {
                 .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
                 .help("Search with your saved options (⌘R)")
             Button { expanded.toggle() } label: {
-                Label("Options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
+                Label("Search options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
             }.help("Work arrangements, presets, job types and advanced search")
         }.fixedSize()
     }

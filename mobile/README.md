@@ -73,3 +73,5 @@ Shared result shortcuts now include recorded state coverage and captured require
 The shared requirement query, state-limited remote filter, cached archive counts and With shortcuts achievement view are available on both mobile device families. Mac's firmer downward trackpad gesture is platform-specific; mobile retains its native confirmation gesture.
 
 Browser history navigation and failed-page recovery use explicit navigation tracking on iPhone and iPad. Core data writes and backup creation report failures; the Mac self-updater is not used on mobile, where installation is handled by Xcode or Apple distribution.
+
+After a scan, **Search details** in Jobs reveals the full breakdown of excluded listings without opening Filters or Search options. The result total stays visible as the breakdown opens and closes.

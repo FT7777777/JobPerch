@@ -139,3 +139,5 @@ Run `swift test --package-path swift` on a Mac. [Mac builds](.github/workflows/s
 The [catalog](catalog) contains employer and board data. [Swift tools](tools) maintain that catalog. The [distribution folder](dist) contains the Mac installer and update feed.
 
 Company and job-site names identify the sources. JobPerch is independent of those companies.
+
+After a scan, Jobs keeps the result total in view. Choose **Search details** for the full breakdown of excluded listings; **Search options** still controls what the next scan looks for. On Mac, page subtitles wrap when the window is narrow.

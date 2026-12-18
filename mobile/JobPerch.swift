@@ -973,7 +973,6 @@ private struct JobsPage: View {
             Button("Clear filters") { clear() }
             if section == .jobs && history == nil {
                 Button("Search options") { showingOptions = true }
-                if !model.progress.message.isEmpty { Text(model.progress.message) }
                 if model.state.settings.pullSearchSensitivity != .off { Text("Pull down to repeat the search.") }
             }
         } label: {
@@ -1001,7 +1000,7 @@ private struct JobsPage: View {
                             Text(model.state.settings.searchButtonTitle).font(.subheadline.bold()).lineLimit(2)
                         }.buttonStyle(.borderedProminent)
                             .tint(perchProminentAccent(model.state.settings.accent, scheme: scheme))
-                        Button { showingOptions = true } label: { Label("Options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        Button { showingOptions = true } label: { Label("Search options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
                         Button { showingHistory = true } label: { Label("History", systemImage: PerchPage.history.icon) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                     }
                     Spacer(minLength: 0)
@@ -1013,6 +1012,10 @@ private struct JobsPage: View {
                                          onReview: { model.change { $0.bump(Counter.quickArchiveReviews) } })
                         .labelStyle(.iconOnly).imageScale(.large)
                 }
+            }
+            if section == .jobs && history == nil && !model.progress.message.isEmpty {
+                SearchCompletionDetails(message: model.progress.message)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
             }
             if !model.comparison.isEmpty {
                 NavigationLink("Compare jobs (\(model.comparison.count)/3)") { MobileComparison() }

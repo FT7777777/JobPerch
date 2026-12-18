@@ -106,25 +106,42 @@ struct WFHScoutApp: App {
 
 typealias SidebarItem = PerchPage
 
-/// Consistent single-line page heading with a compact icon and contextual subtitle.
+/// Use one compact row when there is room; wrap the contextual title at narrow widths.
 struct PageHeader: View {
     let item: SidebarItem
+
     var body: some View {
         let f: CGFloat = TextScale.factor
-        HStack(spacing: 8) {
+        HStack(alignment: .center, spacing: 7) {
             Image(systemName: item.icon)
-                .font(.system(size: 14 * f, weight: .semibold))
+                .font(.system(size: 12 * f, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 29 * f, height: 29 * f)
-                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
+                .frame(width: 23 * f, height: 23 * f)
+                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 6 * f))
                 .accessibilityHidden(true)
-            Text(item.rawValue).font(.sTitle3.bold()).accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    title
+                    subtitle
+                }
                 .fixedSize(horizontal: true, vertical: false)
-            Text(item.subtitle).font(.sCaption).foregroundStyle(.secondary)
-                .lineLimit(1).truncationMode(.tail).help(item.subtitle)
+                VStack(alignment: .leading, spacing: 1) {
+                    title
+                    subtitle
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.vertical, 4)
+        .padding(.horizontal, 16).padding(.vertical, 3)
+    }
+
+    private var title: some View {
+        Text(item.rawValue).font(.sHeadline.bold()).accessibilityAddTraits(.isHeader)
+    }
+
+    private var subtitle: some View {
+        Text(item.subtitle).font(.sCaption).foregroundStyle(.secondary)
     }
 }
 
