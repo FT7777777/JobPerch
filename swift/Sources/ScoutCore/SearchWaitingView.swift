@@ -37,6 +37,20 @@ public struct SearchProgressPanel: View {
 /// Reflect travel at the two edges rather than accumulating frame-by-frame
 /// movement. The logo stays inside the available space even after a resize.
 struct SearchLogoBounce {
+    /// Accumulate only active animation time; the idle gap between searches
+    /// and time spent in the background never advance the corner schedule.
+    static func activeElapsed(saved: Double, startedAt: Double?, now: Double) -> Double {
+        let base = saved.isFinite ? max(0, saved) : 0
+        guard let startedAt, startedAt.isFinite, now.isFinite else { return base }
+        return base + max(0, now - startedAt)
+    }
+
+    /// Keep corner celebrations an occasional surprise, rather than making
+    /// the logo line up every few seconds. Inputs come from the animation seed.
+    static func cornerTiming(firstRandom: Double, intervalRandom: Double) -> (first: Double, interval: Double) {
+        (12 + min(1, max(0, firstRandom)) * 6, 20 + min(1, max(0, intervalRandom)) * 10)
+    }
+
     // A corner hit within one rendered frame; collapsed axes cannot hit a corner.
     static func isCorner(x: Double, y: Double, spanX: Double, spanY: Double, tolerance: Double = 5) -> Bool {
         guard spanX > tolerance * 2, spanY > tolerance * 2, tolerance >= 0,
@@ -91,7 +105,12 @@ struct SearchLogoBounce {
 /// A DVD-style bouncing JobPerch wordmark, independent of real search progress.
 public struct SearchWaitingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var started = Date()
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("jobperch.cornerElapsed") private var savedElapsed = 0.0
+    @AppStorage("jobperch.cornerSeed") private var savedSeed = ""
+    @State private var animationBase = 0.0
+    @State private var activeSince: Double?
+    @State private var visible = false
     @State private var cornerCelebrated = false
     @State private var seed = UInt64.random(in: 1...UInt64.max)
     private let colors: [Color] = (0..<24).map { Color(hue: Double($0) / 24, saturation: 0.78, brightness: 0.88) }
@@ -103,6 +122,20 @@ public struct SearchWaitingView: View {
         return Double((value ^ (value >> 31)) % 10_000) / 10_000
     }
     public init() {}
+
+    private func resumeIfVisible() {
+        guard visible, !reduceMotion, scenePhase == .active, activeSince == nil else { return }
+        animationBase = max(animationBase, SearchLogoBounce.activeElapsed(saved: savedElapsed, startedAt: nil, now: 0))
+        activeSince = ProcessInfo.processInfo.systemUptime
+    }
+
+    private func pauseAnimation() {
+        guard let activeSince else { return }
+        animationBase = SearchLogoBounce.activeElapsed(saved: animationBase, startedAt: activeSince,
+            now: ProcessInfo.processInfo.systemUptime)
+        savedElapsed = max(savedElapsed.isFinite ? savedElapsed : 0, animationBase)
+        self.activeSince = nil
+    }
 
     public var body: some View {
         VStack(spacing: 12) {
@@ -119,15 +152,17 @@ public struct SearchWaitingView: View {
                         .scaleEffect(scale)
                         .position(x: width / 2, y: height / 2)
                 } else {
-                    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                        let elapsed = max(0, context.date.timeIntervalSince(started))
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: activeSince == nil)) { _ in
+                        let elapsed = SearchLogoBounce.activeElapsed(saved: animationBase, startedAt: activeSince,
+                            now: ProcessInfo.processInfo.systemUptime)
                         let vx = 95 + random(1) * 60
                         let vy = 75 + random(2) * 65
-                        // A real corner after 3–5 seconds, then every 5–8 seconds
+                        // A real corner after 12–18 seconds, then every 20–30 seconds
                         // while the search is still running. Independent speeds,
                         // phases, wall counts and easing keep the travel varied.
-                        let firstHit = 3 + random(7) * 2
-                        let interval = 5 + random(8) * 3
+                        let timing = SearchLogoBounce.cornerTiming(firstRandom: random(7), intervalRandom: random(8))
+                        let firstHit = timing.first
+                        let interval = timing.interval
                         let spanX = max(0, width - logoWidth)
                         let spanY = max(0, height - logoHeight)
                         let x = SearchLogoBounce.cornerAxis(elapsed: elapsed, span: spanX,
@@ -180,6 +215,25 @@ public struct SearchWaitingView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            visible = true
+            if let persisted = UInt64(savedSeed), persisted != 0 { seed = persisted }
+            else { savedSeed = String(seed) }
+            animationBase = SearchLogoBounce.activeElapsed(saved: savedElapsed, startedAt: nil, now: 0)
+            resumeIfVisible()
+        }
+        .onDisappear {
+            visible = false
+            pauseAnimation()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { resumeIfVisible() }
+            else { pauseAnimation() }
+        }
+        .onChange(of: reduceMotion) { _, reduced in
+            if reduced { pauseAnimation() }
+            else { resumeIfVisible() }
+        }
     }
 
     private func logo(color: Color) -> some View {

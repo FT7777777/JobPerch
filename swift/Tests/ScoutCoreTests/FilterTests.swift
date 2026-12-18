@@ -40,8 +40,30 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(settings.extraKeywords, ["custom role"])
     }
 
+    func testLogoActiveTimeContinuesAcrossSearchesWithoutIdleTime() {
+        let first = SearchLogoBounce.activeElapsed(saved: 0, startedAt: 100, now: 109)
+        XCTAssertEqual(first, 9)
+        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: first, startedAt: nil, now: 500), 9)
+        let next = SearchLogoBounce.activeElapsed(saved: first, startedAt: 500, now: 506)
+        XCTAssertEqual(next, 15)
+        XCTAssertTrue(SearchLogoBounce.recentlyHitCorner(elapsed: next, firstHit: 15,
+            interval: 25, spanX: 250, spanY: 300))
+        XCTAssertEqual(SearchLogoBounce.activeElapsed(saved: 15, startedAt: 600, now: 599), 15)
+    }
+
+    func testLogoCornerTimingKeepsCelebrationsOccasional() {
+        let earliest = SearchLogoBounce.cornerTiming(firstRandom: 0, intervalRandom: 0)
+        let latest = SearchLogoBounce.cornerTiming(firstRandom: 1, intervalRandom: 1)
+        XCTAssertEqual(earliest.first, 12)
+        XCTAssertEqual(earliest.interval, 20)
+        XCTAssertEqual(latest.first, 18)
+        XCTAssertEqual(latest.interval, 30)
+        XCTAssertFalse(SearchLogoBounce.recentlyHitCorner(elapsed: 10, firstHit: earliest.first,
+            interval: earliest.interval, spanX: 250, spanY: 300))
+    }
+
     func testLogoScheduledCornersAcrossScreenSizes() {
-        let first = 4.0, interval = 6.5
+        let first = 15.0, interval = 25.0
         for (width, height) in [(45.0, 220.0), (310.0, 170.0), (900.0, 650.0)] {
             for cycle in 0...8 {
                 let time = first + Double(cycle) * interval
