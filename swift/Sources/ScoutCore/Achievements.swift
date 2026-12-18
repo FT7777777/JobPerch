@@ -631,15 +631,7 @@ public extension Achievement {
 
     /// Only offer a shortcut when the badge's action has a clear destination.
     var goalActionPage: PerchPage? {
-        guard unlocked == nil else { return nil }
-        let routes: [(PerchPage, [String])] = [
-            (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
-                     "searcharchive-", "comparisonexport-", "quickarchivereview-", "archiveinsight-"]),
-            (.saved, ["saved-", "routine-shortlist-", "path-plan-"]),
-            (.check, ["checks-", "caught-", "routine-check-", "carefulresearch-"]),
-            (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
-        ]
-        return routes.first { route in route.1.contains { id.hasPrefix($0) } }?.0
+        achievementGoalDestination(id: id, have: have, goal: goal, earned: unlocked != nil)
     }
     var progressAccessibilityLabel: String {
         "\(min(max(0, have), max(0, goal))) of \(max(0, goal)) complete"
