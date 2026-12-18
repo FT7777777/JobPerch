@@ -67,4 +67,21 @@ final class ArchiveCSVContractTests: XCTestCase {
         }
         XCTAssertEqual(rows.last, "")
     }
+
+    func testMultipleRowsPreserveExportOrderAndOnlyOneHeader() {
+        let jobs = [
+            Job(id: "saved-order-first", title: "Zebra Support", company: "Example"),
+            Job(id: "saved-order-second", title: "Accounting Assistant", company: "Example")
+        ]
+
+        let csv = String(decoding: SearchResultExport.csv(jobs), as: UTF8.self)
+        let lines = csv.components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.count, 4, "Unquoted line breaks should separate header, two records and the terminator")
+        guard lines.count == 4 else { return }
+        XCTAssertEqual(lines[0] + "\r\n", header)
+        XCTAssertTrue(lines[1].hasPrefix("\"Zebra Support\","))
+        XCTAssertTrue(lines[2].hasPrefix("\"Accounting Assistant\","))
+        XCTAssertEqual(lines[3], "")
+        XCTAssertEqual(csv.filter { $0 == "\u{FEFF}" }.count, 1, "Only the file begins with a UTF-8 marker")
+    }
 }
