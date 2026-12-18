@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.161 — Dec 18, 2026
+- Shrink the Mac page heading and wrap subtitles in narrow windows. Keep search totals visible on all platforms and put the full excluded-listing breakdown behind a separate Search details control, independent of Search options.
+- Group search and application pages more clearly, put Search History directly in the navigation, add a Mac Go menu, and label the iPhone More control.
+- Flag explicit check-overpayment requests, including in reviewed listings. These warnings reduce risk but do not establish that any listing is safe.
+- Use shared skill aliases in search and résumé matching, including contact-centre, KYC, and AML in its finance context. Don’t equate chargebacks with all payment disputes or treat learning-only statements as demonstrated experience.
+- Browse or search the full bundled What's New history offline under Settings → Updates, without changing when the existing upgrade notice appears.
+
 ## 2.5.160 — Dec 18, 2026
 - The waiting bird now has a randomized corner-hit deadline between one and five minutes. The app-level wall-clock deadline keeps advancing between searches without a background animation or timer task. If due while idle, the next visible search animates to a corner and celebrates before scheduling the next hit. Reduce Motion remains respected.
 

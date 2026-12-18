@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.155",
+ "notes": "Add `has:stateeligibility` for recorded US state coverage and `has:requirements` for captured skills, education, experience, schedule or setup requirements, plus two result shortcuts. Recorded coverage is not independent verification of employer eligibility. Build autocomplete suggestions without temporary arrays of job titles and employers; skip repeated labels before accent/case normalization. Sort saved searches by most jobs marked NEW when saved, keeping pinned searches first. Count each job ID once and use the first archived row consistently in detail and filtering; stored exports remain intact. Repair duplicate and unsafe legacy browser bookmarks when saving or editing; retain the pinned entry and its pin status. Add Archive Expert for ten saved-search reviews and ten comparison exports, and link research achievement goals directly to Scam Check.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "41b924dfca9c50ba08f7bf8751b32fd4e8c9a44c573f8cd6143838350edb5fea",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
