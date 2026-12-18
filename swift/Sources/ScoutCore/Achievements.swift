@@ -27,6 +27,7 @@ public enum Counter {
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
     public static let reported = "reported"
     public static let searchSnapshots = "searchSnapshots", searchExports = "searchExports", comparisonExports = "comparisonExports"
+    public static let quickArchiveReviews = "quickArchiveReviews"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
     public static let coverNotes = "coverNotes", thankYous = "thankYous", prepOpened = "prepOpened", applyModeRuns = "applyModeRuns"
@@ -529,6 +530,10 @@ private let allDefs: [Def] = {
                 names: ["Change Log", "Search Historian", "Trend Tracker"],
                 { "Export \(plural($0, "saved-search comparison"))" },
                 { $0.counters[Counter.comparisonExports] ?? 0 })
+    d += family("quickarchivereview", "Your setup", "folder.badge.plus", [1, 3, 5],
+                names: ["First Look", "Quick Review", "Review Habit"],
+                { "Use Save and review for \(plural($0, "search snapshot"))" },
+                { $0.counters[Counter.quickArchiveReviews] ?? 0 })
     return d
 }()
 
@@ -613,6 +618,23 @@ extension AppState {
 
 public extension Achievement {
     var oneAway: Bool { unlocked == nil && goal > 0 && have == goal - 1 }
+
+    var remainingSteps: Int { max(0, goal - max(0, have)) }
+
+    /// Only offer a shortcut when the badge's action has a clear destination.
+    var goalActionPage: PerchPage? {
+        guard unlocked == nil else { return nil }
+        let routes: [(PerchPage, [String])] = [
+            (.jobs, ["searches-", "found-", "newjobs-", "bigsearch-", "fast-", "searchdays-",
+                     "searcharchive-", "comparisonexport-", "quickarchivereview-"]),
+            (.check, ["checks-", "caught-", "routine-check-"]),
+            (.applied, ["interviews-", "offers-", "scheduled-", "interviewnotes-", "interviewtrail-"])
+        ]
+        return routes.first { route in route.1.contains { id.hasPrefix($0) } }?.0
+    }
+    var progressAccessibilityLabel: String {
+        "\(min(max(0, have), max(0, goal))) of \(max(0, goal)) complete"
+    }
 }
 
 public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement] {
@@ -678,6 +700,14 @@ public func todayAchievement(_ badges: [Achievement], focus: String) -> Achievem
         } else { best = candidate }
     }
     return best
+}
+
+/// After completing a goal, keep momentum in its category if an unfinished badge remains.
+public func nextAchievementGoal(after goal: Achievement, in badges: [Achievement]) -> Achievement? {
+    guard goal.unlocked != nil else { return nil }
+    let candidates = badges.filter { $0.id != goal.id }
+    let related = candidates.filter { $0.group == goal.group }
+    return todayAchievement(related, focus: "") ?? todayAchievement(candidates, focus: "")
 }
 
 private func milestonePrecedes(_ a: Achievement, _ b: Achievement) -> Bool {

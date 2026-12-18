@@ -281,6 +281,28 @@ struct AchievementsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(badge.unlocked == nil ? "Your goal" : "Goal achieved", systemImage: "flag.fill").foregroundStyle(.teal)
                         BadgeView(a: badge)
+                        if let page = badge.goalActionPage {
+                            Button("Open \(page.rawValue)", systemImage: page.icon) {
+                                model.page = page
+                            }.buttonStyle(.borderless)
+                        }
+                        if let next = nextAchievementGoal(after: badge, in: model.achievements) {
+                            Button("Pin next goal: \(next.name)", systemImage: "flag") {
+                                focus = next.id
+                            }.buttonStyle(.borderless)
+                        }
+                        if achievementGroups.contains(badge.group) {
+                            Button("Browse this goal’s category", systemImage: "square.grid.2x2") {
+                                group = badge.group; badgeQuery = ""; show = .all
+                            }.buttonStyle(.borderless)
+                        }
+                    }
+                } else if let suggestion = todayAchievement(model.achievements, focus: "") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Suggested goal", systemImage: "flag").foregroundStyle(.teal)
+                        Button("Set \(suggestion.name) as goal") { focus = suggestion.id }
+                            .buttonStyle(.borderless)
+                        Text(suggestion.progressAccessibilityLabel).font(.sCaption).foregroundStyle(.secondary)
                     }
                 }
                 let matches = searchBadges(model.achievements, query: badgeQuery)
@@ -442,11 +464,16 @@ struct BadgeView: View {
             if let d = a.unlocked {
                 Text("Unlocked " + d.formatted(date: .abbreviated, time: .omitted)).font(.sCaption2).foregroundStyle(Color.accentColor)
             } else {
-                ProgressView(value: Double(a.have), total: Double(max(a.goal, 1)))
+                ProgressView(value: Double(max(0, min(a.have, a.goal))), total: Double(max(a.goal, 1)))
+                    .accessibilityLabel(a.progressAccessibilityLabel)
                 HStack {
                     Text("\(a.have) / \(a.goal)").font(.sCaption2.monospacedDigit()).foregroundStyle(.secondary)
                     Spacer(minLength: 2)
-                    Text("\(max(0, a.goal - a.have)) left").font(.sCaption2.bold()).foregroundStyle(.secondary)
+                    if a.oneAway {
+                        Label("One away", systemImage: "flag.checkered").font(.sCaption2.bold()).foregroundStyle(.teal)
+                    } else {
+                        Text("\(a.remainingSteps) left").font(.sCaption2.bold()).foregroundStyle(.secondary)
+                    }
                 }
             }
         }

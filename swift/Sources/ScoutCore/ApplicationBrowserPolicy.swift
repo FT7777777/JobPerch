@@ -69,6 +69,44 @@ public func applicationBrowserHasInternationalHost(_ url: URL) -> Bool {
 }
 
 
+/// Display only hostnames, not private URL paths, credentials, or tokens.
+public struct BrowserSiteIdentity: Equatable, Sendable {
+    public let originalHost: String?
+    public let currentHost: String?
+    public let hostChanged: Bool
+    public let usesInternationalDomain: Bool
+}
+
+public func browserSiteIdentity(original: URL, current: URL) -> BrowserSiteIdentity {
+    func shownHost(_ address: URL) -> String? {
+        guard applicationBrowserURLAllowed(address) else { return nil }
+        return address.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    }
+    let start = shownHost(original)
+    let now = shownHost(current)
+    return BrowserSiteIdentity(originalHost: start, currentHost: now,
+                               hostChanged: start != now,
+                               usesInternationalDomain: now != nil && applicationBrowserHasInternationalHost(current))
+}
+
+/// Keep a short in-memory trail of committed top-level sites, without paths,
+/// tokens, or consecutive duplicates. This is independent of saved history.
+public func updatedBrowserSiteTrail(_ hosts: [String], committedAddress: URL, limit: Int = 8) -> [String] {
+    guard limit > 0 else { return [] }
+    guard let host = browserSiteIdentity(original: committedAddress, current: committedAddress).currentHost else {
+        return Array(hosts.suffix(limit))
+    }
+    if hosts.last == host { return Array(hosts.suffix(limit)) }
+    return Array(hosts.suffix(limit - 1)) + [host]
+}
+
+/// Open the original application in a separate nonpersistent session, not
+/// the current page or its form request. Do not stack private companions.
+public func privateApplicationCompanionAddress(original: URL, alreadyPrivate: Bool) -> URL? {
+    guard !alreadyPrivate, applicationBrowserURLAllowed(original) else { return nil }
+    return original
+}
+
 /// Separate windows require an eligible HTTPS destination and either an
 /// explicit navigation action or the user's per-window opt-in.
 public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowScripts: Bool) -> Bool {

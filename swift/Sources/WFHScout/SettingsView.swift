@@ -446,11 +446,14 @@ struct StarSettings: View {
 
 struct AppearanceSettings: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
         Form {
             Picker("Accent color", selection: model.binding(\.accent)) {
-                ForEach(["ocean", "blue", "teal", "green", "mint", "cyan", "indigo"], id: \.self) { c in
-                    Label(c.capitalized, systemImage: "circle.fill").foregroundStyle(appAccent(c)).tag(c)
+                ForEach(perchAccentOptions, id: \.self) { c in
+                    Label { Text(perchAccentName(c)) } icon: {
+                        Image(systemName: "circle.fill").foregroundStyle(appAccent(c, scheme: scheme))
+                    }.tag(c)
                 }
             }
             Picker("Appearance", selection: model.binding(\.appearance)) {

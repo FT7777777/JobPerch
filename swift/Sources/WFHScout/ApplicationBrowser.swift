@@ -44,9 +44,17 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         window.title = (persistent ? "Apply · " : "Private application · ") + job.company
         window.minSize = NSSize(width: 760, height: 520)
         window.isReleasedWhenClosed = false
-        window.contentViewController = NSHostingController(rootView: content)
-        if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
-        window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
+        // AppKit owns the frame. SwiftUI changes its toolbar at the window-width
+        // breakpoint; feeding its intrinsic size back into AppKit can reenter layout.
+        let host = NSHostingController(rootView: content)
+        host.sizingOptions = []
+        window.contentViewController = host
+        if UITest.on {
+            window.center()
+        } else {
+            if !window.setFrameUsingName("WFHbook.ApplicationBrowser") { window.center() }
+            window.setFrameAutosaveName("WFHbook.ApplicationBrowser")
+        }
         super.init(window: window)
         window.delegate = self
     }
@@ -115,6 +123,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published private(set) var loadProgress = 0.0
     @Published private(set) var zoom = 1.0
     @Published private(set) var pageTitle = ""
+    @Published private(set) var recentSiteHosts: [String] = []
     @Published var message: String?
     @Published private(set) var downloadStatus: String?
     @Published private(set) var completedDownload: URL?
@@ -716,6 +725,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         loading = true
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if let address = webView.url {
+            let next = updatedBrowserSiteTrail(recentSiteHosts, committedAddress: address)
+            if next != recentSiteHosts { recentSiteHosts = next }
+        }
         if isPopup, let url = webView.url, applicationBrowserURLAllowed(url) {
             popupHasCommittedHTTPS = true
         }
@@ -882,6 +895,8 @@ struct ApplicationBrowserView: View {
     @State private var confirmReturnToJob = false
     @State private var confirmPageReset = false
     @State private var pendingPageReset: PageReset = .reload
+    @State private var pendingAddressCopy: String?
+    @State private var confirmAddressCopy = false
 
     private enum PageReset {
         case reload, withoutCache, freshPage
@@ -1098,7 +1113,26 @@ struct ApplicationBrowserView: View {
                             Label(session.persistent ? "Remembered session" : "Private session",
                                   systemImage: session.persistent ? "globe" : "eye.slash")
                                 .font(.sHeadline)
-                            Text(session.address.host ?? "Website").font(.sCallout).textSelection(.enabled)
+                            let identity = browserSiteIdentity(original: session.originalURL, current: session.address)
+                            LabeledContent("Current site") {
+                                Text(identity.currentHost ?? "Unknown").textSelection(.enabled)
+                            }
+                            LabeledContent("Original application") {
+                                Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
+                            }
+                            if !session.recentSiteHosts.isEmpty {
+                                DisclosureGroup("Recent sites in this session") {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        ForEach(Array(session.recentSiteHosts.reversed().enumerated()), id: \.offset) { item in
+                                            Text(item.element).textSelection(.enabled)
+                                        }
+                                        Text("Only domain names are shown. This list disappears when this browser closes.")
+                                            .font(.sCaption).foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 5)
+                                }
+                            }
                             Text(session.persistent
                                  ? "Website cookies and storage can persist between application windows. Websites control login expiration."
                                  : "This window uses nonpersistent website storage. History and bookmarks are unavailable.")
@@ -1224,7 +1258,7 @@ struct ApplicationBrowserView: View {
                         Button {
                             session.setZoom(preset)
                         } label: {
-                            Label("\(Int((preset * 100).rounded()))%", systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
+                            Label(browserPageZoomLabel(preset), systemImage: abs(session.zoom - preset) < 0.001 ? "checkmark" : "magnifyingglass")
                         }
                     }
                 }
@@ -1236,7 +1270,14 @@ struct ApplicationBrowserView: View {
                     Button("Copy without query or fragment") { copyText(clean) }
                         .help("Removes parameters and fragments. Check that the shortened link still works.")
                 }
-                Button("Copy current address") { copyText(session.address.absoluteString) }
+                if let plan = browserExactAddressCopyPlan(session.address) {
+                    Button("Copy current address") {
+                        if plan.requiresConfirmation {
+                            pendingAddressCopy = plan.address
+                            confirmAddressCopy = true
+                        } else { copyText(plan.address) }
+                    }
+                }
                 Button("Open current page separately") { session.openSeparatePage(session.address) }
                     .disabled(session.hasPopup || session.trackerProtectionUpdating)
                 Text("Command-click a link to open it separately without leaving the application.")
@@ -1588,6 +1629,15 @@ struct ApplicationBrowserView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Unsaved form information may be lost. A regular reload may ask you to resend a previous request.")
+        }
+        .confirmationDialog("Copy the full page address?", isPresented: $confirmAddressCopy) {
+            Button("Copy full address") {
+                if let pendingAddressCopy { copyText(pendingAddressCopy) }
+                pendingAddressCopy = nil
+            }
+            Button("Cancel", role: .cancel) { pendingAddressCopy = nil }
+        } message: {
+            Text("The address may contain private information. Paste it only where you intend to share it.")
         }
         .onChange(of: addressText) { _, _ in selectedSuggestionID = nil }
         .onChange(of: editingAddress) { _, focused in

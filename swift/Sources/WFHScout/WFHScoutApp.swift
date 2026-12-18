@@ -405,15 +405,19 @@ extension EnvironmentValues {
 /// Text size, light/dark and solid cards from Settings.
 struct AppLook: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
     let s: ScoutSettings
     func body(content: Content) -> some View {
+        let override = perchAppearanceScheme(s.appearance, forceDark: s.backdrop == "midnight")
+        let accent = appAccent(s.accent, scheme: override ?? scheme)
         content
             .font(.sBody)                       // text without its own style
             .id(TextScale.set(s.textSize))      // redraw everything when the size changes
             // Midnight black is always dark, so text stays light on black.
-            .preferredColorScheme(s.backdrop == "midnight" ? .dark : s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
+            .preferredColorScheme(override)
             .environment(\.solidCards, s.reduceGlass || reduceTransparency || UITest.lowGraphics)
-            .tint(appAccent(s.accent))
+            .accentColor(accent)
+            .tint(accent)
     }
 }
 

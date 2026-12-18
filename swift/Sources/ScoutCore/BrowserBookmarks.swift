@@ -22,6 +22,15 @@ public func updatedBrowserBookmarks(_ entries: [BrowserBookmark], url: URL, name
     return Array(orderedBrowserBookmarks([item] + remaining).prefix(max(0, limit)))
 }
 
+/// Treat persisted entries as untrusted when offering them as browser destinations.
+public func openableBrowserBookmarks(_ entries: [BrowserBookmark]) -> [BrowserBookmark] {
+    var seen: Set<String> = []
+    return orderedBrowserBookmarks(entries).filter { item in
+        guard let url = URL(string: item.url), browserHistoryAddress(url) == item.url else { return false }
+        return seen.insert(item.id).inserted
+    }
+}
+
 public func matchingBrowserBookmarks(_ entries: [BrowserBookmark], query: String) -> [BrowserBookmark] {
     let terms = query.split(whereSeparator: \.isWhitespace).map { String($0) }
     return entries.filter { entry in

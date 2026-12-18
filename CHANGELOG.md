@@ -2,6 +2,54 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.145 — Dec 18, 2026
+- Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.
+
+## 2.5.144 — Dec 17, 2026
+- Filter for listings that mention employer-provided equipment or health insurance with `has:equipment` and `has:healthinsurance`. Structured search flags are parsed once per query instead of for each listing.
+- Pin or unpin a saved search directly from its detail view. Supported pinned achievement goals can open the relevant JobPerch tool in one tap.
+- Enter Focus Mode in the optional iPhone and iPad browser to hide the lower toolbar without reloading the page. The website, privacy cues, and a way to restore controls stay visible. Mac already supports Focus Mode.
+
+## 2.5.143 — Dec 17, 2026
+- Use `is:nationwide` for remote jobs that accept applicants across the United States, or `-is:nationwide` to exclude them. State checks avoid building temporary sets for listings outside the selected states.
+- Open any of the last five viewed saved searches directly from Recently opened, and clear that list from the archive’s View menu.
+- After earning a pinned achievement, pin the next suggested goal in one step. Suggestions prefer unfinished badges in the same category.
+- See up to eight recent domains in Website and privacy, for the current browser session only. Mac also labels the current site and the original application side by side.
+
+## 2.5.142 — Dec 17, 2026
+- On iPhone and iPad, choose **Open original job privately** from Browser Actions to check the original application in a separate private view, without navigating away from the current page. Close the private view to return. Mac already supports opening the original job privately.
+
+## 2.5.141 — Dec 17, 2026
+- Refresh the perched-bird icon with a deeper evergreen and brighter mint palette across Mac, iPhone and iPad.
+- Give the default in-app tint different shades in light and dark mode for clearer controls and selections. Custom accent choices remain available.
+
+## 2.5.140 — Dec 17, 2026
+- Use `is:retained` or `-is:retained` to show or hide older listings carried forward when a source search was incomplete.
+- Save filtered or compared jobs as a separate named shortlist without changing the original snapshot. A successful save counts toward archive achievements.
+- Open Website and privacy in the optional iPhone and iPad browser to compare the destination with the original domain and review tracker protection and private-session storage.
+
+## 2.5.139 — Dec 17, 2026
+- Use `seen:` to filter by when JobPerch found a listing, separately from when the employer posted it.
+- Reopen your last saved search from the archive, or forget it from the View menu. Pin a suggested unfinished achievement goal in one step.
+- Copy the full page address on iPhone and iPad while keeping the clean-link option. Mac and mobile confirm copies that may include private information; full mobile copies stay on the device clipboard and expire after two minutes.
+
+## 2.5.138 — Dec 17, 2026
+- Filter listings by hiring eligibility with state names or abbreviations using `state:`, without confusing an employer’s office location with where an applicant may work.
+- Export a whole saved-search comparison as text with added, missing, changed and unchanged counts and before/after details, without application links.
+- Show what’s left to earn a badge, including one-step-away labels and clearer accessibility descriptions across Mac, iPhone and iPad.
+- Search, reopen or remove saved browsing history from the optional iPhone and iPad browser, with date filters and a confirmed clear-all option. Private tabs do not show saved history.
+
+## 2.5.137 — Dec 17, 2026
+- Skip parsing full job descriptions when a search exclusion already matches the job title or employer.
+- Choose Save and review to open a new saved search immediately; reviewing fresh snapshots counts toward new achievement tiers.
+- Manage, search, rename, pin and remove bookmarks inside the iPhone and iPad application browser, without leaving the tab. Bookmark management is unavailable in private tabs.
+
+## 2.5.136 — Dec 17, 2026
+- Stop sorting results when a newer search or sort choice supersedes the old one, and limit preallocated storage when filters may leave only a small set of results.
+- Carry the title and employer filter into a saved snapshot’s job list, comparisons and filtered exports, with a visible control to clear it.
+- Add a shortcut from a pinned achievement goal to the rest of its category.
+- Add page zoom presets and a reset button on iPhone and iPad, plus a confirmed reload without cached content in the optional browser.
+
 ## 2.5.135 — Dec 17, 2026
 - Make job-title and employer suggestions faster for common prefixes, and prioritize matches at the start of a word over matches inside a word.
 - Search this tab’s back and forward pages by title or domain on Mac, iPhone and iPad without searching URL paths, query parameters or fragments.

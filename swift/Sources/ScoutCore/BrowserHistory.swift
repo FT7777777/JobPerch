@@ -43,6 +43,19 @@ public func browserHistoryAddress(_ url: URL) -> String? {
     return parts.url?.absoluteString
 }
 
+/// Exact copies are deliberate: parameters, fragments, and sign-in paths can
+/// carry sensitive information. The clean-copy action remains separate.
+public struct BrowserAddressCopyPlan: Equatable, Sendable {
+    public let address: String
+    public let requiresConfirmation: Bool
+}
+
+public func browserExactAddressCopyPlan(_ url: URL) -> BrowserAddressCopyPlan? {
+    guard applicationBrowserURLAllowed(url) else { return nil }
+    let address = url.absoluteString
+    return BrowserAddressCopyPlan(address: address, requiresConfirmation: browserHistoryAddress(url) != address)
+}
+
 /// Record visited pages only with both explicit preferences and never in private sessions.
 public func browserVisitedPageAddress(_ url: URL, rememberLinks: Bool, rememberPages: Bool, privateSession: Bool) -> String? {
     guard rememberLinks, rememberPages, !privateSession else { return nil }
@@ -108,15 +121,18 @@ public struct BrowserHistoryDay: Identifiable, Sendable {
 public func groupedBrowserHistory(_ entries: [BrowserHistoryEntry], query: String,
                                   period: BrowserHistoryPeriod = .all,
                                   now: Date = Date(), calendar: Calendar = .current) -> [BrowserHistoryDay] {
-    let filtered = matchingBrowserHistory(entries, query: query).filter {
-        $0.visited >= now.addingTimeInterval(-90 * 86_400) &&
-        period.contains($0.visited, now: now, calendar: calendar) &&
-        URL(string: $0.url).map { browserHistoryAddress($0) == $0.absoluteString } == true
+    let cutoff = now.addingTimeInterval(-90 * 86_400)
+    let recent = matchingBrowserHistory(entries, query: query).filter { entry in
+        guard entry.visited >= cutoff, period.contains(entry.visited, now: now, calendar: calendar),
+              let url = URL(string: entry.url) else { return false }
+        return browserHistoryAddress(url) == entry.url
+    }.sorted {
+        $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited
     }
-    let groups = Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.visited) }
+    var seen: Set<String> = []
+    let unique = recent.filter { seen.insert($0.id).inserted }
+    let groups = Dictionary(grouping: unique) { calendar.startOfDay(for: $0.visited) }
     return groups.keys.sorted(by: >).map { day in
-        BrowserHistoryDay(day: day, entries: (groups[day] ?? []).sorted {
-            $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited
-        })
+        BrowserHistoryDay(day: day, entries: groups[day] ?? [])
     }
 }

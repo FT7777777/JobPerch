@@ -87,6 +87,19 @@ enum UITest {
                   model.hasDefaultApplicationWindow(job) else {
                 print("ui-test: remembered browser did not open"); exit(1)
             }
+            step("resize application browser across the toolbar breakpoint")
+            guard let browser = NSApp.windows.first(where: { $0.isVisible && $0.windowController is ApplicationBrowserWindow }) else {
+                print("ui-test: application browser window not found"); exit(1)
+            }
+            for width: CGFloat in [930, 1180, 930] {
+                var frame = browser.frame
+                frame.size.width = width
+                browser.setFrame(frame, display: true)
+                await pause(0.4)
+                guard browser.isVisible, abs(browser.frame.width - width) <= 2 else {
+                    print("ui-test: application browser did not retain requested width"); exit(1)
+                }
+            }
             shot("application browser")
             model.apply(job)
             await pause(0.3)

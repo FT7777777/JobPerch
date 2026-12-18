@@ -29,6 +29,131 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertEqual(calls, 1)
     }
 
+    func testBroadExclusionsSkipDetailsWhenTitleOrEmployerAlreadyDisqualify() {
+        var listing = Job(id: "sales", title: "Sales Agent", company: "Acme")
+        listing.summary = "Manage the Zendesk customer queue."
+        func assertNoDetailLookup(_ query: String) {
+            XCTAssertFalse(JobQuery(query).matches(listing) {
+                XCTFail("A known exclusion should avoid full posting text")
+                return ""
+            })
+        }
+        assertNoDetailLookup("zendesk -sales")
+        assertNoDetailLookup("zendesk -marketing|acme")
+
+        listing.title = "Support Agent"
+        XCTAssertTrue(jobMatchesQuery(listing, "zendesk -sales"))
+        XCTAssertFalse(jobMatchesQuery(listing, #"support -"customer queue""#))
+    }
+
+    func testStateQueriesMatchEligibilityNotOfficeText() {
+        var job = Job(id: "a", title: "Claims Processor", company: "Acme")
+        job.workMode = .remote
+        job.location = "HQ: Atlanta, GA"
+        job.eligibleStateCodes = ["NY", "NC"]
+        func match(_ query: String) -> Bool {
+            JobQuery(query).matches(job) {
+                XCTFail("An eligibility query should not read the full normalized text")
+                return ""
+            }
+        }
+        XCTAssertTrue(match(#"mode:remote state:ny|"north carolina""#))
+        XCTAssertTrue(match(#"state:"new york" -state:ga"#))
+        XCTAssertTrue(match("state:ny state:nc"))
+        XCTAssertFalse(match("state:ga"))
+        XCTAssertFalse(match("-state:nc"))
+        XCTAssertFalse(match("state:invalid"))
+        XCTAssertFalse(match("-state:invalid"))
+        XCTAssertTrue(match("location:atlanta"))
+
+        job.eligibleStateCodes = nil
+        job.scope = "New York"
+        job.location = "Remote (NY)"
+        XCTAssertTrue(match("state:ny"))
+        XCTAssertFalse(match("state:ga"))
+    }
+
+    func testSeenWindowUsesDiscoveryTimeNotSourcePostingTime() async throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var olderPosting = Job(id: "older-posting", title: "Claims", company: "Acme")
+        olderPosting.posted = now.addingTimeInterval(-10 * 86_400)
+        olderPosting.firstSeen = now.addingTimeInterval(-23 * 3_600)
+        var undatedPosting = Job(id: "undated", title: "Claims", company: "Acme")
+        undatedPosting.firstSeen = now
+        let noDiscoveryDate = Job(id: "no-discovery-date", title: "Claims", company: "Acme")
+        var futureDiscoveryDate = Job(id: "future", title: "Claims", company: "Acme")
+        futureDiscoveryDate.firstSeen = now.addingTimeInterval(1)
+        let index = JobResultIndex([olderPosting, undatedPosting, noDiscoveryDate, futureDiscoveryDate], profile: nil)
+
+        let recent = try await index.results(query: "seen:24h", bestFirst: false, now: now)
+        XCTAssertEqual(recent.map(\.id), ["older-posting", "undated"])
+        let notRecent = try await index.results(query: "-seen:24h", bestFirst: false, now: now)
+        XCTAssertEqual(notRecent.map(\.id), ["no-discovery-date", "future"])
+        let postedRecently = try await index.results(query: "seen:24h posted:7d", bestFirst: false, now: now)
+        XCTAssertTrue(postedRecently.isEmpty)
+        _ = try await index.results(query: "seen:24h", bestFirst: false, now: now)
+        let rolledForward = try await index.results(query: "seen:24h", bestFirst: false, now: now.addingTimeInterval(2 * 3_600))
+        XCTAssertEqual(rolledForward.map(\.id), ["undated", "future"])
+    }
+
+    func testRetainedFilterUsesPartialSourceMarkerWithoutReadingPostingText() async throws {
+        var retained = Job(id: "retained", title: "Support", company: "Acme")
+        retained.note = "Source note. " + cachedBoardNote
+        var fresh = Job(id: "fresh", title: "Support", company: "Acme")
+        fresh.isNew = true
+        var unrelated = Job(id: "other", title: "Support", company: "Acme")
+        unrelated.note = "Confirm availability before applying."
+        let index = JobResultIndex([retained, fresh, unrelated], profile: nil)
+        let previous = try await index.results(query: "is:retained", bestFirst: false)
+        XCTAssertEqual(previous.map(\.id), ["retained"])
+        let withoutPrevious = try await index.results(query: "-is:retained", bestFirst: false)
+        XCTAssertEqual(withoutPrevious.map(\.id), ["fresh", "other"])
+        let newOrRetained = try await index.results(query: "is:new|retained", bestFirst: false)
+        XCTAssertEqual(newOrRetained.map(\.id), ["retained", "fresh"])
+        let counts = await index.cachedCounts
+        XCTAssertEqual(counts.texts, 0)
+    }
+
+    func testNationwideQueryRequiresRemoteAndCompleteStateCoverage() async throws {
+        var wide = Job(id: "wide", title: "Support", company: "Acme")
+        wide.eligibleStateCodes = usStates.map(\.code)
+        var limited = Job(id: "limited", title: "Support", company: "Acme")
+        limited.scope = "US-wide" // Structured coverage must win over a stale label.
+        limited.eligibleStateCodes = wide.eligibleStateCodes?.filter { $0 != "GA" }
+        var office = Job(id: "office", title: "Support", company: "Acme")
+        office.workMode = .office
+        office.eligibleStateCodes = wide.eligibleStateCodes
+        var legacy = Job(id: "legacy", title: "Support", company: "Acme")
+        legacy.scope = "US-wide"
+        let index = JobResultIndex([wide, limited, office, legacy], profile: nil)
+        let nationwide = try await index.results(query: "mode:remote is:nationwide", bestFirst: false)
+        XCTAssertEqual(nationwide.map(\.id), ["wide", "legacy"])
+        let notNationwide = try await index.results(query: "-is:nationwide", bestFirst: false)
+        XCTAssertEqual(notNationwide.map(\.id), ["limited", "office"])
+        let counts = await index.cachedCounts
+        XCTAssertEqual(counts.texts, 0)
+    }
+
+    func testSearchBenefitFlagsUseStructuredSignalsWithoutLoadingDescriptions() {
+        var job = Job(id: "a", title: "Support", company: "Acme")
+        job.summary = "Bring your own equipment. No health insurance."
+        func match(_ query: String) -> Bool {
+            JobQuery(query).matches(job) {
+                XCTFail("Structured flags should not load description text")
+                return ""
+            }
+        }
+        XCTAssertFalse(match("mode:remote has:equipment|healthinsurance"))
+        job.reqs.setup = ["Equipment provided"]
+        XCTAssertTrue(match("has:equipment|healthinsurance"))
+        XCTAssertTrue(match("has:equipment -has:healthinsurance"))
+        job.reqs.benefits = ["Health insurance"]
+        XCTAssertTrue(match("has:equipment has:healthinsurance"))
+        XCTAssertFalse(match("-has:equipment|healthinsurance"))
+        XCTAssertTrue(match("has:unknownflag|equipment"))
+        XCTAssertFalse(match("has:unknownflag"))
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

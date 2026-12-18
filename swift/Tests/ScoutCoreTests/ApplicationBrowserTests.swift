@@ -2,6 +2,52 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testSiteTrailIsBoundedAndDiscardsPrivateURLPartsAndDuplicateHops() throws {
+        let employer = try XCTUnwrap(URL(string: "https://JOBS.example.org./apply?token=secret"))
+        let employerNext = try XCTUnwrap(URL(string: "https://jobs.example.org/another"))
+        let hiring = try XCTUnwrap(URL(string: "https://hire.example.com/account#password"))
+        let local = try XCTUnwrap(URL(string: "https://jobs.internal/"))
+        var trail = updatedBrowserSiteTrail([], committedAddress: employer, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org"])
+        trail = updatedBrowserSiteTrail(trail, committedAddress: employerNext, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org"])
+        trail = updatedBrowserSiteTrail(trail, committedAddress: hiring, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org", "hire.example.com"])
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: local, limit: 2), trail)
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 2),
+                       ["hire.example.com", "jobs.example.org"])
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 0), [])
+    }
+
+    func testPrivateCompanionUsesOnlyOriginalSupportedAddressAndDoesNotNest() throws {
+        let original = try XCTUnwrap(URL(string: "https://jobs.example.org/application?id=42"))
+        let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/application"))
+        let local = try XCTUnwrap(URL(string: "https://jobs.internal/application"))
+        let userInfo = try XCTUnwrap(URL(string: "https://applicant:secret@jobs.example.org/application"))
+        XCTAssertEqual(privateApplicationCompanionAddress(original: original, alreadyPrivate: false), original)
+        XCTAssertNil(privateApplicationCompanionAddress(original: original, alreadyPrivate: true))
+        for url in [insecure, local, userInfo] {
+            XCTAssertNil(privateApplicationCompanionAddress(original: url, alreadyPrivate: false))
+        }
+    }
+
+    func testBrowserSiteIdentityShowsHostsWithoutPrivateURLComponents() throws {
+        let original = try XCTUnwrap(URL(string: "https://JOBS.example.org./private-path?token=hidden"))
+        let normal = try XCTUnwrap(URL(string: "https://jobs.example.org/other"))
+        let redirected = try XCTUnwrap(URL(string: "https://xn--bcher-kva.example.org/apply#private"))
+        let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/hidden"))
+        let same = browserSiteIdentity(original: original, current: normal)
+        XCTAssertEqual(same.originalHost, "jobs.example.org")
+        XCTAssertEqual(same.currentHost, "jobs.example.org")
+        XCTAssertFalse(same.hostChanged)
+        XCTAssertFalse(same.usesInternationalDomain)
+        let changed = browserSiteIdentity(original: original, current: redirected)
+        XCTAssertEqual(changed.currentHost, "xn--bcher-kva.example.org")
+        XCTAssertTrue(changed.hostChanged)
+        XCTAssertTrue(changed.usesInternationalDomain)
+        XCTAssertNil(browserSiteIdentity(original: original, current: insecure).currentHost)
+    }
+
     func testSeparatePageOnlyAllowsSafeGET() throws {
         let link = try XCTUnwrap(URL(string: "https://example.com/benefits"))
         XCTAssertTrue(browserSeparateGETAllowed(url: link, method: "GET", hasBody: false))

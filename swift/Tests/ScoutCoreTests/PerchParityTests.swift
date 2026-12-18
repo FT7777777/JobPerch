@@ -133,6 +133,15 @@ extension PerchParityTests {
         XCTAssertFalse(snapshot.containsJob(matching: ["support", "analyst"]))
         XCTAssertFalse(snapshot.containsJob(matching: ["Monday"]))
         XCTAssertFalse(SavedSearchSnapshot(name: "Empty", jobs: []).containsJob(matching: ["support"]))
+        XCTAssertEqual(snapshot.matchingSavedJobs(["SUPPORT", "cafe"]).map(\.id), ["one"])
+        XCTAssertEqual(snapshot.matchingSavedJobs([]), snapshot.jobs)
+
+        var oldDuplicate = snapshot.jobs[0]
+        oldDuplicate.title = "Payroll Clerk"
+        let duplicateSnapshot = SavedSearchSnapshot(name: "Duplicates", jobs: [snapshot.jobs[0], oldDuplicate])
+        XCTAssertFalse(duplicateSnapshot.containsJob(matching: ["payroll"]))
+        XCTAssertTrue(duplicateSnapshot.matchingSavedJobs(["payroll"]).isEmpty)
+        XCTAssertEqual(duplicateSnapshot.matchingSavedJobs(["support"]).map(\.id), ["one"])
     }
 
     func testSharedAchievementHistoryIsLimitedStableAndNewestFirst() {
@@ -176,5 +185,94 @@ extension PerchParityTests {
             badge("blank", have: 0, goal: 5), badge("done", have: 4, goal: 4, earned: true)
         ]
         XCTAssertEqual(AchievementListMode.started.badges(in: candidates).map(\.id), ["near", "some"])
+    }
+
+    func testComparisonReportShowsChangesWithoutApplicationLinks() {
+        let stable = Job(id: "stable", title: "Unchanged role", company: "Example")
+        let dropped = Job(id: "drop", title: "Missing role", company: "Example")
+        let added = Job(id: "add", title: "New role", company: "Example")
+        var old = Job(id: "update", title: "Agent", company: "Example")
+        old.url = "https://example.com/private-test-link"
+        old.pay = "$18/hour"
+        var revised = old
+        revised.pay = "$22/hour"
+        let before = SavedSearchSnapshot(name: "Earlier", jobs: [stable, dropped, old])
+        let after = SavedSearchSnapshot(name: "Current", jobs: [stable, added, revised, revised])
+        let text = String(decoding: after.comparisonReport(since: before), as: UTF8.self)
+
+        XCTAssertTrue(text.contains("Added: 1 · Missing: 1 · Changed: 1 · Unchanged: 1"))
+        XCTAssertTrue(text.contains("Pay · $18/hour → $22/hour"))
+        XCTAssertTrue(text.contains("Missing role"))
+        XCTAssertTrue(text.contains("New role"))
+        XCTAssertFalse(text.contains("private-test-link"))
+        XCTAssertFalse(text.contains("Unchanged role"))
+    }
+
+    func testLastOpenedSnapshotResolvesByIdentityAndIgnoresStaleIDs() {
+        var original = SavedSearchSnapshot(name: "Original", jobs: [])
+        let other = SavedSearchSnapshot(name: "Renamed", jobs: [])
+        let storedID = original.id.uuidString
+        original.name = "Renamed"
+
+        XCTAssertEqual(SavedSearchArchive.lastOpened(storedID.lowercased(), in: [other, original])?.id, original.id)
+        XCTAssertNil(SavedSearchArchive.lastOpened(storedID, in: [other]))
+        XCTAssertNil(SavedSearchArchive.lastOpened("not a uuid", in: [other, original]))
+    }
+
+    func testArchiveShortlistPreservesShownOrderAndOriginalSnapshot() throws {
+        let first = Job(id: "first", title: "Agent", company: "Example")
+        let second = Job(id: "second", title: "Specialist", company: "Example")
+        let original = SavedSearchSnapshot(name: "Search", jobs: [first, second])
+        let shortlist = try XCTUnwrap(SavedSearchSnapshot.shortlist(named: "  Follow up  ", from: [second, second, first]))
+        XCTAssertNotEqual(shortlist.id, original.id)
+        XCTAssertEqual(shortlist.name, "Follow up")
+        XCTAssertEqual(shortlist.jobs.map(\.id), ["second", "first"])
+        XCTAssertEqual(original.jobs.map(\.id), ["first", "second"])
+        XCTAssertNil(SavedSearchSnapshot.shortlist(named: " ", from: [first]))
+        XCTAssertNil(SavedSearchSnapshot.shortlist(named: "Empty", from: []))
+    }
+
+    func testRecentArchiveHistoryMigratesOldKeyAndKeepsFiveUniqueSnapshots() {
+        let former = UUID()
+        var history = ArchiveOpenHistory(stored: "", previous: former.uuidString)
+        XCTAssertEqual(history.ids, [former])
+        let opened = (1...6).map { _ in UUID() }
+        for id in opened { history.opened(id) }
+        XCTAssertEqual(history.ids, Array(opened.reversed().prefix(5)))
+        history.opened(opened[3])
+        XCTAssertEqual(history.ids.first, opened[3])
+        XCTAssertEqual(history.ids.count, 5)
+        history.remove(opened[3])
+        history.retain(Set([opened[4], opened[5]]))
+        XCTAssertEqual(ArchiveOpenHistory(stored: history.encoded).ids, [opened[5], opened[4]])
+    }
+
+    func testNextAchievementPrefersSameCategoryAfterCompletionAndFallsBack() {
+        let completed = Achievement(id: "done", icon: "star", name: "Done", desc: "", goal: 2, have: 2, unlocked: Date(), group: "Searching")
+        let related = Achievement(id: "related", icon: "star", name: "Related", desc: "", goal: 5, have: 2, unlocked: nil, group: "Searching")
+        let unrelated = Achievement(id: "outside", icon: "star", name: "Outside", desc: "", goal: 5, have: 4, unlocked: nil, group: "Applying")
+        XCTAssertEqual(nextAchievementGoal(after: completed, in: [completed, unrelated, related])?.id, related.id)
+        XCTAssertEqual(nextAchievementGoal(after: completed, in: [completed, unrelated])?.id, unrelated.id)
+        XCTAssertNil(nextAchievementGoal(after: related, in: [unrelated]))
+        XCTAssertNil(nextAchievementGoal(after: completed, in: [completed]))
+    }
+
+    func testArchivePinTogglingPreservesOtherPinsAndRecoversMalformedData() {
+        let first = UUID(), second = UUID()
+        let old = ArchiveSnapshotPins.toggling(first, in: Data("invalid".utf8))
+        let both = ArchiveSnapshotPins.toggling(second, in: old)
+        XCTAssertEqual(ArchiveSnapshotPins.ids(in: both), Set([first, second]))
+        XCTAssertEqual(ArchiveSnapshotPins.ids(in: ArchiveSnapshotPins.toggling(first, in: both)), Set([second]))
+    }
+
+    func testGoalShortcutsOnlyRouteMappedUnfinishedBadges() {
+        func badge(_ id: String, earned: Bool = false) -> Achievement {
+            Achievement(id: id, icon: "star", name: id, desc: "", goal: 3, have: 1, unlocked: earned ? Date() : nil)
+        }
+        XCTAssertEqual(badge("comparisonexport-3").goalActionPage, .jobs)
+        XCTAssertEqual(badge("checks-5").goalActionPage, .check)
+        XCTAssertEqual(badge("interviewnotes-2").goalActionPage, .applied)
+        XCTAssertNil(badge("checks-5", earned: true).goalActionPage)
+        XCTAssertNil(badge("unknown-1").goalActionPage)
     }
 }

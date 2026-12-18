@@ -240,17 +240,25 @@ private func squashText(_ s: String, preserveFields: Bool = false) -> String {
 
 /// Parse once per filter change. Scoped searches avoid building the full posting text.
 public struct JobQuery: Sendable {
-    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|benefit|schedule|type|mode|minpay|maxpay|posted|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
+    private static let token = Rx(#"(?i)(?:^|\s)(-?)(?:(title|company|skill|location|state|benefit|schedule|type|mode|minpay|maxpay|posted|seen|closing|source|setup|experience|degree|maxexp|maxapply|has|is):)?((?:"[^"]*"?|[^\s"|]+)(?:\|(?:"[^"]*"?|[^\s"|]+))*)"#)
     private static let alternative = Rx(#""([^"]*)"?|([^"|]+)"#)
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
-    private var flags: [(field: String, choices: [String], exclude: Bool)] = []
+    private enum FlagChoice: Sendable {
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance
+    }
+    private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
     private var payFilters: [(minimum: Bool, amount: Double, exclude: Bool)] = []
     private var terms: [(field: String, choices: [String], exclude: Bool)] = []
+    private var broadExclusions: [[String]] = []
 
-    private var dates: [(posted: Bool, window: ClosedRange<Date>, exclude: Bool)] = []
+    private enum DateField: Equatable, Sendable {
+        case posted, firstSeen, closing
+    }
+    private var dates: [(field: DateField, window: ClosedRange<Date>, exclude: Bool)] = []
     private var modes: [(allowed: Set<WorkMode>, exclude: Bool)] = []
+    private var states: [(codes: Set<String>, exclude: Bool)] = []
 
     public init(_ query: String, now: Date = Date()) {
         let normalized = query.replacingOccurrences(of: "“", with: "\"").replacingOccurrences(of: "”", with: "\"")
@@ -270,7 +278,7 @@ public struct JobQuery: Sendable {
                 limits.append((experience, number * scale, g[1] == "-"))
                 continue
             }
-            if field == "posted" || field == "closing" {
+            if field == "posted" || field == "seen" || field == "closing" {
                 let raw = rawValue.lowercased()
                 let unit = raw.last
                 let amount = unit == "h" || unit == "d" ? String(raw.dropLast()) : raw
@@ -279,9 +287,9 @@ public struct JobQuery: Sendable {
                     continue
                 }
                 let seconds = Double(n) * (unit == "h" ? 3600 : 86400)
-                let posted = field == "posted"
-                let window = posted ? now.addingTimeInterval(-seconds)...now : now...now.addingTimeInterval(seconds)
-                dates.append((posted, window, g[1] == "-"))
+                let dateField: DateField = field == "closing" ? .closing : (field == "seen" ? .firstSeen : .posted)
+                let window = dateField == .closing ? now...now.addingTimeInterval(seconds) : now.addingTimeInterval(-seconds)...now
+                dates.append((dateField, window, g[1] == "-"))
                 continue
             }
             if field == "minpay" || field == "maxpay" {
@@ -298,7 +306,37 @@ public struct JobQuery: Sendable {
             let choices = parts.map { searchWords($0).joined(separator: " ") }.filter { !$0.isEmpty }
             if field == "has" || field == "is" {
                 if field == "is" && choices.contains("expired") { referenceTime = now }
-                flags.append((field, choices, g[1] == "-"))
+                let parsed = choices.compactMap { choice -> FlagChoice? in
+                    switch (field, choice) {
+                    case ("is", "new"): return .new
+                    case ("is", "retained"): return .retained
+                    case ("is", "nationwide"): return .nationwide
+                    case ("is", "expired"): return .expired
+                    case ("has", "pay"): return .pay
+                    case ("has", "deadline"): return .deadline
+                    case ("has", "benefits"): return .benefits
+                    case ("has", "skills"): return .skills
+                    case ("has", "schedule"): return .schedule
+                    case ("has", "summary"): return .summary
+                    case ("has", "estimate"): return .estimate
+                    case ("has", "date"): return .date
+                    case ("has", "equipment"): return .equipment
+                    case ("has", "healthinsurance"): return .healthinsurance
+                    default: return nil
+                    }
+                }
+                flags.append((parsed, g[1] == "-"))
+                continue
+            }
+            // Unlike location: (a literal city/office text match), state:
+            // looks for hiring eligibility, including remote state exceptions.
+            if field == "state" {
+                let codes = choices.compactMap { choice -> String? in
+                    if let code = stateNames[choice] { return code }
+                    let code = choice.uppercased()
+                    return stateCodes.contains(code) ? code : nil
+                }
+                states.append((Set(codes), g[1] == "-"))
                 continue
             }
             if field == "mode" {
@@ -315,6 +353,9 @@ public struct JobQuery: Sendable {
             }
             if !choices.isEmpty { terms.append((field, choices, g[1] == "-")) }
         }
+        if terms.lazy.filter({ $0.field.isEmpty }).prefix(2).count == 2 {
+            broadExclusions = terms.filter { $0.field.isEmpty && $0.exclude }.map { $0.choices }
+        }
         // All clauses are ANDed. Check structured fields before loading large descriptions.
         if terms.count > 1 {
             terms.sort { a, b in
@@ -326,28 +367,42 @@ public struct JobQuery: Sendable {
 
     public func matches(_ job: Job, text: () -> String) -> Bool {
         for rule in modes where rule.allowed.contains(job.workMode) == rule.exclude { return false }
+        for rule in states {
+            guard !rule.codes.isEmpty,
+                  jobMatchesEligibleStates(job, selected: rule.codes) != rule.exclude else { return false }
+        }
         for rule in flags {
             let hit = rule.choices.contains { choice in
-                switch (rule.field, choice) {
-                case ("is", "new"): return job.isNew
-                case ("is", "expired"):
+                switch choice {
+                case .new: return job.isNew
+                // A prior listing kept after a partial source failure, not
+                // proof that the opening is closed or unavailable.
+                case .retained: return job.note.contains(cachedBoardNote)
+                case .nationwide: return isNationwideRemote(job)
+                case .expired:
                     guard let deadline = job.closes, let now = referenceTime else { return false }
                     return deadline < now
-                case ("has", "pay"): return job.payHourly > 0 || !job.pay.trimmed.isEmpty
-                case ("has", "deadline"): return job.closes != nil
-                case ("has", "benefits"): return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
-                case ("has", "skills"): return !job.skills.isEmpty
-                case ("has", "schedule"): return !job.reqs.schedule.isEmpty
-                case ("has", "summary"): return !job.summary.trimmed.isEmpty
-                case ("has", "estimate"): return job.applyMins > 0
-                case ("has", "date"): return job.posted != nil
-                default: return false
+                case .pay: return job.payHourly > 0 || !job.pay.trimmed.isEmpty
+                case .deadline: return job.closes != nil
+                case .benefits: return job.reqs.benefits.contains { $0 != "No benefits" && !$0.isEmpty }
+                case .skills: return !job.skills.isEmpty
+                case .schedule: return !job.reqs.schedule.isEmpty
+                case .summary: return !job.summary.trimmed.isEmpty
+                case .estimate: return job.applyMins > 0
+                case .date: return job.posted != nil
+                case .equipment: return job.reqs.setup.contains("Equipment provided")
+                case .healthinsurance: return job.reqs.healthInsurance
                 }
             }
             if hit == rule.exclude { return false }
         }
         for rule in dates {
-            let date = rule.posted ? job.posted : job.closes
+            let date: Date?
+            switch rule.field {
+            case .posted: date = job.posted
+            case .firstSeen: date = job.firstSeen
+            case .closing: date = job.closes
+            }
             let hit = date.map { rule.window.contains($0) } ?? false
             if hit == rule.exclude { return false }
         }
@@ -360,6 +415,7 @@ public struct JobQuery: Sendable {
             if (actual.map { $0 <= rule.value } ?? false) == rule.exclude { return false }
         }
         var full: String?
+        var checkedBroadExclusions = false
         // Terms sharing a scope reuse one normalization per job.
         var lastField = "", normalized = ""
         var title: String?, company: String?
@@ -409,9 +465,20 @@ public struct JobQuery: Sendable {
             case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }
             case "type": hit = containsChoice(squashText(job.jobType)) || containsChoice(squashText(job.category))
             default:
+                if !checkedBroadExclusions {
+                    checkedBroadExclusions = true
+                    // A negative title/employer hit rejects this listing outright,
+                    // even when an earlier positive word needs the full posting.
+                    for choices in broadExclusions where choices.contains(where: {
+                        normalizedTitle().contains($0) || normalizedCompany().contains($0)
+                    }) {
+                        return false
+                    }
+                }
                 if let full {
                     hit = containsChoice(full)
-                } else if containsChoice(normalizedTitle()) || containsChoice(normalizedCompany()) {
+                } else if (!term.exclude || broadExclusions.isEmpty),
+                          containsChoice(normalizedTitle()) || containsChoice(normalizedCompany()) {
                     // Positive and excluded title/company hits both resolve without reading descriptions.
                     hit = true
                 } else {
