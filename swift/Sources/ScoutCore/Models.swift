@@ -125,7 +125,7 @@ public struct ResultFilters: Codable, Hashable, Sendable {
     }
     public init() {}
 
-    func preparedForMatching() -> Self {
+    public func preparedForMatching() -> Self {
         var result = self
         if let refinements { result.detail = refinements.preparedForMatching() }
         return result
@@ -135,7 +135,7 @@ public struct ResultFilters: Codable, Hashable, Sendable {
         preparedForMatching().matchesPrepared(job, isSaved: isSaved, now: now)
     }
 
-    func matchesPrepared(_ job: Job, isSaved: Bool, now: Date) -> Bool {
+    public func matchesPrepared(_ job: Job, isSaved: Bool, now: Date) -> Bool {
         if let refinements, !refinements.matchesPrepared(job, now: now) { return false }
         if !employmentTypes.isEmpty && !employmentTypes.contains(job.jobType.isEmpty ? "Not stated" : job.jobType) { return false }
         if !benefits.allSatisfy({ job.reqs.benefits.contains($0) }) { return false }

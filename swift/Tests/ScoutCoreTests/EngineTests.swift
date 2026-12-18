@@ -65,7 +65,16 @@ final class EngineTests: XCTestCase {
     func testSearchExportEscapesCSVAndNeutralizesFormulas() throws {
         var job = Job(id: "1", title: "Support, \"Agent\"", company: "=1+1")
         job.followUrl = "https://example.com/apply"
+        job.lastRetrieved = Date(timeIntervalSince1970: 0)
+        job.eligibleStateCodes = ["GA", "FL"]
+        job.reqs.benefits = ["Health insurance"]
+        job.skills = ["=unsafe formula"]
         let csv = String(decoding: SearchResultExport.csv([job]), as: UTF8.self)
+        XCTAssertTrue(csv.contains("Last retrieved,Eligible states,Education,Experience,Benefits,Skills"))
+        XCTAssertTrue(csv.contains("1970-01-01T00:00:00Z"))
+        XCTAssertTrue(csv.contains("GA; FL"))
+        XCTAssertTrue(csv.contains("Health insurance"))
+        XCTAssertTrue(csv.contains("'=unsafe formula"))
         XCTAssertTrue(csv.contains("\"Support, \"\"Agent\"\"\""))
         XCTAssertTrue(csv.contains("\"'=1+1\""))
         XCTAssertTrue(csv.contains("https://example.com/apply"))

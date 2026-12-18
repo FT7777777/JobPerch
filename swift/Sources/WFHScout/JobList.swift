@@ -34,7 +34,7 @@ extension AppModel {
         let types = Set(s.jobTypesShown)
         let selectedStates = s.searchStates
         let categories = Set(s.filterCategories), industryFilters = Set(s.filterIndustries)
-        let resultFilters = s.resultFilters
+        let resultFilters = s.resultFilters.preparedForMatching()
         let saved = st.savedJobs
         let filterNow = Date()
         let hideAppliedBefore = s.autoHideAppliedDays > 0 ? Date().addingTimeInterval(-Double(s.autoHideAppliedDays) * 86400) : nil
@@ -66,7 +66,7 @@ extension AppModel {
             if s.hideWeekends && j.reqs.weekends { return false }
             if s.hide1099 && j.reqs.contractor { return false }
             if s.hideDegreeRequired && j.degree == "Degree required" { return false }
-            guard resultFilters.matches(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
+            guard resultFilters.matchesPrepared(j, isSaved: saved[j.id] != nil, now: filterNow) else { return false }
             return true
         }.compactMap { position -> (Int, Job)? in
             guard let job = index.scopedJob(at: position) else { return nil }
@@ -98,6 +98,7 @@ extension AppModel {
         var list: [Job] = candidates.map { $0.1 }
         switch s.sortBy {
         case "new": list.sort(by: AppModel.newer)
+        case "retrieved": list.sort { moreRecentlyRetrieved($0, $1, now: filterNow) }
         case "pay": list.sort { $0.payHourly > $1.payHourly }
         case "company": list.sort { $0.company.localizedCaseInsensitiveCompare($1.company) == .orderedAscending }
         case "type":

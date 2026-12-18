@@ -115,6 +115,15 @@ final class AchievementProgressionTests: XCTestCase {
         XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "comparisonexport-1" })
     }
 
+    func testArchiveCuratorRequiresBothSavingAndExporting() {
+        var state = AppState()
+        for _ in 0..<10 { state.bump(Counter.searchSnapshots) }
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "searcharchive-10" })
+        for _ in 0..<10 { state.recordSearchExport(comparing: false) }
+        XCTAssertTrue(achievements(&state).fresh.contains { $0.id == "searcharchive-10" })
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "searcharchive-10" })
+    }
+
     func testArchiveMilestoneTiersUnlockOnce() {
         var state = AppState()
         for _ in 0..<9 { state.recordSearchExport(comparing: true); state.bump(Counter.quickArchiveReviews) }
