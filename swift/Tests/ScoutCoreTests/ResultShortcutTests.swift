@@ -2,6 +2,28 @@ import XCTest
 @testable import ScoutCore
 
 final class ResultShortcutTests: XCTestCase {
+    func testPinsTreatWhitespaceOutsideQuotesAsTheSameQuery() throws {
+        let raw = try JSONEncoder().encode(["has:pay   -is:expired", "HAS:PAY -is:expired", "title:claims"])
+        var pins = PinnedQueries(data: raw)
+        XCTAssertEqual(pins.queries, ["has:pay   -is:expired", "title:claims"])
+        XCTAssertTrue(pins.isFirst("HAS:PAY -is:expired"))
+        pins.pin("HAS:PAY\t-is:expired")
+        XCTAssertEqual(pins.queries.count, 2)
+        XCTAssertFalse(pins.replace("title:claims", with: "has:pay -is:expired"))
+        pins.moveToTop(" TITLE:claims ")
+        XCTAssertTrue(pins.isFirst("title:claims"))
+        pins.remove("HAS:PAY   -is:expired")
+        XCTAssertEqual(pins.queries, ["title:claims"])
+    }
+
+    func testPinsDoNotCollapseSpacesInsideQuotedPhrases() {
+        var pins = PinnedQueries()
+        pins.pin("title:\"member support\"")
+        pins.pin("title:\"member  support\"")
+        XCTAssertEqual(pins.queries.count, 2)
+        XCTAssertEqual(PinnedQueries(data: pins.data), pins)
+    }
+
     func testEveryPresetAppearsOnceInAPopulatedCategory() {
         let shortcuts = ResultShortcut.examples
         XCTAssertEqual(shortcuts.count, 22)

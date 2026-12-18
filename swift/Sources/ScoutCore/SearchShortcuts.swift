@@ -5,20 +5,43 @@ import Foundation
 public struct PinnedQueries: Equatable, Sendable {
     public private(set) var queries: [String] = []
 
+    /// Separators between clauses are interchangeable; spaces inside quotes are not.
+    private static func queryKey(_ query: String) -> String {
+        var key = ""
+        var quoted = false
+        var separator = false
+        for character in query.trimmingCharacters(in: .whitespacesAndNewlines) {
+            if !quoted && character.isWhitespace {
+                separator = true
+                continue
+            }
+            if separator && !key.isEmpty { key.append(" ") }
+            separator = false
+            key.append(character)
+            if character == "\"" { quoted.toggle() }
+        }
+        return key.lowercased()
+    }
+
+    func isFirst(_ query: String) -> Bool {
+        guard let first = queries.first else { return false }
+        return Self.queryKey(first) == Self.queryKey(query)
+    }
+
     public init(data: Data = Data()) {
         guard let values = try? JSONDecoder().decode([String].self, from: data) else { return }
         var seen = Set<String>()
         for value in values {
             let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !text.isEmpty, seen.insert(text.lowercased()).inserted { queries.append(text) }
+            if !text.isEmpty, seen.insert(Self.queryKey(text)).inserted { queries.append(text) }
         }
     }
 
     public var data: Data { (try? JSONEncoder().encode(queries)) ?? Data() }
 
     public func contains(_ query: String) -> Bool {
-        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return queries.contains { $0.lowercased() == key }
+        let key = Self.queryKey(query)
+        return queries.contains { Self.queryKey($0) == key }
     }
 
     public mutating func pin(_ query: String) {
@@ -28,25 +51,26 @@ public struct PinnedQueries: Equatable, Sendable {
     }
 
     public mutating func moveToTop(_ query: String) {
-        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard let index = queries.firstIndex(where: { $0.lowercased() == key }), index > 0 else { return }
+        let key = Self.queryKey(query)
+        guard let index = queries.firstIndex(where: { Self.queryKey($0) == key }), index > 0 else { return }
         let text = queries.remove(at: index)
         queries.insert(text, at: 0)
     }
 
     /// Edit a pin in place. Reject empty or duplicate queries without changing the original order.
     @discardableResult public mutating func replace(_ old: String, with updated: String) -> Bool {
-        let key = old.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let key = Self.queryKey(old)
         let text = updated.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, let index = queries.firstIndex(where: { $0.lowercased() == key }) else { return false }
-        guard !queries.indices.contains(where: { $0 != index && queries[$0].lowercased() == text.lowercased() }) else { return false }
+        guard !text.isEmpty, let index = queries.firstIndex(where: { Self.queryKey($0) == key }) else { return false }
+        let updatedKey = Self.queryKey(text)
+        guard !queries.indices.contains(where: { $0 != index && Self.queryKey(queries[$0]) == updatedKey }) else { return false }
         queries[index] = text
         return true
     }
 
     public mutating func remove(_ query: String) {
-        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        queries.removeAll { $0.lowercased() == key }
+        let key = Self.queryKey(query)
+        queries.removeAll { Self.queryKey($0) == key }
     }
 }
 
@@ -124,7 +148,7 @@ public struct SearchShortcutsMenu: View {
             let pins = PinnedQueries(data: data)
             let current = query.trimmingCharacters(in: .whitespacesAndNewlines)
             if pins.contains(current) {
-                if pins.queries.first?.lowercased() != current.lowercased() {
+                if !pins.isFirst(current) {
                     Button { changePins { $0.moveToTop(current) } } label: {
                         Label("Move pinned search to top", systemImage: "arrow.up.to.line")
                     }
