@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.146 — Dec 18, 2026
+- Simplify Mac browser window sizing and keep the toolbar compact at every width. Apply and sign-in windows no longer use their SwiftUI content as the window’s sizing reference.
+
 ## 2.5.145 — Dec 18, 2026
 - Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.
 

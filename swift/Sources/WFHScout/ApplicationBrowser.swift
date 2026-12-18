@@ -44,11 +44,7 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         window.title = (persistent ? "Apply · " : "Private application · ") + job.company
         window.minSize = NSSize(width: 760, height: 520)
         window.isReleasedWhenClosed = false
-        // AppKit owns the frame. SwiftUI changes its toolbar at the window-width
-        // breakpoint; feeding its intrinsic size back into AppKit can reenter layout.
-        let host = NSHostingController(rootView: content)
-        host.sizingOptions = []
-        window.contentViewController = host
+        installFrameSizedBrowserContent(content, in: window)
         if UITest.on {
             window.center()
         } else {
@@ -100,6 +96,19 @@ final class ApplicationBrowserWindow: NSWindowController, NSWindowDelegate {
         let close = onClose
         DispatchQueue.main.async { close() }
     }
+}
+
+/// Keep SwiftUI's root sizing out of the window constraint calculation.
+@MainActor
+func installFrameSizedBrowserContent<Content: View>(_ content: Content, in window: NSWindow) {
+    guard let current = window.contentView else { return }
+    let container = NSView(frame: current.bounds)
+    let hosted = NSHostingView(rootView: content.frame(maxWidth: .infinity, maxHeight: .infinity))
+    hosted.sizingOptions = []
+    hosted.frame = container.bounds
+    hosted.autoresizingMask = [.width, .height]
+    container.addSubview(hosted)
+    window.contentView = container
 }
 
 @MainActor
@@ -871,8 +880,6 @@ struct ApplicationBrowserView: View {
     let initialShowDetails: Bool
     @State private var showDetails = true
     @State private var focusMode = false
-    @State private var toolbarWidth: CGFloat = 1050
-    private var compactToolbar: Bool { toolbarWidth < 1080 }
     @State private var detailWidth: CGFloat = 245
     @State private var dragStartWidth: CGFloat?
     @State private var showHistory = false
@@ -1007,7 +1014,7 @@ struct ApplicationBrowserView: View {
     }
 
     @ViewBuilder private var applicationToolbar: some View {
-        HStack(spacing: compactToolbar ? 6 : 12) {
+        HStack(spacing: 6) {
             Button {
                 session.webView.window?.performClose(nil)
             } label: { Label("Back to jobs", systemImage: "xmark.circle.fill").fixedSize() }
@@ -1020,7 +1027,7 @@ struct ApplicationBrowserView: View {
                 model.returnToJobWorkspace()
             } label: {
                 Label("Keep open", systemImage: "rectangle.on.rectangle")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .labelStyle(.iconOnly)
             }
                 .accessibilityLabel("Keep application open")
                 .help("Return to the job list without closing this application or discarding its form")
@@ -1037,7 +1044,7 @@ struct ApplicationBrowserView: View {
                 toggleFocusMode()
             } label: {
                 Label(focusMode ? "Exit focus" : "Focus", systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .labelStyle(.iconOnly)
             }
             .keyboardShortcut("f", modifiers: [.command, .shift])
             .help("Toggle distraction-free application view (⌘⇧F)")
@@ -1045,7 +1052,7 @@ struct ApplicationBrowserView: View {
                 model.openApplicationInExternalBrowser(session.externalAddress, job: job)
             } label: {
                 Label("Open in External Browser", systemImage: "arrow.up.right.square")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .labelStyle(.iconOnly)
             }
                 .accessibilityLabel("Open in external browser")
                 .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")
@@ -1079,7 +1086,7 @@ struct ApplicationBrowserView: View {
             }
             Button { model.markApplied(job) } label: {
                 Label(model.isApplied(job) ? "Applied" : "Mark applied", systemImage: model.isApplied(job) ? "checkmark.circle.fill" : "checkmark.circle")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .labelStyle(.iconOnly)
             }.disabled(model.isApplied(job))
                 .help(model.isApplied(job) ? "Already marked applied" : "Mark this job as applied")
                 .accessibilityLabel(model.isApplied(job) ? "Already applied" : "Mark applied")
@@ -1090,7 +1097,7 @@ struct ApplicationBrowserView: View {
     }
 
     @ViewBuilder private var navigationToolbar: some View {
-        HStack(spacing: compactToolbar ? 6 : 10) {
+        HStack(spacing: 6) {
             Button { session.webView.goBack() } label: { Image(systemName: "chevron.left") }
                 .disabled(!session.canGoBack).help("Back (⌘[)")
                 .keyboardShortcut("[", modifiers: .command)
@@ -1307,7 +1314,7 @@ struct ApplicationBrowserView: View {
                 }
             } label: {
                 Label("\(Int((session.zoom * 100).rounded()))%", systemImage: "text.magnifyingglass")
-                    .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .labelStyle(.iconOnly)
             }
                 .fixedSize()
                 .help("Page zoom and browser tools")
@@ -1563,13 +1570,6 @@ struct ApplicationBrowserView: View {
             Divider()
             browserContent
         }
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear { toolbarWidth = geometry.size.width }
-                    .onChange(of: geometry.size.width) { _, width in toolbarWidth = width }
-            }
-        }
         .onAppear {
             addressText = session.address.absoluteString
             showDetails = initialShowDetails
@@ -1796,14 +1796,3 @@ private struct BrowserBookmarksPanel: View {
 }
 
 
-/// A single toolbar control keeps its identity and keyboard shortcut as the
-/// window resizes; narrow windows display icons rather than clipped titles.
-private struct BrowserToolbarLabelStyle: LabelStyle {
-    let compact: Bool
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 5) {
-            configuration.icon
-            if !compact { configuration.title.lineLimit(1) }
-        }.fixedSize(horizontal: true, vertical: false)
-    }
-}
