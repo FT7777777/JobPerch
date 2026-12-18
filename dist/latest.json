@@ -1,7 +1,7 @@
 {
- "version": "2.5.133",
- "notes": "Keep quoted search phrases within individual listing fields and skip full-text processing when the title or employer already resolves a search term. Find past searches by the job titles and employers they contain. Browse recently earned badges using the same achievement filters on Mac, iPhone and iPad. Bring the Mac browser's reload and original-page confirmations and page recovery to iPhone and iPad. An explicit retry loads the page without resubmitting a form. Replace the house inside the JobPerch magnifier with a perched bird on Mac, iPhone and iPad. Filter listings that explicitly request remote control of an applicant’s device, including listings under previously reviewed employer names. Clarify that scam screening can miss scams; describe filtered listings and job checks as warning signals, not proof.",
+ "version": "2.5.134",
+ "notes": "Reuse the current shortlist when you refine straightforward job filters, and avoid reserving memory for every listing on selective searches. Queries that may broaden results scan the full list again. Quick comparisons prefer an earlier saved search with the same name. The comparison picker shows counts before filters. Add a session-only list of pages to the iPhone and iPad application browser so you can jump back or forward, including in private tabs, without saving that list. Mac and mobile share readable page-title fallbacks. Use In progress to see achievements you’ve started but not earned, starting with those closest to completion.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "3579e7ffa3c40607c05c2f5b546b7f9b112dd61115acf3aa01614c1bee74646b",
+ "sha256": "cc4ff0c230f233422b9b3cdfdbfe5305900d2ae4fa4a51134f66f20a148c09f9",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
