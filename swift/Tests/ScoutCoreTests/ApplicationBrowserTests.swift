@@ -2,6 +2,23 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testBrowserSiteIdentityShowsHostsWithoutPrivateURLComponents() throws {
+        let original = try XCTUnwrap(URL(string: "https://JOBS.example.org./private-path?token=hidden"))
+        let normal = try XCTUnwrap(URL(string: "https://jobs.example.org/other"))
+        let redirected = try XCTUnwrap(URL(string: "https://xn--bcher-kva.example.org/apply#private"))
+        let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/hidden"))
+        let same = browserSiteIdentity(original: original, current: normal)
+        XCTAssertEqual(same.originalHost, "jobs.example.org")
+        XCTAssertEqual(same.currentHost, "jobs.example.org")
+        XCTAssertFalse(same.hostChanged)
+        XCTAssertFalse(same.usesInternationalDomain)
+        let changed = browserSiteIdentity(original: original, current: redirected)
+        XCTAssertEqual(changed.currentHost, "xn--bcher-kva.example.org")
+        XCTAssertTrue(changed.hostChanged)
+        XCTAssertTrue(changed.usesInternationalDomain)
+        XCTAssertNil(browserSiteIdentity(original: original, current: insecure).currentHost)
+    }
+
     func testSeparatePageOnlyAllowsSafeGET() throws {
         let link = try XCTUnwrap(URL(string: "https://example.com/benefits"))
         XCTAssertTrue(browserSeparateGETAllowed(url: link, method: "GET", hasBody: false))

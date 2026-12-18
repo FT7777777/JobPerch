@@ -44,7 +44,7 @@ Open More Job Sites from the sidebar for browser searches. On iPhone, tap the bo
 
 - On iPhone, select two states, change the primary state, and choose job types and work arrangements. Run a foreground search, stop it, and repeat. Check network failure messages and results.
 - On iPad, rotate and resize the window during a search; verify that the bouncing logo stays inside the available area and results remain hidden until completion. Open a job, save it and check the application link in the system browser.
-- Save, rename and filter a search snapshot; export all and filtered jobs in each format. Verify pull-to-search confirmation and Reduce Motion.
+- Save, rename and filter a search snapshot; export all and filtered jobs in each format. Save filtered or compared jobs as a separate named shortlist and verify that the original snapshot is unchanged. Verify pull-to-search confirmation and Reduce Motion.
 - Paste a sample résumé, sort by match, and try title:"customer service" -sales and skill:Excel.
 - Mark a job applied, add notes, mark a follow-up and set an interview. Verify badges and saved data after relaunch.
 - Compare two saved snapshots, pick a baseline, filter added, missing, changed and common jobs and check the filtered export contains just visible jobs.

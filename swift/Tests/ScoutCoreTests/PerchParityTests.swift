@@ -218,4 +218,17 @@ extension PerchParityTests {
         XCTAssertNil(SavedSearchArchive.lastOpened(storedID, in: [other]))
         XCTAssertNil(SavedSearchArchive.lastOpened("not a uuid", in: [other, original]))
     }
+
+    func testArchiveShortlistPreservesShownOrderAndOriginalSnapshot() throws {
+        let first = Job(id: "first", title: "Agent", company: "Example")
+        let second = Job(id: "second", title: "Specialist", company: "Example")
+        let original = SavedSearchSnapshot(name: "Search", jobs: [first, second])
+        let shortlist = try XCTUnwrap(SavedSearchSnapshot.shortlist(named: "  Follow up  ", from: [second, second, first]))
+        XCTAssertNotEqual(shortlist.id, original.id)
+        XCTAssertEqual(shortlist.name, "Follow up")
+        XCTAssertEqual(shortlist.jobs.map(\.id), ["second", "first"])
+        XCTAssertEqual(original.jobs.map(\.id), ["first", "second"])
+        XCTAssertNil(SavedSearchSnapshot.shortlist(named: " ", from: [first]))
+        XCTAssertNil(SavedSearchSnapshot.shortlist(named: "Empty", from: []))
+    }
 }

@@ -96,6 +96,24 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertEqual(rolledForward.map(\.id), ["undated", "future"])
     }
 
+    func testRetainedFilterUsesPartialSourceMarkerWithoutReadingPostingText() async throws {
+        var retained = Job(id: "retained", title: "Support", company: "Acme")
+        retained.note = "Source note. " + cachedBoardNote
+        var fresh = Job(id: "fresh", title: "Support", company: "Acme")
+        fresh.isNew = true
+        var unrelated = Job(id: "other", title: "Support", company: "Acme")
+        unrelated.note = "Confirm availability before applying."
+        let index = JobResultIndex([retained, fresh, unrelated], profile: nil)
+        let previous = try await index.results(query: "is:retained", bestFirst: false)
+        XCTAssertEqual(previous.map(\.id), ["retained"])
+        let withoutPrevious = try await index.results(query: "-is:retained", bestFirst: false)
+        XCTAssertEqual(withoutPrevious.map(\.id), ["fresh", "other"])
+        let newOrRetained = try await index.results(query: "is:new|retained", bestFirst: false)
+        XCTAssertEqual(newOrRetained.map(\.id), ["retained", "fresh"])
+        let counts = await index.cachedCounts
+        XCTAssertEqual(counts.texts, 0)
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."

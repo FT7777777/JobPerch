@@ -186,6 +186,7 @@ struct MobileWebBrowser: View {
     @State private var navigationQuery = ""
     @State private var showBookmarks = false
     @State private var showSavedHistory = false
+    @State private var showSiteInformation = false
     @State private var savedHistoryQuery = ""
     @State private var savedHistoryPeriod = BrowserHistoryPeriod.all
     @State private var confirmClearHistory = false
@@ -253,6 +254,9 @@ struct MobileWebBrowser: View {
                 addressError = ""
                 editingAddress = true
             }.disabled(!session.ready)
+            Button("Website and privacy", systemImage: "info.circle") {
+                showSiteInformation = true
+            }
             Button("Pages in this tab", systemImage: "list.bullet") {
                 showNavigationHistory = true
             }.disabled(!session.canBack && !session.canForward)
@@ -376,6 +380,53 @@ struct MobileWebBrowser: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingAddress = false } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Go") { go(address) }.disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private var siteIdentity: BrowserSiteIdentity {
+        browserSiteIdentity(original: session.start, current: session.current)
+    }
+
+    private var trackerStatus: String {
+        if !blockTrackers { return "Off" }
+        if session.ready { return "On" }
+        return session.failure.isEmpty ? "Preparing" : "Not active"
+    }
+
+    private var siteInformationSheet: some View {
+        let identity = siteIdentity
+        return NavigationStack {
+            List {
+                Section("Website") {
+                    LabeledContent("Current site") {
+                        Text(identity.currentHost ?? "Unknown").textSelection(.enabled)
+                    }
+                    LabeledContent("Original application") {
+                        Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
+                    }
+                    if identity.hostChanged {
+                        Text("Hiring sites sometimes redirect to another domain. Check the current address before entering passwords or personal details.")
+                    }
+                    if identity.usesInternationalDomain {
+                        Text("The address uses an international domain name. This can be legitimate, but look carefully for a domain that imitates another site.")
+                    }
+                }
+                Section("Session privacy") {
+                    LabeledContent("Website storage", value: temporary ? "Private session" : "Remembered session")
+                    LabeledContent("Tracker protection", value: trackerStatus)
+                    Text(temporary
+                         ? "Website cookies do not persist after this session. JobPerch does not add browsing history or bookmarks from this session."
+                         : "Website cookies can persist between JobPerch windows. Safari and other external browsers use separate website storage.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Website and privacy")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showSiteInformation = false }
                 }
             }
         }
@@ -599,16 +650,26 @@ struct MobileWebBrowser: View {
     }
 
     var body: some View {
-        let changed = applicationBrowserHostChanged(from: session.start, to: session.current)
+        let identity = siteIdentity
         VStack(spacing: 0) {
             HStack {
                 Button("Done") { dismiss() }
                 Spacer()
-                VStack(spacing: 1) {
-                    if temporary { Text("Private session").font(.caption2) }
-                    if changed { Text("Site changed").font(.caption2.bold()).foregroundStyle(.orange) }
-                    Text(session.current.host ?? "").font(.caption.bold()).textSelection(.enabled)
+                Button {
+                    showSiteInformation = true
+                } label: {
+                    VStack(spacing: 1) {
+                        if temporary { Text("Private session").font(.caption2) }
+                        if identity.hostChanged {
+                            Text("Site changed").font(.caption2.bold()).foregroundStyle(.orange)
+                        } else if identity.usesInternationalDomain {
+                            Text("Check the domain").font(.caption2.bold()).foregroundStyle(.orange)
+                        }
+                        Text(identity.currentHost ?? "Website").font(.caption.bold()).lineLimit(1)
+                    }
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows the original site and session privacy")
                 Spacer()
                 actions.labelStyle(.iconOnly)
             }.padding(.horizontal).frame(minHeight: 50)
@@ -657,6 +718,7 @@ struct MobileWebBrowser: View {
             writeHistory(updatedBrowserHistory(storedHistory, visit: url, limit: 75))
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
+        .sheet(isPresented: $showSiteInformation) { siteInformationSheet }
         .sheet(isPresented: $showSavedHistory, onDismiss: {
             savedHistoryQuery = ""
             savedHistoryPeriod = .all

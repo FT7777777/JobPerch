@@ -283,6 +283,14 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         }
     }
 
+    static func shortlist(named rawName: String, from shown: [Job]) -> SavedSearchSnapshot? {
+        guard !shown.isEmpty else { return nil }
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        var ids = Set<String>()
+        return SavedSearchSnapshot(name: name, jobs: shown.filter { ids.insert($0.id).inserted })
+    }
+
     public init(name: String, jobs: [Job]) {
         id = UUID()
         self.name = name
@@ -427,7 +435,8 @@ public struct SearchResultsActions: View {
             Button("Cancel", role: .cancel) { pending = [] }
         }
         .sheet(item: $archive) { route in
-            SavedSearchArchiveView(directory: directory, onExport: onExport, reviewID: route.snapshotID, onReview: onReview)
+            SavedSearchArchiveView(directory: directory, onExport: onExport, reviewID: route.snapshotID,
+                                   onReview: onReview, onSave: onSave)
         }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
             switch result {
@@ -496,6 +505,7 @@ private struct SavedSearchArchiveView: View {
     let directory: URL
     let onExport: (Bool) -> Void
     let onReview: () -> Void
+    let onSave: () -> Void
     @State private var review: ImmediateArchiveReview
     @State private var reviewDestination: UUID?
     @Environment(\.dismiss) private var dismiss
@@ -508,11 +518,20 @@ private struct SavedSearchArchiveView: View {
     @State private var query = ""
     @State private var searchJobs = false
 
-    init(directory: URL, onExport: @escaping (Bool) -> Void, reviewID: UUID?, onReview: @escaping () -> Void) {
+    init(directory: URL, onExport: @escaping (Bool) -> Void, reviewID: UUID?,
+         onReview: @escaping () -> Void, onSave: @escaping () -> Void) {
         self.directory = directory
         self.onExport = onExport
         self.onReview = onReview
+        self.onSave = onSave
         _review = State(initialValue: ImmediateArchiveReview(snapshotID: reviewID))
+    }
+
+    private func archiveSaved(_ newSnapshot: SavedSearchSnapshot) {
+        if !snapshots.contains(where: { $0.id == newSnapshot.id }) {
+            snapshots.append(newSnapshot)
+        }
+        onSave()
     }
 
     private struct JobSearch: Equatable, Sendable {
@@ -640,7 +659,8 @@ private struct SavedSearchArchiveView: View {
                 ForEach(rows) { snapshot in
                     NavigationLink {
                         SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
-                                          archiveTerms: request?.terms ?? [], onExport: onExport)
+                                          archiveTerms: request?.terms ?? [], directory: directory,
+                                          onExport: onExport, onSave: archiveSaved)
                             .onAppear { lastOpenedID = snapshot.id.uuidString }
                     } label: {
                         VStack(alignment: .leading) {
@@ -669,7 +689,7 @@ private struct SavedSearchArchiveView: View {
             .navigationDestination(item: $reviewDestination) { id in
                 if let snapshot = snapshots.first(where: { $0.id == id }) {
                     SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt },
-                                      archiveTerms: [], onExport: onExport)
+                                      archiveTerms: [], directory: directory, onExport: onExport, onSave: archiveSaved)
                         .onAppear {
                             lastOpenedID = id.uuidString
                             if review.opened(id) { onReview() }
@@ -742,7 +762,14 @@ private struct SavedSearchArchiveView: View {
 private struct SavedSearchDetail: View {
     let snapshot: SavedSearchSnapshot
     let earlier: [SavedSearchSnapshot]
+    let directory: URL
     let onExport: (Bool) -> Void
+    let onSave: (SavedSearchSnapshot) -> Void
+    @State private var creatingShortlist = false
+    @State private var shortlistName = ""
+    @State private var shortlistJobs: [Job] = []
+    @State private var savingShortlist = false
+    @State private var savedMessage = ""
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
@@ -778,10 +805,13 @@ private struct SavedSearchDetail: View {
     @State private var error = ""
     @State private var query = ""
 
-    init(snapshot: SavedSearchSnapshot, earlier: [SavedSearchSnapshot], archiveTerms: [String], onExport: @escaping (Bool) -> Void) {
+    init(snapshot: SavedSearchSnapshot, earlier: [SavedSearchSnapshot], archiveTerms: [String], directory: URL,
+         onExport: @escaping (Bool) -> Void, onSave: @escaping (SavedSearchSnapshot) -> Void) {
         self.snapshot = snapshot
         self.earlier = earlier
+        self.directory = directory
         self.onExport = onExport
+        self.onSave = onSave
         _archiveTerms = State(initialValue: archiveTerms)
     }
 
@@ -889,6 +919,7 @@ private struct SavedSearchDetail: View {
             else if jobs.isEmpty { Text("No matching jobs. Try another comparison or clear the search.").foregroundStyle(.secondary) }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             if published == request { Text("\(jobs.count) of \(total) jobs").font(.caption).foregroundStyle(.secondary) }
+            if !savedMessage.isEmpty { Label(savedMessage, systemImage: "checkmark.circle").foregroundStyle(.teal) }
             ForEach(jobs.indices, id: \.self) { index in
                 let job = jobs[index]
                 VStack(alignment: .leading, spacing: 4) {
@@ -914,6 +945,11 @@ private struct SavedSearchDetail: View {
         .navigationTitle(snapshot.name)
         .searchable(text: $query, prompt: "Search saved jobs")
         .toolbar {
+            Button(savingShortlist ? "Saving…" : "Save as new search", systemImage: "bookmark") {
+                shortlistJobs = jobs
+                shortlistName = String(snapshot.name.prefix(80)) + " shortlist"
+                creatingShortlist = true
+            }.disabled(jobs.isEmpty || savingShortlist)
             Menu(preparing ? "Preparing…" : "Export") {
                 Menu("All jobs") {
                     Button("CSV") { prepare(.commaSeparatedText, jobs: snapshot.jobs) }
@@ -930,6 +966,14 @@ private struct SavedSearchDetail: View {
                 }.disabled(jobs.isEmpty)
             }.disabled(preparing || exporting)
         }
+        .alert("Save shown jobs as new search", isPresented: $creatingShortlist) {
+            TextField("Search name", text: $shortlistName)
+            Button("Save") { saveShortlist() }
+                .disabled(shortlistName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Cancel", role: .cancel) { shortlistJobs = [] }
+        } message: {
+            Text("Your original saved search won’t change.")
+        }
         .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: exportName) { result in
             switch result {
             case .success: onExport(exportingComparison)
@@ -939,6 +983,25 @@ private struct SavedSearchDetail: View {
             exportingComparison = false
         }
     }
+    private func saveShortlist() {
+        guard !savingShortlist, let shortlist = SavedSearchSnapshot.shortlist(named: shortlistName, from: shortlistJobs) else { return }
+        shortlistJobs = []
+        savingShortlist = true
+        savedMessage = ""
+        error = ""
+        let location = directory
+        Task {
+            defer { savingShortlist = false }
+            do {
+                try await Task.detached(priority: .utility) {
+                    try SavedSearchArchive.save(shortlist, in: location)
+                }.value
+                onSave(shortlist)
+                savedMessage = "Saved \(shortlist.jobs.count) jobs to \(shortlist.name)."
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
     private func prepareComparisonReport(since earlier: SavedSearchSnapshot) {
         guard !preparing, !exporting else { return }
         preparing = true

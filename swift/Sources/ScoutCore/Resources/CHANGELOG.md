@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.140 — Dec 17, 2026
+- Use `is:retained` or `-is:retained` to show or hide older listings carried forward when a source search was incomplete.
+- Save filtered or compared jobs as a separate named shortlist without changing the original snapshot. A successful save counts toward archive achievements.
+- Open Website and privacy in the optional iPhone and iPad browser to compare the destination with the original domain and review tracker protection and private-session storage.
+
 ## 2.5.139 — Dec 17, 2026
 - Use `seen:` to filter by when JobPerch found a listing, separately from when the employer posted it.
 - Reopen your last saved search from the archive, or forget it from the View menu. Pin a suggested unfinished achievement goal in one step.

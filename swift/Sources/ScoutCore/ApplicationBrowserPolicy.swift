@@ -69,6 +69,26 @@ public func applicationBrowserHasInternationalHost(_ url: URL) -> Bool {
 }
 
 
+/// Display only hostnames, not private URL paths, credentials, or tokens.
+public struct BrowserSiteIdentity: Equatable, Sendable {
+    public let originalHost: String?
+    public let currentHost: String?
+    public let hostChanged: Bool
+    public let usesInternationalDomain: Bool
+}
+
+public func browserSiteIdentity(original: URL, current: URL) -> BrowserSiteIdentity {
+    func shownHost(_ address: URL) -> String? {
+        guard applicationBrowserURLAllowed(address) else { return nil }
+        return address.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    }
+    let start = shownHost(original)
+    let now = shownHost(current)
+    return BrowserSiteIdentity(originalHost: start, currentHost: now,
+                               hostChanged: start != now,
+                               usesInternationalDomain: now != nil && applicationBrowserHasInternationalHost(current))
+}
+
 /// Separate windows require an eligible HTTPS destination and either an
 /// explicit navigation action or the user's per-window opt-in.
 public func applicationBrowserPopupAllowed(_ url: URL, userAction: Bool, allowScripts: Bool) -> Bool {
