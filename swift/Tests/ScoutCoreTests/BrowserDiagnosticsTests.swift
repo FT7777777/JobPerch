@@ -23,6 +23,22 @@ final class BrowserDiagnosticsTests: XCTestCase {
         XCTAssertTrue(browserNavigationFailure(cert)?.message.contains("Do not enter personal information") == true)
     }
 
+    func testClipboardSummaryIncludesOnlyRecognizedFailureCodes() {
+        func report(_ failure: String?) -> String {
+            browserDiagnosticSummary(host: "jobs.example.com", status: nil, failureCode: failure,
+                                     privateSession: true, trackerProtection: true)
+        }
+        for code in ["Network error -1001", "Web page error 102", "Web content process stopped"] {
+            XCTAssertTrue(report(code).contains("Failure: " + code))
+        }
+        XCTAssertTrue(report(nil).contains("Failure: None recorded"))
+        let privateAddress = "https://jobs.example.com/apply?draft=sample"
+        let unknown = report("Network error -1001 " + privateAddress)
+        XCTAssertTrue(unknown.contains("Failure: Unavailable"))
+        XCTAssertFalse(unknown.contains(privateAddress))
+        XCTAssertTrue(report("Unexpected diagnostic detail").contains("Failure: Unavailable"))
+    }
+
     func testSummaryDoesNotIncludeUnsafeHost() {
         let report = browserDiagnosticSummary(host: "example.com/path?secret=value", status: 403,
                                               failureCode: nil, privateSession: true, trackerProtection: false)

@@ -42,6 +42,17 @@ public func browserNavigationFailure(_ error: Error) -> BrowserNavigationFailure
     return BrowserNavigationFailure(message: message, code: "\(network ? "Network error" : "Web page error") \(ns.code)")
 }
 
+private func diagnosticFailureLabel(_ value: String?) -> String {
+    guard let value else { return "None recorded" }
+    if value == "Web content process stopped" { return value }
+    // Accept only codes this app generates, never arbitrary framework or page text.
+    for prefix in ["Network error ", "Web page error "] where value.hasPrefix(prefix) {
+        let number = String(value.dropFirst(prefix.count))
+        if let code = Int(number), String(code) == number { return prefix + String(code) }
+    }
+    return "Unavailable"
+}
+
 /// This report deliberately excludes complete addresses, query parameters,
 /// page titles, form contents, website storage and browsing history.
 public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: String?,
@@ -54,7 +65,7 @@ public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: S
         "JobPerch browser \(AppInfo.version)",
         "Website host: \(safeHost)",
         "HTTP status: " + (status.map { String($0) } ?? "Unavailable"),
-        "Failure: " + (failureCode ?? "None recorded"),
+        "Failure: " + diagnosticFailureLabel(failureCode),
         "Session: " + (privateSession ? "Private" : "Remembered"),
         "Tracker protection: " + (trackerProtection ? "On" : "Off")
     ].joined(separator: "\n")
