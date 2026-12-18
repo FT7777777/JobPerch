@@ -231,4 +231,29 @@ extension PerchParityTests {
         XCTAssertNil(SavedSearchSnapshot.shortlist(named: " ", from: [first]))
         XCTAssertNil(SavedSearchSnapshot.shortlist(named: "Empty", from: []))
     }
+
+    func testRecentArchiveHistoryMigratesOldKeyAndKeepsFiveUniqueSnapshots() {
+        let former = UUID()
+        var history = ArchiveOpenHistory(stored: "", previous: former.uuidString)
+        XCTAssertEqual(history.ids, [former])
+        let opened = (1...6).map { _ in UUID() }
+        for id in opened { history.opened(id) }
+        XCTAssertEqual(history.ids, Array(opened.reversed().prefix(5)))
+        history.opened(opened[3])
+        XCTAssertEqual(history.ids.first, opened[3])
+        XCTAssertEqual(history.ids.count, 5)
+        history.remove(opened[3])
+        history.retain(Set([opened[4], opened[5]]))
+        XCTAssertEqual(ArchiveOpenHistory(stored: history.encoded).ids, [opened[5], opened[4]])
+    }
+
+    func testNextAchievementPrefersSameCategoryAfterCompletionAndFallsBack() {
+        let completed = Achievement(id: "done", icon: "star", name: "Done", desc: "", goal: 2, have: 2, unlocked: Date(), group: "Searching")
+        let related = Achievement(id: "related", icon: "star", name: "Related", desc: "", goal: 5, have: 2, unlocked: nil, group: "Searching")
+        let unrelated = Achievement(id: "outside", icon: "star", name: "Outside", desc: "", goal: 5, have: 4, unlocked: nil, group: "Applying")
+        XCTAssertEqual(nextAchievementGoal(after: completed, in: [completed, unrelated, related])?.id, related.id)
+        XCTAssertEqual(nextAchievementGoal(after: completed, in: [completed, unrelated])?.id, unrelated.id)
+        XCTAssertNil(nextAchievementGoal(after: related, in: [unrelated]))
+        XCTAssertNil(nextAchievementGoal(after: completed, in: [completed]))
+    }
 }

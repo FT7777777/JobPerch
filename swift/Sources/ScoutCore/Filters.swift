@@ -240,10 +240,17 @@ func eligibilityScope(_ eligible: Set<String>, selected: Set<String>, mode: Work
     return "\(eligible.count) eligible states (incl. \(matches.joined(separator: ", ")))"
 }
 
+/// Match remote listings eligible for the same nationwide area used by the
+/// scanner. Prefer stored state coverage over an older display label.
+func isNationwideRemote(_ job: Job) -> Bool {
+    guard job.workMode == .remote else { return false }
+    guard let codes = job.eligibleStateCodes else { return job.scope == "US-wide" }
+    return codes.count >= allEligibilityStateCodes.count && Set(codes) == allEligibilityStateCodes
+}
+
 public func scopeForSearchState(_ job: Job, settings: Settings) -> String {
-    guard let codes = job.eligibleStateCodes,
-          !Set(codes).isDisjoint(with: settings.searchStates) else { return job.scope }
-    return eligibilityScope(Set(codes), selected: settings.searchStates, mode: job.workMode)
+    guard job.eligibleStateCodes != nil else { return job.scope }
+    return matchingSearchScope(job, selected: settings.searchStates) ?? job.scope
 }
 
 /// Recheck cached jobs against any selected state. Older records keep their
@@ -272,9 +279,8 @@ func jobMatchesEligibleStates(_ job: Job, selected: Set<String>) -> Bool {
 /// Filter and format in a single pass using the caller's precomputed state selection.
 public func matchingSearchScope(_ job: Job, selected: Set<String>) -> String? {
     if let codes = job.eligibleStateCodes {
-        let eligible = Set(codes)
-        guard !eligible.isDisjoint(with: selected) else { return nil }
-        return eligibilityScope(eligible, selected: selected, mode: job.workMode)
+        guard codes.contains(where: selected.contains) else { return nil }
+        return eligibilityScope(Set(codes), selected: selected, mode: job.workMode)
     }
     return jobMatchesEligibleStates(job, selected: selected) ? job.scope : nil
 }

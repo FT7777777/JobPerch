@@ -2,6 +2,23 @@ import XCTest
 @testable import ScoutCore
 
 final class ApplicationBrowserTests: XCTestCase {
+    func testSiteTrailIsBoundedAndDiscardsPrivateURLPartsAndDuplicateHops() throws {
+        let employer = try XCTUnwrap(URL(string: "https://JOBS.example.org./apply?token=secret"))
+        let employerNext = try XCTUnwrap(URL(string: "https://jobs.example.org/another"))
+        let hiring = try XCTUnwrap(URL(string: "https://hire.example.com/account#password"))
+        let local = try XCTUnwrap(URL(string: "https://jobs.internal/"))
+        var trail = updatedBrowserSiteTrail([], committedAddress: employer, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org"])
+        trail = updatedBrowserSiteTrail(trail, committedAddress: employerNext, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org"])
+        trail = updatedBrowserSiteTrail(trail, committedAddress: hiring, limit: 2)
+        XCTAssertEqual(trail, ["jobs.example.org", "hire.example.com"])
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: local, limit: 2), trail)
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 2),
+                       ["hire.example.com", "jobs.example.org"])
+        XCTAssertEqual(updatedBrowserSiteTrail(trail, committedAddress: employer, limit: 0), [])
+    }
+
     func testPrivateCompanionUsesOnlyOriginalSupportedAddressAndDoesNotNest() throws {
         let original = try XCTUnwrap(URL(string: "https://jobs.example.org/application?id=42"))
         let insecure = try XCTUnwrap(URL(string: "http://jobs.example.org/application"))

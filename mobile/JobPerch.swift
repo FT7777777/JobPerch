@@ -1465,6 +1465,9 @@ private struct BadgePage: View {
                     Label(goal.name, systemImage: "flag.fill").foregroundStyle(.teal)
                     Text(goal.desc)
                     if goal.unlocked == nil { ProgressView(value: Double(goal.have), total: Double(goal.goal)) }
+                    if let next = nextAchievementGoal(after: goal, in: model.badges) {
+                        Button("Pin next goal: \(next.name)", systemImage: "flag") { focus = next.id }
+                    }
                     if achievementGroups.contains(goal.group) {
                         Button("Browse this goal’s category", systemImage: "square.grid.2x2") {
                             group = goal.group; query = ""; mode = .all

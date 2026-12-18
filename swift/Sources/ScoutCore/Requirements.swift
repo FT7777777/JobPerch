@@ -356,6 +356,7 @@ public struct JobQuery: Sendable {
                 // A prior listing kept after a partial source failure, not
                 // proof that the opening is closed or unavailable.
                 case ("is", "retained"): return job.note.contains(cachedBoardNote)
+                case ("is", "nationwide"): return isNationwideRemote(job)
                 case ("is", "expired"):
                     guard let deadline = job.closes, let now = referenceTime else { return false }
                     return deadline < now

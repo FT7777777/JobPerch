@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.143 — Dec 17, 2026
+- Use `is:nationwide` for remote jobs that accept applicants across the United States, or `-is:nationwide` to exclude them. State checks avoid building temporary sets for listings outside the selected states.
+- Open any of the last five viewed saved searches directly from Recently opened, and clear that list from the archive’s View menu.
+- After earning a pinned achievement, pin the next suggested goal in one step. Suggestions prefer unfinished badges in the same category.
+- See up to eight recent domains in Website and privacy, for the current browser session only. Mac also labels the current site and the original application side by side.
+
 ## 2.5.142 — Dec 17, 2026
 - On iPhone and iPad, choose **Open original job privately** from Browser Actions to check the original application in a separate private view, without navigating away from the current page. Close the private view to return. Mac already supports opening the original job privately.
 

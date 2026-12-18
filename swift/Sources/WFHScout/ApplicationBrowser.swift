@@ -115,6 +115,7 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
     @Published private(set) var loadProgress = 0.0
     @Published private(set) var zoom = 1.0
     @Published private(set) var pageTitle = ""
+    @Published private(set) var recentSiteHosts: [String] = []
     @Published var message: String?
     @Published private(set) var downloadStatus: String?
     @Published private(set) var completedDownload: URL?
@@ -716,6 +717,10 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         loading = true
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if let address = webView.url {
+            let next = updatedBrowserSiteTrail(recentSiteHosts, committedAddress: address)
+            if next != recentSiteHosts { recentSiteHosts = next }
+        }
         if isPopup, let url = webView.url, applicationBrowserURLAllowed(url) {
             popupHasCommittedHTTPS = true
         }
@@ -1100,7 +1105,26 @@ struct ApplicationBrowserView: View {
                             Label(session.persistent ? "Remembered session" : "Private session",
                                   systemImage: session.persistent ? "globe" : "eye.slash")
                                 .font(.sHeadline)
-                            Text(session.address.host ?? "Website").font(.sCallout).textSelection(.enabled)
+                            let identity = browserSiteIdentity(original: session.originalURL, current: session.address)
+                            LabeledContent("Current site") {
+                                Text(identity.currentHost ?? "Unknown").textSelection(.enabled)
+                            }
+                            LabeledContent("Original application") {
+                                Text(identity.originalHost ?? "Unknown").textSelection(.enabled)
+                            }
+                            if !session.recentSiteHosts.isEmpty {
+                                DisclosureGroup("Recent sites in this session") {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        ForEach(Array(session.recentSiteHosts.reversed().enumerated()), id: \.offset) { item in
+                                            Text(item.element).textSelection(.enabled)
+                                        }
+                                        Text("Only domain names are shown. This list disappears when this browser closes.")
+                                            .font(.sCaption).foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 5)
+                                }
+                            }
                             Text(session.persistent
                                  ? "Website cookies and storage can persist between application windows. Websites control login expiration."
                                  : "This window uses nonpersistent website storage. History and bookmarks are unavailable.")

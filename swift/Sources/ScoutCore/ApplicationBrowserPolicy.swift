@@ -89,6 +89,17 @@ public func browserSiteIdentity(original: URL, current: URL) -> BrowserSiteIdent
                                usesInternationalDomain: now != nil && applicationBrowserHasInternationalHost(current))
 }
 
+/// Keep a short in-memory trail of committed top-level sites, without paths,
+/// tokens, or consecutive duplicates. This is independent of saved history.
+public func updatedBrowserSiteTrail(_ hosts: [String], committedAddress: URL, limit: Int = 8) -> [String] {
+    guard limit > 0 else { return [] }
+    guard let host = browserSiteIdentity(original: committedAddress, current: committedAddress).currentHost else {
+        return Array(hosts.suffix(limit))
+    }
+    if hosts.last == host { return Array(hosts.suffix(limit)) }
+    return Array(hosts.suffix(limit - 1)) + [host]
+}
+
 /// Open the original application in a separate nonpersistent session, not
 /// the current page or its form request. Do not stack private companions.
 public func privateApplicationCompanionAddress(original: URL, alreadyPrivate: Bool) -> URL? {

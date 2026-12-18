@@ -690,6 +690,14 @@ public func todayAchievement(_ badges: [Achievement], focus: String) -> Achievem
     return best
 }
 
+/// After completing a goal, keep momentum in its category if an unfinished badge remains.
+public func nextAchievementGoal(after goal: Achievement, in badges: [Achievement]) -> Achievement? {
+    guard goal.unlocked != nil else { return nil }
+    let candidates = badges.filter { $0.id != goal.id }
+    let related = candidates.filter { $0.group == goal.group }
+    return todayAchievement(related, focus: "") ?? todayAchievement(candidates, focus: "")
+}
+
 private func milestonePrecedes(_ a: Achievement, _ b: Achievement) -> Bool {
     let x = Double(a.have) / Double(max(a.goal, 1)), y = Double(b.have) / Double(max(b.goal, 1))
     if x != y { return x > y }

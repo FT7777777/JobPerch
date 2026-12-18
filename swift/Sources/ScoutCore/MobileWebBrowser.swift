@@ -18,6 +18,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var canForward = false
     @Published var ready = false
     @Published var completedNavigation = 0
+    @Published private(set) var recentSiteHosts: [String] = []
     private var requestedAddress: URL?
     private var failedAddress: URL?
     private var started = false
@@ -89,6 +90,12 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         httpStatus = nil
         failureCode = nil
         failure = ""
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard let address = webView.url else { return }
+        let next = updatedBrowserSiteTrail(recentSiteHosts, committedAddress: address)
+        if next != recentSiteHosts { recentSiteHosts = next }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -422,6 +429,15 @@ struct MobileWebBrowser: View {
                     }
                     if identity.usesInternationalDomain {
                         Text("The address uses an international domain name. This can be legitimate, but look carefully for a domain that imitates another site.")
+                    }
+                }
+                if !session.recentSiteHosts.isEmpty {
+                    Section("Recent sites in this session") {
+                        ForEach(Array(session.recentSiteHosts.reversed().enumerated()), id: \.offset) { item in
+                            Text(item.element).textSelection(.enabled)
+                        }
+                        Text("Only domain names are shown. This list disappears when this browser closes.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Section("Session privacy") {

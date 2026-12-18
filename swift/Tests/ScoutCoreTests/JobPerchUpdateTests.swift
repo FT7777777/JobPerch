@@ -114,6 +114,26 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertEqual(counts.texts, 0)
     }
 
+    func testNationwideQueryRequiresRemoteAndCompleteStateCoverage() async throws {
+        var wide = Job(id: "wide", title: "Support", company: "Acme")
+        wide.eligibleStateCodes = usStates.map(\.code)
+        var limited = Job(id: "limited", title: "Support", company: "Acme")
+        limited.scope = "US-wide" // Structured coverage must win over a stale label.
+        limited.eligibleStateCodes = wide.eligibleStateCodes?.filter { $0 != "GA" }
+        var office = Job(id: "office", title: "Support", company: "Acme")
+        office.workMode = .office
+        office.eligibleStateCodes = wide.eligibleStateCodes
+        var legacy = Job(id: "legacy", title: "Support", company: "Acme")
+        legacy.scope = "US-wide"
+        let index = JobResultIndex([wide, limited, office, legacy], profile: nil)
+        let nationwide = try await index.results(query: "mode:remote is:nationwide", bestFirst: false)
+        XCTAssertEqual(nationwide.map(\.id), ["wide", "legacy"])
+        let notNationwide = try await index.results(query: "-is:nationwide", bestFirst: false)
+        XCTAssertEqual(notNationwide.map(\.id), ["limited", "office"])
+        let counts = await index.cachedCounts
+        XCTAssertEqual(counts.texts, 0)
+    }
+
     func testQuotedPhrasesStayInsideOneField() {
         var job = Job(id: "a", title: "Customer", company: "Service Group")
         job.summary = "Coordinate claims."
