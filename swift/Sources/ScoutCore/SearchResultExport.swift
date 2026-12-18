@@ -1030,6 +1030,34 @@ private struct SavedSearchDetail: View {
         _archiveTerms = State(initialValue: archiveTerms)
     }
 
+    private var hasActiveFilters: Bool {
+        !normalizedSearchQuerySpacing(query).isEmpty || !archiveTerms.isEmpty
+            || newOnly || hideClosed || filters != ResultFilters()
+    }
+
+    private func clearFilters() {
+        query = ""
+        archiveTerms = []
+        newOnly = false
+        hideClosed = false
+        filters = ResultFilters()
+    }
+
+    @ViewBuilder private var emptyResults: some View {
+        let comparing = baseline != nil
+        let sourceHasJobs = comparing ? (comparisonCounts?[change] ?? 1) > 0 : !snapshot.jobs.isEmpty
+        switch archiveEmptyState(comparing: comparing, sourceHasJobs: sourceHasJobs, hasFilters: hasActiveFilters) {
+        case .emptySnapshot:
+            Text("This snapshot has no saved jobs.").foregroundStyle(.secondary)
+        case .emptyComparison:
+            Text("No jobs in this comparison category.").foregroundStyle(.secondary)
+            Button("Show all saved jobs") { baseline = nil }
+        case .filteredOut:
+            Text("No jobs match these filters.").foregroundStyle(.secondary)
+            Button("Clear filters", action: clearFilters)
+        }
+    }
+
     private func update(_ request: Request) async {
         do {
             if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(90)) }
@@ -1125,13 +1153,11 @@ private struct SavedSearchDetail: View {
                         ForEach(ListingOrder.allCases.filter { $0 != .match }, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     PerchResultControls(filters: $filters, newOnly: $newOnly, hideClosed: $hideClosed)
-                    Button("Clear filters") {
-                        query = ""; archiveTerms = []; newOnly = false; hideClosed = false; order = .original; filters = ResultFilters()
-                    }
+                    Button("Clear filters", action: clearFilters).disabled(!hasActiveFilters)
                 }
             }
             if published != request { ProgressView("Filtering saved jobs…") }
-            else if jobs.isEmpty { Text("No matching jobs. Try another comparison or clear the search.").foregroundStyle(.secondary) }
+            else if jobs.isEmpty { emptyResults }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             if published == request { Text("\(jobs.count) of \(total) jobs").font(.caption).foregroundStyle(.secondary) }
             if !savedMessage.isEmpty { Label(savedMessage, systemImage: "checkmark.circle").foregroundStyle(.teal) }
