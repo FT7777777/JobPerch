@@ -45,6 +45,21 @@ final class ListPerformanceTests: XCTestCase {
         XCTAssertEqual(expandedExamined, jobs.count)
     }
 
+    func testExtraSpacesBetweenClausesDoNotRebuildSelection() async throws {
+        let jobs = [
+            Job(id: "billing", title: "Billing", company: "Acme"),
+            Job(id: "other", title: "Billing", company: "Example")
+        ]
+        let index = JobResultIndex(jobs, profile: nil)
+        let first = try await index.results(query: "title:billing company:acme", bestFirst: false)
+        let initialPasses = await index.filterPasses
+        let spaced = try await index.results(query: "  title:billing\t   company:acme  ", bestFirst: false)
+        let finalPasses = await index.filterPasses
+        XCTAssertEqual(first.map(\.id), ["billing"])
+        XCTAssertEqual(spaced.map(\.id), first.map(\.id))
+        XCTAssertEqual(finalPasses, initialPasses)
+    }
+
     func testSearchSortingRetainsStableTies() throws {
         var rows = [(id: "first", score: 2), (id: "high", score: 3), (id: "second", score: 2)]
         try sortSearchRows(&rows, by: { $0.score > $1.score })

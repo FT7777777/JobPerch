@@ -1,26 +1,31 @@
 import Foundation
 
+/// Separators between clauses are interchangeable; spaces inside quotes are not.
+func normalizedSearchQuerySpacing(_ query: String) -> String {
+    var key = ""
+    var quoted = false
+    var separator = false
+    for character in query.trimmingCharacters(in: .whitespacesAndNewlines) {
+        if !quoted && character.isWhitespace {
+            separator = true
+            continue
+        }
+        if separator && !key.isEmpty { key.append(" ") }
+        separator = false
+        key.append(character)
+        if character == "\"" { quoted.toggle() }
+    }
+    return key
+}
+
+
 /// Saves only the typed result query. Other list settings and job alerts
 /// are independent, so applying a shortcut never starts a network scan.
 public struct PinnedQueries: Equatable, Sendable {
     public private(set) var queries: [String] = []
 
-    /// Separators between clauses are interchangeable; spaces inside quotes are not.
     private static func queryKey(_ query: String) -> String {
-        var key = ""
-        var quoted = false
-        var separator = false
-        for character in query.trimmingCharacters(in: .whitespacesAndNewlines) {
-            if !quoted && character.isWhitespace {
-                separator = true
-                continue
-            }
-            if separator && !key.isEmpty { key.append(" ") }
-            separator = false
-            key.append(character)
-            if character == "\"" { quoted.toggle() }
-        }
-        return key.lowercased()
+        normalizedSearchQuerySpacing(query).lowercased()
     }
 
     func isFirst(_ query: String) -> Bool {

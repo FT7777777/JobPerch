@@ -2,6 +2,14 @@ import XCTest
 @testable import ScoutCore
 
 final class ResultShortcutTests: XCTestCase {
+    func testQuerySpacingPreservesQuotedPhrasesAndCase() {
+        XCTAssertEqual(normalizedSearchQuerySpacing("  title:Billing\t  has:pay \n"), "title:Billing has:pay")
+        XCTAssertEqual(normalizedSearchQuerySpacing(#" title:"member  support"   company:"Acme  Corp" "#),
+                       #"title:"member  support" company:"Acme  Corp""#)
+        XCTAssertNotEqual(normalizedSearchQuerySpacing(#"title:"member  support""#),
+                          normalizedSearchQuerySpacing(#"title:"member support""#))
+    }
+
     func testPinsTreatWhitespaceOutsideQuotesAsTheSameQuery() throws {
         let raw = try JSONEncoder().encode(["has:pay   -is:expired", "HAS:PAY -is:expired", "title:claims"])
         var pins = PinnedQueries(data: raw)
