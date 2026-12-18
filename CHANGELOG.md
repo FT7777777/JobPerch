@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.129 — Dec 17, 2026
+- Add address entry and local bookmark/history suggestions within the mobile WebKit browser, with optional visited-page history that excludes private sessions.
+- Prevent overlapping search archive saves and exports, prefill filtered snapshot names and count completed saves and exports toward three new achievement tiers on all platforms.
+- Continue Mac validation on both architectures even when the other runner has already published the same version.
+- Add regression tests and refresh documentation. Native validation pending.
+
 ## 2.5.128 — Dec 17, 2026
 - Add Mac-compatible main-store backup and confirmed restore to iPhone and iPad, with the work performed off the UI thread.
 - Validate backup file contents before replacement, require a safety backup and attempt rollback on write errors.

@@ -250,6 +250,9 @@ public struct SearchResultsActions: View {
     let directory: URL
     let all: [Job]
     let visible: [Job]?
+    let query: String
+    let onSave: () -> Void
+    let onExport: () -> Void
     @State private var naming = false
     @State private var name = ""
     @State private var pending: [Job] = []
@@ -259,24 +262,32 @@ public struct SearchResultsActions: View {
     @State private var exportDocument: ResultExportDocument?
     @State private var exportType: UTType = .commaSeparatedText
     @State private var exporting = false
+    @State private var preparing = false
+    @State private var saving = false
     @State private var exportName = "JobPerch-results"
-    public init(directory: URL, all: [Job], visible: [Job]?) {
+    public init(directory: URL, all: [Job], visible: [Job]?, query: String = "",
+                onSave: @escaping () -> Void = {}, onExport: @escaping () -> Void = {}) {
         self.directory = directory
         self.all = all
         self.visible = visible
+        self.query = query
+        self.onSave = onSave
+        self.onExport = onExport
     }
     public var body: some View {
         HStack {
             Menu {
-                Button("All results (\(all.count))") { beginSave(all) }.disabled(all.isEmpty)
+                Button("All results (\(all.count))") { beginSave(all, filtered: false) }.disabled(all.isEmpty)
                 if let visible {
-                    Button("Filtered results (\(visible.count))") { beginSave(visible) }.disabled(visible.isEmpty)
+                    Button("Filtered results (\(visible.count))") { beginSave(visible, filtered: true) }.disabled(visible.isEmpty)
                 }
-            } label: { Label("Save search", systemImage: "bookmark") }
+            } label: { Label(saving ? "Saving…" : "Save search", systemImage: "bookmark") }
+            .disabled(saving)
             Menu {
                 exportChoices(all, label: "All results")
                 if let visible { exportChoices(visible, label: "Filtered results") }
-            } label: { Label("Export", systemImage: "square.and.arrow.up") }
+            } label: { Label(preparing ? "Preparing…" : "Export", systemImage: "square.and.arrow.up") }
+            .disabled(preparing || exporting)
             Button { archive = true } label: { Label("Saved searches", systemImage: "folder") }
         }
         .buttonStyle(.borderless)
@@ -286,25 +297,33 @@ public struct SearchResultsActions: View {
                 let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 let snapshot = SavedSearchSnapshot(name: title.isEmpty ? "Search " + Date().formatted(date: .abbreviated, time: .shortened) : title, jobs: pending)
                 pending = []
+                saving = true
                 Task {
+                    defer { saving = false }
                     do {
                         try await Task.detached(priority: .utility) { try SavedSearchArchive.save(snapshot, in: directory) }.value
+                        onSave()
                         notify("Saved \(snapshot.jobs.count) jobs.")
                     } catch { notify(error.localizedDescription) }
                 }
             }
             Button("Cancel", role: .cancel) { pending = [] }
         }
-        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory) }
+        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory, onExport: onExport) }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
-            if case .failure(let error) = result { notify(error.localizedDescription) }
+            switch result {
+            case .success: onExport()
+            case .failure(let error): notify(error.localizedDescription)
+            }
             exportDocument = nil
         }
         .alert("Search results", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message) }
     }
-    private func beginSave(_ jobs: [Job]) {
+    private func beginSave(_ jobs: [Job], filtered: Bool) {
+        guard !saving else { return }
         pending = jobs
-        name = ""
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        name = filtered && !term.isEmpty ? String(term.prefix(80)) : ""
         naming = true
     }
     private func notify(_ text: String) { message = text; showMessage = true }
@@ -316,9 +335,12 @@ public struct SearchResultsActions: View {
         }.disabled(jobs.isEmpty)
     }
     private func prepare(_ jobs: [Job], type: UTType) {
+        guard !preparing, !exporting else { return }
+        preparing = true
         let csv = type == .commaSeparatedText
         let plain = type == .plainText
         Task {
+            defer { preparing = false }
             do {
                 let data = try await Task.detached(priority: .utility) {
                     if csv { return SearchResultExport.csv(jobs) }
@@ -336,6 +358,7 @@ public struct SearchResultsActions: View {
 
 private struct SavedSearchArchiveView: View {
     let directory: URL
+    let onExport: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var snapshots: [SavedSearchSnapshot] = []
     @State private var error = ""
@@ -403,7 +426,7 @@ private struct SavedSearchArchiveView: View {
                 }
                 ForEach(rows) { snapshot in
                     NavigationLink {
-                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt })
+                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt }, onExport: onExport)
                     } label: {
                         VStack(alignment: .leading) {
                             HStack {
@@ -483,6 +506,7 @@ private struct SavedSearchArchiveView: View {
 private struct SavedSearchDetail: View {
     let snapshot: SavedSearchSnapshot
     let earlier: [SavedSearchSnapshot]
+    let onExport: () -> Void
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
@@ -629,7 +653,10 @@ private struct SavedSearchDetail: View {
             }.disabled(preparing || exporting)
         }
         .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: exportName) { result in
-            if case .failure(let failure) = result { error = failure.localizedDescription }
+            switch result {
+            case .success: onExport()
+            case .failure(let failure): error = failure.localizedDescription
+            }
             document = nil
         }
     }

@@ -24,6 +24,12 @@ public func browserHistoryAddress(_ url: URL) -> String? {
     return parts.url?.absoluteString
 }
 
+/// Record visited pages only with both explicit preferences and never in private sessions.
+public func browserVisitedPageAddress(_ url: URL, rememberLinks: Bool, rememberPages: Bool, privateSession: Bool) -> String? {
+    guard rememberLinks, rememberPages, !privateSession else { return nil }
+    return browserHistoryAddress(url)
+}
+
 public func updatedBrowserHistory(_ entries: [BrowserHistoryEntry], visit: URL,
                                   now: Date = Date(), limit: Int = 300) -> [BrowserHistoryEntry] {
     guard let address = browserHistoryAddress(visit) else { return entries }

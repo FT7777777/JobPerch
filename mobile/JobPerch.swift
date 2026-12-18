@@ -949,7 +949,10 @@ private struct JobsPage: View {
                     }
                     Spacer(minLength: 0)
                     SearchResultsActions(directory: model.store.dir, all: history?.jobs ?? model.results,
-                                         visible: published == request && !filtering ? rows.map(\.job) : nil)
+                                         visible: published == request && !filtering ? rows.map(\.job) : nil,
+                                         query: query,
+                                         onSave: { model.change { $0.bump(Counter.searchSnapshots) } },
+                                         onExport: { model.change { $0.bump(Counter.searchExports) } })
                         .labelStyle(.iconOnly).imageScale(.large)
                 }
             }
