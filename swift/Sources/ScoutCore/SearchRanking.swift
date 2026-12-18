@@ -20,12 +20,20 @@ func rankSearchRows<Row, Score: Comparable>(
     score: (Row) -> Score
 ) throws -> [Row] {
     try checkCancellation()
-    var scored: [(row: Row, score: Score)] = []
+    // Sorting positions keeps large job records out of the temporary score buffer.
+    var scored: [(position: Int, score: Score)] = []
     scored.reserveCapacity(rows.count)
-    for (position, row) in rows.enumerated() {
+    for position in rows.indices {
         if position > 0 && position.isMultiple(of: 32) { try checkCancellation() }
-        scored.append((row, score(row)))
+        scored.append((position, score(rows[position])))
     }
     try sortSearchRows(&scored, checkCancellation: checkCancellation) { $0.score > $1.score }
-    return scored.map(\.row)
+    var ranked: [Row] = []
+    ranked.reserveCapacity(rows.count)
+    for (offset, entry) in scored.enumerated() {
+        if offset > 0 && offset.isMultiple(of: 256) { try checkCancellation() }
+        ranked.append(rows[entry.position])
+    }
+    try checkCancellation()
+    return ranked
 }

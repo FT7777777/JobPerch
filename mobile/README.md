@@ -84,4 +84,4 @@ Scoped skill searches recognize equivalent wording, such as `skill:kyc`, `skill:
 
 Open **Settings → Updates → What's New** to browse or search the full bundled release history through your installed version. Release notes work offline.
 
-Changing a search while results are being ranked by relevance cancels the old ranking, including in saved searches.
+Changing a search while results are being ranked by relevance cancels the old ranking, including in saved searches. Relevance sorting keeps a compact temporary score buffer.
