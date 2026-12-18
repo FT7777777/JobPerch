@@ -468,6 +468,10 @@ private let allDefs: [Def] = {
     d += family("documented", "Applying", "checklist", [1, 3, 5],
                 names: ["Closed the Loop", "Paper Trail", "Follow-Up Pro"],
                 { "Add notes and mark a follow-up done on the same \(plural($0, "application"))" }, { $0.documentedFollowUps })
+    d += family("followupready", "Applying", "checkmark.bubble", [1, 2, 4],
+                names: ["Ready to Reconnect", "Thoughtful Follow-Ups", "Follow-Up Rhythm"],
+                { "Document at least \($0) follow-ups and open interview preparation at least \($0) times" },
+                { min($0.documentedFollowUps, $0.counters[Counter.prepOpened] ?? 0) })
     d += family("scheduled", "Interviews & offers", "calendar.badge.clock", [1, 2, 5],
                 names: ["On the Calendar", "Double Booking", "Interview Circuit"],
                 { "Set an interview date for \(plural($0, "application"))" }, { $0.scheduledInterviews })

@@ -2,7 +2,7 @@
 
 Open JobPerch.xcodeproj in Xcode 16 or later. Select JobPerch and an iOS 17+ simulator. Run with Command-R. For a physical device, select your signing team and a unique bundle identifier in Signing & Capabilities. The bundle ID is provisional.
 
-The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
+The universal target uses the Mac sidebar groups at all widths, with bottom shortcuts on compact screens. It links the local ScoutCore package used by the Mac app. The shared posting cache is maintained at startup and after a scan, with a 128 MiB target. The mobile build check compiles for the simulator and checks both device families and packaged resources. Mac releases and mobile distribution are independent.
 
 ## Mac feature parity roadmap
 
@@ -11,7 +11,7 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 | Area | Mobile status |
 |---|---|
 | Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
-| Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented; device validation pending |
+| Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented, including off-main archive renames and follow-up preparation badges; device validation pending |
 | Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, daily picks, deadlines, follow-ups, weekly report, history and market insights implemented |
 | Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls and More Job Sites implemented. Advanced management remains |
 | Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |

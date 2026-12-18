@@ -5,6 +5,14 @@ import ScoutCore
 /// folder, every page, a job's details and the main windows, then a clean exit. A crash or hang stops the release.
 enum UITest {
     nonisolated(unsafe) static var on = false
+    // Intel hosted runners may lack a usable Metal device; exercise the solid-card interface.
+    static var lowGraphics: Bool {
+        #if arch(x86_64)
+        return on
+        #else
+        return false
+        #endif
+    }
     static let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wfhbook-uitest-\(getpid())")
 
     @MainActor static func run(_ model: AppModel) async {
@@ -28,7 +36,9 @@ enum UITest {
                 }
             }
         }
+        step("starting sample data (solid cards: \(lowGraphics))")
         seed(model)
+        step("sample data ready")
         await pause(1.5)
         if shots != nil, let w = NSApp.windows.first(where: { $0.isVisible && $0.frame.width > 500 }) {
             w.setFrame(NSRect(x: 0, y: 0, width: 1280, height: 820), display: true)   // a typical laptop-size window

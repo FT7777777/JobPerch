@@ -64,11 +64,17 @@ final class MobileModel {
             Task { @MainActor in
                 guard let self else { return }
                 let next = self.scanner.progress
-                if self.progress.running && !next.running { self.refresh() }
+                if self.progress.running && !next.running {
+                    self.refresh()
+                    let cache = self.store.dir.appendingPathComponent("cache")
+                    Task.detached(priority: .utility) { Net.pruneCache(in: cache) }
+                }
                 if self.progress != next { self.progress = next }
             }
         }
         refresh()
+        let cache = data.dir.appendingPathComponent("cache")
+        Task.detached(priority: .utility) { Net.pruneCache(in: cache) }
     }
 
     func refresh(reloadResults: Bool = true) {

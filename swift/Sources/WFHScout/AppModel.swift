@@ -206,7 +206,12 @@ final class AppModel {
         scanner.onChange = { [weak self] in Task { @MainActor in self?.progressChanged() } }
         if !UITest.on { UNUserNotificationCenter.current().delegate = SearchNotificationPresenter.shared }
         scanner.onSearchEnd = { [weak self] summary, added in
-            Task { @MainActor in self?.searchFinished(summary: summary, added: added) }
+            Task { @MainActor in
+                guard let self else { return }
+                self.searchFinished(summary: summary, added: added)
+                let cache = self.store.dir.appendingPathComponent("cache")
+                Task.detached(priority: .utility) { Net.pruneCache(in: cache) }
+            }
         }
         reload()
         // Start with a fresh view unless you chose to remember it.

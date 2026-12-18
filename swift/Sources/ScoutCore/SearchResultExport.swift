@@ -339,6 +339,7 @@ private struct SavedSearchArchiveView: View {
     @State private var pinnedOnly = false
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
     @State private var loading = true
+    @State private var managing = false
     private var pinned: Set<UUID> { (try? JSONDecoder().decode(Set<UUID>.self, from: favorites)) ?? [] }
     private func toggle(_ id: UUID) {
         var ids = pinned
@@ -363,6 +364,7 @@ private struct SavedSearchArchiveView: View {
             List {
                 let rows = visible
                 let ids = pinned
+                if managing { ProgressView("Renaming saved search…") }
                 if loading { ProgressView("Loading saved searches…") }
                 else if snapshots.isEmpty && error.isEmpty { Text("No saved searches yet.").foregroundStyle(.secondary) }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
@@ -402,6 +404,7 @@ private struct SavedSearchArchiveView: View {
                         }
                         Button("Delete", role: .destructive) { removing = snapshot }
                     } label: { Label("Manage \(snapshot.name)", systemImage: "ellipsis.circle") }
+                    .disabled(managing)
                 }
             }
             .navigationTitle("Saved searches")
@@ -410,10 +413,19 @@ private struct SavedSearchArchiveView: View {
                 TextField("Name", text: $renameText)
                 Button("Save") {
                     if let snapshot = renaming {
-                        do {
-                            let updated = try SavedSearchArchive.rename(snapshot, to: renameText, in: directory)
-                            if let index = snapshots.firstIndex(where: { $0.id == updated.id }) { snapshots[index] = updated }
-                        } catch { self.error = error.localizedDescription }
+                        let title = renameText
+                        let location = directory
+                        managing = true
+                        Task {
+                            defer { managing = false }
+                            do {
+                                let updated = try await Task.detached(priority: .utility) {
+                                    try SavedSearchArchive.rename(snapshot, to: title, in: location)
+                                }.value
+                                if let index = snapshots.firstIndex(where: { $0.id == updated.id }) { snapshots[index] = updated }
+                                error = ""
+                            } catch { self.error = error.localizedDescription }
+                        }
                     }
                     renaming = nil
                 }

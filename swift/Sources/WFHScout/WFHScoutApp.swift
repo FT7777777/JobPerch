@@ -360,7 +360,7 @@ struct CelebrateView: View {
             Button(a.id == overallBadgeID ? "Legendary!" : isCompletionBadge(a.id) ? "Awesome!" : "Nice!") { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
         }
         .padding(36).frame(width: 360)
-        .overlay { ConfettiView().allowsHitTesting(false) }
+        .overlay { if !UITest.lowGraphics { ConfettiView().allowsHitTesting(false) } }
     }
 }
 
@@ -404,6 +404,7 @@ extension EnvironmentValues {
 
 /// Text size, light/dark and solid cards from Settings.
 struct AppLook: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let s: ScoutSettings
     func body(content: Content) -> some View {
         content
@@ -411,7 +412,7 @@ struct AppLook: ViewModifier {
             .id(TextScale.set(s.textSize))      // redraw everything when the size changes
             // Midnight black is always dark, so text stays light on black.
             .preferredColorScheme(s.backdrop == "midnight" ? .dark : s.appearance == "light" ? .light : s.appearance == "dark" ? .dark : nil)
-            .environment(\.solidCards, s.reduceGlass)
+            .environment(\.solidCards, s.reduceGlass || reduceTransparency || UITest.lowGraphics)
             .tint(appAccent(s.accent))
     }
 }
@@ -426,16 +427,18 @@ struct SearchingToolbarButton: View {
 
 /// A short burst of falling confetti in blues and greens.
 struct ConfettiView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var active = true
     @State private var start = Date()
     private let pieces: [(x: Double, speed: Double, drift: Double, size: Double, hue: Double, spin: Double)] = (0..<70).map { _ in
         (Double.random(in: 0...1), Double.random(in: 0.35...0.8), Double.random(in: -0.15...0.15), Double.random(in: 5...10),
          Double.random(in: 0.28...0.62), Double.random(in: -6...6))
     }
     var body: some View {
-        TimelineView(.animation) { tl in
+        TimelineView(.animation(paused: !active || reduceMotion)) { tl in
             let t = tl.date.timeIntervalSince(start)
             Canvas { ctx, size in
-                guard t < 3.5 else { return }
+                guard active, !reduceMotion, t < 3.5 else { return }
                 for p in pieces {
                     let y = -20 + t * p.speed * size.height
                     let x = p.x * size.width + sin(t * 3 + p.spin) * 14 + p.drift * t * size.width
@@ -447,6 +450,9 @@ struct ConfettiView: View {
                            with: .color(Color(hue: p.hue, saturation: 0.75, brightness: 0.9)))
                 }
             }
+        }
+        .task {
+            do { try await Task.sleep(for: .seconds(3.5)); active = false } catch {}
         }
     }
 }

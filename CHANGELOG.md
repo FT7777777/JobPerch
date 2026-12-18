@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.126 — Dec 17, 2026
+- Remove expired and oldest search detail cache entries toward a 128 MiB budget; run maintenance off the UI thread after scans on all platforms. Skip sorting already-prioritized scan candidates.
+- Rename large saved-search archives asynchronously and keep management actions disabled while the rename completes.
+- Rank exact and prefix browser suggestions ahead of partial matches within pinned, ordinary bookmark and history groups.
+- Add three follow-up preparation achievement tiers. Respect Reduce Transparency and Reduce Motion on Mac, stop confetti scheduling after the celebration, and exercise solid cards in Intel UI smoke tests.
+- Add cache and browser regression tests. Native build and release validation pending.
+
 ## 2.5.125 — Dec 17, 2026
 - Bound the normalized posting-text cache in both result indexes, retaining complete matching even after the cache fills.
 - Show a quick previous-search comparison and pre-filter added, missing, changed and common job counts in shared saved-search archives.

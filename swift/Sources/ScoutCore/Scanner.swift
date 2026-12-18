@@ -466,13 +466,15 @@ public final class Scanner: @unchecked Sendable {
         // Cache source priority and posting dates once, rather than looking them up
         // during every comparison in the duplicate-preference sort.
         let priorities = jobs.map { (direct: readers[$0.source] != nil, saved: $0.saved, date: $0.posted ?? .distantPast) }
-        let sorted = jobs.indices.sorted { i, j in
+        func prefers(_ i: Int, _ j: Int) -> Bool {
             let a = priorities[i], b = priorities[j]
             if a.direct != b.direct { return a.direct }
             if a.saved != b.saved { return a.saved }
             if a.date != b.date { return a.date > b.date }
             return jobs[i].id < jobs[j].id
         }
+        let sorted = jobs.count < 2 || (1..<jobs.count).allSatisfy { !prefers($0, $0 - 1) }
+            ? Array(jobs.indices) : jobs.indices.sorted(by: prefers)
         lock.lock(); let suggestions = Array(found.values).sorted { $0.jobs > $1.jobs }; var filtered = counts; var leftOut = left; let rejected = rejectedResults; let issues = boardIssues; let observed = observedBoardIDs; lock.unlock()
         var added: [String] = []
         var final: [Job] = []

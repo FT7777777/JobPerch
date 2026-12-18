@@ -61,7 +61,7 @@ These instructions describe the source on the main branch. Changes can appear he
 ## Save a search or follow new jobs
 
 - **Pin search text** to reuse a filter on another list.
-- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, employer, employment type, category, eligibility, location, work arrangement, pay and closing date. Saved search names support multiple search words. Select **Compare with previous search** for a quick baseline and see added, missing, changed and shared counts before applying filters. The **Changed details** and **In both searches** views show the previous and current values. A missing job may simply fall outside your latest filters.
+- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, employer, employment type, category, eligibility, location, work arrangement, pay and closing date. Saved search names support multiple search words; renaming large archives runs off the interface thread. Select **Compare with previous search** for a quick baseline and see added, missing, changed and shared counts before applying filters. The **Changed details** and **In both searches** views show the previous and current values. A missing job may simply fall outside your latest filters.
 - In **Saved searches**, choose **View → Pinned only** to find a shortlist. Within a snapshot, filter by work arrangement, application time, pay, rating or deadline. The NEW filter reflects when the snapshot was saved.
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
@@ -100,6 +100,8 @@ Pay requirements are configurable. Location checks, employer verification, scam 
 | Return · A · → · S · H | Apply · Mark applied & next · Skip · Save · Hide |
 
 ## Development
+
+Search detail cache maintenance removes expired pages and aims to keep the cache within 128 MiB. Local browser suggestions prioritize pinned bookmarks, then exact and prefix matches. Follow-up and interview preparation contribute to three new achievement tiers.
 
 The [shared Swift package](swift/Sources/ScoutCore) powers search, alerts, résumé matching, saved results and achievements. The [Mac interface](swift/Sources/WFHScout) and [universal mobile target](mobile) use SwiftUI.
 

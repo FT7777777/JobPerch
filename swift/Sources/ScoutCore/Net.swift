@@ -130,17 +130,29 @@ public enum Net {
     }
 
     /// Explicit directory permits maintenance off the UI actor without consulting global cache state.
-    public static func pruneCache(in dir: URL, now: Date = Date()) {
+    public static func pruneCache(in dir: URL, now: Date = Date(), maxBytes: Int = 128 * 1024 * 1024) {
         let fm = FileManager.default
-        guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey]) else { return }
+        let keys: Set<URLResourceKey> = [.isRegularFileKey]
+        guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: Array(keys)) else { return }
         let cutoff = now.addingTimeInterval(-detailTTL)
+        var entries: [(url: URL, modified: Date, bytes: Int)] = []
+        var total = 0
         for f in files {
-            guard let values = try? f.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
-                  values.isRegularFile == true, let modified = values.contentModificationDate, modified < cutoff else { continue }
-            // Recheck metadata in case a concurrent request atomically refreshed the file.
-            guard let current = try? fm.attributesOfItem(atPath: f.path)[.modificationDate] as? Date,
-                  current < cutoff else { continue }
-            try? fm.removeItem(at: f)
+            guard let values = try? f.resourceValues(forKeys: keys),
+                  values.isRegularFile == true,
+                  let attributes = try? fm.attributesOfItem(atPath: f.path),
+                  let modified = attributes[.modificationDate] as? Date,
+                  let bytes = (attributes[.size] as? NSNumber)?.intValue, bytes >= 0 else { continue }
+            entries.append((f, modified, bytes))
+            total += bytes
+        }
+        for item in entries.sorted(by: { $0.modified == $1.modified ? $0.url.path < $1.url.path : $0.modified < $1.modified }) {
+            guard item.modified < cutoff || total > max(0, maxBytes) else { break }
+            // Do not remove a file refreshed since the directory scan.
+            guard let current = try? fm.attributesOfItem(atPath: item.url.path),
+                  current[.modificationDate] as? Date == item.modified,
+                  (current[.size] as? NSNumber)?.intValue == item.bytes else { continue }
+            do { try fm.removeItem(at: item.url); total -= item.bytes } catch {}
         }
     }
 }

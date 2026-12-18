@@ -394,6 +394,33 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(fm.fileExists(atPath: subdirectory.path))
     }
 
+    func testCachePruningEnforcesBudgetOldestFirst() throws {
+        let fm = FileManager.default
+        let directory = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: directory) }
+        let now = Date()
+        let files = (0..<3).map { directory.appendingPathComponent("entry-\($0)") }
+        for (index, file) in files.enumerated() {
+            try Data(repeating: 42, count: 100).write(to: file)
+            try fm.setAttributes([.modificationDate: now.addingTimeInterval(Double(index - 3) * 60)], ofItemAtPath: file.path)
+        }
+        Net.pruneCache(in: directory, now: now, maxBytes: 200)
+        XCTAssertFalse(fm.fileExists(atPath: files[0].path))
+        XCTAssertTrue(fm.fileExists(atPath: files[1].path))
+        XCTAssertTrue(fm.fileExists(atPath: files[2].path))
+    }
+
+    func testBrowserSuggestionsRankExactBookmarksWithinPinGroups() {
+        let bookmarks = [
+            BrowserBookmark(url: "https://example.com/acme", name: "Jobs"),
+            BrowserBookmark(url: "https://acme.example.com/jobs", name: "Acme"),
+            BrowserBookmark(url: "https://another.example.com/acme", name: "Other", pinned: true)
+        ]
+        XCTAssertEqual(browserAddressSuggestions(query: "acme", bookmarks: bookmarks, history: []).map(\.url),
+                       [bookmarks[2].url, bookmarks[1].url, bookmarks[0].url])
+    }
+
     func testCacheDigestPreservesExistingFileNames() {
         XCTAssertEqual(Net.cacheDigest(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
         XCTAssertEqual(Net.cacheDigest("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d")
