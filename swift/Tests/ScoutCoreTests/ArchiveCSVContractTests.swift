@@ -16,10 +16,12 @@ final class ArchiveCSVContractTests: XCTestCase {
         job.category = "Customer support"
         job.jobType = "Full time"
         job.location = "Atlanta"
+        job.workMode = .hybrid
         job.scope = "US"
         job.pay = "$24/hr"
         job.payHourly = 24
         job.posted = try XCTUnwrap(date.date(from: "2026-12-01T15:00:00Z"))
+        job.closes = try XCTUnwrap(date.date(from: "2026-12-30T22:00:00Z"))
         job.source = "Example board"
         job.followUrl = "https://work.example.com/apply"
         job.url = "https://work.example.com/listing"
@@ -34,8 +36,8 @@ final class ArchiveCSVContractTests: XCTestCase {
 
         let legacy: [String] = [
             "\"'  =2+2\"", "\"Example, Inc.\"", "\"Customer support\"", "\"Full time\"",
-            "\"\(job.workMode.rawValue)\"", "\"Atlanta\"", "\"US\"", "\"$24/hr\"", "\"24.0\"",
-            "\"2026-12-01T15:00:00Z\"", "\"\"", "\"Example board\"", "\"https://work.example.com/apply\"",
+            "\"Hybrid\"", "\"Atlanta\"", "\"US\"", "\"$24/hr\"", "\"24.0\"",
+            "\"2026-12-01T15:00:00Z\"", "\"2026-12-30T22:00:00Z\"", "\"Example board\"", "\"https://work.example.com/apply\"",
             "\"https://work.example.com/listing\"", "\"Quoted \"\"label\"\"\nNext line\""
         ]
         let appended: [String] = [

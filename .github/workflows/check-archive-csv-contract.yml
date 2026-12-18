@@ -1,0 +1,27 @@
+name: Verify saved-search CSV contract
+on:
+  push:
+    branches: ['development/archive-csv-contract']
+permissions:
+  contents: read
+jobs:
+  csv-contract:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e646726dfa79a0d28d01c580085bd4e16de4d2c
+          path: pinned-source
+          persist-credentials: false
+      - name: Check CSV output from the exact candidate
+        env:
+          EXPECTED_SOURCE: 4e646726dfa79a0d28d01c580085bd4e16de4d2c
+        run: |
+          test "$(git -c safe.directory="$PWD/pinned-source" -C pinned-source rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          python3 .github/scripts/archive-csv-portable.py pinned-source archive-csv-check
+          swift test --jobs 2 --package-path archive-csv-check
