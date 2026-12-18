@@ -1,7 +1,7 @@
 {
- "version": "2.5.148",
- "notes": "Make Mac pull-to-search more deliberate: the default distance is 62.5% higher and requires sustained movement. Standard and Extra firm also require a longer pull. Search starts only on release; the manual search button is unchanged. Saved-search comparisons now report meaningful changes to eligible states, education, experience, schedule, equipment, benefits, requirements and skills across all three platforms. Reordered or duplicate labels alone do not count as changes. iPhone and iPad retain native pull-to-refresh with confirmation for the deliberate modes.",
+ "version": "2.5.149",
+ "notes": "Prepare company and skill refinements once per filtering pass, and match without requiring accents. Existing direct filter calls keep the same matching behavior. Add employment type, benefits, schedule, known posting date, retrieval age and maximum hourly pay to the shared results and saved-search filter menus. These narrow current results without another network scan. Revisit a browser domain to move it to the newest position rather than filling the recent-sites list with duplicates. Find saved history by decoded, accent-insensitive address text; private session behavior is unchanged. Add ten-comparison-export and ten-immediate-archive-review achievements, with existing progress retained.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "61fc54603697338e8ea625f0c3cf39a267f930705642a6684e2d4aa33fc62601",
+ "sha256": "fa83296ca56135d9fd422fd66b057e348c87b6729b935aacc4e6da404a666f6c",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
