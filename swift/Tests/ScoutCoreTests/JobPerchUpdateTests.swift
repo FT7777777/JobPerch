@@ -491,15 +491,18 @@ extension JobPerchUpdateTests {
         var changed = shared
         changed.title = "Senior Support"
         let fresh = Job(id: "new", title: "Claims", company: "Example")
-        let before = SavedSearchSnapshot(name: "Before", jobs: [old, old, shared])
-        let after = SavedSearchSnapshot(name: "After", jobs: [changed, changed, fresh, fresh])
+        let stable = Job(id: "stable", title: "Assistant", company: "Example")
+        let before = SavedSearchSnapshot(name: "Before", jobs: [old, old, shared, stable, stable])
+        let after = SavedSearchSnapshot(name: "After", jobs: [changed, changed, fresh, fresh, stable, stable])
         let counts = after.comparisonCounts(since: before)
         XCTAssertEqual(counts.added, 1)
         XCTAssertEqual(counts.removed, 1)
         XCTAssertEqual(counts.updated, 1)
-        XCTAssertEqual(counts.retained, 1)
+        XCTAssertEqual(counts.retained, 2)
+        XCTAssertEqual(counts[.unchanged], 1)
+        XCTAssertEqual(after.compare(.unchanged, since: before).map(\.id), ["stable"])
         for type in SnapshotChange.allCases {
-            XCTAssertEqual(after.compare(type, since: before).count, 1)
+            XCTAssertEqual(after.compare(type, since: before).count, counts[type])
         }
     }
 

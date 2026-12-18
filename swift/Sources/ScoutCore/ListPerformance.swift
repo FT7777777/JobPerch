@@ -37,7 +37,11 @@ public struct JobSuggestionIndex: Sendable {
     public init(jobs: [Job]) {
         func entries(_ values: [String]) -> [Entry] {
             Set(values.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
-                .sorted().map { Entry(label: $0, lower: Self.normalized($0)) }
+                .map { Entry(label: $0, lower: Self.normalized($0)) }
+                .sorted {
+                    if $0.lower == $1.lower { return $0.label < $1.label }
+                    return $0.lower.utf8.lexicographicallyPrecedes($1.lower.utf8)
+                }
         }
         companies = entries(jobs.map(\.company))
         titles = entries(jobs.map(\.title))
@@ -45,24 +49,50 @@ public struct JobSuggestionIndex: Sendable {
 
     private static func normalized(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .precomposedStringWithCanonicalMapping
     }
 
     public func matches(_ query: String, limit: Int = 4) -> (companies: [String], titles: [String]) {
         let term = Self.normalized(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard term.count >= 2, limit > 0 else { return ([], []) }
+        let queryBytes = term.utf8
+        let wordStarts = [" " + term, "-" + term, "/" + term]
         func find(_ entries: [Entry]) -> [String] {
-            // Prefer prefixes without sorting every possible match. Keep a
-            // bounded fallback list and stop as soon as the prefix list is full.
-            var prefixes: [String] = [], partial: [String] = []
-            for entry in entries where entry.lower != term {
-                if entry.lower.hasPrefix(term) {
-                    prefixes.append(entry.label)
-                    if prefixes.count == limit { return prefixes }
-                } else if partial.count < limit && entry.lower.contains(term) {
+            // The byte sort and prefix check share the same order, so common
+            // prefix queries never scan entries outside their matching range.
+            var low = 0, high = entries.count
+            while low < high {
+                let middle = low + (high - low) / 2
+                if entries[middle].lower.utf8.lexicographicallyPrecedes(queryBytes) {
+                    low = middle + 1
+                } else {
+                    high = middle
+                }
+            }
+            let start = low
+            var prefixes: [String] = []
+            while low < entries.count, entries[low].lower.utf8.starts(with: queryBytes) {
+                if entries[low].lower != term { prefixes.append(entries[low].label) }
+                if prefixes.count == limit { return prefixes }
+                low += 1
+            }
+
+            // If prefixes do not fill the list, prefer the start of a later
+            // word ("Senior Support") over an incidental substring ("TechSupport").
+            let remaining = limit - prefixes.count
+            var words: [String] = [], partial: [String] = []
+            for i in entries.indices where i < start || i >= low {
+                let entry = entries[i]
+                guard entry.lower.contains(term) else { continue }
+                if wordStarts.contains(where: { entry.lower.contains($0) }) {
+                    words.append(entry.label)
+                    if words.count == remaining { return prefixes + words }
+                } else if partial.count < remaining {
                     partial.append(entry.label)
                 }
             }
-            return prefixes + partial.prefix(limit - prefixes.count)
+            words.append(contentsOf: partial.prefix(remaining - words.count))
+            return prefixes + words
         }
         return (find(companies), find(titles))
     }

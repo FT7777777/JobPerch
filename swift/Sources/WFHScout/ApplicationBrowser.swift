@@ -878,6 +878,7 @@ struct ApplicationBrowserView: View {
     @State private var showDownloads = false
     @State private var showChecklist = false
     @State private var showNavigationHistory = false
+    @State private var navigationQuery = ""
     @State private var confirmReturnToJob = false
     @State private var confirmPageReset = false
     @State private var pendingPageReset: PageReset = .reload
@@ -1155,11 +1156,25 @@ struct ApplicationBrowserView: View {
                 .disabled(!session.canGoBack && !session.canGoForward)
                 .help("Back and forward page list")
                 .popover(isPresented: $showNavigationHistory) {
+                    let navigation = session.webView.backForwardList
+                    let previous = navigation.backList.reversed().filter {
+                        browserSessionPageMatches(navigationQuery, title: $0.title, address: $0.url)
+                    }
+                    let next = navigation.forwardList.filter {
+                        browserSessionPageMatches(navigationQuery, title: $0.title, address: $0.url)
+                    }
+                    let showsCurrent = browserSessionPageMatches(navigationQuery, title: session.pageTitle,
+                                                                 address: session.address)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("This window’s pages").font(.sTitle3.bold())
+                        TextField("Find by title or domain", text: $navigationQuery)
+                            .textFieldStyle(.roundedBorder)
                         ScrollView {
                             VStack(alignment: .leading, spacing: 8) {
-                                ForEach(Array(session.webView.backForwardList.backList.reversed().enumerated()), id: \.offset) { entry in
+                                if previous.isEmpty && next.isEmpty && !showsCurrent {
+                                    Text("No matching pages").foregroundStyle(.secondary)
+                                }
+                                ForEach(Array(previous.enumerated()), id: \.offset) { entry in
                                     Button {
                                         session.goToHistoryItem(entry.element)
                                         showNavigationHistory = false
@@ -1168,9 +1183,11 @@ struct ApplicationBrowserView: View {
                                             .lineLimit(1)
                                     }.buttonStyle(.plain)
                                 }
-                                Label(browserSessionPageTitle(session.pageTitle, address: session.address, fallback: "Current page"), systemImage: "circle.fill")
-                                    .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
-                                ForEach(Array(session.webView.backForwardList.forwardList.enumerated()), id: \.offset) { entry in
+                                if showsCurrent {
+                                    Label(browserSessionPageTitle(session.pageTitle, address: session.address, fallback: "Current page"), systemImage: "circle.fill")
+                                        .font(.sCallout.bold()).foregroundStyle(Color.accentColor).lineLimit(1)
+                                }
+                                ForEach(Array(next.enumerated()), id: \.offset) { entry in
                                     Button {
                                         session.goToHistoryItem(entry.element)
                                         showNavigationHistory = false
@@ -1582,6 +1599,7 @@ struct ApplicationBrowserView: View {
             if !editingAddress { addressText = url.absoluteString }
         }
         .onChange(of: showHistory) { _, shown in if !shown { historyQuery = "" } }
+        .onChange(of: showNavigationHistory) { _, shown in if !shown { navigationQuery = "" } }
         .onChange(of: showBookmarks) { _, shown in if !shown { bookmarkQuery = "" } }
     }
 }

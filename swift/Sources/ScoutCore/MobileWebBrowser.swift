@@ -182,6 +182,7 @@ struct MobileWebBrowser: View {
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var editingAddress = false
     @State private var showNavigationHistory = false
+    @State private var navigationQuery = ""
     @State private var address = ""
     @State private var addressError = ""
     @State private var pendingPageReset: PageReset?
@@ -327,10 +328,19 @@ struct MobileWebBrowser: View {
 
     private var navigationHistorySheet: some View {
         let navigation = session.web.backForwardList
-        let previous = Array(navigation.backList.reversed().filter { applicationBrowserURLAllowed($0.url) }.prefix(20))
-        let next = Array(navigation.forwardList.filter { applicationBrowserURLAllowed($0.url) }.prefix(20))
+        let previous = Array(navigation.backList.reversed().lazy.filter {
+            browserSessionPageMatches(navigationQuery, title: $0.title, address: $0.url)
+        }.prefix(20))
+        let next = Array(navigation.forwardList.lazy.filter {
+            browserSessionPageMatches(navigationQuery, title: $0.title, address: $0.url)
+        }.prefix(20))
+        let showsCurrent = browserSessionPageMatches(navigationQuery, title: navigation.currentItem?.title,
+                                                     address: session.current)
         return NavigationStack {
             List {
+                if previous.isEmpty && next.isEmpty && !showsCurrent {
+                    Text("No matching pages").foregroundStyle(.secondary)
+                }
                 if !previous.isEmpty {
                     Section("Back") {
                         ForEach(previous.indices, id: \.self) { index in
@@ -338,10 +348,12 @@ struct MobileWebBrowser: View {
                         }
                     }
                 }
-                Section("Current") {
-                    Label(browserSessionPageTitle(navigation.currentItem?.title, address: session.current,
-                                                  fallback: "Current page"), systemImage: "location.fill")
-                        .foregroundStyle(Color.accentColor)
+                if showsCurrent {
+                    Section("Current") {
+                        Label(browserSessionPageTitle(navigation.currentItem?.title, address: session.current,
+                                                      fallback: "Current page"), systemImage: "location.fill")
+                            .foregroundStyle(Color.accentColor)
+                    }
                 }
                 if !next.isEmpty {
                     Section("Forward") {
@@ -351,6 +363,7 @@ struct MobileWebBrowser: View {
                     }
                 }
             }
+            .searchable(text: $navigationQuery, prompt: "Find by title or domain")
             .navigationTitle("Pages in this tab")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -422,7 +435,9 @@ struct MobileWebBrowser: View {
             if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
         }
         .sheet(isPresented: $editingAddress) { addressSheet }
-        .sheet(isPresented: $showNavigationHistory) { navigationHistorySheet }
+        .sheet(isPresented: $showNavigationHistory, onDismiss: { navigationQuery = "" }) {
+            navigationHistorySheet
+        }
         .confirmationDialog(pendingPageReset?.title ?? "Reload the application page?",
                             isPresented: $confirmPageReset, titleVisibility: .visible) {
             if let pendingPageReset {

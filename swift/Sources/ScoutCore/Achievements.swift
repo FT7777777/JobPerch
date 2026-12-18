@@ -26,7 +26,7 @@ public enum Counter {
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
     public static let reported = "reported"
-    public static let searchSnapshots = "searchSnapshots", searchExports = "searchExports"
+    public static let searchSnapshots = "searchSnapshots", searchExports = "searchExports", comparisonExports = "comparisonExports"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
     public static let coverNotes = "coverNotes", thankYous = "thankYous", prepOpened = "prepOpened", applyModeRuns = "applyModeRuns"
@@ -525,6 +525,10 @@ private let allDefs: [Def] = {
                 names: ["Search Collector", "Organized Search", "Archive Regular"],
                 { "Save at least \($0) search snapshots and export at least \($0) sets of search results" },
                 { min($0.counters[Counter.searchSnapshots] ?? 0, $0.counters[Counter.searchExports] ?? 0) })
+    d += family("comparisonexport", "Your setup", "arrow.left.arrow.right", [1, 3, 5],
+                names: ["Change Log", "Search Historian", "Trend Tracker"],
+                { "Export \(plural($0, "saved-search comparison"))" },
+                { $0.counters[Counter.comparisonExports] ?? 0 })
     return d
 }()
 
@@ -600,6 +604,11 @@ public var achievementCount: Int { allDefs.count }
 extension AppState {
     /// Adds to a lifetime counter.
     public mutating func bump(_ key: String, by n: Int = 1) { if n != 0 { counters[key, default: 0] += n } }
+
+    public mutating func recordSearchExport(comparing: Bool) {
+        bump(Counter.searchExports)
+        if comparing { bump(Counter.comparisonExports) }
+    }
 }
 
 public extension Achievement {
