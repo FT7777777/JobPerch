@@ -52,6 +52,7 @@ public struct BoardJob: Sendable, Hashable {
     public var raw: Raw
     public var company: String
     public var source: String
+    public var retrievedAt: Date? = nil
 }
 
 /// Compile the catalog's field paths once per board, not once per posting.
@@ -205,10 +206,29 @@ func stateBoardSearchPlan(queries: [String], pages: [Int], states: [String]) -> 
     }
 }
 
+/// Upgrade old copies of these built-in catalog specs only when they match the
+/// documented original endpoints. Full feeds cover every category in one request.
+func fullFeedSource(_ spec: SourceSpec) -> SourceSpec {
+    var result = spec
+    if spec.name == "Remotive", spec.url == "https://remotive.com/api/remote-jobs?{q}", spec.rawQueries == true {
+        result.url = "https://remotive.com/api/remote-jobs"
+        result.queries = nil
+        result.rawQueries = nil
+        result.pages = nil
+    }
+    if spec.name == "We Work Remotely", spec.url == "https://weworkremotely.com/categories/{q}.rss", spec.kind == "rss" {
+        result.url = "https://weworkremotely.com/remote-jobs.rss"
+        result.queries = nil
+        result.pages = nil
+    }
+    return result
+}
+
 /// Free-text keyword endpoints can search the user's categories directly.
 /// Keep category/industry slugs on other boards intact. Match both source name
 /// and URL so a catalog override cannot send free text to a different endpoint.
-func sourceSearchQueries(_ spec: SourceSpec, _ sc: ScanContext) -> [String] {
+func sourceSearchQueries(_ input: SourceSpec, _ sc: ScanContext) -> [String] {
+    let spec = fullFeedSource(input)
     let fixed = spec.queries ?? [""]
     if fixed == ["@terms"] {
         return sc.boardTerms(spec.termsMax ?? 10, source: spec.name, local: spec.localOnly == true)
@@ -217,19 +237,15 @@ func sourceSearchQueries(_ spec: SourceSpec, _ sc: ScanContext) -> [String] {
         spec.url.hasPrefix("https://data.usajobs.gov/api/search?") && spec.url.contains("Keyword={q}")
     let isHimalayas = spec.name == "Himalayas" &&
         spec.url.hasPrefix("https://himalayas.app/jobs/api/search?") && spec.url.contains("q={q}")
-    let isRemotive = spec.name == "Remotive" &&
-        spec.url == "https://remotive.com/api/remote-jobs?{q}" && spec.rawQueries == true
-    guard isFederal || isHimalayas || isRemotive else { return fixed }
-    let terms = sc.boardTerms(spec.termsMax ?? 12, source: spec.name, local: true)
-    let expanded = isRemotive ? terms.map {
-        "search=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-    } : terms
+    guard isFederal || isHimalayas else { return fixed }
+    let expanded = sc.boardTerms(spec.termsMax ?? 12, source: spec.name, local: true)
     var seen = Set<String>()
     return (expanded + fixed).filter { seen.insert($0.lowercased()).inserted }
 }
 
 /// Reads one job board described by `spec`.
-public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, onIncomplete: (@Sendable (String) -> Void)? = nil) async throws -> [BoardJob] {
+public func readSource(_ input: SourceSpec, _ sc: ScanContext, _ st: Settings, onIncomplete: (@Sendable (String) -> Void)? = nil) async throws -> [BoardJob] {
+    let spec = fullFeedSource(input)
     let vals = settingsValues(st)
     for r in spec.requires ?? [] where (vals[r] ?? "").isEmpty { throw SkipError() }
     var queries = sourceSearchQueries(spec, sc)
@@ -267,7 +283,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
             let remaining = deadline.timeIntervalSinceNow
             if remaining <= 0 { budgetReached = true; break queryLoop }
             attemptedPages += 1
-            let response: (items: [J], complete: Bool)
+            let response: (items: [J], complete: Bool, retrievedAt: Date?)
             do {
                 // Bound each request by the remaining board budget. Completed pages survive
                 // a slow final request instead of losing the whole board to the outer timeout.
@@ -276,18 +292,29 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                     case "rss":
                         let report = parseRSSReport(try await Net.data(u, headers: headers.merging(["Accept": "application/rss+xml, text/xml"]) { a, _ in a }))
                         if !report.complete && report.items.isEmpty { throw ReplyError() }
-                        return report
+                        return (report.items, report.complete, nil)
                     case "post-json":
                         let body = try boardBody(spec.body ?? "{}", q: q, page: page, settings: requestSettings, days: days)
                         let obj = try JSONSerialization.jsonObject(with: body)
-                        return (try boardResponseItems(await Net.postJSON(u, body: obj, headers: headers), items: spec.items ?? ""), true)
+                        return (try boardResponseItems(await Net.postJSON(u, body: obj, headers: headers), items: spec.items ?? ""), true, nil)
                     default:
+                        if spec.name == "Remotive", u == "https://remotive.com/api/remote-jobs" {
+                            // Provider recommends at most four requests/day. Preserve
+                            // actual retrieval time and never persist malformed data.
+                            let (data, date) = try await Net.validatedCachedData(u, headers: headers, ttl: 6 * 3600) { data in
+                                guard let json = J(data: data),
+                                      (try? boardResponseItems(json, items: spec.items ?? "")) != nil else { return false }
+                                return true
+                            }
+                            guard let json = J(data: data) else { throw ReplyError() }
+                            return (try boardResponseItems(json, items: spec.items ?? ""), true, date)
+                        }
                         if URL(string: u)?.host == "jobseveryhour.com" {
                             let data = try await Net.cachedData(u, ttl: 3600)
                             guard let json = J(data: data) else { throw ReplyError() }
-                            return (try boardResponseItems(json, items: spec.items ?? ""), true)
+                            return (try boardResponseItems(json, items: spec.items ?? ""), true, nil)
                         }
-                        return (try boardResponseItems(await Net.json(u, headers: headers), items: spec.items ?? ""), true)
+                        return (try boardResponseItems(await Net.json(u, headers: headers), items: spec.items ?? ""), true, nil)
                     }
                 }
             } catch {
@@ -351,7 +378,7 @@ public func readSource(_ spec: SourceSpec, _ sc: ScanContext, _ st: Settings, on
                 r.location = loc; r.remote = remote || fields.value(item, "remote").bool; r.desc = desc
                 r.posted = parseAnyTime(str(fields.value(item, "posted")))
                 r.url = link; r.pay = pay
-                let candidate = BoardJob(raw: r, company: company, source: spec.name)
+                let candidate = BoardJob(raw: r, company: company, source: spec.name, retrievedAt: response.retrievedAt)
                 // Some boards reuse an ID across state-specific results. Only
                 // coalesce copies whose location and work arrangement agree.
                 let duplicate = (seen[key] ?? []).first { index in
@@ -598,7 +625,7 @@ public let jobBoardHosts: Set<String> = [
     "workingnomads.com", "arbeitnow.com", "adzuna.com", "jooble.org", "indeed.com", "linkedin.com", "ziprecruiter.com",
     "glassdoor.com", "simplyhired.com", "monster.com", "careerbuilder.com", "flexjobs.com", "dice.com", "snagajob.com",
     "talent.com", "lensa.com", "jobgether.com", "remote.co", "dynamitejobs.com", "nodesk.co", "jobspresso.co", "justremote.co",
-    "wellfound.com", "builtin.com", "jobleads.com", "jobright.ai", "learn4good.com", "virtualvocations.com",
+    "jobs.aapc.com", "jobs.acm.org", "jobs.shrm.org", "wellfound.com", "builtin.com", "jobleads.com", "jobright.ai", "learn4good.com", "virtualvocations.com",
 ]
 
 public func isJobBoard(_ link: String) -> Bool {

@@ -24,7 +24,7 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
-**Search presets:** 67 occupational job types and 62 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
+**Search presets:** 67 occupational job types and 112 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates corner hits.
 
 **Latest refinements:** Mac updates save and back up core data before replacement, wait until searches and applications are closed, protect against downgrades, and reopen the installed app after the old process exits. The data directory, browser storage, archives and preferences are unchanged. Browser back/forward and history recovery are updated across all three platforms.
 
@@ -47,6 +47,8 @@ JobPerch’s default evergreen accent adapts to light and dark appearance on Mac
 **iPhone and iPad** — Open [JobPerch.xcodeproj](mobile/JobPerch.xcodeproj) in Xcode 16 or later and select an iOS simulator. Physical devices require signing. TestFlight and App Store distribution are pending.
 
 ## Search and filter
+
+Remotive and We Work Remotely use their full public listings feeds rather than narrow role-specific requests. Remotive's delayed public feed is cached for up to six hours on-device; its original retrieval timestamp is retained. Coverage depends on provider availability, eligibility, credentials and filters—no app can search every job or employer.
 
 All sidebar destinations use compact inline headings on Mac, iPhone and iPad; the iPad subtitle sits beside its title. In Jobs, filter current results directly beside the network search controls; choose the suggestion menu or press Command-F to focus the field. Keyword relevance sorting prioritizes matching titles and employers.
 
@@ -73,7 +75,7 @@ These instructions describe the source on the main branch. Changes can appear he
 | `seen:24h` | Jobs that JobPerch first found in the last 24 hours, even if they lack a posted date |
 | `is:retained` or `-is:retained` | Show or hide listings carried over because a source search didn’t finish |
 
-**More Job Sites** brings quick topics and browser searches together. Choose a topic or type your own, then pick a site such as LinkedIn, Indeed or Glassdoor. Open it from the sidebar on any platform. On iPhone, tap the sidebar button at the bottom. These web searches open separately from the automatic scan. Some sites use Google results or ignore date filters.
+**More Job Sites** brings quick topics and browser searches together. Choose a topic or type your own, then pick a site such as LinkedIn, Indeed or Glassdoor. Open it from the sidebar on any platform. On iPhone, tap the sidebar button at the bottom. These web searches open separately from the automatic scan. Filter sites by name or purpose, including employer career-page platforms; opening more than ten searches at once requires confirmation on Mac. Some sites use Google results or ignore date filters.
 
 ## Save a search or follow new jobs
 
@@ -83,7 +85,7 @@ These instructions describe the source on the main branch. Changes can appear he
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.
 
-Saved-search comparisons also identify changes in education, state eligibility, experience, schedule, equipment, benefits, requirements and skills without counting reordered labels as changes.
+Saved searches can sort by unique employer count. Search to Shortlist badges recognize completed scans and saved snapshots. Saved-search comparisons also identify changes in education, state eligibility, experience, schedule, equipment, benefits, requirements and skills without counting reordered labels as changes.
 
 **Recently opened** lists up to five saved searches for quick access. Choose **Recently opened only**, **Name A–Z**, **Smallest first**, or **Recently opened first** from View; pinned searches still come first. Choose **View → Clear recently opened** to remove those shortcuts without deleting saved searches. You can also **Pin this search** right from a saved search’s detail view.
 

@@ -2059,9 +2059,7 @@ private struct MoreJobSites: View {
     var body: some View {
         let settings = model.state.settings
         let topic = keywords.trimmingCharacters(in: .whitespacesAndNewlines)
-        let sites = availableSites(settings.workModes).filter {
-            filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) || $0.note.localizedCaseInsensitiveContains(filter)
-        }
+        let sites = availableSites(settings.workModes, matching: filter)
         List {
             Section {
                 TextField("Job keywords", text: $keywords).textInputAutocapitalization(.never)

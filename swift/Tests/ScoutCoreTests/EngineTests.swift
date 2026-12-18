@@ -430,6 +430,23 @@ final class EngineTests: XCTestCase {
                        [bookmarks[2].url, bookmarks[1].url, bookmarks[0].url])
     }
 
+    func testValidatedFeedCacheKeepsOriginalTimestamp() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let former = Net.cacheDir
+        Net.cacheDir = root
+        defer { Net.cacheDir = former; try? FileManager.default.removeItem(at: root) }
+        let url = "https://example.invalid/full-feed"
+        let file = root.appendingPathComponent(Net.cacheDigest(url))
+        let bytes = Data("valid feed".utf8)
+        try bytes.write(to: file)
+        let old = Date().addingTimeInterval(-3600)
+        try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: file.path)
+        let (loaded, retrieved) = try await Net.validatedCachedData(url, headers: [:], ttl: 21600) { $0 == bytes }
+        XCTAssertEqual(loaded, bytes)
+        XCTAssertEqual(retrieved.timeIntervalSince1970, old.timeIntervalSince1970, accuracy: 1)
+    }
+
     func testCacheDigestPreservesExistingFileNames() {
         XCTAssertEqual(Net.cacheDigest(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
         XCTAssertEqual(Net.cacheDigest("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d")
@@ -583,7 +600,17 @@ final class EngineTests: XCTestCase {
             XCTAssertTrue(queries.contains("data entry"))
         }
         let remotive = try XCTUnwrap(boards.first { $0.name == "Remotive" })
-        XCTAssertTrue(sourceSearchQueries(remotive, sc).contains("search=C%2B%2B%20support"))
+        XCTAssertEqual(sourceSearchQueries(remotive, sc), [""])
+        XCTAssertEqual(remotive.url, "https://remotive.com/api/remote-jobs")
+        var old = remotive
+        old.url = "https://remotive.com/api/remote-jobs?{q}"
+        old.rawQueries = true
+        old.queries = ["category=customer-support"]
+        XCTAssertEqual(fullFeedSource(old).url, remotive.url)
+        XCTAssertEqual(sourceSearchQueries(old, sc), [""])
+        let wwr = try XCTUnwrap(boards.first { $0.name == "We Work Remotely" })
+        XCTAssertEqual(wwr.url, "https://weworkremotely.com/remote-jobs.rss")
+        XCTAssertEqual(sourceSearchQueries(wwr, sc), [""])
         let jobicy = try XCTUnwrap(boards.first { $0.name == "Jobicy" })
         XCTAssertEqual(sourceSearchQueries(jobicy, sc), jobicy.queries ?? [""])
     }

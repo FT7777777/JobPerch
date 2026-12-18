@@ -1,18 +1,7 @@
 [
  {
   "name": "Remotive",
-  "url": "https://remotive.com/api/remote-jobs?{q}",
-  "queries": [
-   "category=customer-support",
-   "search=data%20entry",
-   "search=claims",
-   "search=medical%20billing",
-   "search=administrative",
-   "search=customer%20service",
-   "search=call%20center",
-   "category=all-others"
-  ],
-  "rawQueries": true,
+  "url": "https://remotive.com/api/remote-jobs",
   "items": "jobs",
   "fields": {
    "id": "id",
@@ -130,13 +119,7 @@
  {
   "name": "We Work Remotely",
   "kind": "rss",
-  "url": "https://weworkremotely.com/categories/{q}.rss",
-  "queries": [
-   "remote-customer-support-jobs",
-   "remote-sales-and-marketing-jobs",
-   "all-other-remote-jobs",
-   "remote-management-and-finance-jobs"
-  ],
+  "url": "https://weworkremotely.com/remote-jobs.rss",
   "companyFromTitle": true,
   "fields": {
    "id": "guid",
@@ -219,7 +202,8 @@
   }
  },
  {
-  "name": "Adzuna", "remoteQueryOnly": true,
+  "name": "Adzuna",
+  "remoteQueryOnly": true,
   "url": "https://api.adzuna.com/v1/api/jobs/us/search/1?app_id={setting:adzunaId}&app_key={setting:adzunaKey}&results_per_page=50&max_days_old={days}&what={q}&content-type=application/json",
   "queries": [
    "@terms"
@@ -246,7 +230,8 @@
   }
  },
  {
-  "name": "Jooble", "remoteQueryOnly": true,
+  "name": "Jooble",
+  "remoteQueryOnly": true,
   "kind": "post-json",
   "url": "https://jooble.org/api/{setting:joobleKey}",
   "body": "{\"keywords\": \"{q}\", \"location\": \"United States\", \"page\": \"1\"}",
@@ -504,6 +489,65 @@
    "url": "url"
   }
  },
-  {"name":"Adzuna (local)","url":"https://api.adzuna.com/v1/api/jobs/us/search/{page}?app_id={setting:adzunaId}&app_key={setting:adzunaKey}&results_per_page=50&max_days_old={days}&what={q}&content-type=application/json&where={state}","queries":["@terms"],"termsMax":8,"requires":["adzunaId","adzunaKey"],"items":"results","remote":false,"ignorePayIf":"salary_is_predicted","fields":{"id":"id","title":"title","company":"company.display_name","location":"location.display_name","desc":"description","posted":"created","url":"redirect_url","payMin":"salary_min","payMax":"salary_max"},"pages":[1,2],"localOnly":true},
-  {"name":"Jooble (local)","kind":"post-json","url":"https://jooble.org/api/{setting:joobleKey}","body":"{\"keywords\": \"{q}\", \"location\": \"{state}\", \"page\": \"{page}\"}","queries":["@terms"],"termsMax":8,"requires":["joobleKey"],"items":"jobs","remote":false,"fields":{"id":"id","title":"title","company":"company","location":"location","desc":"snippet","posted":"updated","url":"link","pay":"salary"},"pages":[1,2],"localOnly":true}
+ {
+  "name": "Adzuna (local)",
+  "url": "https://api.adzuna.com/v1/api/jobs/us/search/{page}?app_id={setting:adzunaId}&app_key={setting:adzunaKey}&results_per_page=50&max_days_old={days}&what={q}&content-type=application/json&where={state}",
+  "queries": [
+   "@terms"
+  ],
+  "termsMax": 8,
+  "requires": [
+   "adzunaId",
+   "adzunaKey"
+  ],
+  "items": "results",
+  "remote": false,
+  "ignorePayIf": "salary_is_predicted",
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "company": "company.display_name",
+   "location": "location.display_name",
+   "desc": "description",
+   "posted": "created",
+   "url": "redirect_url",
+   "payMin": "salary_min",
+   "payMax": "salary_max"
+  },
+  "pages": [
+   1,
+   2
+  ],
+  "localOnly": true
+ },
+ {
+  "name": "Jooble (local)",
+  "kind": "post-json",
+  "url": "https://jooble.org/api/{setting:joobleKey}",
+  "body": "{\"keywords\": \"{q}\", \"location\": \"{state}\", \"page\": \"{page}\"}",
+  "queries": [
+   "@terms"
+  ],
+  "termsMax": 8,
+  "requires": [
+   "joobleKey"
+  ],
+  "items": "jobs",
+  "remote": false,
+  "fields": {
+   "id": "id",
+   "title": "title",
+   "company": "company",
+   "location": "location",
+   "desc": "snippet",
+   "posted": "updated",
+   "url": "link",
+   "pay": "salary"
+  },
+  "pages": [
+   1,
+   2
+  ],
+  "localOnly": true
+ }
 ]

@@ -152,5 +152,47 @@
     "ats": "Greenhouse",
     "url": "https://boards.greenhouse.io/withcoverage",
     "atsUrl": "https://boards.greenhouse.io/withcoverage"
+  },
+  {
+    "name": "Transportation Insight",
+    "group": "Travel & Transportation",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/transportationinsight",
+    "atsUrl": "https://boards.greenhouse.io/transportationinsight"
+  },
+  {
+    "name": "Sidecar Health",
+    "group": "Insurance",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/sidecarhealth",
+    "atsUrl": "https://boards.greenhouse.io/sidecarhealth"
+  },
+  {
+    "name": "Ernesta",
+    "group": "Retail & Corporate",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/ernesta",
+    "atsUrl": "https://boards.greenhouse.io/ernesta"
+  },
+  {
+    "name": "AdeptID",
+    "group": "Healthcare",
+    "ats": "Lever",
+    "url": "https://jobs.lever.co/adeptid",
+    "atsUrl": "https://jobs.lever.co/adeptid"
+  },
+  {
+    "name": "Temporal Technologies",
+    "group": "Technology",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/temporaltechnologies",
+    "atsUrl": "https://boards.greenhouse.io/temporaltechnologies"
+  },
+  {
+    "name": "LaunchDarkly",
+    "group": "Technology",
+    "ats": "Greenhouse",
+    "url": "https://boards.greenhouse.io/launchdarkly",
+    "atsUrl": "https://boards.greenhouse.io/launchdarkly"
   }
 ]

@@ -407,11 +407,12 @@ public final class Scanner: @unchecked Sendable {
         }
         for (it, (j0, why)) in zip(items, judged) {
             if Task.isCancelled { return }
-            guard let j = j0 else {
+            guard var j = j0 else {
                 if let group = scanRejectionGroup(why) { rejectionBatch[group, default: 0] += 1 }
                 noteLeftOut(it.raw, it.company, spec.name, why)
                 continue
             }
+            j.lastRetrieved = it.retrievedAt
             keep.append(j)
         }
         // Verify newer matching postings first so a cancelled or slow search
@@ -516,7 +517,7 @@ public final class Scanner: @unchecked Sendable {
                 state.firstListed[key] = first
                 j.listedSince = first
                 rate(&j, direct: priorities[position].direct, weights: st)   // Only score eligible, unique listings once age is known.
-                j.lastRetrieved = started
+                j.lastRetrieved = min(j.lastRetrieved ?? started, started)
                 final.append(j)
             }
             // Forget jobs that haven't been listed for a long while.

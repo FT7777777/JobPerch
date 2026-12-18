@@ -165,13 +165,17 @@ public struct SnapshotComparisonCounts: Equatable, Sendable {
 struct ArchiveSnapshotStats: Equatable, Sendable {
     let total: Int
     let new: Int
+    let employers: Int
     init(_ snapshot: SavedSearchSnapshot) {
-        var seen = Set<String>(), fresh = 0
+        var seen = Set<String>(), companies = Set<String>(), fresh = 0
         for job in snapshot.jobs where seen.insert(job.id).inserted {
             if job.isNew { fresh += 1 }
+            let employer = job.company.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            if !employer.isEmpty { companies.insert(employer) }
         }
         total = seen.count
         new = fresh
+        employers = companies.count
     }
 }
 
@@ -645,12 +649,13 @@ enum ArchiveSnapshotOrder: String, CaseIterable {
     case newest = "Newest first", oldest = "Oldest first", largest = "Largest first"
     case smallest = "Smallest first", name = "Name A–Z", recent = "Recently opened first"
     case newJobs = "Most new when saved"
+    case employers = "Most employers"
 
     func ordered(_ snapshots: [SavedSearchSnapshot], pinned: Set<UUID>, recent: [UUID] = [],
                  stats: [UUID: ArchiveSnapshotStats] = [:]) -> [SavedSearchSnapshot] {
         let positions = Dictionary(recent.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
         var counts = stats
-        if self == .newJobs || self == .largest || self == .smallest {
+        if self == .newJobs || self == .largest || self == .smallest || self == .employers {
             for snapshot in snapshots where counts[snapshot.id] == nil { counts[snapshot.id] = ArchiveSnapshotStats(snapshot) }
         }
         return snapshots.sorted { a, b in
@@ -658,6 +663,7 @@ enum ArchiveSnapshotOrder: String, CaseIterable {
             if self == .newJobs, let first = counts[a.id]?.new, let second = counts[b.id]?.new, first != second {
                 return first > second
             }
+            if self == .employers, let first = counts[a.id]?.employers, let second = counts[b.id]?.employers, first != second { return first > second }
             if self == .recent {
                 let first = positions[a.id] ?? Int.max, second = positions[b.id] ?? Int.max
                 if first != second { return first < second }
@@ -864,6 +870,7 @@ private struct SavedSearchArchiveView: View {
                             }
                             let stats = snapshotStats[snapshot.id]
                             Text("\(stats?.total ?? snapshot.jobs.count) jobs · \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                            if let stats, stats.employers > 0 { Text("\(stats.employers) employers").font(.caption).foregroundStyle(.secondary) }
                             if let stats, stats.new > 0 {
                                 Label("\(stats.new) new when saved", systemImage: "sparkles")
                                     .font(.caption).foregroundStyle(.secondary)

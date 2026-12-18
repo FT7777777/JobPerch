@@ -2,6 +2,25 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testArchiveEmployerCountsAndBalancedSearchBadges() {
+        let first = Job(id: "a", title: "Agent", company: "Café")
+        let duplicateEmployer = Job(id: "b", title: "Clerk", company: " CAFE ")
+        let other = Job(id: "c", title: "Clerk", company: "Other")
+        let narrow = SavedSearchSnapshot(name: "One", jobs: [first, duplicateEmployer, first])
+        let broad = SavedSearchSnapshot(name: "Two", jobs: [first, other])
+        XCTAssertEqual(ArchiveSnapshotStats(narrow).employers, 1)
+        XCTAssertEqual(ArchiveSnapshotStats(broad).employers, 2)
+        XCTAssertEqual(ArchiveSnapshotOrder.employers.ordered([narrow, broad], pinned: []).map(\.id), [broad.id, narrow.id])
+        XCTAssertEqual(ArchiveSnapshotOrder.employers.ordered([narrow, broad], pinned: [narrow.id]).map(\.id), [narrow.id, broad.id])
+        var state = AppState()
+        state.searches = 1
+        _ = achievements(&state)
+        XCTAssertNil(state.unlocked["searchshortlist-1"])
+        state.bump(Counter.searchSnapshots)
+        _ = achievements(&state)
+        XCTAssertNotNil(state.unlocked["searchshortlist-1"])
+    }
+
     func testKeywordRelevanceRanksTitlesAndEmployers() async throws {
         let exact = Job(id: "exact", title: "Support", company: "Acme")
         let prefix = Job(id: "prefix", title: "Support Specialist", company: "Acme")

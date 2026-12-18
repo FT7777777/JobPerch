@@ -113,6 +113,25 @@ public enum Net {
         return d
     }
 
+    /// Cache a public feed only after checking its response structure. Preserve
+    /// its actual data-fetch time so cached feeds never pretend to be newly retrieved.
+    static func validatedCachedData(_ url: String, headers: [String: String], ttl: TimeInterval,
+                                    validate: @Sendable (Data) -> Bool) async throws -> (Data, Date) {
+        try Task.checkCancellation()
+        let file = cacheFile(url)
+        let now = Date()
+        if let file, let modified = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+           modified <= now, now.timeIntervalSince(modified) < ttl,
+           let bytes = try? Data(contentsOf: file), validate(bytes) {
+            return (bytes, modified)
+        }
+        let bytes = try await data(url, headers: headers)
+        guard validate(bytes) else { throw ReplyError() }
+        let fetched = Date()
+        if let file { try? bytes.write(to: file, options: .atomic) }
+        return (bytes, fetched)
+    }
+
     public static func cachedJSON(_ url: String, headers: [String: String] = [:]) async throws -> J {
         let d = try await cachedData(url, headers: headers)
         guard let j = J(data: d) else { throw ReplyError() }

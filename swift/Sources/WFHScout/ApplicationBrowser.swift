@@ -734,6 +734,12 @@ final class ApplicationWebSession: NSObject, ObservableObject, WKNavigationDeleg
         guard !closed else { decisionHandler(.cancel); return }
         if response.isForMainFrame {
             guard let url = response.response.url, permitsPopupNavigation(url) else {
+                failedAddress = browserRecoveryAddress(reported: nil, requested: requestedAddress, current: address)
+                requestedAddress = nil
+                currentNavigation = nil
+                pageFailure = true
+                loading = false
+                failureCode = "Unsupported response"
                 message = "An unsupported application destination was blocked."
                 decisionHandler(.cancel)
                 return

@@ -41,8 +41,13 @@ public extension JobSite {
     }
 }
 
-public func availableSites(_ modes: Set<WorkMode>) -> [JobSite] {
-    jobSites.filter { modes.contains(.remote) || !$0.remoteOnly }
+public func availableSites(_ modes: Set<WorkMode>, matching query: String = "") -> [JobSite] {
+    let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+    return jobSites.filter { site in
+        guard modes.contains(.remote) || !site.remoteOnly else { return false }
+        let text = site.name + " " + site.note
+        return terms.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
 }
 
 public let jobSites: [JobSite] = [
@@ -125,5 +130,16 @@ public let jobSites: [JobSite] = [
     JobSite(name: "iHire", icon: "briefcase.circle", color: .indigo, note: "Industry-specific job boards") { q, d in siteSearchURL("ihire.com", q, d) },
     JobSite(name: "National Labor Exchange", icon: "building.columns", color: .blue, note: "Employer and public workforce listings") { q, d in siteSearchURL("usnlx.com", q, d) },
     JobSite(name: "CareerOneStop", icon: "globe", color: .mint, note: "Public workforce resources") { q, d in siteSearchURL("careeronestop.org", q, d) },
+    JobSite(name: "AAPC Healthcare Careers", icon: "cross.case", color: .green, note: "Medical coding & billing · web search") { q, d in siteSearchURL("jobs.aapc.com", q, d) },
+    JobSite(name: "ACM Career Center", icon: "desktopcomputer", color: .blue, note: "Computing & technology · web search") { q, d in siteSearchURL("jobs.acm.org", q, d) },
+    JobSite(name: "SHRM HR Jobs", icon: "person.2", color: .indigo, note: "Human resources & recruiting · web search") { q, d in siteSearchURL("jobs.shrm.org", q, d) },
+    JobSite(name: "Greenhouse career pages", icon: "building.2", color: .green, note: "Employer career pages · web search") { q, d in siteSearchURL("job-boards.greenhouse.io", q, d) },
+    JobSite(name: "Lever career pages", icon: "building.2", color: .teal, note: "Employer career pages · web search") { q, d in siteSearchURL("jobs.lever.co", q, d) },
+    JobSite(name: "Ashby career pages", icon: "building.2", color: .indigo, note: "Employer career pages · web search") { q, d in siteSearchURL("jobs.ashbyhq.com", q, d) },
+    JobSite(name: "Workday career pages", icon: "building.2", color: .orange, note: "Employer career pages · web search") { q, d in siteSearchURL("myworkdayjobs.com", q, d) },
+    JobSite(name: "SmartRecruiters career pages", icon: "building.2", color: .blue, note: "Employer career pages · web search") { q, d in siteSearchURL("jobs.smartrecruiters.com", q, d) },
+    JobSite(name: "iCIMS career pages", icon: "building.2", color: .cyan, note: "Employer career pages · web search") { q, d in siteSearchURL("icims.com/jobs", q, d) },
+    JobSite(name: "BambooHR career pages", icon: "building.2", color: .mint, note: "Employer career pages · web search") { q, d in siteSearchURL("bamboohr.com/careers", q, d) },
+    JobSite(name: "Workable career pages", icon: "building.2", color: .purple, note: "Employer career pages · web search") { q, d in siteSearchURL("apply.workable.com", q, d) },
 
 ]

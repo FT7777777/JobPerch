@@ -17,7 +17,7 @@ final class FilterTests: XCTestCase {
     }
 
     func testGroupedPresetsPreserveUnrelatedSettings() {
-        XCTAssertEqual(JobSearchPreset.allCases.count, 62)
+        XCTAssertEqual(JobSearchPreset.allCases.count, 112)
         XCTAssertEqual(Set(JobSearchPreset.allCases.map(\.group)), Set(JobSearchPreset.groups))
         var settings = Settings()
         settings.setSearchStates(["GA", "TX"])
@@ -38,6 +38,17 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(settings.days, 90)
         XCTAssertEqual(settings.searchStates, ["GA", "TX"])
         XCTAssertEqual(settings.extraKeywords, ["custom role"])
+        for preset in JobSearchPreset.allCases where ["Business & professional", "Technology & creative", "Health & science", "Field & service occupations"].contains(preset.group) {
+            var next = settings
+            next.filterCategories = [Cat.service]
+            preset.apply(to: &next)
+            XCTAssertEqual(next.categories.count, 1)
+            XCTAssertTrue(Set(Categories.all).isSuperset(of: next.categories))
+            XCTAssertTrue(next.filterCategories.isEmpty)
+            XCTAssertEqual(next.searchStates, settings.searchStates)
+            XCTAssertEqual(next.workModes, settings.workModes)
+            XCTAssertEqual(next.extraKeywords, settings.extraKeywords)
+        }
     }
 
     func testLogoCornerDetection() {

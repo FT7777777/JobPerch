@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.159 — Dec 18, 2026
+- Add 50 occupation-specific presets for a total of 112, grouped into professional, creative/technology, health/science and field/service menus. Preserve states, arrangements, custom keywords and safety filters. Remote only clears the special no-in-person requirement; Any benefits clears the equipment requirement.
+- Broaden automatic Remotive and We Work Remotely coverage to their documented all-listings endpoints instead of narrow queries. Upgrade older catalog specifications at runtime. Cache validated Remotive responses for six hours on-device with actual retrieval timestamps. Coverage depends on available listings, credentials, supported feeds and employer systems.
+- Add six published employer career boards to the built-in seed list without re-adding removed companies. Add eleven browser-only search routes via specialist boards and employer platforms. Filter sites by name or purpose; Mac confirms large batches of browser searches.
+- Saved-search archives show distinct employer counts and offer Most employers sorting, preserving pinned searches and deduplicating stored job IDs. Add three Search to Shortlist badge tiers.
+- Improve safe recovery and browser failure feedback for unsupported main-frame responses. Mobile keeps external fallback; Mac continues supporting downloads.
+
 ## 2.5.158 — Dec 18, 2026
 - Use a single compact title row for every Mac sidebar destination, with a smaller icon and inline subtitle. Move result search into the Jobs control panel; retain query suggestions, clearing and Command-F. Keep iPhone and iPad section titles compact and align the iPad subtitle beside the title rather than below it. Wrap controls at narrow widths; move Expand/Collapse all into the existing actions row and reduce panel spacing.
 - Expand to 67 job types and 62 grouped search presets. Add medical records/coding, underwriting, travel planning, document control, grants/research and digital accessibility; add focused presets for the new types plus recruiting, dispatch, education, customer success, e-commerce and cybersecurity.

@@ -4,9 +4,12 @@ import ScoutCore
 /// Opens job sites JobPerch can't read, already searched for your keywords.
 struct JobSitesView: View {
     @Environment(AppModel.self) private var model
+    @State private var siteFilter = ""
+    @State private var confirmedURLs: [String] = []
+    @State private var confirmMany = false
     var body: some View {
         let s = model.settings
-        let sites = availableSites(s.workModes)
+        let sites = availableSites(s.workModes, matching: siteFilter)
         let q = s.siteKeywords.trimmingCharacters(in: .whitespaces)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -23,11 +26,15 @@ struct JobSitesView: View {
                         }.frame(width: 190)
                     }
                     QuickTopicsEditor()
-                    HStack(spacing: 10) {
-                        Button { openAll(q, s.siteDays, count: sites.count) } label: { Label("“\(q.isEmpty ? "jobs" : q)” on all sites", systemImage: "rectangle.stack.badge.plus") }
-                            .controlSize(.large)
-                        Button { openAll(q, s.siteDays, count: 5) } label: { Label("Top 5 only", systemImage: "5.circle") }
-                            .controlSize(.large)
+                    HStack(spacing: 8) {
+                        TextField("Find a job site", text: $siteFilter).textFieldStyle(.roundedBorder)
+                        Text("\(sites.count) sites").font(.sCaption).foregroundStyle(.secondary)
+                        Button { openSelected(sites, q, s.siteDays) } label: {
+                            Label("Open \(sites.count)", systemImage: "rectangle.stack.badge.plus")
+                        }.disabled(sites.isEmpty)
+                        Button { openSelected(Array(sites.prefix(5)), q, s.siteDays) } label: {
+                            Label("Top 5", systemImage: "5.circle")
+                        }.disabled(sites.isEmpty)
                     }
                 }
                 .padding(16).glassCard()
@@ -80,16 +87,30 @@ struct JobSitesView: View {
                 Text("Tip: jobs you find on these sites can be tracked too — add the company under Add Companies and JobPerch will check it on every search.")
                     .font(.sCaption).foregroundStyle(.secondary)
             }
-            .padding(20)
+            .padding(16)
         }
+        .confirmationDialog("Open \(confirmedURLs.count) browser searches?", isPresented: $confirmMany, titleVisibility: .visible) {
+            Button("Open searches") { launch(confirmedURLs); confirmedURLs = [] }
+            Button("Cancel", role: .cancel) { confirmedURLs = [] }
+        } message: { Text("This may open many browser windows or tabs. Use Top 5 if you prefer a smaller batch.") }
     }
 
     private func open(_ site: JobSite, _ q: String, _ days: Int) {
         model.open(site.searchURL(q, days, model.settings.workModes, state: model.settings.searchStateName, states: model.settings.searchStateNames))
         model.tally(Counter.sitesOpened)
     }
-    private func openAll(_ q: String, _ days: Int, count: Int) {
-        JobSitesView.openSites(model, q, days, count: count)
+    private func openSelected(_ sites: [JobSite], _ q: String, _ days: Int) {
+        let s = model.settings
+        let urls = sites.map { $0.searchURL(q, days, s.workModes, state: s.searchStateName, states: s.searchStateNames) }
+        if urls.count > 10 { confirmedURLs = urls; confirmMany = true }
+        else { launch(urls) }
+    }
+
+    private func launch(_ urls: [String]) {
+        for url in urls { model.open(url) }
+        model.store.write { _, state, _ in state.bump(Counter.sitesOpened, by: urls.count) }
+        model.store.persistSoon()
+        model.reload()
     }
 
     /// Opens several sites at once (also used by the Jobs toolbar button).

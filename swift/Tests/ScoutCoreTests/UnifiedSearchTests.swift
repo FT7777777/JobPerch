@@ -59,6 +59,15 @@ final class UnifiedSearchTests: XCTestCase {
         XCTAssertTrue(link.contains("Georgia") && link.contains("Ohio") && link.contains("qdr:w"))
     }
 
+    func testSharedSiteSearchFindsMultipleTermsAndEmployerPlatforms() {
+        let all = availableSites([.office], matching: "career pages employer")
+        XCTAssertTrue(all.contains { $0.name == "Greenhouse career pages" })
+        XCTAssertTrue(all.contains { $0.name == "Workday career pages" })
+        XCTAssertTrue(availableSites([.remote], matching: "medical coding").contains { $0.name == "AAPC Healthcare Careers" })
+        XCTAssertTrue(availableSites([.office], matching: "remote-only").isEmpty)
+        XCTAssertTrue(isJobBoard("https://jobs.aapc.com/jobs/1"))
+    }
+
     func testSiteGoalSurvivesCounterChange() {
         var state = AppState()
         state.bump(Counter.sitesOpened)

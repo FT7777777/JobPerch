@@ -191,7 +191,12 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         guard response.isForMainFrame else { decisionHandler(.allow); return }
         guard let url = response.response.url, applicationBrowserURLAllowed(url), response.canShowMIMEType else {
-            failure = "This page or file cannot be displayed here. Try Safari."
+            failedAddress = browserRecoveryAddress(reported: response.response.url, requested: requestedAddress, current: current)
+            requestedAddress = nil
+            currentNavigation = nil
+            busy = false
+            failureCode = "Unsupported response"
+            failure = "This page or file cannot be displayed here. Open it in your external browser."
             decisionHandler(.cancel)
             return
         }

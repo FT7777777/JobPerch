@@ -321,6 +321,10 @@ public enum JobTypePreset: String, CaseIterable, Identifiable, Sendable {
 public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
     case callCenter, phoneSupport, chatEmail, customerService, dataEntry, healthcareAdmin, technology, finance, localJobs, allOccupations
     case medicalRecords, underwriting, travelPlanning, documentControl, grantsResearch, accessibility, hrRecruiting, logisticsDispatch, education, customerSuccess, ecommerce, cybersecurity
+    case accountingPayroll, bankingFraud, insuranceClaims, salesAccounts, marketingSocial, projectOperations, legalCompliance, propertyRealEstate, marketResearch, governmentPublic, nonprofitCommunity, libraryArchives
+    case techSupport, softwareEngineering, analyticsBI, softwareQA, productDesign, aiTraining, creativeDesign, writingEditing, translationLanguages, technicalDocs, mediaProduction, gamingEsports, telecomNetwork
+    case clinicalCare, caregiving, labResearch, dentalCare, veterinaryCare, pharmacy, personalWellness, childcareYouth
+    case retailStores, foodCulinary, warehouseFulfillment, manufacturingProduction, constructionTrades, facilitiesMaintenance, securityProtection, deliveryDriving, hotelEvents, automotiveService, emergencyPublicSafety, agricultureOutdoor, utilitiesEnergy, environmentSustainability, architectureDrafting, aviationAirport, sportsRecreation
     case fresh, threeDays, balanced, twoWeeks, broad, ninetyDays, anyDate, datedOnly, gentle
     case remote, fullyRemote, hybrid, office, remoteHybrid, allModes
     case fullTime, partTime, contract, temporary, anyEmployment, entryLevel, allExperience
@@ -328,10 +332,15 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
     case weekday, dayShift, flexible, evening, weekends, anySchedule
     case companySites, jobBoards, allSources
     public var id: String { rawValue }
-    public static let groups = ["Occupations","Recency & speed","Work arrangement","Employment","Pay & benefits","Schedule","Sources"]
+    public static let groups = ["Occupations","Business & professional","Technology & creative","Health & science","Field & service occupations","Recency & speed","Work arrangement","Employment","Pay & benefits","Schedule","Sources"]
+    private static let occupationGroups: Set<String> = ["Occupations", "Business & professional", "Technology & creative", "Health & science", "Field & service occupations"]
     public var group: String {
         switch self {
         case .callCenter, .phoneSupport, .chatEmail, .customerService, .dataEntry, .healthcareAdmin, .technology, .finance, .localJobs, .allOccupations, .medicalRecords, .underwriting, .travelPlanning, .documentControl, .grantsResearch, .accessibility, .hrRecruiting, .logisticsDispatch, .education, .customerSuccess, .ecommerce, .cybersecurity: return "Occupations"
+        case .accountingPayroll, .bankingFraud, .insuranceClaims, .salesAccounts, .marketingSocial, .projectOperations, .legalCompliance, .propertyRealEstate, .marketResearch, .governmentPublic, .nonprofitCommunity, .libraryArchives: return "Business & professional"
+        case .techSupport, .softwareEngineering, .analyticsBI, .softwareQA, .productDesign, .aiTraining, .creativeDesign, .writingEditing, .translationLanguages, .technicalDocs, .mediaProduction, .gamingEsports, .telecomNetwork: return "Technology & creative"
+        case .clinicalCare, .caregiving, .labResearch, .dentalCare, .veterinaryCare, .pharmacy, .personalWellness, .childcareYouth: return "Health & science"
+        case .retailStores, .foodCulinary, .warehouseFulfillment, .manufacturingProduction, .constructionTrades, .facilitiesMaintenance, .securityProtection, .deliveryDriving, .hotelEvents, .automotiveService, .emergencyPublicSafety, .agricultureOutdoor, .utilitiesEnergy, .environmentSustainability, .architectureDrafting, .aviationAirport, .sportsRecreation: return "Field & service occupations"
         case .fresh, .threeDays, .balanced, .twoWeeks, .broad, .ninetyDays, .anyDate, .datedOnly, .gentle: return "Recency & speed"
         case .remote, .fullyRemote, .hybrid, .office, .remoteHybrid, .allModes: return "Work arrangement"
         case .fullTime, .partTime, .contract, .temporary, .anyEmployment, .entryLevel, .allExperience: return "Employment"
@@ -364,6 +373,56 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .customerSuccess: return "Customer success & onboarding"
         case .ecommerce: return "E-commerce & merchandising"
         case .cybersecurity: return "Cybersecurity & privacy"
+        case .accountingPayroll: return "Accounting, payroll & bookkeeping"
+        case .bankingFraud: return "Banking, lending & fraud"
+        case .insuranceClaims: return "Claims & benefits"
+        case .salesAccounts: return "Sales & account management"
+        case .marketingSocial: return "Marketing & social media"
+        case .projectOperations: return "Project & operations coordination"
+        case .legalCompliance: return "Legal & compliance"
+        case .propertyRealEstate: return "Real estate & property"
+        case .marketResearch: return "Market research & insights"
+        case .governmentPublic: return "Government & public administration"
+        case .nonprofitCommunity: return "Nonprofit & community outreach"
+        case .libraryArchives: return "Libraries, archives & museums"
+        case .techSupport: return "IT & technical support"
+        case .softwareEngineering: return "Software & engineering"
+        case .analyticsBI: return "Analytics & business intelligence"
+        case .softwareQA: return "Software testing & quality assurance"
+        case .productDesign: return "Product & UX research"
+        case .aiTraining: return "AI training & data labeling"
+        case .creativeDesign: return "Graphic design & creative"
+        case .writingEditing: return "Writing & editing"
+        case .translationLanguages: return "Translation & interpreting"
+        case .technicalDocs: return "Technical writing & documentation"
+        case .mediaProduction: return "Audio, video & media production"
+        case .gamingEsports: return "Gaming & esports"
+        case .telecomNetwork: return "Telecom & network services"
+        case .clinicalCare: return "Licensed clinical & telehealth"
+        case .caregiving: return "Caregiving & direct support"
+        case .labResearch: return "Laboratory & science"
+        case .dentalCare: return "Dental & oral healthcare"
+        case .veterinaryCare: return "Veterinary & animal care"
+        case .pharmacy: return "Pharmacy & pharmaceutical"
+        case .personalWellness: return "Personal care & wellness"
+        case .childcareYouth: return "Childcare & youth programs"
+        case .retailStores: return "Retail & store operations"
+        case .foodCulinary: return "Food service & culinary"
+        case .warehouseFulfillment: return "Warehouse & fulfillment"
+        case .manufacturingProduction: return "Manufacturing & production"
+        case .constructionTrades: return "Skilled trades & construction"
+        case .facilitiesMaintenance: return "Facilities & maintenance"
+        case .securityProtection: return "Security & protective services"
+        case .deliveryDriving: return "Driving & delivery"
+        case .hotelEvents: return "Hotels, tourism & events"
+        case .automotiveService: return "Automotive & equipment service"
+        case .emergencyPublicSafety: return "Public safety & emergency response"
+        case .agricultureOutdoor: return "Agriculture & outdoor services"
+        case .utilitiesEnergy: return "Energy & utilities"
+        case .environmentSustainability: return "Environment & sustainability"
+        case .architectureDrafting: return "Architecture & drafting"
+        case .aviationAirport: return "Aviation & airport services"
+        case .sportsRecreation: return "Sports & recreation"
         case .fresh: return "Fresh & fast · 1 day"
         case .threeDays: return "Recent · 3 days"
         case .balanced: return "Balanced · 7 days"
@@ -407,7 +466,7 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         }
     }
     public func apply(to settings: inout Settings) {
-        if group == "Occupations" { settings.filterCategories = [] }
+        if Self.occupationGroups.contains(group) { settings.filterCategories = [] }
         switch self {
         case .callCenter: JobTypePreset.callCenter.apply(to: &settings)
         case .phoneSupport: settings.categories = [Cat.callCenter]
@@ -431,6 +490,56 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .customerSuccess: settings.categories = [Cat.customerSuccess]
         case .ecommerce: settings.categories = [Cat.ecommerce]
         case .cybersecurity: settings.categories = [Cat.cybersecurity]
+        case .accountingPayroll: settings.categories = [Cat.accounting]
+        case .bankingFraud: settings.categories = [Cat.finance]
+        case .insuranceClaims: settings.categories = [Cat.insClaim]
+        case .salesAccounts: settings.categories = [Cat.sales]
+        case .marketingSocial: settings.categories = [Cat.marketing]
+        case .projectOperations: settings.categories = [Cat.project]
+        case .legalCompliance: settings.categories = [Cat.legal]
+        case .propertyRealEstate: settings.categories = [Cat.realEstate]
+        case .marketResearch: settings.categories = [Cat.researchMarket]
+        case .governmentPublic: settings.categories = [Cat.government]
+        case .nonprofitCommunity: settings.categories = [Cat.nonprofit]
+        case .libraryArchives: settings.categories = [Cat.library]
+        case .techSupport: settings.categories = [Cat.it]
+        case .softwareEngineering: settings.categories = [Cat.tech]
+        case .analyticsBI: settings.categories = [Cat.dataAnalytics]
+        case .softwareQA: settings.categories = [Cat.qualityTesting]
+        case .productDesign: settings.categories = [Cat.productUX]
+        case .aiTraining: settings.categories = [Cat.ai]
+        case .creativeDesign: settings.categories = [Cat.design]
+        case .writingEditing: settings.categories = [Cat.writing]
+        case .translationLanguages: settings.categories = [Cat.translation]
+        case .technicalDocs: settings.categories = [Cat.technicalWriting]
+        case .mediaProduction: settings.categories = [Cat.mediaProduction]
+        case .gamingEsports: settings.categories = [Cat.gaming]
+        case .telecomNetwork: settings.categories = [Cat.telecom]
+        case .clinicalCare: settings.categories = [Cat.clinical]
+        case .caregiving: settings.categories = [Cat.caregiving]
+        case .labResearch: settings.categories = [Cat.labScience]
+        case .dentalCare: settings.categories = [Cat.dental]
+        case .veterinaryCare: settings.categories = [Cat.veterinary]
+        case .pharmacy: settings.categories = [Cat.pharma]
+        case .personalWellness: settings.categories = [Cat.personalCare]
+        case .childcareYouth: settings.categories = [Cat.childcare]
+        case .retailStores: settings.categories = [Cat.retail]
+        case .foodCulinary: settings.categories = [Cat.food]
+        case .warehouseFulfillment: settings.categories = [Cat.warehouse]
+        case .manufacturingProduction: settings.categories = [Cat.manufacturing]
+        case .constructionTrades: settings.categories = [Cat.trades]
+        case .facilitiesMaintenance: settings.categories = [Cat.facilities]
+        case .securityProtection: settings.categories = [Cat.security]
+        case .deliveryDriving: settings.categories = [Cat.driving]
+        case .hotelEvents: settings.categories = [Cat.hospitality]
+        case .automotiveService: settings.categories = [Cat.automotive]
+        case .emergencyPublicSafety: settings.categories = [Cat.publicSafety]
+        case .agricultureOutdoor: settings.categories = [Cat.agriculture]
+        case .utilitiesEnergy: settings.categories = [Cat.energy]
+        case .environmentSustainability: settings.categories = [Cat.environment]
+        case .architectureDrafting: settings.categories = [Cat.architecture]
+        case .aviationAirport: settings.categories = [Cat.aviation]
+        case .sportsRecreation: settings.categories = [Cat.sports]
         case .fresh: settings.days = 1; settings.searchSpeed = "fast"
         case .threeDays: settings.days = 3
         case .balanced: settings.days = 7; settings.searchSpeed = "normal"
@@ -440,7 +549,7 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .anyDate: settings.days = 365; settings.requirePostingDate = false
         case .datedOnly: settings.requirePostingDate = true
         case .gentle: settings.searchSpeed = "gentle"
-        case .remote: settings.workModes = [.remote]
+        case .remote: settings.workModes = [.remote]; settings.searchNoInPerson = false
         case .fullyRemote: settings.workModes = [.remote]; settings.searchNoInPerson = true
         case .hybrid: settings.workModes = [.hybrid]; settings.onlyUSWide = false
         case .office: settings.workModes = [.office]; settings.onlyUSWide = false
@@ -461,7 +570,7 @@ public enum JobSearchPreset: String, CaseIterable, Identifiable, Sendable {
         case .paidTraining: settings.searchRequiredBenefits = ["Paid training"]
         case .retirement: settings.searchRequiredBenefits = ["401(k)"]
         case .equipment: settings.searchEquipmentProvided = true
-        case .anyBenefits: settings.searchRequiredBenefits = []
+        case .anyBenefits: settings.searchRequiredBenefits = []; settings.searchEquipmentProvided = false
         case .weekday: settings.searchSchedules = ["Monday–Friday"]
         case .dayShift: settings.searchSchedules = ["Day shift"]
         case .flexible: settings.searchSchedules = ["Flexible schedule"]
