@@ -142,7 +142,7 @@ private struct ResultCard: View {
             } else if !company.isEmpty {
                 HStack {
                     if isMyCompany {
-                        Button { model.companySheet = CompanyRef(name: myCompanyName) } label: { Label("See \(company)'s real jobs", systemImage: "building.2") }
+                        Button { model.companySheet = CompanyRef(name: myCompanyName) } label: { Label("Browse \(company)'s listings", systemImage: "building.2") }
                             .buttonStyle(.borderedProminent)
                     }
                     Button { model.open("https://www.google.com/search?q=" + enc("\(company) careers")) } label: {
@@ -167,7 +167,7 @@ private struct ResultCard: View {
     private var isMyCompany: Bool { !company.isEmpty && model.companies.contains { $0.name.lowercased() == company.lowercased() } }
     private var goodSigns: [String] {
         var g = result.goodSigns
-        if isMyCompany { g.insert("\(company) is one of your companies, so you can compare with its real openings", at: 0) }
+        if isMyCompany { g.insert("\(company) is one of your companies, so you can compare with its other listings", at: 0) }
         return g
     }
 
@@ -177,8 +177,8 @@ private struct ResultCard: View {
                               "Don't reply, click its links, pay anything, or share your Social Security number or bank details.")
         case .caution: return ("exclamationmark.shield.fill", .orange, "Be careful",
                                "Some warning signs. Find the job on the company's own website before you go any further.")
-        default: return ("checkmark.shield.fill", .green, "No warning signs found",
-                         "A good sign, not a guarantee. Apply only through the company's own website, and never pay to get a job.")
+        default: return ("shield", .secondary, "No obvious warning signs found",
+                         "This does not verify the listing. Find the opening on the employer’s official careers site before you apply.")
         }
     }
 

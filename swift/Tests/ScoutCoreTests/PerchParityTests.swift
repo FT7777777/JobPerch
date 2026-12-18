@@ -122,4 +122,29 @@ extension PerchParityTests {
         XCTAssertEqual(todayAchievement([a, b, c], focus: "c"), c)
         XCTAssertNil(todayAchievement([c], focus: ""))
     }
+
+    func testArchiveJobSearchMatchesOneJobAcrossTitleAndEmployer() {
+        let snapshot = SavedSearchSnapshot(name: "Monday scan", jobs: [
+            Job(id: "one", title: "Member Support", company: "Café Credit"),
+            Job(id: "two", title: "Operations Analyst", company: "Other Employer")
+        ])
+
+        XCTAssertTrue(snapshot.containsJob(matching: ["SUPPORT", "cafe"]))
+        XCTAssertFalse(snapshot.containsJob(matching: ["support", "analyst"]))
+        XCTAssertFalse(snapshot.containsJob(matching: ["Monday"]))
+        XCTAssertFalse(SavedSearchSnapshot(name: "Empty", jobs: []).containsJob(matching: ["support"]))
+    }
+
+    func testSharedAchievementHistoryIsLimitedStableAndNewestFirst() {
+        func badge(_ id: String, date: Date?) -> Achievement {
+            Achievement(id: id, icon: "star", name: id, desc: "", goal: 2, have: date == nil ? 1 : 2, unlocked: date)
+        }
+        let sameDay = Date(timeIntervalSince1970: 100)
+        let source = [badge("b", date: sameDay), badge("a", date: sameDay),
+                      badge("locked", date: nil)] + (1...8).map { badge("new\($0)", date: sameDay.addingTimeInterval(Double($0))) }
+
+        XCTAssertEqual(AchievementListMode.recent.badges(in: source).map(\.id), (1...8).reversed().map { "new\($0)" })
+        XCTAssertEqual(Array(AchievementListMode.earned.badges(in: source).suffix(2)).map(\.id), ["a", "b"])
+        XCTAssertEqual(AchievementListMode.oneAway.badges(in: source).map(\.id), ["locked"])
+    }
 }

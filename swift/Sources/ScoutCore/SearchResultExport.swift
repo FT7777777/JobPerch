@@ -123,6 +123,17 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         return jobs.filter { seen.insert($0.id).inserted }
     }
 
+    /// All terms must occur in one saved job, not across unrelated rows.
+    func containsJob(matching terms: [String]) -> Bool {
+        !terms.isEmpty && jobs.contains { job in
+            guard !Task.isCancelled else { return false; }
+            let text = job.title + " " + job.company
+            return terms.allSatisfy {
+                text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }
+        }
+    }
+
     public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
         let known = Set(earlier.jobs.lazy.map(\.id))
         return uniqueJobs.filter { !known.contains($0.id) }
@@ -367,6 +378,43 @@ private struct SavedSearchArchiveView: View {
     @State private var renameText = ""
     @State private var renamePresented = false
     @State private var query = ""
+    @State private var searchJobs = false
+    private struct JobSearch: Equatable, Sendable {
+        let terms: [String]
+        let ids: [UUID]
+    }
+    @State private var completedSearch: JobSearch?
+    @State private var matchingSnapshots: Set<UUID> = []
+    private var terms: [String] { query.split(whereSeparator: \.isWhitespace).map(String.init) }
+    private var jobSearch: JobSearch? {
+        guard searchJobs, !terms.isEmpty else { return nil }
+        return JobSearch(terms: terms, ids: snapshots.map(\.id))
+    }
+
+    private func findJobs(_ request: JobSearch?) async {
+        guard let request else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(180))
+            let input = snapshots
+            let worker = Task.detached(priority: .userInitiated) {
+                var matches = Set<UUID>()
+                for snapshot in input {
+                    if Task.isCancelled { break }
+                    if snapshot.containsJob(matching: request.terms) { matches.insert(snapshot.id) }
+                }
+                return matches
+            }
+            let matches = await withTaskCancellationHandler {
+                await worker.value
+            } onCancel: {
+                worker.cancel()
+            }
+            try Task.checkCancellation()
+            matchingSnapshots = matches
+            completedSearch = request
+        } catch {}
+    }
+
     private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first" }
     @State private var order = ArchiveOrder.newest
     @State private var pinnedOnly = false
@@ -382,12 +430,14 @@ private struct SavedSearchArchiveView: View {
     }
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
-        let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        let terms = self.terms
+        let request = jobSearch
         let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
             (!pinnedOnly || ids.contains(item.id)) &&
                 (cutoff.map { item.savedAt >= $0 } ?? true) &&
-                terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+                (request.map { completedSearch == $0 && matchingSnapshots.contains(item.id) }
+                    ?? terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
         }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
@@ -399,6 +449,8 @@ private struct SavedSearchArchiveView: View {
     var body: some View {
         NavigationStack {
             List {
+                let request = jobSearch
+                let isSearching = request != nil && request != completedSearch
                 let rows = visible
                 let ids = pinned
                 if managing { ProgressView("Renaming saved search…") }
@@ -407,9 +459,11 @@ private struct SavedSearchArchiveView: View {
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
                 if !snapshots.isEmpty {
                     HStack {
-                        Text("\(rows.count) of \(snapshots.count) searches").font(.subheadline.bold())
+                        if isSearching { ProgressView("Finding saved jobs…") }
+                        else { Text("\(rows.count) of \(snapshots.count) searches").font(.subheadline.bold()) }
                         Spacer()
                         Menu {
+                            Toggle("Search job titles and employers", isOn: $searchJobs)
                             Toggle("Pinned only", isOn: $pinnedOnly)
                             Picker("Sort by", selection: $order) {
                                 ForEach(ArchiveOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -423,9 +477,9 @@ private struct SavedSearchArchiveView: View {
                         } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
-                    if rows.isEmpty {
+                    if rows.isEmpty && !isSearching {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; pinnedOnly = false; recentDays = 0; order = .newest }
+                        Button("Clear search and filters") { query = ""; searchJobs = false; pinnedOnly = false; recentDays = 0; order = .newest }
                     }
                 }
                 ForEach(rows) { snapshot in
@@ -453,7 +507,8 @@ private struct SavedSearchArchiveView: View {
                 }
             }
             .navigationTitle("Saved searches")
-            .searchable(text: $query, prompt: "Find saved searches")
+            .searchable(text: $query, prompt: searchJobs ? "Find saved job titles or employers" : "Find saved searches")
+            .task(id: jobSearch) { await findJobs(jobSearch) }
             .alert("Rename saved search", isPresented: $renamePresented) {
                 TextField("Name", text: $renameText)
                 Button("Save") {

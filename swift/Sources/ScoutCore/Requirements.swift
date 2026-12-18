@@ -210,7 +210,9 @@ public func ghostHint(_ j: Job, now: Date = Date()) -> String? {
 // MARK: - Searching within jobs
 
 private let squashKeep = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " "))
-private func squashText(_ s: String) -> String {
+// Keep searchable field boundaries distinct from whitespace inside a field.
+private let searchFieldSeparator = "\u{1F}"
+private func squashText(_ s: String, preserveFields: Bool = false) -> String {
     // Most posting text is ASCII. Avoid Unicode folding and locale setup there.
     if s.utf8.allSatisfy({ $0 < 128 }) {
         var bytes: [UInt8] = []
@@ -219,7 +221,8 @@ private func squashText(_ s: String) -> String {
             switch byte {
             case 65...90: bytes.append(byte + 32)
             case 97...122, 48...57: bytes.append(byte)
-            case 9...13, 32: bytes.append(32)
+            case 9...13, 32: if bytes.last != 32 { bytes.append(32) }
+            case 31 where preserveFields: bytes.append(31)
             default: break
             }
         }
@@ -227,7 +230,9 @@ private func squashText(_ s: String) -> String {
     }
     var out = String.UnicodeScalarView()
     for u in s.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased().unicodeScalars {
-        if CharacterSet.whitespacesAndNewlines.contains(u) { out.append(" ") }
+        if CharacterSet.whitespacesAndNewlines.contains(u) {
+            if out.last != " " { out.append(" ") }
+        } else if u.value == 31, preserveFields { out.append(u) }
         else if squashKeep.contains(u) { out.append(u) }
     }
     return String(out)
@@ -357,6 +362,19 @@ public struct JobQuery: Sendable {
         var full: String?
         // Terms sharing a scope reuse one normalization per job.
         var lastField = "", normalized = ""
+        var title: String?, company: String?
+        func normalizedTitle() -> String {
+            if let title { return title }
+            let value = squashText(job.title)
+            title = value
+            return value
+        }
+        func normalizedCompany() -> String {
+            if let company { return company }
+            let value = squashText(job.company)
+            company = value
+            return value
+        }
         for term in terms {
             func scoped(_ value: String) -> String {
                 if lastField != term.field {
@@ -383,16 +401,24 @@ public struct JobQuery: Sendable {
                 }
             case "source": hit = containsChoice(scoped(job.source))
             case "setup": hit = job.reqs.setup.contains { containsChoice(squashText($0)) }
-            case "title": hit = containsChoice(scoped(job.title))
-            case "company": hit = containsChoice(scoped(job.company))
+            case "title": hit = containsChoice(normalizedTitle())
+            case "company": hit = containsChoice(normalizedCompany())
             case "skill": hit = job.skills.contains { containsChoice(squashText($0)) }
             case "location": hit = containsChoice(scoped(job.location))
             case "benefit": hit = job.reqs.benefits.contains { containsChoice(squashText($0)) }
             case "schedule": hit = job.reqs.schedule.contains { containsChoice(squashText($0)) }
             case "type": hit = containsChoice(squashText(job.jobType)) || containsChoice(squashText(job.category))
             default:
-                if full == nil { full = text() }
-                hit = containsChoice(full ?? "")
+                if let full {
+                    hit = containsChoice(full)
+                } else if containsChoice(normalizedTitle()) || containsChoice(normalizedCompany()) {
+                    // Positive and excluded title/company hits both resolve without reading descriptions.
+                    hit = true
+                } else {
+                    let value = text()
+                    full = value
+                    hit = containsChoice(value)
+                }
             }
             if hit == term.exclude { return false }
         }
@@ -427,7 +453,7 @@ public func jobSearchText(_ j: Job) -> String {
     parts.append(contentsOf: r.other)
     parts.append(contentsOf: r.benefits)
     parts.append(contentsOf: j.asks)
-    return squashText(parts.joined(separator: " "))
+    return squashText(parts.joined(separator: searchFieldSeparator), preserveFields: true)
 }
 
 // MARK: - Application deadlines

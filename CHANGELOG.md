@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.133 — Dec 17, 2026
+- Keep quoted search phrases within individual listing fields and skip full-text processing when the title or employer already resolves a search term.
+- Find past searches by the job titles and employers they contain. Browse recently earned badges using the same achievement filters on Mac, iPhone and iPad.
+- Bring the Mac browser's reload and original-page confirmations and page recovery to iPhone and iPad. An explicit retry loads the page without resubmitting a form.
+- Replace the house inside the JobPerch magnifier with a perched bird on Mac, iPhone and iPad.
+- Filter listings that explicitly request remote control of an applicant’s device, including listings under previously reviewed employer names.
+- Clarify that scam screening can miss scams; describe filtered listings and job checks as warning signals, not proof.
+
 ## 2.5.131 — Dec 17, 2026
 - Expand to 50 grouped search presets across all platforms; add role-first source queries for focused searches and avoid classifying inbound/outbound logistics jobs as call-center jobs.
 - Fix the nested Mac search-filter popover sizing; expose advanced search options and move display-only degree and rating filters to the list tab.
@@ -1222,7 +1230,7 @@ Time and energy: job hunting is tiring work, and WFHbook now helps you spend you
 - **Your week:** a summary of your last 7 days next to the week before. Open it with the Your week button on Applied, or Search › Your Week…
   - applications (and whether you're up or down), interviews and offers, days you met your goal, your best day, the companies and job types you applied to
   - new jobs your searches found, applications waiting for a follow-up
-  - **scams blocked**, and which employers scammers pretended to be (like "Amazon (4)"), so you know whose name to be wary of
+  - **possible scams filtered**, and which employer names appeared on those listings (like "Amazon (4)"), so you know whose name to be wary of
   - a Copy summary button
 - A short "Your week" notification arrives Sunday evenings. Turn it off in Settings, under Daily goal.
 
@@ -1260,7 +1268,7 @@ Time and energy: job hunting is tiring work, and WFHbook now helps you spend you
 - Already added your resume? Add it once more (Resume › Add it again to see match %) so WFHbook can read your work history. It only kept your skills before.
 
 ## 2.2.1 — Dec 14, 2026
-- **Completion badges replace the Platinum Trophy.** Each of the 11 categories (Searching, Applying, Big days, Streaks, Timing, Job types, Pay, Top jobs, Interviews & offers, Staying safe, Your setup) now has its own completion badge for earning every badge in it, like Search Master, Application Ace and Scam Proof. Earn all 11 for **Hall of Fame**. They sit together at the top of Achievements, and a finished category is marked Complete.
+- **Completion badges replace the Platinum Trophy.** Each of the 11 categories (Searching, Applying, Big days, Streaks, Timing, Job types, Pay, Top jobs, Interviews & offers, Staying safe, Your setup) now has its own completion badge for earning every badge in it, like Search Master, Application Ace and Safety Scout. Earn all 11 for **Hall of Fame**. They sit together at the top of Achievements, and a finished category is marked Complete.
 - **34 new achievements** (over 500 in all) for the newer tools: following up on applications, copying cover notes and thank-you notes, preparing for interviews, finishing Apply mode sessions, checking jobs on Check a Job and catching scams with it, applying on every day of the week, and coming back after a week off.
 
 ## 2.2.0 — Dec 14, 2026
