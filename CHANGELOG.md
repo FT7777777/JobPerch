@@ -2,6 +2,12 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.124 — Dec 17, 2026
+- Fix a Mac jobs-screen compile regression. Avoid copying already-ranked scan results.
+- Add chat/email and paid part-time result shortcuts. Compare saved listings by employer, employment type, category and eligibility as well as existing fields.
+- Search saved archive names by multiple words and offer a clear-filters action. Keep browser history suggestions deterministic and exclude future-dated entries.
+- Earn three research and job-check achievements across Mac, iPhone and iPad. Add regression tests.
+
 ## 2.5.123 — Dec 17, 2026
 - Rate each new listing once after duplicate removal. Keep distinct job routes in application links and reuse normalized fields across repeated search terms.
 - Filter saved results by arrangement, time, pay, rating and deadline. Show before-and-after changes and a pinned-only archive view.

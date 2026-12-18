@@ -831,14 +831,17 @@ func rankedSearchResults(_ jobs: [Job]) -> [Job] {
         (cached: job.note.contains(cachedBoardNote), stars: job.stars,
          category: order[job.category] ?? 99, date: job.posted ?? job.firstSeen ?? .distantPast)
     }
-    return jobs.indices.sorted { i, j in
+    func precedes(_ i: Int, _ j: Int) -> Bool {
         let a = keys[i], b = keys[j]
         if a.cached != b.cached { return !a.cached }
         if a.stars != b.stars { return a.stars > b.stars }
         if a.category != b.category { return a.category < b.category }
         if a.date != b.date { return a.date > b.date }
         return jobs[i].id < jobs[j].id
-    }.map { jobs[$0] }
+    }
+    // Preserve the existing array buffer if a retained or refreshed list is already ranked.
+    if (1..<jobs.count).allSatisfy({ !precedes($0, $0 - 1) }) { return jobs }
+    return jobs.indices.sorted(by: precedes).map { jobs[$0] }
 }
 
 /// Keep old results after a partial search, without reviving a duplicate of a fresh listing.

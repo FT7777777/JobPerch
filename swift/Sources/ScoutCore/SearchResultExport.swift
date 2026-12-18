@@ -121,6 +121,10 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
             changes.append("\(label) · \(before.isEmpty ? "Unlisted" : before) → \(after.isEmpty ? "Unlisted" : after)")
         }
         if old.title != job.title { record("Title", old.title, job.title) }
+        if old.company != job.company { record("Employer", old.company, job.company) }
+        if old.jobType != job.jobType { record("Employment type", old.jobType, job.jobType) }
+        if old.category != job.category { record("Category", old.category, job.category) }
+        if old.scope != job.scope { record("Eligibility", old.scope, job.scope) }
         if old.location != job.location { record("Location", old.location, job.location) }
         if old.workMode != job.workMode { record("Arrangement", old.workMode.rawValue, job.workMode.rawValue) }
         if old.pay != job.pay { record("Pay", old.pay, job.pay) }
@@ -141,7 +145,8 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
             return jobs.filter { job in
                 guard let old = prior[job.id] else { return false }
                 return old.pay != job.pay || old.payHourly != job.payHourly || old.closes != job.closes ||
-                    old.location != job.location || old.workMode != job.workMode || old.title != job.title
+                    old.location != job.location || old.workMode != job.workMode || old.title != job.title ||
+                    old.company != job.company || old.jobType != job.jobType || old.category != job.category || old.scope != job.scope
             }
         }
     }
@@ -318,7 +323,11 @@ private struct SavedSearchArchiveView: View {
     }
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
-        let matches = snapshots.filter { (!pinnedOnly || ids.contains($0.id)) && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)) }
+        let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        let matches = snapshots.filter { item in
+            (!pinnedOnly || ids.contains(item.id)) &&
+                terms.allSatisfy { item.name.localizedCaseInsensitiveContains($0) }
+        }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
             if largestFirst && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
@@ -343,7 +352,10 @@ private struct SavedSearchArchiveView: View {
                         } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
-                    if rows.isEmpty { Text("No matching saved searches").foregroundStyle(.secondary) }
+                    if rows.isEmpty {
+                        Text("No matching saved searches").foregroundStyle(.secondary)
+                        Button("Clear search and filters") { query = ""; pinnedOnly = false }
+                    }
                 }
                 ForEach(rows) { snapshot in
                     NavigationLink {

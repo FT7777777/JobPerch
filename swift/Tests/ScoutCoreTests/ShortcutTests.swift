@@ -27,7 +27,7 @@ final class ShortcutTests: XCTestCase {
 
     func testPresetsUseStructuredFiltersAndExcludeExpiredJobs() {
         let now = Date()
-        var j = Job(id: "1", title: "Member Support and Claims", company: "Example")
+        var j = Job(id: "1", title: "Member Support, Claims and Email Support", company: "Example")
         j.posted = now.addingTimeInterval(-100)
         j.closes = now.addingTimeInterval(3600)
         j.workMode = .remote
@@ -35,8 +35,10 @@ final class ShortcutTests: XCTestCase {
         j.payHourly = 20
         j.degree = "No degree required"
         j.applyMins = 10
+        j.jobType = "Part-time"
         let items = ResultShortcut.examples
-        XCTAssertEqual(Set(items.map(\.id)).count, 8)
+        XCTAssertEqual(Set(items.map(\.id)).count, 13)
+        XCTAssertEqual(items.count, 13)
         for item in items {
             let query = JobQuery(item.query, now: now)
             XCTAssertTrue(query.matches(j) { XCTFail("Unexpected text scan"); return "" }, item.query)

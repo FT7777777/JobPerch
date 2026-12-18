@@ -44,7 +44,7 @@ JobPerch searches employer career pages and job boards, compares openings with y
 
 These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/FT7777777/JobPerch/releases/latest).
 
-1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries.
+1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries. Use search shortcuts to isolate chat and email roles or part-time jobs with listed pay.
 2. Start a search. The progress bar and bouncing logo stay visible until results are ready. Pull down to repeat a search using your saved options.
 3. Look for the **NEW** badge. With notifications enabled, a completed scan reports the total and new listings before you filter the list, even when there are zero new jobs. Stopping a scan skips the completion alert.
 4. Use **Filters** to narrow the current results. Search text and filters work locally without another network scan. On mobile, swipe a job to hide it. Choose **Filters → Hidden jobs only** and swipe again to restore it.
@@ -61,7 +61,7 @@ These instructions describe the source on the main branch. Changes can appear he
 ## Save a search or follow new jobs
 
 - **Pin search text** to reuse a filter on another list.
-- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, location, work arrangement, pay and closing date. The **Changed details** and **In both searches** views show the previous and current values. A missing job may simply fall outside your latest filters.
+- **Save search** to keep a snapshot of all or filtered jobs. Compare two snapshots by listing ID and export added, missing, changed or common jobs as CSV, JSON or plain text. Changes include title, employer, employment type, category, eligibility, location, work arrangement, pay and closing date. Saved search names support multiple search words. The **Changed details** and **In both searches** views show the previous and current values. A missing job may simply fall outside your latest filters.
 - In **Saved searches**, choose **View → Pinned only** to find a shortlist. Within a snapshot, filter by work arrangement, application time, pay, rating or deadline. The NEW filter reflects when the snapshot was saved.
 - **Saved → Job alerts** lets you choose title phrases, job types, pay, rating, employer verification and résumé match. Hidden, applied and expired jobs are excluded from alert counts. Paused alerts remain available for browsing.
 - **Save a job** to revisit it in your application queue. Review the listing, check the employer and prepare answers or a cover note. You decide when to submit and mark it applied.

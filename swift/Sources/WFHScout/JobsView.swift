@@ -26,7 +26,7 @@ struct JobsView: View {
         let jobs = model.listCache.get(settings: s, key: key, source: shown) { model.filteredJobs(shown, s) }
         let secs = model.listCache.sections { sections(jobs, s) }
         let grouped = secs.count > 1
-        ScrollViewReader { proxy in
+        return ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 9) {
                 ProgressCard()

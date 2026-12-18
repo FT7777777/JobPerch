@@ -29,7 +29,9 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         append(item.url, title: item.name, bookmark: true)
         if result.count == limit { return result }
     }
-    for item in history.sorted(by: { $0.visited > $1.visited }) where item.visited >= cutoff {
+    for item in history.filter({ $0.visited >= cutoff && $0.visited <= now }).sorted(by: {
+        $0.visited == $1.visited ? $0.url < $1.url : $0.visited > $1.visited
+    }) {
         append(item.url, title: URL(string: item.url)?.host ?? item.url, bookmark: false)
         if result.count == limit { break }
     }
