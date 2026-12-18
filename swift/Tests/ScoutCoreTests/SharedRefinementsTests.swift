@@ -41,6 +41,19 @@ final class SharedRefinementsTests: XCTestCase {
         XCTAssertTrue(after.isEmpty)
     }
 
+    func testRetrievedOrderingIgnoresUnknownAndFutureTimestamps() async throws {
+        let now = Date()
+        var recent = Job(id: "recent", title: "Agent", company: "Example")
+        recent.lastRetrieved = now.addingTimeInterval(-60)
+        var old = recent; old.id = "older"; old.lastRetrieved = now.addingTimeInterval(-6000)
+        var future = recent; future.id = "future"; future.lastRetrieved = now.addingTimeInterval(60)
+        let unknown = Job(id: "unknown", title: "Agent", company: "Example")
+        let jobs = [future, old, unknown, recent]
+        XCTAssertEqual(jobs.sorted { moreRecentlyRetrieved($0, $1, now: now) }.map(\.id), ["recent", "older", "future", "unknown"])
+        let rows = try await JobResultIndex(jobs, profile: nil).results(query: "", bestFirst: false, order: .retrieved, now: now)
+        XCTAssertEqual(rows.map(\.id), ["recent", "older", "future", "unknown"])
+    }
+
     func testWhitespaceDoesNotRepeatResultFiltering() async throws {
         let index = JobResultIndex([Job(id: "one", title: "Support", company: "Example")], profile: nil)
         let before = try await index.results(query: "title:support", bestFirst: false)

@@ -11,11 +11,20 @@ public enum SearchResultExport {
             return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         let date = ISO8601DateFormatter()
-        var data = Data("\u{FEFF}Title,Company,Job category,Employment type,Work arrangement,Location,Eligibility,Pay,Hourly pay,Posted,Closing date,Source,Application URL,Original URL,Summary\r\n".utf8)
+        var data = Data("\u{FEFF}Title,Company,Job category,Employment type,Work arrangement,Location,Eligibility,Pay,Hourly pay,Posted,Closing date,Source,Application URL,Original URL,Summary,First seen,Last retrieved,Eligible states,Education,Experience,Benefits,Skills\r\n".utf8)
         for job in jobs {
-            let fields = [job.title, job.company, job.category, job.jobType, job.workMode.rawValue, job.location, job.scope, job.pay,
-                          job.payHourly > 0 ? String(job.payHourly) : "", job.posted.map { date.string(from: $0) } ?? "",
-                          job.closes.map { date.string(from: $0) } ?? "", job.source, job.applyURL, job.url, job.summary]
+            var fields: [String] = [job.title, job.company, job.category, job.jobType, job.workMode.rawValue, job.location, job.scope, job.pay]
+            fields.append(job.payHourly > 0 ? String(job.payHourly) : "")
+            fields.append(job.posted.map { date.string(from: $0) } ?? "")
+            fields.append(job.closes.map { date.string(from: $0) } ?? "")
+            fields.append(contentsOf: [job.source, job.applyURL, job.url, job.summary])
+            fields.append(job.firstSeen.map { date.string(from: $0) } ?? "")
+            fields.append(job.lastRetrieved.map { date.string(from: $0) } ?? "")
+            fields.append(job.eligibleStateCodes?.joined(separator: "; ") ?? "")
+            fields.append(job.degree)
+            fields.append(job.reqs.experience.joined(separator: "; "))
+            fields.append(job.reqs.benefits.joined(separator: "; "))
+            fields.append(job.skills.joined(separator: "; "))
             data.append(contentsOf: (fields.map(cell).joined(separator: ",") + "\r\n").utf8)
         }
         return data

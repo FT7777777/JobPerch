@@ -9,6 +9,20 @@ final class BrowserDiagnosticsTests: XCTestCase {
         }
     }
 
+    func testNavigationFailuresNeverExposeUnderlyingDescriptionOrURL() {
+        let secret = "https://example.org/submit?secret=private"
+        let info: [String: Any] = [NSLocalizedDescriptionKey: secret, NSURLErrorFailingURLStringErrorKey: secret]
+        let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut, userInfo: info)
+        let issue = browserNavigationFailure(error)
+        XCTAssertEqual(issue?.code, "Network error -1001")
+        XCTAssertTrue(issue?.message.contains("too long") == true)
+        XCTAssertFalse(issue?.message.contains(secret) == true)
+        XCTAssertNil(browserNavigationFailure(NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled, userInfo: info)))
+        XCTAssertNotNil(browserNavigationFailure(NSError(domain: "PrivateDomain", code: NSURLErrorCancelled, userInfo: info)))
+        let cert = NSError(domain: NSURLErrorDomain, code: NSURLErrorServerCertificateHasUnknownRoot, userInfo: info)
+        XCTAssertTrue(browserNavigationFailure(cert)?.message.contains("Do not enter personal information") == true)
+    }
+
     func testSummaryDoesNotIncludeUnsafeHost() {
         let report = browserDiagnosticSummary(host: "example.com/path?secret=value", status: 403,
                                               failureCode: nil, privateSession: true, trackerProtection: false)
