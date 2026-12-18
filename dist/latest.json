@@ -1,7 +1,7 @@
 {
- "version": "2.5.145",
- "notes": "Fix a Mac crash when Apply opens the in-app browser. Browser windows keep their dimensions independently so changing the toolbar layout does not resize the whole window.",
+ "version": "2.5.151",
+ "notes": "Share safe browser error messages with Mac, iPhone and iPad. Mobile ignores stale navigation completions, preserves the failed destination for explicit GET retry, and records only successful eligible pages in visited history. Error text and diagnostics no longer expose localized messages that can contain sensitive URLs. Add Recently retrieved ordering on all platforms and within saved searches, keeping unknown or future retrieval times at the end. This is independent of posted date and does not prove that a job remains open. Prepare detail refinements once for the Mac job list, rather than trimming company and skill criteria per row. Append first seen, last retrieved, eligible states, education, experience, benefits and skills to CSV exports. Existing columns and spreadsheet formula protection are preserved. Add the Archive Curator badge for saving and exporting ten searches.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "7bb87f978e2958f51348f54f7de12bff74b11b244f43c52386847ab5b862592b",
+ "sha256": "ecb18193b95090a17a14577b3c5bb89afc25a98793d093095412e4f19b4cbe8b",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
