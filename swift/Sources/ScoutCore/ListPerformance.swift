@@ -151,6 +151,13 @@ public actor JobResultIndex {
                 }
             } ?? false
             let count = narrow ? positions.count : jobs.count
+            if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if let old = lastQuery { previous = (old, positions) }
+                positions = Array(jobs.indices)
+                lastQuery = query
+                lastExamined = 0
+                filterPasses += 1
+            } else {
             var found: [Int] = []
             found.reserveCapacity(count)
             for offset in 0..<count {
@@ -169,6 +176,7 @@ public actor JobResultIndex {
             positions = found
             lastQuery = filter.timeSensitive ? nil : query
             filterPasses += 1
+            }
         }
         let refining = filters != ResultFilters()
         var rows: [Row] = []

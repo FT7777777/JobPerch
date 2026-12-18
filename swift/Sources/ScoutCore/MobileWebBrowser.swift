@@ -11,10 +11,13 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var busy = true
     @Published var loadProgress = 0.0
     @Published var failure = ""
+    @Published var httpStatus: Int?
+    @Published var failureCode: String?
     @Published var zoom = 1.0
     @Published var canBack = false
     @Published var canForward = false
     @Published var ready = false
+    @Published var completedNavigation = 0
     private var started = false
     private var observations: [NSKeyValueObservation] = []
 
@@ -64,6 +67,23 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         }
     }
 
+    func navigate(_ url: URL) {
+        guard ready, applicationBrowserURLAllowed(url) else { return }
+        failure = ""
+        web.load(URLRequest(url: url))
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        httpStatus = nil
+        failureCode = nil
+        failure = ""
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        sync()
+        completedNavigation &+= 1
+    }
+
     func setZoom(_ value: Double) {
         zoom = browserPageZoom(value)
         web.pageZoom = CGFloat(zoom)
@@ -98,18 +118,28 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             decisionHandler(.cancel)
             return
         }
-        if let http = response.response as? HTTPURLResponse { failure = browserHTTPProblem(http.statusCode) ?? "" }
+        if let http = response.response as? HTTPURLResponse {
+            httpStatus = http.statusCode
+            failure = browserHTTPProblem(http.statusCode) ?? ""
+        }
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { failure = error.localizedDescription }
+        if (error as NSError).code != NSURLErrorCancelled {
+            failure = error.localizedDescription
+            failureCode = String((error as NSError).code)
+        }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { failure = error.localizedDescription }
+        if (error as NSError).code != NSURLErrorCancelled {
+            failure = error.localizedDescription
+            failureCode = String((error as NSError).code)
+        }
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         failure = "The page stopped responding. Reload to try again."
+        failureCode = "Web content process terminated"
     }
 }
 
@@ -126,6 +156,12 @@ struct MobileWebBrowser: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.blockWebTrackers") private var blockTrackers = true
+    @AppStorage("jobperch.keepLaunchHistory") private var rememberLinks = false
+    @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
+    @AppStorage("jobperch.launchHistory") private var history = Data()
+    @State private var editingAddress = false
+    @State private var address = ""
+    @State private var addressError = ""
     @StateObject private var session: WebSession
     let temporary: Bool
 
@@ -136,11 +172,21 @@ struct MobileWebBrowser: View {
 
     private var actions: some View {
         Menu {
+            Button("Go to address", systemImage: "globe") {
+                address = ""
+                addressError = ""
+                editingAddress = true
+            }.disabled(!session.ready)
             Button("Find on page", systemImage: "magnifyingglass") {
                 session.web.findInteraction?.presentFindNavigator(showingReplace: false)
             }
             Button("Original application", systemImage: "house") { session.web.load(URLRequest(url: session.start)) }.disabled(!session.ready)
             Button("Open externally", systemImage: "arrow.up.right.square") { openURL(session.current) }
+            Button("Copy browser diagnostics", systemImage: "stethoscope") {
+                UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
+                    status: session.httpStatus, failureCode: session.failureCode,
+                    privateSession: temporary, trackerProtection: blockTrackers)
+            }
             if let address = browserHistoryAddress(session.current) {
                 Button("Copy link without parameters", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = address
@@ -156,6 +202,51 @@ struct MobileWebBrowser: View {
                 }
             }
         } label: { Label("Browser actions", systemImage: "ellipsis.circle") }
+    }
+
+    private func go(_ value: String) {
+        guard let url = parsedApplicationBrowserAddress(value) else {
+            addressError = "Enter a public HTTPS address."
+            return
+        }
+        editingAddress = false
+        session.navigate(url)
+    }
+
+    private var addressSheet: some View {
+        NavigationStack {
+            List {
+                TextField("Website address", text: $address)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .submitLabel(.go).onSubmit { go(address) }
+                if !addressError.isEmpty { Text(addressError).foregroundStyle(.red).font(.caption) }
+                if !temporary {
+                    let saved = (try? JSONDecoder().decode([BrowserBookmark].self, from: bookmarks)) ?? []
+                    let visits = rememberLinks ? ((try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []) : []
+                    let options = browserAddressSuggestions(query: address, bookmarks: saved, history: visits)
+                    if !options.isEmpty {
+                        Section("Suggestions") {
+                            ForEach(options) { option in
+                                Button { go(option.url) } label: {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Label(option.title, systemImage: option.isBookmark ? "bookmark" : "clock")
+                                        Text(option.url).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Go to address")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingAddress = false } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Go") { go(address) }.disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
     }
 
     var body: some View {
@@ -199,6 +290,16 @@ struct MobileWebBrowser: View {
             }.labelStyle(.iconOnly).buttonStyle(.borderless).padding(.horizontal).frame(minHeight: 48)
         }
         .onAppear { session.open(blockTrackers: blockTrackers) }
+        .onChange(of: session.completedNavigation) { _, _ in
+            guard let finished = session.web.url,
+                  let address = browserVisitedPageAddress(finished, rememberLinks: rememberLinks,
+                                                           rememberPages: rememberPages, privateSession: temporary),
+                  let url = URL(string: address) else { return }
+            let visits = (try? JSONDecoder().decode([BrowserHistoryEntry].self, from: history)) ?? []
+            let updated = updatedBrowserHistory(visits, visit: url, limit: 75)
+            if let encoded = try? JSONEncoder().encode(updated) { history = encoded }
+        }
+        .sheet(isPresented: $editingAddress) { addressSheet }
         .interactiveDismissDisabled()
     }
 }

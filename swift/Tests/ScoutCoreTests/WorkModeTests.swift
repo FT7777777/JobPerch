@@ -38,6 +38,19 @@ final class WorkModeTests: XCTestCase {
         XCTAssertNil(match([.office], "", "Dallas, TX", description: "Remote work is not available."))
     }
 
+    func testExplicitSplitDaysSchedule() {
+        var raw = Raw(id: "split", title: "Customer Service Representative")
+        raw.workplace = "Remote"
+        raw.desc = "Schedule: 3 days onsite / 2 days remote."
+        XCTAssertEqual(postingMode(raw), .hybrid)
+        raw.desc = "Two days from home and three days in the office."
+        XCTAssertEqual(postingMode(raw), .hybrid)
+        raw.desc = "Three days of training on-site, then fully remote."
+        XCTAssertEqual(postingMode(raw), .remote)
+        XCTAssertNotNil(match([.hybrid], "remote", description: "Schedule: 3 days onsite / 2 days remote."))
+        XCTAssertNil(match([.remote], "remote", description: "Schedule: 3 days onsite / 2 days remote."))
+    }
+
     func testAllCombinations() throws {
         var keys = Set<String>()
         for mask in 1...7 {

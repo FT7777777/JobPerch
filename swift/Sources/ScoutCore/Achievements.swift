@@ -26,6 +26,7 @@ public enum Counter {
     public static let bigSearch = "bigSearch", resume = "resume", scamsAvoided = "scamsAvoided", fastSearch = "fastSearch"
     public static let saved = "saved", favorited = "favorited", searchDays = "searchDays", lastSearchDay = "lastSearchDay"
     public static let reported = "reported"
+    public static let searchSnapshots = "searchSnapshots", searchExports = "searchExports"
     public static let sitesOpened = "sitesOpened", discovered = "discovered", boardsFound = "boardsFound"
     public static let earlySearch = "earlySearch", lateSearch = "lateSearch", weekendSearch = "weekendSearch"
     public static let coverNotes = "coverNotes", thankYous = "thankYous", prepOpened = "prepOpened", applyModeRuns = "applyModeRuns"
@@ -520,6 +521,10 @@ private let allDefs: [Def] = {
                 names: ["Plan and Prepare", "Prepared Applicant", "Preparation Habit"],
                 { "Save at least \($0) jobs and write application notes on at least \($0) applications while preparing for interviews at least \($0) times" },
                 { min($0.counters[Counter.saved] ?? 0, min($0.notes, $0.counters[Counter.prepOpened] ?? 0)) })
+    d += family("searcharchive", "Your setup", "folder.badge.plus", [1, 3, 5],
+                names: ["Search Collector", "Organized Search", "Archive Regular"],
+                { "Save at least \($0) search snapshots and export at least \($0) sets of search results" },
+                { min($0.counters[Counter.searchSnapshots] ?? 0, $0.counters[Counter.searchExports] ?? 0) })
     return d
 }()
 
@@ -604,10 +609,18 @@ public extension Achievement {
 public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement] {
     let words = searchWords(query)
     guard !words.isEmpty else { return badges }
-    return badges.filter { badge in
-        let content = searchWords(badge.name + " " + badge.group + " " + badge.desc).joined(separator: " ")
-        return words.allSatisfy { content.contains($0) }
+    let phrase = words.joined(separator: " ")
+    // Rank matching names ahead of description-only matches; preserve catalog
+    // order within each tier so repeated searches remain stable.
+    var exact: [Achievement] = [], named: [Achievement] = [], other: [Achievement] = []
+    for badge in badges {
+        let name = searchWords(badge.name).joined(separator: " ")
+        if name == phrase { exact.append(badge); continue }
+        if words.allSatisfy({ name.contains($0) }) { named.append(badge); continue }
+        let content = name + " " + searchWords(badge.group + " " + badge.desc).joined(separator: " ")
+        if words.allSatisfy({ content.contains($0) }) { other.append(badge) }
     }
+    return exact + named + other
 }
 
 public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievement] {

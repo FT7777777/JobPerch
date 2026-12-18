@@ -228,7 +228,7 @@ public enum SavedSearchArchive {
     public static func rename(_ snapshot: SavedSearchSnapshot, to name: String, in directory: URL) throws -> SavedSearchSnapshot {
         var updated = snapshot
         let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty else { return snapshot }
+        guard !cleaned.isEmpty, cleaned != snapshot.name else { return snapshot }
         updated.name = cleaned
         try save(updated, in: directory)
         return updated
@@ -250,6 +250,9 @@ public struct SearchResultsActions: View {
     let directory: URL
     let all: [Job]
     let visible: [Job]?
+    let query: String
+    let onSave: () -> Void
+    let onExport: () -> Void
     @State private var naming = false
     @State private var name = ""
     @State private var pending: [Job] = []
@@ -259,24 +262,32 @@ public struct SearchResultsActions: View {
     @State private var exportDocument: ResultExportDocument?
     @State private var exportType: UTType = .commaSeparatedText
     @State private var exporting = false
+    @State private var preparing = false
+    @State private var saving = false
     @State private var exportName = "JobPerch-results"
-    public init(directory: URL, all: [Job], visible: [Job]?) {
+    public init(directory: URL, all: [Job], visible: [Job]?, query: String = "",
+                onSave: @escaping () -> Void = {}, onExport: @escaping () -> Void = {}) {
         self.directory = directory
         self.all = all
         self.visible = visible
+        self.query = query
+        self.onSave = onSave
+        self.onExport = onExport
     }
     public var body: some View {
         HStack {
             Menu {
-                Button("All results (\(all.count))") { beginSave(all) }.disabled(all.isEmpty)
+                Button("All results (\(all.count))") { beginSave(all, filtered: false) }.disabled(all.isEmpty)
                 if let visible {
-                    Button("Filtered results (\(visible.count))") { beginSave(visible) }.disabled(visible.isEmpty)
+                    Button("Filtered results (\(visible.count))") { beginSave(visible, filtered: true) }.disabled(visible.isEmpty)
                 }
-            } label: { Label("Save search", systemImage: "bookmark") }
+            } label: { Label(saving ? "Saving…" : "Save search", systemImage: "bookmark") }
+            .disabled(saving)
             Menu {
                 exportChoices(all, label: "All results")
                 if let visible { exportChoices(visible, label: "Filtered results") }
-            } label: { Label("Export", systemImage: "square.and.arrow.up") }
+            } label: { Label(preparing ? "Preparing…" : "Export", systemImage: "square.and.arrow.up") }
+            .disabled(preparing || exporting)
             Button { archive = true } label: { Label("Saved searches", systemImage: "folder") }
         }
         .buttonStyle(.borderless)
@@ -286,25 +297,33 @@ public struct SearchResultsActions: View {
                 let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 let snapshot = SavedSearchSnapshot(name: title.isEmpty ? "Search " + Date().formatted(date: .abbreviated, time: .shortened) : title, jobs: pending)
                 pending = []
+                saving = true
                 Task {
+                    defer { saving = false }
                     do {
                         try await Task.detached(priority: .utility) { try SavedSearchArchive.save(snapshot, in: directory) }.value
+                        onSave()
                         notify("Saved \(snapshot.jobs.count) jobs.")
                     } catch { notify(error.localizedDescription) }
                 }
             }
             Button("Cancel", role: .cancel) { pending = [] }
         }
-        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory) }
+        .sheet(isPresented: $archive) { SavedSearchArchiveView(directory: directory, onExport: onExport) }
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: exportType, defaultFilename: exportName) { result in
-            if case .failure(let error) = result { notify(error.localizedDescription) }
+            switch result {
+            case .success: onExport()
+            case .failure(let error): notify(error.localizedDescription)
+            }
             exportDocument = nil
         }
         .alert("Search results", isPresented: $showMessage) { Button("OK", role: .cancel) {} } message: { Text(message) }
     }
-    private func beginSave(_ jobs: [Job]) {
+    private func beginSave(_ jobs: [Job], filtered: Bool) {
+        guard !saving else { return }
         pending = jobs
-        name = ""
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        name = filtered && !term.isEmpty ? String(term.prefix(80)) : ""
         naming = true
     }
     private func notify(_ text: String) { message = text; showMessage = true }
@@ -316,9 +335,12 @@ public struct SearchResultsActions: View {
         }.disabled(jobs.isEmpty)
     }
     private func prepare(_ jobs: [Job], type: UTType) {
+        guard !preparing, !exporting else { return }
+        preparing = true
         let csv = type == .commaSeparatedText
         let plain = type == .plainText
         Task {
+            defer { preparing = false }
             do {
                 let data = try await Task.detached(priority: .utility) {
                     if csv { return SearchResultExport.csv(jobs) }
@@ -336,6 +358,7 @@ public struct SearchResultsActions: View {
 
 private struct SavedSearchArchiveView: View {
     let directory: URL
+    let onExport: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var snapshots: [SavedSearchSnapshot] = []
     @State private var error = ""
@@ -344,8 +367,10 @@ private struct SavedSearchArchiveView: View {
     @State private var renameText = ""
     @State private var renamePresented = false
     @State private var query = ""
-    @State private var largestFirst = false
+    private enum ArchiveOrder: String, CaseIterable { case newest = "Newest first", oldest = "Oldest first", largest = "Largest first" }
+    @State private var order = ArchiveOrder.newest
     @State private var pinnedOnly = false
+    @State private var recentDays = 0
     @AppStorage("jobperch.favoriteSnapshots") private var favorites = Data()
     @State private var loading = true
     @State private var managing = false
@@ -358,14 +383,17 @@ private struct SavedSearchArchiveView: View {
     private var visible: [SavedSearchSnapshot] {
         let ids = pinned
         let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        let cutoff = recentDays > 0 ? Calendar.current.date(byAdding: .day, value: -recentDays, to: Date()) : nil
         let matches = snapshots.filter { item in
             (!pinnedOnly || ids.contains(item.id)) &&
-                terms.allSatisfy { item.name.localizedCaseInsensitiveContains($0) }
+                (cutoff.map { item.savedAt >= $0 } ?? true) &&
+                terms.allSatisfy { item.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
         return matches.sorted { a, b in
             if ids.contains(a.id) != ids.contains(b.id) { return ids.contains(a.id) }
-            if largestFirst && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
-            return a.savedAt > b.savedAt
+            if order == .largest && a.jobs.count != b.jobs.count { return a.jobs.count > b.jobs.count }
+            if a.savedAt != b.savedAt { return order == .oldest ? a.savedAt < b.savedAt : a.savedAt > b.savedAt }
+            return a.id.uuidString < b.id.uuidString
         }
     }
     var body: some View {
@@ -383,18 +411,26 @@ private struct SavedSearchArchiveView: View {
                         Spacer()
                         Menu {
                             Toggle("Pinned only", isOn: $pinnedOnly)
-                            Toggle("Largest searches first", isOn: $largestFirst)
+                            Picker("Sort by", selection: $order) {
+                                ForEach(ArchiveOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
+                            Picker("Saved within", selection: $recentDays) {
+                                Text("Any time").tag(0)
+                                Text("Last 7 days").tag(7)
+                                Text("Last 30 days").tag(30)
+                                Text("Last 90 days").tag(90)
+                            }
                         } label: { Label(pinnedOnly ? "Pinned" : "View", systemImage: "line.3.horizontal.decrease.circle") }
                     }
                     .buttonStyle(.borderless)
                     if rows.isEmpty {
                         Text("No matching saved searches").foregroundStyle(.secondary)
-                        Button("Clear search and filters") { query = ""; pinnedOnly = false }
+                        Button("Clear search and filters") { query = ""; pinnedOnly = false; recentDays = 0; order = .newest }
                     }
                 }
                 ForEach(rows) { snapshot in
                     NavigationLink {
-                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt })
+                        SavedSearchDetail(snapshot: snapshot, earlier: snapshots.filter { $0.savedAt < snapshot.savedAt }, onExport: onExport)
                     } label: {
                         VStack(alignment: .leading) {
                             HStack {
@@ -474,6 +510,7 @@ private struct SavedSearchArchiveView: View {
 private struct SavedSearchDetail: View {
     let snapshot: SavedSearchSnapshot
     let earlier: [SavedSearchSnapshot]
+    let onExport: () -> Void
     @State private var baseline: UUID?
     @State private var index: JobResultIndex?
     @State private var indexedBaseline: UUID?
@@ -620,7 +657,10 @@ private struct SavedSearchDetail: View {
             }.disabled(preparing || exporting)
         }
         .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: exportName) { result in
-            if case .failure(let failure) = result { error = failure.localizedDescription }
+            switch result {
+            case .success: onExport()
+            case .failure(let failure): error = failure.localizedDescription
+            }
             document = nil
         }
     }

@@ -493,3 +493,48 @@ extension JobPerchUpdateTests {
         XCTAssertEqual(updated.map(\.url), [visit.absoluteString, address])
     }
 }
+
+extension JobPerchUpdateTests {
+    func testRestoreRejectsCorruptResultsBeforeReplacingState() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = Store(dir: dir)
+        store.write { _, state, _ in state.searches = 7 }
+        let backup = try XCTUnwrap(store.backup())
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: backup) as? [String: Any])
+        var files = try XCTUnwrap(json["files"] as? [String: String])
+        files["results.json"] = Data("{}".utf8).base64EncodedString()
+        json["files"] = files
+        XCTAssertThrowsError(try store.restore(JSONSerialization.data(withJSONObject: json)))
+        XCTAssertEqual(store.state.searches, 7)
+    }
+
+    func testBlankResultQuerySkipsTextMatching() async throws {
+        let index = JobResultIndex([Job(id: "a", title: "Support", company: "Example")], profile: nil)
+        let rows = try await index.results(query: "  ", bestFirst: false)
+        let examined = await index.lastExamined
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(examined, 0)
+    }
+}
+
+extension JobPerchUpdateTests {
+    func testVisitedPageHistoryRequiresBothOptInsAndExcludesPrivateSession() throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/jobs?tracking=1#top"))
+        XCTAssertNil(browserVisitedPageAddress(url, rememberLinks: false, rememberPages: true, privateSession: false))
+        XCTAssertNil(browserVisitedPageAddress(url, rememberLinks: true, rememberPages: false, privateSession: false))
+        XCTAssertNil(browserVisitedPageAddress(url, rememberLinks: true, rememberPages: true, privateSession: true))
+        XCTAssertEqual(browserVisitedPageAddress(url, rememberLinks: true, rememberPages: true, privateSession: false), "https://example.com/jobs")
+        let login = try XCTUnwrap(URL(string: "https://example.com/login"))
+        XCTAssertNil(browserVisitedPageAddress(login, rememberLinks: true, rememberPages: true, privateSession: false))
+    }
+
+    func testSearchArchiveMilestoneRequiresCompletedSaveAndExport() {
+        var state = AppState()
+        state.counters[Counter.searchSnapshots] = 1
+        XCTAssertFalse(achievements(&state).all.contains { $0.id == "searcharchive-1" && $0.unlocked != nil })
+        state.counters[Counter.searchExports] = 1
+        XCTAssertTrue(achievements(&state).fresh.contains { $0.id == "searcharchive-1" })
+        XCTAssertFalse(achievements(&state).fresh.contains { $0.id == "searcharchive-1" })
+    }
+}
