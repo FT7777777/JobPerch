@@ -21,13 +21,13 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     let phrase = terms.joined(separator: " ")
     func relevance(_ address: String, _ title: String) -> Int {
         guard !phrase.isEmpty else { return 0 }
-        let candidates = [normalized(title), normalized(URL(string: address)?.host ?? ""), normalized(address)]
+        let candidates = [normalized(title), normalized(URL(string: address)?.host ?? ""), normalized(address.removingPercentEncoding ?? address)]
         if candidates.contains(phrase) { return 0 }
         return candidates.contains(where: { $0.hasPrefix(phrase) }) ? 1 : 2
     }
     func eligible(_ address: String, title: String) -> Bool {
         guard let url = URL(string: address), browserHistoryAddress(url) == address else { return false }
-        let fields = [normalized(address), normalized(title)]
+        let fields = [normalized(address.removingPercentEncoding ?? address), normalized(title)]
         return terms.allSatisfy { term in fields.contains { $0.contains(term) } }
     }
     var seen = Set<String>()

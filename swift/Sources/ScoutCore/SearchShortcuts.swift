@@ -27,6 +27,13 @@ public struct PinnedQueries: Equatable, Sendable {
         queries.insert(text, at: 0)
     }
 
+    public mutating func moveToTop(_ query: String) {
+        let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let index = queries.firstIndex(where: { $0.lowercased() == key }), index > 0 else { return }
+        let text = queries.remove(at: index)
+        queries.insert(text, at: 0)
+    }
+
     public mutating func remove(_ query: String) {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         queries.removeAll { $0.lowercased() == key }
@@ -52,7 +59,10 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(label: "Quick applications with pay", icon: "timer", query: "has:pay maxapply:10 -is:expired"),
         .init(label: "Claims or billing", icon: "doc.text", query: "title:claims|billing -is:expired"),
         .init(label: "Chat or email roles", icon: "bubble.left.and.bubble.right", query: #"title:chat|email -is:expired"#),
-        .init(label: "Part-time jobs with pay", icon: "clock.badge.checkmark", query: #"type:"part time"|parttime has:pay -is:expired"#)
+        .init(label: "Part-time jobs with pay", icon: "clock.badge.checkmark", query: #"type:"part time"|parttime has:pay -is:expired"#),
+        .init(label: "Retrieved today with pay", icon: "arrow.clockwise", query: "retrieved:24h has:pay -is:expired"),
+        .init(label: "Entry level · direct application", icon: "briefcase", query: "is:entrylevel has:direct -is:expired"),
+        .init(label: "Equipment and health insurance", icon: "heart.text.square", query: "has:equipment has:healthinsurance -is:expired")
     ]
 }
 
@@ -83,6 +93,11 @@ public struct SearchShortcutsMenu: View {
             let pins = PinnedQueries(data: data)
             let current = query.trimmingCharacters(in: .whitespacesAndNewlines)
             if pins.contains(current) {
+                if pins.queries.first?.lowercased() != current.lowercased() {
+                    Button { changePins { $0.moveToTop(current) } } label: {
+                        Label("Move pinned search to top", systemImage: "arrow.up.to.line")
+                    }
+                }
                 Button { changePins { $0.remove(current) } } label: {
                     Label("Unpin current search", systemImage: "pin.slash")
                 }

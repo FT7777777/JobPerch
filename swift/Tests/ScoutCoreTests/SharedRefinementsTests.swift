@@ -21,6 +21,26 @@ final class SharedRefinementsTests: XCTestCase {
         XCTAssertFalse(matches("-mode:fictional"))
     }
 
+    func testRetrievedQueryUsesCurrentTimeAndNeverInfersPostingDate() async throws {
+        let now = Date()
+        var recent = Job(id: "recent", title: "Support", company: "Example")
+        recent.lastRetrieved = now.addingTimeInterval(-1800)
+        var future = recent
+        future.id = "future"; future.lastRetrieved = now.addingTimeInterval(60)
+        let unknown = Job(id: "unknown", title: "Support", company: "Example")
+        let query = JobQuery("retrieved:1h -has:date", now: now)
+        XCTAssertTrue(query.matches(recent) { XCTFail("Unexpected text scan"); return "" })
+        XCTAssertFalse(query.matches(future) { "" })
+        XCTAssertFalse(query.matches(unknown) { "" })
+        XCTAssertTrue(JobQuery("has:retrieved", now: now).matches(recent) { "" })
+        XCTAssertFalse(JobQuery("retrieved:invalid", now: now).matches(recent) { "" })
+        let index = JobResultIndex([recent], profile: nil)
+        let before = try await index.results(query: "retrieved:1h", bestFirst: false, now: now)
+        let after = try await index.results(query: "retrieved:1h", bestFirst: false, now: now.addingTimeInterval(3601))
+        XCTAssertEqual(before.map(\.id), ["recent"])
+        XCTAssertTrue(after.isEmpty)
+    }
+
     func testWhitespaceDoesNotRepeatResultFiltering() async throws {
         let index = JobResultIndex([Job(id: "one", title: "Support", company: "Example")], profile: nil)
         let before = try await index.results(query: "title:support", bestFirst: false)
@@ -39,6 +59,7 @@ final class SharedRefinementsTests: XCTestCase {
                       badge("done", have: 1, goal: 1, earned: true),
                       badge("near", have: 1, goal: 2)]
         XCTAssertEqual(AchievementListMode.quickWins.badges(in: badges).map(\.id), ["near", "easy", "far"])
+        XCTAssertEqual(AchievementListMode.starter.badges(in: badges).map(\.id), ["easy", "near"])
     }
 
     func testArchiveSortKeepsPinnedFirst() {
@@ -48,6 +69,7 @@ final class SharedRefinementsTests: XCTestCase {
         let c = SavedSearchSnapshot(name: "C billing", jobs: [job, job])
         XCTAssertEqual(ArchiveSnapshotOrder.name.ordered([c, b, a], pinned: [c.id]).map(\.id), [c.id, a.id, b.id])
         XCTAssertEqual(ArchiveSnapshotOrder.smallest.ordered([c, a, b], pinned: []).map(\.id), [b.id, a.id, c.id])
+        XCTAssertEqual(ArchiveSnapshotOrder.recent.ordered([c, a, b], pinned: [c.id], recent: [b.id, a.id, b.id]).map(\.id), [c.id, b.id, a.id])
     }
 
     func testBrowserSuggestionsAccentInsensitiveAndExcludeSensitiveLinks() {
@@ -55,5 +77,7 @@ final class SharedRefinementsTests: XCTestCase {
         let sensitive = BrowserBookmark(url: "https://example.com/login", name: "Café Careers")
         let results = browserAddressSuggestions(query: "cafe", bookmarks: [valid, sensitive], history: [])
         XCTAssertEqual(results.map(\.url), [valid.url])
+        let decoded = BrowserHistoryEntry(url: "https://example.com/jobs/r%C3%A9sum%C3%A9", visited: Date())
+        XCTAssertEqual(browserAddressSuggestions(query: "resume", bookmarks: [], history: [decoded]).map(\.url), [decoded.url])
     }
 }

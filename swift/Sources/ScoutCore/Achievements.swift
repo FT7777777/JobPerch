@@ -656,7 +656,7 @@ public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement
 
 /// The same display filters and ordering are used by the desktop and mobile badge lists.
 public enum AchievementListMode: String, CaseIterable, Sendable {
-    case all = "All", next = "Next up", quickWins = "Quick wins", oneAway = "One away", started = "In progress", locked = "Not yet", earned = "Earned", recent = "Recently earned"
+    case all = "All", next = "Next up", quickWins = "Quick wins", starter = "Starter goals", oneAway = "One away", started = "In progress", locked = "Not yet", earned = "Earned", recent = "Recently earned"
 
     public func badges(in matches: [Achievement]) -> [Achievement] {
         switch self {
@@ -666,6 +666,12 @@ public enum AchievementListMode: String, CaseIterable, Sendable {
             return matches.filter { $0.unlocked == nil && $0.goal > 0 && $0.remainingSteps > 0 }
                 .sorted { a, b in
                     if a.remainingSteps != b.remainingSteps { return a.remainingSteps < b.remainingSteps }
+                    return milestonePrecedes(a, b)
+                }
+        case .starter:
+            return matches.filter { $0.unlocked == nil && (1...3).contains($0.goal) && $0.have < $0.goal }
+                .sorted { a, b in
+                    if a.goal != b.goal { return a.goal < b.goal }
                     return milestonePrecedes(a, b)
                 }
         case .oneAway: return matches.filter(\.oneAway)

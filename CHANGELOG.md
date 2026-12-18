@@ -2,6 +2,13 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.150 — Dec 18, 2026
+- Filter current results by last successful retrieval using `retrieved:24h`, `retrieved:7d` or `has:retrieved`. Retrieval is not proof of posting date or current availability. Rolling retrieval windows are recalculated rather than reused.
+- Add three shared search shortcuts for recently retrieved paid roles, direct entry-level roles and roles mentioning equipment and health insurance. Move a pinned query to the top without duplicating it.
+- Sort saved-search archives by recently opened first, with pinned items still first and the newest unopened snapshots following.
+- Browser address suggestions match decoded, accented path text while retaining existing safe-URL checks and private history rules.
+- Choose Starter goals to find unfinished badges with goals of one to three steps. Avoid rebuilding fresh application identities if there are no prior results to recover.
+
 ## 2.5.149 — Dec 18, 2026
 - Prepare company and skill refinements once per filtering pass, and match without requiring accents. Existing direct filter calls keep the same matching behavior.
 - Add employment type, benefits, schedule, known posting date, retrieval age and maximum hourly pay to the shared results and saved-search filter menus. These narrow current results without another network scan.
