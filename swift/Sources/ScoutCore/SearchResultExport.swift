@@ -1176,8 +1176,9 @@ private struct SavedSearchDetail: View {
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             if published == request { Text("\(jobs.count) of \(total) jobs").font(.caption).foregroundStyle(.secondary) }
             if !savedMessage.isEmpty { Label(savedMessage, systemImage: "checkmark.circle").foregroundStyle(.teal) }
-            ForEach(jobs.indices, id: \.self) { index in
-                let job = jobs[index]
+            // Archive selection already removes duplicate IDs. Tie a row to
+            // its listing, not its position, when sorting or filtering.
+            ForEach(jobs) { job in
                 VStack(alignment: .leading, spacing: 4) {
                     if let old = previous[job.id] {
                         ForEach(SavedSearchSnapshot.differences(from: old, to: job), id: \.self) { difference in
@@ -1185,7 +1186,7 @@ private struct SavedSearchDetail: View {
                         }
                     }
                     if job.isNew { Label("New when saved", systemImage: "sparkles").font(.caption.bold()).foregroundStyle(.teal) }
-                    Text(job.title).font(.headline)
+                    Text(job.title).font(.headline).accessibilityAddTraits(.isHeader)
                     Text([job.company, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline)
                     if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
                         #if os(iOS)

@@ -265,6 +265,23 @@ extension PerchParityTests {
         XCTAssertNil(SavedSearchArchive.lastOpened("not a uuid", in: [other, original]))
     }
 
+    func testSavedJobIdentitySurvivesSortAndLegacyDuplicateRows() async throws {
+        var first = Job(id: "first", title: "Support", company: "Example")
+        first.payHourly = 18
+        first.url = "https://example.com/careers/support"
+        var second = Job(id: "second", title: "Claims", company: "Example")
+        second.payHourly = 24
+        var duplicate = first
+        duplicate.url = "https://example.com/careers/old-support"
+        let archive = SavedSearchSnapshot(name: "Saved", jobs: [first, duplicate, second])
+        let index = JobResultIndex(archive.matchingSavedJobs([]), profile: nil)
+        let original = try await index.results(query: "", bestFirst: false)
+        let byPay = try await index.results(query: "", bestFirst: false, order: .pay)
+        XCTAssertEqual(original.map(\.id), ["first", "second"])
+        XCTAssertEqual(byPay.map(\.id), ["second", "first"])
+        XCTAssertEqual(byPay.last?.job.url, first.url)
+    }
+
     func testArchiveShortlistPreservesShownOrderAndOriginalSnapshot() throws {
         let first = Job(id: "first", title: "Agent", company: "Example")
         let second = Job(id: "second", title: "Specialist", company: "Example")
