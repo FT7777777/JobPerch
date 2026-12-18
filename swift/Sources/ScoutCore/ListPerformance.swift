@@ -26,8 +26,8 @@ public func bestJobs(_ jobs: [Job], limit: Int, include: (Job) -> Bool = { _ in 
 }
 
 /// Sorted unique suggestions, prepared once per result snapshot, not per keystroke.
-public struct JobSuggestionIndex {
-    private struct Entry {
+public struct JobSuggestionIndex: Sendable {
+    private struct Entry: Sendable {
         let label: String
         let lower: String
     }
@@ -36,22 +36,33 @@ public struct JobSuggestionIndex {
 
     public init(jobs: [Job]) {
         func entries(_ values: [String]) -> [Entry] {
-            Set(values).sorted().map { Entry(label: $0, lower: $0.lowercased()) }
+            Set(values.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+                .sorted().map { Entry(label: $0, lower: Self.normalized($0)) }
         }
         companies = entries(jobs.map(\.company))
         titles = entries(jobs.map(\.title))
     }
 
+    private static func normalized(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    }
+
     public func matches(_ query: String, limit: Int = 4) -> (companies: [String], titles: [String]) {
-        let term = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let term = Self.normalized(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard term.count >= 2, limit > 0 else { return ([], []) }
         func find(_ entries: [Entry]) -> [String] {
-            var result: [String] = []
-            for entry in entries where entry.lower != term && entry.lower.contains(term) {
-                result.append(entry.label)
-                if result.count == limit { break }
+            // Prefer prefixes without sorting every possible match. Keep a
+            // bounded fallback list and stop as soon as the prefix list is full.
+            var prefixes: [String] = [], partial: [String] = []
+            for entry in entries where entry.lower != term {
+                if entry.lower.hasPrefix(term) {
+                    prefixes.append(entry.label)
+                    if prefixes.count == limit { return prefixes }
+                } else if partial.count < limit && entry.lower.contains(term) {
+                    partial.append(entry.label)
+                }
             }
-            return result
+            return prefixes + partial.prefix(limit - prefixes.count)
         }
         return (find(companies), find(titles))
     }

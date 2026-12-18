@@ -516,6 +516,10 @@ private let allDefs: [Def] = {
                 names: ["Research Ready", "Careful Explorer", "Informed Applicant"],
                 { "Check at least \($0) jobs and open at least \($0) job sites" },
                 { min($0.counters[Counter.jobChecks] ?? 0, $0.counters[Counter.sitesOpened] ?? 0) })
+    d += family("balancedpreparation", "Applying", "list.clipboard", [1, 2, 4],
+                names: ["Plan and Prepare", "Prepared Applicant", "Preparation Habit"],
+                { "Save at least \($0) jobs and write application notes on at least \($0) applications while preparing for interviews at least \($0) times" },
+                { min($0.counters[Counter.saved] ?? 0, min($0.notes, $0.counters[Counter.prepOpened] ?? 0)) })
     return d
 }()
 
@@ -607,10 +611,10 @@ public func searchBadges(_ badges: [Achievement], query: String) -> [Achievement
 }
 
 public func nextMilestones(_ badges: [Achievement], limit: Int = 4) -> [Achievement] {
+    guard limit > 0 else { return [] }
     let open = badges.filter { $0.unlocked == nil && $0.goal > 0 && $0.have < $0.goal }
     let sorted = open.sorted(by: milestonePrecedes)
     // Show a range of goals before repeating the same category.
-    guard limit > 0 else { return [] }
     var seen = Set<String>(), selected: [Achievement] = [], extra: [Achievement] = []
     for badge in sorted {
         if seen.insert(badge.group).inserted { selected.append(badge) }

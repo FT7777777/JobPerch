@@ -11,23 +11,25 @@ public enum SearchResultExport {
             return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         }
         let date = ISO8601DateFormatter()
-        var lines = ["Title,Company,Job category,Employment type,Work arrangement,Location,Eligibility,Pay,Hourly pay,Posted,Closing date,Source,Application URL,Original URL,Summary"]
-        lines.reserveCapacity(jobs.count + 1)
+        var data = Data("\u{FEFF}Title,Company,Job category,Employment type,Work arrangement,Location,Eligibility,Pay,Hourly pay,Posted,Closing date,Source,Application URL,Original URL,Summary\r\n".utf8)
         for job in jobs {
             let fields = [job.title, job.company, job.category, job.jobType, job.workMode.rawValue, job.location, job.scope, job.pay,
                           job.payHourly > 0 ? String(job.payHourly) : "", job.posted.map { date.string(from: $0) } ?? "",
                           job.closes.map { date.string(from: $0) } ?? "", job.source, job.applyURL, job.url, job.summary]
-            lines.append(fields.map(cell).joined(separator: ","))
+            data.append(contentsOf: (fields.map(cell).joined(separator: ",") + "\r\n").utf8)
         }
-        return Data(("\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n").utf8)
+        return data
     }
     public static func text(_ jobs: [Job]) -> Data {
-        let blocks = jobs.enumerated().map { index, job in
-            ["\(index + 1). \(job.title)", job.company,
-             [job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "),
-             job.summary, job.applyURL].filter { !$0.isEmpty }.joined(separator: "\n")
+        var data = Data("JobPerch — \(jobs.count) results\n\n".utf8)
+        for (index, job) in jobs.enumerated() {
+            if index > 0 { data.append(contentsOf: "\n\n".utf8) }
+            let block = ["\(index + 1). \(job.title)", job.company,
+                         [job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "),
+                         job.summary, job.applyURL].filter { !$0.isEmpty }.joined(separator: "\n")
+            data.append(contentsOf: block.utf8)
         }
-        return Data(("JobPerch — \(jobs.count) results\n\n" + blocks.joined(separator: "\n\n")).utf8)
+        return data
     }
 
     public static func filename(_ name: String, date: Date = Date()) -> String {
@@ -114,9 +116,16 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
     public var name: String
     public let savedAt: Date
     public let jobs: [Job]
+    /// Count a listing ID once, including when an older archive contains
+    /// repeated rows. The first stored version retains its scan priority.
+    private var uniqueJobs: [Job] {
+        var seen = Set<String>()
+        return jobs.filter { seen.insert($0.id).inserted }
+    }
+
     public func additions(since earlier: SavedSearchSnapshot) -> [Job] {
         let known = Set(earlier.jobs.lazy.map(\.id))
-        return jobs.filter { !known.contains($0.id) }
+        return uniqueJobs.filter { !known.contains($0.id) }
     }
 
     public static func differences(from old: Job, to job: Job) -> [String] {
@@ -149,13 +158,13 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         currentIDs.reserveCapacity(jobs.count)
         var counts = SnapshotComparisonCounts()
         for job in jobs {
-            currentIDs.insert(job.id)
+            guard currentIDs.insert(job.id).inserted else { continue }
             if let old = prior[job.id] {
                 counts.retained += 1
                 if Self.detailsChanged(from: old, to: job) { counts.updated += 1 }
             } else { counts.added += 1 }
         }
-        for old in earlier.jobs where !currentIDs.contains(old.id) { counts.removed += 1 }
+        counts.removed = prior.keys.reduce(0) { $0 + (currentIDs.contains($1) ? 0 : 1) }
         return counts
     }
 
@@ -165,10 +174,10 @@ public struct SavedSearchSnapshot: Codable, Identifiable, Sendable {
         case .removed: return earlier.additions(since: self)
         case .retained:
             let ids = Set(earlier.jobs.lazy.map(\.id))
-            return jobs.filter { ids.contains($0.id) }
+            return uniqueJobs.filter { ids.contains($0.id) }
         case .updated:
             let prior = Dictionary(earlier.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            return jobs.filter { job in
+            return uniqueJobs.filter { job in
                 guard let old = prior[job.id] else { return false }
                 return Self.detailsChanged(from: old, to: job)
             }
@@ -491,6 +500,8 @@ private struct SavedSearchDetail: View {
     @State private var document: ResultExportDocument?
     @State private var type: UTType = .commaSeparatedText
     @State private var exporting = false
+    @State private var preparing = false
+    @State private var exportName = ""
     @State private var error = ""
     @State private var query = ""
     private func update(_ request: Request) async {
@@ -595,28 +606,33 @@ private struct SavedSearchDetail: View {
         .navigationTitle(snapshot.name)
         .searchable(text: $query, prompt: "Search saved jobs")
         .toolbar {
-            Menu("Export") {
+            Menu(preparing ? "Preparing…" : "Export") {
                 Menu("All jobs") {
                     Button("CSV") { prepare(.commaSeparatedText, jobs: snapshot.jobs) }
                     Button("JSON") { prepare(.json, jobs: snapshot.jobs) }
                     Button("Plain text") { prepare(.plainText, jobs: snapshot.jobs) }
                 }
                 Menu("Filtered jobs") {
-                    Button("CSV") { prepare(.commaSeparatedText, jobs: jobs) }
-                    Button("JSON") { prepare(.json, jobs: jobs) }
-                    Button("Plain text") { prepare(.plainText, jobs: jobs) }
+                    Button("CSV") { prepare(.commaSeparatedText, jobs: jobs, filtered: true) }
+                    Button("JSON") { prepare(.json, jobs: jobs, filtered: true) }
+                    Button("Plain text") { prepare(.plainText, jobs: jobs, filtered: true) }
                 }.disabled(jobs.isEmpty)
-            }
+            }.disabled(preparing || exporting)
         }
-        .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: SearchResultExport.filename(snapshot.name, date: snapshot.savedAt)) { result in
+        .fileExporter(isPresented: $exporting, document: document, contentType: type, defaultFilename: exportName) { result in
             if case .failure(let failure) = result { error = failure.localizedDescription }
             document = nil
         }
     }
-    private func prepare(_ format: UTType, jobs: [Job]) {
+    private func prepare(_ format: UTType, jobs: [Job], filtered: Bool = false) {
+        guard !preparing, !exporting else { return }
+        preparing = true
         let csv = format == .commaSeparatedText
         let plain = format == .plainText
+        let suffix = filtered ? (baseline == nil ? "filtered" : change.rawValue) : "all"
+        let name = SearchResultExport.filename(snapshot.name + " " + suffix, date: snapshot.savedAt)
         Task {
+            defer { preparing = false }
             do {
                 let data = try await Task.detached(priority: .utility) {
                     if csv { return SearchResultExport.csv(jobs) }
@@ -624,6 +640,7 @@ private struct SavedSearchDetail: View {
                     return try SearchResultExport.json(jobs)
                 }.value
                 type = format
+                exportName = name
                 document = ResultExportDocument(data: data)
                 exporting = true
             } catch { self.error = error.localizedDescription }

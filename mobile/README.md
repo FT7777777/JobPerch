@@ -10,12 +10,12 @@ The goal is equivalent user-facing capabilities on iPhone and iPad, with native 
 
 | Area | Mobile status |
 |---|---|
-| Shared search, job presets, advanced filters, state selection and speed modes | Implemented; build and device validation pending |
-| Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented, including off-main archive renames and follow-up preparation badges; device validation pending |
+| Shared search, job presets, advanced filters, state selection and speed modes | Implemented, including shared title and employer autocomplete; build and device validation pending |
+| Saved jobs, search archives, CSV/JSON/text exports, résumé matching, tracking and achievements | Implemented, including off-main archive renames, unique listing comparisons, incremental exports and preparation badges; device validation pending |
 | Today dashboard, goals, energy, weekly reports and insights | Daily goals, energy, daily picks, deadlines, follow-ups, weekly report, history and market insights implemented |
 | Employer directory, discovery controls and quick job-site searches | Searchable employer directory, add/enable employers, catalog refresh, discovery and job-board controls and More Job Sites implemented. Advanced management remains |
 | Full scam-check UI, company research and verification details | Manual scam check and employer research links implemented. Linked-page checks remain |
-| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, local address suggestions, editable per-job drafts and shared cover notes implemented. Optional WebKit controls include Find, zoom, loading progress, parameter-free link copying, host changes, private sessions, tracker blocking and website data removal. Multiple windows, file downloads and session restoration remain |
+| Application browser, apply queue, prepared answers and cover notes | Safari view, external fallback, optional grouped launch history, editable bookmarks, per-job checklist, saved-job queue, ranked local address suggestions, cleaned history, editable per-job drafts and shared cover notes implemented. Optional WebKit controls include Find, zoom, loading progress, parameter-free link copying, host changes, private sessions, tracker blocking and website data removal. Multiple windows, file downloads and session restoration remain |
 | Alerts, reminders, calendar integration and interview/offer tools | Follow-up dates, interview prep, meeting links, calendar file export, offer tracking and comparison implemented. Job alert editing and scan completion notifications implemented. Scheduled reminders remain |
 | Full settings, data backup/restore, accessibility and customization | Start page, theme, accent and job cards implemented. Backup, restore and additional preferences remain |
 | Background scheduling and app updates | Need iOS-compatible equivalents; iOS background execution is system-controlled and distribution uses App Store/TestFlight, not the Mac updater |
