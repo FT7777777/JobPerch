@@ -245,7 +245,7 @@ public struct JobQuery: Sendable {
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location, hourlypay, application
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -328,6 +328,8 @@ public struct JobQuery: Sendable {
                     case ("has", "retrieved"): return .retrieved
                     case ("has", "education"), ("has", "degree"): return .education
                     case ("has", "location"): return .location
+                    case ("has", "hourlypay"), ("has", "hourly pay"): return .hourlypay
+                    case ("has", "application"), ("has", "applylink"): return .application
                     default: return nil
                     }
                 }
@@ -409,6 +411,10 @@ public struct JobQuery: Sendable {
                 case .retrieved: return job.lastRetrieved != nil
                 case .education: return !job.degree.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && job.degree != "Degree not stated"
                 case .location: return !job.location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                case .hourlypay: return job.payHourly.isFinite && job.payHourly > 0
+                case .application:
+                    guard let url = URL(string: job.applyURL) else { return false }
+                    return applicationBrowserURLAllowed(url)
                 }
             }
             if hit == rule.exclude { return false }

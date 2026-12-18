@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class SharedRefinementsTests: XCTestCase {
+    func testHourlyPayAndSupportedApplicationFlagsAreIndependent() {
+        var job = Job(id: "test", title: "Support", company: "Acme")
+        job.pay = "Competitive"
+        job.url = "http://example.com/jobs"
+        XCTAssertFalse(JobQuery("has:hourlypay").matches(job) { "" })
+        XCTAssertFalse(JobQuery("has:application").matches(job) { "" })
+        job.payHourly = 20
+        job.url = "https://example.com/jobs"
+        XCTAssertTrue(JobQuery("has:hourlypay has:application").matches(job) { XCTFail("unexpected description scan"); return "" })
+        job.followUrl = "https://localhost/jobs"
+        XCTAssertFalse(JobQuery("has:applylink").matches(job) { "" })
+    }
+
     func testArchiveNewFilterUsesSavedBadgeNotCurrentDate() {
         var job = Job(id: "old", title: "Support", company: "Acme")
         job.isNew = false

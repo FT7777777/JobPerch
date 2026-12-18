@@ -34,6 +34,16 @@ public struct PinnedQueries: Equatable, Sendable {
         queries.insert(text, at: 0)
     }
 
+    /// Edit a pin in place. Reject empty or duplicate queries without changing the original order.
+    @discardableResult public mutating func replace(_ old: String, with updated: String) -> Bool {
+        let key = old.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let text = updated.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let index = queries.firstIndex(where: { $0.lowercased() == key }) else { return false }
+        guard !queries.indices.contains(where: { $0 != index && queries[$0].lowercased() == text.lowercased() }) else { return false }
+        queries[index] = text
+        return true
+    }
+
     public mutating func remove(_ query: String) {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         queries.removeAll { $0.lowercased() == key }
@@ -64,7 +74,8 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(label: "Entry level · direct application", icon: "briefcase", query: "is:entrylevel has:direct -is:expired"),
         .init(label: "Equipment and health insurance", icon: "heart.text.square", query: "has:equipment has:healthinsurance -is:expired"),
         .init(label: "Education and location stated", icon: "graduationcap", query: "has:education has:location -is:expired"),
-        .init(label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired")
+        .init(label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired"),
+        .init(label: "Hourly pay estimate and application link", icon: "dollarsign.circle", query: "has:hourlypay has:application -is:expired")
     ]
 }
 
@@ -75,6 +86,8 @@ public struct SearchShortcutsMenu: View {
     @Binding private var query: String
     @AppStorage("jobperch.pinnedQueries.v1") private var data = Data()
     @State private var previous: String?
+    @State private var editPin: String?
+    @State private var editedQuery = ""
 
     public init(query: Binding<String>) { _query = query }
 
@@ -88,6 +101,11 @@ public struct SearchShortcutsMenu: View {
         var pins = PinnedQueries(data: data)
         update(&pins)
         data = pins.data
+    }
+
+    private func canReplacePin(_ old: String) -> Bool {
+        var pins = PinnedQueries(data: data)
+        return pins.replace(old, with: editedQuery)
     }
 
     public var body: some View {
@@ -122,6 +140,11 @@ public struct SearchShortcutsMenu: View {
                     ForEach(pins.queries, id: \.self) { text in
                         Button { select(text) } label: { Text(verbatim: text) }
                     }
+                    Menu("Edit a pinned search") {
+                        ForEach(pins.queries, id: \.self) { text in
+                            Button { editedQuery = text; editPin = text } label: { Text(verbatim: text) }
+                        }
+                    }
                     Menu("Unpin a search") {
                         ForEach(pins.queries, id: \.self) { text in
                             Button { changePins { $0.remove(text) } } label: { Text(verbatim: text) }
@@ -137,6 +160,14 @@ public struct SearchShortcutsMenu: View {
         } label: {
             Label("Search shortcuts", systemImage: "magnifyingglass.circle")
         }
+        .alert("Edit pinned search", isPresented: Binding(get: { editPin != nil }, set: { if !$0 { editPin = nil } }), presenting: editPin) { old in
+            TextField("Search query", text: $editedQuery)
+            Button("Save") {
+                var pins = PinnedQueries(data: data)
+                if pins.replace(old, with: editedQuery) { data = pins.data }
+            }.disabled(!canReplacePin(old))
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text("Use a nonempty query that is not already pinned. Current results won’t change.") }
     }
 }
 #endif

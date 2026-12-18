@@ -19,16 +19,21 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     let terms = query.split(whereSeparator: \.isWhitespace).map { normalized(String($0)) }
     let cutoff = now.addingTimeInterval(-90 * 86_400)
     let phrase = terms.joined(separator: " ")
-    func relevance(_ address: String, _ title: String) -> Int {
+    // Parse and fold each eligible address once. Include decoded path
+    // components in relevance, so a matching career-page path can rank first.
+    func relevance(_ address: String, title: String?) -> Int? {
+        guard let url = URL(string: address), browserHistoryAddress(url) == address else { return nil }
+        let full = normalized(address.removingPercentEncoding ?? address)
+        let name = normalized(title ?? (url.host ?? address))
+        guard terms.allSatisfy({ full.contains($0) || name.contains($0) }) else { return nil }
         guard !phrase.isEmpty else { return 0 }
-        let candidates = [normalized(title), normalized(URL(string: address)?.host ?? ""), normalized(address.removingPercentEncoding ?? address)]
-        if candidates.contains(phrase) { return 0 }
-        return candidates.contains(where: { $0.hasPrefix(phrase) }) ? 1 : 2
-    }
-    func eligible(_ address: String, title: String) -> Bool {
-        guard let url = URL(string: address), browserHistoryAddress(url) == address else { return false }
-        let fields = [normalized(address.removingPercentEncoding ?? address), normalized(title)]
-        return terms.allSatisfy { term in fields.contains { $0.contains(term) } }
+        let host = normalized(url.host ?? "")
+        let path = normalized(url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
+        let primary = [name, host, full]
+        if primary.contains(phrase) { return 0 }
+        if primary.contains(where: { $0.hasPrefix(phrase) }) { return 1 }
+        if path == phrase { return 2 }
+        return path.hasPrefix(phrase) ? 3 : 4
     }
     var seen = Set<String>()
     var result: [BrowserAddressSuggestion] = []
@@ -36,8 +41,9 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         guard result.count < limit, seen.insert(address).inserted else { return }
         result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
     }
-    let rankedBookmarks = bookmarks.enumerated().filter { eligible($0.element.url, title: $0.element.name) }.map {
-        (index: $0.offset, item: $0.element, rank: relevance($0.element.url, $0.element.name))
+    let rankedBookmarks = bookmarks.enumerated().compactMap { entry -> (index: Int, item: BrowserBookmark, rank: Int)? in
+        guard let rank = relevance(entry.element.url, title: entry.element.name) else { return nil }
+        return (entry.offset, entry.element, rank)
     }.sorted {
         if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }
         if $0.rank != $1.rank { return $0.rank < $1.rank }
@@ -48,11 +54,10 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         append(item.url, title: item.name, bookmark: true)
         if result.count == limit { return result }
     }
-    let rankedHistory = history.filter {
-        $0.visited >= cutoff && $0.visited <= now &&
-            eligible($0.url, title: URL(string: $0.url)?.host ?? $0.url)
-    }.map {
-        (item: $0, rank: relevance($0.url, URL(string: $0.url)?.host ?? $0.url))
+    let rankedHistory = history.compactMap { entry -> (item: BrowserHistoryEntry, rank: Int)? in
+        guard entry.visited >= cutoff, entry.visited <= now, !seen.contains(entry.url),
+              let rank = relevance(entry.url, title: nil) else { return nil }
+        return (entry, rank)
     }.sorted {
         if $0.rank != $1.rank { return $0.rank < $1.rank }
         return $0.item.visited == $1.item.visited ? $0.item.url < $1.item.url : $0.item.visited > $1.item.visited
