@@ -1114,6 +1114,15 @@ private struct SavedSearchDetail: View {
                               archiveTerms: archiveTerms)
         let jobs = published == request ? matches : []
         List {
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Saved \(snapshot.savedAt.formatted(date: .abbreviated, time: .shortened))",
+                      systemImage: "clock")
+                Text("Listings reflect the saved search, not current availability.")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
             if !earlier.isEmpty {
                 Picker("Compare with", selection: $baseline) {
                     Text("All saved jobs").tag(nil as UUID?)
