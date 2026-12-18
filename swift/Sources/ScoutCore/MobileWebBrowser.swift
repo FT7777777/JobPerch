@@ -99,6 +99,13 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         browserRecoveryAddress(reported: failedAddress, requested: requestedAddress, current: current) ?? start
     }
 
+    var diagnosticHost: String? {
+        // A failed provisional load can leave WebKit displaying the previous site.
+        if !failure.isEmpty, let failedAddress { return failedAddress.host }
+        return current.host
+    }
+
+
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         currentNavigation = navigation
         failedAddress = nil
@@ -342,7 +349,7 @@ struct MobileWebBrowser: View {
                 openURL(session.failure.isEmpty ? session.current : session.recoveryAddress)
             }
             Button("Copy browser diagnostics", systemImage: "stethoscope") {
-                UIPasteboard.general.string = browserDiagnosticSummary(host: session.current.host,
+                UIPasteboard.general.string = browserDiagnosticSummary(host: session.diagnosticHost,
                     status: session.httpStatus, failureCode: session.failureCode,
                     privateSession: temporary, trackerProtection: blockTrackers)
             }
