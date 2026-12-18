@@ -32,7 +32,7 @@ final class BrowserDiagnosticsTests: XCTestCase {
         for value in ["Unsupported response", "Web content process stopped", "Web page error 101"] {
             let valid = browserDiagnosticSummary(host: nil, status: 503, failureCode: value,
                                                   privateSession: false, trackerProtection: false)
-            XCTAssertTrue(valid.contains("HTTP status: 503"))
+            XCTAssertTrue(valid.contains(value == "Unsupported response" ? "HTTP status: Unavailable" : "HTTP status: 503"))
             XCTAssertTrue(valid.contains("Failure: " + value))
         }
         let unsafe = browserDiagnosticSummary(host: nil, status: 700,
@@ -47,8 +47,18 @@ final class BrowserDiagnosticsTests: XCTestCase {
         let current = URL(string: "https://jobs.example.com/listing")
         let failed = URL(string: "https://careers.example.org/apply?private=token")
         XCTAssertEqual(browserDiagnosticHost(current: current, failed: failed), "careers.example.org")
-        XCTAssertEqual(browserDiagnosticHost(current: current, failed: URL(string: "http://blocked.example.org")), "jobs.example.com")
+        XCTAssertNil(browserDiagnosticHost(current: current, failed: URL(string: "http://blocked.example.org")))
+        XCTAssertEqual(browserDiagnosticHost(current: current, failed: nil), "jobs.example.com")
         XCTAssertNil(browserDiagnosticHost(current: nil, failed: URL(string: "https://127.0.0.1")))
+    }
+
+    func testUnsupportedResponseDoesNotBlameRecoverySiteOrStaleStatus() {
+        let report = browserDiagnosticSummary(host: "careers.example.com", status: 200,
+                                              failureCode: "Unsupported response", privateSession: true, trackerProtection: true)
+        XCTAssertTrue(report.contains("Website host: Unavailable"))
+        XCTAssertTrue(report.contains("HTTP status: Unavailable"))
+        XCTAssertTrue(report.contains("Failure: Unsupported response"))
+        XCTAssertFalse(report.contains("careers.example.com"))
     }
 
     func testSummaryDoesNotIncludeUnsafeHost() {

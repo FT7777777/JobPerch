@@ -54,9 +54,8 @@ private func browserDiagnosticFailureLabel(_ value: String?) -> String {
 
 /// Attribute a failed navigation to its eligible destination, not the page still on screen.
 public func browserDiagnosticHost(current: URL?, failed: URL?) -> String? {
-    if let failed, applicationBrowserURLAllowed(failed) { return failed.host }
-    if let current, applicationBrowserURLAllowed(current) { return current.host }
-    return nil
+    guard let destination = failed ?? current, applicationBrowserURLAllowed(destination) else { return nil }
+    return destination.host
 }
 
 /// This report deliberately excludes complete addresses, query parameters,
@@ -64,10 +63,14 @@ public func browserDiagnosticHost(current: URL?, failed: URL?) -> String? {
 public func browserDiagnosticSummary(host: String?, status: Int?, failureCode: String?,
                                      privateSession: Bool, trackerProtection: Bool) -> String {
     let safeHost: String
-    if let host, let normalized = browserUploadOriginHost(scheme: "https", host: host, port: 443) {
+    // An unsupported response can leave a safe recovery URL in the browser.
+    // It is not evidence that the recovery site returned the response.
+    if failureCode != "Unsupported response", let host,
+       let normalized = browserUploadOriginHost(scheme: "https", host: host, port: 443) {
         safeHost = normalized
     } else { safeHost = "Unavailable" }
-    let httpStatus = status.flatMap { (100...599).contains($0) ? String($0) : nil }
+    let httpStatus = (failureCode == "Unsupported response" ? nil : status)
+        .flatMap { (100...599).contains($0) ? String($0) : nil }
     return [
         "JobPerch browser \(AppInfo.version)",
         "Website host: \(safeHost)",

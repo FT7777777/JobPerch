@@ -150,4 +150,4 @@ Scoped skill searches recognize equivalent wording, such as `skill:kyc`, `skill:
 
 Open **Settings → Updates → What's New** to browse or search the full bundled release history through your installed version. Release notes work offline.
 
-Copied browser diagnostics report a permitted hostname, valid HTTP status, known error label or code, and browser protection settings. Raw errors and full URLs are not included. Private iPhone/iPad diagnostic copies stay on-device and expire after two minutes.
+Copied browser diagnostics report a permitted hostname, valid HTTP status, known error label or code, and browser protection settings. If a response is unsupported, the report omits the hostname and status instead of attributing it to a different page. Raw errors and full URLs are not included. Private iPhone/iPad diagnostic copies stay on-device and expire after two minutes.
