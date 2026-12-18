@@ -514,8 +514,8 @@ private let allDefs: [Def] = {
     d += family("steadyweeks", "Streaks", "calendar.badge.checkmark", [1, 3, 6],
                 names: ["Two Day Start", "Finding a Rhythm", "Steady Effort"],
                 { "Apply on two different days in each of \(plural($0, "week"))" }, { $0.steadyWeeks })
-    d += family("carefulresearch", "Staying safe", "checkmark.shield", [1, 3, 5],
-                names: ["Research Ready", "Careful Explorer", "Informed Applicant"],
+    d += family("carefulresearch", "Staying safe", "checkmark.shield", [1, 3, 5, 10],
+                names: ["Research Ready", "Careful Explorer", "Informed Applicant", "Research Regular"],
                 { "Check at least \($0) jobs and open at least \($0) job sites" },
                 { min($0.counters[Counter.jobChecks] ?? 0, $0.counters[Counter.sitesOpened] ?? 0) })
     d += family("balancedpreparation", "Applying", "list.clipboard", [1, 2, 4],

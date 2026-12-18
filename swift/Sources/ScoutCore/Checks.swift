@@ -11,6 +11,7 @@ public func closedReason(_ desc: String) -> String {
 
 // MARK: - Scams
 
+let accountCredentialWarning = "asks you to disclose private account credentials"
 let privateCodeWarning = "asks you to hand over a private login code"
 let earningsWarning = "asks for payment to release earnings"
 let personalFundsWarning = "asks you to route business funds through your personal account"
@@ -18,6 +19,7 @@ let remoteAccessWarning = "asks for remote control of your personal device"
 let giftCardCodeWarning = "asks you to send gift card redemption codes"
 
 private let scamSignals: [(re: Rx, weight: Int, why: String)] = [
+    (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:send|text|email|share|give|provide|forward)\s+(?:us|me|your recruiter|the recruiter|the hiring manager)\s+(?:your |the )?(?:(?:email|bank|banking|personal|existing|current|account) (?:account )?(?:password|login credentials)|password for your (?:email|bank|personal) account)\b"#, anyOf: ["password", "credentials"]), 5, accountCredentialWarning),
     (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:give|grant|allow)\s+(?:us|me|your recruiter|the recruiter|the interviewer|the hiring manager)\s+(?:full |direct )?remote\s+(?:access|control)\s+(?:to|of|over)\s+your\s+(?:own |personal )?(?:computer|laptop|phone|device)\b"#, anyOf: ["remote"]), 5, remoteAccessWarning),
     (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\buse\s+your\s+(?:own |personal )(?:bank |checking |savings )?account\s+to\s+(?:receive|transfer|forward|process|deposit)\s+(?:our |the |company |client |customer )?(?:payments|funds|money|checks|transactions)\b"#, anyOf: ["account"]), 5, personalFundsWarning),
     (Rx(#"(?i)(?<!never )(?<!not )(?<!don't )(?<!don’t )(?<!never ask you to )(?<!not ask you to )\b(?:send|text|email|share|forward)\s+(?:me|us|your recruiter|the recruiter)\s+(?:your |the |a )?(?:gift[- ]card (?:redemption )?(?:codes?|pins?)|(?:codes?|pins?) (?:from|on) (?:your |the )?gift cards?)\b"#, anyOf: ["gift"]), 5, giftCardCodeWarning),

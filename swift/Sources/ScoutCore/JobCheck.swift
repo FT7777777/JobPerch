@@ -355,10 +355,41 @@ private let reNoise = Rx(#"(?is)<(script|style|noscript|svg|nav|header|footer|fo
 /// The words of a job page, for checking it: the posting's own description when the page has one (most careers
 /// sites do), otherwise the page's visible text. nil when the page can't be read or has almost no text
 /// (sites that draw everything with scripts).
+/// Page checks use a separate, nonpersistent GET session and reject obviously
+/// unsafe destinations, including redirect targets. This is not DNS verification.
+func checkedJobPageAddress(_ text: String) -> URL? {
+    guard let address = parsedApplicationBrowserAddress(text), unsafeApplicationLink(address.absoluteString) == nil else { return nil }
+    return address
+}
+
+private final class JobCheckRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        guard request.httpMethod == "GET", let address = request.url,
+              checkedJobPageAddress(address.absoluteString) != nil else { completionHandler(nil); return }
+        completionHandler(request)
+    }
+}
+
 public func readJobPage(_ url: String) async -> String? {
-    var u = url.trimmingCharacters(in: .whitespacesAndNewlines)
-    if !u.lowercased().hasPrefix("http") { u = "https://" + u }
-    guard URL(string: u)?.host != nil, let page = try? await Net.text(u) else { return nil }
+    guard let address = checkedJobPageAddress(url) else { return nil }
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.httpShouldSetCookies = false
+    configuration.httpCookieStorage = nil
+    configuration.urlCredentialStorage = nil
+    configuration.urlCache = nil
+    configuration.timeoutIntervalForRequest = 12
+    configuration.timeoutIntervalForResource = 20
+    let session = URLSession(configuration: configuration, delegate: JobCheckRedirectGuard(), delegateQueue: nil)
+    defer { session.finishTasksAndInvalidate() }
+    var request = URLRequest(url: address)
+    request.setValue(Net.userAgent, forHTTPHeaderField: "User-Agent")
+    request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
+    guard let (data, response) = try? await session.data(for: request),
+          let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+          let final = http.url, checkedJobPageAddress(final.absoluteString) != nil,
+          data.count <= 12 * 1024 * 1024 else { return nil }
+    let page = String(decoding: data, as: UTF8.self)
     if let p = jobPostings(in: page).first {
         let parts = [stripHTML(p["title"].string), stripHTML(p["hiringOrganization"]["name"].string), stripHTML(unescapeHTML(p["description"].string))]
         let t = parts.filter { !$0.isEmpty }.joined(separator: "\n")

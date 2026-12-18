@@ -16,7 +16,8 @@ final class ScamRemovalTests: XCTestCase {
         for text in ["Send us your verification code", "Pay a fee to withdraw your earnings",
                      "Use your personal bank account to receive company payments",
                      "Send us the gift card redemption codes",
-                     "Grant the recruiter remote access to your personal computer."] {
+                     "Grant the recruiter remote access to your personal computer.",
+                     "Send us your banking password", "Give the recruiter your current account login credentials"] {
             raw.desc = text
             for board in [true, false] {
                 let result = evaluate(raw, company: "Acme", saved: true, sc: context, settings: settings, isBoard: board)
@@ -34,6 +35,8 @@ final class ScamRemovalTests: XCTestCase {
                      "Never use your personal bank account to receive company payments.",
                      "We will never ask you to send us the gift card redemption codes.",
                      "Never give us remote control of your personal computer.",
+                     "Never send us your banking password.",
+                     "We will never ask you to share your banking password.",
                      "You will provide remote access support to company devices."] {
             let result = scamScore(title: title, desc: text, company: "Acme", pay: "", category: Cat.service)
             XCTAssertNil(criticalScamWarning(result.why), text)
@@ -41,6 +44,19 @@ final class ScamRemovalTests: XCTestCase {
         }
         let bad = scamScore(title: title, desc: "We will send you a check.", company: "Acme", pay: "", category: Cat.service)
         XCTAssertTrue(bad.why.contains("equipment payment setup"))
+    }
+
+    func testPageCheckRefusesUnsafeURLs() {
+        for link in ["http://example.com", "https://localhost/jobs", "https://127.0.0.1/jobs", "https://user:pass@example.com/jobs", "https://bit.ly/example"] {
+            XCTAssertNil(checkedJobPageAddress(link), link)
+        }
+        XCTAssertEqual(checkedJobPageAddress("example.com/jobs")?.host, "example.com")
+    }
+
+    func testManualCheckFlagsCredentialRequests() {
+        let result = checkJob(text: "During your interview, send us your personal account password.", link: "", company: "Acme")
+        XCTAssertTrue(result.redFlags.contains { $0.caseInsensitiveCompare(accountCredentialWarning) == .orderedSame })
+        XCTAssertEqual(result.verdict, .danger)
     }
 
     func testManualCheckFlagsRecruiterRemoteAccessRequest() {

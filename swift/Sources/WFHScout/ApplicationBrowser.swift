@@ -1726,8 +1726,7 @@ private struct BrowserBookmarksPanel: View {
                     Button("Cancel") { renameID = nil }
                 }
             }
-            let matches = matchingBrowserBookmarks(orderedBrowserBookmarks(bookmarks.entries), query: query)
-                .filter { !pinnedOnly || $0.isPinned }
+            let matches = matchingBrowserBookmarks(bookmarks.entries, query: query, pinnedOnly: pinnedOnly)
             if matches.isEmpty {
                 Text(bookmarks.entries.isEmpty ? "Bookmark a career portal to revisit it later." : "No matching bookmarks.")
                     .foregroundStyle(.secondary)

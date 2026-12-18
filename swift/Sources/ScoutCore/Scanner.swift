@@ -687,7 +687,7 @@ func resultSafetyKey(company: String, title: String) -> String {
 }
 
 func criticalScamWarning(_ reasons: [String]) -> String? {
-    reasons.first { $0 == privateCodeWarning || $0 == earningsWarning ||
+    reasons.first { $0 == accountCredentialWarning || $0 == privateCodeWarning || $0 == earningsWarning ||
                     $0 == personalFundsWarning || $0 == giftCardCodeWarning || $0 == remoteAccessWarning }
 }
 
