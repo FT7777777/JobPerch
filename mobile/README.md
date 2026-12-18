@@ -6,6 +6,8 @@ The universal target uses the Mac sidebar groups at all widths, with bottom shor
 
 The same 50 grouped search presets and role-first source queries are available on iPhone and iPad. The shared waiting logo displays a corner-hit celebration without changing search progress.
 
+The default evergreen accent adapts to light and dark appearance. You can still choose a different accent in Settings.
+
 ## Mac feature parity roadmap
 
 The goal is equivalent user-facing capabilities on iPhone and iPad, with native mobile alternatives where macOS-only APIs cannot be ported directly. Implementation and validation are tracked separately.

@@ -254,6 +254,7 @@ private typealias SectionChoice = PerchPage
 
 private struct MobileHome: View {
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.colorScheme) private var scheme
     @Environment(MobileModel.self) private var model
     @State private var section: SectionChoice? = .today
     @State private var settingsOpen = false
@@ -262,18 +263,23 @@ private struct MobileHome: View {
 
     var body: some View {
         let settings = model.state.settings
+        let override = perchAppearanceScheme(settings.appearance)
+        let accent = appAccent(settings.accent, scheme: override ?? scheme)
         NavigationSplitView(preferredCompactColumn: $column) {
             List(selection: $section) {
                 ForEach(PerchPage.groups, id: \.title) { group in
                     Section(group.title) {
                         ForEach(group.items) { item in
                             NavigationLink(value: item) {
-                                Label { Text(item.rawValue) } icon: {
+                                Label {
+                                    Text(item.rawValue).fontWeight(section == item ? .semibold : .regular)
+                                } icon: {
                                     Image(systemName: item.icon).foregroundStyle(.white)
                                         .frame(width: 30, height: 30)
                                         .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
                                 }
                             }.badge(count(item))
+                                .accessibilityAddTraits(section == item ? .isSelected : [])
                         }
                     }
                 }
@@ -319,9 +325,11 @@ private struct MobileHome: View {
                                 Button { section = item } label: {
                                     VStack(spacing: 2) {
                                         Image(systemName: item.icon)
-                                        Text(item.rawValue).font(.caption2)
+                                        Text(item.rawValue).font(section == item ? .caption2.bold() : .caption2)
                                     }.frame(minWidth: 44, minHeight: 44)
-                                }.tint(section == item ? appAccent(settings.accent) : Color.secondary)
+                                        .foregroundStyle(section == item ? accent : Color.secondary)
+                                        .background(section == item ? accent.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+                                }.tint(section == item ? accent : Color.secondary)
                                 .accessibilityAddTraits(section == item ? .isSelected : [])
                                 Spacer()
                             }
@@ -343,8 +351,9 @@ private struct MobileHome: View {
                 }
             }
         }
-        .tint(appAccent(settings.accent))
-        .preferredColorScheme(settings.appearance == "dark" ? .dark : settings.appearance == "light" ? .light : nil)
+        .accentColor(accent)
+        .tint(accent)
+        .preferredColorScheme(override)
     }
 
     private func count(_ item: PerchPage) -> Int {
@@ -748,7 +757,7 @@ private struct MobileJobCard: View {
                         HStack {
                             Text(job.company).font(.subheadline.bold()).foregroundStyle(.tint)
                             if favorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
-                            if showNew && job.isNew { NewListingBadge() }
+                            if showNew && job.isNew { PerchNewListingBadge() }
                         }
                         Text([job.workMode.rawValue, settings.showLocation ? job.location : "", settings.showPay ? job.pay : ""]
                             .filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
@@ -789,6 +798,7 @@ private struct MobileJobCard: View {
         .padding(settings.compactRows ? 8 : 12)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(compared ? Color.accentColor : tint.opacity(0.32), lineWidth: compared ? 2 : 1))
+        .accessibilityAddTraits(compared ? .isSelected : [])
     }
 }
 
@@ -818,6 +828,7 @@ private struct MobileComparison: View {
 }
 
 private struct JobsPage: View {
+    @Environment(\.colorScheme) private var scheme
     @Environment(MobileModel.self) private var model
     let section: SectionChoice
     @State private var query = ""
@@ -944,6 +955,7 @@ private struct JobsPage: View {
                         Button { model.search(model.store.settings) } label: {
                             Text(model.state.settings.searchButtonTitle).font(.subheadline.bold()).lineLimit(2)
                         }.buttonStyle(.borderedProminent)
+                            .tint(perchProminentAccent(model.state.settings.accent, scheme: scheme))
                         Button { showingOptions = true } label: { Label("Options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
                         Button { showingHistory = true } label: { Label("History", systemImage: PerchPage.history.icon) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                     }
@@ -1319,7 +1331,7 @@ private struct JobPage: View {
     var body: some View {
         List {
             Section {
-                if job.isNew && model.results.contains(where: { $0.id == job.id && $0.isNew }) { NewListingBadge() }
+                if job.isNew && model.results.contains(where: { $0.id == job.id && $0.isNew }) { PerchNewListingBadge() }
                 Text(job.title).font(.title2.bold())
                 Text(job.company).font(.headline).foregroundStyle(.teal)
                 Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
@@ -1523,7 +1535,7 @@ private struct ProfilePage: View {
                     ForEach(["system","light","dark"], id: \.self) { Text($0.capitalized).tag($0) }
                 }
                 Picker("Accent", selection: setting(\.accent)) {
-                    ForEach(["ocean","blue","green","teal","mint","cyan","indigo"], id: \.self) { Text($0.capitalized).tag($0) }
+                    ForEach(perchAccentOptions, id: \.self) { Text(perchAccentName($0)).tag($0) }
                 }
                 DisclosureGroup("Job cards") {
                     Toggle("Compact rows", isOn: setting(\.compactRows))
@@ -1965,7 +1977,7 @@ private struct AlertListings: View {
                         let job = jobs[i]
                         NavigationLink { JobPage(job: job) } label: {
                             VStack(alignment: .leading) {
-                                if job.isNew { NewListingBadge() }
+                                if job.isNew { PerchNewListingBadge() }
                                 Text(job.title).font(.headline)
                                 Text(job.company).foregroundStyle(.teal)
                                 Text([job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
@@ -2089,16 +2101,5 @@ private struct ApplicationSteps: View {
                     else { feedback = "Could not reset progress." }
                 }
             }
-    }
-}
-
-private struct NewListingBadge: View {
-    var body: some View {
-        Label("NEW", systemImage: "sparkles")
-            .font(.caption2.bold())
-            .foregroundStyle(.teal)
-            .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(.teal.opacity(0.14), in: Capsule())
-            .accessibilityLabel("New job")
     }
 }

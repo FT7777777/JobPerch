@@ -1,6 +1,33 @@
 import SwiftUI
 
-public func appAccent(_ name: String) -> Color {
+/// Two tone pairs keep chips readable without relying on translucent material.
+enum PerchBrand {
+    static let lightInk: UInt32 = 0x00564A
+    static let darkInk: UInt32 = 0x84E8CF
+    static let lightChip: UInt32 = 0xD9F3EB
+    static let darkChip: UInt32 = 0x183C37
+    static let lightFill: UInt32 = 0x005F54
+    static let darkFill: UInt32 = 0x167367
+
+    static func color(_ rgb: UInt32) -> Color {
+        Color(red: Double((rgb >> 16) & 255) / 255,
+              green: Double((rgb >> 8) & 255) / 255,
+              blue: Double(rgb & 255) / 255)
+    }
+}
+
+public let perchAccentOptions = ["ocean", "blue", "teal", "green", "mint", "cyan", "indigo"]
+
+public func perchAccentName(_ key: String) -> String {
+    key == "ocean" ? "Evergreen" : key.capitalized
+}
+
+public func perchAppearanceScheme(_ appearance: String, forceDark: Bool = false) -> ColorScheme? {
+    if forceDark || appearance == "dark" { return .dark }
+    return appearance == "light" ? .light : nil
+}
+
+public func appAccent(_ name: String, scheme: ColorScheme = .light) -> Color {
     switch name {
     case "blue": return .blue
     case "green": return .green
@@ -8,7 +35,32 @@ public func appAccent(_ name: String) -> Color {
     case "mint": return .mint
     case "cyan": return .cyan
     case "indigo": return .indigo
-    default: return Color(red: 0.07, green: 0.58, blue: 0.70)   // "ocean": the icon's blue-green
+    default: return PerchBrand.color(scheme == .dark ? PerchBrand.darkInk : PerchBrand.lightInk)
+    }
+}
+
+/// Prominent controls use a deeper evergreen fill than links and selection outlines.
+public func perchProminentAccent(_ name: String, scheme: ColorScheme) -> Color {
+    if name == "ocean" || !perchAccentOptions.contains(name) {
+        return PerchBrand.color(scheme == .dark ? PerchBrand.darkFill : PerchBrand.lightFill)
+    }
+    return appAccent(name, scheme: scheme)
+}
+
+public struct PerchNewListingBadge: View {
+    @Environment(\.colorScheme) private var scheme
+    private let font: Font
+
+    public init(font: Font = .caption2.bold()) { self.font = font }
+
+    public var body: some View {
+        let dark = scheme == .dark
+        Label("NEW", systemImage: "sparkles")
+            .font(font)
+            .foregroundStyle(PerchBrand.color(dark ? PerchBrand.darkInk : PerchBrand.lightInk))
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(PerchBrand.color(dark ? PerchBrand.darkChip : PerchBrand.lightChip), in: Capsule())
+            .accessibilityLabel("New job")
     }
 }
 

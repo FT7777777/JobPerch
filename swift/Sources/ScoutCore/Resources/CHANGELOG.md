@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.141 — Dec 17, 2026
+- Refresh the perched-bird icon with a deeper evergreen and brighter mint palette across Mac, iPhone and iPad.
+- Give the default in-app tint different shades in light and dark mode for clearer controls and selections. Custom accent choices remain available.
+
 ## 2.5.140 — Dec 17, 2026
 - Use `is:retained` or `-is:retained` to show or hide older listings carried forward when a source search was incomplete.
 - Save filtered or compared jobs as a separate named shortlist without changing the original snapshot. A successful save counts toward archive achievements.

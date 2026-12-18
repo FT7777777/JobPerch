@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="JobPerch icon: a bird perched inside a magnifying glass">
+  <img src="swift/Assets/AppIcon-1024.png" width="128" alt="JobPerch icon: a mint bird perched inside a magnifying glass on deep evergreen">
 </p>
 
 <h1 align="center">JobPerch</h1>
@@ -35,6 +35,8 @@
 | iPad | iPadOS 17 or later | [Build from source](mobile/README.md) |
 
 JobPerch searches employer career pages and job boards, compares openings with your résumé, and keeps your shortlist and application history on your device. No JobPerch account, subscription or ads.
+
+JobPerch’s default evergreen accent adapts to light and dark appearance on Mac, iPhone and iPad. Choose a different accent in Settings if you prefer.
 
 ## Install
 

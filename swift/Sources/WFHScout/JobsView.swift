@@ -171,6 +171,7 @@ struct JobsView: View {
 /// Search controls shown when the search is not running.
 struct ProgressCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     @State private var expanded = false
     var body: some View {
         let p = model.progress
@@ -179,6 +180,7 @@ struct ProgressCard: View {
                 Button { model.search() } label: {
                     Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.sHeadline)
                 }.buttonStyle(.borderedProminent).controlSize(.large)
+                    .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
                     .help("Search with your saved options (⌘R)")
                 Button { expanded.toggle() } label: {
                     Label("Options", systemImage: expanded ? "chevron.up" : "slider.horizontal.3")
@@ -523,7 +525,7 @@ struct JobRow: View {
                         Text(j.title).font(.sTitle2.bold()).foregroundStyle(.primary)
                             .lineLimit(s.compactRows ? 2 : 3).fixedSize(horizontal: false, vertical: true)
                             .layoutPriority(1).accessibilityAddTraits(.isHeader)
-                        if j.isNew { Text("NEW").accessibilityLabel("New job").font(.sCaption2.bold()).padding(.horizontal, 5).padding(.vertical, 1).background(Color.accentColor, in: Capsule()).foregroundStyle(.white) }
+                        if j.isNew { PerchNewListingBadge(font: .sCaption2.bold()) }
                         if applied { Label("Applied", systemImage: "checkmark.circle.fill").font(.sCaption.bold()).foregroundStyle(.green) }
                         if let more = model.listCache.repeats[j.id], more > 0 {
                             Text("+\(more) similar posting\(more == 1 ? "" : "s")").font(.sCaption.bold())
@@ -610,7 +612,9 @@ struct JobRow: View {
         .overlay(alignment: .leading) {
             Capsule().fill(rowTint).frame(width: 3).padding(.vertical, 10).allowsHitTesting(false)
         }
+        .background(selected ? Color.accentColor.opacity(0.09) : .clear, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2).allowsHitTesting(false))
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .contentShape(Rectangle())
         // Click anywhere on a job to open or close its details (buttons inside still do their own thing).
         .onTapGesture { model.selectedJob = j.id; model.toggleExpanded(j.id) }
