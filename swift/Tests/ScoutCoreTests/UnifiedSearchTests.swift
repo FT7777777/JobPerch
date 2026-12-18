@@ -2,6 +2,35 @@ import XCTest
 @testable import ScoutCore
 
 final class UnifiedSearchTests: XCTestCase {
+    func testDecisionShortcutsHonorObservedDatesDirectLinksAndEligibility() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func checkedQuery(_ text: String) throws -> JobQuery {
+            let shortcut = try XCTUnwrap(ResultShortcut.examples.first { $0.query == text })
+            return JobQuery(shortcut.query, now: now)
+        }
+
+        var job = Job(id: "shortcut-fixture", title: "Support associate", company: "Example")
+        job.closes = now.addingTimeInterval(7_200)
+        job.followUrl = "https://example.com/careers/apply"
+        let deadline = try checkedQuery("closing:3d has:direct")
+        XCTAssertTrue(deadline.matches(job, text: { "" }))
+        job.followUrl = ""
+        XCTAssertFalse(deadline.matches(job, text: { "" }))
+
+        let observed = try checkedQuery("seen:24h -is:retained -is:expired")
+        job.firstSeen = now.addingTimeInterval(-3_600)
+        XCTAssertTrue(observed.matches(job, text: { "" }))
+        job.note = cachedBoardNote
+        XCTAssertFalse(observed.matches(job, text: { "" }))
+
+        let nationwide = try checkedQuery("mode:remote is:nationwide -is:expired")
+        job.workMode = .remote
+        job.scope = "US-wide"
+        XCTAssertTrue(nationwide.matches(job, text: { "" }))
+        job.eligibleStateCodes = ["GA"]
+        XCTAssertFalse(nationwide.matches(job, text: { "" }))
+    }
+
     func testCompletionIncludesBothCountsAndSkipsPartialScans() throws {
         XCTAssertNil(SearchSummary(total: 2, new: 1, stopped: true, problemsOnly: false))
         XCTAssertNil(SearchSummary(total: 2, new: 1, stopped: false, problemsOnly: true))

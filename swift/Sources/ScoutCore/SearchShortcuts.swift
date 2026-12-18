@@ -104,6 +104,8 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(category: .pay, label: "Remote · $20/hr and up", icon: "house", query: "mode:remote minpay:20 -is:expired"),
         .init(category: .recency, label: "Posted in the last 24 hours", icon: "clock", query: "posted:24h -is:expired"),
         .init(category: .recency, label: "Closing in the next week", icon: "calendar", query: "closing:7d"),
+        .init(category: .recency, label: "Direct applications closing in 3 days", icon: "calendar.badge.clock", query: "closing:3d has:direct"),
+        .init(category: .recency, label: "First found in the last 24 hours", icon: "clock.arrow.circlepath", query: "seen:24h -is:retained -is:expired"),
         .init(category: .pay, label: "Apply in about 10 minutes", icon: "stopwatch", query: "maxapply:10 -is:expired"),
         .init(category: .role, label: "No degree required", icon: "graduationcap", query: "degree:none -is:expired"),
         .init(category: .role, label: "Customer service or member support", icon: "headphones", query: #"title:"customer service"|"member support" -is:expired"#),
@@ -120,6 +122,7 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(category: .role, label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired"),
         .init(category: .pay, label: "Hourly pay estimate and application link", icon: "dollarsign.circle", query: "has:hourlypay has:application -is:expired"),
         .init(category: .work, label: "Remote with recorded state coverage", icon: "map", query: "mode:remote has:stateeligibility -is:expired"),
+        .init(category: .work, label: "Remote · U.S.-wide eligibility listed", icon: "globe.americas", query: "mode:remote is:nationwide -is:expired"),
         .init(category: .role, label: "Requirements and pay available", icon: "checklist", query: "has:requirements has:pay -is:expired"),
         .init(category: .work, label: "Remote with limited state coverage", icon: "map.fill", query: "is:restrictedremote -is:expired")
     ]
