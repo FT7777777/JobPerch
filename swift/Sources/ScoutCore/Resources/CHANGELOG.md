@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.171 — Dec 19, 2026
+- Fix test-source escaping in the large-history browser regression fixture.
+
 ## 2.5.170 — Dec 19, 2026
 - Fix a regression-test escaping issue found by the release build before publishing.
 
