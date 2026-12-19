@@ -26,8 +26,8 @@ final class JobPerchMigrationTests: XCTestCase {
 
     func testUpdateAndCatalogCompatibility() {
         XCTAssertEqual(AppInfo.bundleID, "com.fahad.wfhscout")
-        XCTAssertEqual(AppInfo.repos, ["FT7777777/JobPerch", "FT7777777/WFHbook", "FT7777777/WFH-Scout"])
-        XCTAssertEqual(Catalog.remoteURLs.count, 3)
+        XCTAssertEqual(AppInfo.repos, ["Fahad-Tharani/JobPerch", "Fahad-Tharani/WFHbook", "Fahad-Tharani/WFH-Scout", "FT7777777/JobPerch", "FT7777777/WFHbook", "FT7777777/WFH-Scout"])
+        XCTAssertEqual(Catalog.remoteURLs.count, 6)
         XCTAssertEqual(AppInfo.dataFolder, "WFH Scout")
     }
 }

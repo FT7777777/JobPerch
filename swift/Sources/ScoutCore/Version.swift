@@ -3,7 +3,7 @@ import Foundation
 public enum AppInfo {
     // Keep this value aligned with the first bundled changelog entry.
     // Candidate validations use this file to trigger both native build workflows.
-    public static let version = "2.5.172"
+    public static let version = "2.5.173"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"
     // Existing installs, launch agents and browser storage share this identity.
@@ -20,8 +20,8 @@ public enum AppInfo {
         return destination
     }
 
-    public static let repo = "FT7777777/JobPerch"
-    public static let oldRepo = "FT7777777/WFH-Scout"
+    public static let repo = "Fahad-Tharani/JobPerch"
+    public static let oldRepo = "Fahad-Tharani/WFH-Scout"
     // Both legacy addresses remain available to update and catalog checks.
-    public static let repos = [repo, "FT7777777/WFHbook", oldRepo]
+    public static let repos = [repo, "Fahad-Tharani/WFHbook", oldRepo, "FT7777777/JobPerch", "FT7777777/WFHbook", "FT7777777/WFH-Scout"]
 }

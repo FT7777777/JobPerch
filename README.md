@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FT7777777/JobPerch/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download for Mac</b></a> ·
-  <a href="https://github.com/FT7777777/JobPerch/releases">Mac releases</a> ·
+  <a href="https://github.com/Fahad-Tharani/JobPerch/raw/main/dist/WFHScout.dmg"><b>⬇︎ Download for Mac</b></a> ·
+  <a href="https://github.com/Fahad-Tharani/JobPerch/releases">Mac releases</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/FT7777777/JobPerch?label=version&color=0f766e">
+  <img alt="Latest release" src="https://img.shields.io/github/v/release/Fahad-Tharani/JobPerch?label=version&color=0f766e">
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-1d4ed8">
   <img alt="iOS 17 or later" src="https://img.shields.io/badge/iOS-17%2B-7c3aed">
   <img alt="iPadOS 17 or later" src="https://img.shields.io/badge/iPadOS-17%2B-7c3aed">
@@ -36,7 +36,7 @@
 
 | Platform | Requirements | Availability |
 | --- | --- | --- |
-| Mac | macOS 14 or later, Apple silicon or Intel | [Download the DMG](https://github.com/FT7777777/JobPerch/raw/main/dist/WFHScout.dmg) |
+| Mac | macOS 14 or later, Apple silicon or Intel | [Download the DMG](https://github.com/Fahad-Tharani/JobPerch/raw/main/dist/WFHScout.dmg) |
 | iPhone | iOS 17 or later | [Build from source](mobile/README.md) |
 | iPad | iPadOS 17 or later | [Build from source](mobile/README.md) |
 
@@ -64,7 +64,7 @@ Use `has:equipment has:healthinsurance` to look for listings mentioning both ben
 
 Use `mode:remote is:nationwide` to narrow results to remote listings that accept applicants across the United States. Use `-is:nationwide` to hide those listings.
 
-These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/FT7777777/JobPerch/releases/latest).
+These instructions describe the source on the main branch. Changes can appear here before they reach the [latest Mac release](https://github.com/Fahad-Tharani/JobPerch/releases/latest).
 
 1. Open **Jobs**. Choose **Options** (the sliders on mobile) to select states, work arrangements, job types and search speed. Remote is the default. The contact center preset covers phone, chat and email roles across industries. Use search shortcuts to isolate chat and email roles or part-time jobs with listed pay.
 2. Start a search. The progress bar and bouncing logo stay visible until results are ready. On Mac, make a longer, sustained pull from the top and release when the indicator is full to repeat the search. Settings offers Standard, Deliberate, Extra firm and Off. iPhone and iPad use native pull-to-refresh with confirmation in deliberate modes.

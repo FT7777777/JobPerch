@@ -45,12 +45,14 @@ final class UpdateReleasePolicyTests: XCTestCase {
     }
 
     func testOnlyOfficialVersionMatchedDownloads() {
-        let repos = ["FT7777777/JobPerch"]
-        let release = "https://github.com/FT7777777/JobPerch/releases/download/v2.5.157/WFHScout.zip"
+        let repos = AppInfo.repos
+        let release = "https://github.com/Fahad-Tharani/JobPerch/releases/download/v2.5.157/WFHScout.zip"
         XCTAssertTrue(UpdateReleasePolicy.archiveAllowed(release, version: "2.5.157", repositories: repos))
         XCTAssertFalse(UpdateReleasePolicy.archiveAllowed(release, version: "2.5.156", repositories: repos))
         XCTAssertFalse(UpdateReleasePolicy.archiveAllowed(release + "?token=x", version: "2.5.157", repositories: repos))
-        XCTAssertFalse(UpdateReleasePolicy.archiveAllowed(release.replacingOccurrences(of: "FT7777777", with: "SomeoneElse"), version: "2.5.157", repositories: repos))
-        XCTAssertTrue(UpdateReleasePolicy.archiveAllowed("https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip", version: "2.5.157", repositories: repos))
+        XCTAssertFalse(UpdateReleasePolicy.archiveAllowed(release.replacingOccurrences(of: "Fahad-Tharani", with: "SomeoneElse"), version: "2.5.157", repositories: repos))
+        XCTAssertTrue(UpdateReleasePolicy.archiveAllowed("https://raw.githubusercontent.com/Fahad-Tharani/JobPerch/main/dist/WFHScout.zip", version: "2.5.157", repositories: repos))
+        let previousOwner = "https://github.com/FT7777777/JobPerch/releases/download/v2.5.157/WFHScout.zip"
+        XCTAssertTrue(UpdateReleasePolicy.archiveAllowed(previousOwner, version: "2.5.157", repositories: repos))
     }
 }

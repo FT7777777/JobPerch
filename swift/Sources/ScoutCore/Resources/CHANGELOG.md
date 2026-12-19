@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.173 — Dec 19, 2026
+- Point in-app updates, catalog checks, release links and documentation to the renamed GitHub owner, while retaining old-owner aliases so existing installations can still locate official releases.
+- Add regression coverage for the new repository and legacy update URLs.
+
 ## 2.5.172 — Dec 19, 2026
 - Add shared search syntax help beside result search on Mac, iPhone and iPad. Apply an example directly to the current list; the guide clarifies that result filters don’t start a new scan.
 - Add regression coverage for the guide examples. Search, saved-search pins, browser autofill and achievement filters remain powered by shared cross-platform logic.
