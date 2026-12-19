@@ -61,6 +61,19 @@ public struct PinnedQueries: Equatable, Sendable {
         queries.insert(text, at: 0)
     }
 
+    /// Add a query when the list is full, explicitly replacing its least-recent pin.
+    /// Existing pins move to the top without removing any other query.
+    public mutating func pinReplacingOldest(_ query: String) {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.utf8.count <= Self.maximumQueryUTF8Length else { return }
+        if contains(text) {
+            moveToTop(text)
+            return
+        }
+        if queries.count >= Self.maximumSavedQueries { queries.removeLast() }
+        pin(text)
+    }
+
     public mutating func moveToTop(_ query: String) {
         let key = Self.queryKey(query)
         guard let index = queries.firstIndex(where: { Self.queryKey($0) == key }), index > 0 else { return }
@@ -208,11 +221,18 @@ public struct SearchShortcutsMenu: View {
                 Button { changePins { $0.remove(current) } } label: {
                     Label("Unpin current search", systemImage: "pin.slash")
                 }
+            } else if pins.queries.count >= PinnedQueries.maximumSavedQueries {
+                Button {
+                    changePins { $0.pinReplacingOldest(current) }
+                } label: {
+                    Label("Pin search, replacing oldest", systemImage: "pin.badge.plus")
+                }
+                .disabled(current.isEmpty || current.utf8.count > PinnedQueries.maximumQueryUTF8Length)
+                .help("Removes the oldest pinned query to make room.")
             } else {
                 Button { changePins { $0.pin(current) } } label: {
                     Label("Pin search text", systemImage: "pin")
-                }.disabled(current.isEmpty || current.utf8.count > PinnedQueries.maximumQueryUTF8Length ||
-                           pins.queries.count >= PinnedQueries.maximumSavedQueries)
+                }.disabled(current.isEmpty || current.utf8.count > PinnedQueries.maximumQueryUTF8Length)
             }
             if !current.isEmpty {
                 Button { select("") } label: { Label("Clear search text", systemImage: "xmark.circle") }

@@ -41,6 +41,25 @@ final class ShortcutTests: XCTestCase {
         XCTAssertEqual(PinnedQueries(data: pins.data), pins)
     }
 
+    func testPinAtCapacityCanExplicitlyReplaceOldestAndPromotesExisting() {
+        var pins = PinnedQueries()
+        for number in 0..<PinnedQueries.maximumSavedQueries {
+            pins.pin("role-\\(number)")
+        }
+        let oldest = pins.queries.last
+        pins.pinReplacingOldest("new role")
+        XCTAssertEqual(pins.queries.count, PinnedQueries.maximumSavedQueries)
+        XCTAssertEqual(pins.queries.first, "new role")
+        XCTAssertFalse(pins.queries.contains("role-0"))
+        XCTAssertEqual(pins.queries.last, "role-1")
+        XCTAssertNotNil(oldest)
+
+        pins.pinReplacingOldest(" ROLE-1 ")
+        XCTAssertEqual(pins.queries.count, PinnedQueries.maximumSavedQueries)
+        XCTAssertEqual(pins.queries.first, "role-1")
+        XCTAssertTrue(pins.queries.contains("new role"))
+    }
+
     func testPinnedSearchStorageStaysBounded() throws {
         var pins = PinnedQueries()
         for number in 0..<(PinnedQueries.maximumSavedQueries + 5) {
