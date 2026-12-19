@@ -2,6 +2,15 @@ import XCTest
 @testable import ScoutCore
 
 final class JobPerchUpdateTests: XCTestCase {
+    func testSidebarRestoration() {
+        for page in PerchPage.allCases {
+            XCTAssertEqual(PerchPage.launchPage(last: page.sidebarParent.key, fallback: "today"), page.sidebarParent)
+        }
+        XCTAssertEqual(PerchPage.launchPage(last: nil, fallback: "jobs"), .jobs)
+        XCTAssertEqual(PerchPage.launchPage(last: "removed", fallback: "saved"), .saved)
+        XCTAssertEqual(PerchPage.launchPage(last: "add", fallback: "unknown"), .today)
+    }
+
     func testScopedSearchAndExclusions() {
         var j = Job(id: "a", title: "Customer Service Agent", company: "Café Group")
         j.skills = ["Microsoft Excel"]

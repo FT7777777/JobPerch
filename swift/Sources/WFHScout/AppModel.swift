@@ -26,7 +26,14 @@ final class AppModel {
     /// Goes up every time saved data is reloaded (so cached views know to refresh).
     @ObservationIgnored var reloads = 0
     /// The page showing in the window.
-    var page: SidebarItem = .jobs
+    static let rememberTabKey = "JobPerch.rememberSidebarTab"
+    private static let lastTabKey = "JobPerch.lastSidebarTab"
+    var page: SidebarItem = .jobs {
+        didSet {
+            guard !UITest.on, oldValue.sidebarParent != page.sidebarParent else { return }
+            UserDefaults.standard.set(page.sidebarParent.key, forKey: Self.lastTabKey)
+        }
+    }
     /// What's typed on Check a Job, kept while you visit other pages.
     var checkText = ""
     var checkLink = ""
@@ -214,6 +221,13 @@ final class AppModel {
             }
         }
         reload()
+        if !UITest.on {
+            let defaults = UserDefaults.standard
+            let restore = defaults.object(forKey: Self.rememberTabKey) as? Bool ?? true
+            let last = restore ? defaults.string(forKey: Self.lastTabKey) : nil
+            page = SidebarItem.launchPage(last: last, fallback: state.settings.startPage)
+            defaults.set(page.sidebarParent.key, forKey: Self.lastTabKey)
+        }
         // Start with a fresh view unless you chose to remember it.
         if !state.settings.rememberView && state.settings.viewIsCustom { var x = state.settings; x.resetView(); saveSettings(x) }
         AppModel.current = self

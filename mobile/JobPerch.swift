@@ -265,6 +265,8 @@ private struct MobileHome: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.colorScheme) private var scheme
     @Environment(MobileModel.self) private var model
+    @AppStorage("JobPerch.rememberSidebarTab") private var rememberTab = true
+    @AppStorage("JobPerch.lastSidebarTab") private var lastTab = ""
     @State private var section: SectionChoice? = .today
     @State private var settingsOpen = false
     @State private var column: NavigationSplitViewColumn = .detail
@@ -361,7 +363,12 @@ private struct MobileHome: View {
         .onAppear {
             guard !started else { return }
             started = true
-            section = PerchPage.groups.flatMap(\.items).first { $0.key == settings.startPage } ?? .today
+            let initial = PerchPage.launchPage(last: rememberTab ? lastTab : nil, fallback: settings.startPage)
+            section = initial
+            lastTab = initial.key
+        }
+        .onChange(of: section) { _, selected in
+            if started, let selected { lastTab = selected.sidebarParent.key }
         }
         .sheet(isPresented: $settingsOpen) {
             NavigationStack {
@@ -1590,6 +1597,7 @@ private struct BadgePage: View {
 }
 
 private struct ProfilePage: View {
+    @AppStorage("JobPerch.rememberSidebarTab") private var rememberTab = true
     @Environment(MobileModel.self) private var model
     @State private var draft = ""
     private func setting<T>(_ path: WritableKeyPath<ScoutCore.Settings, T>) -> Binding<T> {
@@ -1598,7 +1606,8 @@ private struct ProfilePage: View {
     var body: some View {
         Form {
             Section("Appearance") {
-                Picker("Start page", selection: setting(\.startPage)) {
+                Toggle("Reopen the last tab after quitting or updating", isOn: $rememberTab)
+                Picker(rememberTab ? "Fallback start page" : "Start page", selection: setting(\.startPage)) {
                     ForEach(PerchPage.groups.flatMap(\.items)) { Text($0.rawValue).tag($0.key) }
                 }
                 Picker("Appearance", selection: setting(\.appearance)) {

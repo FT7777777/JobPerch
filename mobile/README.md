@@ -6,6 +6,8 @@ The universal target uses the Mac sidebar groups at all widths and compact inlin
 
 The same 67 occupational job types and 112 grouped search presets and role-first source queries are available on iPhone and iPad. Keyword relevance sorting and tracker-setup recovery are shared with the corresponding search and browser tools. More Job Sites supports multiword provider filtering and employer career-page web searches. Archives can sort by distinct employers, and Search to Shortlist badges reward scans and snapshots. The shared waiting logo schedules a randomized corner hit every one to five minutes, keeping the deadline between searches. Overdue hits wait for the next visible search; actual search progress is independent.
 
+Each device remembers its last tab across launches and updates. Disable this in Settings → Appearance for a fixed start page.
+
 The default evergreen accent adapts to light and dark appearance. You can still choose a different accent in Settings.
 
 ## Mac feature parity roadmap

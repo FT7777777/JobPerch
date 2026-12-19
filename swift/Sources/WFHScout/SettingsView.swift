@@ -469,6 +469,7 @@ struct StarSettings: View {
 }
 
 struct AppearanceSettings: View {
+    @AppStorage(AppModel.rememberTabKey) private var rememberTab = true
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
     var body: some View {
@@ -493,7 +494,8 @@ struct AppearanceSettings: View {
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
             Toggle("Hide the page header while scrolling down", isOn: model.binding(\.autoHidePageHeader))
             Text("Turn off to keep page titles and navigation context visible while scrolling.").font(.sCaption).foregroundStyle(.secondary)
-            Picker("Open the app to", selection: model.binding(\.startPage)) {
+            Toggle("Reopen the last tab after quitting or updating", isOn: $rememberTab)
+            Picker(rememberTab ? "Fallback start page" : "Open the app to", selection: model.binding(\.startPage)) {
                 Text("Today").tag("today"); Text("Jobs").tag("jobs"); Text("Applied").tag("applied"); Text("My Companies").tag("companies"); Text("Achievements").tag("achievements"); Text("History").tag("history")
             }
             Section("Job card presets") {

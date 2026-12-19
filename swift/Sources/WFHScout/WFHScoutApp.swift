@@ -189,7 +189,10 @@ struct ContentView: View {
         NavigationSplitView {
             sidebar
         } detail: {
-            detail
+            // A page's ideal height must not resize the split view or its sidebar.
+            GeometryReader { bounds in
+                detail.frame(width: bounds.size.width, height: bounds.size.height, alignment: .topLeading)
+            }
         }
         .modifier(WindowOverlays())
         .modifier(ResumeDropping())
@@ -198,7 +201,24 @@ struct ContentView: View {
     }
 
     private var sidebar: some View {
-        List(selection: Binding(get: { model.page.sidebarParent }, set: { model.page = $0 ?? .jobs })) {
+        // Keep the footer out of the scroll view and its changing content insets.
+        VStack(spacing: 0) {
+            sidebarList.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !model.openApplicationJobs.isEmpty {
+                ApplicationWindowMenu()
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
+            SidebarFooter()
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+                .transaction { $0.animation = nil }
+        }
+        .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+    }
+
+    private var sidebarList: some View {
+        List(selection: Binding(get: { model.page.sidebarParent }, set: { if let selection = $0 { model.page = selection } })) {
             ForEach(SidebarItem.groups, id: \.title) { g in
                 Section {
                     ForEach(g.items) { s in
@@ -210,12 +230,9 @@ struct ContentView: View {
             }
         }
         .environment(\.sidebarRowSize, .large)
-        .navigationSplitViewColumnWidth(min: 240, ideal: 280)
-        .safeAreaInset(edge: .bottom) { SidebarFooter() }
         .onAppear {
             guard !startApplied else { return }
             startApplied = true
-            if let s = SidebarItem.allCases.first(where: { $0.key == model.settings.startPage }) { model.page = s }
             if UITest.on { Task { await UITest.run(model) }; return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { model.showWhatsNewIfUpdated() }
         }
@@ -324,7 +341,6 @@ struct SidebarFooter: View {
         let stats = model.stats
         let resume = model.state.resumeName
         VStack(alignment: .leading, spacing: 9) {
-            if !model.openApplicationJobs.isEmpty { ApplicationWindowMenu() }
             Button { model.page = .today } label: {
                 PerchProgressSummary(today: stats.today, week: stats.week, goal: model.settings.dailyGoal, streak: stats.streak)
                     .padding(.vertical, 3).contentShape(Rectangle())
@@ -350,7 +366,7 @@ struct SidebarFooter: View {
                         if model.progress.running { Text("Searching…") }
                         else if let date = model.state.lastScan { Text(date, format: .relative(presentation: .numeric, unitsStyle: .abbreviated)) }
                         else { Text("History") }
-                    }.lineLimit(1)
+                    }.lineLimit(1).frame(minHeight: 18)
                 }.buttonStyle(.plain)
                 .help(model.state.lastScan.map { "Last search \($0.formatted()). Open search history." } ?? "Open search history")
                 .accessibilityLabel("Search history")

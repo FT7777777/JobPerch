@@ -36,6 +36,11 @@ public enum PerchPage: String, CaseIterable, Identifiable, Sendable {
     }
     /// Name saved in settings for the start page.
     public var key: String { String(describing: self) }
+    public static func launchPage(last: String?, fallback: String) -> PerchPage {
+        let pages = groups.flatMap(\.items)
+        return pages.first { $0.key == last } ?? pages.first { $0.key == fallback } ?? .today
+    }
+
     public var icon: String {
         switch self {
         case .today: return "sun.max"
