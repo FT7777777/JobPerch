@@ -65,7 +65,7 @@ final class ShortcutTests: XCTestCase {
         j.eligibleStateCodes = ["GA"]
         j.reqs.experience = ["Entry level"]
         j.reqs.setup = ["Equipment provided"]
-        j.reqs.benefits = ["Health insurance"]
+        j.reqs.benefits = ["Health insurance", "Paid time off", "Paid training", "401(k)"]
         let items = ResultShortcut.examples
         XCTAssertEqual(Set(items.map(\.id)).count, items.count)
         var nationwide = j

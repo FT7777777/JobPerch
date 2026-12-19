@@ -149,6 +149,13 @@ final class JobPerchUpdateTests: XCTestCase {
         XCTAssertTrue(match("has:equipment -has:healthinsurance"))
         job.reqs.benefits = ["Health insurance"]
         XCTAssertTrue(match("has:equipment has:healthinsurance"))
+        XCTAssertFalse(match("has:pto|paidtraining|retirement"))
+        job.reqs.benefits += ["Paid time off", "Paid training"]
+        XCTAssertTrue(match("has:pto has:paidtraining -has:retirement"))
+        XCTAssertTrue(match("has:retirement|pto"))
+        job.reqs.benefits = ["401(k)"]
+        XCTAssertTrue(match("has:retirement -has:pto -has:paidtraining"))
+        job.reqs.benefits = ["Health insurance"]
         XCTAssertFalse(match("-has:equipment|healthinsurance"))
         XCTAssertTrue(match("has:unknownflag|equipment"))
         XCTAssertFalse(match("has:unknownflag"))

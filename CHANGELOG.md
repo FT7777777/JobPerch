@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.164 — Dec 18, 2026
+- Filter listings by paid time off (`has:pto`), paid training (`has:paidtraining`) or retirement benefits (`has:retirement`). New Pay & applications shortcuts pair paid time off with health insurance and paid training with listed pay, or show jobs mentioning retirement benefits.
+
 ## 2.5.163 — Dec 18, 2026
 - Add two Work setup shortcuts for hybrid and in-office jobs that list both pay and location. Combine either shortcut with your current search or use it on saved results. Listings with a known past closing date are excluded.
 

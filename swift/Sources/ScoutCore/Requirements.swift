@@ -245,7 +245,7 @@ public struct JobQuery: Sendable {
     private var referenceTime: Date?
     var timeSensitive: Bool { !dates.isEmpty || referenceTime != nil }
     private enum FlagChoice: Sendable {
-        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, experience, entrylevel, direct, retrieved, education, location, hourlypay, application, stateeligibility, requirements, restrictedremote
+        case new, retained, nationwide, expired, pay, deadline, benefits, skills, schedule, summary, estimate, date, equipment, healthinsurance, pto, paidtraining, retirement, experience, entrylevel, direct, retrieved, education, location, hourlypay, application, stateeligibility, requirements, restrictedremote
     }
     private var flags: [(choices: [FlagChoice], exclude: Bool)] = []
     private var limits: [(experience: Bool, value: Int, exclude: Bool)] = []
@@ -349,6 +349,9 @@ public struct JobQuery: Sendable {
                     case ("has", "estimate"): return .estimate
                     case ("has", "date"): return .date
                     case ("has", "equipment"): return .equipment
+                    case ("has", "pto"), ("has", "paid time off"): return .pto
+                    case ("has", "paidtraining"), ("has", "paid training"): return .paidtraining
+                    case ("has", "retirement"): return .retirement
                     case ("has", "healthinsurance"), ("has", "health insurance"): return .healthinsurance
                     case ("has", "experience"): return .experience
                     case ("is", "entrylevel"), ("is", "entry level"): return .entrylevel
@@ -435,6 +438,9 @@ public struct JobQuery: Sendable {
                 case .estimate: return job.applyMins > 0
                 case .date: return job.posted != nil
                 case .equipment: return job.reqs.setup.contains("Equipment provided")
+                case .pto: return job.reqs.benefits.contains("Paid time off")
+                case .paidtraining: return job.reqs.benefits.contains("Paid training")
+                case .retirement: return job.reqs.benefits.contains("401(k)")
                 case .healthinsurance: return job.reqs.healthInsurance
                 case .experience: return !job.reqs.experience.isEmpty
                 case .entrylevel: return job.reqs.experience.contains { $0 == "Entry level" || $0 == "No experience needed" }
