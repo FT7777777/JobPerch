@@ -10,6 +10,19 @@ final class BrowserAddressSuggestionTests: XCTestCase {
         XCTAssertEqual(matches.map(\.url), [exact.url, partial.url])
     }
 
+    func testLargeHistoryKeepsOnlyTheBestUniqueRecentMatches() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let entries = (0..<2_000).flatMap { index -> [BrowserHistoryEntry] in
+            let entry = BrowserHistoryEntry(
+                url: "https://jobs-\\(index).example/jobs/support",
+                visited: now.addingTimeInterval(-Double(index) * 60)
+            )
+            return [entry, entry]
+        }
+        let suggestions = browserAddressSuggestions(query: "support", bookmarks: [], history: entries, limit: 5, now: now)
+        XCTAssertEqual(suggestions.map(\\.url), (0..<5).map { "https://jobs-\\($0).example/jobs/support" })
+    }
+
     func testKeyboardSelectionIsBounded() {
         XCTAssertNil(browserSuggestionSelection(current: nil, direction: 1, count: 0))
         XCTAssertEqual(browserSuggestionSelection(current: nil, direction: 1, count: 5), 0)

@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.169 — Dec 19, 2026
+- Keep browser address suggestions responsive with thousands of local history entries. Rank only the best requested matches instead of sorting the full history, while deduplicating URLs before selection.
+- Add regression coverage for large duplicate histories; behavior and ordering stay aligned on Mac, iPhone and iPad.
+
 ## 2.5.168 — Dec 19, 2026
 - Correct a saved-search bounds regression found during release review and remove outdated mobile-development labels.
 

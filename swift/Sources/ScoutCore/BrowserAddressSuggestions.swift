@@ -7,6 +7,17 @@ public struct BrowserAddressSuggestion: Identifiable, Equatable, Sendable {
     public let isBookmark: Bool
 }
 
+/// Insert a candidate into a stable, sorted top-k buffer. Address suggestions
+/// show only a handful of matches, so this avoids sorting the full local history.
+private func insertBrowserSuggestionCandidate<T>(
+    _ candidate: T, into values: inout [T], limit: Int, precedes: (T, T) -> Bool
+) {
+    let position = values.firstIndex(where: { precedes(candidate, $0) }) ?? values.endIndex
+    guard position < limit else { return }
+    values.insert(candidate, at: position)
+    if values.count > limit { values.removeLast() }
+}
+
 /// Local-only suggestions. Validate stored URLs again, never return a query
 /// string or credential-flow page, prefer bookmarks, then recent history.
 public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark],
@@ -42,26 +53,32 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
         result.append(BrowserAddressSuggestion(url: address, title: title, isBookmark: bookmark))
     }
     // Use the canonical pinned winner even if a discarded legacy title matches.
-    let rankedBookmarks = openableBrowserBookmarks(bookmarks).enumerated().compactMap { entry -> (index: Int, item: BrowserBookmark, rank: Int)? in
-        guard let rank = relevance(entry.element.url, title: entry.element.name, validated: true) else { return nil }
-        return (entry.offset, entry.element, rank)
-    }.sorted {
-        if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }
-        if $0.rank != $1.rank { return $0.rank < $1.rank }
-        return $0.index < $1.index
+    var rankedBookmarks: [(index: Int, item: BrowserBookmark, rank: Int)] = []
+    for (index, item) in openableBrowserBookmarks(bookmarks).enumerated() {
+        guard let rank = relevance(item.url, title: item.name, validated: true) else { continue }
+        let candidate = (index, item, rank)
+        insertBrowserSuggestionCandidate(candidate, into: &rankedBookmarks, limit: limit) {
+            if $0.item.isPinned != $1.item.isPinned { return $0.item.isPinned }
+            if $0.rank != $1.rank { return $0.rank < $1.rank }
+            return $0.index < $1.index
+        }
     }
     for entry in rankedBookmarks {
         let item = entry.item
         append(item.url, title: item.name, bookmark: true)
         if result.count == limit { return result }
     }
-    let rankedHistory = history.compactMap { entry -> (item: BrowserHistoryEntry, rank: Int)? in
-        guard entry.visited >= cutoff, entry.visited <= now, !seen.contains(entry.url),
-              let rank = relevance(entry.url, title: nil) else { return nil }
-        return (entry, rank)
-    }.sorted {
-        if $0.rank != $1.rank { return $0.rank < $1.rank }
-        return $0.item.visited == $1.item.visited ? $0.item.url < $1.item.url : $0.item.visited > $1.item.visited
+    var historySeen = seen
+    var rankedHistory: [(item: BrowserHistoryEntry, rank: Int)] = []
+    for entry in history {
+        guard entry.visited >= cutoff, entry.visited <= now,
+              historySeen.insert(entry.url).inserted,
+              let rank = relevance(entry.url, title: nil) else { continue }
+        let candidate = (entry, rank)
+        insertBrowserSuggestionCandidate(candidate, into: &rankedHistory, limit: max(0, limit - result.count)) {
+            if $0.rank != $1.rank { return $0.rank < $1.rank }
+            return $0.item.visited == $1.item.visited ? $0.item.url < $1.item.url : $0.item.visited > $1.item.visited
+        }
     }
     for entry in rankedHistory {
         let item = entry.item
