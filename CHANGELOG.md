@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.180 — Dec 19, 2026
+- Correct saved-search capacity test data generation found by the Apple silicon test run.
+
 ## 2.5.179 — Dec 19, 2026
 - Make reviewed browser autofill skip fields hidden visually or from assistive technology, in addition to existing sensitive-field and ambiguous-choice safeguards.
 - Keep the fill preview limited to visible, empty fields so hidden form traps and duplicates are not offered for review.

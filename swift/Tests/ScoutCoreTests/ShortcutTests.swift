@@ -44,7 +44,7 @@ final class ShortcutTests: XCTestCase {
     func testPinAtCapacityCanExplicitlyReplaceOldestAndPromotesExisting() {
         var pins = PinnedQueries()
         for number in 0..<PinnedQueries.maximumSavedQueries {
-            pins.pin("role-\\(number)")
+            pins.pin("role-\(number)")
         }
         let oldest = pins.queries.last
         pins.pinReplacingOldest("new role")
