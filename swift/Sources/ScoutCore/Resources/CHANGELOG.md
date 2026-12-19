@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.168 — Dec 19, 2026
+- Correct a saved-search bounds regression found during release review and remove outdated mobile-development labels.
+
 ## 2.5.167 — Dec 19, 2026
 - Keep pinned search storage bounded to 50 queries and 512 UTF-8 bytes per query, so a long-lived shortcut menu stays responsive. Existing short pins are preserved across devices and app updates.
 - Refresh the platform matrix and browser, saved-search, résumé matching, and achievement descriptions for Mac, iPhone, and iPad.

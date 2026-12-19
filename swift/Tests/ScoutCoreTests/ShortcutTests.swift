@@ -44,7 +44,7 @@ final class ShortcutTests: XCTestCase {
     func testPinnedSearchStorageStaysBounded() throws {
         var pins = PinnedQueries()
         for number in 0..<(PinnedQueries.maximumSavedQueries + 5) {
-            pins.pin("role-\\(number)")
+            pins.pin("role-\(number)")
         }
         XCTAssertEqual(pins.queries.count, PinnedQueries.maximumSavedQueries)
         XCTAssertFalse(pins.replace("role-0", with: String(repeating: "x", count: PinnedQueries.maximumQueryUTF8Length + 1)))
