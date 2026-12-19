@@ -2,6 +2,14 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.179 — Dec 19, 2026
+- Make reviewed browser autofill skip fields hidden visually or from assistive technology, in addition to existing sensitive-field and ambiguous-choice safeguards.
+- Keep the fill preview limited to visible, empty fields so hidden form traps and duplicates are not offered for review.
+
+## 2.5.178 — Dec 19, 2026
+- Make the saved-search limit actionable: when all 50 pins are used, choose to add the current query while replacing the oldest pin. Existing pins can be promoted without losing another query.
+- Keep saved-query behavior in shared code and expose the same choice on Mac, iPhone and iPad.
+
 ## 2.5.177 — Dec 19, 2026
 - Remove pull-to-search gestures and their settings from Mac, iPhone and iPad.
 - Keep repeat searches available through the Jobs search button and the ⌘R shortcut on Mac.

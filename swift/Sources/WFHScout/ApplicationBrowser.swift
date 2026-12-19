@@ -1005,9 +1005,14 @@ struct ApplicationBrowserView: View {
           };
           const text = e => [e.autocomplete,e.getAttribute('aria-label'),e.getAttribute('aria-describedby'),e.getAttribute('placeholder'),e.name,e.id,e.labels ? [...e.labels].map(x=>x.innerText).join(' ') : '',e.closest('label')?.innerText,e.closest('fieldset')?.querySelector('legend')?.innerText].filter(Boolean).join(' ').toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
           const excluded = /company|employer|organization|equal employment|gender|ethnicity|race|veteran|disability|citizenship|work authorization|social security|ssn|date of birth|birth date|password|salary history|current salary/;
+          const visible = e => {
+            const style = getComputedStyle(e);
+            return e.getClientRects().length > 0 && style.display !== 'none' && style.visibility !== 'hidden'
+              && e.getAttribute('aria-hidden') !== 'true' && !e.closest('[aria-hidden="true"]');
+          };
           const preview=[];
           for (const e of document.querySelectorAll('input,textarea,select')) {
-            if (e.disabled || e.readOnly || e.value.trim() || e.tagName !== 'SELECT' && e.type && !['text','email','tel','url','search'].includes(e.type)) continue;
+            if (e.disabled || e.readOnly || !visible(e) || e.value.trim() || e.tagName !== 'SELECT' && e.type && !['text','email','tel','url','search'].includes(e.type)) continue;
             const label=text(e); if (!label || excluded.test(label) || /company|employer|organization|business|corporate/.test(label) && /website|site|url|domain/.test(label)) continue;
             const autocomplete=(e.autocomplete||'').toLowerCase();
             const key=autocomplete==='given-name'?'first_name':autocomplete==='family-name'?'last_name':autocomplete==='name'?'name':Object.keys(groups).find(k=>groups[k].some(term=>label===term || label.includes(term)));
