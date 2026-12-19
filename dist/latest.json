@@ -1,7 +1,7 @@
 {
- "version": "2.5.165",
- "notes": "Reopen the last tab on Mac, iPhone and iPad after quitting or updating. Turn this off in Settings → Appearance to use a fixed start page. Keep the Mac progress and résumé panel anchored at the bottom left while the sidebar scrolls. The application switcher now appears above the panel so opening or closing a form leaves the controls in place.",
+ "version": "2.5.166",
+ "notes": "Preview browser autofill matches before filling. JobPerch applies only reviewed fields that remain blank, reports skipped fields, and keeps sensitive, ambiguous, street-address and employer-website fields manual. Add browser autofill buttons to Mac, iPhone and iPad using saved details and résumé-based drafts.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "f7575402be72857a7ebe6c021d4d8f459f365358b5b4f0371fb296e04b510aff",
+ "sha256": "963e9dbec826e1d67cc3ed625ec80e3b25887a3a507159222ad3944d617fa5ca",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
