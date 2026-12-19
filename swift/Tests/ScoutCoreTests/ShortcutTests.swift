@@ -73,13 +73,31 @@ final class ShortcutTests: XCTestCase {
         nationwide.scope = "US-wide"
         for item in items {
             let query = JobQuery(item.query, now: now)
-            let matching = item.query.contains("is:nationwide") ? nationwide : j
+            var matching = item.query.contains("is:nationwide") ? nationwide : j
+            if item.query.hasPrefix("mode:hybrid ") { matching.workMode = .hybrid }
+            if item.query.hasPrefix("mode:in-office ") { matching.workMode = .office }
             XCTAssertTrue(query.matches(matching) { XCTFail("Unexpected text scan"); return "" }, item.query)
             var expired = matching
             expired.closes = now.addingTimeInterval(-10)
             XCTAssertFalse(query.matches(expired) { "" }, item.query)
             let unrelated = Job(id: "2", title: "Driver", company: "Other")
             XCTAssertFalse(query.matches(unrelated) { "" }, item.query)
+        }
+
+        for (mode, token) in [(WorkMode.hybrid, "hybrid"), (WorkMode.office, "in-office")] {
+            let shortcut = ResultShortcut.examples.first { $0.query.hasPrefix("mode:\(token) ") }
+            XCTAssertNotNil(shortcut)
+            guard let shortcut else { continue }
+            let query = JobQuery(shortcut.query, now: now)
+            XCTAssertFalse(query.matches(j) { "" }, "A remote job must not match \(token)")
+            var missing = j
+            missing.workMode = mode
+            missing.location = " "
+            XCTAssertFalse(query.matches(missing) { "" })
+            missing.location = j.location
+            missing.payHourly = 0
+            missing.pay = ""
+            XCTAssertFalse(query.matches(missing) { "" })
         }
 
         let firstSeen = JobQuery("seen:24h -is:retained -is:expired", now: now)

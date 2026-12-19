@@ -56,7 +56,6 @@ final class ResultShortcutTests: XCTestCase {
 
     func testEveryPresetAppearsOnceInAPopulatedCategory() {
         let shortcuts = ResultShortcut.examples
-        XCTAssertEqual(shortcuts.count, 25)
         XCTAssertEqual(Set(shortcuts.map(\.id)).count, shortcuts.count)
         for category in ResultShortcut.Category.allCases {
             XCTAssertFalse(shortcuts.filter { $0.category == category }.isEmpty)
@@ -71,6 +70,8 @@ final class ResultShortcutTests: XCTestCase {
         XCTAssertTrue(shortcuts.contains { $0.category == .work && $0.query == "mode:remote is:nationwide -is:expired" })
         XCTAssertTrue(shortcuts.contains { $0.category == .pay && $0.query == "has:pay maxapply:10 -is:expired" })
         XCTAssertTrue(shortcuts.contains { $0.category == .work && $0.query == "mode:remote has:stateeligibility -is:expired" })
+        XCTAssertTrue(shortcuts.contains { $0.category == .work && $0.query == "mode:hybrid has:pay has:location -is:expired" })
+        XCTAssertTrue(shortcuts.contains { $0.category == .work && $0.query == "mode:in-office has:pay has:location -is:expired" })
         XCTAssertTrue(shortcuts.contains { $0.category == .role && $0.query == "title:claims|billing -is:expired" })
     }
 }

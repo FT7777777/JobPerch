@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.163 — Dec 18, 2026
+- Add two Work setup shortcuts for hybrid and in-office jobs that list both pay and location. Combine either shortcut with your current search or use it on saved results. Listings with a known past closing date are excluded.
+
 ## 2.5.162 — Dec 18, 2026
 - Group built-in search shortcuts and add them to the current query without replacing it. New shortcuts cover direct applications closing within three days, jobs first found in the last 24 hours, and recorded U.S.-wide remote eligibility.
 - Stop ranking results for a superseded query and keep temporary sort data compact. Extra spaces between filters reuse cached results and don’t create duplicate pinned queries; quoted phrases retain their spacing.
