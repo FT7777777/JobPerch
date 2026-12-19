@@ -151,7 +151,7 @@ struct PageHeader: View {
     }
 
     private var title: some View {
-        Text(item.navigationTitle).font(.sHeadline.bold()).accessibilityAddTraits(.isHeader)
+        Text(item.navigationTitle).font(.system(size: 16 * TextScale.factor, weight: .bold)).accessibilityAddTraits(.isHeader)
     }
 
     private var subtitle: some View {

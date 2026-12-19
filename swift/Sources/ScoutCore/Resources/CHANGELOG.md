@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.175 — Dec 19, 2026
+- Make the Mac page heading slightly larger and keep it legible at every text scale.
+- Keep the change in the shared navigation layout while iPhone and iPad retain their native inline title treatment.
+
 ## 2.5.174 — Dec 19, 2026
 - Keep update archive URLs on the old owner alias so versions before 2.5.173 accept the package; newer versions check the renamed repository first and accept both official owner paths.
 - Verify compatibility redirects and downloaded package checksums as part of release publishing.

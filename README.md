@@ -99,7 +99,7 @@ Relevance ranking stops scoring an obsolete query when you type a new one, for b
 
 ## Finding your way around
 
-Mac, iPhone and iPad share sidebar destinations, company initials and daily progress. On Mac, click the progress ring in the lower-left corner to open **Today**. Choose the résumé to replace it, the gear for Settings or the clock for search history. Each device reopens your last sidebar tab after quitting or updating. Turn off **Reopen the last tab after quitting or updating** in **Settings → Appearance** to use your chosen start page every time. The progress and résumé panel stays at the bottom while the sidebar scrolls. The application switcher appears above the panel when a form is open.
+Mac, iPhone and iPad share sidebar destinations, company initials and daily progress. Mac page headings are slightly larger and scale with text settings. On Mac, click the progress ring in the lower-left corner to open **Today**. Choose the résumé to replace it, the gear for Settings or the clock for search history. Each device reopens your last sidebar tab after quitting or updating. Turn off **Reopen the last tab after quitting or updating** in **Settings → Appearance** to use your chosen start page every time. The progress and résumé panel stays at the bottom while the sidebar scrolls. The application switcher appears above the panel when a form is open.
 
 On iPhone, the bottom shortcuts take you to Today, Jobs, Saved and Applied. Open the sidebar for the remaining pages. On mobile, use **Settings → Appearance** to choose a start page, accent and job card details. Use the plus on two or three job cards to compare them. Open **Today** for daily picks, your achievement goal and market insights.
 
