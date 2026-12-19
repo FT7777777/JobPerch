@@ -1,7 +1,7 @@
 {
  "version": "2.5.172",
  "notes": "Add shared search syntax help beside result search on Mac, iPhone and iPad. Apply an example directly to the current list; the guide clarifies that result filters don’t start a new scan. Add regression coverage for the guide examples. Search, saved-search pins, browser autofill and achievement filters remain powered by shared cross-platform logic.",
- "url": "https://raw.githubusercontent.com/Fahad-Tharani/JobPerch/main/dist/WFHScout.zip",
+ "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
  "sha256": "a0798bcd12728e453ceb4a170820a9fbf15be0fcde38d4be4b598523b0d6416e",
- "dmg": "https://raw.githubusercontent.com/Fahad-Tharani/JobPerch/main/dist/WFHScout.dmg"
+ "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }

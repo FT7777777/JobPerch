@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.174 — Dec 19, 2026
+- Keep update archive URLs on the old owner alias so versions before 2.5.173 accept the package; newer versions check the renamed repository first and accept both official owner paths.
+- Verify compatibility redirects and downloaded package checksums as part of release publishing.
+
 ## 2.5.173 — Dec 19, 2026
 - Point in-app updates, catalog checks, release links and documentation to the renamed GitHub owner, while retaining old-owner aliases so existing installations can still locate official releases.
 - Add regression coverage for the new repository and legacy update URLs.
