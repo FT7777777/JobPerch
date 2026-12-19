@@ -2,6 +2,16 @@ import XCTest
 @testable import ScoutCore
 
 final class PullSearchIntentTests: XCTestCase {
+    func testPullSearchNormalizesNaturalScrollDirection() {
+        let natural = PullSearchScrollDelta(vertical: 42, horizontal: -9, invertedFromDevice: true)
+        XCTAssertEqual(natural.vertical, -42)
+        XCTAssertEqual(natural.horizontal, 9)
+
+        let conventional = PullSearchScrollDelta(vertical: 42, horizontal: -9, invertedFromDevice: false)
+        XCTAssertEqual(conventional.vertical, 42)
+        XCTAssertEqual(conventional.horizontal, -9)
+    }
+
     func testSensitivityOptionsAndOff() {
         func refreshes(_ sensitivity: PullSearchSensitivity, delta: Double) -> Bool {
             var pull = PullSearchIntent(sensitivity: sensitivity)

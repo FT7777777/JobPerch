@@ -364,7 +364,8 @@ jobs:
           cp swift/dist/WFHScout.dmg dist/WFHScout.dmg
           SHA=$(shasum -a 256 dist/WFHScout.zip | cut -d' ' -f1)
           NOTES=$(awk -v v="## $VERSION " 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md | sed 's/^- //' | tr '\n' ' ')
-          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/"
+          # Keep pre-2.5.173 updater allowlists working after the owner rename.
+          BASE="https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/"
           jq -n --indent 1 --arg v "$VERSION" --arg sha "$SHA" --arg notes "$NOTES" --arg base "$BASE" \
             '($notes | gsub("^\\s+|\\s+$"; "")) as $n
              | {version: $v, notes: (if $n == "" then "JobPerch \($v)" else $n end), url: ($base + "WFHScout.zip"), sha256: $sha, dmg: ($base + "WFHScout.dmg")}' \

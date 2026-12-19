@@ -56,6 +56,18 @@ public enum PullSearchSensitivity: String, Codable, CaseIterable, Identifiable, 
     }
 }
 
+/// Normalize AppKit scroll-wheel deltas to the physical input direction.
+/// AppKit applies the user's natural-scrolling preference to these values.
+public struct PullSearchScrollDelta: Equatable, Sendable {
+    public let vertical: Double
+    public let horizontal: Double
+
+    public init(vertical: Double, horizontal: Double, invertedFromDevice: Bool) {
+        self.vertical = invertedFromDevice ? -vertical : vertical
+        self.horizontal = invertedFromDevice ? -horizontal : horizontal
+    }
+}
+
 /// Deliberate Safari-style pull-to-refresh intent, independent of AppKit.
 /// Raw precise scroll deltas are accumulated only during a new top-edge gesture.
 public struct PullSearchIntent {

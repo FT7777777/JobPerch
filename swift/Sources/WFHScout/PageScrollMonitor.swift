@@ -124,9 +124,12 @@ final class PageScrollProbe: NSView {
         if pullEnabled && event.hasPreciseScrollingDeltas {
             if event.phase.contains(.began) {
                 let visible = scroll.documentVisibleRect
+                // SwiftUI lists add a top inset for their first row. Allow that
+                // inset, while the gesture still has to pass the full intent threshold.
+                let topTolerance = max(CGFloat(32), scroll.contentInsets.top + 12)
                 let atTop = document.isFlipped
-                    ? visible.minY <= document.bounds.minY + 8
-                    : visible.maxY >= document.bounds.maxY - 8
+                    ? visible.minY <= document.bounds.minY + topTolerance
+                    : visible.maxY >= document.bounds.maxY - topTolerance
                 cancelPull()
                 pull.begin(atTop: atTop, timestamp: event.timestamp)
                 if pull.active { pullScrollView = scroll }
@@ -140,8 +143,13 @@ final class PageScrollProbe: NSView {
                 publishPull(0)
                 if shouldRefresh { onRefresh?() }
             } else if pull.active && (event.phase.contains(.began) || event.phase.contains(.changed)) {
-                let progress = pull.update(vertical: Double(event.scrollingDeltaY),
-                                           horizontal: Double(event.scrollingDeltaX),
+                let deltas = PullSearchScrollDelta(
+                    vertical: Double(event.scrollingDeltaY),
+                    horizontal: Double(event.scrollingDeltaX),
+                    invertedFromDevice: event.isDirectionInvertedFromDevice
+                )
+                let progress = pull.update(vertical: deltas.vertical,
+                                           horizontal: deltas.horizontal,
                                            timestamp: event.timestamp)
                 publishPull(progress)
             }

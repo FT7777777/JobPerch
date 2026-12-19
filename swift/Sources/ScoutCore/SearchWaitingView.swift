@@ -138,6 +138,7 @@ public struct SearchWaitingView: View {
     @State private var cornerCelebrated = false
     @State private var scheduledHit = Date.distantFuture
     @State private var hitsCelebrated = 0
+    @State private var lastCornerHit: Date?
     @State private var startX: Double?
     @State private var startY: Double?
     @State private var seed = UInt64.random(in: 1...UInt64.max)
@@ -194,16 +195,26 @@ public struct SearchWaitingView: View {
                         let edge = min(min(px, max(0, spanX - px)),
                                        min(py, max(0, spanY - py)))
                         let compression = max(0, 1 - edge / 28)
-                        let squash = 1 - 0.20 * compression * compression
+                        let squash = 1 - 0.24 * compression * compression
+                        let impactAge = lastCornerHit.map { context.date.timeIntervalSince($0) } ?? 1
+                        let impactPulse = impactAge >= 0 && impactAge < 0.75
+                            ? exp(-6.5 * impactAge) * cos(17 * impactAge) : 0
+                        let impact = max(0, impactPulse)
+                        let rebound = max(0, -impactPulse)
+                        let impactTilt = impactAge >= 0 && impactAge < 0.75
+                            ? (targetX < 0.5 ? -1.0 : 1.0) * 4.5 * exp(-7 * impactAge) * sin(17 * impactAge) : 0
                         logo(color: colors[colorIndex])
-                            .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.4), y: scale * CGFloat(squash))
-                            .shadow(color: colors[colorIndex].opacity(0.25 * compression), radius: 6 * compression)
+                            .scaleEffect(x: scale * CGFloat(1 + (1 - squash) * 0.35 + impact * 0.045),
+                                         y: scale * CGFloat(squash * (1 - impact * 0.27 + rebound * 0.10)))
+                            .rotationEffect(.degrees(impactTilt))
+                            .shadow(color: colors[colorIndex].opacity(0.25 * compression + 0.12 * impact), radius: 6 * compression + 5 * impact)
                             .position(x: logoWidth / 2 + px, y: logoHeight / 2 + py)
                             .onChange(of: due, initial: true) { _, hit in
                                 guard hit else { return }
                                 // Rebound from the exact corner rather than jumping back.
                                 let now = context.date
                                 cornerCelebrated = true
+                                lastCornerHit = now
                                 startX = targetX
                                 startY = targetY
                                 started = now

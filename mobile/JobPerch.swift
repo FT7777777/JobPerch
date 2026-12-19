@@ -1116,30 +1116,17 @@ private struct JobsPage: View {
 private struct PullToSearch: ViewModifier {
     @Environment(MobileModel.self) private var model
     let enabled: Bool
-    @State private var confirmSearch = false
 
     func body(content: Content) -> some View {
         if enabled {
             content.refreshable {
                 await MainActor.run {
                     let settings = model.store.settings
-                    guard !model.progress.running, !model.scanner.progress.running, settings.pullSearchSensitivity != .off else { return }
-                    if settings.pullSearchSensitivity == .standard {
-                        model.search(settings)
-                    } else {
-                        confirmSearch = true
-                    }
+                    guard !model.dataBusy, !model.progress.running, !model.scanner.progress.running, settings.pullSearchSensitivity != .off else { return }
+                    // SwiftUI invokes this only after the user completes its native
+                    // pull gesture; start the fresh search directly without a second prompt.
+                    model.search(settings)
                 }
-            }
-            .confirmationDialog("Search for jobs again?", isPresented: $confirmSearch, titleVisibility: .visible) {
-                Button("Start search") {
-                    guard !model.progress.running, !model.scanner.progress.running,
-                          model.store.settings.pullSearchSensitivity != .off else { return }
-                    model.search(model.store.settings)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("A deliberate pull requires confirmation to prevent accidental searches.")
             }
         } else {
             content
@@ -1182,12 +1169,10 @@ private struct SearchOptions: View {
                 Section("Preferences") {
                     Toggle("Notify me with total and new jobs", isOn: $settings.notifySearchDone)
                     Toggle("Notification sound", isOn: $settings.notifySound).disabled(!settings.notifySearchDone)
-                    Picker("Pull to search", selection: $settings.pullSearchSensitivity) {
-                        Text("Off").tag(PullSearchSensitivity.off)
-                        Text("Standard · immediate").tag(PullSearchSensitivity.standard)
-                        Text("Deliberate · confirm").tag(PullSearchSensitivity.deliberate)
-                        Text("Extra firm · confirm").tag(PullSearchSensitivity.extraFirm)
-                    }
+                    Toggle("Pull down to search", isOn: Binding(
+                        get: { settings.pullSearchSensitivity != .off },
+                        set: { settings.pullSearchSensitivity = $0 ? .deliberate : .off }
+                    ))
                     Picker("Posted within", selection: $settings.days) {
                         ForEach(Array(Set([1, 3, 7, 14, 30, 90, 365, settings.days])).sorted(), id: \.self) { days in
                             Text(days == 365 ? "Any time" : "\(days) days").tag(days)

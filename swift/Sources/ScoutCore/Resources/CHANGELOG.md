@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.176 — Dec 19, 2026
+- Give the JobPerch bird a stronger, springy squash and rebound when it reaches a corner during search.
+- Make Mac pull-to-search recognize the device's actual trackpad direction, accommodate the Jobs list's top inset, and keep the full deliberate-pull threshold.
+- Make iPhone and iPad start a new search when a native pull completes, without an extra confirmation step; expose the feature as a clear on/off control.
+
 ## 2.5.175 — Dec 19, 2026
 - Make the Mac page heading slightly larger and keep it legible at every text scale.
 - Keep the change in the shared navigation layout while iPhone and iPad retain their native inline title treatment.

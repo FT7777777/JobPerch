@@ -1,7 +1,7 @@
 {
  "version": "2.5.175",
  "notes": "Make the Mac page heading slightly larger and keep it legible at every text scale. Keep the change in the shared navigation layout while iPhone and iPad retain their native inline title treatment.",
- "url": "https://raw.githubusercontent.com/Fahad-Tharani/JobPerch/main/dist/WFHScout.zip",
+ "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
  "sha256": "140b4aa8b7a8f6d6eeceddfba08c132673cefcaefc7053a5777fd18657a5e406",
- "dmg": "https://raw.githubusercontent.com/Fahad-Tharani/JobPerch/main/dist/WFHScout.dmg"
+ "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
