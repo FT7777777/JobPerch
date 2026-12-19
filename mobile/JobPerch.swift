@@ -1832,7 +1832,7 @@ private struct ApplicationDrafts: View {
         let settings = model.state.settings
         let context = AnswerContext(job: job, profile: model.state.resumeProfile, details: settings.myDetails)
         var values = settings.myDetails.filter { !["pitch", "why"].contains($0.key) && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        if let name = values["name"]?.split(whereSeparator: \\.isWhitespace), !name.isEmpty {
+        if let name = values["name"]?.split(whereSeparator: \.isWhitespace), !name.isEmpty {
             values["first_name"] = String(name.first!)
             if name.count > 1 { values["last_name"] = String(name.dropFirst().joined(separator: " ")) }
         }
