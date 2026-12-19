@@ -1,7 +1,7 @@
 {
- "version": "2.5.168",
- "notes": "Correct a saved-search bounds regression found during release review and remove outdated mobile-development labels.",
+ "version": "2.5.171",
+ "notes": "Fix test-source escaping in the large-history browser regression fixture.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "344a812bdf41981bfdf53e45417aaa2b108a5a53a33d8d17edd8c17a5a59a360",
+ "sha256": "77c961edc7c3b92abb40ef12e0bfa5aa60c6cac1d2f548ec9ccc8439a3961f96",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
