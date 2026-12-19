@@ -929,6 +929,7 @@ struct ApplicationBrowserView: View {
     @State private var autofillMessage = ""
     @State private var showAutofillResult = false
     @State private var autofillPreview: [(String, String)] = []
+    @State private var omittedFields = Set<Int>()
     @State private var autofillPreviewIDs: [String] = []
     @State private var showAutofillPreview = false
     @State private var pendingAutofillJSON = ""
@@ -979,7 +980,7 @@ struct ApplicationBrowserView: View {
             values["first_name"] = String(name.first!)
             if name.count > 1 { values["last_name"] = String(name.dropFirst().joined(separator: " ")) }
         }
-        if values["pitch"] != nil { values["cover_letter"] = applicationCoverNote(job, details: model.settings.myDetails, resumeSkills: model.state.resumeSkills) }
+        if model.settings.myDetails["pitch"]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false { values["cover_letter"] = applicationCoverNote(job, details: model.settings.myDetails, resumeSkills: model.state.resumeSkills) }
         return values
     }
 
@@ -990,47 +991,8 @@ struct ApplicationBrowserView: View {
             showAutofillResult = true
             return
         }
-        let script = """
-        (() => {
-          const values = \(json);
-          const groups = {
-            name: ['full name'], first_name: ['first name','given name'], last_name: ['last name','family name','surname'], email: ['email'], phone: ['phone','telephone','mobile'],
-            city: ['city','address-level2'], linkedin: ['linkedin'], portfolio: ['portfolio','personal website','personal site','your website','your site'],
-            tell: ['about yourself','tell us about yourself','summary'], why_company: ['why do you want','why company'],
-            experience_summary: ['relevant experience','describe your experience'], skills_summary: ['skills','expertise'],
-            education: ['education','degree'], years_experience: ['years of experience','years experience'], customer: ['difficult customer'],
-            strengths: ['greatest strengths','strengths'], why_remote: ['why remote'], setup: ['home office','work space'],
-            availability: ['availability','when can you start'], salary: ['salary expectations','pay expectations'],
-            leaving: ['why are you leaving'], cover_letter: ['cover letter','cover note']
-          };
-          const text = e => [e.autocomplete,e.getAttribute('aria-label'),e.getAttribute('aria-describedby'),e.getAttribute('placeholder'),e.name,e.id,e.labels ? [...e.labels].map(x=>x.innerText).join(' ') : '',e.closest('label')?.innerText,e.closest('fieldset')?.querySelector('legend')?.innerText].filter(Boolean).join(' ').toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
-          const excluded = /company|employer|organization|equal employment|gender|ethnicity|race|veteran|disability|citizenship|work authorization|social security|ssn|date of birth|birth date|password|salary history|current salary/;
-          const visible = e => {
-            const style = getComputedStyle(e);
-            return e.getClientRects().length > 0 && style.display !== 'none' && style.visibility !== 'hidden'
-              && e.getAttribute('aria-hidden') !== 'true' && !e.closest('[aria-hidden="true"]');
-          };
-          const preview=[];
-          for (const e of document.querySelectorAll('input,textarea,select')) {
-            if (e.disabled || e.readOnly || !visible(e) || e.value.trim() || e.tagName !== 'SELECT' && e.type && !['text','email','tel','url','search'].includes(e.type)) continue;
-            const label=text(e); if (!label || excluded.test(label) || /company|employer|organization|business|corporate/.test(label) && /website|site|url|domain/.test(label)) continue;
-            const autocomplete=(e.autocomplete||'').toLowerCase();
-            const key=autocomplete==='given-name'?'first_name':autocomplete==='family-name'?'last_name':autocomplete==='name'?'name':Object.keys(groups).find(k=>groups[k].some(term=>label===term || label.includes(term)));
-            if (!key || !values[key]) continue;
-            let value=values[key];
-            if (e.tagName === 'SELECT') {
-              const wanted=values[key].trim().toLowerCase();
-              const matches=[...e.options].filter(o=>o.value && (o.text.trim().toLowerCase()===wanted || o.value.trim().toLowerCase()===wanted));
-              if (matches.length!==1) continue;
-              value=matches[0].text;
-            }
-            if (!e.dataset.jobperchAutofillId) e.dataset.jobperchAutofillId=crypto.randomUUID();
-            preview.push({label:(e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||key).trim(),value,id:e.dataset.jobperchAutofillId});
-          }
-          return preview;
-        })()
-        """
-        session.webView.evaluateJavaScript(script, in: nil, in: .page) { result in
+        let script = ReviewedForm.script(values: json)
+        session.webView.evaluateJavaScript(script, in: nil, in: .defaultClient) { result in
             guard case .success(let value) = result else {
                 if case .failure(let error) = result { autofillMessage = "Could not fill this page: \(error.localizedDescription)" }
                 showAutofillResult = true
@@ -1045,6 +1007,7 @@ struct ApplicationBrowserView: View {
                 guard let label = field["label"], let value = field["value"], let id = field["id"] else { return nil }
                 return (label, value, id)
             }
+            omittedFields.removeAll()
             autofillPreview = valid.map { ($0.0, $0.1) }
             autofillPreviewIDs = valid.map(\.2)
             pendingAutofillJSON = json
@@ -1063,12 +1026,10 @@ struct ApplicationBrowserView: View {
             showAutofillResult = true
             return
         }
-        let candidateList = autofillPreview.enumerated().map { ["id": autofillPreviewIDs.indices.contains($0.offset) ? autofillPreviewIDs[$0.offset] : "", "label": $0.element.0, "value": $0.element.1] }
+        let candidateList = autofillPreview.enumerated().filter { !omittedFields.contains($0.offset) }.map { ["id": autofillPreviewIDs.indices.contains($0.offset) ? autofillPreviewIDs[$0.offset] : "", "label": $0.element.0, "value": $0.element.1] }
         guard let candidateData = try? JSONSerialization.data(withJSONObject: candidateList), let candidateJSON = String(data: candidateData, encoding: .utf8) else { return }
-        let script = """
-        (()=>{const plan=\(candidateJSON),excluded=/company|employer|organization|equal employment|gender|ethnicity|race|veteran|disability|citizenship|work authorization|social security|ssn|date of birth|birth date|password|salary history|current salary/;const visible=e=>{const s=getComputedStyle(e);return e.getClientRects().length>0&&s.display!=='none'&&s.visibility!=='hidden'&&e.getAttribute('aria-hidden')!=='true'&&!e.closest('[aria-hidden="true"]');};const fieldText=e=>[e.autocomplete,e.getAttribute('aria-label'),e.getAttribute('aria-describedby'),e.getAttribute('placeholder'),e.name,e.id,e.labels?[...e.labels].map(x=>x.innerText).join(' '):'',e.closest('label')?.innerText,e.closest('fieldset')?.querySelector('legend')?.innerText].filter(Boolean).join(' ').toLowerCase().replaceAll('_',' ').replaceAll('-',' ').trim();const labelFor=e=>(e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||'').trim();let filled=0,skipped=0;for(const p of plan){const e=[...document.querySelectorAll('input,textarea,select')].find(x=>x.dataset.jobperchAutofillId===p.id);const text=e?fieldText(e):'';if(!e||e.disabled||e.readOnly||!visible(e)||e.value.trim()||labelFor(e)!==p.label||excluded.test(text)||/company|employer|organization|business|corporate/.test(text)&&/website|site|url|domain/.test(text)){skipped++;continue;}if(e.tagName==='SELECT'){const w=p.value.trim().toLowerCase(),m=[...e.options].filter(o=>o.value&&(o.text.trim().toLowerCase()===w||o.value.trim().toLowerCase()===w));if(m.length!==1){skipped++;continue;}e.value=m[0].value;}else{if(e.type&&!['text','email','tel','url','search'].includes(e.type)){skipped++;continue;}const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value')?.set;if(s)s.call(e,p.value);else e.value=p.value;}e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));filled++;}return {filled,skipped,total:plan.length};})()
-        """
-        session.webView.evaluateJavaScript(script, in: nil, in: .page) { result in
+        let script = ReviewedForm.script(values: json, plan: candidateJSON)
+        session.webView.evaluateJavaScript(script, in: nil, in: .defaultClient) { result in
             if case .success(let value) = result, let summary = value as? [String: Int] { autofillMessage = "Filled \(summary["filled"] ?? 0) of \(summary["total"] ?? 0) reviewed field(s); skipped \(summary["skipped"] ?? 0) that became hidden, changed, or no longer matched. Review before submitting." }
             else { autofillMessage = "Could not fill the reviewed fields on this page." }
             showAutofillResult = true
@@ -1730,22 +1691,26 @@ struct ApplicationBrowserView: View {
         .sheet(isPresented: $showAutofillPreview) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Review autofill").font(.title2.bold())
-                Text("\(autofillPreview.count) blank fields match. Street addresses, sensitive questions and ambiguous controls stay manual unless a saved value matches. Nothing will be submitted.").foregroundStyle(.secondary)
+                Text("\(autofillPreview.count - omittedFields.count) of \(autofillPreview.count) selected. Turn off any answer to skip it. Nothing will be submitted.").foregroundStyle(.secondary)
                 if autofillPreview.isEmpty {
                     ContentUnavailableView("No matching fields", systemImage: "checklist", description: Text("No blank, labeled fields are ready to fill."))
                 } else {
-                    List(Array(autofillPreview.enumerated()), id: \.offset) { _, field in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(field.0).font(.caption.bold())
-                            Text(field.1).textSelection(.enabled)
-                        }
+                    List(Array(autofillPreview.enumerated()), id: \.offset) { index, field in
+                            Toggle(isOn: Binding(get: { !omittedFields.contains(index) }, set: { selected in
+                                if selected { omittedFields.remove(index) } else { omittedFields.insert(index) }
+                            })) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(verbatim: field.0).font(.caption.bold())
+                                    Text(verbatim: field.1).textSelection(.enabled)
+                                }
+                            }
                     }
                 }
                 HStack {
                     Button("Cancel", role: .cancel) { showAutofillPreview = false }
                     Spacer()
                     Button("Fill these fields") { showAutofillPreview = false; confirmAndFillApplication() }
-                        .buttonStyle(.borderedProminent).disabled(autofillPreview.isEmpty)
+                        .buttonStyle(.borderedProminent).disabled(omittedFields.count >= autofillPreview.count)
                 }
             }.padding(20).frame(minWidth: 440, minHeight: 380)
         }

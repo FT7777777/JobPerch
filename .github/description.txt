@@ -1,1 +1,1 @@
-Native SwiftUI job search for Mac, iPhone and iPad. Filter roles and pay, match your résumé, save searches, prepare applications with reviewed browser autofill, and track achievements.
+Find jobs, compare résumé matches and track applications in SwiftUI. Review browser autofill one field at a time. Download for Mac or build for iPhone and iPad from source.

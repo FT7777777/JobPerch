@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.182 — Dec 19, 2026
+- Choose individual answers in the autofill preview on Mac, iPhone and iPad. Fill multiline answers, cover notes and numeric years of experience.
+- Skip changed or replaced fields and recheck dropdown choices before filling. Applications stay under your control.
+
 ## 2.5.181 — Dec 19, 2026
 - Recheck field visibility, sensitive labels and the displayed label immediately before filling a reviewed application form. Skip fields that changed after preview, even when the page address did not change.
 - Report when fields became hidden or changed between preview and fill.
