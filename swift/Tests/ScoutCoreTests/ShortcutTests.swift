@@ -41,6 +41,19 @@ final class ShortcutTests: XCTestCase {
         XCTAssertEqual(PinnedQueries(data: pins.data), pins)
     }
 
+    func testPinnedSearchStorageStaysBounded() throws {
+        var pins = PinnedQueries()
+        for number in 0..<(PinnedQueries.maximumSavedQueries + 5) {
+            pins.pin("role-\\(number)")
+        }
+        XCTAssertEqual(pins.queries.count, PinnedQueries.maximumSavedQueries)
+        XCTAssertFalse(pins.replace("role-0", with: String(repeating: "x", count: PinnedQueries.maximumQueryUTF8Length + 1)))
+
+        let oversized = String(repeating: "x", count: PinnedQueries.maximumQueryUTF8Length + 1)
+        let restored = PinnedQueries(data: try JSONEncoder().encode(["keep", oversized]))
+        XCTAssertEqual(restored.queries, ["keep"])
+    }
+
     func testInvalidAndDuplicateStoredQueries() throws {
         XCTAssertTrue(PinnedQueries(data: Data([0xff])).queries.isEmpty)
         let data = try JSONEncoder().encode(["", " Café ", "café", "客服", "a|b"])

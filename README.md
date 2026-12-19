@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Find remote, hybrid and in-office jobs in the states you choose.</b><br>
-  Free for Mac. Native iPhone and iPad apps are in development.
+  Native SwiftUI apps for Mac, iPhone and iPad. Mobile builds are available from source; GitHub releases currently publish the Mac app.
 </p>
 
 <p align="center">
@@ -18,8 +18,8 @@
 <p align="center">
   <img alt="Latest release" src="https://img.shields.io/github/v/release/FT7777777/JobPerch?label=version&color=0f766e">
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-1d4ed8">
-  <img alt="iOS 17 or later (development)" src="https://img.shields.io/badge/iOS-17%2B%20development-7c3aed">
-  <img alt="iPadOS 17 or later (development)" src="https://img.shields.io/badge/iPadOS-17%2B%20development-7c3aed">
+  <img alt="iOS 17 or later" src="https://img.shields.io/badge/iOS-17%2B%20development-7c3aed">
+  <img alt="iPadOS 17 or later" src="https://img.shields.io/badge/iPadOS-17%2B%20development-7c3aed">
   <img alt="Built with SwiftUI" src="https://img.shields.io/badge/built%20with-SwiftUI-0e7490">
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>

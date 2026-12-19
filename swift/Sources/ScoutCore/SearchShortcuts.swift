@@ -22,6 +22,9 @@ func normalizedSearchQuerySpacing(_ query: String) -> String {
 /// Saves only the typed result query. Other list settings and job alerts
 /// are independent, so applying a shortcut never starts a network scan.
 public struct PinnedQueries: Equatable, Sendable {
+    /// Keep the shared shortcuts menu responsive and the preference payload bounded.
+    public static let maximumSavedQueries = 50
+    public static let maximumQueryUTF8Length = 512
     public private(set) var queries: [String] = []
 
     private static func queryKey(_ query: String) -> String {
@@ -38,7 +41,9 @@ public struct PinnedQueries: Equatable, Sendable {
         var seen = Set<String>()
         for value in values {
             let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !text.isEmpty, seen.insert(Self.queryKey(text)).inserted { queries.append(text) }
+            if !text.isEmpty, text.utf8.count <= Self.maximumQueryUTF8Length,
+               queries.count < Self.maximumSavedQueries,
+               seen.insert(Self.queryKey(text)).inserted { queries.append(text) }
         }
     }
 
@@ -51,7 +56,8 @@ public struct PinnedQueries: Equatable, Sendable {
 
     public mutating func pin(_ query: String) {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !contains(text) else { return }
+        guard !text.isEmpty, text.utf8.count <= Self.maximumQueryUTF8Length,
+              queries.count < Self.maximumSavedQueries, !contains(text) else { return }
         queries.insert(text, at: 0)
     }
 
@@ -66,7 +72,8 @@ public struct PinnedQueries: Equatable, Sendable {
     @discardableResult public mutating func replace(_ old: String, with updated: String) -> Bool {
         let key = Self.queryKey(old)
         let text = updated.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, let index = queries.firstIndex(where: { Self.queryKey($0) == key }) else { return false }
+        guard !text.isEmpty, text.utf8.count <= Self.maximumQueryUTF8Length,
+              let index = queries.firstIndex(where: { Self.queryKey($0) == key }) else { return false }
         let updatedKey = Self.queryKey(text)
         guard !queries.indices.contains(where: { $0 != index && Self.queryKey(queries[$0]) == updatedKey }) else { return false }
         queries[index] = text
@@ -204,7 +211,8 @@ public struct SearchShortcutsMenu: View {
             } else {
                 Button { changePins { $0.pin(current) } } label: {
                     Label("Pin search text", systemImage: "pin")
-                }.disabled(current.isEmpty)
+                }.disabled(current.isEmpty || current.utf8.count > PinnedQueries.maximumQueryUTF8Length ||
+                           pins.queries.count >= PinnedQueries.maximumSavedQueries)
             }
             if !current.isEmpty {
                 Button { select("") } label: { Label("Clear search text", systemImage: "xmark.circle") }
@@ -216,7 +224,7 @@ public struct SearchShortcutsMenu: View {
                 } label: { Label("Restore previous search", systemImage: "arrow.uturn.backward") }
             }
             if !pins.queries.isEmpty {
-                Section("Pinned on this device") {
+                Section("Pinned on this device · up to \(PinnedQueries.maximumSavedQueries)") {
                     ForEach(pins.queries, id: \.self) { text in
                         Button { select(text) } label: { Text(verbatim: text) }
                     }

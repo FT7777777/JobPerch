@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.167 — Dec 19, 2026
+- Keep pinned search storage bounded to 50 queries and 512 UTF-8 bytes per query, so a long-lived shortcut menu stays responsive. Existing short pins are preserved across devices and app updates.
+- Refresh the platform matrix and browser, saved-search, résumé matching, and achievement descriptions for Mac, iPhone, and iPad.
+
 ## 2.5.166 — Dec 19, 2026
 - Preview browser autofill matches before filling. JobPerch applies only reviewed fields that remain blank, reports skipped fields, and keeps sensitive, ambiguous, street-address and employer-website fields manual.
 - Add browser autofill buttons to Mac, iPhone and iPad using saved details and résumé-based drafts.
