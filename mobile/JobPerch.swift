@@ -1851,7 +1851,6 @@ private struct ApplicationDrafts: View {
         if !cover.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { values["cover_letter"] = cover }
         browserAutofill = (try? JSONEncoder().encode(values)) ?? Data()
     }
-    }
 }
 
 private struct AnswerEditor: View {
