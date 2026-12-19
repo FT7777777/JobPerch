@@ -1,7 +1,7 @@
 {
- "version": "2.5.180",
- "notes": "Offer explicit replacement of the oldest saved-search pin at the 50-item limit and skip hidden fields in reviewed browser autofill.",
+ "version": "2.5.181",
+ "notes": "Recheck field visibility, sensitive labels and the displayed label immediately before filling a reviewed application form. Skip fields that changed after preview, even when the page address did not change. Report when fields became hidden or changed between preview and fill.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "84a9f263c3eb48b69415d81910379a8125e369d74d675f939080356eeac1e32f",
+ "sha256": "4af1f531470937f0beb15a24edc90a26cbbf352e19b420b1a9a7d39f16dd2183",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
