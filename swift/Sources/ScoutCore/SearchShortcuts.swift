@@ -131,6 +131,8 @@ struct ResultShortcut: Identifiable, Sendable {
         .init(category: .work, label: "Education and location stated", icon: "graduationcap", query: "has:education has:location -is:expired"),
         .init(category: .role, label: "Pay and education stated", icon: "doc.text.magnifyingglass", query: "has:pay has:education -is:expired"),
         .init(category: .pay, label: "Hourly pay estimate and application link", icon: "dollarsign.circle", query: "has:hourlypay has:application -is:expired"),
+        .init(category: .work, label: "Hybrid · pay and location listed", icon: "building.2", query: "mode:hybrid has:pay has:location -is:expired"),
+        .init(category: .work, label: "In-office · pay and location listed", icon: "building", query: "mode:in-office has:pay has:location -is:expired"),
         .init(category: .work, label: "Remote with recorded state coverage", icon: "map", query: "mode:remote has:stateeligibility -is:expired"),
         .init(category: .work, label: "Remote · U.S.-wide eligibility listed", icon: "globe.americas", query: "mode:remote is:nationwide -is:expired"),
         .init(category: .role, label: "Requirements and pay available", icon: "checklist", query: "has:requirements has:pay -is:expired"),

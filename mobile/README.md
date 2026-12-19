@@ -88,7 +88,7 @@ Open **Settings → Updates → What's New** to browse or search the full bundle
 
 Changing a search while results are being ranked by relevance cancels the old ranking, including in saved searches. Relevance sorting keeps a compact temporary score buffer.
 
-The shared Search shortcuts menu groups built-in filters into four categories and keeps personal pins separate, including in saved-search results. Use **Add to current search** to combine a shortcut with your current query. If you’re still typing a filter, the menu tells you to finish it first. Extra spaces between filters don’t create duplicate pins or restart local filtering. The shared menu includes direct applications closing soon, jobs first found in the last day, and remote jobs with recorded U.S.-wide eligibility.
+The shared Search shortcuts menu groups built-in filters into four categories and keeps personal pins separate, including in saved-search results. Use **Add to current search** to combine a shortcut with your current query. If you’re still typing a filter, the menu tells you to finish it first. Extra spaces between filters don’t create duplicate pins or restart local filtering. The shared menu includes direct applications closing soon, jobs first found in the last day, remote jobs with recorded U.S.-wide eligibility, and hybrid or in-office jobs with pay and location listed.
 
 Starter-search and Search to Shortlist achievement shortcuts open Jobs on iPhone and iPad without changing badge progress. Starter goals put badges with fewer actions left first.
 
