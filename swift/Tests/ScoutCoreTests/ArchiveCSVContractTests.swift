@@ -103,4 +103,37 @@ final class ArchiveCSVContractTests: XCTestCase {
         XCTAssertEqual(lines[3], "")
         XCTAssertEqual(csv.filter { $0 == "\u{FEFF}" }.count, 1, "Only the file begins with a UTF-8 marker")
     }
+
+    func testTextExportUsesTheSameDirectLinkAndRetainsListingOrder() {
+        var first = Job(id: "first", title: "Claims Support", company: "Example")
+        first.workMode = .hybrid
+        first.location = "Atlanta"
+        first.pay = "$24/hr"
+        first.url = "https://example.com/listing"
+        first.followUrl = "https://example.com/careers/apply"
+        var second = Job(id: "second", title: "Member Support", company: "Other")
+        second.url = "https://other.example/jobs"
+        let text = String(decoding: SearchResultExport.text([first, second]), as: UTF8.self)
+        XCTAssertTrue(text.hasPrefix("JobPerch — 2 results\n\n1. Claims Support\nExample\nHybrid · Atlanta · $24/hr\n"))
+        XCTAssertTrue(text.contains("https://example.com/careers/apply\n\n2. Member Support"))
+        XCTAssertFalse(text.contains("https://example.com/listing"))
+        XCTAssertTrue(text.hasSuffix("\nhttps://other.example/jobs"))
+    }
+
+    func testJSONExportRoundTripsArchiveMetadataAndOrder() throws {
+        var first = Job(id: "claim", title: "Claims Support", company: "Example")
+        first.firstSeen = Date(timeIntervalSince1970: 1_766_000_000)
+        first.lastRetrieved = Date(timeIntervalSince1970: 1_766_001_000)
+        first.eligibleStateCodes = ["GA", "NC"]
+        first.followUrl = "https://example.com/careers/apply"
+        let second = Job(id: "billing", title: "Billing", company: "Other")
+        let data = try SearchResultExport.json([first, second])
+        let decoded = try JSONDecoder().decode([Job].self, from: data)
+        XCTAssertEqual(decoded.map(\.id), [first.id, second.id])
+        XCTAssertEqual(decoded.first?.firstSeen, first.firstSeen)
+        XCTAssertEqual(decoded.first?.lastRetrieved, first.lastRetrieved)
+        XCTAssertEqual(decoded.first?.eligibleStateCodes, first.eligibleStateCodes)
+        XCTAssertEqual(decoded.first?.applyURL, first.applyURL)
+        XCTAssertNil(decoded.last?.firstSeen)
+    }
 }
