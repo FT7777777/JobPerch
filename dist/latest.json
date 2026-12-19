@@ -1,7 +1,7 @@
 {
- "version": "2.5.181",
- "notes": "Recheck field visibility, sensitive labels and the displayed label immediately before filling a reviewed application form. Skip fields that changed after preview, even when the page address did not change. Report when fields became hidden or changed between preview and fill.",
+ "version": "2.5.182",
+ "notes": "Choose individual answers in the autofill preview on Mac, iPhone and iPad. Fill multiline answers, cover notes and numeric years of experience. Skip changed or replaced fields and recheck dropdown choices before filling. Applications stay under your control.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "4af1f531470937f0beb15a24edc90a26cbbf352e19b420b1a9a7d39f16dd2183",
+ "sha256": "7044b6124861743e9496c36ed3928e587ae25c32fbd96d7d56696367727bbc6c",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
