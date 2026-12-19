@@ -1,1 +1,1 @@
-Free SwiftUI job search for Mac, iPhone and iPad. Find jobs, match your résumé, save searches, prepare applications with reviewed browser autofill, and track achievements.
+Free SwiftUI job search for Mac, iPhone and iPad. Search remote and hybrid jobs, match your résumé, save searches, prepare applications with reviewed browser autofill, and track achievements.

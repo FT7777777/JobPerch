@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.172 — Dec 19, 2026
+- Add shared search syntax help beside result search on Mac, iPhone and iPad. Apply an example directly to the current list; the guide clarifies that result filters don’t start a new scan.
+- Add regression coverage for the guide examples. Search, saved-search pins, browser autofill and achievement filters remain powered by shared cross-platform logic.
+
 ## 2.5.171 — Dec 19, 2026
 - Fix test-source escaping in the large-history browser regression fixture.
 

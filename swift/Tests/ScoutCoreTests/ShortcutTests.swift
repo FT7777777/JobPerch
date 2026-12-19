@@ -60,6 +60,26 @@ final class ShortcutTests: XCTestCase {
         XCTAssertEqual(PinnedQueries(data: data).queries, ["Café", "客服", "a|b"])
     }
 
+    func testSearchGuideExamplesAreUsableFilters() throws {
+        let now = Date()
+        var customer = Job(id: "customer", title: "Customer Service Associate", company: "Example")
+        customer.workMode = .remote
+        customer.payHourly = 24
+        customer.posted = now.addingTimeInterval(-86_400)
+        customer.summary = "Supports customers by phone and email."
+        var unrelated = customer
+        unrelated.id = "sales"
+        unrelated.title = "Customer Service Sales Associate"
+        for example in SearchQueryGuide.examples {
+            let query = JobQuery(example.query, now: now)
+            let shouldMatch = example.query == SearchQueryGuide.examples[0].query
+                ? customer
+                : (example.query.contains("mode:") ? customer : customer)
+            XCTAssertTrue(query.matches(shouldMatch) { shouldMatch.summary }, example.query)
+        }
+        XCTAssertFalse(JobQuery(SearchQueryGuide.examples[0].query, now: now).matches(unrelated) { unrelated.summary })
+    }
+
     func testPresetsUseStructuredFiltersAndExcludeExpiredJobs() {
         let now = Date()
         var j = Job(id: "1", title: "Member Support, Claims and Email Support", company: "Example")

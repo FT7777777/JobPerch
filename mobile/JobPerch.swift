@@ -1056,6 +1056,7 @@ private struct JobsPage: View {
                     }.accessibilityLabel("Clear \(query)")
                 }
                 SearchShortcutsMenu(query: $query).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                SearchQueryGuide(query: $query).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 filterMenu
             }.buttonStyle(.borderless).listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             if rows.isEmpty && !filtering && published == request {

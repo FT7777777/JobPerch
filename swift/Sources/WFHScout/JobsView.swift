@@ -1833,6 +1833,8 @@ struct CompactResultSearch: View {
             } label: { Image(systemName: "chevron.down") }
                 .menuStyle(.borderlessButton).fixedSize()
                 .accessibilityLabel("Suggested search queries")
+            SearchQueryGuide(query: $query).labelStyle(.iconOnly).fixedSize()
+                .help("Search query syntax and examples")
         }
         .padding(.horizontal, 7).padding(.vertical, 4)
         .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))

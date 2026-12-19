@@ -261,4 +261,84 @@ public struct SearchShortcutsMenu: View {
         } message: { _ in Text("Use a nonempty query that is not already pinned. Current results won’t change.") }
     }
 }
+
+public struct JobSearchHelpExample: Identifiable, Sendable {
+    public let query: String
+    public let explanation: String
+    public var id: String { query }
+    public init(_ query: String, _ explanation: String) {
+        self.query = query
+        self.explanation = explanation
+    }
+}
+
+/// A cross-platform guide to local result filters. Choosing an example only
+/// refines the current list; it never starts a network search.
+public struct SearchQueryGuide: View {
+    @Binding private var query: String
+    @State private var isPresented = false
+
+    public static let examples = [
+        JobSearchHelpExample(#"title:"customer service" -sales"#, "Customer service titles without sales"),
+        JobSearchHelpExample("mode:remote minpay:20", "Remote jobs with at least $20/hour listed"),
+        JobSearchHelpExample("posted:7d has:pay", "Jobs posted in the last seven days with pay"),
+    ]
+
+    public init(query: Binding<String>) { _query = query }
+
+    public var body: some View {
+        Button { isPresented = true } label: {
+            Label("Search help", systemImage: "questionmark.circle")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Search query help")
+        .popover(isPresented: $isPresented, arrowEdge: .bottom) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Search current results").font(.headline)
+                    Text("These filters work on the jobs already loaded. They don’t start another network search.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        syntax("Words", "customer service")
+                        syntax("Exact phrase", #""customer service""#)
+                        syntax("Fields", "title:, company:, skill:, location:, benefit:")
+                        syntax("Work and pay", "mode:remote, state:CA, minpay:20, maxpay:35")
+                        syntax("Dates", "posted:7d, seen:24h, retrieved:24h, closing:7d")
+                        syntax("Combine", "Use - to exclude and | for alternatives")
+                    }
+                    Divider()
+                    Text("Try an example").font(.subheadline.bold())
+                    ForEach(Self.examples) { example in
+                        Button {
+                            query = example.query
+                            isPresented = false
+                        } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(example.explanation).font(.subheadline)
+                                Text(example.query).font(.caption.monospaced()).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.vertical, 3)
+                    }
+                }
+                .padding(16)
+                .frame(maxWidth: 380, alignment: .leading)
+            }
+            .frame(maxHeight: 480)
+        }
+    }
+
+    @ViewBuilder private func syntax(_ title: String, _ sample: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(.caption.bold()).frame(width: 82, alignment: .leading)
+            Text(sample).font(.caption.monospaced()).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #endif

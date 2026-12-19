@@ -24,6 +24,8 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
+**Search help: Use the question-mark button beside result search for operator syntax and examples. Choosing a sample applies it to the current results without starting a network search. The same guide is available on Mac, iPhone and iPad.
+
 **Search shortcuts:** Combine shortcuts with your current query from results or a saved search. Work setup shortcuts can show hybrid or in-office listings that state both pay and location. See the [changelog](CHANGELOG.md) for the latest changes. Saved results reflect the time of the search, not current availability.
 
 **Search presets:** 67 occupational job types and 112 grouped choices for occupations, date ranges, work arrangements, employment types, pay and benefits, schedules and sources. Presets change the indicated settings; review the active options before searching. Focused searches query role names first. The Mac search filter popover fits its controls, and the waiting logo celebrates randomized one-to-five-minute corner hits, keeping the deadline between searches.
