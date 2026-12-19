@@ -1,6 +1,6 @@
 {
  "version": "2.5.180",
- "notes": "Correct saved-search capacity test data generation found by the Apple silicon test run.",
+ "notes": "Offer explicit replacement of the oldest saved-search pin at the 50-item limit and skip hidden fields in reviewed browser autofill.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
  "sha256": "84a9f263c3eb48b69415d81910379a8125e369d74d675f939080356eeac1e32f",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
