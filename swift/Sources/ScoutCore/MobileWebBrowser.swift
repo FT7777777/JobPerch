@@ -263,6 +263,7 @@ struct MobileWebBrowser: View {
     @AppStorage("jobperch.keepLaunchHistory") private var rememberLinks = false
     @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
     @AppStorage("jobperch.launchHistory") private var history = Data()
+    @AppStorage("jobperch.applicationAutofill") private var applicationAutofill = Data()
     @State private var editingAddress = false
     @State private var showNavigationHistory = false
     @State private var navigationQuery = ""
@@ -285,6 +286,14 @@ struct MobileWebBrowser: View {
     @State private var confirmPageReset = false
     @State private var pendingAddressCopy: String?
     @State private var confirmAddressCopy = false
+    @State private var confirmAutofill = false
+    @State private var autofillMessage = ""
+    @State private var showAutofillResult = false
+    @State private var autofillPreview: [(String, String)] = []
+    @State private var autofillPreviewIDs: [String] = []
+    @State private var showAutofillPreview = false
+    @State private var pendingAutofillJSON = ""
+    @State private var pendingAutofillURL = ""
 
     private enum PageReset: Equatable {
         case reload, withoutCache, original
@@ -332,12 +341,61 @@ struct MobileWebBrowser: View {
         bookmarks = data
     }
 
+    private func autofillCurrentApplication() {
+        guard let values = try? JSONSerialization.jsonObject(with: applicationAutofill) as? [String: String],
+              let data = try? JSONSerialization.data(withJSONObject: values),
+              let json = String(data: data, encoding: .utf8), !values.isEmpty else {
+            autofillMessage = "Open Cover note and answers from the job page first to prepare your résumé-based details."
+            showAutofillResult = true
+            return
+        }
+        let script = """
+        (() => {
+          const values=\(json), groups={name:['full name'],first_name:['first name','given name'],last_name:['last name','family name','surname'],email:['email'],phone:['phone','telephone','mobile'],city:['city','address-level2'],linkedin:['linkedin'],portfolio:['portfolio','personal website','personal site','your website','your site'],tell:['about yourself','tell us about yourself','summary'],why_company:['why do you want','why company'],experience_summary:['relevant experience','describe your experience'],skills_summary:['skills','expertise'],education:['education','degree'],years_experience:['years of experience','years experience'],customer:['difficult customer'],strengths:['greatest strengths','strengths'],why_remote:['why remote'],setup:['home office','work space'],availability:['availability','when can you start'],salary:['salary expectations','pay expectations'],leaving:['why are you leaving'],cover_letter:['cover letter','cover note']};
+          const excluded=/company|employer|organization|equal employment|gender|ethnicity|race|veteran|disability|citizenship|work authorization|social security|ssn|date of birth|birth date|password|salary history|current salary/;
+          const label=e=>[e.autocomplete,e.getAttribute('aria-label'),e.getAttribute('aria-describedby'),e.placeholder,e.name,e.id,e.labels?[...e.labels].map(x=>x.innerText).join(' '):'',e.closest('label')?.innerText,e.closest('fieldset')?.querySelector('legend')?.innerText].filter(Boolean).join(' ').toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim(), preview=[];
+          for(const e of document.querySelectorAll('input,textarea,select')){if(e.disabled||e.readOnly||e.value.trim()||(e.tagName!=='SELECT'&&e.type&&!['text','email','tel','url','search'].includes(e.type)))continue;const l=label(e);if(!l||excluded.test(l)||(/company|employer|organization|business|corporate/.test(l)&&/website|site|url|domain/.test(l)))continue;const a=(e.autocomplete||'').toLowerCase(),k=a==='given-name'?'first_name':a==='family-name'?'last_name':a==='name'?'name':Object.keys(groups).find(k=>groups[k].some(x=>l===x||l.includes(x)));if(!k||!values[k])continue;let v=values[k];if(e.tagName==='SELECT'){const w=v.trim().toLowerCase(),m=[...e.options].filter(o=>o.value&&(o.text.trim().toLowerCase()===w||o.value.trim().toLowerCase()===w));if(m.length!==1)continue;v=m[0].text;}if(!e.dataset.jobperchAutofillId)e.dataset.jobperchAutofillId=crypto.randomUUID();preview.push({label:(e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||k).trim(),value:v,id:e.dataset.jobperchAutofillId});}return preview;
+        })()
+        """
+        session.web.evaluateJavaScript(script, in: nil, in: .page) { result in
+            guard case .success(let value) = result else {
+                if case .failure(let error) = result { autofillMessage = "Could not fill this page: \(error.localizedDescription)" }
+                showAutofillResult = true
+                return
+            }
+            guard let fields = value as? [[String: String]], !fields.isEmpty else { autofillMessage = "No matching empty fields were found. Ambiguous dropdown choices are left unchanged."; showAutofillResult = true; return }
+            let valid = fields.compactMap { field -> (String,String,String)? in guard let label=field["label"], let value=field["value"], let id=field["id"] else { return nil }; return (label,value,id) }
+            autofillPreview = valid.map { ($0.0,$0.1) }
+            autofillPreviewIDs = valid.map(\.2)
+            pendingAutofillJSON = json
+            pendingAutofillURL = session.web.url?.absoluteString ?? ""
+            showAutofillPreview = true
+        }
+    }
+
+    private func confirmAndFillApplication() {
+        guard let data = pendingAutofillJSON.data(using: .utf8), let values = try? JSONSerialization.jsonObject(with: data) as? [String:String], let encoded = try? JSONSerialization.data(withJSONObject: values), let json = String(data: encoded, encoding: .utf8) else { return }
+        guard pendingAutofillURL == (session.web.url?.absoluteString ?? "") else { autofillMessage = "The page changed after preview. Preview the fields again before filling."; showAutofillResult = true; return }
+        let candidates = autofillPreview.enumerated().map { ["id": autofillPreviewIDs.indices.contains($0.offset) ? autofillPreviewIDs[$0.offset] : "", "label": $0.element.0, "value": $0.element.1] }
+        guard let candidateData = try? JSONSerialization.data(withJSONObject: candidates), let candidateJSON = String(data: candidateData, encoding: .utf8) else { return }
+        let script = """
+        (()=>{const plan=\(candidateJSON);let filled=0,skipped=0;for(const p of plan){const e=[...document.querySelectorAll('input,textarea,select')].find(x=>x.dataset.jobperchAutofillId===p.id);if(!e||e.disabled||e.readOnly||e.value.trim()){skipped++;continue;}if(e.tagName==='SELECT'){const w=p.value.trim().toLowerCase(),m=[...e.options].filter(o=>o.value&&(o.text.trim().toLowerCase()===w||o.value.trim().toLowerCase()===w));if(m.length!==1){skipped++;continue;}e.value=m[0].value;}else{if(e.type&&!['text','email','tel','url','search'].includes(e.type)){skipped++;continue;}const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value')?.set;if(s)s.call(e,p.value);else e.value=p.value;}e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));filled++;}return {filled,skipped,total:plan.length};})()
+        """
+        session.web.evaluateJavaScript(script, in: nil, in: .page) { result in
+            if case .success(let value) = result, let summary=value as? [String:Int] { autofillMessage = "Filled \(summary["filled"] ?? 0) of \(summary["total"] ?? 0) reviewed field(s); skipped \(summary["skipped"] ?? 0) that changed or no longer matched. Review before submitting." } else { autofillMessage = "Could not fill the reviewed fields." }
+            showAutofillResult = true
+        }
+    }
+
     private var privateCompanionAddress: URL? {
         privateApplicationCompanionAddress(original: session.start, alreadyPrivate: temporary)
     }
 
     private var actions: some View {
         Menu {
+            Button("Fill application", systemImage: "wand.and.stars") {
+                confirmAutofill = true
+            }.disabled(!session.ready || session.busy)
             Button("Go to address", systemImage: "globe") {
                 address = ""
                 addressError = ""
@@ -895,6 +953,36 @@ struct MobileWebBrowser: View {
         } message: {
             Text("The address may contain private information. It stays on this device’s clipboard for up to two minutes.")
         }
+        .sheet(isPresented: $showAutofillPreview) {
+            NavigationStack {
+                Group {
+                    if autofillPreview.isEmpty {
+                        ContentUnavailableView("No matching fields", systemImage: "checklist", description: Text("No blank, labeled fields are ready to fill."))
+                    } else {
+                        List(Array(autofillPreview.enumerated()), id: \.offset) { _, field in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(field.0).font(.caption.bold())
+                                Text(field.1).textSelection(.enabled)
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("Review autofill")
+                .navigationBarTitleDisplayMode(.inline)
+                .safeAreaInset(edge: .bottom) {
+                    Text("\(autofillPreview.count) blank fields match. Street addresses, sensitive questions and ambiguous controls stay manual unless a saved value matches. Nothing will be submitted.")
+                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).padding()
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showAutofillPreview = false } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Fill") { showAutofillPreview = false; confirmAndFillApplication() }.disabled(autofillPreview.isEmpty) }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .alert("Application autofill", isPresented: $showAutofillResult) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(autofillMessage) }
         .interactiveDismissDisabled()
     }
 }

@@ -1775,6 +1775,7 @@ private struct ApplyQueue: View {
 
 private struct ApplicationDrafts: View {
     @Environment(MobileModel.self) private var model
+    @AppStorage("jobperch.applicationAutofill") private var browserAutofill = Data()
     let job: Job
     @State private var copied = ""
     @State private var edits: [String: String] = [:]
@@ -1820,7 +1821,36 @@ private struct ApplicationDrafts: View {
         .navigationTitle("Drafts")
         .task(id: job.id) {
             if cover.isEmpty { cover = applicationCoverNote(job, details: settings.myDetails, resumeSkills: model.state.resumeSkills) }
+            storeApplicationAutofill()
         }
+        .onChange(of: edits) { _, _ in storeApplicationAutofill() }
+        .onChange(of: cover) { _, _ in storeApplicationAutofill() }
+
+    }
+
+    private func storeApplicationAutofill() {
+        let settings = model.state.settings
+        let context = AnswerContext(job: job, profile: model.state.resumeProfile, details: settings.myDetails)
+        var values = settings.myDetails.filter { !["pitch", "why"].contains($0.key) && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if let name = values["name"]?.split(whereSeparator: \\.isWhitespace), !name.isEmpty {
+            values["first_name"] = String(name.first!)
+            if name.count > 1 { values["last_name"] = String(name.dropFirst().joined(separator: " ")) }
+        }
+        if let profile = model.state.resumeProfile {
+            if !profile.skills.isEmpty { values["skills_summary"] = profile.skills.prefix(12).joined(separator: ", ") }
+            if !profile.categories.isEmpty { values["experience_summary"] = "Experience in " + profile.categories.prefix(3).joined(separator: ", ") + "." }
+            if !profile.education.isEmpty && profile.education != "unknown" { values["education"] = profile.education }
+            if profile.years > 0 { values["years_experience"] = String(profile.years) }
+            for question in applicationQuestions {
+                let saved = settings.answers[question.key]
+                if saved?.isEmpty == false || !["customer", "setup", "availability", "salary", "leaving"].contains(question.key) {
+                    values[question.key] = edits[question.key] ?? fillAnswer(question, saved: saved, context)
+                }
+            }
+        }
+        if !cover.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { values["cover_letter"] = cover }
+        browserAutofill = (try? JSONEncoder().encode(values)) ?? Data()
+    }
     }
 }
 

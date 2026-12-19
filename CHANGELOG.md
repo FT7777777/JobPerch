@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.166 — Dec 19, 2026
+- Preview browser autofill matches before filling. JobPerch applies only reviewed fields that remain blank, reports skipped fields, and keeps sensitive, ambiguous, street-address and employer-website fields manual.
+- Add browser autofill buttons to Mac, iPhone and iPad using saved details and résumé-based drafts.
+
 ## 2.5.165 — Dec 18, 2026
 - Reopen the last tab on Mac, iPhone and iPad after quitting or updating. Turn this off in Settings → Appearance to use a fixed start page.
 - Keep the Mac progress and résumé panel anchored at the bottom left while the sidebar scrolls. The application switcher now appears above the panel so opening or closing a form leaves the controls in place.
