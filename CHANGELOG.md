@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.177 — Dec 19, 2026
+- Remove pull-to-search gestures and their settings from Mac, iPhone and iPad.
+- Keep repeat searches available through the Jobs search button and the ⌘R shortcut on Mac.
+
 ## 2.5.176 — Dec 19, 2026
 - Give the JobPerch bird a stronger, springy squash and rebound when it reaches a corner during search.
 - Make Mac pull-to-search recognize the device's actual trackpad direction, accommodate the Jobs list's top inset, and keep the full deliberate-pull threshold.

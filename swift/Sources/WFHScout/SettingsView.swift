@@ -207,14 +207,6 @@ struct SearchSettings: View {
                 Toggle("Show total and new job counts after every search", isOn: model.binding(\.notifySearchDone)).disabled(!model.settings.notify)
                 Text("Minimums control the featured listing. Search totals always include every result.").font(.sCaption).foregroundStyle(.secondary)
             }
-            Section("Search gestures") {
-                Picker("Pull to search", selection: model.binding(\.pullSearchSensitivity)) {
-                    ForEach(PullSearchSensitivity.allCases) { option in Text(option.title).tag(option) }
-                }
-                Text(model.settings.pullSearchSensitivity.description)
-                    .font(.sCaption).foregroundStyle(.secondary)
-                Text("Pull from the top of Jobs until Release to search appears. The search button and ⌘R work at every sensitivity.").font(.sCaption).foregroundStyle(.secondary)
-            }
             Section("Performance presets") {
                 ForEach(SearchPerformancePreset.allCases) { preset in
                     HStack {

@@ -182,7 +182,6 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var startApplied = false
     @State private var headerVisible = true
-    @State private var pullProgress = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -251,38 +250,8 @@ struct ContentView: View {
                     .padding(.vertical, 8)
             }
             pageContent
-                .scrollBounceBehavior(model.page == .jobs && model.settings.pullSearchSensitivity != .off ? .always : .basedOnSize, axes: .vertical)
-                .overlay(alignment: .top) {
-                    if model.page == .jobs && pullProgress > 0 && !model.searching && model.settings.pullSearchSensitivity != .off {
-                        PullSearchIndicator(progress: pullProgress)
-                            .padding(.top, 10)
-                            .transition(reduceMotion ? .identity : .offset(y: -12).combined(with: .opacity))
-                            .allowsHitTesting(false)
-                            .zIndex(2)
-                    }
-                }
                 .background {
-                    PageScrollMonitor(
-                        pullEnabled: model.page == .jobs && !model.searching && model.viewingHistory == nil && model.settings.pullSearchSensitivity != .off,
-                        pullSensitivity: model.settings.pullSearchSensitivity,
-                        onPull: { progress in
-                            // The monitor already quantizes updates before crossing into SwiftUI.
-                            let stepped = progress
-                            guard stepped != pullProgress else { return }
-                            if stepped == 0 || pullProgress == 0 {
-                                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
-                                    pullProgress = stepped
-                                }
-                            } else {
-                                pullProgress = stepped
-                            }
-                        },
-                        onRefresh: {
-                            guard model.page == .jobs, !model.searching, model.viewingHistory == nil,
-                                  model.settings.pullSearchSensitivity != .off else { return }
-                            model.search()
-                        }
-                    ) { show in
+                    PageScrollMonitor { show in
                         guard model.settings.autoHidePageHeader, show != headerVisible else { return }
                         withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.73)) {
                             headerVisible = show
@@ -294,12 +263,8 @@ struct ContentView: View {
         .onChange(of: model.page) { _, _ in
             // A new destination always starts with its own visible title.
             headerVisible = true
-            pullProgress = 0
         }
-        .onChange(of: model.searching) { _, _ in pullProgress = 0 }
-        .onChange(of: model.settings.pullSearchSensitivity) { _, _ in pullProgress = 0 }
         .onChange(of: model.settings.autoHidePageHeader) { _, _ in headerVisible = true }
-        .onChange(of: model.viewingHistory?.id) { _, _ in pullProgress = 0 }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background { AppBackdrop() }

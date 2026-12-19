@@ -988,7 +988,6 @@ private struct JobsPage: View {
             Button("Clear filters") { clear() }
             if section == .jobs && history == nil {
                 Button("Search options") { showingOptions = true }
-                if model.state.settings.pullSearchSensitivity != .off { Text("Pull down to repeat the search.") }
             }
         } label: {
             Label(minimum > 0 ? "\(minimum)%+" : "Filters", systemImage: refined || order != .original ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -1087,7 +1086,6 @@ private struct JobsPage: View {
                 }
             }
         }
-        .modifier(PullToSearch(enabled: history == nil && section == .jobs && model.state.settings.pullSearchSensitivity != .off))
         .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         .searchSuggestions {
             if let suggestionIndex, indexedRevision == request.revision {
@@ -1110,27 +1108,6 @@ private struct JobsPage: View {
         }
         .navigationDestination(isPresented: $showingHistory) { MobileHistory() }
         .sheet(isPresented: $showingOptions) { SearchOptions(settings: model.store.settings) }
-    }
-}
-
-private struct PullToSearch: ViewModifier {
-    @Environment(MobileModel.self) private var model
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content.refreshable {
-                await MainActor.run {
-                    let settings = model.store.settings
-                    guard !model.dataBusy, !model.progress.running, !model.scanner.progress.running, settings.pullSearchSensitivity != .off else { return }
-                    // SwiftUI invokes this only after the user completes its native
-                    // pull gesture; start the fresh search directly without a second prompt.
-                    model.search(settings)
-                }
-            }
-        } else {
-            content
-        }
     }
 }
 
@@ -1169,10 +1146,6 @@ private struct SearchOptions: View {
                 Section("Preferences") {
                     Toggle("Notify me with total and new jobs", isOn: $settings.notifySearchDone)
                     Toggle("Notification sound", isOn: $settings.notifySound).disabled(!settings.notifySearchDone)
-                    Toggle("Pull down to search", isOn: Binding(
-                        get: { settings.pullSearchSensitivity != .off },
-                        set: { settings.pullSearchSensitivity = $0 ? .deliberate : .off }
-                    ))
                     Picker("Posted within", selection: $settings.days) {
                         ForEach(Array(Set([1, 3, 7, 14, 30, 90, 365, settings.days])).sorted(), id: \.self) { days in
                             Text(days == 365 ? "Any time" : "\(days) days").tag(days)
