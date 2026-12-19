@@ -56,6 +56,13 @@ public struct SearchCompletionDetails: View {
                         if summary.breakdown != nil { detailsButton }
                     }
                 }
+                if let warning = summary.coverageWarning {
+                    Label("Some job boards couldn’t be checked: " + warning, systemImage: "exclamationmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if showingBreakdown, let breakdown = summary.breakdown {
                     Text("Left out: " + breakdown)
                         .font(.caption)

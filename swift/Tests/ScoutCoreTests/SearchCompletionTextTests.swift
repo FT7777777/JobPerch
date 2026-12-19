@@ -28,13 +28,18 @@ final class SearchCompletionTextTests: XCTestCase {
         let discovery = " · added 1 new company"
         let warning = " · board coverage incomplete: Example (offline)"
         let counts = "10 old jobs, 3 outside selected location"
-        for suffix in [discovery, warning, discovery + warning] {
+        for (suffix, added, warningText) in [(discovery, discovery, nil),
+                (warning, "", "Example (offline)"), (discovery + warning, discovery, "Example (offline)")] {
             let parsed = SearchCompletionText(summary + " · left out: " + counts + suffix)
-            XCTAssertEqual(parsed.headline, summary + suffix)
+            XCTAssertEqual(parsed.headline, summary + added)
             XCTAssertEqual(parsed.breakdown, counts)
+            XCTAssertEqual(parsed.coverageWarning, warningText)
         }
-        let blank = SearchCompletionText(summary + " · left out:  " + warning)
-        XCTAssertEqual(blank.headline, summary + warning)
-        XCTAssertNil(blank.breakdown)
+        for text in [summary + warning, summary + " · left out:  " + warning] {
+            let parsed = SearchCompletionText(text)
+            XCTAssertEqual(parsed.headline, summary)
+            XCTAssertNil(parsed.breakdown)
+            XCTAssertEqual(parsed.coverageWarning, "Example (offline)")
+        }
     }
 }
