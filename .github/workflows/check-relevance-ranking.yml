@@ -1,7 +1,7 @@
 name: Check shared search, archives and browser diagnostics
 on:
   push:
-    branches: ['development/cancellable-relevance-ranking']
+    branches: ['development/cancellable-relevance-ranking', 'development/search-completion-details']
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,8 @@ jobs:
           swiftc -frontend -parse swift/Sources/ScoutCore/{ListPerformance,SearchShortcuts,Achievements,SearchResultExport,MobileWebBrowser}.swift mobile/JobPerch.swift swift/Sources/WFHScout/WFHScoutApp.swift
           dir="$(mktemp -d)"
           mkdir -p "$dir/Sources/ScoutCore" "$dir/Tests/ScoutCoreTests"
-          cp swift/Sources/ScoutCore/{SearchRanking,SearchShortcuts,AchievementGoalRoute,PerchPage,ArchiveEmptyState,AppLaunchMode,ApplicationBrowserPolicy,BrowserDiagnostics,Version}.swift "$dir/Sources/ScoutCore/"
-          cp swift/Tests/ScoutCoreTests/{SearchRankingTests,ResultShortcutTests,AchievementGoalRouteTests,ArchiveEmptyStateTests,AppLaunchModeTests,BrowserDiagnosticsTests}.swift "$dir/Tests/ScoutCoreTests/"
+          cp swift/Sources/ScoutCore/{SearchRanking,SearchShortcuts,SearchCompletionText,AchievementGoalRoute,PerchPage,ArchiveEmptyState,AppLaunchMode,ApplicationBrowserPolicy,BrowserDiagnostics,Version}.swift "$dir/Sources/ScoutCore/"
+          cp swift/Tests/ScoutCoreTests/{SearchRankingTests,ResultShortcutTests,SearchCompletionTextTests,AchievementGoalRouteTests,ArchiveEmptyStateTests,AppLaunchModeTests,BrowserDiagnosticsTests}.swift "$dir/Tests/ScoutCoreTests/"
           cat > "$dir/Package.swift" <<'SWIFT'
           // swift-tools-version: 5.9
           import PackageDescription

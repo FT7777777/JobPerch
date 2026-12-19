@@ -11,7 +11,7 @@ final class SearchCompletionTextTests: XCTestCase {
 
     func testWarningsAndOtherStatusMessagesAreNotShortened() {
         for message in ["", "Stopped — 2 jobs so far", "Some sources could not be reached · Try again",
-                        "Done — 0 jobs · left out: ", " · left out: only details"] {
+                        " · left out: only details"] {
             let text = SearchCompletionText(message)
             XCTAssertEqual(text.headline, message)
             XCTAssertNil(text.breakdown)
@@ -21,5 +21,20 @@ final class SearchCompletionTextTests: XCTestCase {
     func testAdditionalSeparatorsRemainInBreakdown() {
         let text = SearchCompletionText("Done · left out: 2 old · left out: 1 lacking location")
         XCTAssertEqual(text.breakdown, "2 old · left out: 1 lacking location")
+    }
+
+    func testIncompleteBoardCoverageAndNewCompaniesStayVisible() {
+        let summary = "Done in 1 sec — 2 jobs (1 new)"
+        let discovery = " · added 1 new company"
+        let warning = " · board coverage incomplete: Example (offline)"
+        let counts = "10 old jobs, 3 outside selected location"
+        for suffix in [discovery, warning, discovery + warning] {
+            let parsed = SearchCompletionText(summary + " · left out: " + counts + suffix)
+            XCTAssertEqual(parsed.headline, summary + suffix)
+            XCTAssertEqual(parsed.breakdown, counts)
+        }
+        let blank = SearchCompletionText(summary + " · left out:  " + warning)
+        XCTAssertEqual(blank.headline, summary + warning)
+        XCTAssertNil(blank.breakdown)
     }
 }
