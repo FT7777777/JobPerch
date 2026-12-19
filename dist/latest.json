@@ -1,7 +1,7 @@
 {
- "version": "2.5.164",
- "notes": "Filter listings by paid time off (`has:pto`), paid training (`has:paidtraining`) or retirement benefits (`has:retirement`). New Pay & applications shortcuts pair paid time off with health insurance and paid training with listed pay, or show jobs mentioning retirement benefits.",
+ "version": "2.5.165",
+ "notes": "Reopen the last tab on Mac, iPhone and iPad after quitting or updating. Turn this off in Settings → Appearance to use a fixed start page. Keep the Mac progress and résumé panel anchored at the bottom left while the sidebar scrolls. The application switcher now appears above the panel so opening or closing a form leaves the controls in place.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "1e091a6391048bf110d58db8c0729cb09fc0720b683b01952f159541358d3799",
+ "sha256": "f7575402be72857a7ebe6c021d4d8f459f365358b5b4f0371fb296e04b510aff",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
