@@ -1,7 +1,7 @@
 {
- "version": "2.5.177",
- "notes": "Remove pull-to-search gestures and their settings from Mac, iPhone and iPad. Keep repeat searches available through the Jobs search button and the ⌘R shortcut on Mac.",
+ "version": "2.5.180",
+ "notes": "Correct saved-search capacity test data generation found by the Apple silicon test run.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "c1cc34da6b6670a6d70c9b06e62e5fa5dc55ff05ec70ca22c3ed33ccd7538117",
+ "sha256": "84a9f263c3eb48b69415d81910379a8125e369d74d675f939080356eeac1e32f",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }
