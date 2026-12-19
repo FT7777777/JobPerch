@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.181 — Dec 19, 2026
+- Recheck field visibility, sensitive labels and the displayed label immediately before filling a reviewed application form. Skip fields that changed after preview, even when the page address did not change.
+- Report when fields became hidden or changed between preview and fill.
+
 ## 2.5.180 — Dec 19, 2026
 - When all 50 saved-search pins are used, offer an explicit option to replace the oldest. Reusing an existing pin moves it to the top without removing another query.
 - Reviewed browser autofill skips fields hidden visually or from assistive technology, so only visible, empty fields are offered for review; existing sensitive-field and ambiguous-choice safeguards remain.
